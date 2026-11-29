@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OIO",
+    "OEO",
+    " F "
+  ],
+  "key": {
+    "O": {
+      "item": "ad_astra:ostrum_plate"
+    },
+    "I": {
+      "item": "ad_astra:ice_shard"
+    },
+    "E": {
+      "item": "ad_astra:ostrum_engine"
+    },
+    "F": {
+      "item": "ad_astra:engine_frame"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:vacuum_engine",
+    "count": 1
+  }
+}

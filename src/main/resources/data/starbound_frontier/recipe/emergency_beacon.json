@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SRS",
+    "RER",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "ad_astra:steel_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:emergency_beacon",
+    "count": 1
+  }
+}

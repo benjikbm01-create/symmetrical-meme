@@ -1,0 +1,2 @@
+{ "dimension": "ad_astra:glacio", "system": "ad_astra:proxima_centauri", "orbit_radius": 1.0, "ascent": 3.6, "atmosphere": 0.8, "map_color": 10410214,
+  "roles": ["role.starbound_frontier.glacio.1", "role.starbound_frontier.glacio.2", "role.starbound_frontier.glacio.3"] }

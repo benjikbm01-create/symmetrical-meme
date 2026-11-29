@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "PTP",
+    "PIP"
+  ],
+  "key": {
+    "P": {
+      "item": "ad_astra:iron_plate"
+    },
+    "I": {
+      "item": "ad_astra:steel_rod"
+    },
+    "T": {
+      "item": "ad_astra:steel_tank"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:auxiliary_fuel_tank",
+    "count": 1
+  }
+}

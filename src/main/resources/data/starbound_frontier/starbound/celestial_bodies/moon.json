@@ -1,0 +1,2 @@
+{ "dimension": "ad_astra:moon", "system": "ad_astra:solar_system", "parent": "minecraft:overworld", "parent_transfer": 3.0, "ascent": 1.8, "atmosphere": 0.0, "map_color": 12170408,
+  "roles": ["role.starbound_frontier.moon.1", "role.starbound_frontier.moon.2", "role.starbound_frontier.moon.3"] }

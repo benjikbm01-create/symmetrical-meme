@@ -1,0 +1,2 @@
+{ "dimension": "ad_astra:mars", "system": "ad_astra:solar_system", "orbit_radius": 1.52, "ascent": 3.8, "atmosphere": 0.1, "map_color": 12669998,
+  "roles": ["role.starbound_frontier.mars.1", "role.starbound_frontier.mars.2", "role.starbound_frontier.mars.3"] }

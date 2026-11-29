@@ -1,0 +1,138 @@
+"""Tiny pixel-art toolkit for Starbound Frontier textures.
+
+Conventions (see docs/ART_DIRECTION in docs/MASTER_DESIGN.md):
+  * 16x16 canvases, light from the top-left.
+  * Every material has a 5-step ramp: outline, dark, mid, light, highlight.
+  * Items get a 1px dark outline generated from their silhouette, darker on the
+    bottom/right edge for depth.
+  * No palette swaps: each component has its own silhouette and material mix.
+"""
+from PIL import Image
+
+
+def hexc(h, a=255):
+    h = h.lstrip('#')
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
+
+
+# Material ramps: [outline, dark, mid, light, highlight]
+STEEL = [hexc('1d232a'), hexc('3b4650'), hexc('5f6e7b'), hexc('8d9caa'), hexc('c9d4dc')]
+STEEL_DARK = [hexc('15191e'), hexc('262e36'), hexc('394550'), hexc('55636f'), hexc('7d8b97')]
+HAZARD = [hexc('3d1a08'), hexc('8a3c12'), hexc('c9621d'), hexc('ec8d38'), hexc('ffc27a')]
+CRYO = [hexc('0e2239'), hexc('1c4672'), hexc('2f7cba'), hexc('62b9e8'), hexc('c4f0ff')]
+OSTRUM = [hexc('24141f'), hexc('4b2c46'), hexc('7b4d6c'), hexc('a9789a'), hexc('dcb1cd')]
+DESH = [hexc('2e1609'), hexc('6b3518'), hexc('a35626'), hexc('d4833f'), hexc('f6b878')]
+CALORITE = [hexc('2a0b0b'), hexc('6a1a1a'), hexc('a52c25'), hexc('d9533e'), hexc('ff9a7a')]
+COPPER = [hexc('2b150a'), hexc('6e3a1c'), hexc('a8602e'), hexc('d98f52'), hexc('f7c290')]
+YELLOW = hexc('f2c53d')
+BLACK = hexc('1a1a1a')
+GLOW_CYAN = hexc('4fd1e8')
+GLOW_CYAN_DIM = hexc('257e8f')
+GLOW_GREEN = hexc('6bd66b')
+GLOW_RED = hexc('ff4a3d')
+GLOW_RED_HL = hexc('ffb3a8')
+HEAT = [hexc('ffe08a'), hexc('ffb347'), hexc('e8682c'), hexc('a3331f')]
+WHITE = hexc('eef4f7')
+CLEAR = (0, 0, 0, 0)
+
+
+class Canvas:
+    def __init__(self, w=16, h=16, fill=CLEAR):
+        self.w, self.h = w, h
+        self.p = [[fill for _ in range(w)] for _ in range(h)]
+
+    def px(self, x, y, c):
+        if 0 <= x < self.w and 0 <= y < self.h and c is not None:
+            self.p[y][x] = c
+
+    def get(self, x, y):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            return self.p[y][x]
+        return CLEAR
+
+    def rect(self, x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                self.px(x, y, c)
+
+    def hline(self, x0, x1, y, c):
+        self.rect(x0, y, x1, y, c)
+
+    def vline(self, x, y0, y1, c):
+        self.rect(x, y0, x, y1, c)
+
+    def opaque(self, x, y):
+        return self.get(x, y)[3] > 0
+
+    # -- shading primitives -------------------------------------------------
+
+    def cyl_row(self, x0, x1, y, ramp, highlight_at=0.28):
+        """One row of a vertical cylinder lit from the left: highlight near the left third, dark on the right."""
+        w = x1 - x0 + 1
+        for i in range(w):
+            t = i / max(1, w - 1)
+            if w >= 3 and abs(t - highlight_at) < 0.5 / w + 0.04:
+                c = ramp[4]
+            elif t < highlight_at + 0.2:
+                c = ramp[3]
+            elif t < 0.72:
+                c = ramp[2]
+            else:
+                c = ramp[1]
+            self.px(x0 + i, y, c)
+
+    def cyl_v(self, x0, x1, y0, y1, ramp, highlight_at=0.28):
+        for y in range(y0, y1 + 1):
+            self.cyl_row(x0, x1, y, ramp, highlight_at)
+
+    def cyl_h(self, x0, x1, y0, y1, ramp, highlight_at=0.3):
+        """Horizontal cylinder lit from above."""
+        h = y1 - y0 + 1
+        for j in range(h):
+            t = j / max(1, h - 1)
+            if h >= 3 and abs(t - highlight_at) < 0.5 / h + 0.04:
+                c = ramp[4]
+            elif t < highlight_at + 0.2:
+                c = ramp[3]
+            elif t < 0.72:
+                c = ramp[2]
+            else:
+                c = ramp[1]
+            self.hline(x0, x1, y0 + j, c)
+
+    def outline(self, color=None, shadow=None):
+        """Draw a 1px outline around the silhouette; bottom/right outline uses the shadow colour."""
+        color = color or STEEL[0]
+        shadow = shadow or hexc('0b0d10')
+        marks = []
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.opaque(x, y):
+                    continue
+                n = [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]
+                if any(self.opaque(a, b) for a, b in n):
+                    dark = self.opaque(x - 1, y) or self.opaque(x, y - 1)
+                    marks.append((x, y, shadow if dark else color))
+        for x, y, c in marks:
+            self.px(x, y, c)
+
+    def save(self, path, scale=1):
+        img = Image.new('RGBA', (self.w, self.h))
+        for y in range(self.h):
+            for x in range(self.w):
+                img.putpixel((x, y), self.p[y][x])
+        if scale != 1:
+            img = img.resize((self.w * scale, self.h * scale), Image.NEAREST)
+        img.save(path)
+        return img
+
+    def image(self):
+        img = Image.new('RGBA', (self.w, self.h))
+        for y in range(self.h):
+            for x in range(self.w):
+                img.putpixel((x, y), self.p[y][x])
+        return img
+
+
+def blend(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(4))

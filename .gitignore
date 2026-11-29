@@ -1,0 +1,13 @@
+.gradle/
+build/
+out/
+run/
+classes/
+bin/
+*.iml
+.idea/
+.vscode/
+*.log
+remappedSrc/
+__pycache__/
+*.pyc

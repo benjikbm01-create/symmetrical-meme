@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "starbound_frontier_gametest",
+  "version": "1.0.0",
+  "name": "Starbound Frontier GameTests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.starboundfrontier.test.StarboundGameTests"
+    ],
+    "main": [
+      "com.starboundfrontier.test.WorldSelfTest"
+    ],
+    "client": [
+      "com.starboundfrontier.test.ClientShots"
+    ]
+  },
+  "depends": {
+    "starbound_frontier": "*",
+    "fabric-gametest-api-v1": "*"
+  }
+}

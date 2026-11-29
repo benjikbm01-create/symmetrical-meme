@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DED",
+    "DFD",
+    "E E"
+  ],
+  "key": {
+    "D": {
+      "item": "ad_astra:desh_plate"
+    },
+    "E": {
+      "item": "ad_astra:desh_engine"
+    },
+    "F": {
+      "item": "ad_astra:engine_frame"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:heavy_lift_engine",
+    "count": 1
+  }
+}
