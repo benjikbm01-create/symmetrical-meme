@@ -72,7 +72,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        plan();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
+        else plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 
@@ -298,5 +299,160 @@ public final class ClientShots implements ClientModInitializer {
         then(30, inWorld, () -> shot("23_inventory"));
         then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
         then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    // ================================================================== Stage 2
+
+    private static ServerLevel orbitLevel(ServerPlayer p) {
+        return p.server.getLevel(Planets.EARTH_ORBIT_KEY);
+    }
+
+    private static void at(ServerPlayer p, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim, double x, double y, double z, float yaw, float pitch) {
+        p.teleportTo(p.server.getLevel(dim), x, y, z, yaw, pitch);
+    }
+
+    private void planStage2() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var ORBIT = Planets.EARTH_ORBIT_KEY;
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            for (Item item : List.of(ModItems.HABITAT_BUILDER, ModItems.SCANNER, ModItems.PDA, ModItems.STRUCTURAL_PANEL, ModItems.TITANIUM_INGOT,
+                ModItems.PHOTONIC_CRYSTAL, ModItems.UPGRADE_HEAT_SHIELD, ModItems.UPGRADE_CARGO_POD, ModItems.REPAIR_KIT, ModItems.FUEL_CANISTER)) {
+                p.getInventory().add(new ItemStack(item, item == ModItems.STRUCTURAL_PANEL || item == ModItems.TITANIUM_INGOT ? 32 : 2));
+            }
+            ItemStack tank = new ItemStack(ModItems.OXYGEN_TANK);
+            Oxygen.setStored(tank, Oxygen.capacity(tank));
+            p.getInventory().add(tank);
+            at(p, ORBIT, -16.5, 109, -16.5, -45, 22);
+        }));
+        then(240, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("s2_01_station"));
+        then(5, inWorld, () -> onServer(p -> at(p, ORBIT, -34.5, 116, -30.5, -50, 24)));
+        then(120, inWorld, () -> shot("s2_02_station_wide"));
+        then(5, inWorld, () -> onServer(p -> at(p, ORBIT, 30.5, 107, 16.5, 125, 14)));
+        then(100, inWorld, () -> shot("s2_03_wayfarer_docked"));
+        then(5, inWorld, () -> onServer(p -> at(p, ORBIT, 24.5, 105, -17.5, 38, 12)));
+        then(80, inWorld, () -> shot("s2_04_kestrel_docked"));
+        then(5, inWorld, () -> onServer(p -> at(p, ORBIT, 0.5, 118, -26.5, 0, 62)));
+        then(80, inWorld, () -> shot("s2_05_earth_below"));
+        then(5, inWorld, () -> onServer(p -> {
+            BlockPos c = roomLocal(4, 1, 7);
+            at(p, ORBIT, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 180, 8);
+        }));
+        then(80, inWorld, () -> gui(true));
+        then(5, inWorld, () -> shot("s2_06_station_room"));
+        // Screens
+        then(5, inWorld, () -> onServer(p -> {
+            at(p, ORBIT, 3.5, 101, -4.5, 90, 0);
+            SkylarkEntity s = ship(p);
+            if (s != null) s.interact(p, InteractionHand.MAIN_HAND);
+        }));
+        then(40, inWorld, () -> shot("s2_07_cockpit"));
+        then(5, inWorld, () -> onServer(com.starhaven.space.Panels::openShuttleNav));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.NavigationScreen, () -> shot("s2_08_navigation"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(5, inWorld, () -> onServer(p -> {
+            p.stopRiding();
+            at(p, ORBIT, 0.5, 101, -5.5, 180, 0);
+            com.starhaven.space.Panels.openDock(p, new BlockPos(0, 101, -7));
+        }));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.DockScreen, () -> shot("s2_09_docking_port"));
+        then(5, inWorld, () -> onServer(p -> {
+            at(p, ORBIT, 11.5, 103, 5.5, 0, 0);
+            com.starhaven.space.Panels.openShipyard(p, new BlockPos(11, 102, 7));
+        }));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.ShipyardScreen, () -> shot("s2_10_shipyard"));
+        then(5, inWorld, () -> onServer(p -> {
+            at(p, ORBIT, 11.5, 103, -5.5, 180, 0);
+            com.starhaven.space.Panels.openShipyard(p, new BlockPos(11, 102, -7));
+        }));
+        then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.ShipyardScreen, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            for (var child : mc.screen.children()) {
+                if (child instanceof net.minecraft.client.gui.components.Button b
+                    && b.getMessage().getString().equals(net.minecraft.network.chat.Component.translatable("shipyard.starhaven.tab_ship").getString())) b.onPress();
+            }
+        });
+        then(30, inWorld, () -> shot("s2_11_shipyard_docked_ship"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(5, inWorld, () -> onServer(p -> {
+            BlockPos lab = roomLocal(3, 1, 1);
+            at(p, ORBIT, lab.getX() + 0.5, lab.getY(), lab.getZ() + 2.5, 180, 20);
+            if (p.serverLevel().getBlockEntity(lab) instanceof MenuProvider m) {
+                if (m instanceof com.starhaven.machine.ResearchStationBlockEntity r) r.setItem(0, new ItemStack(ModItems.ANORTHOSITE, 2));
+                p.openMenu(m);
+            }
+        }));
+        then(40, inWorld, () -> shot("s2_12_research_station"));
+        then(5, inWorld, () -> Minecraft.getInstance().player.closeContainer());
+        // The Wayfarer
+        then(5, inWorld, () -> onServer(p -> {
+            var data = com.starhaven.space.SpaceData.get(p.server);
+            var v = data.vessels().iterator().next();
+            com.starhaven.space.Vessels.board(p, v);
+        }));
+        then(120, inWorld, () -> onServer(p -> {
+            BlockPos o = com.starhaven.space.SpaceData.get(p.server).vessels().iterator().next().cellOrigin();
+            at(p, Planets.INTERIORS_KEY, o.getX() + 5.5, o.getY() + 1, o.getZ() + 9.5, 180, 4);
+        }));
+        then(60, inWorld, () -> shot("s2_13_wayfarer_bridge_view"));
+        then(5, inWorld, () -> onServer(p -> {
+            BlockPos o = com.starhaven.space.SpaceData.get(p.server).vessels().iterator().next().cellOrigin();
+            at(p, Planets.INTERIORS_KEY, o.getX() + 5.5, o.getY() + 1, o.getZ() + 6.5, 0, 6);
+        }));
+        then(60, inWorld, () -> shot("s2_14_wayfarer_aft_view"));
+        then(5, inWorld, () -> onServer(com.starhaven.space.Panels::openEngineering));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.EngineeringScreen, () -> shot("s2_15_engineering"));
+        then(5, inWorld, () -> onServer(com.starhaven.space.Panels::openHelm));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.NavigationScreen, () -> shot("s2_16_helm_navigation"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(5, inWorld, () -> onServer(com.starhaven.space.Vessels::exit));
+        // Spacewalk HUD and the builder
+        then(120, inWorld, () -> onServer(p -> {
+            ItemStack builder = new ItemStack(ModItems.HABITAT_BUILDER);
+            builder.set(ModDataComponents.SELECTED_MODULE, ModuleType.GREENHOUSE.id());
+            p.setItemInHand(InteractionHand.MAIN_HAND, builder);
+            at(p, ORBIT, -2.5, 101.5, -9.5, 200, 30);
+        }));
+        then(80, inWorld, () -> shot("s2_17_spacewalk_builder"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(new ModulePickerScreen()));
+        then(30, inWorld, () -> shot("s2_18_module_picker"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        // A lunar site
+        then(5, inWorld, () -> onServer(p -> at(p, ResourceKeyLevelMoon.MOON, 140.5, 72, 194.5, 150, 25)));
+        then(160, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("s2_19_crashed_probe"));
+        then(5, inWorld, () -> onServer(p -> at(p, ResourceKeyLevelMoon.MOON, 274.5, 63, -96.5, 135, 18)));
+        then(160, inWorld, () -> shot("s2_20_abandoned_outpost"));
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    private static final class ResourceKeyLevelMoon {
+        static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> MOON = Planets.MOON_KEY;
+    }
+
+    /** A position inside the station's first room (from the Stage 2 self-test's expectations). */
+    private static BlockPos roomLocal(int x, int y, int z) {
+        java.util.Properties p = new java.util.Properties();
+        try (var r = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of("selftest-expect-stage2.properties"))) {
+            p.load(r);
+        } catch (java.io.IOException e) {
+            return BlockPos.ZERO;
+        }
+        String[] a = p.getProperty("roomMin").split(",\\s*");
+        BlockPos min = new BlockPos(Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim()), Integer.parseInt(a[2].trim()));
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        var m = com.starhaven.habitat.HabitatManager.get(server.getLevel(Planets.EARTH_ORBIT_KEY)).moduleAt(min);
+        return m == null ? min.offset(x, y, z) : com.starhaven.habitat.ModuleLayout.toWorld(m.type, m.rotation, m.min, x, y, z);
     }
 }

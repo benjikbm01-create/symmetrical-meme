@@ -33,6 +33,21 @@ oxygen generator** → breathe inside, refill tanks → refuel (lunar ice → fu
 | Guidance | Context hints the first time something matters (first iron, entering vacuum, low oxygen, holding the builder…), shown on screen and kept in the PDA. |
 | Recovery | Emergency Recovery Beacon returns you home if stranded; lunar ice makes return fuel; the shuttle never disappears. |
 
+## Stage 2 — orbital living (✅ implemented, see PROGRESS.md)
+Moon sites and research → orbital station → docks and fuel depots → Kestrel → Wayfarer you can walk inside.
+| System | Design |
+|---|---|
+| Orbits | Earth orbit and lunar orbit: zero gravity outside modules, gravity plating inside, always sunlit (solar ×1.4/×1.5), the planet below in the sky. |
+| Stations | Orbital Station Kit in a shuttle's hold → "New station" in Navigation → a 15×15 core deck with a docking port. Build rooms, power, air with the Habitat Builder. Named, persistent, listed in navigation. |
+| Docks & fuel | Docking Port: automatic arrival pad; Fuel Storage Tanks within 8 blocks form a depot (refuel / return fuel); charges vessels from the grid. |
+| Spacecraft | Skylark (cheap hops), Kestrel exploration shuttle (2,400 fuel, −20% fuel use, 27 cargo, 3 upgrade slots), Wayfarer deep-space vessel (walkable interior, 6,000 fuel, 60,000 E battery, 4 slots, built in orbit). Hull integrity wears on launches; Repair Kits and Shipyard overhauls. |
+| Upgrades | Fuel Pod, Efficient Engine, Cargo Pod, Heat Shield, Battery Pack — fitted at a Shipyard Console. |
+| Navigation | Map of the Earth–Moon system, destinations per place with distance, time, fuel now/cost/after, environment, depot fuel and the reason a destination is unavailable. |
+| Habitats | + Large Room, Glass Corridor, Corner, T-junction, Four-way, Vertical Connector, Greenhouse, Foundation Deck; R rotates; furniture (bunk, locker, chair, table, wall lamp, status display); Hydroponic Trays. |
+| Exploration | Seeded lunar sites (crashed probe, abandoned rover, research outpost, anorthosite outcrop) with terminals holding research data; telescope in orbit. |
+| Research | Research Station analyses samples → Orbital Construction, Lunar Geology, Rover Systems, Life Support, Deep-Space Navigation. Orbital Crystallizer grows Photonic Crystals (orbit only). |
+| Survival | Suit modules (Oxygen Reserve, Thermal Lining, Radiation Shielding, Maneuvering Unit, Helmet Lamp), crater cold, orbital radiation, suit tether. |
+| Audio | Original synthesized effects and six ambient tracks (Moon, orbit, vessel, transit). |
+
 ## Later stages (🛠, not started)
-Orbital stations, more spacecraft classes and upgrade slots, walkable ship interiors, new planets and systems, food and
-water, temperature/radiation, more habitat modules (greenhouse, lab, bedroom, vehicle bay), original music.
+New planets and systems, food and water needs, more habitat modules (lab, vehicle bay), alien flora.

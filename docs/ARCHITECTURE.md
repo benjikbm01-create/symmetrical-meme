@@ -23,6 +23,52 @@ Fabric 1.21.1, Java 21, Mojang mappings + Parchment. Only dependency: Fabric API
 | `item`, `block`, `registry`, `network` | Items/blocks, registration, payloads (fabricate, launch, select module, open cockpit; environment, hints, habitat sync, transit). |
 | `client` | `UiTheme` (programmatic white-panel UI), screens, `hud` (oxygen/air, scanner ring, hint cards, transit overlay, builder HUD), `BuilderPreview` (world-space ghost box), `sky.MoonSky`, `ship` (generated `ShipGeometry`, renderer). |
 
+## Stage 2 packages
+| Package | Responsibility |
+|---|---|
+| `space` | `SpaceData` (world-wide SavedData on the Overworld: stations, docks, vessels), `Station`, `Dock`, `Docks` (pad geometry, connected tanks, docked ships), `Stations` (founding), `ShipClass`/`ShipStats`/`Upgrade`, `Destination`, `Travel` (destination list, costs, arrival with fallbacks), `Shipyard`, `Panels` (server side of the panel screens), `VesselRecord`/`Vessels`/`WayfarerEntity`/`Interiors` (the walkable vessel). |
+| `science` | `Research` (sample → unlock), `Observatory` (telescope), `Sites` (deterministic lunar sites + their world-gen feature + terminal looting). |
+| `furniture` | `Furniture` (sit, rest, status), `SeatEntity`. |
+| `survival` | adds `Suits` (chestplate modules), EVA/radiation/cold/helmet lamp in `SurvivalTicker`. |
+| `mixin` | `CropBlockMixin`: crops accept Hydroponic Trays; on airless worlds crops grow only in breathable air. |
+
+### Places and travel
+`Planets` has four places: Earth, Earth orbit, the Moon, lunar orbit (orbits are void dimensions `starhaven:earth_orbit` /
+`starhaven:lunar_orbit`, zero gravity, always sunlit). A journey goes to a `Destination`: a planet's surface (remembered
+landing site), a docking port (any dimension), or "new station" (needs an Orbital Station Kit in a shuttle's hold).
+`Travel.options` builds the navigation list for a ship (cost = base route table × class factor × upgrades; same-body
+hops are cheap); `Travel.arrive` resolves the landing point at the end of the ascent and never fails (blocked pad →
+another dock → open ground; an orbit with no free dock → the planet below).
+
+### Stations and docks
+A station is a `Station` record (id, name, orbit, centre) plus ordinary world blocks: its core is a locked FOUNDATION
+habitat module with one docking port. Docking ports register a `Dock` (name, dimension, position, facing, station) when
+placed and unregister when broken; the `DockingPortBlockEntity` is the live part (connected tanks within 8 blocks,
+charging vessels from the power grid, lit while a ship is docked). Ships park on the pad in front of a port, side-on.
+Nothing is force-loaded: navigation lists docks from `SpaceData` without loading them.
+
+### The Wayfarer (walkable vessel)
+- **`VesselRecord`** in `SpaceData` is the single authoritative state (place, flight state, fuel, battery, hull,
+  upgrades, interior cell, current shell UUID). `Vessels.tick` runs every vessel's flight from the record, so it flies
+  while the crew walks around inside and nothing outside is loaded.
+- **The exterior** is a `WayfarerEntity` shell that only mirrors the record. On departure the old shell is removed if
+  loaded, the record's shell UUID changes, and a stale shell that loads later sees it is not current and removes
+  itself: there is never more than one vessel.
+- **The interior** is a fixed 11×7×23 cell (`x = cell × 128`) in the void dimension `starhaven:vessel_interiors`,
+  furnished once (`Interiors`). Walls are unbreakable; anything inside is ordinary blocks/containers and persists like
+  any chunk. Breathing there needs the vessel's battery (life support: 1 E/t while anyone is aboard).
+- **The hatch** puts you beside the shell wherever the record says the vessel is now (refused while in flight).
+
+### Screens
+Inventory screens use menus (cockpit, refinery, oxygen generator, research station, crystallizer). Navigation, docking
+port, shipyard and engineering are "panels": the server sends `PanelData(kind, NBT)`, the client sends
+`PanelAction(kind, ref, action, arg)`, `Panels` validates distance/seat/aboard and refreshes the open screen.
+
+### Lunar sites
+`Sites.siteOf(seed, cell)` gives one site per 320×320 cell (kind and position from the seed); the `starhaven:lunar_site`
+feature builds it when its chunk generates. The telescope uses the same function to point at the nearest unvisited
+site, so no site registry is needed.
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the
@@ -31,6 +77,8 @@ Fabric 1.21.1, Java 21, Mojang mappings + Parchment. Only dependency: Fabric API
 - **Habitats**: one `HabitatManager` SavedData per dimension; hull blocks are unbreakable and drop nothing, so the
   materials exist either as items or as a registered module, never both.
 - **Machines**: block entities; they only tick in loaded chunks (no offline production, no chunk loading).
+- **Stations/docks/vessels**: one `SpaceData` record each; docks and stations are re-derived from blocks where they
+  exist (a port re-registers itself if its record is missing).
 
 ## Flight
 The cockpit's Launch button sends `Launch(shipId, planet)`; the server validates (seated, fuel, clear sky) and starts

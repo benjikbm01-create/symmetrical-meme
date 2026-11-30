@@ -52,7 +52,7 @@ public class DockingPortBlockEntity extends PoweredBlockEntity {
             Station s = data.nearestStation(orbit, worldPosition);
             if (s != null && s.centre.distSqr(worldPosition) < 200 * 200) station = s.id;
         }
-        String n = name != null ? name : (station >= 0 ? data.station(station).name + " Dock" : "Dock " + (data.docks().size() + 1));
+        String n = name != null ? name : station >= 0 ? "Dock " + (data.docksOf(station).size() + 1) : "Dock " + (data.docks().size() + 1);
         return data.addDock(n, server.dimension(), worldPosition, facing, station);
     }
 

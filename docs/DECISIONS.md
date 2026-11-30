@@ -24,3 +24,25 @@
     resolution-independent.
 12. **Tests run the real game**: GameTests for units, a dedicated-server self-test for the whole loop plus a restart,
     and a real client under Xvfb for screenshots.
+
+## Stage 2
+13. **Orbits are void dimensions** (`earth_orbit`, `lunar_orbit`) with a custom sky that shows the planet below. Each
+    station gets its own spot 2,048 blocks apart; nothing is force-loaded.
+14. **A station starts as a kit, not a building.** The kit unfolds into a deck and one docking port; everything else is
+    built by the player with the same Habitat Builder as on the Moon (no ground needed in orbit).
+15. **Docking ports are the arrival points** for every spacecraft and the place where fuel and charging happen. Fuel
+    tanks connect by proximity (8 blocks), not by pipes, to keep it simple.
+16. **The Wayfarer is a record + shell + interior cell.** Moving block structures or copying interiors would risk
+    duplication and heavy world edits; a fixed interior in its own dimension plus an authoritative record lets the
+    vessel fly while you walk inside and keeps exactly one vessel.
+17. **Upgrades and big ships need a Shipyard Console at a dock**, and the Wayfarer can only be assembled in orbit —
+    that gives stations a purpose. Minor repairs (Repair Kit) work anywhere.
+18. **Research consumes found samples** (data cores from sites, anorthosite, photonic crystals): no points, no long
+    timers (10 s analysis). Sites are placed from the seed so the telescope can find them without a registry.
+19. **Spacewalks use flight controls** (jump up, sneak down) at slow speed; a suit tether pulls drifters back. This
+    avoids the frustration of real zero-g physics.
+20. **Hazards stay light**: crater cold doubles suit oxygen use (Thermal Lining removes it), orbital radiation builds a
+    dose shown on the HUD (shielding reduces it, it fades indoors). No new status bars unless relevant.
+21. **Music uses biome music** in our dimensions (continuous, vanilla Music volume slider) plus a transit track; all
+    audio is synthesized for this project (tools/audio).
+22. **Built JARs are committed** to `release/` (user request).

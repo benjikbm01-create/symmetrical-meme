@@ -32,7 +32,7 @@ public final class Stations {
         HabitatManager.get(orbit).setDirty();
         BlockPos portPos = c.offset(0, 1, -7);
         orbit.setBlockAndUpdate(portPos, ModBlocks.DOCKING_PORT.defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
-        Dock dock = data.addDock(name, orbit.dimension(), portPos, Direction.SOUTH, station.id);
+        Dock dock = data.addDock("Main Dock", orbit.dimension(), portPos, Direction.SOUTH, station.id);
         Starhaven.LOG.info("[station] founded '{}' (#{}) in {} at {}", name, station.id, planet.id(), c);
         return dock;
     }

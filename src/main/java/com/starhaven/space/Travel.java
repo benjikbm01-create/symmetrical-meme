@@ -60,8 +60,7 @@ public final class Travel {
             Planet p = Planets.of(d.dimension).orElse(null);
             if (p == null) continue;
             Station s = d.station >= 0 ? data.station(d.station) : null;
-            Component name = s != null && !s.name.equals(d.name)
-                ? Component.literal(s.name + " — " + d.name) : Component.literal(d.name);
+            Component name = s != null ? Component.literal(s.name + " — " + d.name) : Component.literal(d.name);
             Component problem = null;
             ServerLevel level = server.getLevel(d.dimension);
             if (level != null && level.isLoaded(d.pos) && !Docks.padClear(level, d, ship.stats().ship(), null)) {

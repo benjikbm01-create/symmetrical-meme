@@ -49,7 +49,7 @@ public final class Docks {
         AABB box = footprint(at, parkYaw(dock.facing), ship, ship == ShipClass.WAYFARER ? 5 : 3);
         level.getChunk(BlockPos.containing(at));
         if (!level.noCollision(box)) return false;
-        for (Entity e : level.getEntities(ignore, box.inflate(0.2))) {
+        for (Entity e : level.getEntities(ignore, box)) {
             if (e instanceof SkylarkEntity || e instanceof WayfarerEntity) return false;
         }
         return true;
