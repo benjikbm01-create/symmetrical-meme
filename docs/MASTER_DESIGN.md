@@ -1,73 +1,38 @@
-# Starbound Frontier — master design
+# Starhaven — master design
 
-*Provisional name.* A singleplayer-first space-survival and engineering expansion for Minecraft Java 1.21.1 (Fabric),
-built as an addon to **Ad Astra**.
+Legend: ✅ implemented · 🛠 planned. This file states the vision and the Stage 1 design; `PROGRESS.md` says what is
+actually built and tested.
 
 ## Vision
+A lone astronaut's open-ended space survival adventure inspired by Subnautica's atmosphere. Start in an ordinary
+Overworld, build a fabricator, a spacesuit and a spacecraft, land on the Moon, survive on limited oxygen, scan what you
+find, and build a bright, pressurised habitat that feels like home. Later: orbital stations, more planets, more systems.
+No story, no ending, no boss. Technology supports the adventure; it is never a factory simulator.
 
-Start in an ordinary Overworld, industrialise, refine fuel, build a first spacecraft and leave Earth. Over time build
-planetary bases, orbital stations, fuel infrastructure, factories and laboratories, and personally carry resources
-between them. An endless sandbox: no story, boss or ending.
+Pillars (in priority order): intuitive gameplay · atmospheric exploration · satisfying habitat building · meaningful
+spacecraft progression · challenging but understandable survival · planetary discovery · orbital stations · science.
 
-The core problem being solved: in most space mods you visit a planet once, mine its ore, build the next rocket and never
-return. Here **every body stays useful** because of unique materials, environmental process advantages and recurring
-demand (fuel, maintenance, consumables), and because **gravity wells make logistics matter**.
+## Stage 1 — the first playable loop
+Earth survival → **Fabricator** → spacesuit + oxygen tanks + scanner + habitat builder → **Fuel Refinery** (coal →
+rocket fuel, powered by solar panels) → **Skylark shuttle** (assembled from fabricated parts) → cockpit navigation →
+launch, transit and automatic landing on the **Moon** → explore on suit oxygen, scan, mine titanium (ilmenite) and
+lunar ice → build a small **habitat** (room, corridor, airlock, observation dome) with **solar power, a battery and an
+oxygen generator** → breathe inside, refill tanks → refuel (lunar ice → fuel) → fly home → save/reload.
 
-## Three pillars
+### Systems
+| System | Design (Stage 1) |
+|---|---|
+| Oxygen | Spacesuit (4 pieces) has a 45 s built-in supply; Oxygen Tanks in your inventory add 90 s each (High-Capacity 180 s). Breathable places (Earth, a pressurised habitat, the shuttle cockpit) refill them. HUD bar with seconds; warnings at 30 s and 10 s; vacuum without a suit or with empty tanks damages you, with a message saying why. |
+| Fabricator | One block, categories (Tools, Equipment, Electronics, Habitat, Survival, Spacecraft). Lists every recipe with ingredients you have/miss, a description and unlock conditions; crafts straight from your inventory. |
+| Scanner & PDA | Hold right-click on a block/creature for ~1.5 s to scan. Discoveries fill the PDA (also: survival guide, blueprints, planets, navigation). A few discoveries unlock optional better recipes. |
+| Power | Solar panels (sunlight × planet factor), batteries, consumers. Everything that touches forms one grid (habitat hulls and power cables conduct). Every power block shows generation / use / storage. |
+| Habitat | Habitat Builder tool: pick a module, see a live preview (green/red with the reason), snap to ports, place; sneak-use to deconstruct for a full refund. Modules: Room, Corridor, Airlock, Observation Dome. Pressurised when intact, airlock not open on both sides, and the habitat has oxygen. |
+| Spacecraft | Skylark shuttle: cockpit seat, cargo hold (18), fuel tank (1,000), landing legs, engine plumes. Cockpit screen: destinations with fuel cost, return warning, Launch. Launch → ascent → transit overlay → automatic descent and landing. |
+| Fuel | Fuel Refinery: coal/charcoal (Earth) or lunar ice (Moon) + power → Fuel Canisters (100 each). Earth → Moon 600, Moon → Earth 300. |
+| Moon | Own dimension: craters, maria (dark basalt plains) and highlands, black starry sky with Earth, 1/6 gravity (high jumps, soft falls), vacuum. Resources: regolith (→ glass), ilmenite (→ titanium), lunar ice (crater floors; → fuel and oxygen). |
+| Guidance | Context hints the first time something matters (first iron, entering vacuum, low oxygen, holding the builder…), shown on screen and kept in the PDA. |
+| Recovery | Emergency Recovery Beacon returns you home if stranded; lunar ice makes return fuel; the shuttle never disappears. |
 
-| Pillar | Role | Must not |
-|---|---|---|
-| **Spacecraft** | transport, exploration, temporary shelter, storage, survival | replace bases or stations (no industry aboard) |
-| **Planetary bases** | production, mining, refining, agriculture, research, manufacturing | be identical on every planet |
-| **Space stations** | refuelling, assembly, docking, orbital research/manufacturing, repairs | be decorative |
-
-## Hard exclusions (by design)
-
-No NPC crew or companions; no automated interplanetary cargo; no remote base management; no production while a base is
-unloaded (progress and inventories pause and persist); no universe-wide chunk loading; no free piloting; no seamless
-landings; no orbital-mechanics simulation; no spherical planets; no mandatory story/quests; no large-scale space combat;
-no complex alien civilisations; nothing that requires multiplayer.
-
-## Core loops
-
-1. **Plan a journey** → Navigation Computer shows Δv legs, fuel, remaining fuel, return feasibility, known depots.
-2. **Fuel it** → produce fuel (oil refinery, cryo freezer) and stock depots where you will need them.
-3. **Fly** → destination-based travel with a short travel state; land or dock.
-4. **Exploit the destination** → its unique materials and process advantage.
-5. **Invest** → depots, stations, shipyards, base machinery; refit spacecraft for the next goal.
-
-## Systems overview
-
-| System | Stage 1 | Later |
-|---|---|---|
-| Planets, dimensions, oxygen, temperature, gravity, energy, pipes, machines | Ad Astra (reused) | extended via Ad Astra APIs/events |
-| Δv fuel & range model | ✅ | heat shields / radiation shielding as environmental ratings |
-| Navigation Computer | ✅ list + system map + detail readout | richer system map, telescope-revealed destinations |
-| Flight plans, travel state, arrival | ✅ | cinematic transitions, walking around interiors during travel |
-| Spacecraft components | ✅ 5 components, engine + 4 bays | data-driven, wear/maintenance, more categories |
-| Refuelling infrastructure | ✅ Fuel Depot + known-supply registry | refuelling ports, landing facilities, emergency reserves |
-| Orbital facility | ✅ Shipyard Console (orbital assembly) | docking bays, labs, telescopes, zero-g manufacturing |
-| Recovery | ✅ Emergency Recovery Beacon | distress salvage missions |
-| Walkable interiors | — | persistent interior dimension (see SPACECRAFT_DESIGN) |
-| Handbook | lang tooltips + docs | in-game handbook covering every system |
-| New systems/planets | — | small number of hand-crafted, colourful destinations |
-
-## Art direction
-
-- **Readable silhouettes first.** Each component has a unique outline (bell nozzle, three-nozzle booster, capsule tank,
-  spherical cryotank, open lattice, beacon with dome and antenna). No palette swaps.
-- **Material language.** Steel = cool blue-grey; hazard orange = fuel; cryo blue + frost = cryogenics; desh = warm
-  copper-orange (Moon); ostrum = muted mauve (Mars); calorite = red (Venus). Players can read a part's origin planet from
-  its colours.
-- **Lighting.** Top-left key light, 5-step ramps (outline/dark/mid/light/highlight), darker bottom-right outlines.
-- **Emissives sparingly.** Cyan = information, amber = warning/cost, green/red = go/no-go, in both textures and UI.
-- **Interfaces.** One theme (`UiTheme`): dark instrument panels, steel bezels, inset displays.
-- **Process.** All textures are produced by `tools/art/generate_textures.py` and reviewed on a contact sheet
-  (`docs/art/contact_sheet.png`) before more assets are made. Stage 1 deliberately has only 14 textures.
-
-## Balance principles
-
-- Fuel is always significant; better engines improve range but never make fuel irrelevant.
-- Most interplanetary round trips need at least one refuelling stop or a station departure.
-- Light old hulls stay optimal for short hops; heavy hulls for long or heavy hauls.
-- Emergency recovery always exists but costs the spacecraft's presence (you must go back for it).
+## Later stages (🛠, not started)
+Orbital stations, more spacecraft classes and upgrade slots, walkable ship interiors, new planets and systems, food and
+water, temperature/radiation, more habitat modules (greenhouse, lab, bedroom, vehicle bay), original music.

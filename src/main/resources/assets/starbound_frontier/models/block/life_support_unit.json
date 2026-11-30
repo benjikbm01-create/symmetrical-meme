@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "starbound_frontier:block/life_support_unit_front",
-    "side": "starbound_frontier:block/life_support_unit_side",
-    "top": "starbound_frontier:block/hull_plating"
-  }
-}

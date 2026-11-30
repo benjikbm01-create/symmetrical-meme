@@ -1,32 +1,22 @@
 {
   "schemaVersion": 1,
-  "id": "starbound_frontier",
+  "id": "starhaven",
   "version": "${version}",
-  "name": "Starbound Frontier",
-  "description": "A space-survival and engineering expansion for Ad Astra: delta-v based fuel and range, refuelling infrastructure, modular spacecraft components and functional orbital shipyards.",
-  "authors": [
-    "Starbound Frontier contributors"
-  ],
+  "name": "Starhaven",
+  "description": "A lone-astronaut space survival adventure: build a spacecraft, land on the Moon, manage your oxygen and build habitats that feel like home.",
+  "authors": ["Starhaven contributors"],
   "license": "MIT",
-  "icon": "assets/starbound_frontier/icon.png",
+  "icon": "assets/starhaven/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "com.starboundfrontier.StarboundFrontier"
-    ],
-    "client": [
-      "com.starboundfrontier.client.StarboundFrontierClient"
-    ]
+    "main": ["com.starhaven.Starhaven"],
+    "client": ["com.starhaven.client.StarhavenClient"]
   },
-  "mixins": [
-    "starbound_frontier.mixins.json"
-  ],
-  "accessWidener": "starbound_frontier.accesswidener",
+  "mixins": ["starhaven.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*",
-    "ad_astra": ">=1.16.26 <1.17"
+    "fabric-api": "*"
   }
 }

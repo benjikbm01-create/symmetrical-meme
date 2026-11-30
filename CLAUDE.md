@@ -1,37 +1,36 @@
-# CLAUDE.md — Starbound Frontier
+# CLAUDE.md — Starhaven
 
-Fabric addon for **Ad Astra 1.16.26**, Minecraft **1.21.1**, Java **21**. Mod id `starbound_frontier`, package
-`com.starboundfrontier`. Singleplayer-first space survival/engineering expansion. Read `docs/MASTER_DESIGN.md` first.
+Original, standalone Minecraft space-survival mod inspired by Subnautica's atmosphere (lone astronaut, oxygen, habitats
+that feel like home, exploration, scanning). Fabric, Minecraft **1.21.1**, Java **21**, only **Fabric API** required.
+Mod id `starhaven`, package `com.starhaven`. Read `docs/MASTER_DESIGN.md` first.
+
+The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it is archived on branch
+`archive/starbound-frontier`, tag `starbound-frontier-final` and `/home/user/project-archives/`. Do not resurrect it.
 
 ## Build & test
-
 ```bash
-./gradlew build                 # jar -> build/libs/starbound-frontier-<version>.jar
+./gradlew build                 # jar -> build/libs/starhaven-<version>.jar
 ./gradlew runGametest           # GameTests (src/gametest), report build/gametest/junit.xml
-./gradlew runSelftest1          # real-world end-to-end test (needs build/selftest/{eula.txt,server.properties})
-./gradlew runSelftest2          # same world after restart: persistence checks
-xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots
-python3 tools/art/generate_textures.py                              # regenerate textures + contact sheet
+./gradlew runSelftest1          # real-world survival-loop test (needs build/selftest/{eula.txt,server.properties})
+./gradlew runSelftest2          # same world after a restart: persistence checks
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first)
+python3 tools/art/generate_textures.py                              # regenerate textures + docs/art/contact_sheet.png
 ```
-See `docs/TESTING.md` for set-up details. Maven Central sometimes answers 429 in the sandbox; `gradle.properties`
-raises Gradle's retry count — just rerun.
+Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 
 ## Rules of this codebase
-
-- **Reuse Ad Astra** (planets, oxygen, temperature, gravity, energy, pipes, machines, landers, stations). Never copy its
-  textures/models/sounds/lang (All Rights Reserved). Its code/data are MIT.
-- Mixins into Ad Astra use **name-only selectors with `remap = false`**; Minecraft overrides use `remap = true`.
-  Never put Minecraft types in a selector descriptor for an Ad Astra method.
-- CSL storages persist only on `update()`. Direct `insert/extract` on our own storages must go through the committing
-  views (`CapacityLimitedFluidStorage`, `FuelDepotBlockEntity.tank()`, `ShipyardConsoleBlockEntity.energy()`).
-- Storages bound to Ad Astra data attachments must re-read after load (`SpacecraftHolder.sbf$afterLoad`,
-  `AttachmentBacked`).
-- Spacecraft state has exactly one authoritative copy (entity or item). Keep it that way (no duplication).
-- No unloaded simulation, no permanent chunk loading, no automated interplanetary cargo, no crew, no free piloting.
-- Distinguish ✅ implemented from 🛠 planned in all docs. Record test results honestly in `docs/TESTING.md`.
-- Art: deliberate pixel art via `tools/art`, reviewed on `docs/art/contact_sheet.png`; no palette swaps.
+- **User-friendly first.** Every interaction explains itself in game (hints, tooltips, status lines, previews). No
+  admin commands or keybind combos for ordinary play. If a player could be confused, add guidance.
+- **Small and polished beats large.** Never register unfinished items/blocks. Everything must be obtainable in survival.
+- **Not an industrial mod.** No factory chains, voltage tiers, cable zoos or long intermediate-component trees.
+- Exclusions: no NPC crew/companions, no automated interplanetary cargo, no remote base management or remote
+  inventories, no unloaded/offline production, no permanent force-loading, no manual piloting or seamless atmospheric
+  entry, no orbital mechanics simulation, no mandatory story/quests, no large-scale combat.
+- Machines pause when unloaded. Habitats/ships keep exactly one authoritative copy of their state (no duplication).
+- Art: deliberate original pixel art via `tools/art` (clean white panels, coloured accents, dark mechanics, lit
+  displays). Preview on `docs/art/contact_sheet.png` before batches. No noise textures, no recolours, no copied assets.
+- Distinguish ✅ implemented from 🛠 planned in all docs; record real test results in `docs/TESTING.md`.
+- Commit locally; **do not push** unless the user asks.
 
 ## Docs
-
-`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`,
-`CONTENT_REGISTRY.md`, `PLANET_SPECIALIZATION.md`, `TECHNOLOGY_PROGRESSION.md`, `SPACECRAFT_DESIGN.md`.
+`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`.

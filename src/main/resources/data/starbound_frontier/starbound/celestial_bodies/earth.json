@@ -1,2 +1,0 @@
-{ "dimension": "minecraft:overworld", "system": "ad_astra:solar_system", "orbit_radius": 1.0, "ascent": 9.0, "atmosphere": 1.0, "map_color": 3964376,
-  "roles": ["role.starbound_frontier.earth.1", "role.starbound_frontier.earth.2", "role.starbound_frontier.earth.3"] }

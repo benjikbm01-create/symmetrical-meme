@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "starbound_frontier:item/vacuum_engine"
-  }
-}

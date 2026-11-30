@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "front": "starbound_frontier:block/ship_terminal_front",
-    "side": "starbound_frontier:block/hull_plating",
-    "top": "starbound_frontier:block/hull_plating"
-  }
-}

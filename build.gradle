@@ -1,6 +1,5 @@
 plugins {
     id 'fabric-loom' version "${loom_version}"
-    id 'maven-publish'
 }
 
 version = project.mod_version
@@ -12,11 +11,6 @@ base {
 
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
-    maven { name = 'TeamResourceful'; url = 'https://maven.teamresourceful.com/repository/maven-public/' }
-    exclusiveContent {
-        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
-        filter { includeGroup 'maven.modrinth' }
-    }
     mavenCentral()
 }
 
@@ -27,16 +21,9 @@ sourceSets {
     }
 }
 
-configurations {
-    gametestImplementation.extendsFrom implementation
-}
-
 loom {
-    accessWidenerPath = file('src/main/resources/starbound_frontier.accesswidener')
-
     runs {
-        // Dedicated-server GameTest run: boots MC + Fabric API + Ad Astra + this mod,
-        // executes every @GameTest in the gametest source set and exits non-zero on failure.
+        // Dedicated-server GameTests (src/gametest): JUnit report in build/gametest/junit.xml.
         gametest {
             server()
             name 'GameTest'
@@ -45,28 +32,28 @@ loom {
             runDir 'build/gametest'
             source sourceSets.gametest
         }
-        // End-to-end self test on a real world (Ad Astra dimensions exist). Run selftest1 then selftest2 (restart).
+        // End-to-end survival-loop test on a real world: phase 1 plays the loop, phase 2 checks it after a restart.
         selftest1 {
             server()
             name 'SelfTest phase 1'
-            vmArg '-Dstarbound.selftest=phase1'
+            vmArg '-Dstarhaven.selftest=phase1'
             runDir 'build/selftest'
-            source sourceSets.gametest
-        }
-        // Real client under Xvfb: loads the self-test world and captures screenshots (see docs/TESTING.md).
-        clientshots {
-            client()
-            name 'Client screenshots'
-            vmArg '-Dstarbound.clientshot=true'
-            programArgs '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
-            runDir 'build/clientrun'
             source sourceSets.gametest
         }
         selftest2 {
             server()
             name 'SelfTest phase 2 (after restart)'
-            vmArg '-Dstarbound.selftest=phase2'
+            vmArg '-Dstarhaven.selftest=phase2'
             runDir 'build/selftest'
+            source sourceSets.gametest
+        }
+        // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
+        clientshots {
+            client()
+            name 'Client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
+            runDir 'build/clientrun'
             source sourceSets.gametest
         }
     }
@@ -80,23 +67,6 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-
-    // Foundation mod and its hard runtime dependencies.
-    modImplementation "maven.modrinth:ad-astra:${project.adastra_version}"
-    modImplementation "maven.modrinth:resourceful-lib:${project.resourcefullib_version}"
-    modImplementation "maven.modrinth:resourceful-config:${project.resourcefulconfig_version}"
-    modImplementation "maven.modrinth:common-storage-lib:${project.csl_version}"
-    // The libraries above ship these modules as jar-in-jar. Fabric Loader's development runtime does not load
-    // nested jars from dependencies, so they are declared here for compilation and dev runs only (they are NOT
-    // bundled into our jar; in production the libraries provide them).
-    modImplementation "earth.terrarium.common_storage_lib:common-storage-lib-resources-fabric-1.21.1:0.0.10"
-    modImplementation "earth.terrarium.common_storage_lib:common-storage-lib-lookup-fabric-1.21.1:0.0.10"
-    modImplementation "earth.terrarium.common_storage_lib:common-storage-lib-data-fabric-1.21.1:0.0.10"
-    modRuntimeOnly "teamreborn:energy:4.1.0"
-    implementation 'com.teamresourceful:bytecodecs:1.1.2'
-    runtimeOnly 'com.teamresourceful:yabn:1.0.3'
-    runtimeOnly 'javazoom:jlayer:1.0.1'
-
 }
 
 processResources {
@@ -112,20 +82,10 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 java {
-    withSourcesJar()
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
 
 jar {
     from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
-}
-
-// Development helper: writes the full compile classpath so agents/tools can type-check single files with plain javac
-// (tools/dev/javac_check.sh) without running a Gradle build concurrently.
-tasks.register('writeCompileClasspath') {
-    doLast {
-        def cp = (sourceSets.main.compileClasspath + sourceSets.gametest.compileClasspath).files.collect { it.absolutePath }.unique()
-        file('build/compile_classpath.txt').text = cp.join(File.pathSeparator)
-    }
 }
