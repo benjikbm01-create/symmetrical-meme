@@ -49,5 +49,21 @@ Moon sites and research → orbital station → docks and fuel depots → Kestre
 | Survival | Suit modules (Oxygen Reserve, Thermal Lining, Radiation Shielding, Maneuvering Unit, Helmet Lamp), crater cold, orbital radiation, suit tether. |
 | Audio | Original synthesized effects and six ambient tracks (Moon, orbit, vessel, transit). |
 
+## Stage 3 — Mars, planetary vehicles, exploration (✅ implemented, see PROGRESS.md)
+Deep-space research and a Heat Shield → the long trip to Mars → a base under a butterscotch sky that makes its own
+water and fuel → a rover and an exosuit to range far from it → abandoned sites, beacons and a map → a station in Mars
+orbit and the way home.
+| System | Design |
+|---|---|
+| Mars | Own seeded dimension, 0.38 g (long jumps, softer falls), unbreathable, cold at night and always on the polar cap (suit heaters double oxygen use; Thermal Lining removes it), mild radiation. Six regions: plains, canyons (layered walls, ice), highlands (hematite), polar cap (ice, cold), volcanic fields (warm, basalt and cinder), dust basins (clay). Butterscotch sky by day, blue sunsets, Phobos, Deimos and Earth at night. |
+| Dust storms | Announced 90 s ahead, last 4–6 minutes, then 25–45 minutes of calm. Dust closes in, solar output drops to 20 %, oxygen use outdoors ×1.5, rovers slow down. Habitats, vehicles, shelters and ships are safe. |
+| Travel | Needs Deep-Space Navigation; landing needs a Heat Shield. Earth orbit → Mars 3,000 base fuel (a Kestrel with an Efficient Engine pays 1,920), 20 s transit; Mars → Mars orbit cheap; navigation always shows the way-home cost. Stations can be founded in Mars orbit. |
+| Resources | Hematite (iron; concretions for research), subsurface and polar ice (water), ferric clay (Ceramic Composite), dust (glass), basalt. |
+| Base | Water Extractor (ice within 4 sideways / 8 down → water), Atmospheric Processor (open sky + water + power → fuel canisters or a tank), Fuel Cell Generator (backup power from fuel), Battery Bank, Hydroponic Trays take water canisters, Lab Bench and Equipment Rack. |
+| Vehicles | Pathfinder Rover (drive with WASD, sealed cab, headlights, 18–27 cargo, climbs a block) and Strider Exosuit (walks where you look, steps up blocks, mining bonus, Drill Arm sends ore to storage, Jump Jets). Battery shown on the HUD; Vehicle Charging Pads draw from the grid; Garage Console for upgrades and packing into a crate that fits a ship's hold. |
+| Exploration | Seeded abandoned sites (survey station, mining rig, cargo lander, unfinished habitat, buried lab) with data terminals; Survey Beacons (named, coloured) on a compass strip and the PDA map; Resource Detector (24 blocks; advanced 48); Emergency Shelter Pack (5×5 inflatable refuge with 5 minutes of air); Jetpack suit module. |
+| Research | Martian Geology, Water Prospecting, Atmospheric Chemistry, Vehicle Logistics, Exosuit Engineering — each from one kind of Martian find. |
+| Audio | 13 new effects and three Mars tracks (surface, storm, habitat). |
+
 ## Later stages (🛠, not started)
-New planets and systems, food and water needs, more habitat modules (lab, vehicle bay), alien flora.
+New planets and systems, food needs, more habitat modules (lab, vehicle bay), alien flora.

@@ -252,7 +252,7 @@ for k, v in status.items():
     T[f'status.starhaven.{k}'] = v
 screens = {
     'water_extractor.in': 'Canister', 'water_extractor.extra': 'Water: %s / 40',
-    'atmospheric_processor.in': 'Ice / water', 'atmospheric_processor.extra': 'Water: %s / 20',
+    'atmospheric_processor.in': 'Ice / water', 'atmospheric_processor.out': 'Fuel', 'atmospheric_processor.extra': 'Water: %s / 20',
     'fuel_cell_generator.in': 'Fuel', 'fuel_cell_generator.extra': 'Output: %s E/t'}
 for k, v in screens.items():
     T[f'screen.starhaven.{k}'] = v
@@ -282,7 +282,7 @@ vehicle = {
     'pack_garage': 'Pack for transport at a Garage Console.', 'pack_help': 'Pack into a transport crate (cargo and upgrades stay inside).',
     'pack_research': 'Needs Vehicle Logistics research.', 'battery': 'Battery %s / %s E', 'charging': 'Charging',
     'flat': 'Battery flat — charge on a pad or use a power cell', 'not_charging': 'Not charging', 'air_ok': 'Cab air: on',
-    'air_off': 'Cab air: off', 'upgrades': 'Upgrades', 'upgrades_garage': 'Upgrades (at a garage)', 'cargo': 'Cargo (%s slots)'}
+    'air_off': 'Cab air: off', 'upgrades': 'Upgrades', 'upgrades_garage': 'Upgrades (garage)', 'cargo': 'Cargo (%s slots)'}
 for k, v in vehicle.items():
     T[f'vehicle.starhaven.{k}'] = v
 hud = {

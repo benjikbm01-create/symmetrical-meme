@@ -86,6 +86,7 @@ public final class MarsWeather extends SavedData {
             case CLEARING -> CLEARING_TICKS;
         };
         left = length;
+        if (next == Phase.CALM) storms++;                    // a storm has passed (counted once, not per player)
         setDirty();
         for (ServerPlayer p : mars.players()) {
             switch (next) {
@@ -97,10 +98,7 @@ public final class MarsWeather extends SavedData {
                 }
                 case STORM -> p.displayClientMessage(Component.translatable("message.starhaven.storm_start").withStyle(ChatFormatting.RED), false);
                 case CLEARING -> p.displayClientMessage(Component.translatable("message.starhaven.storm_clearing").withStyle(ChatFormatting.AQUA), false);
-                case CALM -> {
-                    storms++;
-                    Milestones.award(p, "dust_storm");
-                }
+                case CALM -> Milestones.award(p, "dust_storm");
             }
         }
         sync(mars);

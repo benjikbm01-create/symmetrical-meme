@@ -111,6 +111,25 @@ public final class Stage3GameTests implements FabricGameTest {
         h.succeed();
     }
 
+    /**
+     * All Mars biomes can share one chunk generator: Minecraft sorts their features into one global order per step and
+     * throws "Feature order cycle" on the first Mars chunk if two biomes list the same features in different orders.
+     */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void marsBiomeFeatureOrder(GameTestHelper h) {
+        var biomes = h.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME);
+        java.util.List<Holder<Biome>> mars = new java.util.ArrayList<>();
+        biomes.holders().filter(b -> b.key().location().getNamespace().equals(Starhaven.MOD_ID)).forEach(mars::add);
+        check(mars.size() >= 7, "Mars biomes registered: " + mars.size());
+        try {
+            var steps = net.minecraft.world.level.biome.FeatureSorter.buildFeaturesPerStep(mars, b -> b.value().getGenerationSettings().features(), true);
+            check(!steps.isEmpty(), "feature steps");
+        } catch (IllegalStateException e) {
+            throw new GameTestAssertException("Mars biome features in conflicting order: " + e.getMessage());
+        }
+        h.succeed();
+    }
+
     /** Mars needs preparation: research, a ship that can carry the fuel, and a heat shield to land. */
     @GameTest(template = EMPTY_STRUCTURE)
     public void marsTravelRequirements(GameTestHelper h) {

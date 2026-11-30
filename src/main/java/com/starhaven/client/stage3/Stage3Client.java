@@ -97,8 +97,9 @@ public final class Stage3Client {
     /** Dust carried on the wind around the player (more in a storm; a few motes on calm days). */
     private static void dust(Minecraft mc, LocalPlayer player) {
         float i = ClientWeatherView.intensity();
-        int count = i > 0.02f ? (int) (i * 45) : (mc.level.random.nextInt(6) == 0 ? 1 : 0);
-        DustParticleOptions dust = new DustParticleOptions(new Vector3f(0.84f, 0.56f, 0.36f), 1.6f + i);
+        // fine motes, many of them, blown along by the wind (big particles read as confetti, not dust)
+        int count = i > 0.02f ? (int) (i * 70) : (mc.level.random.nextInt(6) == 0 ? 1 : 0);
+        DustParticleOptions dust = new DustParticleOptions(new Vector3f(0.80f, 0.55f, 0.36f), 0.45f + 0.35f * i);
         for (int k = 0; k < count; k++) {
             double x = player.getX() + (mc.level.random.nextDouble() - 0.5) * 24;
             double y = player.getY() + mc.level.random.nextDouble() * 8 - 1;

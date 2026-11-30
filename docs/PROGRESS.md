@@ -1,6 +1,6 @@
 # Progress
 
-Version **0.2.0-stage2** (Stage 1: 0.1.0-stage1, released). ✅ = implemented and exercised by a test in `TESTING.md`;
+Version **0.3.0-stage3** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2). ✅ = implemented and exercised by a test in `TESTING.md`;
 🛠 = planned, not in the game.
 
 ## Checkpoints
@@ -72,12 +72,57 @@ Connector, Greenhouse, Foundation Deck.
 **New controls**: R (rebindable, "Rotate habitat module") while holding the Habitat Builder. Everything else is
 right-click, sneak-right-click, jump/sneak (spacewalk up/down) and screen buttons.
 
+## Stage 3 (0.3.0-stage3) — Mars, planetary vehicles, exploration
+| | Checkpoint | State |
+|---|---|---|
+| 3A | Cockpit first-person view fixed for every seated vehicle (generated seats, glass, `check_cockpit`) | ✅ |
+| 3B | Mars and Mars orbit: terrain, six regions, sky, cold, radiation, dust storms, travel, Heat Shield | ✅ |
+| 3C | Pathfinder Rover and Strider Exosuit: driving/walking, battery, cargo, upgrades, charging, packing | ✅ |
+| 3D | Exploration: abandoned sites, Survey Beacons, compass + PDA map, Resource Detectors, shelter, jetpack | ✅ |
+| 3E | Martian base: water extraction, atmospheric processor (fuel), fuel cell, battery bank, greenhouse water, furniture | ✅ |
+| 3F | Research (5 Mars topics), blueprints, Mars orbit stations, refuelling and the way home | ✅ |
+| 3G | Art, models, sounds, music, hints, PDA, advancements | ✅ |
+| 3H | Verification, JAR | ✅ (see TESTING.md) |
+
+**New blocks**: Martian Regolith · Martian Dust · Martian Rock · Layered Sediment · Martian Basalt · Volcanic Cinder ·
+Polar Ice · Subsurface Ice · Hematite Ore · Ferric Clay · Water Extractor · Atmospheric Processor · Fuel Cell
+Generator · Battery Bank · Vehicle Charging Pad · Garage Console · Survey Beacon · Lab Bench · Equipment Rack (and,
+placed by the shelter only: Shelter Wall, Shelter Core).
+
+**New items**: Raw Hematite · Hematite Concretion · Ceramic Composite · Sample Canister · Atmospheric Sample · Survey
+Records · Vehicle Bay Schematics · Exosuit Actuator Data · Water Canister · Pathfinder Rover Kit · Strider Exosuit Kit ·
+Packed Pathfinder Rover · Packed Strider Exosuit · rover upgrades (Rover Battery Cell, Cargo Rack, Torque Motors,
+Floodlights, Scanner Mast) · exosuit upgrades (Drill Arm, Jump Jets, Storage Pods, Thermal Plating, Exosuit Battery) ·
+Resource Detector · Advanced Resource Detector · Emergency Shelter Pack · Jetpack (suit module) · Portable Power Cell.
+Lunar Ice Crystal is now called **Ice Crystal** (same id; Moon and Mars ice).
+
+**New vehicles**: Pathfinder Rover (24,000 E, 27 cargo with the rack, 1.05-block step-up, sealed cab) and Strider
+Exosuit (30,000 E, 18 storage, walks up blocks, ×5 mining, +1 reach; Drill Arm ×25 and +3 reach, drops into storage).
+
+**New places**: Mars (0.38 g, unbreathable, cold nights and polar cold, radiation, dust storms; plains, canyons,
+highlands, polar cap, volcanic fields, dust basin) and Mars orbit (station founding, Mars below).
+
+**Research**: Martian Geology (2 Hematite Concretions), Water Prospecting (Survey Records), Atmospheric Chemistry
+(Atmospheric Sample), Vehicle Logistics (Vehicle Bay Schematics, needs Rover Systems), Exosuit Engineering (Exosuit
+Actuator Data, needs Rover Systems).
+
+**Advancements** (13, all optional): Starhaven, Workshop, Footprints, A Foothold in Orbit, The Red Planet, Above the
+Dust, Wheels, Walking Tall, Somebody Was Here, Areologist, Liquid Assets, Weathered, Home Under a Butterscotch Sky.
+
+**Controls**: rover — W/S drive, A/D steer, Space brake, E vehicle screen, Shift leave. Exosuit — WASD walk (turns
+where you look), Space jump (hold for Jump Jets), mine as usual, E screen, Shift leave. Jetpack — hold Space in the
+air. Everything else is right-click (beacons: right-click to rename/recolour; Resource Detector: right-click to pulse,
+sneak-right-click to pick the target).
+
 ## Known limitations
 - Sounds in vacuum are not muffled.
 - Moon craters follow a fixed layout, identical in every world (not seeded).
 - No camera shake or countdown on launch.
 - The Moon shares Earth's day/night cycle (solar panels stop at night; batteries carry you through); orbits are
   always sunlit.
-- Destinations are the Earth–Moon system only (Earth, Earth orbit, Moon, lunar orbit).
+- Destinations: Earth, Earth orbit, Moon, lunar orbit, Mars, Mars orbit.
+- No Vehicle Bay habitat module (dropped, see DECISIONS 31): the garage is a Garage Console plus Charging Pads.
+- Vehicles are driven by the client (like boats); a lagging client can briefly see a vehicle stutter.
+- Martian days have the same length as Earth days.
 - The Kestrel has no walkable interior (by design); only the Wayfarer does.
 - Stations in lunar orbit work the same as in Earth orbit; the telescope's survey is their only unique use so far.

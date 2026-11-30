@@ -179,6 +179,7 @@ ore('ferric_clay', ['starhaven:mars_dust', 'starhaven:mars_regolith', 'starhaven
     'starhaven:ferric_clay', 24)
 placed('ferric_clay', 'ferric_clay', 3, 30, 100)
 placed('ferric_clay_rich', 'ferric_clay', 7, 20, 100)
+ORE_ORDER = ['hematite_ore', 'hematite_ore_rich', 'subsurface_ice', 'subsurface_ice_rich', 'ferric_clay', 'ferric_clay_rich']
 write('worldgen/configured_feature/mars_boulders.json', {'type': 'starhaven:mars_boulders', 'config': {}})
 write('worldgen/placed_feature/mars_boulders.json', {'feature': 'starhaven:mars_boulders', 'placement': [
     {'type': 'minecraft:count', 'count': 2}, {'type': 'minecraft:in_square'},
@@ -236,7 +237,9 @@ REGIONS = {
 }
 for name, (fog, sky, ores, deco, carvers) in REGIONS.items():
     features = [[] for _ in range(11)]
-    features[6] = [f'starhaven:{o}' for o in ores]
+    # One global order for every biome: Minecraft refuses feature lists that disagree between biomes
+    # ("Feature order cycle") when it generates the first chunk.
+    features[6] = [f'starhaven:{o}' for o in sorted(ores, key=ORE_ORDER.index)]
     features[9] = [f'starhaven:{d}' for d in deco]
     features[10] = ['starhaven:mars_site']
     write(f'worldgen/biome/{name}.json', {

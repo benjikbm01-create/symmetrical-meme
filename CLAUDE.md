@@ -15,11 +15,19 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest2          # same world after a restart: persistence checks
 ./gradlew runSelftest3          # Stage 2 loop (on a world left by phase 1, ideally from the Stage 1 build)
 ./gradlew runSelftest4          # Stage 2 after a restart
-xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first)
+./gradlew runSelftest5          # Stage 3 loop: Mars journey, base, vehicles, storm, Mars orbit, home (world left by phase 4)
+./gradlew runSelftest6          # Stage 3 after a restart
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
+                                # which set runs depends on the expect-*.properties / cockpit-shots marker in build/clientrun)
 python3 tools/art/generate_textures.py                              # regenerate textures + docs/art/contact_sheet.png
 python3 tools/art/generate_textures_stage2.py                       # Stage 2 textures/models + contact_sheet_stage2.png
 python3 tools/art/generate_ship_textures.py                         # ship models (Skylark, Kestrel, Wayfarer) + ShipGeometry.java
+python3 tools/art/generate_vehicle_models.py                        # rover + exosuit models, VehicleGeometry/VehicleSeats.java
+python3 tools/art/generate_textures_stage3.py                       # Stage 3 textures/models + contact_sheet_stage3.png
+python3 tools/data/generate_mars_data.py                            # Mars dimension, terrain, biomes, ores (datapack JSON)
+python3 tools/data/generate_stage3_data.py                          # Stage 3 loot, tags, smelting, advancements, lang
 python3 tools/audio/generate_audio.py                               # sound effects + music (ffmpeg/libvorbis)
+python3 tools/audio/generate_audio_stage3.py                        # Stage 3 effects + Mars music
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 
@@ -31,6 +39,10 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
 - Exclusions: no NPC crew/companions, no automated interplanetary cargo, no remote base management or remote
   inventories, no unloaded/offline production, no permanent force-loading, no manual piloting or seamless atmospheric
   entry, no orbital mechanics simulation, no mandatory story/quests, no large-scale combat.
+- Vehicles you sit in (spacecraft, rover, exosuit) implement `CockpitVehicle`, and their models must pass
+  `check_cockpit` in `tools/art/generate_ship_textures.py` (clear first-person view through glass). Seats are generated.
+- Mars biomes must list shared features in one global order (`ORE_ORDER` in `generate_mars_data.py`); the GameTest
+  `marsBiomeFeatureOrder` guards it.
 - Machines pause when unloaded. Habitats/ships keep exactly one authoritative copy of their state (no duplication).
 - Art: deliberate original pixel art via `tools/art` (clean white panels, coloured accents, dark mechanics, lit
   displays). Preview on `docs/art/contact_sheet.png` before batches. No noise textures, no recolours, no copied assets.
@@ -39,4 +51,5 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
 - **Always commit the built JAR** to `release/starhaven-<version>.jar` (copy it from `build/libs/` after `./gradlew build`).
 
 ## Docs
-`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`.
+`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`, and the id
+contracts `STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`.

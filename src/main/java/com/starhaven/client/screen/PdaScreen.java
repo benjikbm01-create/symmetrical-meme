@@ -41,6 +41,12 @@ public class PdaScreen extends Screen {
         super(Component.translatable("item.starhaven.pda"));
     }
 
+    /** Opens on the Map tab. */
+    public static PdaScreen map() {
+        lastTab = Tab.MAP;
+        return new PdaScreen();
+    }
+
     @Override
     protected void init() {
         left = (width - W) / 2;
@@ -186,7 +192,7 @@ public class PdaScreen extends Screen {
         if (tab == Tab.MAP) drawMap(g, dx + 6, textEnd + 4, dw - 12, ly + lh - 6 - (textEnd + 4));
     }
 
-    /** A small top-down chart of the known places around you (north up, 256 blocks to the edge). */
+    /** A small top-down chart of the known places around you (north up; the scale fits the farthest of them). */
     private void drawMap(GuiGraphics g, int x, int y, int w, int h) {
         if (h < 30) return;
         int size = Math.min(w, h);
@@ -196,21 +202,29 @@ public class PdaScreen extends Screen {
             g.fill(mx + size * i / 4, my, mx + size * i / 4 + 1, my + size, 0xFF16283A);
             g.fill(mx, my + size * i / 4, mx + size, my + size * i / 4 + 1, 0xFF16283A);
         }
-        double scale = size / 512.0;
         var player = minecraft.player;
-        List<Entry> entries = entries();
-        int index = 0;
-        for (net.minecraft.nbt.Tag t : com.starhaven.client.stage3.Stage3Client.waypoints.getList("points", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+        var points = com.starhaven.client.stage3.Stage3Client.waypoints.getList("points", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        // the scale fits the farthest known place (32 to 1,024 blocks to the edge), so a base close by is not one dot
+        double far = 0;
+        for (net.minecraft.nbt.Tag t : points) {
+            var p = (net.minecraft.nbt.CompoundTag) t;
+            double d = Math.max(Math.abs(p.getInt("x") - player.getX()), Math.abs(p.getInt("z") - player.getZ()));
+            if (d <= 2000) far = Math.max(far, d);
+        }
+        int range = 32;
+        while (range < far * 1.1 && range < 1024) range *= 2;
+        double scale = size / (2.0 * range);
+        for (net.minecraft.nbt.Tag t : points) {
             var p = (net.minecraft.nbt.CompoundTag) t;
             double ddx = p.getInt("x") - player.getX(), ddz = p.getInt("z") - player.getZ();
             int px = mx + size / 2 + (int) (ddx * scale), py = my + size / 2 + (int) (ddz * scale);
             px = Math.max(mx + 1, Math.min(mx + size - 3, px));
             py = Math.max(my + 1, Math.min(my + size - 3, py));
             g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF000000 | p.getInt("c"));
-            index++;
         }
         g.fill(mx + size / 2 - 1, my + size / 2 - 1, mx + size / 2 + 2, my + size / 2 + 2, UiTheme.ORANGE);
         g.drawString(font, "N", mx + size / 2 - 2, my + 2, UiTheme.TEXT_DIM, false);
+        g.drawString(font, Component.translatable("pda.starhaven.map_scale", range), mx + 2, my + size - 9, UiTheme.TEXT_DIM, false);
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.starhaven.client.screen.PdaScreen;
 import com.starhaven.habitat.ModuleType;
 import com.starhaven.machine.FuelRefineryBlockEntity;
 import com.starhaven.network.ModNetwork;
+import com.starhaven.registry.ModBlocks;
 import com.starhaven.registry.ModDataComponents;
 import com.starhaven.registry.ModItems;
 import com.starhaven.ship.SkylarkEntity;
@@ -73,6 +74,7 @@ public final class ClientShots implements ClientModInitializer {
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
         if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
         else plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -110,7 +112,7 @@ public final class ClientShots implements ClientModInitializer {
         if (!step.ready().getAsBoolean()) {
             // A step that never becomes ready is reported and skipped, so one problem does not cost the other shots.
             if (++stuck % 200 == 0) Starhaven.LOG.warn("[clientshot] waiting {} ticks; screen {}", stuck, mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
-            if (stuck > 600) {
+            if (stuck > 1500) {
                 Starhaven.LOG.error("[clientshot] step never became ready; skipped");
                 steps.poll();
                 stuck = 0;
@@ -267,11 +269,11 @@ public final class ClientShots implements ClientModInitializer {
         then(5, inWorld, () -> onServer(p -> go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 4, ROOM_MIN.getZ() + 19.5, 210, 15)));
         then(100, inWorld, () -> shot("15_moon_base"));
         then(5, inWorld, () -> onServer(p -> {
-            p.serverLevel().setDayTime(13800);
+            p.server.overworld().setDayTime(13800);
         }));
         then(60, inWorld, () -> shot("16_moon_base_dusk"));
         then(5, inWorld, () -> onServer(p -> {
-            p.serverLevel().setDayTime(3000);
+            p.server.overworld().setDayTime(3000);
             hand(p, ModItems.PDA);
             go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 6.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 6.5, 135, 12);
         }));
@@ -566,6 +568,311 @@ public final class ClientShots implements ClientModInitializer {
         then(20, inWorld, () -> look(-90, 10));
         then(20, inWorld, () -> shot("cp_exit_beside_ship"));
         then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ Stage 3: Mars
+
+    private static java.util.Properties stage3() {
+        java.util.Properties p = new java.util.Properties();
+        try (var r = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of("selftest-expect-stage3.properties"))) {
+            p.load(r);
+        } catch (java.io.IOException e) {
+            Starhaven.LOG.error("[clientshot] selftest-expect-stage3.properties missing", e);
+        }
+        return p;
+    }
+
+    private static BlockPos pos(String s) {
+        String[] a = s.split(",\\s*");
+        return new BlockPos(Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim()), Integer.parseInt(a[2].trim()));
+    }
+
+    private static ServerLevel marsLevel(ServerPlayer p) {
+        return p.server.getLevel(Planets.MARS_KEY);
+    }
+
+    /** Teleports to (x, z) on Mars, `up` blocks above the ground. */
+    private static void overMars(ServerPlayer p, int x, int z, int up, float yaw, float pitch) {
+        ServerLevel m = marsLevel(p);
+        m.getChunk(x >> 4, z >> 4);
+        int y = m.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+        p.teleportTo(m, x + 0.5, y + up, z + 0.5, yaw, pitch);
+    }
+
+    /** The nearest column of each Mars region around (x, z) (searched on the biome source, no chunks needed). */
+    private static java.util.Map<String, int[]> regionsAround(ServerLevel m, int x, int z) {
+        java.util.Map<String, int[]> found = new java.util.TreeMap<>();
+        var rs = m.getChunkSource().randomState();
+        var source = m.getChunkSource().getGenerator().getBiomeSource();
+        for (int r = 0; r <= 40; r++) {
+            for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                int bx = x + dx * 48, bz = z + dz * 48;
+                String id = source.getNoiseBiome(bx >> 2, 16, bz >> 2, rs.sampler()).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+                if (found.containsKey(id)) continue;
+                // the middle of the region, not its edge: all four neighbours 64 blocks away agree
+                boolean inside = true;
+                for (int[] o : new int[][]{{64, 0}, {-64, 0}, {0, 64}, {0, -64}}) {
+                    String n = source.getNoiseBiome((bx + o[0]) >> 2, 16, (bz + o[1]) >> 2, rs.sampler()).unwrapKey().map(k -> k.location().getPath()).orElse("?");
+                    if (!n.equals(id)) inside = false;
+                }
+                if (inside) found.put(id, new int[]{bx, bz});
+            }
+        }
+        return found;
+    }
+
+    private void planStage3() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        java.util.Properties e = stage3();
+        BlockPos room = pos(e.getProperty("roomMin"));
+        BlockPos beacon = pos(e.getProperty("beacon"));
+        BlockPos extractor = pos(e.getProperty("extractor"));
+        BlockPos exoPos = pos(e.getProperty("exosuitPos"));
+        BlockPos garage = pos(e.getProperty("garage", "10, 47, -23"));
+        int marsStation = Integer.parseInt(e.getProperty("marsStation"));
+        java.util.Map<String, int[]> regions = new java.util.TreeMap<>();
+        var MARS = Planets.MARS_KEY;
+
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            for (Item item : List.of(ModItems.RESOURCE_DETECTOR, ModItems.PDA, ModItems.SURVEY_BEACON, ModItems.SAMPLE_CANISTER,
+                ModItems.EMERGENCY_SHELTER_PACK, ModItems.PATHFINDER_ROVER_KIT, ModItems.WATER_CANISTER, ModItems.FUEL_CANISTER)) {
+                p.getInventory().add(new ItemStack(item));
+            }
+            ItemStack tank = new ItemStack(ModItems.OXYGEN_TANK);
+            Oxygen.setStored(tank, Oxygen.capacity(tank));
+            p.getInventory().add(tank);
+            ServerLevel m = marsLevel(p);
+            p.server.overworld().setDayTime(1500);
+            com.starhaven.mars.MarsWeather.get(m).enter(m, com.starhaven.mars.MarsWeather.Phase.CALM);
+            regions.putAll(regionsAround(m, room.getX(), room.getZ()));
+            Starhaven.LOG.info("[clientshot] Mars regions near the base: {}", regions.keySet());
+            // generate the region views in the background while the base shots run
+            for (int[] at : regions.values()) {
+                var c = new net.minecraft.world.level.ChunkPos(new BlockPos(at[0], 0, at[1]));
+                m.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED, c, 3, c);   // no timeout
+            }
+            overMars(p, room.getX() - 14, room.getZ() + 18, 6, 215, 14);
+        }));
+        then(240, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_01_base_morning"));
+        then(5, inWorld, () -> onServer(p -> overMars(p, room.getX() - 30, room.getZ() + 40, 30, 200, 18)));
+        then(160, inWorld, () -> shot("m_02_base_from_above"));
+        // the sky through the day
+        then(5, inWorld, () -> onServer(p -> { p.server.overworld().setDayTime(6000); overMars(p, room.getX(), room.getZ() + 30, 3, 180, -35); }));
+        then(80, inWorld, () -> shot("m_03_sky_noon"));
+        then(5, inWorld, () -> onServer(p -> { p.server.overworld().setDayTime(12150); overMars(p, room.getX(), room.getZ() + 30, 3, 90, -6); }));
+        then(60, inWorld, () -> shot("m_04_blue_sunset"));
+        then(5, inWorld, () -> onServer(p -> { p.server.overworld().setDayTime(17500); overMars(p, room.getX(), room.getZ() + 30, 3, 0, -45); }));
+        then(60, inWorld, () -> shot("m_05_night_sky"));
+        then(5, inWorld, () -> onServer(p -> { p.server.overworld().setDayTime(14500); overMars(p, room.getX() - 14, room.getZ() + 18, 6, 215, 14); }));
+        then(60, inWorld, () -> shot("m_06_base_night_lights"));
+        then(5, inWorld, () -> onServer(p -> p.server.overworld().setDayTime(3500)));
+        // the regions
+        String[] names = {"mars_plains", "mars_canyons", "mars_highlands", "mars_polar", "mars_volcanic", "mars_dust_basin"};
+        for (int i = 0; i < names.length; i++) {
+            String n = names[i];
+            int k = i;
+            then(5, inWorld, () -> {
+                int[] at = regions.get(n);
+                if (at != null) target = new int[]{at[0], at[1]};
+                onServer(p -> {
+                    if (at == null) { Starhaven.LOG.warn("[clientshot] no {} within reach", n); return; }
+                    overMars(p, at[0], at[1], 24, 135 + k * 40, 22);
+                });
+            });
+            then(60, () -> arrived() && chunksAround(), () -> shot("m_1" + k + "_region_" + n.substring(5)));
+        }
+        // a dust storm at the base
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel m = marsLevel(p);
+            com.starhaven.mars.MarsWeather.get(m).enter(m, com.starhaven.mars.MarsWeather.Phase.WARNING);
+            overMars(p, room.getX() - 14, room.getZ() + 18, 4, 215, 10);
+        }));
+        then(60, ClientShots::chunksAround, () -> gui(true));
+        then(10, inWorld, () -> {
+            Starhaven.LOG.info("[clientshot] client weather: phase {} intensity {}", com.starhaven.mars.ClientWeatherView.phase(), com.starhaven.mars.ClientWeatherView.intensity());
+            shot("m_20_storm_warning_hud");
+        });
+        then(5, inWorld, () -> onServer(p -> com.starhaven.mars.MarsWeather.get(marsLevel(p)).enter(marsLevel(p), com.starhaven.mars.MarsWeather.Phase.STORM)));
+        then(5, () -> com.starhaven.mars.ClientWeatherView.intensity() > 0.95f, () -> gui(false));
+        then(20, inWorld, () -> shot("m_21_dust_storm"));
+        then(5, inWorld, () -> gui(true));
+        then(10, inWorld, () -> shot("m_22_dust_storm_hud"));
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel m = marsLevel(p);
+            com.starhaven.mars.MarsWeather.get(m).enter(m, com.starhaven.mars.MarsWeather.Phase.CALM);
+            var site = com.starhaven.mars.MarsSites.nearest(m.getSeed(), room.getX(), room.getZ(), 3, com.starhaven.mars.MarsSites.Kind.CARGO);
+            if (site != null) overMars(p, site.x() - 10, site.z() + 10, 7, 225, 25);
+        }));
+        then(200, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_23_site_cargo"));
+        then(5, inWorld, () -> onServer(p -> {
+            var site = com.starhaven.mars.MarsSites.nearest(marsLevel(p).getSeed(), room.getX(), room.getZ(), 3, com.starhaven.mars.MarsSites.Kind.SURVEY);
+            if (site != null) overMars(p, site.x() - 10, site.z() + 10, 7, 225, 25);
+        }));
+        then(200, inWorld, () -> shot("m_24_site_survey"));
+        // inside the habitat, HUD
+        then(5, inWorld, () -> onServer(p -> {
+            var m = marsLevel(p);
+            var mod = com.starhaven.habitat.HabitatManager.get(m).moduleAt(room);
+            BlockPos c = mod == null ? room.offset(4, 1, 1) : com.starhaven.habitat.ModuleLayout.toWorld(mod.type, mod.rotation, mod.min, 4, 1, 1);
+            BlockPos far = mod == null ? room.offset(4, 1, 8) : com.starhaven.habitat.ModuleLayout.toWorld(mod.type, mod.rotation, mod.min, 4, 1, 8);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(far.getX() - c.getX()), far.getZ() - c.getZ()));
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.teleportTo(m, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, yaw, 10);
+        }));
+        then(80, inWorld, () -> gui(true));
+        then(10, inWorld, () -> shot("m_25_habitat_interior"));
+        // machines
+        then(5, inWorld, () -> onServer(p -> {
+            var m = marsLevel(p);
+            p.teleportTo(m, extractor.getX() + 0.5, extractor.getY() + 1, extractor.getZ() + 3.5, 180, 30);
+            if (m.getBlockEntity(extractor) instanceof MenuProvider mp) p.openMenu(mp);
+        }));
+        then(40, inWorld, () -> shot("m_26_water_extractor"));
+        then(5, inWorld, () -> onServer(p -> {
+            p.closeContainer();
+            var m = marsLevel(p);
+            if (m.getBlockEntity(extractor.west()) instanceof MenuProvider mp) p.openMenu(mp);
+        }));
+        then(40, inWorld, () -> shot("m_27_atmospheric_processor"));
+        then(5, inWorld, () -> onServer(p -> {
+            p.closeContainer();
+            hand(p, ModItems.PDA);
+            p.teleportTo(marsLevel(p), extractor.getX() - 4.5, extractor.getY() + 3, extractor.getZ() - 5.5, -40, 28);
+        }));
+        then(40, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_28_machines_outside"));
+        then(5, inWorld, () -> gui(true));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(PdaScreen.map()));
+        then(60, inWorld, () -> shot("m_29_pda_map"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        // detector and compass
+        then(5, inWorld, () -> onServer(p -> {
+            p.teleportTo(marsLevel(p), beacon.getX() + 0.5, beacon.getY(), beacon.getZ() + 6.5, 180, 15);
+            hand(p, ModItems.RESOURCE_DETECTOR);
+            com.starhaven.explore.Detector.pulse(p, ModBlocks.HEMATITE_ORE, 24);
+        }));
+        then(30, inWorld, () -> shot("m_30_detector_compass_beacon"));
+        // the rover: a fresh one at the base, every seat direction
+        then(5, inWorld, () -> onServer(p -> {
+            var m = marsLevel(p);
+            BlockPos g = garage;   // the levelled garage spot (9×9, clear 5 high)
+            var rover = com.starhaven.registry.ModEntities.ROVER.create(m);
+            rover.moveTo(g.getX() + 0.5, g.getY(), g.getZ() + 0.5, 200, 0);
+            m.addFreshEntity(rover);
+            rover.setEnergy(rover.capacity() * 3 / 4);
+            p.teleportTo(m, g.getX() - 2.5, g.getY() + 3, g.getZ() + 4.5, -150, 25);
+        }));
+        then(60, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_31_rover"));
+        then(5, inWorld, () -> onServer(p -> {
+            var rv = p.serverLevel().getEntitiesOfClass(com.starhaven.vehicle.RoverEntity.class, p.getBoundingBox().inflate(20));
+            if (!rv.isEmpty()) p.startRiding(rv.getFirst(), true);
+        }));
+        vehicleViews("rover", inWorld);
+        then(5, inWorld, () -> onServer(p -> { if (p.getVehicle() instanceof com.starhaven.vehicle.VehicleEntity v) v.openCustomInventoryScreen(p); }));
+        then(40, inWorld, () -> shot("m_41_rover_screen"));
+        then(5, inWorld, () -> onServer(p -> { p.closeContainer(); p.stopRiding(); }));
+        // the exosuit the self-test built
+        then(5, inWorld, () -> onServer(p -> {
+            var m = marsLevel(p);
+            p.teleportTo(m, garage.getX() + 3.5, garage.getY() + 2.5, garage.getZ() + 1.5, -75, 14);
+        }));
+        then(80, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_50_exosuit"));
+        then(5, inWorld, () -> onServer(p -> {
+            var ex = p.serverLevel().getEntitiesOfClass(com.starhaven.vehicle.ExosuitEntity.class, p.getBoundingBox().inflate(20));
+            if (!ex.isEmpty()) { ex.getFirst().setEnergy(ex.getFirst().capacity() / 2); p.startRiding(ex.getFirst(), true); }
+        }));
+        vehicleViews("exosuit", inWorld);
+        then(5, inWorld, () -> onServer(p -> p.stopRiding()));
+        // Mars orbit station with the rover on its deck, Mars below
+        then(5, inWorld, () -> onServer(p -> {
+            var st = com.starhaven.space.SpaceData.get(p.server).station(marsStation);
+            if (st == null) return;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.server.getLevel(Planets.MARS_ORBIT_KEY), st.centre.getX() - 14.5, st.centre.getY() + 8, st.centre.getZ() - 14.5, -45, 25);
+        }));
+        then(200, inWorld, () -> gui(false));
+        then(10, inWorld, () -> shot("m_60_mars_orbit_station"));
+        then(5, inWorld, () -> onServer(p -> {
+            var st = com.starhaven.space.SpaceData.get(p.server).station(marsStation);
+            if (st != null) p.teleportTo(p.server.getLevel(Planets.MARS_ORBIT_KEY), st.centre.getX() + 0.5, st.centre.getY() + 14, st.centre.getZ() - 20.5, 0, 70);
+        }));
+        then(80, inWorld, () -> shot("m_61_mars_below"));
+        // navigation from Earth orbit: Mars as a destination
+        then(5, inWorld, () -> onServer(p -> {
+            p.teleportTo(p.server.getLevel(Planets.EARTH_ORBIT_KEY), 14.5, 104, -8.5, 90, 0);
+        }));
+        then(80, inWorld, () -> onServer(p -> {
+            SkylarkEntity s = p.serverLevel().getEntitiesOfClass(SkylarkEntity.class, p.getBoundingBox().inflate(80),
+                k -> k.shipClass() == com.starhaven.space.ShipClass.KESTREL).stream().findFirst().orElse(null);
+            Starhaven.LOG.info("[clientshot] Kestrel for the navigation shot: {}", s);
+            if (s != null) p.startRiding(s, true);
+        }));
+        then(60, inWorld, () -> gui(true));
+        then(5, inWorld, () -> onServer(com.starhaven.space.Panels::openShuttleNav));
+        then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.NavigationScreen, () -> shot("m_70_navigation_mars"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    private static volatile int[] target;
+
+    /** The camera player has reached the last teleport target (the server may still be generating it). */
+    private static boolean arrived() {
+        var pl = Minecraft.getInstance().player;
+        int[] t = target;
+        return pl != null && t != null && Math.abs(pl.getX() - t[0]) < 8 && Math.abs(pl.getZ() - t[1]) < 8;
+    }
+
+    /** The client holds the chunks around the camera (a far teleport takes a while to stream in). */
+    private static boolean chunksAround() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.screen != null) return false;
+        int cx = mc.player.blockPosition().getX() >> 4, cz = mc.player.blockPosition().getZ() >> 4;
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
+        }
+        return true;
+    }
+
+    /** First-person views in all directions from a vehicle seat, the HUD, and third person. */
+    private void vehicleViews(String n, BooleanSupplier inWorld) {
+        then(40, inWorld, () -> { camera(CameraType.FIRST_PERSON); gui(true); look(0, 6); });
+        then(20, inWorld, () -> shot("m_v_" + n + "_1_forward_hud"));
+        then(5, inWorld, () -> { gui(false); look(0, 6); });
+        then(10, inWorld, () -> shot("m_v_" + n + "_2_forward"));
+        then(5, inWorld, () -> look(-75, 8));
+        then(10, inWorld, () -> shot("m_v_" + n + "_3_left"));
+        then(5, inWorld, () -> look(75, 8));
+        then(10, inWorld, () -> shot("m_v_" + n + "_4_right"));
+        then(5, inWorld, () -> look(0, 45));
+        then(10, inWorld, () -> shot("m_v_" + n + "_5_down"));
+        then(5, inWorld, () -> look(0, -40));
+        then(10, inWorld, () -> shot("m_v_" + n + "_6_up"));
+        then(5, inWorld, () -> look(165, 10));
+        then(10, inWorld, () -> shot("m_v_" + n + "_7_behind"));
+        then(5, inWorld, () -> { look(0, 15); camera(CameraType.THIRD_PERSON_BACK); });
+        then(20, inWorld, () -> shot("m_v_" + n + "_8_third_back"));
+        then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_FRONT));
+        then(20, inWorld, () -> shot("m_v_" + n + "_9_third_front"));
+        then(5, inWorld, () -> camera(CameraType.FIRST_PERSON));
     }
 
     private static final class ResourceKeyLevelMoon {

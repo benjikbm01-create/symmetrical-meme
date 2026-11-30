@@ -45,6 +45,12 @@ public final class Stage3Events {
                 Waypoints.get(level).forget(entity.getUUID());
             }
         });
+        // logging in on Mars: the HUD needs the weather now, not at the next periodic sync
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (handler.player.serverLevel().dimension().equals(Planets.MARS_KEY)) {
+                server.execute(() -> com.starhaven.mars.MarsWeather.get(handler.player.serverLevel()).sync(handler.player.serverLevel()));
+            }
+        });
         net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, from, to) -> {
             if (to.dimension().equals(Planets.MARS_KEY)) {
                 com.starhaven.advancement.Milestones.award(player, "mars");

@@ -32,8 +32,11 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         UiTheme.display(g, x + 6, y + 20, imageWidth - 12, 80);
         for (Slot s : menu.slots) UiTheme.slot(g, x + s.x, y + s.y);
         String inKey = research ? "screen.starhaven.research.sample" : stage3Key() != null ? "screen.starhaven." + stage3Key() + ".in" : "screen.starhaven.crystallizer.in";
-        g.drawString(font, Component.translatable(inKey), x + 12, y + 28, UiTheme.TEXT_DIM, false);
-        if (!research && menu.slots.size() > 37) g.drawString(font, Component.translatable("screen.starhaven.crystallizer.out"), x + 108, y + 30, UiTheme.TEXT_DIM, false);
+        g.drawString(font, UiTheme.fit(font, Component.translatable(inKey).getString(), 90), x + 12, y + 28, UiTheme.TEXT_DIM, false);
+        if (!research && menu.slots.size() > 37) {
+            String outKey = stage3Key() != null ? "screen.starhaven." + stage3Key() + ".out" : "screen.starhaven.crystallizer.out";
+            g.drawString(font, Component.translatable(outKey), x + 108, y + 30, UiTheme.TEXT_DIM, false);
+        }
         int progress = menu.data(0), total = Math.max(1, menu.data(1));
         UiTheme.bar(g, x + 66, y + 48, research ? 96 : 44, 8, progress / (double) total, UiTheme.TEAL);
         int status = menu.data(2);
@@ -60,8 +63,9 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             String st = statuses[Math.max(0, Math.min(statuses.length - 1, status))];
             text = Component.translatable("status.starhaven." + key + "." + st, menu.data(5));
             ok = st.equals("working") || st.equals("standby");
-            g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), 96),
-                x + 66, y + 30, UiTheme.CYAN, false);
+            // below the slots, where it cannot run into the slot labels
+            g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), imageWidth - 24),
+                x + 12, y + 60, UiTheme.CYAN, false);
         } else {
             CrystallizerBlockEntity.Status s = CrystallizerBlockEntity.Status.values()[Math.max(0, Math.min(4, status))];
             text = Component.translatable("status.starhaven.crystallizer." + s.name().toLowerCase());

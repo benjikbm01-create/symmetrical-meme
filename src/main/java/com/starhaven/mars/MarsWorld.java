@@ -59,7 +59,13 @@ public final class MarsWorld {
         Optional<ResourceKey<Biome>> r = region(player);
         if (r.isEmpty()) return false;
         if (r.get().equals(VOLCANIC)) return false;
-        return r.get().equals(POLAR) || !player.level().isDay();
+        return r.get().equals(POLAR) || night(player.level());
+    }
+
+    /** Martian night, from the clock (the cached sky darkness lags a tick behind time changes). */
+    public static boolean night(net.minecraft.world.level.Level level) {
+        long t = level.getDayTime() % 24000;
+        return t >= 12800 && t < 23200;
     }
 
     /** Radiation on the surface is weaker than in orbit (a thin atmosphere still helps): +1 dose every 2 s. */

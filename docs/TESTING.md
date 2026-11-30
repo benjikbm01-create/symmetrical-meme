@@ -1,5 +1,111 @@
 # Testing
 
+## Stage 3 (0.3.0-stage3) — Mars, planetary vehicles, exploration
+
+Three kinds of evidence, kept apart: **automated** (GameTests and the dedicated-server survival loop, which drive the
+real game code with a scripted player), **graphical** (a real client under Xvfb taking screenshots) and **static**
+(generators that refuse bad geometry or data, and code review). Nothing below was played by a person.
+
+### GameTests — 25 tests (9 Stage 1 + 9 Stage 2 + 7 Stage 3), all passed
+`Stage3GameTests`:
+- `marsRegionsAndTerrain` — samples the Mars climate noise on a grid: all six regions occur, none rarer than 1 % or
+  above 60 %, the height varies by 40+ blocks (canyons, basins, mountains), and a ridge value of zero cuts a canyon.
+- `marsBiomeFeatureOrder` — every Mars biome lists its features in one global order (see the crash below).
+- `marsSitesAlwaysNearby` — in every 2×2 block of 256-block cells there is a survey station, a mining rig, a cargo
+  lander and a shelter or lab; deterministic from the seed.
+- `marsTravelRequirements` — Mars needs Deep-Space Navigation, enough tank capacity and (surface only) a Heat Shield;
+  the reason is explained.
+- `roverChargingPackingPersistence` — a charging pad draws from a battery (no free energy); save/load keeps battery,
+  cargo and upgrades; a packed crate carries the whole vehicle and the entity is gone.
+- `waterFuelCellProcessor` — the extractor melts nearby ice on power; a fuel cell turns one canister into 6,000 E; the
+  atmospheric processor refuses away from Mars and says why.
+- `shelterAndTrayWatering` — the shelter inflates only where it fits and gives shelter air; water canisters water
+  hydroponic trays.
+
+### Stage 3 survival loop on the Stage 2 world — `runSelftest5` → 43/43 passed
+The world left by `runSelftest3/4` (Stage 2 loop) opened with the Stage 3 build. A survival player with no client did,
+in order (`report-phase5.txt`):
+1. Stage 2 state loads (Deep-Space Navigation known, the Kestrel at dock 2). At the Earth base Fabricator: Heat
+   Shield, Orbital Station Kit, Pathfinder Rover Kit, Charging Pad, Garage Console, Resource Detector, Sample
+   Canisters, Survey Beacons, Research Station, solar panels, batteries, Oxygen Generator, panels, a fuel tank.
+2. Heat Shield fitted at the shipyard (third slot); refuelled at the depot (3,584 / 3,600).
+3. Navigation lists Mars, reachable, with a note about the way home; Earth orbit → Mars costs **1,920** (Kestrel,
+   Efficient Engine), 20 s; launch burns exactly that.
+4. Lands on Mars (1,090 ticks of real flight) on Martian dust in the canyons. Gravity 0.0304 (0.38 g), safe fall
+   distance > 7.5, outside air unbreathable, nights cold (region-aware), radiation builds within 22 ticks.
+   Regions within ~600 blocks of this landing: plains, highlands, canyons, dust basin.
+5. Atmospheric Sample collected outdoors; hematite found with `Detector.find` and mined (12 ores → 12 raw hematite, 2
+   concretions); ice mined for Ice Crystals.
+6. Survey station (196 blocks away), mining rig (196) and cargo lander (125) found from the seed; each terminal
+   gives its data (Survey Records, Exosuit Actuator Data, Vehicle Bay Schematics).
+7. A base: Fabricator, six solar panels, a battery, a Research Station; all five Mars research topics complete
+   (199 ticks each).
+8. A habitat room built with the Habitat Builder pressurises; inside, habitat air.
+9. Water Extractor over subsurface ice + Atmospheric Processor beside it: water flows and the processor makes a fuel
+   canister in 318 ticks ("Making fuel (6 water)").
+10. Rover: assembled from the kit (half charged), boarded (cab air), driven 60 blocks → **124 E** used. Charging pad
+    on a battery grid: in 100 ticks the rover gained 6,118 E and the grid lost exactly that (13,880 of 20,000 left).
+    The Garage Console opens the rover in garage mode; Cargo Rack (27 slots) and Torque Motors installed by clicking
+    the slots.
+11. Exosuit: assembled, piloted (sealed pod), block break speed 25.0 and reach 7.5 while seated; a hematite block
+    mined from the seat: drill power 25 E and the ore lands in the exosuit's storage.
+12. Dust storm: warning → storm at full strength (572 ticks): solar ×0.2; inside the habitat you breathe normally;
+    storm counted when it clears.
+13. Survey Beacon named "Ice field" shows on the waypoint list with the habitat; an Emergency Shelter Pack inflates
+    (shelter air) and packs up again.
+14. Rover packed at the garage (24,000 E, 9 hematite in slot 20) — the entity is gone; the crate goes into the
+    Kestrel's hold through the cockpit screen. Launch to found a station in Mars orbit (station kit in the hold).
+15. Docked at the new Mars-orbit station; the crate unpacks on its deck: same cargo, both upgrades, same battery.
+16. Mars-made fuel poured into the Kestrel; Mars orbit → Earth orbit dock 2 (658 ticks), docked; the pilot never died.
+
+Harness shortcuts (logged as `harness:` lines): the main inventory is emptied at the start except two oxygen tanks;
+Stage 1 items handed over (second Fabricator, Habitat Builder, pickaxe, glass, copper); vanilla/Stage 1 parts for
+blueprints handed over; a 13×13 base patch and a 9×9 garage spot levelled; batteries placed pre-charged; the rover is
+moved along the ground because the scripted driver has no client; the Drill Arm put straight into the exosuit's slot;
+storm phases advanced directly; missing fuel canisters handed over for the trip home (the processor makes one per
+10 s, the test does not wait for all of them).
+
+### After a restart — `runSelftest6` → 5/5 passed
+All five Mars research topics kept; the Mars-orbit station kept and **exactly one** rover on its deck with the same
+UUID, battery (24,000 E), cargo and Cargo Rack; the Mars habitat still pressurised; the exosuit once, with its storage
+and Drill Arm; the "Ice field" beacon listed; the water extractor; the weather state (storm count) kept.
+
+### Real client — `runClientshots` on the world left by phase 6 (`docs/screenshots/stage3/m_*.jpg`)
+Under Xvfb at 1280×720, GUI scale 2, the camera player (flying, invulnerable) visited: the Mars base morning and from
+above; the sky at noon, at sunset and at night; the base at night with its lights; the middle of each of the six
+regions (found from the biome source, all six within ~1,900 blocks of the base); a storm warning with HUD, the storm
+itself and its HUD; a cargo lander and a survey station; the habitat interior; the Water Extractor and Atmospheric
+Processor screens and both machines outside; the PDA Map tab; the Resource Detector readout with the compass and a
+beacon; a rover and the exosuit from outside; **first person from both vehicle seats** forward (with and without
+HUD), left, right, down at the dashboard, up and behind, plus third person back and front; the rover screen; the
+Mars-orbit station with the rover on its deck and Mars below; the navigation screen listing Mars and Mars orbit.
+
+Seen and fixed after the first two runs (graphical review):
+- **Stars never rendered — on the Moon and in orbit since Stage 1, and on Mars**: the shared star quad was wound away
+  from the camera and back-face culled (the Stage 1 Moon screenshots show no stars either). Winding reversed.
+- Atmospheric Processor screen: the water line ran into the input and output labels (and the output said
+  "Crystal"); the water line moved under the slots, the output reads "Fuel".
+- Vehicle screen: "Upgrades (at a garage)" ran into the upgrade slots — shortened and clipped to fit.
+- Vehicle HUD: the controls line ran into the hotbar at GUI scale 2 — moved above the battery panel, wrapped.
+- Storm dust particles were oversized and read as confetti — now many small motes.
+- PDA map: everything near the base was one dot at a fixed ±256 m scale — the scale now fits the farthest known
+  place (±32 m to ±1,024 m) and is printed under the chart.
+- Martian sunset: the blue glow was added as light and washed out to white — now blended as colour.
+- Script issues (not game bugs): camera spots inside canyon walls, region views shot before the client had the
+  chunks, the Kestrel searched for before its chunk loaded.
+
+### Bugs found and fixed by the Stage 3 tests
+- **Mars crashed on its first chunk** ("Feature order cycle"): the canyon biome listed hematite before rich ice, the
+  polar biome the other way round. Fixed with one global ore order in `generate_mars_data.py`; the GameTest
+  `marsBiomeFeatureOrder` reproduces the crash on the old data and passes on the new.
+- **Drill Arm drops never reached the exosuit's storage**: Fabric's break event fires before vanilla spawns drops and
+  `server.execute` runs at once on the server thread. Drops are now collected on the exosuit's next tick.
+- **Storm counter** counted once per player on Mars (and not at all with nobody there); now once per storm.
+- **Cold check** used the cached day/night flag, which lags a tick behind time changes; it now reads the clock.
+- Test-harness bugs fixed on the way (not game bugs): `setDayTime` on Mars is a no-op (Mars shares the Overworld
+  clock); a synchronous load of three far sites tripped the 60 s watchdog (now async tickets); the scripted pilot
+  died of vacuum once its tanks were cleared (correct game behaviour); `takeAll` rebuilt stacks without components.
+
 ## Stage 3A — spacecraft cockpit view (and Moon falls)
 
 ### The defect, measured before the fix (real client, `runClientshots` with `build/clientrun/cockpit-shots`)

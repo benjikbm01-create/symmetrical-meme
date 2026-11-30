@@ -69,6 +69,37 @@ port, shipyard and engineering are "panels": the server sends `PanelData(kind, N
 feature builds it when its chunk generates. The telescope uses the same function to point at the nearest unvisited
 site, so no site registry is needed.
 
+## Stage 3 packages
+| Package | Responsibility |
+|---|---|
+| `world` | adds `MarsTerrain` (height density function from continent/erosion/canyon/latitude/volcanism noises; `region()` classifies a column into one of six regions) and the `starhaven:mars` biome source that reads the same climate, so terrain shape and region always agree. `Planets` now has six places (+ Mars, Mars orbit) and a 6×6 fuel table. |
+| `mars` | `MarsWorld` (features: boulders, sites; cold/radiation rules), `MarsSites` (one site per 256×256 cell; in every 2×2 block of cells one each of survey station, mining rig, cargo lander, and an unfinished habitat or buried lab), `MarsWeather` (SavedData on the Mars level: CALM → WARNING → STORM → CLEARING; paused with nobody on Mars; synced by the `Weather` payload), `ClientWeatherView`. |
+| `vehicle` | `VehicleEntity` (shared base: battery, cargo, 3 upgrade slots, headlights, charging flag, seat from `VehicleSeats`, `CockpitVehicle`), `RoverEntity`, `ExosuitEntity`, `VehicleControls` (client input → `VehicleControls.Input`), `VehicleMenu`, `VehicleUpgrade`, `Garage` (console, `near()`), `ChargingPadBlock(Entity)`, `VehicleKitItem`, `PackedVehicleItem`, `PowerCellItem`. |
+| `explore` | `Detector` (nearest target block using palette checks per section), `ResourceDetectorItem`, `Waypoints` (beacons, habitats, vehicles, ships, docks, visited sites → compass and PDA map), `SurveyBeaconBlock(Entity)`, `ShelterPackItem`/`ShelterCoreBlock(Entity)`, `Jetpack`. |
+| `machine` | adds `ProcessMachine` (shared menu/status base), `WaterExtractorBlockEntity`, `AtmosphericProcessorBlockEntity`, `FuelCellBlockEntity`; `BatteryBlockEntity` gains per-block capacity (Battery Bank). |
+| `advancement` | `Milestones.award(player, id)`: advancements with a single impossible criterion granted from code. |
+| `client.stage3` | `Stage3Client` (input, receivers, jetpack thrust, dust particles, storm sound), `Stage3Hud` (vehicle panel, storm banner, compass, detector readout, jetpack gauge), `VehicleScreen`, `BeaconScreen`; `client.vehicle.VehicleRenderers`; `client.sky.MarsSky`. |
+| `mixin.client` | `CameraMixin` (third-person distance per vehicle), `FogRendererMixin` (Mars storm fog), `MinecraftMusicMixin` (storm/habitat music on Mars). |
+
+### Vehicles
+Movement is boat-style: the controlling client moves the entity from its input (`VehicleControls.Input`) and the
+server accepts the position; the server charges energy from the position change each tick and stops a flat vehicle.
+State (energy, upgrade mask, headlights, charging) is synced entity data; cargo and upgrades are containers saved in
+the entity NBT. Packing (`VehicleMenu.BUTTON_PACK`, only near a Garage Console, needs Vehicle Logistics) writes the
+whole NBT into a `PackedVehicleItem`'s custom data and discards the entity in the same tick; unpacking spawns it from
+that data. Upgrade slots are editable only in garage mode (a Garage Console within 10 blocks).
+
+### Mars travel and fuel
+`Travel.marsProblem()` explains why a Mars destination is unavailable (research, fuel capacity, Heat Shield for the
+surface). The navigation entry carries a `note` with the cost of the way home. Fuel on Mars comes from the Atmospheric
+Processor (needs open sky, power and water; 100 fuel per 4 water) feeding canisters or an adjacent Fuel Storage Tank.
+
+### Cockpit standard (3A)
+Every seated vehicle implements `CockpitVehicle` (seat offset, `cameraDistance()`). Seats are generated from model
+geometry by `tools/art` (`CockpitSeats.java`, `VehicleSeats.java`), and the generator refuses to write a model whose
+seated eye fails `check_cockpit` (eye clearance 2.5 texels, forward cone ±24° yaw / −10…+20° pitch and side cones
+through glass only, head clearance). Glass is a separate model group drawn with `entityTranslucentCull`.
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the
@@ -77,6 +108,8 @@ site, so no site registry is needed.
 - **Habitats**: one `HabitatManager` SavedData per dimension; hull blocks are unbreakable and drop nothing, so the
   materials exist either as items or as a registered module, never both.
 - **Machines**: block entities; they only tick in loaded chunks (no offline production, no chunk loading).
+- **Vehicles**: one rover/exosuit entity, or one packed crate carrying its NBT, never both.
+- **Mars weather and waypoints**: one SavedData each (weather on the Mars level, waypoints world-wide).
 - **Stations/docks/vessels**: one `SpaceData` record each; docks and stations are re-derived from blocks where they
   exist (a port re-registers itself if its record is missing).
 

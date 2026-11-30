@@ -98,6 +98,7 @@ public class ExosuitEntity extends VehicleEntity {
             return;
         }
         if (boostTicks > 0) boostTicks--;
+        if (!drilled.isEmpty()) collectDrilled();
         if (driver() instanceof ServerPlayer sp) {
             applyPilotBonuses(sp, true);
             double moved = new Vec3(getX() - xo, 0, getZ() - zo).length();
@@ -143,6 +144,9 @@ public class ExosuitEntity extends VehicleEntity {
         com.starhaven.advancement.Milestones.award(player, "exosuit");
     }
 
+    /** Blocks mined this tick whose drops the Drill Arm collects on the next tick (vanilla spawns drops after the event). */
+    private final java.util.List<net.minecraft.core.BlockPos> drilled = new java.util.ArrayList<>();
+
     /**
      * After the pilot mines a block: the drill costs power, and with the Drill Arm the drops go into storage (what does
      * not fit stays on the ground).
@@ -151,14 +155,18 @@ public class ExosuitEntity extends VehicleEntity {
         drain(has(VehicleUpgrade.DRILL_ARM) ? 25 : 10);
         if (!has(VehicleUpgrade.DRILL_ARM)) return;
         level().playSound(null, pos, ModSounds.EXOSUIT_DRILL, SoundSource.NEUTRAL, 0.5f, 1.0f);
-        net.minecraft.server.level.ServerLevel level = pilot.serverLevel();
-        level.getServer().execute(() -> {
-            for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1.5))) {
+        drilled.add(pos.immutable());
+    }
+
+    private void collectDrilled() {
+        for (net.minecraft.core.BlockPos pos : drilled) {
+            for (ItemEntity item : level().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1.5))) {
                 ItemStack rest = cargo.addItem(item.getItem().copy());
                 if (rest.isEmpty()) item.discard();
                 else item.setItem(rest);
             }
-        });
+        }
+        drilled.clear();
     }
 
     @Override

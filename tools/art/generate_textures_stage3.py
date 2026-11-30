@@ -53,7 +53,7 @@ X = g2.X
 # Ramps: [outline/darkest, dark, mid, light, highlight]. One job per ramp.
 M_SOIL = [hexc('3c1a10'), hexc('692c1a'), hexc('8a3c22'), hexc('a24e2c'), hexc('b9653a')]    # rust-red regolith soil
 M_DUST = [hexc('6a3620'), hexc('9a5632'), hexc('b26c3c'), hexc('c6844c'), hexc('d9a062')]    # butterscotch surface dust
-M_FINE = [hexc('8c5a44'), hexc('b27c60'), hexc('c79274'), hexc('d7a888'), hexc('e6c3a0')]    # pale ochre-pink fines
+M_FINE = [hexc('94603c'), hexc('bc8452'), hexc('cf9a64'), hexc('dcae7a'), hexc('eac896')]    # pale butterscotch fines (warm, not pink)
 M_ROCK = [hexc('2a1511'), hexc('46251d'), hexc('5e3428'), hexc('774636'), hexc('92604b')]    # dusky red-brown bedrock
 M_BAS = [hexc('121010'), hexc('211c1a'), hexc('302825'), hexc('423732'), hexc('5b4c43')]     # grey-brown basalt
 M_CIN = [hexc('0f0807'), hexc('20100d'), hexc('361712'), hexc('502219'), hexc('6d3324')]     # black-red cinder

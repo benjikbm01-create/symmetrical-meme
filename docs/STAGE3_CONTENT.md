@@ -1,5 +1,7 @@
 # Stage 3 content contract
 
+Status: ✅ everything below is implemented and registered except where marked 🛠.
+
 Exact identifiers (namespace `starhaven`) shared by code, art and audio. Same conventions as `STAGE2_CONTENT.md`:
 shapes are in model pixels (0–16) for the `facing=north` variant, other facings rotate around Y (`y: 90/180/270` for
 east/south/west); "front" faces north in the model. Machine `_on` fronts are emissive (bright pixels). Item models for
@@ -99,11 +101,11 @@ Model groups (top-level parts the renderer animates):
 | phobos.png, deimos.png | the two small irregular moons (Phobos lumpy with a big crater, Deimos smaller and smoother), 32×32 and 16×16 |
 | mars_sun.png | the Sun from Mars: smaller and paler than from Earth |
 | earth_from_mars.png | a tiny blue-white star with a faint glow, 8×8 |
-| gui/nav/mars.png | navigation map icon for Mars (like the Earth/Moon icons) |
+| ../gui/nav_mars.png | navigation map icon for Mars (like the Earth/Moon icons) |
 
-## Habitat module
-`vehicle_bay` (Vehicle Bay): open-fronted garage, 9 wide × 6 high × 11 deep, built with existing hull/floor/light
-blocks, a `vehicle_charging_pad` in the floor centre and a `garage_console` on the back wall. Not pressurised.
+## Habitat module (🛠 dropped, not registered)
+`vehicle_bay` (Vehicle Bay) was planned as an open-fronted garage module. It was dropped (DECISIONS 31): a garage is a
+`garage_console` plus `vehicle_charging_pad`s placed anywhere, indoors or out.
 
 ## Sounds (event ids; `sounds/` files, ogg/vorbis)
 Effects: `rover.motor` (seamless ~2 s loop, electric whine with gravel crunch), `rover.start`, `rover.charge` (soft

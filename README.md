@@ -1,15 +1,16 @@
 # Starhaven
 
 A lone-astronaut space-survival mod for Minecraft: build a Fabricator, a spacesuit and a small shuttle, fly to the
-Moon, survive on limited oxygen, scan what you find and build a bright, pressurised habitat that feels like home.
+Moon, then orbit and Mars; survive on limited oxygen, scan what you find, drive a rover across red plains and build
+bright, pressurised habitats that feel like home.
 Inspired by the atmosphere of Subnautica; all content is original.
 
-**Version** 0.2.0-stage2 (orbital living) · **Minecraft** 1.21.1 · **Fabric Loader** ≥ 0.16 ·
+**Version** 0.3.0-stage3 (Mars, planetary vehicles, exploration) · **Minecraft** 1.21.1 · **Fabric Loader** ≥ 0.16 ·
 **Requires** Fabric API (0.116.x for 1.21.1) · **Java** 21 · singleplayer first.
 
 ## Install
 1. Install Minecraft 1.21.1 with the Fabric Loader (fabricmc.net installer).
-2. Put `starhaven-0.2.0-stage2.jar` (in `release/`) and Fabric API for 1.21.1 into `.minecraft/mods/`.
+2. Put `starhaven-0.3.0-stage3.jar` (in `release/`) and Fabric API for 1.21.1 into `.minecraft/mods/`.
 3. Start the Fabric 1.21.1 profile and create a new **Survival** world (any settings).
 
 ## Your first session
@@ -85,6 +86,44 @@ Stage 1 worlds keep working: your shuttle, habitats and discoveries carry over.
     **Repair Kit** (+30%) or overhaul it at a Shipyard Console.
 11. **Grow food.** Place **Hydroponic Trays** inside a pressurised module and plant wheat, carrots, potatoes or
     beetroot. Crops on other worlds only grow in breathable air.
+
+## Stage 3: Mars
+Stage 1 and 2 worlds keep working. You need *Deep-Space Navigation* (Stage 2) and a ship that holds the fuel.
+
+1. **Prepare.** Fit a **Heat Shield** at a Shipyard Console (landing on Mars needs it). Fill up: Earth orbit → Mars
+   costs 3,000 fuel before ship bonuses (a Kestrel with an Efficient Engine: 1,920). Navigation also shows what the way
+   home costs. Bring a Fabricator, power, an Oxygen Generator, Structural Panels and a **Sample Canister**.
+2. **Mars.** Gravity 0.38: long jumps, softer falls. The air is unbreathable; nights are cold (suit heaters double
+   oxygen use — a Thermal Lining fixes that), the polar cap is always cold, volcanic fields stay warm. Radiation builds
+   slowly outside (the HUD shows it). The sky is butterscotch by day and blue at sunset.
+3. **Find things.** Fabricate a **Resource Detector**: right-click pulses for the nearest target within 24 blocks
+   (arrow, distance and height on screen), sneak-right-click changes the target (hematite, ice, clay…). Hematite ore
+   gives iron and sometimes a **Hematite Concretion**. Fill a Sample Canister outdoors for an **Atmospheric Sample**.
+4. **Abandoned sites** lie a few hundred blocks apart: survey stations, mining rigs, cargo landers, unfinished habitats
+   and buried labs. Their terminals hold data for research.
+5. **Research** (Research Station): 2 Concretions → *Martian Geology*; Survey Records → *Water Prospecting*;
+   Atmospheric Sample → *Atmospheric Chemistry*; Vehicle Bay Schematics → *Vehicle Logistics*; Exosuit Actuator Data →
+   *Exosuit Engineering*.
+6. **Water and fuel.** A **Water Extractor** on ground with ice nearby (4 blocks sideways, 8 down) fills with water. An
+   **Atmospheric Processor** under open sky turns water and power into Fuel Canisters (or fills a Fuel Storage Tank
+   next to it). Water Canisters also water Hydroponic Trays.
+7. **Rover.** Fabricate a **Pathfinder Rover Kit** and right-click the ground. Right-click the rover to get in: **W/S**
+   drive, **A/D** steer, **Space** brakes, **E** opens its screen (battery, lights, cargo), **Shift** gets out. The
+   cab has air. Park it on a **Vehicle Charging Pad** touching your power grid to charge it.
+8. **Garage.** A **Garage Console** within 10 blocks of a parked vehicle opens its screen in garage mode: fit upgrades
+   (Cargo Rack, Torque Motors, Floodlights, Scanner Mast, Rover Battery Cell) and, with Vehicle Logistics, **pack** it
+   into a crate that fits a ship's cargo hold. Right-click the ground with the crate to unpack it anywhere.
+9. **Exosuit.** The **Strider Exosuit** walks where you look (WASD), steps up whole blocks and mines much faster with
+   longer reach. With a **Drill Arm**, ore goes straight into its storage; **Jump Jets** lift you while Space is held.
+10. **Dust storms.** A banner warns you 90 s ahead. For 4–6 minutes the dust closes in, solar panels give a fifth of
+    their power and outdoor oxygen use rises by half. Wait it out in a habitat, a vehicle or your ship.
+11. **Beacons and map.** Place **Survey Beacons** (right-click to name and colour them). On other worlds a compass strip
+    at the top of the screen shows beacons, your habitat, vehicles and ships; the PDA's **Map** tab shows them from
+    above.
+12. **Emergencies.** An **Emergency Shelter Pack** inflates a 5×5 refuge with 5 minutes of air (sneak-right-click its core
+    to pack it up again). The **Jetpack** suit module (hold Space in the air) refuels from Fuel Canisters.
+13. **Mars orbit and home.** Found a station in Mars orbit like in Earth orbit (Mars → Mars orbit is cheap), refuel with
+    Martian fuel and fly home.
 
 ## Developing
 See `CLAUDE.md` for build and test commands and `docs/` for design, architecture, progress and test results.

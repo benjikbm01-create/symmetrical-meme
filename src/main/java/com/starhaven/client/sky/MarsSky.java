@@ -40,6 +40,8 @@ public final class MarsSky {
     private static final float[] STORM = {0.62f, 0.40f, 0.24f};
     private static final float[] SUNSET_BLUE = {0.45f, 0.63f, 0.85f};
 
+    private static final boolean DEBUG = Boolean.getBoolean("starhaven.clientshot");
+
     private MarsSky() {}
 
     public static void init() {
@@ -104,6 +106,9 @@ public final class MarsSky {
 
         // ---- stars (fade out by day and in storms)
         float starAlpha = (1 - day) * (1 - storm * 0.95f);
+        if (DEBUG && context.world().getGameTime() % 100 == 0) {
+            Starhaven.LOG.info("[marssky] time {} day {} storm {} starAlpha {} stars {}", timeOfDay, day, storm, starAlpha, MoonSky.stars.length / 4);
+        }
         if (starAlpha > 0.02f) {
             b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             float[] stars = MoonSky.stars;
@@ -134,10 +139,15 @@ public final class MarsSky {
         MoonSky.texturedQuad(pose.last().pose(), SUN, 7);
         float blue = Mth.clamp(1 - Math.abs(sunY) / 0.35f, 0, 1) * (sunY > -0.2f ? 1 : 0) * clear;
         if (blue > 0.01f) {
-            RenderSystem.setShaderColor(SUNSET_BLUE[0], SUNSET_BLUE[1], SUNSET_BLUE[2], 0.55f * blue);
+            // ordinary alpha blending tints the dusty sky blue (adding light washed it out to white)
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShaderColor(SUNSET_BLUE[0], SUNSET_BLUE[1], SUNSET_BLUE[2], 0.75f * blue);
             MoonSky.texturedQuad(pose.last().pose(), SUN, 40);
-            RenderSystem.setShaderColor(SUNSET_BLUE[0], SUNSET_BLUE[1], SUNSET_BLUE[2], 0.35f * blue);
+            RenderSystem.setShaderColor(SUNSET_BLUE[0] * 0.9f, SUNSET_BLUE[1], SUNSET_BLUE[2] * 1.1f, 0.6f * blue);
             MoonSky.texturedQuad(pose.last().pose(), SUN, 22);
+            RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
+            RenderSystem.setShaderColor(1, 1, 1, clear);
+            MoonSky.texturedQuad(pose.last().pose(), SUN, 7);      // the Sun itself stays on top of its glow
         }
         pose.popPose();
 

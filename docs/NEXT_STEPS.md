@@ -1,18 +1,18 @@
 # Next steps
 
-Stage 2 is a playable development build. Nothing below has been started; pick deliberately.
+Stage 3 is a playable development build. Stage 4 has not been started; nothing below is in the game (🛠).
 
 ## Polish of what exists (recommended first)
-- A person playing through Stage 1 and Stage 2: pacing of research, fuel costs, oxygen timings, how the spacewalk
-  controls feel, whether every screen reads well at GUI scales 1–4 (automated tests only used scale 2).
-- Vacuum audio muffling (sounds are not yet quieter in vacuum).
-- Lunar orbit has no station content of its own beyond what you build (the telescope's Moon survey is its unique use).
-- Craters still follow a fixed layout (not seeded); lunar sites are seeded.
-- Vessel interior: furniture can be rearranged, but the cabin's size is fixed.
-- Kestrel interior is a cockpit seat only (no walkable interior, by design for Stage 2).
+- A person playing Stage 3 end to end: how long the trip to Mars takes to prepare, fuel costs, storm frequency,
+  rover/exosuit battery life, whether the compass and the PDA map are enough to find the way back to base.
+- Driving feel on a real client with latency (vehicles are client-driven like boats; tested on one machine only).
+- Every screen at GUI scales 1–4 (automated screenshots use one scale).
+- Vacuum audio muffling; Mars sounds are not thinner than Earth's.
+- Martian days are as long as Earth days (one shared clock).
+- The Vehicle Bay habitat module was dropped (DECISIONS 31); revisit only if players want an enclosed garage.
 
-## Stage 3 candidates (🛠)
-- A second planet with its own resources and fuel source.
-- Deeper science: lab module, sample analysis chains that unlock planet-specific equipment.
-- Station-to-station transfer tubes, larger station rings.
-- Food and water for long expeditions; greenhouse yields tied to life support.
+## Stage 4 candidates (🛠, only when asked)
+- A further destination (asteroid belt or Jovian moons) with its own resource and fuel source.
+- Deeper Martian science (buried lab chains, sample analysis that unlocks planet-specific equipment).
+- Food for long expeditions, greenhouse yields tied to life support.
+- Larger station rings, transfer tubes between modules.

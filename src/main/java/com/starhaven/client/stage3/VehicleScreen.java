@@ -66,21 +66,18 @@ public class VehicleScreen extends AbstractContainerScreen<VehicleMenu> {
         Component air = Component.translatable((flags & VehicleMenu.FLAG_AIR) != 0 ? "vehicle.starhaven.air_ok" : "vehicle.starhaven.air_off");
         g.drawString(font, air, x + imageWidth - 10 - font.width(air), y + 43, (flags & VehicleMenu.FLAG_AIR) != 0 ? UiTheme.GO : UiTheme.NO_GO, false);
         // upgrades
-        g.drawString(font, Component.translatable(menu.garage() ? "vehicle.starhaven.upgrades" : "vehicle.starhaven.upgrades_garage"),
-            x + 8, y + VehicleMenu.UPGRADE_Y - 2, UiTheme.TEXT_DARK, false);
-        Slot hovered = null;
+        String upLabel = Component.translatable(menu.garage() ? "vehicle.starhaven.upgrades" : "vehicle.starhaven.upgrades_garage").getString();
+        g.drawString(font, UiTheme.fit(font, upLabel, VehicleMenu.UPGRADE_X - 12), x + 8, y + VehicleMenu.UPGRADE_Y - 2, UiTheme.TEXT_DARK, false);
         for (Slot s : menu.slots) {
             if (!s.isActive()) continue;
             UiTheme.slot(g, x + s.x, y + s.y);
         }
-        int up = 0;
+        // the first installed upgrade's effect is spelled out under the slots (each upgrade's tooltip has the rest)
         for (int i = 0; i < 3; i++) {
             VehicleUpgrade u = VehicleUpgrade.of(menu.slots.get(i).getItem());
-            if (u != null) {
-                g.drawString(font, UiTheme.fit(font, u.effect().getString(), 112), x + 8, y + VehicleMenu.UPGRADE_Y + 8 + up * 0, UiTheme.TEXT_DIM, false);
-                up++;
-                break;
-            }
+            if (u == null) continue;
+            g.drawString(font, UiTheme.fit(font, u.effect().getString(), 112), x + 8, y + VehicleMenu.UPGRADE_Y + 8, UiTheme.TEXT_DIM, false);
+            break;
         }
         g.drawString(font, Component.translatable("vehicle.starhaven.cargo", menu.cargoSlots()), x + 8, y + VehicleMenu.CARGO_Y - 10, UiTheme.TEXT_DARK, false);
     }

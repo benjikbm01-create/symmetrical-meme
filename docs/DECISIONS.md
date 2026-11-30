@@ -56,3 +56,38 @@ force third person or hide the hull: the player sits in a cabin and looks out.
 ## 24. Fall damage follows gravity
 Safe fall distance = 3 / g (the impact speed of a 3-block Earth fall), damage multiplier = g. Low gravity makes high
 jumps safe but long falls still hurt.
+
+## 25. Mars is one seeded dimension with six regions from climate noise (Stage 3)
+Terrain is a custom density function (`MarsTerrain`) with a custom biome source that reads the same climate values,
+so a region's shape and its look always agree (canyon floors are where the canyon noise says, not where a biome
+happens to land). Shares were tuned from sampled worlds: plains ~42 %, highlands ~25 %, polar, volcanic, dust basin
+and canyons 7–9 % each, so a player meets three or more regions within ~600 blocks.
+
+## 26. Vehicles are driven by hand; spacecraft are not
+The brief allows manual driving on the ground. Rover and exosuit use boat-style client-authoritative movement (the
+server only checks energy, from the position change). Spacecraft keep automatic launch/landing (exclusion: no manual
+piloting, no seamless atmospheric entry).
+
+## 27. Vehicles keep one authoritative copy
+Packing a vehicle at a Garage Console turns the entity into a crate item carrying its whole NBT (battery, cargo,
+upgrades, name) and discards the entity; unpacking spawns it again from that data. At no time do an entity and a
+crate both exist. Recover (vehicle screen button) moves the same entity to the nearest free spot (up to 12 blocks up,
+6 around) for a tenth of its battery; it never copies it.
+
+## 28. Charging and machines draw from the grid; there is no free energy
+Charging pads, the water extractor, the atmospheric processor and research all pull from the contact grid. The fuel
+cell burns fuel canisters (6,000 E each) and only runs while the grid needs power, so fuel is never wasted silently.
+
+## 29. Dust storms are rare, announced and survivable
+Calm phases last 25–45 minutes (the first one 10 minutes after the first visit), a 90 s warning precedes every storm,
+storms last 4–6 minutes. They cut solar output to 20 %, raise oxygen use by half outdoors, slow rovers and hide the
+sky; inside a habitat, a vehicle, a shelter or a ship nothing changes. Weather pauses while nobody is on Mars.
+
+## 30. Mars needs a Heat Shield and research, and tells you about the way home
+Landing on Mars requires Deep-Space Navigation and a Heat Shield upgrade (orbit does not). Navigation always shows the
+cost of the return trip, and Mars can make fuel (atmospheric processor), so a stranded player has a way back besides
+the Emergency Recovery Beacon.
+
+## 31. The Vehicle Bay habitat module was dropped from Stage 3
+The garage is a Garage Console plus Vehicle Charging Pads you place anywhere (indoors or out). A dedicated open-fronted
+module added building rules (unpressurised module inside a pressurised habitat) without adding play. Not registered.

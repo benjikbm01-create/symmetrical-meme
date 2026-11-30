@@ -98,11 +98,15 @@ public final class MoonSky {
         RenderSystem.disableBlend();
     }
 
+    /**
+     * A small square at {@code d}, wound so that it faces the camera at the origin (with a = d×up and c = d×a the order
+     * −a−c, −a+c, +a+c, +a−c turns towards the viewer; the opposite order was back-face culled and no star showed).
+     */
     static void quad(BufferBuilder b, Matrix4f m, Vec3 d, Vec3 a, Vec3 c, int r, int g, int bl, int alpha) {
         b.addVertex(m, (float) (d.x - a.x - c.x), (float) (d.y - a.y - c.y), (float) (d.z - a.z - c.z)).setColor(r, g, bl, alpha);
-        b.addVertex(m, (float) (d.x + a.x - c.x), (float) (d.y + a.y - c.y), (float) (d.z + a.z - c.z)).setColor(r, g, bl, alpha);
-        b.addVertex(m, (float) (d.x + a.x + c.x), (float) (d.y + a.y + c.y), (float) (d.z + a.z + c.z)).setColor(r, g, bl, alpha);
         b.addVertex(m, (float) (d.x - a.x + c.x), (float) (d.y - a.y + c.y), (float) (d.z - a.z + c.z)).setColor(r, g, bl, alpha);
+        b.addVertex(m, (float) (d.x + a.x + c.x), (float) (d.y + a.y + c.y), (float) (d.z + a.z + c.z)).setColor(r, g, bl, alpha);
+        b.addVertex(m, (float) (d.x + a.x - c.x), (float) (d.y + a.y - c.y), (float) (d.z + a.z - c.z)).setColor(r, g, bl, alpha);
     }
 
     /** A square facing the viewer at distance 100 straight up in the given pose. */

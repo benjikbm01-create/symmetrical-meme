@@ -103,6 +103,7 @@ public final class WorldSelfTest implements ModInitializer {
     final Set<Long> forcedEarth = new HashSet<>(), forcedMoon = new HashSet<>(), forcedOrbit = new HashSet<>();
     private String phase = "";
     private final Stage2Loop stage2 = new Stage2Loop(this);
+    private final Stage3Loop stage3 = new Stage3Loop(this);
     MinecraftServer server;
     int waited, failures;
     boolean loopComplete;
@@ -124,11 +125,14 @@ public final class WorldSelfTest implements ModInitializer {
             if (phase.equals("phase1")) planPhase1();
             else if (phase.equals("phase2")) planPhase2();
             else if (phase.equals("phase3")) stage2.planPhase3();
+            else if (phase.equals("phase5")) stage3.planPhase5();
+            else if (phase.equals("phase6")) stage3.planPhase6();
             else stage2.planPhase4();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             if (phase.equals("phase1") && loopComplete) writeExpectations();
             if (phase.equals("phase3") && loopComplete) stage2.writeExpectations();
+            if (phase.equals("phase5") && loopComplete) stage3.writeExpectations();
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> tick());
     }

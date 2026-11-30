@@ -57,7 +57,11 @@ public final class Stage3Hud {
         g.drawString(font, line, x + 5, y + 25, v.charging() ? UiTheme.GO : v.energy() == 0 ? UiTheme.NO_GO : UiTheme.TEXT, false);
         Component keys = Component.translatable(v.kind() == 0 ? "hud.starhaven.rover_keys" : v.has(VehicleUpgrade.JUMP_JETS)
             ? "hud.starhaven.exosuit_keys_jets" : "hud.starhaven.exosuit_keys");
-        g.drawString(font, UiTheme.fit(font, keys.getString(), w / 2 - 100), x + pw + 6, y + 30, UiTheme.TEXT_DIM, true);
+        // controls reminder above the panel (beside it would run into the hotbar at small widths)
+        var lines = font.split(keys, Math.max(pw, w / 2 - 91 - x - 4));
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), x, y - 11 * (lines.size() - i), UiTheme.TEXT_DIM, true);
+        }
     }
 
     private static void storm(GuiGraphics g, Font font, int w) {

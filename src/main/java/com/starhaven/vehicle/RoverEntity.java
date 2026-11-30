@@ -73,8 +73,8 @@ public class RoverEntity extends VehicleEntity {
             double moved = new Vec3(getX() - xo, 0, getZ() - zo).length();
             double dir = Vec3.directionFromRotation(0, getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo));
             wheelRoll += (float) (Math.signum(dir) * moved / 0.55);     // wheel radius ~0.55 blocks
-        } else if (driver() instanceof ServerPlayer && tickCount % 40 == 0 && getDeltaMovement().horizontalDistanceSqr() > 0.001
-            || driver() != null && tickCount % 40 == 0 && (Math.abs(getX() - xo) + Math.abs(getZ() - zo)) > 0.02) {
+        } else if (driver() != null && tickCount % 40 == 0 && Math.abs(getX() - xo) + Math.abs(getZ() - zo) > 0.02) {
+            // motor hum while it moves (movement is client-driven, so look at the position change)
             level().playSound(null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.6f, 1.0f);
         }
         if (!level().isClientSide() && driver() instanceof ServerPlayer sp && has(VehicleUpgrade.SCANNER_MAST) && tickCount % 40 == 0) {
