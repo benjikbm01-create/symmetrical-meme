@@ -261,4 +261,30 @@ public final class Stage2GameTests implements FabricGameTest {
         rocket.discard();
         h.succeed();
     }
+
+    /** Measurement probe (Stage 3 audit): Ad Astra Fuel Refinery throughput on Fabric, logged, always succeeds. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void probeRefineryThroughput(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, earth.terrarium.adastra.common.registry.ModBlocks.FUEL_REFINERY.get().defaultBlockState());
+        BlockPos abs = h.absolutePos(pos);
+        var fluids = earth.terrarium.common_storage_lib.fluid.FluidApi.BLOCK.find(h.getLevel(), abs, null);
+        var energy = earth.terrarium.common_storage_lib.energy.EnergyApi.BLOCK.find(h.getLevel(), abs, null);
+        fluids.insert(FluidResource.of(earth.terrarium.adastra.common.registry.ModFluids.OIL.get()),
+            earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toPlatformAmount(1_000), false);
+        h.runAtTickTime(100, () -> {
+            energy.insert(energy.getCapacity(), false);
+        });
+        h.runAtTickTime(20, () -> energy.insert(energy.getCapacity(), false));
+        h.runAtTickTime(320, () -> {
+            long fuel = 0, oil = 0;
+            for (int i = 0; i < fluids.size(); i++) {
+                if (fluids.getResource(i).isOf(earth.terrarium.adastra.common.registry.ModFluids.FUEL.get())) fuel += fluids.getAmount(i);
+                else oil += fluids.getAmount(i);
+            }
+            com.starboundfrontier.StarboundFrontier.LOG.info("[probe] refinery after 300 ticks: fuel {} platform units ({} mB), oil left {} platform units, energy {}",
+                fuel, earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toMillibuckets(fuel), oil, energy.getStoredAmount());
+            h.succeed();
+        });
+    }
 }
