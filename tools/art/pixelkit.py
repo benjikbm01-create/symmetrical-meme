@@ -186,3 +186,33 @@ def stamp(c, x0, y0, rows, palette):
             if ch != '.' and ch != ' ':
                 c.px(x0 + i, y0 + j, palette[ch])
 
+
+
+# ----------------------------------------------------------------------------- Stage 3 additions
+# Planetary-industry ramps (outline, dark, mid, light, highlight). Each has one job in the material language:
+CHEM = [hexc('0e231f'), hexc('1d4a41'), hexc('2c6d5f'), hexc('4a9884'), hexc('97d4bf')]        # glass-lined reactor paint
+REAGENT = [hexc('2a0c33'), hexc('5c1f6e'), hexc('a2369e'), hexc('e05ad0'), hexc('ffb8f2')]     # reacting liquor (magenta)
+GRAPHITE = [hexc('0b0c0f'), hexc('202329'), hexc('363a42'), hexc('545a65'), hexc('a3acba')]    # lustrous layered carbon
+KAPTON = [hexc('3b1e05'), hexc('8a4d0c'), hexc('c47e1c'), hexc('e8ab45'), hexc('fde2a4')]      # amber polyimide film
+PCB = [hexc('07190e'), hexc('11381f'), hexc('1d5a31'), hexc('2f7f45'), hexc('6fb27a')]         # solder-mask green
+GOLD = [hexc('3a2a06'), hexc('8a6512'), hexc('c9a02a'), hexc('ecd05a'), hexc('fff3b0')]        # gold traces / contacts
+VIOLET = [hexc('1d0b33'), hexc('42207a'), hexc('6c3fc0'), hexc('9d7cf0'), hexc('e6dcff')]      # zero-g crystal
+WATER = [hexc('0a2236'), hexc('184d78'), hexc('2a76ad'), hexc('4fa3d6'), hexc('a9e2fa')]       # process water in sight glasses
+
+
+def frame(c, ramp, inset=0):
+    """1px bevelled border on a full face: lit top/left, shadowed bottom/right (the machine family's panel edge)."""
+    a, b = inset, 15 - inset
+    c.hline(a, b, a, ramp[3]); c.vline(a, a, b, ramp[3])
+    c.hline(a, b, b, ramp[1]); c.vline(b, a + 1, b, ramp[1])
+
+
+def ring(c, cx, cy, r0, r1, lit, mid, dark):
+    """Annulus r0 < d <= r1 lit from the top-left: lit pixels on the upper-left arc, dark on the lower-right."""
+    import math
+    for y in range(int(cy - r1) - 1, int(cy + r1) + 2):
+        for x in range(int(cx - r1) - 1, int(cx + r1) + 2):
+            d = math.hypot(x - cx, y - cy)
+            if r0 < d <= r1:
+                s = -(x - cx) - (y - cy)
+                c.px(x, y, lit if s > 1.2 else (dark if s < -1.2 else mid))
