@@ -15,6 +15,7 @@ import com.starhaven.client.ship.ShipRenderers;
 import com.starhaven.client.sky.MoonSky;
 import com.starhaven.item.HabitatBuilderItem;
 import com.starhaven.item.PdaItem;
+import com.starhaven.Starhaven;
 import com.starhaven.network.ModNetwork;
 import com.starhaven.registry.ModBlocks;
 import com.starhaven.registry.ModMenus;
@@ -78,16 +79,10 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.vesselSeen = ctx.client().level == null ? 0 : ctx.client().level.getGameTime();
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.PanelData.TYPE, (p, ctx) -> {
-            Minecraft mc = ctx.client();
-            if (mc.screen instanceof com.starhaven.client.screen.PanelScreen open && open.kind().equals(p.kind())) {
-                open.update(p.data());
-            } else if (p.open()) {
-                mc.setScreen(switch (p.kind()) {
-                    case com.starhaven.space.Panels.NAV -> new com.starhaven.client.screen.NavigationScreen(p.data());
-                    case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
-                    case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
-                    default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
-                });
+            try {
+                openPanel(ctx.client(), p);
+            } catch (RuntimeException e) {
+                Starhaven.LOG.error("Could not open the {} panel", p.kind(), e);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Hint.TYPE, (p, ctx) -> ClientState.hints.add(p.id()));
@@ -122,4 +117,18 @@ public final class StarhavenClient implements ClientModInitializer {
             }
         });
     }
+
+    private static void openPanel(Minecraft mc, ModNetwork.PanelData p) {
+        if (mc.screen instanceof com.starhaven.client.screen.PanelScreen open && open.kind().equals(p.kind())) {
+            open.update(p.data());
+        } else if (p.open()) {
+            mc.setScreen(switch (p.kind()) {
+                case com.starhaven.space.Panels.NAV -> new com.starhaven.client.screen.NavigationScreen(p.data());
+                case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
+                case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
+                default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
+            });
+        }
+    }
 }
+

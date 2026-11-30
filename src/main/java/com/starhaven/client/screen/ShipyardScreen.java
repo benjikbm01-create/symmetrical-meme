@@ -20,6 +20,8 @@ import net.minecraft.world.item.ItemStack;
 public class ShipyardScreen extends PanelScreen {
 
     private static final int W = 400, H = 236;
+    /** First upgrade-slot row of the "Docked ship" tab (below the name, fuel and "Upgrade slots" lines). */
+    private static final int SLOT_Y = 84;
     private static boolean shipTab;
     private int selected;
     private EditBox name;
@@ -59,7 +61,7 @@ public class ShipyardScreen extends PanelScreen {
                 int slot = i;
                 String id = installed.getString(i);
                 Button b = addRenderableWidget(Button.builder(Component.translatable(id.isEmpty() ? "shipyard.starhaven.slot_empty" : "shipyard.starhaven.remove"),
-                    x -> act("remove", Integer.toString(slot))).bounds(left + 150, top + 74 + i * 22, 54, 18).build());
+                    x -> act("remove", Integer.toString(slot))).bounds(left + 150, top + SLOT_Y + i * 22, 54, 18).build());
                 b.active = !id.isEmpty();
             }
             ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
@@ -129,10 +131,10 @@ public class ShipyardScreen extends PanelScreen {
         g.drawString(font, Component.translatable("dock.starhaven.ship_fuel", s.getInt("fuel"), s.getInt("capacity")), x + 4, y + 16, UiTheme.TEXT, false);
         // Upgrade slots
         ListTag installed = s.getList("upgrades", Tag.TAG_STRING);
-        g.drawString(font, Component.translatable("shipyard.starhaven.slots", installed.size()), x + 4, y + 22 + 0, UiTheme.TEXT_DIM, false);
+        g.drawString(font, Component.translatable("shipyard.starhaven.slots", installed.size()), x + 4, y + 29, UiTheme.TEXT_DIM, false);
         for (int i = 0; i < installed.size(); i++) {
             String id = installed.getString(i);
-            int ry = top + 74 + i * 22;
+            int ry = top + SLOT_Y + i * 22;
             UiTheme.slot(g, x + 4, ry);
             if (!id.isEmpty()) {
                 Upgrade u = Upgrade.valueOf(id.toUpperCase());
@@ -156,15 +158,19 @@ public class ShipyardScreen extends PanelScreen {
             CompoundTag u = avail.getCompound(i);
             int ry = top + 74 + i * 20;
             Upgrade up = Upgrade.valueOf(u.getString("id").toUpperCase());
-            g.renderItem(new ItemStack(up.item()), ax + 4, ry);
-            g.drawString(font, UiTheme.fit(font, up.effect().getString(), aw - 92), ax + 22, ry + 4, u.getInt("have") > 0 ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
-            g.drawString(font, "×" + u.getInt("have"), ax + aw - 86, ry + 4, UiTheme.TEXT_DIM, false);
+            // How many you carry is the count on the icon; the text stops before the Install button.
+            ItemStack icon = new ItemStack(up.item(), Math.max(1, u.getInt("have")));
+            g.renderItem(icon, ax + 4, ry);
+            if (u.getInt("have") > 1) g.renderItemDecorations(font, icon, ax + 4, ry);
+            int textW = left + W - 66 - 4 - (ax + 22);
+            g.drawString(font, UiTheme.fit(font, up.effect().getString(), textW), ax + 22, ry + 4, u.getInt("have") > 0 ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
         }
         ListTag cost = s.getList("overhaul", Tag.TAG_COMPOUND);
-        int cy = top + H - 26 - 4 - cost.size() * 14;
+        // Overhaul cost at the bottom of the column, each row fully inside the panel.
+        int cy = y + H - 74 - 14 - 14 * (cost.size() - 1);
         if (!cost.isEmpty()) {
-            g.drawString(font, Component.translatable("shipyard.starhaven.overhaul_cost"), ax + 4, cy - 10, UiTheme.TEXT_DIM, false);
-            for (Tag t : cost) cy = partRow(g, (CompoundTag) t, ax + 4, cy + 4, aw - 110) - 2;
+            g.drawString(font, Component.translatable("shipyard.starhaven.overhaul_cost"), ax + 4, cy - 12, UiTheme.TEXT_DIM, false);
+            for (Tag t : cost) cy = partRow(g, (CompoundTag) t, ax + 4, cy, aw - 8) - 2;
         }
     }
 

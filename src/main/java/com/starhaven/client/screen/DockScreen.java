@@ -70,7 +70,10 @@ public class DockScreen extends PanelScreen {
             left + 166, y + 15, data.getBoolean("charging") ? UiTheme.GO : UiTheme.TEXT_DIM, false);
         g.drawString(font, Component.translatable("dock.starhaven.pad"), left + 166, y + 28, UiTheme.CYAN, false);
         int py = y + 39;
-        for (ShipClass c : ShipClass.values()) {
+        if (data.contains("ship")) {
+            // The pad is taken by the docked ship: say so instead of listing every class as blocked.
+            UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.pad_in_use"), left + 166, py, 144, UiTheme.TEXT_DIM);
+        } else for (ShipClass c : ShipClass.values()) {
             boolean clear = data.getBoolean("clear_" + c.id());
             g.drawString(font, (clear ? "✔ " : "✖ ") + c.displayName().getString(), left + 166 + (c.ordinal() % 2) * 72, py + (c.ordinal() / 2) * 10,
                 clear ? UiTheme.GO : UiTheme.ORANGE, false);

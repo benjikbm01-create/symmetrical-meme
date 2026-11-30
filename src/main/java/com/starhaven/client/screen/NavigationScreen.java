@@ -139,8 +139,8 @@ public class NavigationScreen extends PanelScreen {
             }
             g.drawCenteredString(font, Component.translatable("planet.starhaven." + surface), c[0], c[1] + bodyRadius(body) + 4,
                 surfaceFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM);
-            g.drawString(font, Component.translatable("planet.starhaven." + orbit), c[0] + orbitRadius(body) - 10,
-                c[1] - orbitRadius(body) - 2, orbitFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM, false);
+            g.drawCenteredString(font, Component.translatable("planet.starhaven." + orbit), c[0], c[1] - orbitRadius(body) - 10,
+                orbitFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM);
         }
         // You are here: a pulsing marker
         String here = data.getString("here");
@@ -152,8 +152,8 @@ public class NavigationScreen extends PanelScreen {
             g.fill(px - 2 - pulse, py - 2 - pulse, px + 3 + pulse, py + 3 + pulse, 0x55F2922E);
             g.fill(px - 2, py - 2, px + 3, py + 3, UiTheme.ORANGE);
         });
-        g.drawString(font, Component.translatable("nav.starhaven.you_are_here",
-            Component.translatable("planet.starhaven." + here)), mapX() + 4, mapY() + MAP + 14, UiTheme.ORANGE, false);
+        g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.you_are_here",
+            Component.translatable("planet.starhaven." + here)).getString(), MAP - 8), mapX() + 4, mapY() + 170, UiTheme.ORANGE, false);
         g.drawString(font, Component.translatable("nav.starhaven.click_map"), mapX() + 4, mapY() + 4, UiTheme.TEXT_DIM, false);
 
         // ---- destinations of the focused place
@@ -190,7 +190,8 @@ public class NavigationScreen extends PanelScreen {
             int ty = dy + 4;
             g.drawString(font, UiTheme.fit(font, text(o.getString("name")).getString(), lw - 8), lx + 4, ty, UiTheme.CYAN, false);
             ty += 11;
-            g.drawString(font, Component.translatable("nav.starhaven.kind." + o.getString("kind").toLowerCase()), lx + 4, ty, UiTheme.TEXT_DIM, false);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.kind." + o.getString("kind").toLowerCase()).getString(), lw - 8),
+                lx + 4, ty, UiTheme.TEXT_DIM, false);
             ty += 11;
             long km = o.getLong("km");
             String dist = km >= 1000 ? String.format("%,d km", km) : km + " km";
@@ -219,10 +220,12 @@ public class NavigationScreen extends PanelScreen {
             if (o.contains("problem")) UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
         }
         // Ship line at the bottom
-        g.drawString(font, Component.translatable("nav.starhaven.ship_line", Component.translatable("ship.starhaven." + data.getString("class")),
-            fuelNow, cap, data.getInt("condition")), left + 8, top + H - 20, UiTheme.TEXT_DARK, false);
+        // Ship line and seat reminder under the map (inside its panel, below the Earth's orbit ring)
+        g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.ship_line", Component.translatable("ship.starhaven." + data.getString("class")),
+            fuelNow, cap, data.getInt("condition")).getString(), MAP - 8), mapX() + 4, mapY() + 181, UiTheme.TEXT_DIM, false);
         if (!data.getBoolean("seated")) {
-            g.drawString(font, Component.translatable("cockpit.starhaven.sit_first"), left + 8, top + H - 10, UiTheme.ORANGE, false);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.sit_first").getString(), MAP - 8),
+                mapX() + 4, mapY() + 192, UiTheme.ORANGE, false);
         }
     }
 

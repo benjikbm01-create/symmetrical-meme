@@ -81,6 +81,8 @@ public final class ClientShots implements ClientModInitializer {
         steps.add(new Step(ready, action, delay));
     }
 
+    private int stuck;
+
     private void tick(Minecraft mc) {
         if (mc.screen != null && mc.level == null) {
             String skip = net.minecraft.network.chat.Component.translatable("selectWorld.backupJoinSkipButton").getString();
@@ -98,13 +100,23 @@ public final class ClientShots implements ClientModInitializer {
             mc.setScreen(null);
         }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        if (++total > 20 * 60 * 12) {
-            Starhaven.LOG.error("[clientshot] giving up after 12 minutes");
+        if (++total > 20 * 60 * 20) {
+            Starhaven.LOG.error("[clientshot] giving up after 20 minutes");
             mc.stop();
         }
         if (steps.isEmpty()) return;
         Step step = steps.peek();
-        if (!step.ready().getAsBoolean()) return;
+        if (!step.ready().getAsBoolean()) {
+            // A step that never becomes ready is reported and skipped, so one problem does not cost the other shots.
+            if (++stuck % 200 == 0) Starhaven.LOG.warn("[clientshot] waiting {} ticks; screen {}", stuck, mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
+            if (stuck > 600) {
+                Starhaven.LOG.error("[clientshot] step never became ready; skipped");
+                steps.poll();
+                stuck = 0;
+            }
+            return;
+        }
+        stuck = 0;
         if (wait++ < step.delay()) return;
         wait = 0;
         steps.poll();
@@ -346,8 +358,10 @@ public final class ClientShots implements ClientModInitializer {
         then(5, inWorld, () -> onServer(p -> at(p, ORBIT, 0.5, 118, -26.5, 0, 62)));
         then(80, inWorld, () -> shot("s2_05_earth_below"));
         then(5, inWorld, () -> onServer(p -> {
-            BlockPos c = roomLocal(4, 1, 7);
-            at(p, ORBIT, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 180, 8);
+            // From one end of the room looking along it (the room may be rotated: aim at the far end).
+            BlockPos c = roomLocal(4, 1, 1), far = roomLocal(4, 1, 8);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(far.getX() - c.getX()), far.getZ() - c.getZ()));
+            at(p, ORBIT, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, yaw, 12);
         }));
         then(80, inWorld, () -> gui(true));
         then(5, inWorld, () -> shot("s2_06_station_room"));
@@ -367,6 +381,7 @@ public final class ClientShots implements ClientModInitializer {
             com.starhaven.space.Panels.openDock(p, new BlockPos(0, 101, -7));
         }));
         then(40, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.DockScreen, () -> shot("s2_09_docking_port"));
+        then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
         then(5, inWorld, () -> onServer(p -> {
             at(p, ORBIT, 11.5, 103, 5.5, 0, 0);
             com.starhaven.space.Panels.openShipyard(p, new BlockPos(11, 102, 7));
@@ -378,9 +393,12 @@ public final class ClientShots implements ClientModInitializer {
         }));
         then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.ShipyardScreen, () -> {
             Minecraft mc = Minecraft.getInstance();
-            for (var child : mc.screen.children()) {
+            for (var child : List.copyOf(mc.screen.children())) {
                 if (child instanceof net.minecraft.client.gui.components.Button b
-                    && b.getMessage().getString().equals(net.minecraft.network.chat.Component.translatable("shipyard.starhaven.tab_ship").getString())) b.onPress();
+                    && b.getMessage().getString().equals(net.minecraft.network.chat.Component.translatable("shipyard.starhaven.tab_ship").getString())) {
+                    b.onPress();
+                    break;
+                }
             }
         });
         then(30, inWorld, () -> shot("s2_11_shipyard_docked_ship"));
@@ -429,7 +447,10 @@ public final class ClientShots implements ClientModInitializer {
         then(30, inWorld, () -> shot("s2_18_module_picker"));
         then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
         // A lunar site
-        then(5, inWorld, () -> onServer(p -> at(p, ResourceKeyLevelMoon.MOON, 140.5, 72, 194.5, 150, 25)));
+        then(5, inWorld, () -> onServer(p -> {
+            p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // no builder preview over the site views
+            at(p, ResourceKeyLevelMoon.MOON, 140.5, 72, 194.5, 150, 25);
+        }));
         then(160, inWorld, () -> gui(false));
         then(10, inWorld, () -> shot("s2_19_crashed_probe"));
         then(5, inWorld, () -> onServer(p -> at(p, ResourceKeyLevelMoon.MOON, 274.5, 63, -96.5, 135, 18)));

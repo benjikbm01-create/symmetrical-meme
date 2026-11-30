@@ -45,10 +45,53 @@ and then opened with the Stage 2 build. A survival player with no client did, in
 17. Suit tether: a spacewalker 280 blocks away is pulled back to the station's dock.
 18. Radiation fades inside.
 
-### After a restart — `runSelftest4` → 6/6 passed
+### After a restart — `runSelftest4` → 6/6 passed (8/8 with the two checks added later)
 Pilot back on the station with research kept; exactly one station, three docks, one vessel (docked at dock 3, fuel
 kept); the room still pressurised, wheat and depot fuel kept; the Kestrel at dock 2 with both upgrades and its fuel;
 exactly one Wayfarer shell; aboard, the locker still holds 7 diamonds and the flower pot is still there.
+
+### Final regression run on the finished Stage 2 code
+| Run | World | Result |
+|---|---|---|
+| `runGametest` | GameTest structures | 18/18 passed |
+| `runSelftest1` | fresh world (Stage 1 loop, Stage 2 code) | 36/36 passed |
+| `runSelftest2` | same, after restart | 8/8 passed |
+| `runSelftest3` | that fresh world (Stage 2 loop) | 41/41 passed |
+| `runSelftest4` | same, after restart | 6/6 passed |
+| `runSelftest3` | world made by the **Stage 1 build** (ba3573e) | 41/41 passed |
+| `runSelftest4` | same, after restart | 6/6 passed |
+| `runSelftest4` (extended) | same world, after the screenshot fixes | 8/8 passed |
+
+Phase 4 was then extended with two checks found through the client screenshots: Navigation opened from the cockpit
+leaves no cockpit menu open on the server, and every station panel (three docking ports, two shipyard consoles)
+builds its data.
+
+The Stage 1 loop on a fresh world found one regression: the Moon flight sometimes timed out because the shuttle was
+added to a freshly generated Moon chunk that nothing held loaded yet; if that chunk unloaded before the pilot's own
+chunk tracking caught up with the dimension change, the shuttle was saved to disk and the pilot fell off it. Fixed:
+the arrival area is generated and held entity-ticking by a 30 s ticket (`Travel.holdArrival`).
+
+### Real client — `runClientshots` on the Stage 2 world
+The client (software OpenGL under Xvfb, 1280×720, GUI scale 2, no sound device) loads a copy of the world left by
+`runSelftest3/4` and captures the Stage 2 views: the station from three sides with Earth below, the Wayfarer and
+Kestrel docked, a room on the station (wheat in a hydroponic tray), the Skylark cockpit, Navigation, a Docking Port,
+the Shipyard Console (both tabs), the Research Station, the Wayfarer's bridge and aft cabin, the Engineering Console,
+helm navigation, a spacewalk with the builder, the module picker, a crashed probe and an abandoned outpost on the Moon.
+A selection is in `docs/screenshots/stage2/`.
+
+Problems the screenshots found, all fixed and re-shot:
+- Navigation: "You are at …" and the ship line were drawn on top of each other; the "Lunar Orbit" label ran off the
+  map; the destination kind line ran past its panel.
+- Shipyard "Docked ship" tab: the fuel line overlapped "Upgrade slots"; upgrade names ran into their "×N" counts (the
+  count is now on the item icon); the overhaul cost row was cut to "…" and hung below its panel.
+- Engineering Console: the "Upgrades are fitted at a Shipyard Console" line was hidden behind the buttons.
+- Docking Port: with a ship docked, "Pad fits" showed ✖ for every class (the docked ship itself blocks the pad) → it
+  now says the pad is in use by the docked ship.
+- Shipyard Console never opened in the screenshot run → a real bug: opening Navigation from the cockpit swapped the
+  screen but left the cockpit menu open on the server; when the server later closed that stale menu (e.g. on leaving
+  the seat) it closed whatever screen was open, and until then inventory clicks were checked against the wrong menu.
+  Panels now close any open menu on the server when they open (self-test check added).
+- (Harness only) the camera stood inside the Habitat Builder's red "blocked" preview on the Moon, tinting the view.
 
 ### Bugs found and fixed by the Stage 2 tests
 - Docking pads that share an edge were counted as overlapping (entity collision inflates boxes) → pad footprints are
@@ -61,6 +104,8 @@ exactly one Wayfarer shell; aboard, the locker still holds 7 diamonds and the fl
 - Dismantling a Vertical Connector could have dropped its ladders *and* refunded them → module ladders are removed
   without drops (GameTest).
 
+
+## Stage 1 (0.1.0-stage1) — results recorded at the Stage 1 release
 
 Real results from this environment (Linux container, Java 21, no GPU, no sound device). Nothing here is assumed from
 compilation alone.

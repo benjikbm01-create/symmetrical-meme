@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class EngineeringScreen extends PanelScreen {
 
-    private static final int W = 300, H = 206;
+    private static final int W = 300, H = 226;
 
     public EngineeringScreen(CompoundTag data) {
         super(Component.translatable("block.starhaven.engineering_console"), Panels.ENGINEERING, data, W, H);

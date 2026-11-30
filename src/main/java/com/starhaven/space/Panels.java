@@ -88,14 +88,18 @@ public final class Panels {
     private static void send(ServerPlayer player, String kind, CompoundTag ref, boolean open) {
         CompoundTag data = build(player, kind, ref);
         if (data == null) return;
+        // A panel replaces whatever menu was open (e.g. Navigation from the cockpit): close that menu on the server
+        // too, or it stays open there and is closed later, taking the panel (or the next screen) with it.
+        if (open && player.containerMenu != player.inventoryMenu) player.closeContainer();
         data.put("ref", ref);
         ModNetwork.sendPanel(player, kind, data, open);
     }
 
     // ------------------------------------------------------------------ data
 
+    /** The data a panel of this kind would show this player (null if it cannot be opened from here). */
     @Nullable
-    private static CompoundTag build(ServerPlayer player, String kind, CompoundTag ref) {
+    public static CompoundTag build(ServerPlayer player, String kind, CompoundTag ref) {
         return switch (kind) {
             case NAV -> nav(player, ref);
             case DOCK -> dock(player, ref);

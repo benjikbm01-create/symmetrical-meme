@@ -740,6 +740,34 @@ final class Stage2Loop {
             check(k.shipClass() == ShipClass.KESTREL && k.stats().has(Upgrade.FUEL_POD) && k.stats().has(Upgrade.EFFICIENT_ENGINE), "upgrades kept");
             check(k.fuel() == Integer.parseInt(e2.getProperty("kestrelFuel")), "fuel kept");
         });
+        t.run("Navigation from the cockpit closes the cockpit menu on the server too", () -> {
+            SkylarkEntity sk = Docks.shuttleAt(orbit(), d1);
+            check(sk != null, "the Skylark is docked at the Main Dock");
+            t.moveTo(t.pilot, orbit(), sk.getX() + 2, sk.getY(), sk.getZ(), 90);
+            sk.interact(t.pilot, InteractionHand.MAIN_HAND);
+            check(t.pilot.getVehicle() == sk && t.pilot.containerMenu instanceof com.starhaven.ship.CockpitMenu, "seated, cockpit open");
+            Panels.openShuttleNav(t.pilot);
+            check(t.pilot.containerMenu == t.pilot.inventoryMenu, "no stale cockpit menu behind the Navigation panel");
+            t.pilot.stopRiding();
+        });
+        t.run("every station panel opens: docks 1-3 and both shipyard consoles", () -> {
+            for (Dock d : List.of(d1, d2, d3)) {
+                t.moveTo(t.pilot, orbit(), d.pos.getX() + 0.5, d.pos.getY() + 1, d.pos.getZ() + 0.5, 0);
+                CompoundTag ref = new CompoundTag();
+                ref.put("pos", net.minecraft.nbt.NbtUtils.writeBlockPos(d.pos));
+                CompoundTag dock = Panels.build(t.pilot, Panels.DOCK, ref);
+                check(dock != null, "dock panel " + d.id);
+                t.note("dock " + d.id + " panel: " + dock);
+                BlockPos yard = d.pos.offset(-3, 0, 0);
+                if (orbit().getBlockState(yard).is(ModBlocks.SHIPYARD_CONSOLE)) {
+                    CompoundTag yref = new CompoundTag();
+                    yref.put("pos", net.minecraft.nbt.NbtUtils.writeBlockPos(yard));
+                    CompoundTag sy = Panels.build(t.pilot, Panels.SHIPYARD, yref);
+                    check(sy != null, "shipyard panel at " + yard);
+                    t.note("shipyard " + yard.toShortString() + " panel: " + sy);
+                }
+            }
+        });
         t.await("exactly one Wayfarer shell at dock 3", () -> !orbit().getEntitiesOfClass(WayfarerEntity.class, new AABB(d3.pos).inflate(20)).isEmpty(), 400, () -> {
             check(orbit().getEntitiesOfClass(WayfarerEntity.class, new AABB(station.centre).inflate(300)).size() == 1, "no duplicate shells");
             WayfarerEntity shell = orbit().getEntitiesOfClass(WayfarerEntity.class, new AABB(d3.pos).inflate(20)).getFirst();
