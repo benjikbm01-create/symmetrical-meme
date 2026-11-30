@@ -29,8 +29,10 @@ The delta-v model (see `SPACECRAFT_DESIGN.md`) makes *where you launch from* mat
 | Any orbit/station | 0 | — | No ascent leg: **stations are the cheapest place to depart from**. |
 
 Measured in the Stage 1 tests: a fitted Tier 2 (10 t) burns **3,450 mB** from Earth's surface to the Moon but only
-**978 mB** from an Earth-orbit station with a vacuum engine. Tier 2 cannot do Earth → Mars → Earth (4,319 + 2,961 mB)
-on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB.
+**978 mB** from an Earth-orbit station with a vacuum engine. On standard fuel Tier 2 cannot do Earth → Mars → Earth
+(4,319 + 2,961 mB) on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB. On cryo fuel (density 1.6) the same
+round trip is ≈ 2,700 + 1,851 mB and fits; cryo fuel needs Ad Astra's Cryo Freezer, which is built from ostrum (Mars),
+until the 🛠 Stage 3 Cryogenic Liquefier makes it on the Moon (`STAGE3_PLAN.md` §6).
 
 ---
 
@@ -41,7 +43,7 @@ on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB.
 | Unique supply (Ad Astra) | Oil wells (finite structures in oceans) → **standard rocket fuel** via the Fuel Refinery; all vanilla biology (crops, wood, mobs, water, sand/glass). |
 | Advantage | Breathable air and normal gravity: the cheapest place to *build* large machines. |
 | ✅ Stage 1 role | Steel/iron-plate manufacturing for the Fuel Depot, Shipyard Console, Auxiliary Fuel Tank and Emergency Beacon. Standard fuel production. |
-| 🛠 Permanent role | **Biological materials**: bio-polymer seals and life-support filters (habitats and suits consume them), food and water exports for off-world crews' *own* bases, organic fibres. The only source of farmable organics in Sol → every base keeps importing from Earth. |
+| 🛠 Permanent role | **Biological materials**: bio-polymer seals and life-support filters (habitats and suits consume them), food exports for off-world crews' *own* bases, organic fibres. The only source of farmable organics in Sol → every base keeps importing from Earth. |
 | Recurring demand | Fuel to climb out of 9 km/s; strongly motivates an **Earth-orbit depot**. |
 
 ## Moon — the launch pad of Sol
@@ -50,8 +52,8 @@ on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB.
 |---|---|
 | Unique supply (Ad Astra) | **Desh**, **ice shards**, cheese; iron. |
 | Advantage | 1.8 km/s ascent and no atmosphere. |
-| ✅ Stage 1 role | Desh → Heavy-Lift Booster, Lattice Truss Frame node plates, and Ad Astra's Earth-orbit station recipe. Ice shards → **cryo fuel** (Ad Astra Cryo Freezer) — the efficient fuel (x1.6 in our model) — and the Vacuum Engine / Orbital Cryotank recipes. |
-| 🛠 Permanent role | **Fuel export hub**: lunar cryo fuel is cheap to lift to orbital depots; a lunar fuel farm stays useful forever because every interplanetary trip starts by refuelling in orbit. **Low-g fabrication**: regolith-sintered structural panels for stations (lighter → lower spacecraft mass); planned Helium-3 regolith extraction for late-game fusion reactors. |
+| ✅ Stage 1 role | Desh → Heavy-Lift Booster, Lattice Truss Frame node plates, and Ad Astra's Earth-orbit station recipe. Ice shards → the Vacuum Engine / Orbital Cryotank recipes, and → **cryo fuel** (the efficient fuel, x1.6 in our model) in Ad Astra's Cryo Freezer — but the freezer is crafted from ostrum plates, so cryo fuel needs a visit to Mars first. |
+| 🛠 Permanent role (Stage 3 plan, not implemented) | **Cryogenics and fuel export hub**: the Moon (−173 °C) is the coldest surface in Sol after the orbits (−270 °C); the planned Cryogenic Liquefier (desh) makes cryo fuel there from electrolysed hydrogen and oxygen at a quarter of Earth's energy cost, the first cryo fuel without ostrum. Lunar cryo is cheap to lift to orbital depots (Moon orbit = lunar fuel staging). Superconductor annealing (≤ −20 °C) and vacuum deposition also work here. **Low-g fabrication**: regolith-sintered tiles; planned Helium-3 regolith extraction for late-game fusion reactors (Stage 4). |
 | Recurring demand | Ice for cryo fuel; desh for station expansion. |
 
 ## Mars — heavy metallurgy
@@ -61,7 +63,7 @@ on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB.
 | Unique supply (Ad Astra) | **Ostrum**, diamonds, ice shards, iron. |
 | Advantage | Abundant metal ore bodies, moderate gravity, cold. |
 | ✅ Stage 1 role | Ostrum → Vacuum-Optimised Engine (bell and cooling), Lattice Truss gussets, Orbital Cryotank liner. |
-| 🛠 Permanent role | **Large-scale metal processing**: high-throughput smelting/rolling lines whose cold environment boosts cooling-limited machines; specialised construction materials (ostrum composites) required for long-range hulls. Martian ice → water for nearby bases. |
+| 🛠 Permanent role | **Large-scale metal processing**: high-throughput smelting/rolling lines whose cold environment boosts cooling-limited machines; specialised construction materials (ostrum composites) required for long-range hulls. Martian CO₂ → methane, graphite and polymer (🛠 Stage 3 chemical plant). |
 | Recurring demand | Ostrum consumed by engine overhauls (planned component wear). |
 
 ## Venus — atmospheric chemistry
@@ -81,18 +83,18 @@ on its 6,000 mB tank, but Earth orbit → Mars costs 2,294 mB.
 | Unique supply (Ad Astra) | Iron; **the strongest sunlight in Sol** (Ad Astra solar panels: 64 on the surface, 72 in orbit vs 16 on Earth). |
 | Advantage | 4x Earth's solar output, extreme day-side heat, airless. |
 | ✅ Stage 1 role | Honest status: only Ad Astra's solar advantage. No Stage 1 recipe requires Mercury. |
-| 🛠 Permanent role | **Energy-intensive manufacturing**: heliostat furnaces and photovoltaic wafer fabs that only reach operating temperature/energy there → **advanced electronics** (navigation computers, reactor controllers) and heat-tempered alloys. Mercury becomes the electronics supplier for the whole network. |
+| 🛠 Permanent role | **Energy-intensive manufacturing**: heliostat furnaces and photovoltaic wafer fabs that only reach operating temperature/energy there → **etrium** (🛠 Stage 3 Solar Furnace: only Mercury's sun reaches its heat threshold), photovoltaic cells and heat-tempered alloys. Mercury becomes the etrium supplier for capacitors and efficiency upgrades; etched circuit boards come from Venus' acid. |
 | Recurring demand | Electronics for every new spacecraft computer and station module. |
 
-## Glacio (Proxima Centauri) — the cryogenic frontier
+## Glacio (Proxima Centauri) — the breathable colony
 
 | | |
 |---|---|
-| Unique supply (Ad Astra) | Ice, coal, copper, iron, lapis; breathable but cold. |
-| Advantage | Another star system; abundant ice and a mild atmosphere — a self-sufficient colony site. |
+| Unique supply (Ad Astra) | Ice, coal, copper, iron, lapis, amethyst geodes, permafrost (Glacio-only); breathable. |
+| Advantage | Another star system; a breathable atmosphere at −20 °C — the mildest of the cold bodies (the Moon is −173 °C, Mars −65 °C, orbits −270 °C), so *not* the place for cryogenics. A self-sufficient colony site. |
 | ✅ Stage 1 role | Destination that *requires* engineering: unreachable from Earth's surface (19,613 mB on a 10,000 mB Tier 4 tank) but reachable from orbit with a Vacuum-Optimised Engine and cryo fuel (7,824 mB). |
-| 🛠 Permanent role | **Cryogenics and superconductors** (only stable in Glacio's cold), lapis-based optics for interstellar navigation, industrial cooling. The gateway for later systems. |
-| Recurring demand | Superconductors for interstellar drives and reactors. |
+| 🛠 Permanent role (Stage 3 plan, not implemented) | **Self-sufficient colony**: the only world outside Earth where a base runs without suits or imports — native coal and copper, clathrate methane from permafrost (return-trip fuel), and the whole zero-g-crystal/superconductor chain available locally (its −20 °C just passes the ≤ −20 °C annealing gate; crystals grow in Glacio orbit). Lapis-based optics for interstellar navigation; the gateway for later systems. |
+| Recurring demand | Return-trip fuel made at Proxima; superconductors for interstellar drives (Stage 4). |
 
 ## Orbits and stations — zero-g industry and logistics
 
@@ -115,12 +117,15 @@ flowchart LR
   end
   subgraph Moon
     DESH[Desh]
-    ICE_M[Ice shards] --> CRYO[Cryo fuel]
+    ICE_M[Ice shards]
+    COLD[Deep cold -173 °C] -.-> CRL[(Cryogenic Liquefier 🛠)]
   end
   subgraph Mars
-    OSTRUM[Ostrum]
-    ICE_R[Ice shards] --> CRYO
+    OSTRUM[Ostrum] --> FREEZER[Cryo Freezer, ostrum-built]
+    ICE_R[Ice shards]
   end
+  ICE_M & ICE_R --> FREEZER --> CRYO[Cryo fuel]
+  CRL -.-> CRYO
   subgraph Venus
     CAL[Calorite]
     GAS[(Atmospheric gases 🛠)]
@@ -129,8 +134,9 @@ flowchart LR
     SUN[Max solar power] --> ELEC[(Electronics 🛠)]
   end
   subgraph Glacio
-    COLD[Extreme cold] --> SC[(Superconductors 🛠)]
+    PERMA[Permafrost] -.-> CH4[(Clathrate methane 🛠)]
   end
+  COLD -.-> SC[(Superconductors 🛠)]
   subgraph Orbit
     ZG[Zero-g assembly]
     DEPOT[Orbital depot]

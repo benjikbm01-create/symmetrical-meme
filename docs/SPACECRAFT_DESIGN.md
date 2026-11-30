@@ -76,7 +76,8 @@ fuel density: ad_astra:fuel 1.0 · ad_astra:cryo_fuel 1.6 · other #ad_astra:fue
 |---|---|---|---|---|
 | T1 stock, empty | Earth → Moon | 2,070 | 4,000 | ✅ one-way, return 1,125 fits |
 | T1 stock, full hold | Earth ↔ Moon | 4,899 | 4,000 | ❌ refuel on the Moon |
-| T2 stock | Earth → Mars → Earth | 4,319 + 2,961 | 6,000 | ❌ refuel on Mars (or add a tank) |
+| T2 stock, standard fuel | Earth → Mars → Earth | 4,319 + 2,961 | 6,000 | ❌ refuel on Mars (or add a tank) |
+| T2 stock, cryo fuel (🛠 Stage 3 lunar/Martian production) | Earth → Mars → Earth | ≈ 2,700 + 1,851 | 6,000 | ✅ cryo fuel is the range upgrade industry buys |
 | T2 stock | Earth orbit → Mars | 2,294 | 6,000 | ✅ station departure ≈ half the cost |
 | T2 + aux tank | Earth surface → Earth-orbit station | 2,325 | 8,500 | ✅ |
 | T2 + aux + vacuum | Station → Moon | 978 | 8,500 | ✅ |
@@ -96,7 +97,8 @@ fuel density: ad_astra:fuel 1.0 · ad_astra:cryo_fuel 1.6 · other #ad_astra:fue
 - Remaining fuel always travels with the spacecraft (lander → rocket item → redeployed rocket).
 - **Emergency Recovery Beacon** (steel, redstone, ender pearl, copper): 5-second channel, returns *only the pilot* to
   their Overworld respawn point, exhausted (Weakness II, Slowness II, Hunger). The spacecraft and cargo stay behind.
-- Fuel can be produced at the destination with Ad Astra machines (ice → cryo fuel works on the Moon, Mars and Glacio).
+- Fuel can be produced at the destination with Ad Astra machines (ice → cryo fuel in the Cryo Freezer, which needs
+  ostrum from Mars to build; 🛠 Stage 3 adds the lunar Cryogenic Liquefier).
 
 ## 3. Travel sequence (✅)
 

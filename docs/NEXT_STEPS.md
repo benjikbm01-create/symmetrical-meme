@@ -23,3 +23,10 @@ the user's go-ahead.
 - Only English localisation.
 - Stage 1 known issues still apply: Ad Astra's planet menu for generic orbit courses; travel state is shown in the
   action bar only.
+
+## 🛠 Stage 3.1 (deferred from the Stage 3 plan)
+
+- **Bio-Reactor** (`bio_reactor`): biomass (`#c:crops`, saplings, leaves, kelp) + water → `ad_astra:oil`, 40 t at 15 E/t
+  per item; a renewable Earth/Glacio standard-fuel source.
+- **Mars thermal vents** (`thermal_vent`): needs a `simple_block` feature with a surface `block_predicate_filter`, an
+  unbreakable-in-survival vent block, and a geothermal bonus capped at 2 vents × 20 E/t. Appears only in new chunks.
