@@ -130,7 +130,7 @@ public final class SurvivalTicker {
     }
 
     private static boolean tooFar(ServerPlayer player) {
-        if (player.tickCount % 20 != 0) return false;
+        if (player.server.getTickCount() % 20 != 0) return false;
         Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
         return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
     }
@@ -193,7 +193,7 @@ public final class SurvivalTicker {
                     warn(player, after, ModSounds.OXYGEN_LOW);
                 } else if (crossed(before, after, 10 * 20)) {
                     warn(player, after, ModSounds.OXYGEN_CRITICAL);
-                } else if (after <= 10 * 20 && player.tickCount % 60 < 20) {
+                } else if (after <= 10 * 20 && player.server.getTickCount() % 60 < 20) {
                     player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 0.6f, 1f);
                 }
             }
@@ -225,7 +225,7 @@ public final class SurvivalTicker {
         int next = dose;
         if (exposed) {
             boolean shielded = Suits.has(player, Suits.RADIATION_SHIELDING);
-            if (!shielded || player.tickCount % 80 < 20) next = dose + 1;
+            if (!shielded || player.server.getTickCount() % 80 < 20) next = dose + 1;
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);
