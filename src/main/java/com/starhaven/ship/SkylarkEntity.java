@@ -420,6 +420,7 @@ public class SkylarkEntity extends Entity implements MenuProvider {
         arrived.transitTicks = Travel.ticks(planet(), Planets.of(target.dimension()).orElse(to));
         arrived.setState(State.TRANSIT);
         this.discard();
+        Travel.holdArrival(target, arrival.ground());
         target.addFreshEntity(arrived);
         if (pilot != null) {
             pilot.teleportTo(target, arrived.getX(), arrived.getY(), arrived.getZ(), pilot.getYRot(), pilot.getXRot());

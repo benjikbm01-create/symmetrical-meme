@@ -7,11 +7,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -23,7 +26,21 @@ public final class Travel {
     /** Minimum hull integrity to depart. */
     public static final int MIN_CONDITION = 15;
 
+    /** Keeps an arrival area loaded until the pilot's own view distance has taken over (transit + descent). */
+    private static final TicketType<ChunkPos> ARRIVAL = TicketType.create("starhaven_arrival", Comparator.comparingLong(ChunkPos::toLong), 600);
+
     private Travel() {}
+
+    /**
+     * Generates and holds the chunks around an arrival point, entity-ticking, for 30 s. Without it a spacecraft added
+     * to a freshly generated chunk could be unloaded (and its pilot dismounted) before the pilot's chunk tracking
+     * catches up with the dimension change.
+     */
+    public static void holdArrival(ServerLevel level, Vec3 at) {
+        ChunkPos c = new ChunkPos(BlockPos.containing(at));
+        level.getChunk(c.x, c.z);
+        level.getChunkSource().addRegionTicket(ARRIVAL, c, 2, c);
+    }
 
     public enum Kind { SURFACE, DOCK, NEW_STATION, NO_STATION }
 

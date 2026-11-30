@@ -193,7 +193,10 @@ final class Stage2Loop {
         t.await("  ... the Stage 1 Skylark is on its pad (Stage 1 save format)", () -> !earth().getEntitiesOfClass(SkylarkEntity.class,
             new AABB(parse(stage1().getProperty("pad"))).inflate(3)).isEmpty(), 400, () -> {
             skylark = earth().getEntitiesOfClass(SkylarkEntity.class, new AABB(parse(stage1().getProperty("pad"))).inflate(3)).getFirst();
-            check(skylark.shipClass() == ShipClass.SKYLARK && skylark.condition() == 100, "a Skylark at full hull (new field defaulted)");
+            // A Stage 1 save has no hull field (defaults to 100 %); a world made by this build kept its real wear.
+            int hull = Integer.parseInt(stage1().getProperty("shipCondition", "100"));
+            check(skylark.shipClass() == ShipClass.SKYLARK && skylark.condition() == hull,
+                "Skylark hull " + skylark.condition() + " % (expected " + hull + " %)");
             check(skylark.cargo().getItem(0).is(ModItems.LUNAR_REGOLITH), "Stage 1 cargo kept: " + skylark.cargo().getItem(0));
             check(skylark.stats().cargoSlots() == 18 && skylark.stats().fuelCapacity() == 1000, "Skylark stats unchanged");
             HabitatManager moonHabitats = HabitatManager.get(t.moon());

@@ -406,6 +406,7 @@ public final class WorldSelfTest implements ModInitializer {
             check(Breathing.air(pilot) == Breathing.Air.ATMOSPHERE, "Earth air is breathable");
         });
 
+        await("  ... the base chunks are live (entities tick there)", () -> level(Level.OVERWORLD).isPositionEntityTicking(EARTH_BASE), 1200, () -> {});
         run("resources: mining real ore with a pickaxe drops resources", () -> {
             ServerLevel earth = pilot.serverLevel();
             give(pilot, Items.IRON_PICKAXE, 1);
@@ -566,8 +567,14 @@ public final class WorldSelfTest implements ModInitializer {
         });
 
         await("flight: ascent, transit, descent and landing on the Moon",
-            () -> pilot.level().dimension() == Planets.MOON_KEY && pilot.getVehicle() instanceof SkylarkEntity s
-                && s.state() == SkylarkEntity.State.LANDED, 900, () -> {
+            () -> {
+                if (waited % 100 == 99) note("  t+" + waited + ": pilot in " + pilot.level().dimension().location() + " vehicle " + pilot.getVehicle()
+                    + (pilot.getVehicle() instanceof SkylarkEntity s ? " state " + s.state() + " ticks " + s.stateTicks() : "")
+                    + " ticking=" + pilot.serverLevel().isPositionEntityTicking(pilot.blockPosition())
+                    + " at " + pilot.blockPosition() + " chunk " + pilot.serverLevel().getChunkSource().getChunkDebugData(pilot.chunkPosition()));
+                return pilot.level().dimension() == Planets.MOON_KEY && pilot.getVehicle() instanceof SkylarkEntity s
+                    && s.state() == SkylarkEntity.State.LANDED;
+            }, 900, () -> {
                 ship = (SkylarkEntity) pilot.getVehicle();
                 BlockPos at = ship.blockPosition();
                 BlockState ground = moon().getBlockState(at.below());
@@ -890,6 +897,7 @@ public final class WorldSelfTest implements ModInitializer {
         HabitatManager manager = HabitatManager.get(moon);
         p.setProperty("pad", pad.toShortString());
         p.setProperty("shipFuel", Integer.toString(ship.fuel()));
+        p.setProperty("shipCondition", Integer.toString(ship.condition()));
         p.setProperty("cargo0", ship.cargo().getItem(0).getItem().toString() + "x" + ship.cargo().getItem(0).getCount());
         p.setProperty("modules", Integer.toString(manager.modules().size()));
         p.setProperty("room", Integer.toString(room.id));
