@@ -14,9 +14,12 @@ import net.minecraft.world.item.Items;
  * @param fuelCapacity millibuckets of tankage
  * @param engine      the effective engine (stock engine if the slot is empty)
  * @param engineItem  the installed engine item, or AIR for the stock engine
+ * @param transferMultiplier  product of all modules' transfer multipliers
+ * @param aerobrakeMultiplier product of all modules' aerobrake multipliers
  */
 public record SpacecraftStats(HullClass hull, double dryMass, double cargoMass, long fuelCapacity,
-                              ComponentStats engine, Item engineItem) {
+                              ComponentStats engine, Item engineItem,
+                              double transferMultiplier, double aerobrakeMultiplier) {
 
     /** Tonnes per full stack of cargo. A full 8-slot hold therefore weighs 3.2 t. */
     public static final double TONNES_PER_STACK = 0.4;
@@ -33,6 +36,8 @@ public record SpacecraftStats(HullClass hull, double dryMass, double cargoMass, 
         double componentMass = 0;
         long capacity = hull.baseTank();
         ComponentStats engine = ComponentStats.STOCK_ENGINE;
+        double transfer = 1;
+        double aerobrake = 1;
 
         ComponentStats engineStats = SpacecraftComponents.stats(loadout.engine());
         if (engineStats != null && engineStats.slot() == ComponentStats.Slot.ENGINE) {
@@ -45,9 +50,12 @@ public record SpacecraftStats(HullClass hull, double dryMass, double cargoMass, 
             hullMass *= module.massMultiplier();
             componentMass += module.mass();
             capacity += module.fuelCapacity();
+            transfer *= module.transferMultiplier();
+            aerobrake *= module.aerobrakeMultiplier();
         }
         Item engineItem = engine == ComponentStats.STOCK_ENGINE ? Items.AIR : loadout.engine();
-        return new SpacecraftStats(hull, Math.max(1.0, hullMass + componentMass), cargoMass, capacity, engine, engineItem);
+        return new SpacecraftStats(hull, Math.max(1.0, hullMass + componentMass), cargoMass, capacity, engine, engineItem,
+            transfer, aerobrake);
     }
 
     /** Cargo mass from the rocket's hold, weighting each stack by how full it is. */

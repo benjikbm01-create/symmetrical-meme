@@ -19,6 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *     same system add {@code 2.5 + 8 &times; |r1 - r2|} (radii in AU). Different systems add an interstellar leg
  *     of {@value #INTERSTELLAR_DV} km/s plus escape burns.</li>
  *     <li><b>Descent</b> &mdash; low orbit to the surface; thick atmospheres aerobrake away up to 85% of it.</li>
+ *     Guidance modules scale transfer and docking legs; heat shields raise the aerobraking share of descents.
  *     <li><b>Docking</b> &mdash; a small rendezvous burn ({@value #DOCKING_DV} km/s) when arriving at a station or
  *     orbit.</li>
  * </ol>
@@ -53,10 +54,11 @@ public final class TravelCalculator {
         ComponentStats engine = stats.engine();
 
         double ascent = originOrbit ? 0 : originBody.ascent() * engine.ascentMultiplier();
-        Transfer transfer = transfer(originBody, destBody);
+        Transfer raw = transfer(originBody, destBody);
+        Transfer transfer = new Transfer(raw.dv * stats.transferMultiplier(), raw.interstellar);
         boolean landing = destType == Destination.Type.SURFACE;
-        double descent = landing ? destBody.descent() : 0;
-        double docking = landing ? 0 : DOCKING_DV;
+        double descent = landing ? destBody.descent(stats.aerobrakeMultiplier()) : 0;
+        double docking = landing ? 0 : DOCKING_DV * stats.transferMultiplier();
 
         // Same body, same site: nothing to do (e.g. surface -> same surface is filtered by the navigation UI).
         double vac = engine.vacuumEfficiency();

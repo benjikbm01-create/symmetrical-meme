@@ -57,7 +57,13 @@ public record CelestialBody(
 
     /** Delta-v needed to land from low orbit. Airless bodies need a full powered descent. */
     public double descent() {
-        return ascent * (1.0 - aerobrakeFraction());
+        return descent(1.0);
+    }
+
+    /** Landing delta-v with a heat shield that lets the atmosphere absorb more (capped at 92%). */
+    public double descent(double aerobrakeMultiplier) {
+        double fraction = aerobrakeMultiplier == 1.0 ? aerobrakeFraction() : Math.min(0.92, aerobrakeFraction() * aerobrakeMultiplier);
+        return ascent * (1.0 - fraction);
     }
 
     public boolean isMoon() {

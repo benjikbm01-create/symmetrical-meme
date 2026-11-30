@@ -26,9 +26,17 @@ public record SpacecraftLoadout(Item engine, List<Item> modules) {
 
     public static final SpacecraftLoadout EMPTY = new SpacecraftLoadout(Items.AIR, emptyModules());
 
+    /**
+     * Lenient item codec for save compatibility: an id that no longer exists (a component removed or renamed in a later
+     * version) decodes to an empty bay instead of failing and wiping the whole loadout.
+     */
+    private static final Codec<Item> LENIENT_ITEM = net.minecraft.resources.ResourceLocation.CODEC.xmap(
+        id -> BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR),
+        BuiltInRegistries.ITEM::getKey);
+
     public static final Codec<SpacecraftLoadout> CODEC = RecordCodecBuilder.create(i -> i.group(
-        BuiltInRegistries.ITEM.byNameCodec().optionalFieldOf("engine", Items.AIR).forGetter(SpacecraftLoadout::engine),
-        BuiltInRegistries.ITEM.byNameCodec().listOf().optionalFieldOf("modules", List.of()).forGetter(SpacecraftLoadout::modules)
+        LENIENT_ITEM.optionalFieldOf("engine", Items.AIR).forGetter(SpacecraftLoadout::engine),
+        LENIENT_ITEM.listOf().optionalFieldOf("modules", List.of()).forGetter(SpacecraftLoadout::modules)
     ).apply(i, SpacecraftLoadout::normalised));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SpacecraftLoadout> STREAM_CODEC = StreamCodec.composite(

@@ -42,6 +42,12 @@ public class SpacecraftComponentItem extends Item {
                 tooltip.add(stat("ascent", String.format("%+d%%", Math.round((stats.ascentMultiplier() - 1) * 100)), stats.ascentMultiplier() < 1));
             }
         }
+        if (stats.transferMultiplier() != 1) {
+            tooltip.add(stat("transfer", String.format("%+d%%", Math.round((stats.transferMultiplier() - 1) * 100)), stats.transferMultiplier() < 1));
+        }
+        if (stats.aerobrakeMultiplier() != 1) {
+            tooltip.add(stat("aerobrake", String.format("x%.1f", stats.aerobrakeMultiplier()), stats.aerobrakeMultiplier() > 1));
+        }
         tooltip.add(Component.translatable("tooltip.starbound_frontier.min_tier", stats.minTier()).withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.translatable("tooltip.starbound_frontier.install." + stats.installClass().name().toLowerCase())
             .withStyle(stats.installClass() == ComponentStats.InstallClass.ORBITAL ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.DARK_AQUA));

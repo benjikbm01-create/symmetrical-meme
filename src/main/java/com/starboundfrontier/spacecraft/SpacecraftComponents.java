@@ -15,6 +15,9 @@ import org.jetbrains.annotations.Nullable;
  *     <li><b>Orbital Cryotank</b> &mdash; a large tank that must be mated to the hull in zero gravity.</li>
  *     <li><b>Lattice Truss Frame</b> &mdash; trims hull mass by 15% at the cost of a module slot that could have
  *     held a tank.</li>
+ *     <li><b>Guidance Computer</b> &mdash; Mercury photovoltaics; 12% cheaper transfer and docking burns.</li>
+ *     <li><b>Ablative Heat Shield</b> &mdash; Mercury-tempered calorite; the atmosphere absorbs 60% more of each
+ *     landing (Earth, Venus, Glacio; nothing on airless worlds), but it is heavy.</li>
  * </ul>
  */
 public final class SpacecraftComponents {
@@ -24,6 +27,9 @@ public final class SpacecraftComponents {
     public static final ComponentStats AUXILIARY_TANK = ComponentStats.tank(1.0, 2_500, InstallClass.GROUND, 1);
     public static final ComponentStats ORBITAL_CRYOTANK = ComponentStats.tank(3.0, 6_000, InstallClass.ORBITAL, 3);
     public static final ComponentStats LATTICE_FRAME = ComponentStats.structure(0.85, InstallClass.ORBITAL, 2);
+
+    public static final ComponentStats GUIDANCE_COMPUTER = ComponentStats.avionics(0.3, 0.88, InstallClass.GROUND, 1);
+    public static final ComponentStats HEAT_SHIELD = ComponentStats.heatShield(1.5, 1.6, InstallClass.GROUND, 2);
 
     private SpacecraftComponents() {}
 
