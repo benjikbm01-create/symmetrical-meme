@@ -27,7 +27,7 @@ public class PdaScreen extends Screen {
 
     private static final int W = 340;
     private static final int H = 210;
-    private enum Tab { GUIDE, DATABASE, BLUEPRINTS, PLANETS, STATUS }
+    private enum Tab { GUIDE, DATABASE, BLUEPRINTS, PLANETS, MAP, STATUS }
 
     private record Entry(Component title, Component text, ItemStack icon, boolean enabled) {}
 
@@ -96,6 +96,33 @@ public class PdaScreen extends Screen {
                         new ItemStack(p == Planets.MOON ? ModItems.LUNAR_REGOLITH : p.orbit() ? ModItems.STATION_KIT : Items.GRASS_BLOCK), true));
                 }
             }
+            case MAP -> {
+                // Known places in this dimension, nearest first (nothing undiscovered is ever listed).
+                var player = minecraft.player;
+                List<net.minecraft.nbt.CompoundTag> points = new ArrayList<>();
+                for (net.minecraft.nbt.Tag t : com.starhaven.client.stage3.Stage3Client.waypoints.getList("points", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                    points.add((net.minecraft.nbt.CompoundTag) t);
+                }
+                points.sort(java.util.Comparator.comparingDouble(p -> Math.pow(p.getInt("x") - player.getX(), 2) + Math.pow(p.getInt("z") - player.getZ(), 2)));
+                out.add(new Entry(Component.translatable("pda.starhaven.map_here"), Component.translatable("pda.starhaven.map_here.text",
+                    player.getBlockX(), player.getBlockY(), player.getBlockZ()), new ItemStack(Items.COMPASS), true));
+                for (var p : points) {
+                    int k = p.getInt("k");
+                    String name = p.getString("n").isEmpty() ? Component.translatable("waypoint.starhaven." + k).getString() : p.getString("n");
+                    int dx = p.getInt("x") - player.getBlockX(), dz = p.getInt("z") - player.getBlockZ();
+                    String dir = (dz < -Math.abs(dx) / 2 ? "N" : dz > Math.abs(dx) / 2 ? "S" : "") + (dx > Math.abs(dz) / 2 ? "E" : dx < -Math.abs(dz) / 2 ? "W" : "");
+                    out.add(new Entry(Component.literal(name), Component.translatable("pda.starhaven.map_point",
+                        Component.translatable("waypoint.starhaven." + k), (int) Math.sqrt(dx * dx + dz * dz), dir.isEmpty() ? "·" : dir,
+                        p.getInt("x"), p.getInt("y"), p.getInt("z")), new ItemStack(switch (k) {
+                            case 0 -> ModItems.SURVEY_BEACON;
+                            case 1 -> ModItems.PATHFINDER_ROVER_KIT;
+                            case 2 -> ModItems.SKYLARK_KIT;
+                            case 3 -> ModItems.HABITAT_BUILDER;
+                            case 4 -> ModItems.DOCKING_PORT;
+                            default -> ModItems.SURVEY_RECORDS;
+                        }), true));
+                }
+            }
             case STATUS -> {
                 int total = Oxygen.total(minecraft.player), cap = Oxygen.totalCapacity(minecraft.player);
                 Component text = Component.translatable("pda.starhaven.status.text",
@@ -155,7 +182,35 @@ public class PdaScreen extends Screen {
         Entry e = entries.get(selected);
         g.drawString(font, e.title(), dx + 6, ly + 6, UiTheme.CYAN, false);
         g.fill(dx + 6, ly + 17, dx + dw - 6, ly + 18, UiTheme.TEAL_DIM);
-        UiTheme.paragraph(g, font, e.text(), dx + 6, ly + 23, dw - 12, e.enabled() ? UiTheme.TEXT : UiTheme.TEXT_DIM);
+        int textEnd = UiTheme.paragraph(g, font, e.text(), dx + 6, ly + 23, dw - 12, e.enabled() ? UiTheme.TEXT : UiTheme.TEXT_DIM);
+        if (tab == Tab.MAP) drawMap(g, dx + 6, textEnd + 4, dw - 12, ly + lh - 6 - (textEnd + 4));
+    }
+
+    /** A small top-down chart of the known places around you (north up, 256 blocks to the edge). */
+    private void drawMap(GuiGraphics g, int x, int y, int w, int h) {
+        if (h < 30) return;
+        int size = Math.min(w, h);
+        int mx = x + (w - size) / 2, my = y;
+        g.fill(mx, my, mx + size, my + size, 0xFF0A141E);
+        for (int i = 1; i < 4; i++) {
+            g.fill(mx + size * i / 4, my, mx + size * i / 4 + 1, my + size, 0xFF16283A);
+            g.fill(mx, my + size * i / 4, mx + size, my + size * i / 4 + 1, 0xFF16283A);
+        }
+        double scale = size / 512.0;
+        var player = minecraft.player;
+        List<Entry> entries = entries();
+        int index = 0;
+        for (net.minecraft.nbt.Tag t : com.starhaven.client.stage3.Stage3Client.waypoints.getList("points", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var p = (net.minecraft.nbt.CompoundTag) t;
+            double ddx = p.getInt("x") - player.getX(), ddz = p.getInt("z") - player.getZ();
+            int px = mx + size / 2 + (int) (ddx * scale), py = my + size / 2 + (int) (ddz * scale);
+            px = Math.max(mx + 1, Math.min(mx + size - 3, px));
+            py = Math.max(my + 1, Math.min(my + size - 3, py));
+            g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF000000 | p.getInt("c"));
+            index++;
+        }
+        g.fill(mx + size / 2 - 1, my + size / 2 - 1, mx + size / 2 + 2, my + size / 2 + 2, UiTheme.ORANGE);
+        g.drawString(font, "N", mx + size / 2 - 2, my + 2, UiTheme.TEXT_DIM, false);
     }
 
     @Override

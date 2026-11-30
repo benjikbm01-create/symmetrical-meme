@@ -58,6 +58,18 @@ public final class HabitatManager extends SavedData {
 
     // ------------------------------------------------------------------ queries
 
+    /** One position per connected habitat (its first module), for maps and compasses. */
+    public java.util.List<BlockPos> habitatCentres() {
+        java.util.Set<HabitatModule> seen = new java.util.HashSet<>();
+        java.util.List<BlockPos> out = new java.util.ArrayList<>();
+        for (HabitatModule m : modules()) {
+            if (seen.contains(m)) continue;
+            seen.addAll(habitat(m));
+            out.add(m.min);
+        }
+        return out;
+    }
+
     public Collection<HabitatModule> modules() {
         return modules.values();
     }

@@ -1396,12 +1396,21 @@ def build(job):
 
 
 def write_sounds_json():
+    """Writes this script's events first; events written by other generators (generate_audio_stage3.py) are kept."""
+    path = os.path.join(ASSETS, 'sounds.json')
+    try:
+        with open(path) as fh:
+            old = json.load(fh)
+    except (OSError, ValueError):
+        old = {}
     data = {}
     for name in SFX:
         data[name] = {'subtitle': f'subtitles.starhaven.{name}', 'sounds': [f'starhaven:sfx/{name}']}
     for event, tracks in MUSIC_EVENTS.items():
         data[event] = {'sounds': [{'name': f'starhaven:music/{t}', 'stream': True} for t in tracks]}
-    with open(os.path.join(ASSETS, 'sounds.json'), 'w') as fh:
+    for event, spec in old.items():
+        data.setdefault(event, spec)
+    with open(path, 'w') as fh:
         json.dump(data, fh, indent=2)
         fh.write('\n')
 
@@ -1467,7 +1476,8 @@ def verify():
             flags.append('QUIET')
         if kind == 'sfx' and lead > 50:
             flags.append('LATE-START')
-        if kind == 'music' and not 100 <= dur <= 160:
+        lo, hi = (100, 160) if os.path.basename(f)[:-4] in MUSIC else (150, 240)   # Stage 3 tracks: 2.5-4 min
+        if kind == 'music' and not lo <= dur <= hi:
             flags.append('LENGTH')
         ok &= not flags
         print(f'{rel:34s} {codec:6s} {ch:2d} {sr:6d} {dur:7.2f} {peak:9.2f} {rms:9.2f} {act:11.2f} {lead:10.1f} '

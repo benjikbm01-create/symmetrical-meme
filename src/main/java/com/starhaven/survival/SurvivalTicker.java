@@ -56,7 +56,7 @@ public final class SurvivalTicker {
     public static final int TETHER_RANGE = 160;
 
     /** Environment flags for the HUD. */
-    public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8;
+    public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8, FLAG_STORM = 16, FLAG_MARS = 32;
 
     private SurvivalTicker() {}
 
@@ -169,12 +169,22 @@ public final class SurvivalTicker {
         if (air != Breathing.Air.VACUUM) {
             Oxygen.refill(player, Oxygen.REFILL_PER_SECOND);
             if (air == Breathing.Air.HABITAT) Hints.show(player, "habitat_air");
+            if (air == Breathing.Air.HABITAT || air == Breathing.Air.ATMOSPHERE) com.starhaven.Stage3Events.breathable(player);
+            if (air == Breathing.Air.HABITAT && com.starhaven.world.Planets.isMars(player.level())) {
+                com.starhaven.advancement.Milestones.award(player, "mars_habitat");
+            }
+            if (air == Breathing.Air.SHELTER) {
+                com.starhaven.explore.ShelterCoreBlockEntity.breathe(player.serverLevel(), player);
+                Hints.show(player, "shelter");
+            }
         } else if (!creative) {
             var habitats = HabitatManager.get(player.serverLevel());
             var module = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
             if (module != null) Hints.show(player, "habitat_no_air");
             Hints.show(player, "vacuum");
-            cold = inCraterShadow(player);
+            cold = inCraterShadow(player) || com.starhaven.mars.MarsWorld.cold(player);
+            float storm = com.starhaven.mars.MarsWeather.intensity(player.serverLevel());
+            if (storm > 0.5f) flags |= FLAG_STORM;
             if (!suit) {
                 hurt(player, 3.0f);
                 player.displayClientMessage(Component.translatable("message.starhaven.no_suit").withStyle(ChatFormatting.RED), true);
@@ -182,8 +192,9 @@ public final class SurvivalTicker {
                 int use = 20;
                 if (cold && !Suits.has(player, Suits.THERMAL_LINING)) {
                     use = 40; // suit heaters
-                    Hints.show(player, "crater_cold");
+                    Hints.show(player, com.starhaven.world.Planets.isMars(player.level()) ? "mars_cold" : "crater_cold");
                 }
+                if (storm > 0.5f) use += use / 2;   // filters and seals working against the dust
                 int missing = Oxygen.consume(player, use);
                 int after = Oxygen.total(player);
                 if (missing > 0) {
@@ -200,6 +211,7 @@ public final class SurvivalTicker {
             }
         }
         if (cold) flags |= FLAG_COLD;
+        if (com.starhaven.world.Planets.isMars(player.level())) flags |= FLAG_MARS;
         int dose = radiation(player, air);
         if (dose > 0) flags |= FLAG_RADIATION;
         if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
@@ -222,11 +234,13 @@ public final class SurvivalTicker {
     private static int radiation(ServerPlayer player, Breathing.Air air) {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         int dose = data.radiation();
-        boolean exposed = Planets.isOrbit(player.level()) && air == Breathing.Air.VACUUM && !player.isCreative();
+        boolean orbit = Planets.isOrbit(player.level());
+        boolean exposed = (orbit || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
         int next = dose;
         if (exposed) {
-            boolean shielded = Suits.has(player, Suits.RADIATION_SHIELDING);
-            if (!shielded || player.server.getTickCount() % 80 < 20) next = dose + 1;
+            // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
+            int period = (orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
+            if (player.server.getTickCount() % period < 20) next = dose + 1;
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);

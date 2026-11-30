@@ -35,6 +35,60 @@ public final class ModNetwork {
     // ------------------------------------------------------------------ server -> client
 
     /** Once a second: what the player is breathing (for the HUD). */
+    /** Mars weather for players on Mars: phase, storm intensity 0..1, ticks left in the phase. */
+    public record Weather(int phase, float intensity, int left) implements CustomPacketPayload {
+        public static final Type<Weather> TYPE = new Type<>(Starhaven.id("weather"));
+        public static final StreamCodec<ByteBuf, Weather> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Weather::phase,
+            ByteBufCodecs.FLOAT, Weather::intensity, ByteBufCodecs.VAR_INT, Weather::left, Weather::new);
+        @Override public Type<Weather> type() { return TYPE; }
+    }
+
+    /** A detector or rover scanner result: found (target block id, x, y, z) or not (empty id). */
+    public record Detection(String target, int x, int y, int z, int range) implements CustomPacketPayload {
+        public static final Type<Detection> TYPE = new Type<>(Starhaven.id("detection"));
+        public static final StreamCodec<ByteBuf, Detection> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Detection::target,
+            ByteBufCodecs.VAR_INT, Detection::x, ByteBufCodecs.VAR_INT, Detection::y, ByteBufCodecs.VAR_INT, Detection::z,
+            ByteBufCodecs.VAR_INT, Detection::range, Detection::new);
+        @Override public Type<Detection> type() { return TYPE; }
+    }
+
+    /** Waypoints for the HUD compass and the PDA map (this dimension only): a list of (name, colour, kind, x, y, z). */
+    public record Waypoints(net.minecraft.nbt.CompoundTag data) implements CustomPacketPayload {
+        public static final Type<Waypoints> TYPE = new Type<>(Starhaven.id("waypoints"));
+        public static final StreamCodec<ByteBuf, Waypoints> CODEC = ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(Waypoints::new, Waypoints::data);
+        @Override public Type<Waypoints> type() { return TYPE; }
+    }
+
+    /** Client → server: jetpack thrust used since the last report (ticks). */
+    public record JetpackBurn(int ticks) implements CustomPacketPayload {
+        public static final Type<JetpackBurn> TYPE = new Type<>(Starhaven.id("jetpack_burn"));
+        public static final StreamCodec<ByteBuf, JetpackBurn> CODEC = ByteBufCodecs.VAR_INT.map(JetpackBurn::new, JetpackBurn::ticks);
+        @Override public Type<JetpackBurn> type() { return TYPE; }
+    }
+
+    /** Client → server: the exosuit pilot fires the jump jets this tick (power is drawn on the server). */
+    public record VehicleBoost(int entity) implements CustomPacketPayload {
+        public static final Type<VehicleBoost> TYPE = new Type<>(Starhaven.id("vehicle_boost"));
+        public static final StreamCodec<ByteBuf, VehicleBoost> CODEC = ByteBufCodecs.VAR_INT.map(VehicleBoost::new, VehicleBoost::entity);
+        @Override public Type<VehicleBoost> type() { return TYPE; }
+    }
+
+    /** Client → server: name and colour typed into a Survey Beacon. */
+    public record BeaconEdit(net.minecraft.core.BlockPos pos, String name, int colour) implements CustomPacketPayload {
+        public static final Type<BeaconEdit> TYPE = new Type<>(Starhaven.id("beacon_edit"));
+        public static final StreamCodec<ByteBuf, BeaconEdit> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, BeaconEdit::pos,
+            ByteBufCodecs.STRING_UTF8, BeaconEdit::name, ByteBufCodecs.VAR_INT, BeaconEdit::colour, BeaconEdit::new);
+        @Override public Type<BeaconEdit> type() { return TYPE; }
+    }
+
+    /** Server → client: open the beacon editor for a beacon. */
+    public record OpenBeacon(net.minecraft.core.BlockPos pos, String name, int colour) implements CustomPacketPayload {
+        public static final Type<OpenBeacon> TYPE = new Type<>(Starhaven.id("open_beacon"));
+        public static final StreamCodec<ByteBuf, OpenBeacon> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, OpenBeacon::pos,
+            ByteBufCodecs.STRING_UTF8, OpenBeacon::name, ByteBufCodecs.VAR_INT, OpenBeacon::colour, OpenBeacon::new);
+        @Override public Type<OpenBeacon> type() { return TYPE; }
+    }
+
     public record Environment(int air, int flags, int radiation) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
         public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
@@ -146,6 +200,18 @@ public final class ModNetwork {
 
     public static void init() {
         PayloadTypeRegistry.playS2C().register(Environment.TYPE, Environment.CODEC);
+        PayloadTypeRegistry.playS2C().register(Weather.TYPE, Weather.CODEC);
+        PayloadTypeRegistry.playS2C().register(Detection.TYPE, Detection.CODEC);
+        PayloadTypeRegistry.playS2C().register(Waypoints.TYPE, Waypoints.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenBeacon.TYPE, OpenBeacon.CODEC);
+        PayloadTypeRegistry.playC2S().register(JetpackBurn.TYPE, JetpackBurn.CODEC);
+        PayloadTypeRegistry.playC2S().register(VehicleBoost.TYPE, VehicleBoost.CODEC);
+        PayloadTypeRegistry.playC2S().register(BeaconEdit.TYPE, BeaconEdit.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(JetpackBurn.TYPE, (p, ctx) -> com.starhaven.explore.Jetpack.burn(ctx.player(), p.ticks()));
+        ServerPlayNetworking.registerGlobalReceiver(VehicleBoost.TYPE, (p, ctx) -> {
+            if (ctx.player().getVehicle() instanceof com.starhaven.vehicle.ExosuitEntity e && e.getId() == p.entity()) e.boost();
+        });
+        ServerPlayNetworking.registerGlobalReceiver(BeaconEdit.TYPE, (p, ctx) -> com.starhaven.explore.SurveyBeaconBlockEntity.edit(ctx.player(), p.pos(), p.name(), p.colour()));
         PayloadTypeRegistry.playS2C().register(Hint.TYPE, Hint.CODEC);
         PayloadTypeRegistry.playS2C().register(Transit.TYPE, Transit.CODEC);
         PayloadTypeRegistry.playS2C().register(Habitats.TYPE, Habitats.CODEC);
@@ -213,6 +279,15 @@ public final class ModNetwork {
         var dock = v.dockedAt >= 0 ? data.dock(v.dockedAt) : null;
         t.putString("dock", dock == null ? "" : dock.name);
         ServerPlayNetworking.send(player, new VesselStatus(t));
+    }
+
+    public static void sendWeather(ServerPlayer player, int phase, float intensity, int left) {
+        ServerPlayNetworking.send(player, new Weather(phase, intensity, left));
+    }
+
+    public static void sendDetection(ServerPlayer player, String target, net.minecraft.core.BlockPos at, int range) {
+        ServerPlayNetworking.send(player, new Detection(target, at == null ? 0 : at.getX(), at == null ? 0 : at.getY(),
+            at == null ? 0 : at.getZ(), range));
     }
 
     public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation) {

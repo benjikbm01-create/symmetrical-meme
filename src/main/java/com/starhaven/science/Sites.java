@@ -106,10 +106,20 @@ public final class Sites {
             case PROBE -> ModItems.PROBE_DATA_CORE;
             case ROVER -> ModItems.ROVER_DRIVE_UNIT;
             case OUTPOST -> ModItems.OUTPOST_RESEARCH_LOG;
+            case SURVEY -> ModItems.SURVEY_RECORDS;
+            case MINING -> ModItems.EXOSUIT_ACTUATOR_DATA;
+            case CARGO -> ModItems.VEHICLE_BAY_SCHEMATICS;
+            case SHELTER -> ModItems.EMERGENCY_SHELTER_PACK;
+            case LAB -> ModItems.ATMOSPHERIC_SAMPLE;
         };
+        int count = state.getValue(DataTerminal.KIND) == com.starhaven.block.InteractiveBlocks.SiteKind.LAB ? 2 : 1;
         level.setBlockAndUpdate(pos, state.setValue(DataTerminal.LOOTED, true));
-        player.getInventory().placeItemBackInInventory(new ItemStack(data));
-        Discoveries.unlock(player, visitedId(Math.floorDiv(pos.getX(), 16) * 16 + 8, Math.floorDiv(pos.getZ(), 16) * 16 + 8));
+        ItemStack reward = new ItemStack(data, count);
+        if (reward.is(ModItems.EMERGENCY_SHELTER_PACK)) com.starhaven.survival.Oxygen.setStored(reward, com.starhaven.survival.Oxygen.capacity(reward));
+        player.getInventory().placeItemBackInInventory(reward);
+        if (com.starhaven.world.Planets.isMars(level)) com.starhaven.advancement.Milestones.award(player, "mars_site");
+        int cx = Math.floorDiv(pos.getX(), 16) * 16 + 8, cz = Math.floorDiv(pos.getZ(), 16) * 16 + 8;
+        Discoveries.unlock(player, com.starhaven.world.Planets.isMars(level) ? "mars_site_" + cx + "_" + cz : visitedId(cx, cz));
         Discoveries.discover(player, Discoveries.TERMINAL);
         ModSounds.play(level, pos, ModSounds.DISCOVERY, 1f, 1f);
         player.displayClientMessage(Component.translatable("message.starhaven.terminal_" + state.getValue(DataTerminal.KIND).getSerializedName())

@@ -32,6 +32,24 @@ public final class ModSounds {
     public static final SoundEvent HATCH = register("hatch");
     public static final SoundEvent TRANSIT_WHOOSH = register("transit_whoosh");
 
+    // Stage 3
+    public static final SoundEvent ROVER_MOTOR = register("rover.motor");
+    public static final SoundEvent ROVER_START = register("rover.start");
+    public static final SoundEvent ROVER_CHARGE = register("rover.charge");
+    public static final SoundEvent EXOSUIT_STEP = register("exosuit.step");
+    public static final SoundEvent EXOSUIT_SERVO = register("exosuit.servo");
+    public static final SoundEvent EXOSUIT_JETS = register("exosuit.jets");
+    public static final SoundEvent EXOSUIT_DRILL = register("exosuit.drill");
+    public static final SoundEvent STORM_WIND = register("storm.wind");
+    public static final SoundEvent STORM_WARNING = register("storm.warning");
+    public static final SoundEvent DETECTOR_PING = register("detector.ping");
+    public static final SoundEvent SHELTER_DEPLOY = register("shelter.deploy");
+    public static final SoundEvent MACHINE_EXTRACTOR = register("machine.extractor");
+    public static final SoundEvent BEACON_PLACE = register("beacon.place");
+    public static final Holder.Reference<SoundEvent> MUSIC_MARS = registerHolder("music.mars");
+    public static final Holder.Reference<SoundEvent> MUSIC_MARS_STORM = registerHolder("music.mars_storm");
+    public static final Holder.Reference<SoundEvent> MUSIC_MARS_HABITAT = registerHolder("music.mars_habitat");
+
     public static final Holder.Reference<SoundEvent> MUSIC_MOON = registerHolder("music.moon");
     public static final Holder.Reference<SoundEvent> MUSIC_ORBIT = registerHolder("music.orbit");
     public static final Holder.Reference<SoundEvent> MUSIC_VESSEL = registerHolder("music.vessel");

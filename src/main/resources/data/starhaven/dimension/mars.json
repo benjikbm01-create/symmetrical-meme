@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:mars",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:mars",
+    "biome_source": {
+      "type": "starhaven:mars",
+      "plains": "starhaven:mars_plains",
+      "canyons": "starhaven:mars_canyons",
+      "highlands": "starhaven:mars_highlands",
+      "polar": "starhaven:mars_polar",
+      "volcanic": "starhaven:mars_volcanic",
+      "basin": "starhaven:mars_dust_basin"
+    }
+  }
+}

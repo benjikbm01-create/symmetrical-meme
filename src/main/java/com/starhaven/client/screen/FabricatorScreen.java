@@ -73,7 +73,7 @@ public class FabricatorScreen extends Screen {
         // Categories
         FabricatorRecipe.Category[] cats = FabricatorRecipe.Category.values();
         for (int i = 0; i < cats.length; i++) {
-            int y = top + 22 + i * 30;
+            int y = top + 22 + i * 28;
             boolean on = cats[i] == category;
             UiTheme.display(g, left + 6, y, 26, 26);
             if (on) g.fill(left + 7, y + 1, left + 31, y + 25, UiTheme.SELECTION);
@@ -143,6 +143,7 @@ public class FabricatorScreen extends Screen {
             case HABITAT -> ModItems.STRUCTURAL_PANEL;
             case SURVIVAL -> ModItems.EMERGENCY_BEACON;
             case SPACECRAFT -> ModItems.SKYLARK_KIT;
+            case VEHICLES -> ModItems.PATHFINDER_ROVER_KIT;
         });
     }
 
@@ -151,7 +152,7 @@ public class FabricatorScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
         FabricatorRecipe.Category[] cats = FabricatorRecipe.Category.values();
         for (int i = 0; i < cats.length; i++) {
-            int y = top + 22 + i * 30;
+            int y = top + 22 + i * 28;
             if (mouseX >= left + 6 && mouseX < left + 32 && mouseY >= y && mouseY < y + 26) g.renderTooltip(font, cats[i].title(), mouseX, mouseY);
         }
     }
@@ -160,7 +161,7 @@ public class FabricatorScreen extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         FabricatorRecipe.Category[] cats = FabricatorRecipe.Category.values();
         for (int i = 0; i < cats.length; i++) {
-            int y = top + 22 + i * 30;
+            int y = top + 22 + i * 28;
             if (mx >= left + 6 && mx < left + 32 && my >= y && my < y + 26) {
                 category = cats[i];
                 lastCategory = category;

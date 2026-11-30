@@ -50,6 +50,18 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.COCKPIT, CockpitScreen::new);
         MenuScreens.register(ModMenus.RESEARCH_STATION, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.CRYSTALLIZER, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.WATER_EXTRACTOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ATMOSPHERIC_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.FUEL_CELL, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.LAB_BENCH, ModBlocks.EQUIPMENT_RACK, ModBlocks.SURVEY_BEACON,
+            ModBlocks.VEHICLE_CHARGING_PAD, ModBlocks.SHELTER_CORE, ModBlocks.GARAGE_CONSOLE);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, level, pos, tint) ->
+            level != null && pos != null && level.getBlockEntity(pos) instanceof com.starhaven.explore.SurveyBeaconBlockEntity b ? b.colour()
+                : com.starhaven.explore.SurveyBeaconBlockEntity.COLOURS[0], ModBlocks.SURVEY_BEACON);
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tint) ->
+            tint == 0 ? 0xFF000000 | com.starhaven.explore.SurveyBeaconBlockEntity.COLOURS[0] : -1, com.starhaven.registry.ModItems.SURVEY_BEACON);
 
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.HABITAT_GLASS, RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.AIRLOCK_DOOR, RenderType.cutout());
@@ -63,6 +75,10 @@ public final class StarhavenClient implements ClientModInitializer {
         ShipRenderers.init();
         MoonSky.init();
         com.starhaven.client.sky.OrbitSky.init();
+        com.starhaven.client.sky.MarsSky.init();
+        com.starhaven.client.stage3.Stage3Client.init();
+        com.starhaven.client.vehicle.VehicleRenderers.init();
+        HudRenderCallback.EVENT.register(com.starhaven.client.stage3.Stage3Hud::render);
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
             net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyBindingHelper.registerKeyBinding(ROTATE);

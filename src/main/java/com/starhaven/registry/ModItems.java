@@ -122,6 +122,68 @@ public final class ModItems {
     public static final Item ANORTHOSITE = block(ModBlocks.ANORTHOSITE);
     public static final Item WEATHERED_HULL = block(ModBlocks.WEATHERED_HULL);
 
+    // Stage 3: Mars
+    public static final Item MARS_REGOLITH = block(ModBlocks.MARS_REGOLITH);
+    public static final Item MARS_DUST = block(ModBlocks.MARS_DUST);
+    public static final Item MARS_ROCK = block(ModBlocks.MARS_ROCK);
+    public static final Item LAYERED_SEDIMENT = block(ModBlocks.LAYERED_SEDIMENT);
+    public static final Item MARS_BASALT = block(ModBlocks.MARS_BASALT);
+    public static final Item VOLCANIC_CINDER = block(ModBlocks.VOLCANIC_CINDER);
+    public static final Item POLAR_ICE = block(ModBlocks.POLAR_ICE);
+    public static final Item SUBSURFACE_ICE = block(ModBlocks.SUBSURFACE_ICE);
+    public static final Item HEMATITE_ORE = block(ModBlocks.HEMATITE_ORE);
+    public static final Item FERRIC_CLAY = block(ModBlocks.FERRIC_CLAY);
+    public static final Item RAW_HEMATITE = simple("raw_hematite");
+    public static final Item CERAMIC_COMPOSITE = simple("ceramic_composite");
+    public static final Item HEMATITE_CONCRETION = simple("hematite_concretion", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item SAMPLE_CANISTER = register("sample_canister", new com.starhaven.science.SampleCanisterItem(new Item.Properties().stacksTo(16)));
+    public static final Item ATMOSPHERIC_SAMPLE = simple("atmospheric_sample", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item SURVEY_RECORDS = simple("survey_records", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item VEHICLE_BAY_SCHEMATICS = simple("vehicle_bay_schematics", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item EXOSUIT_ACTUATOR_DATA = simple("exosuit_actuator_data", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item WATER_CANISTER = register("water_canister", new com.starhaven.item.WaterCanisterItem(new Item.Properties().stacksTo(1)));
+
+    // Stage 3: infrastructure
+    public static final Item WATER_EXTRACTOR = block(ModBlocks.WATER_EXTRACTOR);
+    public static final Item ATMOSPHERIC_PROCESSOR = block(ModBlocks.ATMOSPHERIC_PROCESSOR);
+    public static final Item FUEL_CELL_GENERATOR = block(ModBlocks.FUEL_CELL_GENERATOR);
+    public static final Item BATTERY_BANK = block(ModBlocks.BATTERY_BANK);
+    public static final Item VEHICLE_CHARGING_PAD = block(ModBlocks.VEHICLE_CHARGING_PAD);
+    public static final Item GARAGE_CONSOLE = block(ModBlocks.GARAGE_CONSOLE);
+    public static final Item SURVEY_BEACON = block(ModBlocks.SURVEY_BEACON);
+    public static final Item LAB_BENCH = block(ModBlocks.LAB_BENCH);
+    public static final Item EQUIPMENT_RACK = block(ModBlocks.EQUIPMENT_RACK);
+
+    // Stage 3: vehicles
+    public static final Item PATHFINDER_ROVER_KIT = register("pathfinder_rover_kit", new com.starhaven.vehicle.VehicleKitItem(
+        () -> ModEntities.ROVER, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item STRIDER_EXOSUIT_KIT = register("strider_exosuit_kit", new com.starhaven.vehicle.VehicleKitItem(
+        () -> ModEntities.EXOSUIT, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item PACKED_ROVER = register("packed_rover", new com.starhaven.vehicle.PackedVehicleItem(
+        () -> ModEntities.ROVER, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final Item PACKED_EXOSUIT = register("packed_exosuit", new com.starhaven.vehicle.PackedVehicleItem(
+        () -> ModEntities.EXOSUIT, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final Item ROVER_BATTERY_CELL = vehicleUpgrade("rover_battery_cell");
+    public static final Item ROVER_CARGO_RACK = vehicleUpgrade("rover_cargo_rack");
+    public static final Item TORQUE_MOTORS = vehicleUpgrade("torque_motors");
+    public static final Item ROVER_FLOODLIGHTS = vehicleUpgrade("rover_floodlights");
+    public static final Item SCANNER_MAST = vehicleUpgrade("scanner_mast");
+    public static final Item DRILL_ARM = vehicleUpgrade("drill_arm");
+    public static final Item JUMP_JETS = vehicleUpgrade("jump_jets");
+    public static final Item STORAGE_PODS = vehicleUpgrade("storage_pods");
+    public static final Item THERMAL_PLATING = vehicleUpgrade("thermal_plating");
+    public static final Item EXOSUIT_BATTERY = vehicleUpgrade("exosuit_battery");
+    public static final Item PORTABLE_POWER_CELL = register("portable_power_cell", new com.starhaven.vehicle.PowerCellItem(new Item.Properties().stacksTo(8)));
+
+    // Stage 3: exploration equipment
+    public static final Item RESOURCE_DETECTOR = register("resource_detector", new com.starhaven.explore.ResourceDetectorItem(24,
+        new Item.Properties().stacksTo(1)));
+    public static final Item ADVANCED_RESOURCE_DETECTOR = register("advanced_resource_detector", new com.starhaven.explore.ResourceDetectorItem(48,
+        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item EMERGENCY_SHELTER_PACK = register("emergency_shelter_pack", new com.starhaven.explore.ShelterPackItem(
+        new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item JETPACK = suitModule("jetpack");
+
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("main"),
         FabricItemGroup.builder()
             .title(Component.translatable("itemGroup.starhaven.main"))
@@ -151,6 +213,10 @@ public final class ModItems {
 
     private static Item upgrade(String name) {
         return register(name, new com.starhaven.item.UpgradeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    }
+
+    private static Item vehicleUpgrade(String name) {
+        return register(name, new com.starhaven.vehicle.VehicleUpgradeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     }
 
     private static Item suitModule(String name) {

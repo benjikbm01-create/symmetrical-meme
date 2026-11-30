@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:survey_records"
+    },
+    "title": {
+      "translate": "advancements.starhaven.mars_site.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.mars_site.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars"
+}

@@ -19,6 +19,7 @@ public final class Observatory {
 
     public static final String EARTH = "observation_earth";
     public static final String MOON = "observation_moon";
+    public static final String MARS = "observation_mars";
 
     private Observatory() {}
 
@@ -34,11 +35,26 @@ public final class Observatory {
         }
         ModSounds.play(level, pos, ModSounds.SCANNER_SCAN, 0.8f, 0.8f);
         boolean earth = level.dimension().equals(Planets.EARTH_ORBIT_KEY);
-        String id = earth ? EARTH : MOON;
+        boolean mars = level.dimension().equals(Planets.MARS_ORBIT_KEY);
+        String id = earth ? EARTH : mars ? MARS : MOON;
         boolean fresh = Discoveries.unlock(player, id);
         player.displayClientMessage(Component.translatable("observation.starhaven." + id + ".title").withStyle(ChatFormatting.AQUA), false);
         player.displayClientMessage(Component.translatable("observation.starhaven." + id + ".text").withStyle(ChatFormatting.GRAY), false);
-        if (!earth) {
+        if (mars) {
+            ServerLevel surface = level.getServer().getLevel(Planets.MARS_KEY);
+            BlockPos site = null;
+            if (surface != null) {
+                for (int r = 1; r <= 6 && site == null; r++) {
+                    com.starhaven.mars.MarsSites.Site s = com.starhaven.mars.MarsSites.nearest(surface.getSeed(), player.getBlockX(), player.getBlockZ(), r, null);
+                    if (s != null && !Discoveries.knows(player, "mars_site_" + s.x() + "_" + s.z())) site = new BlockPos(s.x(), 0, s.z());
+                }
+            }
+            if (site != null) {
+                player.displayClientMessage(Component.translatable("observation.starhaven.site_mars", site.getX(), site.getZ())
+                    .withStyle(ChatFormatting.YELLOW), false);
+                com.starhaven.registry.ModAttachments.rememberSite(player, site);
+            }
+        } else if (!earth) {
             BlockPos site = Sites.nearestUnvisited(level.getServer(), player);
             if (site != null) {
                 player.displayClientMessage(Component.translatable("observation.starhaven.site", site.getX(), site.getZ())

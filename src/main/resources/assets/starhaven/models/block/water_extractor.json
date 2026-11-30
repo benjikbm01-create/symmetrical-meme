@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/water_extractor_front",
+    "side": "starhaven:block/water_extractor_side",
+    "top": "starhaven:block/water_extractor_top"
+  }
+}

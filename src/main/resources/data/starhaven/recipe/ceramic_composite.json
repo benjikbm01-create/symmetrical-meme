@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "starhaven:ferric_clay"
+  },
+  "result": {
+    "id": "starhaven:ceramic_composite",
+    "count": 1
+  },
+  "experience": 0.4,
+  "cookingtime": 200
+}

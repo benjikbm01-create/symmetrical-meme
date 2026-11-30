@@ -152,5 +152,107 @@
         "stream": true
       }
     ]
+  },
+  "rover.motor": {
+    "subtitle": "subtitles.starhaven.rover.motor",
+    "sounds": [
+      "starhaven:sfx/rover_motor"
+    ]
+  },
+  "rover.start": {
+    "subtitle": "subtitles.starhaven.rover.start",
+    "sounds": [
+      "starhaven:sfx/rover_start"
+    ]
+  },
+  "rover.charge": {
+    "subtitle": "subtitles.starhaven.rover.charge",
+    "sounds": [
+      "starhaven:sfx/rover_charge"
+    ]
+  },
+  "exosuit.step": {
+    "subtitle": "subtitles.starhaven.exosuit.step",
+    "sounds": [
+      "starhaven:sfx/exosuit_step"
+    ]
+  },
+  "exosuit.servo": {
+    "subtitle": "subtitles.starhaven.exosuit.servo",
+    "sounds": [
+      "starhaven:sfx/exosuit_servo"
+    ]
+  },
+  "exosuit.jets": {
+    "subtitle": "subtitles.starhaven.exosuit.jets",
+    "sounds": [
+      "starhaven:sfx/exosuit_jets"
+    ]
+  },
+  "exosuit.drill": {
+    "subtitle": "subtitles.starhaven.exosuit.drill",
+    "sounds": [
+      "starhaven:sfx/exosuit_drill"
+    ]
+  },
+  "storm.wind": {
+    "subtitle": "subtitles.starhaven.storm.wind",
+    "sounds": [
+      "starhaven:sfx/storm_wind"
+    ]
+  },
+  "storm.warning": {
+    "subtitle": "subtitles.starhaven.storm.warning",
+    "sounds": [
+      "starhaven:sfx/storm_warning"
+    ]
+  },
+  "detector.ping": {
+    "subtitle": "subtitles.starhaven.detector.ping",
+    "sounds": [
+      "starhaven:sfx/detector_ping"
+    ]
+  },
+  "shelter.deploy": {
+    "subtitle": "subtitles.starhaven.shelter.deploy",
+    "sounds": [
+      "starhaven:sfx/shelter_deploy"
+    ]
+  },
+  "machine.extractor": {
+    "subtitle": "subtitles.starhaven.machine.extractor",
+    "sounds": [
+      "starhaven:sfx/machine_extractor"
+    ]
+  },
+  "beacon.place": {
+    "subtitle": "subtitles.starhaven.beacon.place",
+    "sounds": [
+      "starhaven:sfx/beacon_place"
+    ]
+  },
+  "music.mars": {
+    "sounds": [
+      {
+        "name": "starhaven:music/red_horizon",
+        "stream": true
+      }
+    ]
+  },
+  "music.mars_storm": {
+    "sounds": [
+      {
+        "name": "starhaven:music/dust_front",
+        "stream": true
+      }
+    ]
+  },
+  "music.mars_habitat": {
+    "sounds": [
+      {
+        "name": "starhaven:music/hearthlight",
+        "stream": true
+      }
+    ]
   }
 }

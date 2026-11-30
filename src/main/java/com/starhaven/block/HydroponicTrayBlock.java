@@ -17,17 +17,42 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class HydroponicTrayBlock extends FarmBlock {
 
+    /** Water from a Water Canister left in the tray's reservoir: each one doubles growth for a while (optional). */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty WATER =
+        net.minecraft.world.level.block.state.properties.IntegerProperty.create("water", 0, 3);
+
     public HydroponicTrayBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(MOISTURE, MAX_MOISTURE));
+        registerDefaultState(defaultBlockState().setValue(MOISTURE, MAX_MOISTURE).setValue(WATER, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(WATER);
+    }
+
+    /** Fills the reservoir from a canister; false if it is already full. */
+    public static boolean water(Level level, BlockPos pos, BlockState state) {
+        if (state.getValue(WATER) >= 3) return false;
+        level.setBlock(pos, state.setValue(WATER, 3), 2);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, net.minecraft.sounds.SoundSource.BLOCKS, 0.6f, 1.3f);
+        return true;
     }
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(MOISTURE) != MAX_MOISTURE) level.setBlock(pos, state.setValue(MOISTURE, MAX_MOISTURE), 2);
-        // Nutrient-fed roots: crops on a tray get an extra growth chance (still subject to needing air).
+        if (state.getValue(MOISTURE) != MAX_MOISTURE) level.setBlock(pos, state = state.setValue(MOISTURE, MAX_MOISTURE), 2);
+        // Nutrient-fed roots: crops on a tray get an extra growth chance (still subject to needing air), and a second
+        // one while there is water in the reservoir (used up slowly).
         BlockState crop = level.getBlockState(pos.above());
-        if (crop.getBlock() instanceof net.minecraft.world.level.block.CropBlock) crop.randomTick(level, pos.above(), random);
+        if (crop.getBlock() instanceof net.minecraft.world.level.block.CropBlock) {
+            crop.randomTick(level, pos.above(), random);
+            if (state.getValue(WATER) > 0) {
+                level.getBlockState(pos.above()).randomTick(level, pos.above(), random);
+                if (random.nextInt(4) == 0) level.setBlock(pos, state.setValue(WATER, state.getValue(WATER) - 1), 2);
+            }
+        }
     }
 
     @Override

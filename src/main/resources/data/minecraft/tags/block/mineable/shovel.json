@@ -2,6 +2,10 @@
   "replace": false,
   "values": [
     "starhaven:lunar_regolith",
-    "starhaven:lunar_basalt"
+    "starhaven:lunar_basalt",
+    "starhaven:mars_regolith",
+    "starhaven:mars_dust",
+    "starhaven:volcanic_cinder",
+    "starhaven:ferric_clay"
   ]
 }

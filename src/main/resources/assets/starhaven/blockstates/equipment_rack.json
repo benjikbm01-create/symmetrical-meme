@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/equipment_rack"
+    },
+    "facing=east": {
+      "model": "starhaven:block/equipment_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/equipment_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/equipment_rack",
+      "y": 270
+    }
+  }
+}

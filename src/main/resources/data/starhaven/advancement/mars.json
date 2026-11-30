@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:mars_regolith"
+    },
+    "title": {
+      "translate": "advancements.starhaven.mars.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.mars.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:station"
+}

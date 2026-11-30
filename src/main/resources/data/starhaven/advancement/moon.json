@@ -1,0 +1,25 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:lunar_regolith"
+    },
+    "title": {
+      "translate": "advancements.starhaven.moon.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.moon.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "starhaven:moon"
+      }
+    }
+  },
+  "parent": "starhaven:fabricator"
+}

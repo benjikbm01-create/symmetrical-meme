@@ -7,7 +7,9 @@
     "CropBlockMixin"
   ],
   "client": [
-    "client.CameraMixin"
+    "client.CameraMixin",
+    "client.FogRendererMixin",
+    "client.MinecraftMusicMixin"
   ],
   "injectors": {
     "defaultRequire": 1

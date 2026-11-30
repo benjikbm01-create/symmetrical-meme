@@ -28,6 +28,9 @@ public final class OrbitSky {
     private static final ResourceLocation EARTH_BELOW = Starhaven.id("textures/environment/earth_orbit_view.png");
     private static final ResourceLocation MOON_BELOW = Starhaven.id("textures/environment/moon_orbit_view.png");
     private static final ResourceLocation EARTH = Starhaven.id("textures/environment/earth.png");
+    private static final ResourceLocation MARS_BELOW = Starhaven.id("textures/environment/mars_orbit_view.png");
+    private static final ResourceLocation PHOBOS = Starhaven.id("textures/environment/phobos.png");
+    private static final ResourceLocation DEIMOS = Starhaven.id("textures/environment/deimos.png");
     private static final ResourceLocation SUN = Starhaven.id("textures/environment/moon_sun.png");
 
     private OrbitSky() {}
@@ -38,8 +41,10 @@ public final class OrbitSky {
         DimensionRenderingRegistry.registerDimensionEffects(Starhaven.id("vessel_interior"), new MoonSky.Effects());
         DimensionRenderingRegistry.registerSkyRenderer(Planets.EARTH_ORBIT_KEY, c -> render(c, "earth_orbit"));
         DimensionRenderingRegistry.registerSkyRenderer(Planets.LUNAR_ORBIT_KEY, c -> render(c, "lunar_orbit"));
+        DimensionRenderingRegistry.registerDimensionEffects(Starhaven.id("mars_orbit"), new MoonSky.Effects());
+        DimensionRenderingRegistry.registerSkyRenderer(Planets.MARS_ORBIT_KEY, c -> render(c, "mars_orbit"));
         DimensionRenderingRegistry.registerSkyRenderer(Planets.INTERIORS_KEY, OrbitSky::renderVessel);
-        for (var key : new net.minecraft.resources.ResourceKey[]{Planets.EARTH_ORBIT_KEY, Planets.LUNAR_ORBIT_KEY, Planets.INTERIORS_KEY}) {
+        for (var key : new net.minecraft.resources.ResourceKey[]{Planets.EARTH_ORBIT_KEY, Planets.LUNAR_ORBIT_KEY, Planets.MARS_ORBIT_KEY, Planets.INTERIORS_KEY}) {
             @SuppressWarnings("unchecked") var k = (net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>) key;
             DimensionRenderingRegistry.registerCloudRenderer(k, context -> {});
             DimensionRenderingRegistry.registerWeatherRenderer(k, context -> {});
@@ -53,6 +58,7 @@ public final class OrbitSky {
         if (transit) render(context, "");
         else if (place.equals("earth_orbit") || place.equals("earth")) render(context, "earth_orbit");
         else if (place.equals("lunar_orbit") || place.equals("moon")) render(context, "lunar_orbit");
+        else if (place.equals("mars_orbit") || place.equals("mars")) render(context, "mars_orbit");
         else render(context, "");
     }
 
@@ -94,6 +100,10 @@ public final class OrbitSky {
         } else if (which.equals("lunar_orbit")) {
             below(pose, MOON_BELOW, 150, time * 360 * 6);
             above(pose, EARTH, 12, -30, -50);
+        } else if (which.equals("mars_orbit")) {
+            below(pose, MARS_BELOW, 165, time * 360 * 5);
+            above(pose, PHOBOS, 4, 60, 25);
+            above(pose, DEIMOS, 2, -110, 40);
         }
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();

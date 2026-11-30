@@ -17,6 +17,7 @@
     "starhaven:research_station",
     "starhaven:orbital_crystallizer",
     "starhaven:advanced_solar_panel",
-    "starhaven:status_display"
+    "starhaven:status_display",
+    "starhaven:vehicle_charging_pad"
   ]
 }

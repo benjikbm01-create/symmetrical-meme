@@ -111,6 +111,52 @@ public final class ModBlocks {
         vessel(MapColor.COLOR_GRAY).lightLevel(s -> 5)));
     public static final Block VESSEL_HATCH = register("vessel_hatch", com.starhaven.block.InteractiveBlocks.hatch(vessel(MapColor.SNOW)));
 
+    // Stage 3: Mars terrain
+    public static final Block MARS_REGOLITH = register("mars_regolith", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6f).sound(SoundType.SAND)));
+    public static final Block MARS_DUST = register("mars_dust", new net.minecraft.world.level.block.ColoredFallingBlock(
+        new net.minecraft.util.ColorRGBA(0xD9A47A), BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_PINK).strength(0.5f)
+            .sound(SoundType.SAND)));
+    public static final Block MARS_ROCK = register("mars_rock", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_RED).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final Block LAYERED_SEDIMENT = register("layered_sediment", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_YELLOW).strength(1.2f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final Block MARS_BASALT = register("mars_basalt", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_BLACK).strength(1.8f, 6f).requiresCorrectToolForDrops().sound(SoundType.DEEPSLATE)));
+    public static final Block VOLCANIC_CINDER = register("volcanic_cinder", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_BROWN).strength(0.7f).sound(SoundType.GRAVEL)));
+    public static final Block POLAR_ICE = register("polar_ice", new DropExperienceBlock(UniformInt.of(0, 1),
+        BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.0f).requiresCorrectToolForDrops().sound(SoundType.GLASS)));
+    public static final Block SUBSURFACE_ICE = register("subsurface_ice", new DropExperienceBlock(UniformInt.of(0, 2),
+        BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.6f).requiresCorrectToolForDrops().sound(SoundType.GLASS)));
+    public static final Block HEMATITE_ORE = register("hematite_ore", new DropExperienceBlock(UniformInt.of(1, 3),
+        BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(3f, 3f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final Block FERRIC_CLAY = register("ferric_clay", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_RED).strength(0.8f).sound(SoundType.GRAVEL)));
+
+    // Stage 3: Mars infrastructure
+    public static final Block WATER_EXTRACTOR = register("water_extractor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.machine.WaterExtractorBlockEntity::new, () -> ModBlockEntities.WATER_EXTRACTOR));
+    public static final Block ATMOSPHERIC_PROCESSOR = register("atmospheric_processor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
+        com.starhaven.machine.AtmosphericProcessorBlockEntity::new, () -> ModBlockEntities.ATMOSPHERIC_PROCESSOR));
+    public static final Block FUEL_CELL_GENERATOR = register("fuel_cell_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
+        com.starhaven.machine.FuelCellBlockEntity::new, () -> ModBlockEntities.FUEL_CELL_GENERATOR));
+    public static final Block BATTERY_BANK = register("battery_bank", new BatteryBlock(machine(), com.starhaven.machine.BatteryBlockEntity::bank,
+        () -> ModBlockEntities.BATTERY_BANK));
+    public static final Block VEHICLE_CHARGING_PAD = register("vehicle_charging_pad", new com.starhaven.vehicle.ChargingPadBlock(
+        machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 6 : 0)));
+    public static final Block GARAGE_CONSOLE = register("garage_console", com.starhaven.vehicle.Garage.consoleBlock(
+        furniture().noOcclusion().lightLevel(s -> 6)));
+    public static final Block SURVEY_BEACON = register("survey_beacon", new com.starhaven.explore.SurveyBeaconBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.0f, 6f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 9)));
+    public static final Block LAB_BENCH = register("lab_bench", new com.starhaven.block.FacingBlock(furniture().noOcclusion()));
+    public static final Block EQUIPMENT_RACK = register("equipment_rack", new com.starhaven.block.LockerBlock(furniture()));
+    public static final Block SHELTER_WALL = register("shelter_wall", new HabitatGlassBlock(hull(MapColor.COLOR_ORANGE)
+        .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).sound(SoundType.WOOL)));
+    public static final Block SHELTER_CORE = register("shelter_core", new com.starhaven.explore.ShelterCoreBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(-1.0f, 1200f).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> 12).noLootTable()));
+
     private ModBlocks() {}
 
     private static BlockBehaviour.Properties furniture() {

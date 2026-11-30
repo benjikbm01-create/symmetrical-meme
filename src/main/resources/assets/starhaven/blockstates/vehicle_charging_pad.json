@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "starhaven:block/vehicle_charging_pad"
+    },
+    "lit=true": {
+      "model": "starhaven:block/vehicle_charging_pad_on"
+    }
+  }
+}

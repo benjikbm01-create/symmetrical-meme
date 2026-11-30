@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:water_canister"
+    },
+    "title": {
+      "translate": "advancements.starhaven.water.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.water.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars_habitat"
+}

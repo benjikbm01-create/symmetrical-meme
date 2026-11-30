@@ -157,6 +157,13 @@ public final class Panels {
             x.putLong("km", o.km());
             x.putInt("depot", o.depotFuel());
             if (o.problem() != null) x.putString("problem", json(player, o.problem()));
+            com.starhaven.world.Planet dest = com.starhaven.world.Planets.byId(o.planet()).orElse(null);
+            if (dest != null && dest.body().equals("mars") && !ship.here().body().equals("mars")) {
+                // Going to Mars is half the trip: say what the way home costs before anyone commits.
+                int back = Travel.fuelCost(ship.stats(), dest, com.starhaven.world.Planets.EARTH_ORBIT);
+                x.putString("note", json(player, net.minecraft.network.chat.Component.translatable("nav.starhaven.mars_return", back)));
+                com.starhaven.guide.Hints.show(player, "mars_prep");
+            }
             options.add(x);
         }
         t.put("options", options);

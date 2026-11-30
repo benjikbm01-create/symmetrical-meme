@@ -41,6 +41,8 @@ public final class Starhaven implements ModInitializer {
         ModNetwork.init();
         ModSounds.init();
         MoonTerrain.init();
+        com.starhaven.mars.MarsWorld.init();
+        com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();
         SurvivalTicker.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {

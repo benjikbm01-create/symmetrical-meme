@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:habitat_builder"
+    },
+    "title": {
+      "translate": "advancements.starhaven.mars_habitat.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.mars_habitat.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars"
+}

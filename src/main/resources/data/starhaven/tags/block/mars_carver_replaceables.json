@@ -1,0 +1,14 @@
+{
+  "values": [
+    "starhaven:mars_rock",
+    "starhaven:mars_regolith",
+    "starhaven:mars_dust",
+    "starhaven:layered_sediment",
+    "starhaven:mars_basalt",
+    "starhaven:volcanic_cinder",
+    "starhaven:ferric_clay",
+    "starhaven:hematite_ore",
+    "starhaven:subsurface_ice",
+    "starhaven:polar_ice"
+  ]
+}

@@ -48,8 +48,16 @@ public final class Travel {
     public record Option(Destination destination, Kind kind, Component name, String planet, int fuel, int ticks, long km,
                          int depotFuel, @Nullable Component problem) {}
 
-    /** The ship asking: its stats, where it is, its fuel and hull, and whether it carries a station kit. */
-    public record Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt) {}
+    /**
+     * The ship asking: its stats, where it is, its fuel and hull, whether it carries a station kit, and whether its crew
+     * knows Deep-Space Navigation (needed to plot a course to Mars).
+     */
+    public record Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt,
+                       boolean deepSpace) {
+        public Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt) {
+            this(stats, here, fuel, condition, hasStationKit, dockedAt, true);
+        }
+    }
 
     /** Fuel for a journey between two places, including short hops on the same body. */
     public static int fuelCost(ShipStats stats, Planet from, Planet to) {
@@ -102,11 +110,29 @@ public final class Travel {
 
     private static Option option(Ship ship, Destination dest, Kind kind, Component name, Planet p, int depot, @Nullable Component problem) {
         int cost = fuelCost(ship.stats(), ship.here(), p);
+        if (problem == null) problem = marsProblem(ship, p, kind, cost);
         if (problem == null) problem = shipProblem(ship, cost);
         if (problem == null && kind == Kind.NEW_STATION && ship.stats().ship() == ShipClass.WAYFARER) {
             problem = Component.translatable("nav.starhaven.found_with_shuttle");
         }
         return new Option(dest, kind, name, p.id(), cost, ticks(ship.here(), p), Planets.distanceKm(ship.here(), p), depot, problem);
+    }
+
+    /**
+     * What a Mars journey needs beyond fuel: the course (Deep-Space Navigation research), a ship that can carry the
+     * fuel at all, and a Heat Shield to come down through Mars' atmosphere. Explained in the navigation computer.
+     */
+    @Nullable
+    private static Component marsProblem(Ship ship, Planet p, Kind kind, int cost) {
+        boolean toMars = p.body().equals("mars") && !ship.here().body().equals("mars");
+        if (toMars && !ship.deepSpace()) return Component.translatable("nav.starhaven.mars_needs_research");
+        if (toMars && cost > ship.stats().fuelCapacity()) {
+            return Component.translatable("nav.starhaven.mars_out_of_range", cost, ship.stats().fuelCapacity());
+        }
+        if (p == Planets.MARS && kind == Kind.SURFACE && !ship.stats().has(Upgrade.HEAT_SHIELD)) {
+            return Component.translatable("nav.starhaven.mars_needs_heat_shield");
+        }
+        return null;
     }
 
     @Nullable
@@ -164,7 +190,7 @@ public final class Travel {
                 }
             }
             if (planet.orbit()) {
-                Planet below = planet == Planets.LUNAR_ORBIT ? Planets.MOON : Planets.EARTH;
+                Planet below = Planets.surfaceOf(planet);
                 ServerLevel bl = server.getLevel(below.dimension());
                 BlockPos site = LandingSites.find(bl, null, departure);
                 return new Arrival(bl, Vec3.atBottomCenterOf(site), yaw, -1, Component.translatable("message.starhaven.diverted_surface", below.displayName()));

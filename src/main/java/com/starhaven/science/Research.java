@@ -20,7 +20,14 @@ public enum Research {
     LUNAR_GEOLOGY(() -> ModItems.ANORTHOSITE, 4, List.of()),
     ROVER_SYSTEMS(() -> ModItems.ROVER_DRIVE_UNIT, 1, List.of()),
     LIFE_SUPPORT(() -> ModItems.OUTPOST_RESEARCH_LOG, 1, List.of()),
-    DEEP_SPACE(() -> ModItems.PHOTONIC_CRYSTAL, 2, List.of("research_orbital_construction", "research_rover_systems"));
+    DEEP_SPACE(() -> ModItems.PHOTONIC_CRYSTAL, 2, List.of("research_orbital_construction", "research_rover_systems")),
+    // Stage 3: Mars. Every sample has a reliable source: hematite ore everywhere, the Martian air itself, and sites that
+    // repeat in every 2x2 block of 256-block cells.
+    MARTIAN_GEOLOGY(() -> ModItems.HEMATITE_CONCRETION, 2, List.of()),
+    WATER_PROSPECTING(() -> ModItems.SURVEY_RECORDS, 1, List.of()),
+    ATMOSPHERIC_CHEMISTRY(() -> ModItems.ATMOSPHERIC_SAMPLE, 1, List.of()),
+    VEHICLE_LOGISTICS(() -> ModItems.VEHICLE_BAY_SCHEMATICS, 1, List.of("research_rover_systems")),
+    EXOSUIT_ENGINEERING(() -> ModItems.EXOSUIT_ACTUATOR_DATA, 1, List.of("research_rover_systems"));
 
     private final Supplier<Item> sample;
     public final int samples;

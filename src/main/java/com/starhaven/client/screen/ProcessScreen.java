@@ -31,9 +31,9 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         UiTheme.title(g, font, x, y, imageWidth, title);
         UiTheme.display(g, x + 6, y + 20, imageWidth - 12, 80);
         for (Slot s : menu.slots) UiTheme.slot(g, x + s.x, y + s.y);
-        g.drawString(font, Component.translatable(research ? "screen.starhaven.research.sample" : "screen.starhaven.crystallizer.in"),
-            x + 12, y + 28, UiTheme.TEXT_DIM, false);
-        if (!research) g.drawString(font, Component.translatable("screen.starhaven.crystallizer.out"), x + 108, y + 30, UiTheme.TEXT_DIM, false);
+        String inKey = research ? "screen.starhaven.research.sample" : stage3Key() != null ? "screen.starhaven." + stage3Key() + ".in" : "screen.starhaven.crystallizer.in";
+        g.drawString(font, Component.translatable(inKey), x + 12, y + 28, UiTheme.TEXT_DIM, false);
+        if (!research && menu.slots.size() > 37) g.drawString(font, Component.translatable("screen.starhaven.crystallizer.out"), x + 108, y + 30, UiTheme.TEXT_DIM, false);
         int progress = menu.data(0), total = Math.max(1, menu.data(1));
         UiTheme.bar(g, x + 66, y + 48, research ? 96 : 44, 8, progress / (double) total, UiTheme.TEAL);
         int status = menu.data(2);
@@ -53,6 +53,15 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             } else {
                 g.drawString(font, Component.translatable("screen.starhaven.research.help"), x + 66, y + 30, UiTheme.TEXT_DIM, false);
             }
+        } else if (stage3Key() != null) {
+            // Stage 3 machines: status keys come from the machine (same order on both sides)
+            String key = stage3Key();
+            String[] statuses = stage3Statuses();
+            String st = statuses[Math.max(0, Math.min(statuses.length - 1, status))];
+            text = Component.translatable("status.starhaven." + key + "." + st, menu.data(5));
+            ok = st.equals("working") || st.equals("standby");
+            g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), 96),
+                x + 66, y + 30, UiTheme.CYAN, false);
         } else {
             CrystallizerBlockEntity.Status s = CrystallizerBlockEntity.Status.values()[Math.max(0, Math.min(4, status))];
             text = Component.translatable("status.starhaven.crystallizer." + s.name().toLowerCase());
@@ -60,6 +69,19 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         }
         g.drawString(font, UiTheme.fit(font, text.getString(), imageWidth - 24), x + 12, y + 72, ok ? UiTheme.GO : UiTheme.ORANGE, false);
         g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(3), menu.data(4)), x + 12, y + 86, UiTheme.TEXT_DIM, false);
+    }
+
+    private String stage3Key() {
+        if (menu.getType() == ModMenus.WATER_EXTRACTOR) return "water_extractor";
+        if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return "atmospheric_processor";
+        if (menu.getType() == ModMenus.FUEL_CELL) return "fuel_cell_generator";
+        return null;
+    }
+
+    private String[] stage3Statuses() {
+        if (menu.getType() == ModMenus.WATER_EXTRACTOR) return com.starhaven.machine.WaterExtractorBlockEntity.STATUSES;
+        if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return com.starhaven.machine.AtmosphericProcessorBlockEntity.STATUSES;
+        return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
     }
 
     @Override

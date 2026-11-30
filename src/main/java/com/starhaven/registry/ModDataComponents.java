@@ -30,6 +30,16 @@ public final class ModDataComponents {
         Starhaven.id("suit_modules"), DataComponentType.<java.util.List<String>>builder().persistent(Codec.STRING.listOf())
             .networkSynchronized(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list())).build());
 
+    /** Water in a Water Canister (units; 1 unit = one tray watering). */
+    public static final DataComponentType<Integer> WATER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Starhaven.id("water"),
+        DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** What a Resource Detector is tuned to (block id). */
+    public static final DataComponentType<String> DETECTOR_TARGET = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+        Starhaven.id("detector_target"), DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
+    /** Jetpack propellant in a spacesuit chestplate (ticks of thrust). */
+    public static final DataComponentType<Integer> JETPACK_FUEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Starhaven.id("jetpack_fuel"),
+        DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+
     private ModDataComponents() {}
 
     public static void init() {}

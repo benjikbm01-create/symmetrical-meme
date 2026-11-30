@@ -158,5 +158,67 @@ public final class FabricatorRecipes {
         add("wall_lamp", Category.HABITAT, ModItems.WALL_LAMP, 2, null, p(Items.IRON_INGOT, 1), p(Items.GLASS, 1), p(Items.COPPER_INGOT, 1));
         add("status_display", Category.HABITAT, ModItems.STATUS_DISPLAY, 1, null,
             p(ModItems.CIRCUIT_BOARD, 1), p(Items.GLASS_PANE, 1), p(Items.IRON_INGOT, 1));
+        // ---- Stage 3: Mars, vehicles, exploration ----
+        String marsGeo = "research_martian_geology", water = "research_water_prospecting", atmo = "research_atmospheric_chemistry",
+            logistics = "research_vehicle_logistics", exo = "research_exosuit_engineering";
+        // Tools and exploration gear (basic ones need no research)
+        add("resource_detector", Category.TOOLS, ModItems.RESOURCE_DETECTOR, 1, null,
+            p(Items.IRON_INGOT, 2), p(Items.COPPER_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 1), p(Items.GLASS_PANE, 1));
+        add("advanced_resource_detector", Category.TOOLS, ModItems.ADVANCED_RESOURCE_DETECTOR, 1, marsGeo,
+            p(ModItems.RESOURCE_DETECTOR, 1), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.GOLD_INGOT, 1));
+        add("survey_beacon", Category.TOOLS, ModItems.SURVEY_BEACON, 2, null,
+            p(Items.IRON_INGOT, 2), p(Items.GLASS, 1), p(Items.REDSTONE, 1), p(Items.COPPER_INGOT, 1));
+        add("sample_canister", Category.TOOLS, ModItems.SAMPLE_CANISTER, 2, null,
+            p(Items.GLASS, 2), p(Items.IRON_INGOT, 1));
+        add("water_canister", Category.TOOLS, ModItems.WATER_CANISTER, 1, null,
+            p(Items.IRON_INGOT, 3), p(Items.BUCKET, 1));
+        // Equipment
+        add("jetpack", Category.EQUIPMENT, ModItems.JETPACK, 1, atmo,
+            p(ModItems.TITANIUM_INGOT, 4), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.FUEL_TANK, 1), p(ModItems.CIRCUIT_BOARD, 1));
+        add("emergency_shelter_pack", Category.SURVIVAL, ModItems.EMERGENCY_SHELTER_PACK, 1, life,
+            Part.tag(ItemTags.WOOL, 8, Component.translatable("fabricator.starhaven.any_wool")), p(ModItems.OXYGEN_TANK, 1),
+            p(ModItems.TITANIUM_INGOT, 2), p(Items.GLASS, 2));
+        // Infrastructure
+        add("water_extractor", Category.ELECTRONICS, ModItems.WATER_EXTRACTOR, 1, water,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.IRON_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 2), p(Items.BUCKET, 1));
+        add("atmospheric_processor", Category.ELECTRONICS, ModItems.ATMOSPHERIC_PROCESSOR, 1, atmo,
+            p(ModItems.TITANIUM_INGOT, 4), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.CIRCUIT_BOARD, 3), p(ModItems.FUEL_TANK, 1));
+        add("fuel_cell_generator", Category.ELECTRONICS, ModItems.FUEL_CELL_GENERATOR, 1, atmo,
+            p(Items.IRON_INGOT, 6), p(Items.COPPER_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 2), p(Items.GOLD_INGOT, 1));
+        add("battery_bank", Category.ELECTRONICS, ModItems.BATTERY_BANK, 1, marsGeo,
+            p(ModItems.BATTERY, 3), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.TITANIUM_INGOT, 2));
+        add("lab_bench", Category.HABITAT, ModItems.LAB_BENCH, 1, null, p(Items.IRON_INGOT, 3), p(Items.GLASS_PANE, 2));
+        add("equipment_rack", Category.HABITAT, ModItems.EQUIPMENT_RACK, 1, null, p(Items.IRON_INGOT, 4), p(Items.CHEST, 1));
+        // Vehicles
+        add("pathfinder_rover_kit", Category.VEHICLES, ModItems.PATHFINDER_ROVER_KIT, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 12), p(ModItems.CIRCUIT_BOARD, 4), p(ModItems.BATTERY, 2), p(ModItems.COCKPIT_MODULE, 1), p(Items.GLASS, 4));
+        add("vehicle_charging_pad", Category.VEHICLES, ModItems.VEHICLE_CHARGING_PAD, 1, rover,
+            p(Items.IRON_INGOT, 4), p(Items.COPPER_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 1));
+        add("garage_console", Category.VEHICLES, ModItems.GARAGE_CONSOLE, 1, rover,
+            p(Items.IRON_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.GLASS_PANE, 1));
+        add("portable_power_cell", Category.VEHICLES, ModItems.PORTABLE_POWER_CELL, 1, rover,
+            p(Items.COPPER_INGOT, 3), p(Items.REDSTONE, 6), p(Items.IRON_INGOT, 1));
+        add("rover_battery_cell", Category.VEHICLES, ModItems.ROVER_BATTERY_CELL, 1, rover,
+            p(ModItems.BATTERY, 2), p(ModItems.TITANIUM_INGOT, 2));
+        add("torque_motors", Category.VEHICLES, ModItems.TORQUE_MOTORS, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.COPPER_INGOT, 6), p(ModItems.CIRCUIT_BOARD, 1));
+        add("rover_floodlights", Category.VEHICLES, ModItems.ROVER_FLOODLIGHTS, 1, rover,
+            p(Items.GLOWSTONE_DUST, 4), p(Items.GLASS, 2), p(Items.IRON_INGOT, 2));
+        add("rover_cargo_rack", Category.VEHICLES, ModItems.ROVER_CARGO_RACK, 1, logistics,
+            p(ModItems.TITANIUM_INGOT, 3), p(Items.CHEST, 2));
+        add("scanner_mast", Category.VEHICLES, ModItems.SCANNER_MAST, 1, logistics,
+            p(ModItems.RESOURCE_DETECTOR, 1), p(ModItems.TITANIUM_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 2));
+        add("strider_exosuit_kit", Category.VEHICLES, ModItems.STRIDER_EXOSUIT_KIT, 1, exo,
+            p(ModItems.TITANIUM_INGOT, 16), p(ModItems.CIRCUIT_BOARD, 6), p(ModItems.BATTERY, 2), p(Items.PISTON, 4), p(Items.GLASS, 4));
+        add("drill_arm", Category.VEHICLES, ModItems.DRILL_ARM, 1, exo,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.DIAMOND, 1), p(ModItems.CIRCUIT_BOARD, 1));
+        add("jump_jets", Category.VEHICLES, ModItems.JUMP_JETS, 1, exo,
+            p(ModItems.ROCKET_ENGINE, 1), p(ModItems.TITANIUM_INGOT, 2));
+        add("storage_pods", Category.VEHICLES, ModItems.STORAGE_PODS, 1, exo,
+            p(ModItems.TITANIUM_INGOT, 3), p(Items.CHEST, 2));
+        add("thermal_plating", Category.VEHICLES, ModItems.THERMAL_PLATING, 1, marsGeo,
+            p(ModItems.CERAMIC_COMPOSITE, 4), p(ModItems.TITANIUM_INGOT, 2));
+        add("exosuit_battery", Category.VEHICLES, ModItems.EXOSUIT_BATTERY, 1, exo,
+            p(ModItems.BATTERY, 2), p(ModItems.TITANIUM_INGOT, 2));
     }
 }

@@ -16,7 +16,7 @@ public record FabricatorRecipe(String id, Category category, Item result, int co
                                @Nullable String requiresDiscovery) {
 
     public enum Category {
-        TOOLS, EQUIPMENT, ELECTRONICS, HABITAT, SURVIVAL, SPACECRAFT;
+        TOOLS, EQUIPMENT, ELECTRONICS, HABITAT, SURVIVAL, SPACECRAFT, VEHICLES;
 
         public Component title() {
             return Component.translatable("fabricator.starhaven.category." + name().toLowerCase());

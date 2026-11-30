@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:station_kit"
+    },
+    "title": {
+      "translate": "advancements.starhaven.mars_orbit.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.mars_orbit.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars"
+}

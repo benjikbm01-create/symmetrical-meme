@@ -36,8 +36,24 @@ public final class Discoveries {
     public static final Discovery TERMINAL = new Discovery("abandoned_terminal", "moon", ModItems.PROBE_DATA_CORE,
         s -> s.is(ModBlocks.DATA_TERMINAL));
 
+    // Stage 3: Mars
+    public static final Discovery MARS_REGOLITH = new Discovery("mars_regolith", "mars", ModItems.MARS_REGOLITH,
+        s -> s.is(ModBlocks.MARS_REGOLITH) || s.is(ModBlocks.MARS_DUST) || s.is(ModBlocks.MARS_ROCK));
+    public static final Discovery SEDIMENT = new Discovery("layered_sediment", "mars", ModItems.LAYERED_SEDIMENT, s -> s.is(ModBlocks.LAYERED_SEDIMENT));
+    public static final Discovery VOLCANIC = new Discovery("volcanic_rock", "mars", ModItems.MARS_BASALT,
+        s -> s.is(ModBlocks.MARS_BASALT) || s.is(ModBlocks.VOLCANIC_CINDER));
+    public static final Discovery HEMATITE = new Discovery("hematite", "mars", ModItems.RAW_HEMATITE, s -> s.is(ModBlocks.HEMATITE_ORE));
+    public static final Discovery MARS_ICE = new Discovery("mars_ice", "mars", ModItems.LUNAR_ICE_CRYSTAL,
+        s -> s.is(ModBlocks.SUBSURFACE_ICE) || s.is(ModBlocks.POLAR_ICE));
+    public static final Discovery FERRIC_CLAY = new Discovery("ferric_clay", "mars", ModItems.FERRIC_CLAY, s -> s.is(ModBlocks.FERRIC_CLAY));
+
     public static final List<Discovery> ALL = List.of(IRON, COPPER, COAL, REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE,
-        WRECKAGE, TERMINAL);
+        WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE, MARS_ICE, FERRIC_CLAY);
+
+    /** Every discovery and research id the player has. */
+    public static List<String> all(net.minecraft.world.entity.player.Player player) {
+        return player.getAttachedOrCreate(ModAttachments.PLAYER).discoveries();
+    }
 
     private Discoveries() {}
 
@@ -62,6 +78,12 @@ public final class Discoveries {
         if (discovery == LUNAR_ICE) Hints.show(player, "unlocked_ice");
         if (discovery == ANORTHOSITE) Hints.show(player, "anorthosite");
         if (discovery == WRECKAGE || discovery == TERMINAL) Hints.show(player, "abandoned_site");
+        if (discovery == HEMATITE) Hints.show(player, "hematite");
+        if (discovery == MARS_ICE) Hints.show(player, "mars_ice");
+        if (discovery.where().equals("mars") && player.getAttachedOrCreate(ModAttachments.PLAYER).discoveries().stream()
+            .filter(id -> ALL.stream().anyMatch(d -> d.id().equals(id) && d.where().equals("mars"))).count() >= 5) {
+            com.starhaven.advancement.Milestones.award(player, "mars_geologist");
+        }
         return true;
     }
 

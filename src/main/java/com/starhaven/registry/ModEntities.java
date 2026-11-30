@@ -23,6 +23,13 @@ public final class ModEntities {
         EntityType.Builder.<com.starhaven.furniture.SeatEntity>of(com.starhaven.furniture.SeatEntity::new, MobCategory.MISC).sized(0.1f, 0.1f)
             .noSummon().clientTrackingRange(8).build("seat"));
 
+    public static final EntityType<com.starhaven.vehicle.RoverEntity> ROVER = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("rover"),
+        EntityType.Builder.<com.starhaven.vehicle.RoverEntity>of(com.starhaven.vehicle.RoverEntity::new, MobCategory.MISC).sized(2.6f, 2.2f)
+            .clientTrackingRange(10).updateInterval(1).build("rover"));
+    public static final EntityType<com.starhaven.vehicle.ExosuitEntity> EXOSUIT = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("exosuit"),
+        EntityType.Builder.<com.starhaven.vehicle.ExosuitEntity>of(com.starhaven.vehicle.ExosuitEntity::new, MobCategory.MISC).sized(1.6f, 3.0f)
+            .clientTrackingRange(10).updateInterval(1).build("exosuit"));
+
     private ModEntities() {}
 
     public static void init() {}

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:strider_exosuit_kit"
+    },
+    "title": {
+      "translate": "advancements.starhaven.exosuit.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.exosuit.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars_site"
+}

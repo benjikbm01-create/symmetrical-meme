@@ -15,26 +15,38 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BatteryBlockEntity extends PoweredBlockEntity {
 
     public static final long CAPACITY = 40_000;
+    /** Battery Bank: three times a Battery's cells plus titanium casing. */
+    public static final long BANK_CAPACITY = 120_000;
+    private final long capacity;
     private long stored;
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.BATTERY, pos, state);
+        this(ModBlockEntities.BATTERY, pos, state, CAPACITY);
+    }
+
+    protected BatteryBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state, long capacity) {
+        super(type, pos, state);
+        this.capacity = capacity;
+    }
+
+    public static BatteryBlockEntity bank(BlockPos pos, BlockState state) {
+        return new BatteryBlockEntity(ModBlockEntities.BATTERY_BANK, pos, state, BANK_CAPACITY);
     }
 
     @Override
     protected void tick(ServerLevel level, BlockPos pos, BlockState state, PowerGrid grid) {
         if ((level.getGameTime() + pos.asLong()) % 20 != 0) return;
-        int charge = (int) Math.min(4, (stored * 4 + CAPACITY / 2) / CAPACITY);
+        int charge = (int) Math.min(4, (stored * 4 + capacity / 2) / capacity);
         if (stored > 0 && charge == 0) charge = 1;
         if (state.getValue(BatteryBlock.CHARGE) != charge) level.setBlock(pos, state.setValue(BatteryBlock.CHARGE, charge), 3);
     }
 
     @Override public long stored() { return stored; }
-    @Override public long capacity() { return CAPACITY; }
+    @Override public long capacity() { return capacity; }
 
     @Override
     public long charge(long amount) {
-        long add = Math.min(amount, CAPACITY - stored);
+        long add = Math.min(amount, capacity - stored);
         if (add > 0) { stored += add; setChanged(); }
         return add;
     }
@@ -47,13 +59,13 @@ public class BatteryBlockEntity extends PoweredBlockEntity {
     }
 
     public void setStored(long value) {
-        stored = Math.max(0, Math.min(CAPACITY, value));
+        stored = Math.max(0, Math.min(capacity, value));
         setChanged();
     }
 
     @Override
     public Component statusLine() {
-        return Component.translatable("status.starhaven.battery", String.format("%,d", stored), String.format("%,d", CAPACITY))
+        return Component.translatable("status.starhaven.battery", String.format("%,d", stored), String.format("%,d", capacity))
             .withStyle(ChatFormatting.AQUA).append("  ").append(gridLine(grid()));
     }
 

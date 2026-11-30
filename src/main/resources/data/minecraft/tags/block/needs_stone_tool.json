@@ -3,6 +3,8 @@
   "values": [
     "starhaven:ilmenite_ore",
     "starhaven:anorthosite",
-    "starhaven:weathered_hull"
+    "starhaven:weathered_hull",
+    "starhaven:hematite_ore",
+    "starhaven:subsurface_ice"
   ]
 }

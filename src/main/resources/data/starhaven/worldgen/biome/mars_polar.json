@@ -1,0 +1,42 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.2,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 13807246,
+    "fog_color": 14929336,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "music": {
+      "sound": "starhaven:music.mars",
+      "min_delay": 200,
+      "max_delay": 900,
+      "replace_current_music": true
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "starhaven:mars_cave"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "starhaven:subsurface_ice_rich",
+      "starhaven:hematite_ore"
+    ],
+    [],
+    [],
+    [],
+    [
+      "starhaven:mars_site"
+    ]
+  ]
+}

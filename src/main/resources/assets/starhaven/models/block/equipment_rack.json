@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/equipment_rack_front",
+    "side": "starhaven:block/equipment_rack_side",
+    "top": "starhaven:block/equipment_rack_top"
+  }
+}

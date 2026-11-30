@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:mars_dust"
+    },
+    "title": {
+      "translate": "advancements.starhaven.dust_storm.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.dust_storm.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mars"
+}

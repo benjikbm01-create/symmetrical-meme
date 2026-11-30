@@ -25,6 +25,21 @@
     "starhaven:status_display",
     "starhaven:anorthosite",
     "starhaven:salvage_debris",
-    "starhaven:weathered_hull"
+    "starhaven:weathered_hull",
+    "starhaven:mars_rock",
+    "starhaven:layered_sediment",
+    "starhaven:mars_basalt",
+    "starhaven:polar_ice",
+    "starhaven:subsurface_ice",
+    "starhaven:hematite_ore",
+    "starhaven:water_extractor",
+    "starhaven:atmospheric_processor",
+    "starhaven:fuel_cell_generator",
+    "starhaven:battery_bank",
+    "starhaven:vehicle_charging_pad",
+    "starhaven:garage_console",
+    "starhaven:survey_beacon",
+    "starhaven:lab_bench",
+    "starhaven:equipment_rack"
   ]
 }

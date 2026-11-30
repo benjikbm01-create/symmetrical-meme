@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:pathfinder_rover_kit"
+    },
+    "title": {
+      "translate": "advancements.starhaven.rover.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.rover.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:moon"
+}

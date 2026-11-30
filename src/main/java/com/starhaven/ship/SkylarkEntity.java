@@ -181,7 +181,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     }
 
     public Travel.Ship travelInfo() {
-        return new Travel.Ship(stats(), planet(), fuel(), condition(), hasStationKit(), dockedAt);
+        ServerPlayer pilot = level().isClientSide() ? null : pilot();
+        boolean deepSpace = pilot != null && com.starhaven.discovery.Discoveries.knows(pilot, com.starhaven.science.Research.DEEP_SPACE.id());
+        return new Travel.Ship(stats(), planet(), fuel(), condition(), hasStationKit(), dockedAt, deepSpace);
     }
 
     // ------------------------------------------------------------------ interaction

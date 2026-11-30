@@ -34,7 +34,28 @@ public final class ModBlockEntities {
     public static final BlockEntityType<com.starhaven.machine.CrystallizerBlockEntity> CRYSTALLIZER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
         Starhaven.id("orbital_crystallizer"), BlockEntityType.Builder.of(com.starhaven.machine.CrystallizerBlockEntity::new, ModBlocks.ORBITAL_CRYSTALLIZER).build(null));
     public static final BlockEntityType<com.starhaven.machine.LockerBlockEntity> LOCKER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-        Starhaven.id("locker"), BlockEntityType.Builder.of(com.starhaven.machine.LockerBlockEntity::new, ModBlocks.LOCKER).build(null));
+        Starhaven.id("locker"), BlockEntityType.Builder.of(com.starhaven.machine.LockerBlockEntity::new, ModBlocks.LOCKER, ModBlocks.EQUIPMENT_RACK).build(null));
+
+    // Stage 3
+    public static final BlockEntityType<com.starhaven.machine.WaterExtractorBlockEntity> WATER_EXTRACTOR = type("water_extractor",
+        com.starhaven.machine.WaterExtractorBlockEntity::new, ModBlocks.WATER_EXTRACTOR);
+    public static final BlockEntityType<com.starhaven.machine.AtmosphericProcessorBlockEntity> ATMOSPHERIC_PROCESSOR = type("atmospheric_processor",
+        com.starhaven.machine.AtmosphericProcessorBlockEntity::new, ModBlocks.ATMOSPHERIC_PROCESSOR);
+    public static final BlockEntityType<com.starhaven.machine.FuelCellBlockEntity> FUEL_CELL_GENERATOR = type("fuel_cell_generator",
+        com.starhaven.machine.FuelCellBlockEntity::new, ModBlocks.FUEL_CELL_GENERATOR);
+    public static final BlockEntityType<com.starhaven.machine.BatteryBlockEntity> BATTERY_BANK = type("battery_bank",
+        com.starhaven.machine.BatteryBlockEntity::bank, ModBlocks.BATTERY_BANK);
+    public static final BlockEntityType<com.starhaven.vehicle.ChargingPadBlockEntity> CHARGING_PAD = type("vehicle_charging_pad",
+        com.starhaven.vehicle.ChargingPadBlockEntity::new, ModBlocks.VEHICLE_CHARGING_PAD);
+    public static final BlockEntityType<com.starhaven.explore.SurveyBeaconBlockEntity> SURVEY_BEACON = type("survey_beacon",
+        com.starhaven.explore.SurveyBeaconBlockEntity::new, ModBlocks.SURVEY_BEACON);
+    public static final BlockEntityType<com.starhaven.explore.ShelterCoreBlockEntity> SHELTER_CORE = type("shelter_core",
+        com.starhaven.explore.ShelterCoreBlockEntity::new, ModBlocks.SHELTER_CORE);
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> type(String name,
+            BlockEntityType.BlockEntitySupplier<T> factory, net.minecraft.world.level.block.Block block) {
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id(name), BlockEntityType.Builder.of(factory, block).build(null));
+    }
 
     private ModBlockEntities() {}
 

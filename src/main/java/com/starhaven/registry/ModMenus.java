@@ -22,6 +22,18 @@ public final class ModMenus {
         (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.CRYSTALLIZER, id, inv, 2,
             com.starhaven.machine.CrystallizerBlockEntity::accepts), FeatureFlags.VANILLA_SET));
 
+    public static final MenuType<com.starhaven.vehicle.VehicleMenu> VEHICLE = register("vehicle", new MenuType<>(
+        com.starhaven.vehicle.VehicleMenu::new, FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> WATER_EXTRACTOR = register("water_extractor", new MenuType<>(
+        (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.WATER_EXTRACTOR, id, inv, 1,
+            com.starhaven.machine.WaterExtractorBlockEntity::accepts), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> ATMOSPHERIC_PROCESSOR = register("atmospheric_processor", new MenuType<>(
+        (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ATMOSPHERIC_PROCESSOR, id, inv, 2,
+            com.starhaven.machine.AtmosphericProcessorBlockEntity::accepts), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> FUEL_CELL = register("fuel_cell_generator", new MenuType<>(
+        (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.FUEL_CELL, id, inv, 1,
+            com.starhaven.machine.FuelCellBlockEntity::accepts), FeatureFlags.VANILLA_SET));
+
     private ModMenus() {}
 
     private static <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {

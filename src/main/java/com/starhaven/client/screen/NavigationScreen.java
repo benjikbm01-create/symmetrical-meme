@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The navigation computer: a map of the Earth–Moon system on the left (Earth, its orbit, the Moon, lunar orbit, and
+ * The navigation computer: a map of Earth, the Moon and Mars on the left (Earth, its orbit, the Moon, lunar orbit, and
  * every station you have founded), the destinations of the selected place on the right, and the journey in detail at
  * the bottom right — distance, time, fuel now / cost / after, the environment, refuelling there, and why a
  * destination is out of reach. Launch commits.
@@ -29,6 +29,8 @@ public class NavigationScreen extends PanelScreen {
     private static final int MAP = 180;
     private static final ResourceLocation ICON_EARTH = Starhaven.id("textures/gui/nav_earth.png");
     private static final ResourceLocation ICON_MOON = Starhaven.id("textures/gui/nav_moon.png");
+    private static final ResourceLocation ICON_MARS = Starhaven.id("textures/gui/nav_mars.png");
+    private static final String[] BODIES = {"earth", "moon", "mars"};
     private static final ResourceLocation ICON_STATION = Starhaven.id("textures/gui/nav_station.png");
     private static final ResourceLocation ICON_DOCK = Starhaven.id("textures/gui/nav_dock.png");
 
@@ -94,15 +96,27 @@ public class NavigationScreen extends PanelScreen {
     private int mapY() { return top + 22; }
 
     private int[] bodyCentre(String body) {
-        return body.equals("earth") ? new int[]{mapX() + 58, mapY() + 120} : new int[]{mapX() + 136, mapY() + 50};
+        return switch (body) {
+            case "earth" -> new int[]{mapX() + 58, mapY() + 112};
+            case "mars" -> new int[]{mapX() + 146, mapY() + 128};
+            default -> new int[]{mapX() + 128, mapY() + 46};
+        };
+    }
+
+    private static String surfaceId(String body) {
+        return switch (body) { case "earth" -> Planets.EARTH.id(); case "mars" -> Planets.MARS.id(); default -> Planets.MOON.id(); };
+    }
+
+    private static String orbitId(String body) {
+        return switch (body) { case "earth" -> Planets.EARTH_ORBIT.id(); case "mars" -> Planets.MARS_ORBIT.id(); default -> Planets.LUNAR_ORBIT.id(); };
     }
 
     private int bodyRadius(String body) {
-        return body.equals("earth") ? 26 : 13;
+        return body.equals("earth") ? 26 : body.equals("mars") ? 16 : 13;
     }
 
     private int orbitRadius(String body) {
-        return body.equals("earth") ? 40 : 25;
+        return body.equals("earth") ? 40 : body.equals("mars") ? 24 : 25;
     }
 
     @Override
@@ -115,17 +129,18 @@ public class NavigationScreen extends PanelScreen {
             int sx = mapX() + 3 + Math.floorMod(i * 73 + 11, MAP - 6), sy = mapY() + 3 + Math.floorMod(i * 41 + 7, MAP + 20);
             g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);
         }
-        int[] e = bodyCentre("earth"), m = bodyCentre("moon");
+        int[] e = bodyCentre("earth"), m = bodyCentre("moon"), ma = bodyCentre("mars");
         dashedLine(g, e[0], e[1], m[0], m[1], 0xFF2B4A60);
-        for (String body : new String[]{"earth", "moon"}) {
+        dashedLine(g, e[0] + 40, e[1] + 4, ma[0] - 24, ma[1], 0xFF5A3A2A);   // the long transfer to Mars
+        for (String body : BODIES) {
             int[] c = bodyCentre(body);
-            String orbit = body.equals("earth") ? Planets.EARTH_ORBIT.id() : Planets.LUNAR_ORBIT.id();
-            String surface = body.equals("earth") ? Planets.EARTH.id() : Planets.MOON.id();
+            String orbit = orbitId(body);
+            String surface = surfaceId(body);
             boolean orbitFocus = focus.equals(orbit), surfaceFocus = focus.equals(surface);
             ring(g, c[0], c[1], orbitRadius(body), orbitFocus ? UiTheme.TEAL : 0xFF35556B);
             UiTheme.disc(g, c[0], c[1], bodyRadius(body) + (surfaceFocus ? 2 : 0), surfaceFocus ? UiTheme.TEAL : 0xFF0A141E);
-            UiTheme.disc(g, c[0], c[1], bodyRadius(body), body.equals("earth") ? 0xFF3D7FD1 : 0xFFB8BDC4);
-            icon(g, body.equals("earth") ? ICON_EARTH : ICON_MOON, c[0], c[1], bodyRadius(body) * 2);
+            UiTheme.disc(g, c[0], c[1], bodyRadius(body), body.equals("earth") ? 0xFF3D7FD1 : body.equals("mars") ? 0xFFC1663B : 0xFFB8BDC4);
+            icon(g, body.equals("earth") ? ICON_EARTH : body.equals("mars") ? ICON_MARS : ICON_MOON, c[0], c[1], bodyRadius(body) * 2);
             // Stations on the orbit ring
             int n = 0;
             for (Tag t : data.getList("stations", Tag.TAG_COMPOUND)) {
@@ -217,7 +232,8 @@ public class NavigationScreen extends PanelScreen {
                     cost > fuelNow ? UiTheme.NO_GO : UiTheme.TEXT, false);
                 ty += 11;
             }
-            if (o.contains("problem")) UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
+            if (o.contains("problem")) ty = UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
+            else if (o.contains("note")) UiTheme.paragraph(g, font, text(o.getString("note")), lx + 4, ty, lw - 8, UiTheme.ORANGE);
         }
         // Ship line at the bottom
         // Ship line and seat reminder under the map (inside its panel, below the Earth's orbit ring)
@@ -253,11 +269,11 @@ public class NavigationScreen extends PanelScreen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         // Map: a body selects its surface, its ring selects its orbit.
-        for (String body : new String[]{"earth", "moon"}) {
+        for (String body : BODIES) {
             int[] c = bodyCentre(body);
             double d = Math.sqrt(Math.pow(mx - c[0], 2) + Math.pow(my - c[1], 2));
-            String surface = body.equals("earth") ? Planets.EARTH.id() : Planets.MOON.id();
-            String orbit = body.equals("earth") ? Planets.EARTH_ORBIT.id() : Planets.LUNAR_ORBIT.id();
+            String surface = surfaceId(body);
+            String orbit = orbitId(body);
             String pick = d <= bodyRadius(body) + 3 ? surface : Math.abs(d - orbitRadius(body)) <= 6 ? orbit : null;
             if (pick != null) {
                 focus = pick;
