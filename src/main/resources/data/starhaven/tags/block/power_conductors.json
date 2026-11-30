@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:power_cable",
+    "starhaven:fuel_refinery",
+    "starhaven:oxygen_generator",
+    "starhaven:battery",
+    "starhaven:solar_panel",
+    "starhaven:habitat_hull",
+    "starhaven:habitat_floor",
+    "starhaven:habitat_light",
+    "starhaven:habitat_port",
+    "starhaven:habitat_glass",
+    "starhaven:airlock_door"
+  ]
+}

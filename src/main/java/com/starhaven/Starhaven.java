@@ -1,7 +1,20 @@
 package com.starhaven;
 
+import com.starhaven.habitat.HabitatManager;
+import com.starhaven.network.ModNetwork;
+import com.starhaven.registry.ModAttachments;
+import com.starhaven.registry.ModBlockEntities;
+import com.starhaven.registry.ModBlocks;
+import com.starhaven.registry.ModDataComponents;
+import com.starhaven.registry.ModEntities;
+import com.starhaven.registry.ModItems;
+import com.starhaven.registry.ModMenus;
+import com.starhaven.survival.SurvivalTicker;
+import com.starhaven.world.MoonTerrain;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,6 +30,19 @@ public final class Starhaven implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOG.info("Starhaven initialising");
+        ModDataComponents.init();
+        ModAttachments.init();
+        ModBlocks.init();
+        ModItems.init();
+        ModBlockEntities.init();
+        ModEntities.init();
+        ModMenus.init();
+        ModNetwork.init();
+        MoonTerrain.init();
+        SurvivalTicker.init();
+        ServerTickEvents.END_WORLD_TICK.register(level -> {
+            if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
+        });
+        LOG.info("Starhaven ready");
     }
 }

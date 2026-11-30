@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "starhaven:raw_ilmenite"
+  },
+  "result": {
+    "id": "starhaven:titanium_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

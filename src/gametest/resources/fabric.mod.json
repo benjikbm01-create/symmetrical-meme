@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "starhaven_gametest",
+  "version": "1.0.0",
+  "name": "Starhaven tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["com.starhaven.test.StarhavenGameTests"],
+    "main": ["com.starhaven.test.WorldSelfTest"],
+    "client": ["com.starhaven.test.ClientShots"]
+  },
+  "depends": { "starhaven": "*", "fabric-gametest-api-v1": "*" }
+}

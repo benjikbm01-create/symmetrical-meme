@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/fabricator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "starhaven:block/fabricator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/fabricator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/fabricator",
+      "y": 270
+    }
+  }
+}

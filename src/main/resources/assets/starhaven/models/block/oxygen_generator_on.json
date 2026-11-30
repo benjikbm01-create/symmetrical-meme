@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/oxygen_generator_front_on",
+    "side": "starhaven:block/oxygen_generator_side",
+    "top": "starhaven:block/oxygen_generator_top"
+  }
+}

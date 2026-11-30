@@ -1,0 +1,30 @@
+package com.starhaven.guide;
+
+import com.starhaven.network.ModNetwork;
+import com.starhaven.registry.ModAttachments;
+import com.starhaven.survival.PlayerData;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.List;
+
+/**
+ * Contextual guidance: the first time something matters, a short hint appears on screen (and stays readable in the
+ * PDA). Each hint is shown once per player. Text: {@code hint.starhaven.<id>.title} / {@code .text}.
+ */
+public final class Hints {
+
+    /** In the order they are listed in the PDA. */
+    public static final List<String> ALL = List.of(
+        "welcome", "first_iron", "fabricator", "spacesuit", "electricity", "refinery", "skylark_kit", "cockpit",
+        "vacuum", "low_oxygen", "first_scan", "unlocked_titanium", "unlocked_ice", "builder", "habitat_air",
+        "habitat_no_air", "airlock", "landed_moon", "landed_earth", "fuel_warning");
+
+    private Hints() {}
+
+    public static void show(ServerPlayer player, String id) {
+        PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
+        if (data.hasSeenHint(id)) return;
+        player.setAttached(ModAttachments.PLAYER, data.withHint(id));
+        ModNetwork.sendHint(player, id);
+    }
+}

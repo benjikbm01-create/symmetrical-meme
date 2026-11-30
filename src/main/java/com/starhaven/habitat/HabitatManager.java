@@ -1,0 +1,305 @@
+package com.starhaven.habitat;
+
+import com.starhaven.Starhaven;
+import com.starhaven.registry.ModBlocks;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Every habitat module of one dimension, saved with the world. A habitat is a set of modules joined through their
+ * ports. It is breathable when no module is breached, no airlock is open on both sides, and it holds oxygen (supplied
+ * by Oxygen Generators). Ticks once a second, and only modules in loaded chunks take part.
+ */
+public final class HabitatManager extends SavedData {
+
+    private static final String NAME = "starhaven_habitats";
+
+    public enum Status { PRESSURISED, NO_OXYGEN, BREACH, VENTING, AIRLOCK_OPEN, CYCLING }
+
+    /** Airlock door positions in local coordinates (lower halves). */
+    static final int[] AIRLOCK_OUTER = {2, 1, 4};
+    static final int[] AIRLOCK_INNER = {2, 1, 0};
+    /** Re-pressurising an airlock takes this long and this much oxygen. */
+    public static final int CYCLE_TICKS = 60;
+    public static final int CYCLE_OXYGEN = 50;
+    /** Oxygen a person breathes from the habitat per second. */
+    public static final int BREATH_PER_SECOND = 1;
+
+    private final Map<Integer, HabitatModule> modules = new LinkedHashMap<>();
+    private int nextId = 1;
+    /** Suppresses breach detection while the builder edits blocks. */
+    boolean editing;
+
+    public static HabitatManager get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(new Factory<>(HabitatManager::new, HabitatManager::load, null), NAME);
+    }
+
+    // ------------------------------------------------------------------ queries
+
+    public Collection<HabitatModule> modules() {
+        return modules.values();
+    }
+
+    @Nullable
+    public HabitatModule module(int id) {
+        return modules.get(id);
+    }
+
+    /** The module whose box contains {@code pos} (hull included). */
+    @Nullable
+    public HabitatModule moduleAt(BlockPos pos) {
+        for (HabitatModule m : modules.values()) if (m.contains(pos)) return m;
+        return null;
+    }
+
+    @Nullable
+    public HabitatModule interiorAt(BlockPos pos) {
+        for (HabitatModule m : modules.values()) if (m.interior(pos)) return m;
+        return null;
+    }
+
+    /** All modules connected to {@code start}. */
+    public List<HabitatModule> habitat(HabitatModule start) {
+        List<HabitatModule> out = new ArrayList<>();
+        Set<Integer> seen = new HashSet<>();
+        ArrayDeque<HabitatModule> queue = new ArrayDeque<>();
+        queue.add(start);
+        seen.add(start.id);
+        while (!queue.isEmpty()) {
+            HabitatModule m = queue.poll();
+            out.add(m);
+            for (int link : m.links) {
+                HabitatModule n = link >= 0 ? modules.get(link) : null;
+                if (n != null && seen.add(n.id)) queue.add(n);
+            }
+        }
+        return out;
+    }
+
+    public int oxygen(List<HabitatModule> habitat) {
+        int sum = 0;
+        for (HabitatModule m : habitat) sum += m.oxygen;
+        return sum;
+    }
+
+    public int airCapacity(List<HabitatModule> habitat) {
+        int sum = 0;
+        for (HabitatModule m : habitat) sum += m.type.airCapacity;
+        return sum;
+    }
+
+    public Status status(ServerLevel level, HabitatModule module) {
+        List<HabitatModule> habitat = habitat(module);
+        for (HabitatModule m : habitat) if (m.breached) return Status.BREACH;
+        for (HabitatModule m : habitat) {
+            if (m.type == ModuleType.AIRLOCK && doorOpen(level, m, AIRLOCK_OUTER) && doorOpen(level, m, AIRLOCK_INNER)) return Status.VENTING;
+        }
+        if (module.type == ModuleType.AIRLOCK) {
+            if (doorOpen(level, module, AIRLOCK_OUTER)) return Status.AIRLOCK_OPEN;
+            if (module.cycle > 0) return Status.CYCLING;
+        }
+        return oxygen(habitat) > 0 ? Status.PRESSURISED : Status.NO_OXYGEN;
+    }
+
+    public boolean isBreathable(ServerLevel level, BlockPos pos) {
+        HabitatModule m = interiorAt(pos);
+        return m != null && status(level, m) == Status.PRESSURISED;
+    }
+
+    static boolean doorOpen(ServerLevel level, HabitatModule airlock, int[] local) {
+        BlockPos pos = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, local[0], local[1], local[2]);
+        if (!level.isLoaded(pos)) return false;
+        BlockState state = level.getBlockState(pos);
+        return state.is(ModBlocks.AIRLOCK_DOOR) && state.getValue(DoorBlock.OPEN);
+    }
+
+    // ------------------------------------------------------------------ oxygen
+
+    /** Adds oxygen to the habitat containing {@code pos}; returns what was accepted (0 outside a habitat). */
+    public int addOxygen(BlockPos pos, int amount) {
+        HabitatModule start = interiorAt(pos);
+        if (start == null) return 0;
+        int left = amount;
+        for (HabitatModule m : habitat(start)) {
+            int add = Math.min(left, m.type.airCapacity - m.oxygen);
+            if (add > 0) {
+                m.oxygen += add;
+                left -= add;
+            }
+            if (left <= 0) break;
+        }
+        if (left != amount) setDirty();
+        return amount - left;
+    }
+
+    private int takeOxygen(List<HabitatModule> habitat, int amount) {
+        int left = amount;
+        for (HabitatModule m : habitat) {
+            int take = Math.min(left, m.oxygen);
+            m.oxygen -= take;
+            left -= take;
+            if (left <= 0) break;
+        }
+        if (left != amount) setDirty();
+        return amount - left;
+    }
+
+    // ------------------------------------------------------------------ events
+
+    /** A hull block disappeared without the builder: the module is breached until repaired. */
+    public void onHullRemoved(BlockPos pos) {
+        if (editing) return;
+        HabitatModule m = moduleAt(pos);
+        if (m == null || m.breached) return;
+        ModuleLayout.Cell expected = m.cell(pos);
+        if (expected == ModuleLayout.Cell.AIR) return;
+        m.breached = true;
+        setDirty();
+        Starhaven.LOG.info("[habitat] module {} breached at {}", m.id, pos);
+    }
+
+    public void onDoorChanged(BlockPos pos) {
+        HabitatModule m = moduleAt(pos);
+        if (m == null || m.type != ModuleType.AIRLOCK) return;
+        setDirty();
+    }
+
+    // ------------------------------------------------------------------ ticking
+
+    public void tick(ServerLevel level) {
+        if (modules.isEmpty()) return;
+        Set<Integer> done = new HashSet<>();
+        for (HabitatModule start : List.copyOf(modules.values())) {
+            if (done.contains(start.id) || !level.isLoaded(start.min)) continue;
+            List<HabitatModule> habitat = habitat(start);
+            for (HabitatModule m : habitat) done.add(m.id);
+            tickHabitat(level, habitat);
+        }
+    }
+
+    private void tickHabitat(ServerLevel level, List<HabitatModule> habitat) {
+        boolean leaking = false;
+        for (HabitatModule m : habitat) {
+            if (m.breached) leaking = true;
+            if (m.type != ModuleType.AIRLOCK) continue;
+            boolean outer = doorOpen(level, m, AIRLOCK_OUTER);
+            boolean inner = doorOpen(level, m, AIRLOCK_INNER);
+            if (outer && inner) leaking = true;
+            if (outer) {
+                if (m.oxygen > 0 || m.cycle == 0) setDirty();
+                m.oxygen = 0;
+                m.cycle = CYCLE_TICKS;
+            } else if (m.cycle > 0) {
+                m.cycle = Math.max(0, m.cycle - 20);
+                if (m.cycle == 0) {
+                    takeOxygen(habitat, CYCLE_OXYGEN);
+                    BlockPos door = ModuleLayout.toWorld(m.type, m.rotation, m.min, 2, 1, 2);
+                    level.playSound(null, door, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 0.6f);
+                    for (ServerPlayer p : playersIn(level, List.of(m))) {
+                        p.displayClientMessage(Component.translatable("message.starhaven.airlock_ready").withStyle(ChatFormatting.AQUA), true);
+                    }
+                }
+                setDirty();
+            }
+        }
+        if (leaking) {
+            int total = oxygen(habitat);
+            if (total > 0) {
+                takeOxygen(habitat, Math.max(50, total / 4));
+                for (ServerPlayer p : playersIn(level, habitat)) {
+                    p.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1, 0.5f);
+                    p.displayClientMessage(Component.translatable("message.starhaven.habitat_venting").withStyle(ChatFormatting.RED), true);
+                }
+            }
+            return;
+        }
+        List<ServerPlayer> breathing = playersIn(level, habitat);
+        if (!breathing.isEmpty()) takeOxygen(habitat, breathing.size() * BREATH_PER_SECOND);
+    }
+
+    private List<ServerPlayer> playersIn(ServerLevel level, List<HabitatModule> habitat) {
+        List<ServerPlayer> out = new ArrayList<>();
+        for (ServerPlayer p : level.players()) {
+            BlockPos eye = BlockPos.containing(p.getEyePosition());
+            for (HabitatModule m : habitat) {
+                if (m.interior(eye)) {
+                    out.add(p);
+                    break;
+                }
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ editing (used by HabitatBuilder)
+
+    HabitatModule add(ModuleType type, int rotation, BlockPos min) {
+        HabitatModule m = new HabitatModule(nextId++, type, rotation, min);
+        modules.put(m.id, m);
+        setDirty();
+        return m;
+    }
+
+    void remove(HabitatModule m) {
+        modules.remove(m.id);
+        for (HabitatModule other : modules.values()) {
+            for (int i = 0; i < other.links.length; i++) if (other.links[i] == m.id) other.links[i] = -1;
+        }
+        setDirty();
+    }
+
+    void link(HabitatModule a, int portA, HabitatModule b, int portB) {
+        a.links[portA] = b.id;
+        b.links[portB] = a.id;
+        setDirty();
+    }
+
+    void repaired(HabitatModule m) {
+        m.breached = false;
+        setDirty();
+    }
+
+    // ------------------------------------------------------------------ persistence
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        for (HabitatModule m : modules.values()) list.add(m.save());
+        tag.put("Modules", list);
+        tag.putInt("NextId", nextId);
+        return tag;
+    }
+
+    private static HabitatManager load(CompoundTag tag, HolderLookup.Provider registries) {
+        HabitatManager manager = new HabitatManager();
+        manager.nextId = Math.max(1, tag.getInt("NextId"));
+        for (Tag t : tag.getList("Modules", Tag.TAG_COMPOUND)) {
+            HabitatModule m = HabitatModule.load((CompoundTag) t);
+            manager.modules.put(m.id, m);
+            manager.nextId = Math.max(manager.nextId, m.id + 1);
+        }
+        return manager;
+    }
+}

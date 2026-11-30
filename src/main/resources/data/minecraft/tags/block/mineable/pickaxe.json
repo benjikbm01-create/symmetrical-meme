@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:fabricator",
+    "starhaven:fuel_refinery",
+    "starhaven:oxygen_generator",
+    "starhaven:battery",
+    "starhaven:solar_panel",
+    "starhaven:lunar_rock",
+    "starhaven:ilmenite_ore",
+    "starhaven:lunar_ice"
+  ]
+}

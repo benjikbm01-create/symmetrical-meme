@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:moon",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:lunar_surface"
+    },
+    "settings": "starhaven:moon"
+  }
+}

@@ -1,0 +1,67 @@
+package com.starhaven.discovery;
+
+import com.starhaven.guide.Hints;
+import com.starhaven.registry.ModAttachments;
+import com.starhaven.registry.ModBlocks;
+import com.starhaven.registry.ModItems;
+import com.starhaven.survival.PlayerData;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+import java.util.Optional;
+
+/** Everything scannable in Stage 1. Scanning is never required; a few discoveries unlock better recipes. */
+public final class Discoveries {
+
+    public static final Discovery IRON = new Discovery("iron_deposit", "earth", Items.RAW_IRON, s -> s.is(BlockTags.IRON_ORES));
+    public static final Discovery COPPER = new Discovery("copper_deposit", "earth", Items.RAW_COPPER, s -> s.is(BlockTags.COPPER_ORES));
+    public static final Discovery COAL = new Discovery("coal_seam", "earth", Items.COAL, s -> s.is(BlockTags.COAL_ORES));
+    public static final Discovery REGOLITH = new Discovery("lunar_regolith", "moon", ModItems.LUNAR_REGOLITH,
+        s -> s.is(ModBlocks.LUNAR_REGOLITH) || s.is(ModBlocks.LUNAR_BASALT));
+    public static final Discovery ROCK = new Discovery("lunar_rock", "moon", ModItems.LUNAR_ROCK, s -> s.is(ModBlocks.LUNAR_ROCK));
+    public static final Discovery ILMENITE = new Discovery("ilmenite", "moon", ModItems.RAW_ILMENITE, s -> s.is(ModBlocks.ILMENITE_ORE));
+    public static final Discovery LUNAR_ICE = new Discovery("lunar_ice", "moon", ModItems.LUNAR_ICE_CRYSTAL, s -> s.is(ModBlocks.LUNAR_ICE));
+
+    public static final List<Discovery> ALL = List.of(IRON, COPPER, COAL, REGOLITH, ROCK, ILMENITE, LUNAR_ICE);
+
+    private Discoveries() {}
+
+    public static Optional<Discovery> of(BlockState state) {
+        return ALL.stream().filter(d -> d.matches().test(state)).findFirst();
+    }
+
+    public static Optional<Discovery> byId(String id) {
+        return ALL.stream().filter(d -> d.id().equals(id)).findFirst();
+    }
+
+    /** Records a discovery; returns false if it was already known. */
+    public static boolean discover(ServerPlayer player, Discovery discovery) {
+        PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
+        if (data.hasDiscovered(discovery.id())) return false;
+        player.setAttached(ModAttachments.PLAYER, data.withDiscovery(discovery.id()));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.4f);
+        player.displayClientMessage(Component.translatable("message.starhaven.discovered", discovery.title())
+            .withStyle(ChatFormatting.AQUA), false);
+        Hints.show(player, "first_scan");
+        if (discovery == ILMENITE) Hints.show(player, "unlocked_titanium");
+        if (discovery == LUNAR_ICE) Hints.show(player, "unlocked_ice");
+        return true;
+    }
+
+    public static boolean known(PlayerData data, Discovery discovery) {
+        return data.hasDiscovered(discovery.id());
+    }
+
+    /** Blocks we never claim (keeps scanning ordinary blocks from spamming). */
+    public static boolean isBoring(BlockState state) {
+        return state.isAir() || state.is(Blocks.GRASS_BLOCK) || state.is(BlockTags.LEAVES);
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/fuel_refinery_front_on",
+    "side": "starhaven:block/fuel_refinery_side",
+    "top": "starhaven:block/fuel_refinery_top"
+  }
+}

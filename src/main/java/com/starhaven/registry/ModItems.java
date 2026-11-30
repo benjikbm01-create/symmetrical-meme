@@ -1,0 +1,130 @@
+package com.starhaven.registry;
+
+import com.starhaven.Starhaven;
+import com.starhaven.item.EmergencyBeaconItem;
+import com.starhaven.item.HabitatBuilderItem;
+import com.starhaven.item.HintItem;
+import com.starhaven.item.OxygenTankItem;
+import com.starhaven.item.PdaItem;
+import com.starhaven.item.ScannerItem;
+import com.starhaven.item.SkylarkKitItem;
+import com.starhaven.item.SpacesuitItem;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Block;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+
+public final class ModItems {
+
+    private static final List<Item> TAB_ORDER = new ArrayList<>();
+
+    public static final Holder<ArmorMaterial> SPACESUIT_MATERIAL = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL,
+        Starhaven.id("spacesuit"), new ArmorMaterial(defense(), 9, SoundEvents.ARMOR_EQUIP_IRON,
+            () -> Ingredient.of(Items.IRON_INGOT), List.of(new ArmorMaterial.Layer(Starhaven.id("spacesuit"))), 0.0f, 0.0f));
+
+    // Tools and equipment
+    public static final Item PDA = register("pda", new PdaItem(new Item.Properties().stacksTo(1)));
+    public static final Item SCANNER = register("scanner", new ScannerItem(new Item.Properties().stacksTo(1)));
+    public static final Item HABITAT_BUILDER = register("habitat_builder", new HabitatBuilderItem(new Item.Properties().stacksTo(1)));
+    public static final Item SPACESUIT_HELMET = register("spacesuit_helmet", suit(ArmorItem.Type.HELMET));
+    public static final Item SPACESUIT_CHESTPLATE = register("spacesuit_chestplate", suit(ArmorItem.Type.CHESTPLATE));
+    public static final Item SPACESUIT_LEGGINGS = register("spacesuit_leggings", suit(ArmorItem.Type.LEGGINGS));
+    public static final Item SPACESUIT_BOOTS = register("spacesuit_boots", suit(ArmorItem.Type.BOOTS));
+    public static final Item OXYGEN_TANK = register("oxygen_tank", new OxygenTankItem(new Item.Properties().stacksTo(1)));
+    public static final Item HIGH_CAPACITY_OXYGEN_TANK = register("high_capacity_oxygen_tank",
+        new OxygenTankItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item EMERGENCY_BEACON = register("emergency_beacon", new EmergencyBeaconItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+
+    // Machines and habitat
+    public static final Item FABRICATOR = block(ModBlocks.FABRICATOR);
+    public static final Item FUEL_REFINERY = block(ModBlocks.FUEL_REFINERY);
+    public static final Item SOLAR_PANEL = block(ModBlocks.SOLAR_PANEL);
+    public static final Item BATTERY = block(ModBlocks.BATTERY);
+    public static final Item OXYGEN_GENERATOR = block(ModBlocks.OXYGEN_GENERATOR);
+    public static final Item POWER_CABLE = block(ModBlocks.POWER_CABLE);
+
+    // Materials
+    public static final Item CIRCUIT_BOARD = simple("circuit_board");
+    public static final Item STRUCTURAL_PANEL = simple("structural_panel");
+    public static final Item FUEL_CANISTER = simple("fuel_canister", new Item.Properties().stacksTo(16));
+    public static final Item RAW_ILMENITE = simple("raw_ilmenite");
+    public static final Item TITANIUM_INGOT = simple("titanium_ingot");
+    public static final Item LUNAR_ICE_CRYSTAL = simple("lunar_ice_crystal");
+
+    // Spacecraft
+    public static final Item ROCKET_ENGINE = simple("rocket_engine");
+    public static final Item FUEL_TANK = simple("fuel_tank");
+    public static final Item COCKPIT_MODULE = simple("cockpit_module");
+    public static final Item LANDING_GEAR = simple("landing_gear");
+    public static final Item SKYLARK_KIT = register("skylark_kit", new SkylarkKitItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+
+    // Lunar blocks
+    public static final Item LUNAR_REGOLITH = block(ModBlocks.LUNAR_REGOLITH);
+    public static final Item LUNAR_BASALT = block(ModBlocks.LUNAR_BASALT);
+    public static final Item LUNAR_ROCK = block(ModBlocks.LUNAR_ROCK);
+    public static final Item ILMENITE_ORE = block(ModBlocks.ILMENITE_ORE);
+    public static final Item LUNAR_ICE = block(ModBlocks.LUNAR_ICE);
+
+    public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("main"),
+        FabricItemGroup.builder()
+            .title(Component.translatable("itemGroup.starhaven.main"))
+            .icon(() -> new ItemStack(SKYLARK_KIT))
+            .displayItems((params, output) -> TAB_ORDER.forEach(item -> {
+                ItemStack stack = new ItemStack(item);
+                if (com.starhaven.survival.Oxygen.capacity(stack) > 0) com.starhaven.survival.Oxygen.setStored(stack, com.starhaven.survival.Oxygen.capacity(stack));
+                output.accept(stack);
+            }))
+            .build());
+
+    private ModItems() {}
+
+    private static EnumMap<ArmorItem.Type, Integer> defense() {
+        EnumMap<ArmorItem.Type, Integer> map = new EnumMap<>(ArmorItem.Type.class);
+        map.put(ArmorItem.Type.HELMET, 2);
+        map.put(ArmorItem.Type.CHESTPLATE, 5);
+        map.put(ArmorItem.Type.LEGGINGS, 4);
+        map.put(ArmorItem.Type.BOOTS, 2);
+        map.put(ArmorItem.Type.BODY, 5);
+        return map;
+    }
+
+    private static Item suit(ArmorItem.Type type) {
+        return new SpacesuitItem(SPACESUIT_MATERIAL, type, new Item.Properties().durability(type.getDurability(20)));
+    }
+
+    private static Item simple(String name) {
+        return simple(name, new Item.Properties());
+    }
+
+    private static Item simple(String name, Item.Properties properties) {
+        return register(name, new HintItem(name, properties));
+    }
+
+    private static Item block(Block block) {
+        return register(BuiltInRegistries.BLOCK.getKey(block).getPath(), new BlockItem(block, new Item.Properties()));
+    }
+
+    private static Item register(String name, Item item) {
+        Item registered = Registry.register(BuiltInRegistries.ITEM, Starhaven.id(name), item);
+        TAB_ORDER.add(registered);
+        return registered;
+    }
+
+    public static void init() {}
+}
