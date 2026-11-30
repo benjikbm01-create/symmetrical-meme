@@ -22,6 +22,13 @@ public final class ClientState {
 
     public static List<HabitatModule> habitats = new ArrayList<>();
 
+    /** Environment flags from the server (see SurvivalTicker.FLAG_*) and the radiation dose. */
+    public static int envFlags;
+    public static int radiation;
+    /** Status of the vessel the player is aboard (null when not aboard). */
+    public static net.minecraft.nbt.CompoundTag vessel;
+    public static long vesselSeen;
+
     private ClientState() {}
 
     public static boolean inTransit(long gameTime) {

@@ -3,6 +3,7 @@ package com.starhaven.ship;
 import com.starhaven.machine.MenuSlots;
 import com.starhaven.registry.ModItems;
 import com.starhaven.registry.ModMenus;
+import com.starhaven.space.Upgrade;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,12 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The cockpit: navigation (drawn by the screen), a fuel slot that pours Fuel Canisters into the tank, and the cargo
- * hold. The client finds the shuttle by entity id ({@link #shipId()}) for navigation data.
+ * The shuttle's cockpit/cargo screen: a fuel slot (canisters are poured in at once), the cargo hold (as many slots as
+ * the shuttle has), hull condition and installed upgrades. Navigation opens from a button.
  */
 public class CockpitMenu extends AbstractContainerMenu {
 
     public static final int FUEL_SLOT = 0;
+    public static final int DATA = 7;
 
     private final Container fuelSlot = new SimpleContainer(1) {
         @Override
@@ -35,7 +37,7 @@ public class CockpitMenu extends AbstractContainerMenu {
 
     /** Client constructor (data synced from the server menu). */
     public CockpitMenu(int id, Inventory inventory) {
-        this(id, inventory, null, new SimpleContainer(SkylarkEntity.CARGO_SLOTS), new SimpleContainerData(3));
+        this(id, inventory, null, new SimpleContainer(SkylarkEntity.CARGO_SLOTS), new SimpleContainerData(DATA));
     }
 
     public CockpitMenu(int id, Inventory inventory, SkylarkEntity ship) {
@@ -45,11 +47,19 @@ public class CockpitMenu extends AbstractContainerMenu {
                     case 0 -> ship.fuel();
                     case 1 -> ship.getId();
                     case 2 -> ship.state().ordinal();
+                    case 3 -> ship.stats().fuelCapacity();
+                    case 4 -> ship.condition();
+                    case 5 -> ship.stats().cargoSlots();
+                    case 6 -> {
+                        int mask = 0;
+                        for (Upgrade u : ship.stats().upgrades()) mask |= 1 << u.ordinal();
+                        yield mask;
+                    }
                     default -> 0;
                 };
             }
             @Override public void set(int i, int v) {}
-            @Override public int getCount() { return 3; }
+            @Override public int getCount() { return DATA; }
         });
     }
 
@@ -61,10 +71,16 @@ public class CockpitMenu extends AbstractContainerMenu {
         addSlot(new Slot(fuelSlot, 0, 152, 26) {
             @Override public boolean mayPlace(ItemStack stack) { return stack.is(ModItems.FUEL_CANISTER); }
         });
-        for (int row = 0; row < 2; row++) {
-            for (int col = 0; col < 9; col++) addSlot(new Slot(cargo, col + row * 9, 8 + col * 18, 128 + row * 18));
+        for (int row = 0; row < 4; row++) {
+            for (int col = 0; col < 9; col++) {
+                int index = col + row * 9;
+                addSlot(new Slot(cargo, index, 8 + col * 18, 128 + row * 18) {
+                    @Override public boolean isActive() { return index < cargoSlots(); }
+                    @Override public boolean mayPlace(ItemStack stack) { return index < cargoSlots(); }
+                });
+            }
         }
-        MenuSlots.playerInventory(this::addSlot, inventory, 8, 180);
+        MenuSlots.playerInventory(this::addSlot, inventory, 8, 214);
         addDataSlots(data);
     }
 
@@ -72,10 +88,13 @@ public class CockpitMenu extends AbstractContainerMenu {
     private void pourFuel() {
         if (ship == null) return;
         ItemStack stack = fuelSlot.getItem(0);
-        while (!stack.isEmpty() && stack.is(ModItems.FUEL_CANISTER) && ship.fuel() + 100 <= SkylarkEntity.FUEL_CAPACITY) {
+        int poured = 0;
+        while (!stack.isEmpty() && stack.is(ModItems.FUEL_CANISTER) && ship.fuel() + 100 <= ship.stats().fuelCapacity()) {
             ship.setFuel(ship.fuel() + 100);
             stack.shrink(1);
+            poured++;
         }
+        if (poured > 0) com.starhaven.registry.ModSounds.play(ship.level(), ship.blockPosition(), com.starhaven.registry.ModSounds.REFUEL, 0.8f, 1f);
     }
 
     public boolean isFor(SkylarkEntity entity) {
@@ -92,6 +111,22 @@ public class CockpitMenu extends AbstractContainerMenu {
 
     public SkylarkEntity.State state() {
         return SkylarkEntity.State.values()[Math.max(0, Math.min(3, data.get(2)))];
+    }
+
+    public int fuelCapacity() {
+        return Math.max(1, data.get(3));
+    }
+
+    public int condition() {
+        return data.get(4);
+    }
+
+    public int cargoSlots() {
+        return data.get(5);
+    }
+
+    public boolean hasUpgrade(Upgrade u) {
+        return (data.get(6) & (1 << u.ordinal())) != 0;
     }
 
     @Override

@@ -1,0 +1,67 @@
+package com.starhaven.science;
+
+import com.starhaven.discovery.Discoveries;
+import com.starhaven.registry.ModItems;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/**
+ * Research projects. Each one analyses a physical sample you found while exploring (no research points, no waiting
+ * timers beyond a short analysis) and unlocks blueprints. Completed research is stored with your discoveries.
+ */
+public enum Research {
+    ORBITAL_CONSTRUCTION(() -> ModItems.PROBE_DATA_CORE, 1, List.of()),
+    LUNAR_GEOLOGY(() -> ModItems.ANORTHOSITE, 4, List.of()),
+    ROVER_SYSTEMS(() -> ModItems.ROVER_DRIVE_UNIT, 1, List.of()),
+    LIFE_SUPPORT(() -> ModItems.OUTPOST_RESEARCH_LOG, 1, List.of()),
+    DEEP_SPACE(() -> ModItems.PHOTONIC_CRYSTAL, 2, List.of("research_orbital_construction", "research_rover_systems"));
+
+    private final Supplier<Item> sample;
+    public final int samples;
+    public final List<String> prerequisites;
+
+    Research(Supplier<Item> sample, int samples, List<String> prerequisites) {
+        this.sample = sample;
+        this.samples = samples;
+        this.prerequisites = prerequisites;
+    }
+
+    public String id() {
+        return "research_" + name().toLowerCase();
+    }
+
+    public Item sample() {
+        return sample.get();
+    }
+
+    public Component title() {
+        return Component.translatable("research.starhaven." + id());
+    }
+
+    /** "Unlocks: …" text. */
+    public Component unlocks() {
+        return Component.translatable("research.starhaven." + id() + ".unlocks");
+    }
+
+    @Nullable
+    public static Research forSample(ItemStack stack) {
+        for (Research r : values()) if (!stack.isEmpty() && stack.is(r.sample())) return r;
+        return null;
+    }
+
+    /** Why this research cannot start for the player, or null. */
+    @Nullable
+    public Component blocker(Player player) {
+        if (Discoveries.knows(player, id())) return Component.translatable("research.starhaven.done");
+        for (String p : prerequisites) {
+            if (!Discoveries.knows(player, p)) return Component.translatable("research.starhaven.needs", Component.translatable("research.starhaven." + p));
+        }
+        return null;
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/telescope"
+    },
+    "facing=east": {
+      "model": "starhaven:block/telescope",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/telescope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/telescope",
+      "y": 270
+    }
+  }
+}

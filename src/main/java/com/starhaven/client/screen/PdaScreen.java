@@ -67,6 +67,18 @@ public class PdaScreen extends Screen {
                         : new Entry(Component.translatable("pda.starhaven.unknown", Component.translatable("planet.starhaven." + d.where())),
                         Component.translatable("pda.starhaven.unknown.text"), new ItemStack(Items.BARRIER), false));
                 }
+                // Research projects: done, or what sample they need.
+                for (com.starhaven.science.Research r : com.starhaven.science.Research.values()) {
+                    boolean done = data.hasDiscovered(r.id());
+                    Component text = Component.empty().append(Component.translatable("research.starhaven." + r.id() + ".desc")).append("\n\n")
+                        .append(done ? r.unlocks() : Component.translatable("pda.starhaven.research_needs", r.samples, r.sample().getDescription()));
+                    out.add(new Entry(Component.translatable("pda.starhaven.research_entry", r.title()), text, new ItemStack(r.sample()), done));
+                }
+                for (String obs : new String[]{com.starhaven.science.Observatory.EARTH, com.starhaven.science.Observatory.MOON}) {
+                    if (!data.hasDiscovered(obs)) continue;
+                    out.add(new Entry(Component.translatable("observation.starhaven." + obs + ".title"),
+                        Component.translatable("observation.starhaven." + obs + ".text"), new ItemStack(ModItems.TELESCOPE), true));
+                }
             }
             case BLUEPRINTS -> {
                 for (FabricatorRecipe r : FabricatorRecipes.all()) {
@@ -81,7 +93,7 @@ public class PdaScreen extends Screen {
                         Component.translatable(p.breathable() ? "pda.starhaven.breathable" : "pda.starhaven.vacuum"),
                         String.format("%.2f", p.gravity()), p.sunlight());
                     out.add(new Entry(p.displayName(), Component.empty().append(p.description()).append("\n\n").append(stats),
-                        new ItemStack(p == Planets.MOON ? ModItems.LUNAR_REGOLITH : Items.GRASS_BLOCK), true));
+                        new ItemStack(p == Planets.MOON ? ModItems.LUNAR_REGOLITH : p.orbit() ? ModItems.STATION_KIT : Items.GRASS_BLOCK), true));
                 }
             }
             case STATUS -> {
@@ -91,8 +103,21 @@ public class PdaScreen extends Screen {
                     Component.translatable("hud.starhaven.air." + ClientState.air.name().toLowerCase()),
                     Component.translatable(Oxygen.wearsFullSuit(minecraft.player) ? "pda.starhaven.suit_on" : "pda.starhaven.suit_off"),
                     Oxygen.seconds(total), Oxygen.seconds(cap),
-                    data.discoveries().size(), Discoveries.ALL.size());
+                    Discoveries.ALL.stream().filter(d -> data.hasDiscovered(d.id())).count(), Discoveries.ALL.size());
                 out.add(new Entry(Component.translatable("pda.starhaven.status"), text, new ItemStack(ModItems.SPACESUIT_HELMET), true));
+                var chest = minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+                Component modules = Component.empty();
+                for (String m : com.starhaven.survival.Suits.modules(chest)) {
+                    modules = modules.copy().append("• ").append(Component.translatable("item.starhaven." + m)).append("\n");
+                }
+                out.add(new Entry(Component.translatable("pda.starhaven.suit"), Component.translatable("pda.starhaven.suit.text",
+                    com.starhaven.survival.Suits.modules(chest).size(), com.starhaven.survival.Suits.SLOTS, modules,
+                    ClientState.radiation * 100 / 300), new ItemStack(ModItems.SPACESUIT_CHESTPLATE), true));
+                net.minecraft.core.BlockPos wp = minecraft.player.getAttached(ModAttachments.WAYPOINT);
+                if (wp != null) {
+                    out.add(new Entry(Component.translatable("pda.starhaven.waypoint"), Component.translatable("pda.starhaven.waypoint.text",
+                        wp.getX(), wp.getZ()), new ItemStack(ModItems.TELESCOPE), true));
+                }
             }
         }
         return out;

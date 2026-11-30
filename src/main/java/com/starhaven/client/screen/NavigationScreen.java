@@ -1,0 +1,278 @@
+package com.starhaven.client.screen;
+
+import com.starhaven.Starhaven;
+import com.starhaven.client.UiTheme;
+import com.starhaven.space.Panels;
+import com.starhaven.world.Planet;
+import com.starhaven.world.Planets;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The navigation computer: a map of the Earth–Moon system on the left (Earth, its orbit, the Moon, lunar orbit, and
+ * every station you have founded), the destinations of the selected place on the right, and the journey in detail at
+ * the bottom right — distance, time, fuel now / cost / after, the environment, refuelling there, and why a
+ * destination is out of reach. Launch commits.
+ */
+public class NavigationScreen extends PanelScreen {
+
+    private static final int W = 400, H = 236;
+    private static final int MAP = 180;
+    private static final ResourceLocation ICON_EARTH = Starhaven.id("textures/gui/nav_earth.png");
+    private static final ResourceLocation ICON_MOON = Starhaven.id("textures/gui/nav_moon.png");
+    private static final ResourceLocation ICON_STATION = Starhaven.id("textures/gui/nav_station.png");
+    private static final ResourceLocation ICON_DOCK = Starhaven.id("textures/gui/nav_dock.png");
+
+    /** Place shown on the right (a planet id), and the chosen destination (encoded). */
+    private String focus;
+    private String chosen = "";
+    private Button launch;
+
+    public NavigationScreen(CompoundTag data) {
+        super(Component.translatable("screen.starhaven.navigation", data.getString("name")), Panels.NAV, data, W, H);
+        focus = defaultFocus();
+    }
+
+    private String defaultFocus() {
+        String here = data.getString("here");
+        for (Planet p : Planets.ALL) if (!p.id().equals(here) && !options(p.id()).isEmpty()) return p.id();
+        return Planets.MOON.id();
+    }
+
+    private List<CompoundTag> options(String planet) {
+        List<CompoundTag> out = new ArrayList<>();
+        for (Tag t : data.getList("options", Tag.TAG_COMPOUND)) {
+            CompoundTag o = (CompoundTag) t;
+            if (o.getString("planet").equals(planet)) out.add(o);
+        }
+        return out;
+    }
+
+    private CompoundTag chosenOption() {
+        for (Tag t : data.getList("options", Tag.TAG_COMPOUND)) {
+            CompoundTag o = (CompoundTag) t;
+            if (o.getString("dest").equals(chosen) && o.getString("planet").equals(focus)) return o;
+        }
+        return null;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        if (chosenOption() == null) {
+            List<CompoundTag> list = options(focus);
+            chosen = list.isEmpty() ? "" : list.getFirst().getString("dest");
+        }
+        launch = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.launch"), b -> act("launch", chosen))
+            .bounds(left + W - 84, top + H - 26, 76, 18).build());
+        refreshButton();
+    }
+
+    private void refreshButton() {
+        CompoundTag o = chosenOption();
+        launch.active = o != null && !o.contains("problem") && data.getBoolean("landed") && data.getBoolean("seated");
+        launch.setTooltip(o != null && o.contains("problem") ? net.minecraft.client.gui.components.Tooltip.create(text(o.getString("problem"))) : null);
+    }
+
+    @Override
+    public void tick() {
+        refreshButton();
+    }
+
+    // ------------------------------------------------------------------ map geometry
+
+    private int mapX() { return left + 8; }
+    private int mapY() { return top + 22; }
+
+    private int[] bodyCentre(String body) {
+        return body.equals("earth") ? new int[]{mapX() + 58, mapY() + 120} : new int[]{mapX() + 136, mapY() + 50};
+    }
+
+    private int bodyRadius(String body) {
+        return body.equals("earth") ? 26 : 13;
+    }
+
+    private int orbitRadius(String body) {
+        return body.equals("earth") ? 40 : 25;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        long time = minecraft.level.getGameTime();
+        // ---- map
+        UiTheme.display(g, mapX(), mapY(), MAP, MAP + 26);
+        for (int i = 0; i < 40; i++) { // stars
+            int sx = mapX() + 3 + Math.floorMod(i * 73 + 11, MAP - 6), sy = mapY() + 3 + Math.floorMod(i * 41 + 7, MAP + 20);
+            g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);
+        }
+        int[] e = bodyCentre("earth"), m = bodyCentre("moon");
+        dashedLine(g, e[0], e[1], m[0], m[1], 0xFF2B4A60);
+        for (String body : new String[]{"earth", "moon"}) {
+            int[] c = bodyCentre(body);
+            String orbit = body.equals("earth") ? Planets.EARTH_ORBIT.id() : Planets.LUNAR_ORBIT.id();
+            String surface = body.equals("earth") ? Planets.EARTH.id() : Planets.MOON.id();
+            boolean orbitFocus = focus.equals(orbit), surfaceFocus = focus.equals(surface);
+            ring(g, c[0], c[1], orbitRadius(body), orbitFocus ? UiTheme.TEAL : 0xFF35556B);
+            UiTheme.disc(g, c[0], c[1], bodyRadius(body) + (surfaceFocus ? 2 : 0), surfaceFocus ? UiTheme.TEAL : 0xFF0A141E);
+            UiTheme.disc(g, c[0], c[1], bodyRadius(body), body.equals("earth") ? 0xFF3D7FD1 : 0xFFB8BDC4);
+            icon(g, body.equals("earth") ? ICON_EARTH : ICON_MOON, c[0], c[1], bodyRadius(body) * 2);
+            // Stations on the orbit ring
+            int n = 0;
+            for (Tag t : data.getList("stations", Tag.TAG_COMPOUND)) {
+                if (!((CompoundTag) t).getString("orbit").equals(orbit)) continue;
+                double a = -0.6 + n * 0.9;
+                int sx = c[0] + (int) (Math.cos(a) * orbitRadius(body)), sy = c[1] + (int) (Math.sin(a) * orbitRadius(body));
+                g.fill(sx - 3, sy - 3, sx + 4, sy + 4, 0xFF0A141E);
+                g.fill(sx - 2, sy - 2, sx + 3, sy + 3, UiTheme.CYAN);
+                icon(g, ICON_STATION, sx, sy, 10);
+                n++;
+            }
+            g.drawCenteredString(font, Component.translatable("planet.starhaven." + surface), c[0], c[1] + bodyRadius(body) + 4,
+                surfaceFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM);
+            g.drawString(font, Component.translatable("planet.starhaven." + orbit), c[0] + orbitRadius(body) - 10,
+                c[1] - orbitRadius(body) - 2, orbitFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM, false);
+        }
+        // You are here: a pulsing marker
+        String here = data.getString("here");
+        Planets.byId(here).ifPresent(p -> {
+            int[] c = bodyCentre(p.body());
+            int r = p.orbit() ? orbitRadius(p.body()) : bodyRadius(p.body());
+            int px = c[0] - (int) (r * 0.7), py = c[1] - (int) (r * 0.7);
+            int pulse = (int) (time % 20) / 5;
+            g.fill(px - 2 - pulse, py - 2 - pulse, px + 3 + pulse, py + 3 + pulse, 0x55F2922E);
+            g.fill(px - 2, py - 2, px + 3, py + 3, UiTheme.ORANGE);
+        });
+        g.drawString(font, Component.translatable("nav.starhaven.you_are_here",
+            Component.translatable("planet.starhaven." + here)), mapX() + 4, mapY() + MAP + 14, UiTheme.ORANGE, false);
+        g.drawString(font, Component.translatable("nav.starhaven.click_map"), mapX() + 4, mapY() + 4, UiTheme.TEXT_DIM, false);
+
+        // ---- destinations of the focused place
+        int lx = mapX() + MAP + 6, ly = mapY(), lw = left + W - 8 - lx;
+        UiTheme.display(g, lx, ly, lw, 90);
+        g.drawString(font, Component.translatable("planet.starhaven." + focus), lx + 4, ly + 4, UiTheme.CYAN, false);
+        List<CompoundTag> list = options(focus);
+        if (list.isEmpty()) {
+            UiTheme.paragraph(g, font, Component.translatable(focus.equals(here) ? "nav.starhaven.already_here" : "nav.starhaven.nothing_here"),
+                lx + 4, ly + 18, lw - 8, UiTheme.TEXT_DIM);
+        }
+        for (int i = 0; i < Math.min(list.size(), 6); i++) {
+            CompoundTag o = list.get(i);
+            int y = ly + 16 + i * 12;
+            boolean sel = o.getString("dest").equals(chosen);
+            if (sel) g.fill(lx + 1, y - 1, lx + lw - 1, y + 10, UiTheme.SELECTION);
+            boolean ok = !o.contains("problem");
+            String kind = o.getString("kind");
+            int iconColor = switch (kind) { case "DOCK" -> UiTheme.CYAN; case "NEW_STATION" -> UiTheme.TEAL; case "NO_STATION" -> 0xFF5C6B78; default -> UiTheme.GO; };
+            g.fill(lx + 4, y + 2, lx + 8, y + 6, iconColor);
+            g.drawString(font, UiTheme.fit(font, text(o.getString("name")).getString(), lw - 60), lx + 12, y, ok ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
+            String fuel = kind.equals("NO_STATION") ? "—" : o.getInt("fuel") + "";
+            g.drawString(font, fuel, lx + lw - 6 - font.width(fuel), y, ok ? UiTheme.TEXT : UiTheme.NO_GO, false);
+        }
+        // ---- journey details
+        int dy = ly + 96, dh = H - 22 - 96 - 32;
+        UiTheme.display(g, lx, dy, lw, dh);
+        CompoundTag o = chosenOption();
+        int fuelNow = data.getInt("fuel"), cap = Math.max(1, data.getInt("capacity"));
+        if (o == null) {
+            UiTheme.paragraph(g, font, Component.translatable("nav.starhaven.pick"), lx + 4, dy + 4, lw - 8, UiTheme.TEXT_DIM);
+        } else {
+            int cost = o.getInt("fuel");
+            int ty = dy + 4;
+            g.drawString(font, UiTheme.fit(font, text(o.getString("name")).getString(), lw - 8), lx + 4, ty, UiTheme.CYAN, false);
+            ty += 11;
+            g.drawString(font, Component.translatable("nav.starhaven.kind." + o.getString("kind").toLowerCase()), lx + 4, ty, UiTheme.TEXT_DIM, false);
+            ty += 11;
+            long km = o.getLong("km");
+            String dist = km >= 1000 ? String.format("%,d km", km) : km + " km";
+            g.drawString(font, Component.translatable("nav.starhaven.distance_time", dist, Math.max(1, (o.getInt("ticks") + 250) / 20)), lx + 4, ty, UiTheme.TEXT, false);
+            ty += 11;
+            Planet p = Planets.byId(o.getString("planet")).orElse(Planets.EARTH);
+            g.drawString(font, Component.translatable(p.breathable() ? "nav.starhaven.env_air" : "nav.starhaven.env_vacuum",
+                String.format("%.2f", p.gravity())), lx + 4, ty, p.breathable() ? UiTheme.GO : UiTheme.ORANGE, false);
+            ty += 11;
+            if (o.getInt("depot") > 0) {
+                g.drawString(font, Component.translatable("nav.starhaven.depot", o.getInt("depot")), lx + 4, ty, UiTheme.CYAN, false);
+                ty += 11;
+            }
+            if (!o.getString("kind").equals("NO_STATION")) {
+                // Fuel bar: what you have, with the part this journey burns marked
+                int bx = lx + 4, bw = lw - 8, by = ty + 2;
+                UiTheme.bar(g, bx, by, bw, 6, fuelNow / (double) cap, UiTheme.ORANGE);
+                int after = Math.max(0, fuelNow - cost);
+                int x1 = bx + 1 + (int) ((bw - 2) * (after / (double) cap)), x2 = bx + 1 + (int) ((bw - 2) * Mth.clamp(fuelNow / (double) cap, 0, 1));
+                g.fill(x1, by + 1, Math.max(x1, x2), by + 5, cost > fuelNow ? UiTheme.NO_GO : 0xFFFFD27A);
+                ty += 11;
+                g.drawString(font, Component.translatable("nav.starhaven.fuel_line", fuelNow, cost, fuelNow - cost), lx + 4, ty,
+                    cost > fuelNow ? UiTheme.NO_GO : UiTheme.TEXT, false);
+                ty += 11;
+            }
+            if (o.contains("problem")) UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
+        }
+        // Ship line at the bottom
+        g.drawString(font, Component.translatable("nav.starhaven.ship_line", Component.translatable("ship.starhaven." + data.getString("class")),
+            fuelNow, cap, data.getInt("condition")), left + 8, top + H - 20, UiTheme.TEXT_DARK, false);
+        if (!data.getBoolean("seated")) {
+            g.drawString(font, Component.translatable("cockpit.starhaven.sit_first"), left + 8, top + H - 10, UiTheme.ORANGE, false);
+        }
+    }
+
+    private void icon(GuiGraphics g, ResourceLocation tex, int cx, int cy, int size) {
+        if (minecraft.getResourceManager().getResource(tex).isEmpty()) return;
+        g.blit(tex, cx - size / 2, cy - size / 2, 0, 0, size, size, size, size);
+    }
+
+    private static void ring(GuiGraphics g, int cx, int cy, int r, int color) {
+        for (int a = 0; a < 360; a += 4) {
+            double rad = Math.toRadians(a);
+            int x = cx + (int) Math.round(Math.cos(rad) * r), y = cy + (int) Math.round(Math.sin(rad) * r);
+            g.fill(x, y, x + 1, y + 1, color);
+        }
+    }
+
+    private static void dashedLine(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+        for (int i = 0; i < steps; i += 4) {
+            int x = x1 + (x2 - x1) * i / steps, y = y1 + (y2 - y1) * i / steps;
+            g.fill(x, y, x + 2, y + 1, color);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        // Map: a body selects its surface, its ring selects its orbit.
+        for (String body : new String[]{"earth", "moon"}) {
+            int[] c = bodyCentre(body);
+            double d = Math.sqrt(Math.pow(mx - c[0], 2) + Math.pow(my - c[1], 2));
+            String surface = body.equals("earth") ? Planets.EARTH.id() : Planets.MOON.id();
+            String orbit = body.equals("earth") ? Planets.EARTH_ORBIT.id() : Planets.LUNAR_ORBIT.id();
+            String pick = d <= bodyRadius(body) + 3 ? surface : Math.abs(d - orbitRadius(body)) <= 6 ? orbit : null;
+            if (pick != null) {
+                focus = pick;
+                chosen = "";
+                rebuildWidgets();
+                return true;
+            }
+        }
+        int lx = mapX() + MAP + 6, ly = mapY(), lw = left + W - 8 - lx;
+        List<CompoundTag> list = options(focus);
+        for (int i = 0; i < Math.min(list.size(), 6); i++) {
+            int y = ly + 16 + i * 12;
+            if (mx >= lx && mx < lx + lw && my >= y - 1 && my < y + 11) {
+                chosen = list.get(i).getString("dest");
+                refreshButton();
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+}

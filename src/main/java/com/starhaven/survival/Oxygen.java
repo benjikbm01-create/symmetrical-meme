@@ -42,20 +42,25 @@ public final class Oxygen {
         stack.set(ModDataComponents.OXYGEN, Math.max(0, Math.min(capacity(stack), value)));
     }
 
+    /** The suit's own supply: 45 s, or 105 s with the Oxygen Reserve module. */
+    public static int suitCapacity(Player player) {
+        return SUIT_CAPACITY + (Suits.has(player, Suits.OXYGEN_RESERVE) ? 60 * 20 : 0);
+    }
+
     public static int suit(Player player) {
         return player.getAttachedOrCreate(ModAttachments.PLAYER).suitOxygen();
     }
 
     /** Total oxygen (suit + tanks) in ticks; the suit counts only while it is worn. */
     public static int total(Player player) {
-        int sum = wearsFullSuit(player) ? suit(player) : 0;
+        int sum = wearsFullSuit(player) ? Math.min(suit(player), suitCapacity(player)) : 0;
         for (ItemStack stack : player.getInventory().items) sum += stored(stack);
         return sum + stored(player.getOffhandItem());
     }
 
     /** Total capacity (suit + tanks). */
     public static int totalCapacity(Player player) {
-        int sum = wearsFullSuit(player) ? SUIT_CAPACITY : 0;
+        int sum = wearsFullSuit(player) ? suitCapacity(player) : 0;
         for (ItemStack stack : player.getInventory().items) sum += capacity(stack);
         return sum + capacity(player.getOffhandItem());
     }
@@ -78,7 +83,7 @@ public final class Oxygen {
     /** Refills the suit first, then tanks. */
     public static void refill(Player player, int ticks) {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
-        int toSuit = Math.min(ticks, SUIT_CAPACITY - data.suitOxygen());
+        int toSuit = Math.min(ticks, suitCapacity(player) - data.suitOxygen());
         if (toSuit > 0) player.setAttached(ModAttachments.PLAYER, data.withSuitOxygen(data.suitOxygen() + toSuit));
         int left = ticks - toSuit;
         for (ItemStack stack : tanks(player)) {

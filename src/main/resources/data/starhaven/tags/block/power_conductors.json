@@ -11,6 +11,12 @@
     "starhaven:habitat_light",
     "starhaven:habitat_port",
     "starhaven:habitat_glass",
-    "starhaven:airlock_door"
+    "starhaven:airlock_door",
+    "starhaven:deck_plating",
+    "starhaven:docking_port",
+    "starhaven:research_station",
+    "starhaven:orbital_crystallizer",
+    "starhaven:advanced_solar_panel",
+    "starhaven:status_display"
   ]
 }

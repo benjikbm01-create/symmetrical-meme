@@ -74,12 +74,53 @@ public final class ModItems {
     public static final Item LANDING_GEAR = simple("landing_gear");
     public static final Item SKYLARK_KIT = register("skylark_kit", new SkylarkKitItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
 
+    // Stage 2: stations, docks, ships
+    public static final Item STATION_KIT = register("station_kit", new HintItem("station_kit", new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final Item DOCKING_PORT = block(ModBlocks.DOCKING_PORT);
+    public static final Item FUEL_STORAGE_TANK = block(ModBlocks.FUEL_STORAGE_TANK);
+    public static final Item SHIPYARD_CONSOLE = block(ModBlocks.SHIPYARD_CONSOLE);
+    public static final Item UPGRADE_FUEL_POD = upgrade("upgrade_fuel_pod");
+    public static final Item UPGRADE_EFFICIENT_ENGINE = upgrade("upgrade_efficient_engine");
+    public static final Item UPGRADE_CARGO_POD = upgrade("upgrade_cargo_pod");
+    public static final Item UPGRADE_HEAT_SHIELD = upgrade("upgrade_heat_shield");
+    public static final Item UPGRADE_BATTERY_PACK = upgrade("upgrade_battery_pack");
+    public static final Item REPAIR_KIT = register("repair_kit", new HintItem("repair_kit", new Item.Properties().stacksTo(8)));
+
+    // Stage 2: science and power
+    public static final Item RESEARCH_STATION = block(ModBlocks.RESEARCH_STATION);
+    public static final Item ORBITAL_CRYSTALLIZER = block(ModBlocks.ORBITAL_CRYSTALLIZER);
+    public static final Item TELESCOPE = block(ModBlocks.TELESCOPE);
+    public static final Item ADVANCED_SOLAR_PANEL = block(ModBlocks.ADVANCED_SOLAR_PANEL);
+    public static final Item PHOTONIC_CRYSTAL = simple("photonic_crystal", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item SALVAGED_COMPONENTS = simple("salvaged_components");
+    public static final Item PROBE_DATA_CORE = simple("probe_data_core", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item ROVER_DRIVE_UNIT = simple("rover_drive_unit", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final Item OUTPOST_RESEARCH_LOG = simple("outpost_research_log", new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+
+    // Stage 2: suit modules
+    public static final Item SUIT_OXYGEN_RESERVE = suitModule("suit_oxygen_reserve");
+    public static final Item SUIT_THERMAL_LINING = suitModule("suit_thermal_lining");
+    public static final Item SUIT_RADIATION_SHIELDING = suitModule("suit_radiation_shielding");
+    public static final Item SUIT_MANEUVERING_UNIT = suitModule("suit_maneuvering_unit");
+    public static final Item SUIT_HELMET_LAMP = suitModule("suit_helmet_lamp");
+
+    // Stage 2: living
+    public static final Item HYDROPONIC_TRAY = block(ModBlocks.HYDROPONIC_TRAY);
+    public static final Item BUNK = block(ModBlocks.BUNK);
+    public static final Item LOCKER = block(ModBlocks.LOCKER);
+    public static final Item CHAIR = block(ModBlocks.CHAIR);
+    public static final Item TABLE = block(ModBlocks.TABLE);
+    public static final Item WALL_LAMP = block(ModBlocks.WALL_LAMP);
+    public static final Item STATUS_DISPLAY = block(ModBlocks.STATUS_DISPLAY);
+
     // Lunar blocks
     public static final Item LUNAR_REGOLITH = block(ModBlocks.LUNAR_REGOLITH);
     public static final Item LUNAR_BASALT = block(ModBlocks.LUNAR_BASALT);
     public static final Item LUNAR_ROCK = block(ModBlocks.LUNAR_ROCK);
     public static final Item ILMENITE_ORE = block(ModBlocks.ILMENITE_ORE);
     public static final Item LUNAR_ICE = block(ModBlocks.LUNAR_ICE);
+    public static final Item ANORTHOSITE = block(ModBlocks.ANORTHOSITE);
+    public static final Item WEATHERED_HULL = block(ModBlocks.WEATHERED_HULL);
 
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("main"),
         FabricItemGroup.builder()
@@ -108,6 +149,14 @@ public final class ModItems {
         return new SpacesuitItem(SPACESUIT_MATERIAL, type, new Item.Properties().durability(type.getDurability(20)));
     }
 
+    private static Item upgrade(String name) {
+        return register(name, new com.starhaven.item.UpgradeItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    }
+
+    private static Item suitModule(String name) {
+        return register(name, new com.starhaven.item.SuitModuleItem(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    }
+
     private static Item simple(String name) {
         return simple(name, new Item.Properties());
     }
@@ -117,7 +166,8 @@ public final class ModItems {
     }
 
     private static Item block(Block block) {
-        return register(BuiltInRegistries.BLOCK.getKey(block).getPath(), new BlockItem(block, new Item.Properties()));
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        return register(name, new com.starhaven.item.HintBlockItem(block, name, new Item.Properties()));
     }
 
     private static Item register(String name, Item item) {

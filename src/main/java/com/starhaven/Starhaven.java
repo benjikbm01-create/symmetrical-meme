@@ -9,6 +9,7 @@ import com.starhaven.registry.ModDataComponents;
 import com.starhaven.registry.ModEntities;
 import com.starhaven.registry.ModItems;
 import com.starhaven.registry.ModMenus;
+import com.starhaven.registry.ModSounds;
 import com.starhaven.survival.SurvivalTicker;
 import com.starhaven.world.MoonTerrain;
 import net.fabricmc.api.ModInitializer;
@@ -38,11 +39,14 @@ public final class Starhaven implements ModInitializer {
         ModEntities.init();
         ModMenus.init();
         ModNetwork.init();
+        ModSounds.init();
         MoonTerrain.init();
+        com.starhaven.science.Sites.init();
         SurvivalTicker.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
         });
+        ServerTickEvents.END_SERVER_TICK.register(com.starhaven.space.Vessels::tick);
         LOG.info("Starhaven ready");
     }
 }

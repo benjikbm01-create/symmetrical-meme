@@ -1,0 +1,61 @@
+package com.starhaven.space;
+
+import net.minecraft.network.chat.Component;
+
+/**
+ * The three spacecraft. Stats are base values; installed upgrades change them (see {@link ShipStats}).
+ *
+ * @param fuelFactor     multiplier on the base route fuel (Skylark = 1)
+ * @param width          footprint across the hull in blocks (docking pads must have room)
+ * @param length         footprint along the hull in blocks
+ * @param surfaceWear    hull integrity lost per launch from a planetary surface (orbit departures cost 1)
+ * @param energyCapacity onboard battery (only vessels with life support use energy)
+ */
+public enum ShipClass {
+    SKYLARK(1_000, 18, 1, 1.0, 3, 5, 3, 0),
+    KESTREL(2_400, 27, 3, 0.8, 4, 7, 3, 0),
+    WAYFARER(6_000, 0, 4, 1.6, 7, 15, 5, 60_000);
+
+    public final int fuelCapacity;
+    public final int cargoSlots;
+    public final int upgradeSlots;
+    public final double fuelFactor;
+    public final int width;
+    public final int length;
+    public final int surfaceWear;
+    public final int energyCapacity;
+
+    ShipClass(int fuelCapacity, int cargoSlots, int upgradeSlots, double fuelFactor, int width, int length, int surfaceWear,
+              int energyCapacity) {
+        this.fuelCapacity = fuelCapacity;
+        this.cargoSlots = cargoSlots;
+        this.upgradeSlots = upgradeSlots;
+        this.fuelFactor = fuelFactor;
+        this.width = width;
+        this.length = length;
+        this.surfaceWear = surfaceWear;
+        this.energyCapacity = energyCapacity;
+    }
+
+    public String id() {
+        return name().toLowerCase();
+    }
+
+    public Component displayName() {
+        return Component.translatable("ship.starhaven." + id());
+    }
+
+    public Component role() {
+        return Component.translatable("ship.starhaven." + id() + ".role");
+    }
+
+    /** Distance from a docking port to the centre of a parked ship of this class. */
+    public double padDistance() {
+        return width / 2.0 + 1.5;
+    }
+
+    public static ShipClass byId(String id) {
+        for (ShipClass c : values()) if (c.id().equals(id)) return c;
+        return SKYLARK;
+    }
+}

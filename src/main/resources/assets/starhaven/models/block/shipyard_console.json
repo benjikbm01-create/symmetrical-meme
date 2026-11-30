@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/shipyard_console_front",
+    "side": "starhaven:block/shipyard_console_side",
+    "top": "starhaven:block/shipyard_console_top"
+  }
+}

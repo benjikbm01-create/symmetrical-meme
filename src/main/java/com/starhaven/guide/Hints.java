@@ -17,7 +17,9 @@ public final class Hints {
     public static final List<String> ALL = List.of(
         "welcome", "first_iron", "fabricator", "spacesuit", "electricity", "refinery", "skylark_kit", "cockpit",
         "vacuum", "low_oxygen", "first_scan", "unlocked_titanium", "unlocked_ice", "builder", "habitat_air",
-        "habitat_no_air", "airlock", "landed_moon", "landed_earth", "fuel_warning");
+        "habitat_no_air", "airlock", "landed_moon", "landed_earth", "fuel_warning",
+        "anorthosite", "abandoned_site", "research", "docking_port", "navigation", "orbit", "docking", "spacewalk",
+        "radiation", "crater_cold", "shipyard", "kestrel_built", "vessel_built", "vessel_aboard");
 
     private Hints() {}
 

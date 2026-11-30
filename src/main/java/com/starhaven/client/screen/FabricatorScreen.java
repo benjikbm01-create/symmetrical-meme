@@ -33,6 +33,8 @@ public class FabricatorScreen extends Screen {
     private FabricatorRecipe.Category category = lastCategory;
     private FabricatorRecipe selected;
     private int left, top;
+    private int scroll;
+    private static final int VISIBLE = 8;
     private Button craft;
 
     public FabricatorScreen(BlockPos pos) {
@@ -82,9 +84,10 @@ public class FabricatorScreen extends Screen {
         UiTheme.display(g, lx, ly, lw, H - 30);
         g.drawString(font, category.title(), lx + 4, ly + 4, UiTheme.CYAN, false);
         List<FabricatorRecipe> list = recipes();
-        for (int i = 0; i < list.size(); i++) {
+        scroll = Math.max(0, Math.min(scroll, list.size() - VISIBLE));
+        for (int i = scroll; i < Math.min(list.size(), scroll + VISIBLE); i++) {
             FabricatorRecipe r = list.get(i);
-            int y = ly + 16 + i * ROW;
+            int y = ly + 16 + (i - scroll) * ROW;
             if (r == selected) g.fill(lx + 1, y - 1, lx + lw - 1, y + ROW - 1, UiTheme.SELECTION);
             g.renderItem(new ItemStack(r.result()), lx + 4, y + 1);
             boolean ok = unlocked(r);
@@ -92,6 +95,8 @@ public class FabricatorScreen extends Screen {
             String name = UiTheme.fit(font, r.result().getDescription().getString(), lw - 30);
             g.drawString(font, name, lx + 24, y + 5, color, false);
         }
+        if (scroll > 0) g.drawString(font, "▲", lx + lw - 10, ly + 4, UiTheme.CYAN, false);
+        if (scroll + VISIBLE < list.size()) g.drawString(font, "▼", lx + lw - 10, ly + H - 40, UiTheme.CYAN, false);
         // Details
         int dx = lx + lw + 6, dy = ly, dw = left + W - 6 - dx;
         UiTheme.display(g, dx, dy, dw, H - 58);
@@ -106,8 +111,10 @@ public class FabricatorScreen extends Screen {
         g.drawString(font, name, dx + 34, dy + 9, UiTheme.CYAN, false);
         int ty = UiTheme.paragraph(g, font, selected.description(), dx + 6, dy + 32, dw - 12, UiTheme.TEXT) + 4;
         if (!unlocked(selected)) {
-            Component lock = Component.translatable("fabricator.starhaven.requires_scan",
-                Discoveries.byId(selected.requiresDiscovery()).map(d -> d.title()).orElse(Component.literal("?")));
+            String need = selected.requiresDiscovery();
+            Component lock = Discoveries.byId(need).isPresent()
+                ? Component.translatable("fabricator.starhaven.requires_scan", Discoveries.byId(need).get().title())
+                : Component.translatable("fabricator.starhaven.requires_research", Component.translatable("research.starhaven." + need));
             UiTheme.paragraph(g, font, lock, dx + 6, ty, dw - 12, UiTheme.ORANGE);
             return;
         }
@@ -157,20 +164,27 @@ public class FabricatorScreen extends Screen {
             if (mx >= left + 6 && mx < left + 32 && my >= y && my < y + 26) {
                 category = cats[i];
                 lastCategory = category;
+                scroll = 0;
                 selected = recipes().isEmpty() ? null : recipes().getFirst();
                 return true;
             }
         }
         List<FabricatorRecipe> list = recipes();
         int lx = left + 38, ly = top + 22;
-        for (int i = 0; i < list.size(); i++) {
-            int y = ly + 16 + i * ROW;
+        for (int i = scroll; i < Math.min(list.size(), scroll + VISIBLE); i++) {
+            int y = ly + 16 + (i - scroll) * ROW;
             if (mx >= lx && mx < lx + 130 && my >= y - 1 && my < y + ROW - 1) {
                 selected = list.get(i);
                 return true;
             }
         }
         return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        scroll = Math.max(0, Math.min(scroll - (int) Math.signum(sy), Math.max(0, recipes().size() - VISIBLE)));
+        return true;
     }
 
     @Override

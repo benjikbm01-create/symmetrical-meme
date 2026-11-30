@@ -8,6 +8,23 @@
     "starhaven:solar_panel",
     "starhaven:lunar_rock",
     "starhaven:ilmenite_ore",
-    "starhaven:lunar_ice"
+    "starhaven:lunar_ice",
+    "starhaven:docking_port",
+    "starhaven:fuel_storage_tank",
+    "starhaven:shipyard_console",
+    "starhaven:research_station",
+    "starhaven:orbital_crystallizer",
+    "starhaven:telescope",
+    "starhaven:advanced_solar_panel",
+    "starhaven:hydroponic_tray",
+    "starhaven:bunk",
+    "starhaven:locker",
+    "starhaven:chair",
+    "starhaven:table",
+    "starhaven:wall_lamp",
+    "starhaven:status_display",
+    "starhaven:anorthosite",
+    "starhaven:salvage_debris",
+    "starhaven:weathered_hull"
   ]
 }

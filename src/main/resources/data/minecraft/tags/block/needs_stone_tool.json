@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "starhaven:ilmenite_ore"
+    "starhaven:ilmenite_ore",
+    "starhaven:anorthosite",
+    "starhaven:weathered_hull"
   ]
 }

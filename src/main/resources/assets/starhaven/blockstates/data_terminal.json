@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,looted=false": {
+      "model": "starhaven:block/data_terminal"
+    },
+    "facing=east,looted=false": {
+      "model": "starhaven:block/data_terminal",
+      "y": 90
+    },
+    "facing=south,looted=false": {
+      "model": "starhaven:block/data_terminal",
+      "y": 180
+    },
+    "facing=west,looted=false": {
+      "model": "starhaven:block/data_terminal",
+      "y": 270
+    },
+    "facing=north,looted=true": {
+      "model": "starhaven:block/data_terminal_looted"
+    },
+    "facing=east,looted=true": {
+      "model": "starhaven:block/data_terminal_looted",
+      "y": 90
+    },
+    "facing=south,looted=true": {
+      "model": "starhaven:block/data_terminal_looted",
+      "y": 180
+    },
+    "facing=west,looted=true": {
+      "model": "starhaven:block/data_terminal_looted",
+      "y": 270
+    }
+  }
+}

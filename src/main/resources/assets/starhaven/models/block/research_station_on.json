@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/research_station_front_on",
+    "side": "starhaven:block/research_station_side",
+    "top": "starhaven:block/research_station_top"
+  }
+}

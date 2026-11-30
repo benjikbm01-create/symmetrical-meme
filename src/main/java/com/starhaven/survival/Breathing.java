@@ -17,6 +17,8 @@ public final class Breathing {
         HABITAT,
         /** The sealed cockpit of a spacecraft. */
         COCKPIT,
+        /** Inside a vessel whose life support has power. */
+        VESSEL,
         /** Nothing to breathe. */
         VACUUM
     }
@@ -25,6 +27,12 @@ public final class Breathing {
 
     public static Air air(Player player) {
         if (player.getVehicle() instanceof SkylarkEntity) return Air.COCKPIT;
+        if (Planets.isInterior(player.level())) {
+            if (player.level().isClientSide()) return Air.VESSEL;
+            var v = com.starhaven.space.SpaceData.get(((ServerLevel) player.level()).getServer())
+                .vesselByCell(com.starhaven.space.VesselRecord.cellOf(player.blockPosition()));
+            return v != null && v.lifeSupportOnline() ? Air.VESSEL : Air.VACUUM;
+        }
         if (Planets.breathable(player.level())) return Air.ATMOSPHERE;
         if (player.level() instanceof ServerLevel level && HabitatManager.get(level).isBreathable(level, BlockPos.containing(player.getEyePosition()))) {
             return Air.HABITAT;

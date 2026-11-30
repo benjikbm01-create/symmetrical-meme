@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:lunar_orbit",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "starhaven:lunar_orbit",
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

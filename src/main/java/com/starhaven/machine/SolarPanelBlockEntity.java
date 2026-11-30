@@ -15,15 +15,27 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
     public static final int EARTH_OUTPUT = 10;
     private long output;
 
+    private final int multiplier;
+
     public SolarPanelBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.SOLAR_PANEL, pos, state);
+        this(ModBlockEntities.SOLAR_PANEL, pos, state, 1);
+    }
+
+    protected SolarPanelBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state, int multiplier) {
+        super(type, pos, state);
+        this.multiplier = multiplier;
+    }
+
+    /** Advanced Solar Panel: photonic-crystal cells, twice the output. */
+    public static SolarPanelBlockEntity advanced(BlockPos pos, BlockState state) {
+        return new SolarPanelBlockEntity(ModBlockEntities.ADVANCED_SOLAR_PANEL, pos, state, 2);
     }
 
     @Override
     protected void tick(ServerLevel level, BlockPos pos, BlockState state, PowerGrid grid) {
         if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
-            boolean sun = level.isDay() && level.canSeeSky(pos.above());
-            output = sun ? (long) EARTH_OUTPUT * Planets.sunlight(level) / 100 : 0;
+            boolean sun = Planets.sunlit(level) && level.canSeeSky(pos.above());
+            output = sun ? (long) EARTH_OUTPUT * multiplier * Planets.sunlight(level) / 100 : 0;
         }
     }
 
@@ -35,7 +47,7 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
     @Override
     public Component statusLine() {
         Component state = output > 0 ? Component.translatable("status.starhaven.solar.on", output).withStyle(ChatFormatting.GREEN)
-            : Component.translatable(level.isDay() ? "status.starhaven.solar.shaded" : "status.starhaven.solar.night").withStyle(ChatFormatting.GOLD);
+            : Component.translatable(Planets.sunlit(level) ? "status.starhaven.solar.shaded" : "status.starhaven.solar.night").withStyle(ChatFormatting.GOLD);
         return Component.empty().append(state).append("  ").append(gridLine(grid()));
     }
 }

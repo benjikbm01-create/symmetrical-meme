@@ -1,0 +1,99 @@
+package com.starhaven.space;
+
+import com.starhaven.machine.FuelTankBlockEntity;
+import com.starhaven.ship.SkylarkEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Geometry and services of docking ports: where ships park, whether the pad is free, connected fuel tanks. */
+public final class Docks {
+
+    /** Fuel Storage Tanks this close to a docking port are connected to it. */
+    public static final int TANK_RANGE = 8;
+
+    private Docks() {}
+
+    /** Bottom centre of a ship of {@code ship} parked at the dock. */
+    public static Vec3 park(BlockPos port, Direction facing, ShipClass ship) {
+        double d = ship.padDistance();
+        return new Vec3(port.getX() + 0.5 + facing.getStepX() * d, port.getY(), port.getZ() + 0.5 + facing.getStepZ() * d);
+    }
+
+    /** Parked ships lie alongside the port, their boarding (port) side towards it. */
+    public static float parkYaw(Direction facing) {
+        Direction nose = facing.getOpposite().getClockWise();
+        return nose.toYRot();
+    }
+
+    /** Footprint of a ship standing at {@code at} with nose along {@code yaw}. */
+    public static AABB footprint(Vec3 at, float yaw, ShipClass ship, double height) {
+        Direction nose = Direction.fromYRot(yaw);
+        double halfAlong = ship.length / 2.0, halfAcross = ship.width / 2.0;
+        double hx = nose.getAxis() == Direction.Axis.X ? halfAlong : halfAcross;
+        double hz = nose.getAxis() == Direction.Axis.Z ? halfAlong : halfAcross;
+        return new AABB(at.x - hx, at.y + 0.05, at.z - hz, at.x + hx, at.y + height, at.z + hz);
+    }
+
+    /** Whether a ship of this class fits on the pad (no blocks, no other spacecraft in the way). */
+    public static boolean padClear(ServerLevel level, Dock dock, ShipClass ship, Entity ignore) {
+        Vec3 at = park(dock.pos, dock.facing, ship);
+        AABB box = footprint(at, parkYaw(dock.facing), ship, ship == ShipClass.WAYFARER ? 5 : 3);
+        level.getChunk(BlockPos.containing(at));
+        if (!level.noCollision(box)) return false;
+        for (Entity e : level.getEntities(ignore, box.inflate(1))) {
+            if (e instanceof SkylarkEntity || e instanceof WayfarerEntity) return false;
+        }
+        return true;
+    }
+
+    /** Fuel tanks connected to a port. */
+    public static List<FuelTankBlockEntity> tanks(Level level, BlockPos port) {
+        List<FuelTankBlockEntity> out = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(port.offset(-TANK_RANGE, -3, -TANK_RANGE), port.offset(TANK_RANGE, 3, TANK_RANGE))) {
+            if (level.getBlockEntity(p) instanceof FuelTankBlockEntity tank) out.add(tank);
+        }
+        return out;
+    }
+
+    public static int fuelIn(List<FuelTankBlockEntity> tanks) {
+        int sum = 0;
+        for (FuelTankBlockEntity t : tanks) sum += t.fuel();
+        return sum;
+    }
+
+    /** Moves up to {@code wanted} fuel out of the tanks; returns how much was taken. */
+    public static int drain(List<FuelTankBlockEntity> tanks, int wanted) {
+        int got = 0;
+        for (FuelTankBlockEntity t : tanks) {
+            if (got >= wanted) break;
+            got += t.take(wanted - got);
+        }
+        return got;
+    }
+
+    /** The shuttle parked at a dock right now, if any (loaded chunks only). */
+    public static SkylarkEntity shuttleAt(ServerLevel level, Dock dock) {
+        for (ShipClass c : new ShipClass[]{ShipClass.SKYLARK, ShipClass.KESTREL}) {
+            Vec3 at = park(dock.pos, dock.facing, c);
+            for (SkylarkEntity s : level.getEntitiesOfClass(SkylarkEntity.class, new AABB(at, at).inflate(1.5, 2, 1.5))) {
+                if (s.state() == SkylarkEntity.State.LANDED) return s;
+            }
+        }
+        return null;
+    }
+
+    public static VesselRecord vesselAt(ServerLevel level, Dock dock) {
+        for (VesselRecord v : SpaceData.get(level.getServer()).vessels()) {
+            if (v.dockedAt == dock.id && v.state == VesselRecord.State.LANDED) return v;
+        }
+        return null;
+    }
+}

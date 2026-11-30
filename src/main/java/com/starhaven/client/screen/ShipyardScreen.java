@@ -1,0 +1,186 @@
+package com.starhaven.client.screen;
+
+import com.starhaven.client.UiTheme;
+import com.starhaven.space.Panels;
+import com.starhaven.space.Upgrade;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Shipyard Console. "Build" lists the spacecraft you can construct here (what each is for, every part as have/need,
+ * the research and infrastructure it needs); "Docked ship" shows the ship at this dock: its upgrade slots (click an
+ * installed module to take it out), the modules you carry (Install), and a full overhaul.
+ */
+public class ShipyardScreen extends PanelScreen {
+
+    private static final int W = 400, H = 236;
+    private static boolean shipTab;
+    private int selected;
+    private EditBox name;
+
+    public ShipyardScreen(CompoundTag data) {
+        super(Component.translatable("block.starhaven.shipyard_console"), Panels.SHIPYARD, data, W, H);
+        if (data.contains("ship")) shipTab = shipTab || data.getList("blueprints", Tag.TAG_COMPOUND).isEmpty();
+    }
+
+    private ListTag blueprints() {
+        return data.getList("blueprints", Tag.TAG_COMPOUND);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_build"), b -> { shipTab = false; rebuildWidgets(); })
+            .bounds(left + 8, top + 20, 90, 16).build()).active = shipTab;
+        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_ship"), b -> { shipTab = true; rebuildWidgets(); })
+            .bounds(left + 102, top + 20, 90, 16).build()).active = !shipTab;
+        if (!shipTab) {
+            ListTag bps = blueprints();
+            if (bps.isEmpty()) return;
+            selected = Math.min(selected, bps.size() - 1);
+            CompoundTag bp = bps.getCompound(selected);
+            name = addRenderableWidget(new EditBox(font, left + 140, top + H - 26, 150, 18, Component.translatable("shipyard.starhaven.ship_name")));
+            name.setMaxLength(24);
+            name.setHint(Component.translatable("shipyard.starhaven.ship_name"));
+            Button build = addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.build"),
+                b -> act("build", bp.getString("class") + "|" + name.getValue())).bounds(left + W - 104, top + H - 26, 96, 18).build());
+            build.active = !bp.contains("problem");
+            if (bp.contains("problem")) build.setTooltip(net.minecraft.client.gui.components.Tooltip.create(text(bp.getString("problem"))));
+        } else if (data.contains("ship")) {
+            CompoundTag s = data.getCompound("ship");
+            ListTag installed = s.getList("upgrades", Tag.TAG_STRING);
+            for (int i = 0; i < installed.size(); i++) {
+                int slot = i;
+                String id = installed.getString(i);
+                Button b = addRenderableWidget(Button.builder(Component.translatable(id.isEmpty() ? "shipyard.starhaven.slot_empty" : "shipyard.starhaven.remove"),
+                    x -> act("remove", Integer.toString(slot))).bounds(left + 150, top + 74 + i * 22, 54, 18).build());
+                b.active = !id.isEmpty();
+            }
+            ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
+            for (int i = 0; i < avail.size(); i++) {
+                CompoundTag u = avail.getCompound(i);
+                Button b = addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.install"),
+                    x -> act("install", u.getString("id"))).bounds(left + W - 66, top + 74 + i * 20, 58, 16).build());
+                b.active = u.getInt("have") > 0 && !installed.contains(net.minecraft.nbt.StringTag.valueOf(u.getString("id")));
+            }
+            Button overhaul = addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.overhaul"), b -> act("overhaul", ""))
+                .bounds(left + W - 104, top + H - 26, 96, 18).build());
+            overhaul.active = s.getInt("condition") < 100;
+        }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        String dock = data.getString("dock");
+        g.drawString(font, dock.isEmpty() ? Component.translatable("shipyard.starhaven.no_dock") : Component.translatable("shipyard.starhaven.dock", dock),
+            left + 200, top + 24, dock.isEmpty() ? UiTheme.NO_GO : UiTheme.TEXT_DARK, false);
+        if (!shipTab) renderBuild(g); else renderShip(g);
+    }
+
+    private void renderBuild(GuiGraphics g) {
+        ListTag bps = blueprints();
+        int lx = left + 8, ly = top + 42;
+        UiTheme.display(g, lx, ly, 126, H - 74);
+        for (int i = 0; i < bps.size(); i++) {
+            CompoundTag bp = bps.getCompound(i);
+            int y = ly + 6 + i * 34;
+            if (i == selected) g.fill(lx + 1, y - 2, lx + 125, y + 30, UiTheme.SELECTION);
+            g.drawString(font, Component.translatable("ship.starhaven." + bp.getString("class")), lx + 6, y, UiTheme.CYAN, false);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("ship.starhaven." + bp.getString("class") + ".role").getString(), 114),
+                lx + 6, y + 11, UiTheme.TEXT_DIM, false);
+            g.drawString(font, Component.translatable(bp.contains("problem") ? "shipyard.starhaven.not_ready" : "shipyard.starhaven.ready"),
+                lx + 6, y + 21, bp.contains("problem") ? UiTheme.ORANGE : UiTheme.GO, false);
+        }
+        if (bps.isEmpty()) return;
+        CompoundTag bp = bps.getCompound(selected);
+        int dx = lx + 132, dw = left + W - 8 - dx;
+        UiTheme.display(g, dx, ly, dw, H - 74);
+        String cls = bp.getString("class");
+        int ty = UiTheme.paragraph(g, font, Component.translatable("ship.starhaven." + cls + ".desc"), dx + 4, ly + 4, dw - 8, UiTheme.TEXT) + 3;
+        g.drawString(font, Component.translatable("shipyard.starhaven.requires", Component.translatable("research.starhaven." + bp.getString("research"))),
+            dx + 4, ty, bp.getBoolean("researched") ? UiTheme.GO : UiTheme.ORANGE, false);
+        ty += 11;
+        if (bp.getBoolean("orbitOnly")) {
+            g.drawString(font, Component.translatable("shipyard.starhaven.orbit_note"), dx + 4, ty, data.getBoolean("orbit") ? UiTheme.GO : UiTheme.ORANGE, false);
+            ty += 11;
+        }
+        ty += 3;
+        for (Tag t : bp.getList("parts", Tag.TAG_COMPOUND)) ty = partRow(g, (CompoundTag) t, dx + 4, ty, dw - 8) - 2;
+        if (bp.contains("problem")) UiTheme.paragraph(g, font, text(bp.getString("problem")), dx + 4, ty + 2, dw - 8, UiTheme.NO_GO);
+    }
+
+    private void renderShip(GuiGraphics g) {
+        int x = left + 8, y = top + 42;
+        if (!data.contains("ship")) {
+            UiTheme.display(g, x, y, W - 16, H - 74);
+            UiTheme.paragraph(g, font, Component.translatable("shipyard.starhaven.no_ship_help"), x + 6, y + 6, W - 28, UiTheme.TEXT_DIM);
+            return;
+        }
+        CompoundTag s = data.getCompound("ship");
+        UiTheme.display(g, x, y, 200, H - 74);
+        g.drawString(font, s.getString("name") + " · " + Component.translatable("ship.starhaven." + s.getString("class")).getString(), x + 4, y + 4, UiTheme.CYAN, false);
+        g.drawString(font, Component.translatable("dock.starhaven.ship_fuel", s.getInt("fuel"), s.getInt("capacity")), x + 4, y + 16, UiTheme.TEXT, false);
+        // Upgrade slots
+        ListTag installed = s.getList("upgrades", Tag.TAG_STRING);
+        g.drawString(font, Component.translatable("shipyard.starhaven.slots", installed.size()), x + 4, y + 22 + 0, UiTheme.TEXT_DIM, false);
+        for (int i = 0; i < installed.size(); i++) {
+            String id = installed.getString(i);
+            int ry = top + 74 + i * 22;
+            UiTheme.slot(g, x + 4, ry);
+            if (!id.isEmpty()) {
+                Upgrade u = Upgrade.valueOf(id.toUpperCase());
+                g.renderItem(new ItemStack(u.item()), x + 5, ry + 1);
+                g.drawString(font, UiTheme.fit(font, u.effect().getString(), 112), x + 26, ry + 5, UiTheme.GO, false);
+            } else {
+                g.drawString(font, Component.translatable("shipyard.starhaven.slot_empty"), x + 26, ry + 5, UiTheme.TEXT_DIM, false);
+            }
+        }
+        // Hull and overhaul
+        int hy = top + H - 66;
+        int cond = s.getInt("condition");
+        g.drawString(font, Component.translatable("dock.starhaven.ship_hull", cond), x + 4, hy, cond < 40 ? UiTheme.ORANGE : UiTheme.TEXT, false);
+        UiTheme.bar(g, x + 4, hy + 11, 190, 6, cond / 100.0, cond < 40 ? UiTheme.ORANGE : UiTheme.GO);
+        // Modules you carry
+        int ax = x + 206, aw = left + W - 8 - ax;
+        UiTheme.display(g, ax, y, aw, H - 74);
+        g.drawString(font, Component.translatable("shipyard.starhaven.modules"), ax + 4, y + 4, UiTheme.CYAN, false);
+        ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
+        for (int i = 0; i < avail.size(); i++) {
+            CompoundTag u = avail.getCompound(i);
+            int ry = top + 74 + i * 20;
+            Upgrade up = Upgrade.valueOf(u.getString("id").toUpperCase());
+            g.renderItem(new ItemStack(up.item()), ax + 4, ry);
+            g.drawString(font, UiTheme.fit(font, up.effect().getString(), aw - 92), ax + 22, ry + 4, u.getInt("have") > 0 ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
+            g.drawString(font, "×" + u.getInt("have"), ax + aw - 86, ry + 4, UiTheme.TEXT_DIM, false);
+        }
+        ListTag cost = s.getList("overhaul", Tag.TAG_COMPOUND);
+        int cy = top + H - 26 - 4 - cost.size() * 14;
+        if (!cost.isEmpty()) {
+            g.drawString(font, Component.translatable("shipyard.starhaven.overhaul_cost"), ax + 4, cy - 10, UiTheme.TEXT_DIM, false);
+            for (Tag t : cost) cy = partRow(g, (CompoundTag) t, ax + 4, cy + 4, aw - 110) - 2;
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        if (!shipTab) {
+            int lx = left + 8, ly = top + 42;
+            for (int i = 0; i < blueprints().size(); i++) {
+                int y = ly + 6 + i * 34;
+                if (mx >= lx && mx < lx + 126 && my >= y - 2 && my < y + 30) {
+                    selected = i;
+                    rebuildWidgets();
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+}

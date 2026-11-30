@@ -1,0 +1,429 @@
+package com.starhaven.space;
+
+import com.starhaven.discovery.Discoveries;
+import com.starhaven.guide.Hints;
+import com.starhaven.machine.DockingPortBlockEntity;
+import com.starhaven.machine.FuelTankBlockEntity;
+import com.starhaven.network.ModNetwork;
+import com.starhaven.registry.ModItems;
+import com.starhaven.registry.ModSounds;
+import com.starhaven.ship.SkylarkEntity;
+import com.starhaven.world.Planets;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+
+/**
+ * Server side of the station/ship screens that are not inventories: navigation, docking port, shipyard and the
+ * vessel's engineering console. The server sends the screen's data as NBT; the client sends back named actions,
+ * which are validated here (distance, seat, aboard).
+ */
+public final class Panels {
+
+    public static final String NAV = "nav", DOCK = "dock", SHIPYARD = "shipyard", ENGINEERING = "engineering";
+
+    private Panels() {}
+
+    private static String json(ServerPlayer p, Component c) {
+        return Component.Serializer.toJson(c, p.registryAccess());
+    }
+
+    // ------------------------------------------------------------------ opening
+
+    public static void openDock(ServerPlayer player, BlockPos pos) {
+        CompoundTag ref = new CompoundTag();
+        ref.put("pos", NbtUtils.writeBlockPos(pos));
+        send(player, DOCK, ref, true);
+        Hints.show(player, "docking_port");
+    }
+
+    public static void openShipyard(ServerPlayer player, BlockPos pos) {
+        CompoundTag ref = new CompoundTag();
+        ref.put("pos", NbtUtils.writeBlockPos(pos));
+        send(player, SHIPYARD, ref, true);
+        Hints.show(player, "shipyard");
+    }
+
+    /** Navigation for the shuttle the player sits in. */
+    public static void openShuttleNav(ServerPlayer player) {
+        if (!(player.getVehicle() instanceof SkylarkEntity ship)) {
+            player.displayClientMessage(Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        CompoundTag ref = new CompoundTag();
+        ref.putInt("ship", ship.getId());
+        send(player, NAV, ref, true);
+        Hints.show(player, "navigation");
+    }
+
+    /** Navigation from a vessel's helm. */
+    public static void openHelm(ServerPlayer player) {
+        VesselRecord v = Vessels.of(player);
+        if (v == null) return;
+        CompoundTag ref = new CompoundTag();
+        ref.putInt("vessel", v.id);
+        send(player, NAV, ref, true);
+        Hints.show(player, "navigation");
+    }
+
+    public static void openEngineering(ServerPlayer player) {
+        VesselRecord v = Vessels.of(player);
+        if (v == null) return;
+        CompoundTag ref = new CompoundTag();
+        ref.putInt("vessel", v.id);
+        send(player, ENGINEERING, ref, true);
+    }
+
+    private static void send(ServerPlayer player, String kind, CompoundTag ref, boolean open) {
+        CompoundTag data = build(player, kind, ref);
+        if (data == null) return;
+        data.put("ref", ref);
+        ModNetwork.sendPanel(player, kind, data, open);
+    }
+
+    // ------------------------------------------------------------------ data
+
+    @Nullable
+    private static CompoundTag build(ServerPlayer player, String kind, CompoundTag ref) {
+        return switch (kind) {
+            case NAV -> nav(player, ref);
+            case DOCK -> dock(player, ref);
+            case SHIPYARD -> shipyard(player, ref);
+            case ENGINEERING -> engineering(player, ref);
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private static SkylarkEntity shuttle(ServerPlayer player, CompoundTag ref) {
+        if (!ref.contains("ship")) return null;
+        Entity e = player.level().getEntity(ref.getInt("ship"));
+        return e instanceof SkylarkEntity s ? s : null;
+    }
+
+    @Nullable
+    private static VesselRecord vessel(ServerPlayer player, CompoundTag ref) {
+        if (!ref.contains("vessel")) return null;
+        VesselRecord v = SpaceData.get(player.server).vessel(ref.getInt("vessel"));
+        VesselRecord aboard = Vessels.of(player);
+        return v != null && aboard == v ? v : null;
+    }
+
+    @Nullable
+    private static BlockPos near(ServerPlayer player, CompoundTag ref) {
+        BlockPos pos = NbtUtils.readBlockPos(ref, "pos").orElse(null);
+        if (pos == null || player.distanceToSqr(pos.getCenter()) > 100) return null;
+        return pos;
+    }
+
+    private static CompoundTag nav(ServerPlayer player, CompoundTag ref) {
+        SkylarkEntity s = shuttle(player, ref);
+        VesselRecord v = vessel(player, ref);
+        if (s == null && v == null) return null;
+        Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v);
+        CompoundTag t = new CompoundTag();
+        t.putString("name", s != null ? s.getDisplayName().getString() : v.name);
+        t.putString("class", ship.stats().ship().id());
+        t.putString("here", ship.here().id());
+        t.putInt("fuel", ship.fuel());
+        t.putInt("capacity", ship.stats().fuelCapacity());
+        t.putInt("condition", ship.condition());
+        t.putBoolean("landed", s != null ? s.state() == SkylarkEntity.State.LANDED : v.state == VesselRecord.State.LANDED);
+        t.putBoolean("seated", s == null || s.hasPassenger(player));
+        ListTag options = new ListTag();
+        for (Travel.Option o : Travel.options(player.server, ship)) {
+            CompoundTag x = new CompoundTag();
+            x.putString("dest", o.destination().encode());
+            x.putString("kind", o.kind().name());
+            x.putString("name", json(player, o.name()));
+            x.putString("planet", o.planet());
+            x.putInt("fuel", o.fuel());
+            x.putInt("ticks", o.ticks());
+            x.putLong("km", o.km());
+            x.putInt("depot", o.depotFuel());
+            if (o.problem() != null) x.putString("problem", json(player, o.problem()));
+            options.add(x);
+        }
+        t.put("options", options);
+        ListTag stations = new ListTag();
+        for (Station st : SpaceData.get(player.server).stations()) {
+            CompoundTag x = new CompoundTag();
+            x.putString("name", st.name);
+            x.putString("orbit", st.orbit);
+            stations.add(x);
+        }
+        t.put("stations", stations);
+        return t;
+    }
+
+    private static CompoundTag dock(ServerPlayer player, CompoundTag ref) {
+        BlockPos pos = near(player, ref);
+        if (pos == null || !(player.level().getBlockEntity(pos) instanceof DockingPortBlockEntity port)) return null;
+        ServerLevel level = player.serverLevel();
+        Dock d = port.ensureRegistered(null);
+        CompoundTag t = new CompoundTag();
+        t.putString("name", d.name);
+        Station st = d.station >= 0 ? SpaceData.get(player.server).station(d.station) : null;
+        t.putString("station", st == null ? "" : st.name);
+        t.putString("planet", Planets.of(level.dimension()).map(p -> p.id()).orElse("earth"));
+        var tanks = Docks.tanks(level, pos);
+        int fuel = Docks.fuelIn(tanks), room = 0;
+        for (FuelTankBlockEntity tank : tanks) room += tank.room();
+        t.putInt("tanks", tanks.size());
+        t.putInt("tankFuel", fuel);
+        t.putInt("tankCapacity", tanks.size() * FuelTankBlockEntity.CAPACITY);
+        t.putLong("gen", port.gridGeneration());
+        t.putLong("use", port.gridUse());
+        t.putBoolean("charging", port.charging());
+        for (ShipClass c : ShipClass.values()) t.putBoolean("clear_" + c.id(), Docks.padClear(level, d, c, null));
+        Object ship = Docks.vesselAt(level, d);
+        if (ship == null) ship = Docks.shuttleAt(level, d);
+        if (ship != null) t.put("ship", shipTag(player, ship));
+        t.putInt("room", room);
+        return t;
+    }
+
+    private static CompoundTag shipTag(ServerPlayer player, Object ship) {
+        CompoundTag x = new CompoundTag();
+        ShipStats stats = Shipyard.statsOf(ship);
+        x.putString("class", stats.ship().id());
+        x.putString("name", ship instanceof SkylarkEntity s ? s.getDisplayName().getString() : ((VesselRecord) ship).name);
+        x.putInt("fuel", Shipyard.fuelOf(ship));
+        x.putInt("capacity", stats.fuelCapacity());
+        x.putInt("condition", Shipyard.conditionOf(ship));
+        if (ship instanceof VesselRecord v) {
+            x.putInt("energy", v.energy);
+            x.putInt("energyCapacity", stats.energyCapacity());
+        }
+        ListTag ups = new ListTag();
+        var slots = Shipyard.upgradesOf(ship);
+        for (int i = 0; i < stats.ship().upgradeSlots; i++) {
+            Upgrade u = Upgrade.of(slots.getItem(i));
+            ups.add(net.minecraft.nbt.StringTag.valueOf(u == null ? "" : u.id()));
+        }
+        x.put("upgrades", ups);
+        return x;
+    }
+
+    private static CompoundTag shipyard(ServerPlayer player, CompoundTag ref) {
+        BlockPos pos = near(player, ref);
+        if (pos == null) return null;
+        ServerLevel level = player.serverLevel();
+        Dock d = Shipyard.dockFor(level, pos);
+        CompoundTag t = new CompoundTag();
+        t.putString("dock", d == null ? "" : d.name);
+        t.putBoolean("orbit", Planets.isOrbit(level));
+        ListTag bps = new ListTag();
+        for (Shipyard.Blueprint bp : Shipyard.BLUEPRINTS) {
+            CompoundTag x = new CompoundTag();
+            x.putString("class", bp.ship().id());
+            x.putString("research", bp.research());
+            x.putBoolean("researched", Discoveries.knows(player, bp.research()));
+            x.putBoolean("orbitOnly", bp.orbitOnly());
+            Component blocker = Shipyard.blocker(player, level, pos, bp);
+            if (blocker != null) x.putString("problem", json(player, blocker));
+            ListTag parts = new ListTag();
+            for (Shipyard.Part p : bp.parts()) {
+                CompoundTag pt = new CompoundTag();
+                pt.putString("item", BuiltInRegistries.ITEM.getKey(p.item()).toString());
+                pt.putInt("need", p.count());
+                pt.putInt("have", Shipyard.have(player, p.item()));
+                parts.add(pt);
+            }
+            x.put("parts", parts);
+            bps.add(x);
+        }
+        t.put("blueprints", bps);
+        Object ship = Shipyard.dockedShip(level, pos);
+        if (ship != null) {
+            CompoundTag st = shipTag(player, ship);
+            ListTag cost = new ListTag();
+            for (Shipyard.Part p : Shipyard.overhaulCost(Shipyard.conditionOf(ship))) {
+                CompoundTag pt = new CompoundTag();
+                pt.putString("item", BuiltInRegistries.ITEM.getKey(p.item()).toString());
+                pt.putInt("need", p.count());
+                pt.putInt("have", Shipyard.have(player, p.item()));
+                cost.add(pt);
+            }
+            st.put("overhaul", cost);
+            ListTag available = new ListTag();
+            for (Upgrade u : Upgrade.values()) {
+                if (!u.fits(Shipyard.classOf(ship))) continue;
+                CompoundTag ut = new CompoundTag();
+                ut.putString("id", u.id());
+                ut.putString("item", BuiltInRegistries.ITEM.getKey(u.item()).toString());
+                ut.putInt("have", Shipyard.have(player, u.item()));
+                available.add(ut);
+            }
+            st.put("available", available);
+            t.put("ship", st);
+        }
+        return t;
+    }
+
+    private static CompoundTag engineering(ServerPlayer player, CompoundTag ref) {
+        VesselRecord v = vessel(player, ref);
+        if (v == null) return null;
+        CompoundTag t = shipTag(player, v);
+        Dock d = v.dockedAt >= 0 ? SpaceData.get(player.server).dock(v.dockedAt) : null;
+        t.putString("dock", d == null ? "" : d.name);
+        t.putString("planet", v.planet().id());
+        t.putString("state", v.state.name());
+        t.putBoolean("lifeSupport", v.lifeSupportOnline());
+        t.putInt("kits", Shipyard.have(player, ModItems.REPAIR_KIT));
+        return t;
+    }
+
+    // ------------------------------------------------------------------ actions
+
+    public static void act(ServerPlayer player, String kind, CompoundTag ref, String action, String arg) {
+        Component result = switch (kind) {
+            case NAV -> navAction(player, ref, action, arg);
+            case DOCK -> dockAction(player, ref, action, arg);
+            case SHIPYARD -> shipyardAction(player, ref, action, arg);
+            case ENGINEERING -> engineeringAction(player, ref, action);
+            default -> null;
+        };
+        if (result != null && !result.getString().isEmpty()) player.displayClientMessage(result, true);
+        if (!(kind.equals(NAV) && action.equals("launch"))) send(player, kind, ref, false); // refresh the open screen
+    }
+
+    @Nullable
+    private static Component navAction(ServerPlayer player, CompoundTag ref, String action, String arg) {
+        if (!action.equals("launch")) return null;
+        Destination dest = Destination.decode(arg);
+        if (dest == null) return null;
+        SkylarkEntity s = shuttle(player, ref);
+        if (s != null) {
+            if (!s.hasPassenger(player)) return Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.RED);
+            Component problem = s.launchProblem(dest);
+            if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
+            player.closeContainer();
+            s.launch(dest);
+            return Component.translatable("message.starhaven.launching", dest.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA);
+        }
+        VesselRecord v = vessel(player, ref);
+        if (v == null) return null;
+        Component problem = Vessels.launchProblem(player.server, v, dest);
+        if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
+        Vessels.launch(player.server, v, dest);
+        return null;
+    }
+
+    @Nullable
+    private static Component dockAction(ServerPlayer player, CompoundTag ref, String action, String arg) {
+        BlockPos pos = near(player, ref);
+        if (pos == null || !(player.level().getBlockEntity(pos) instanceof DockingPortBlockEntity port)) return null;
+        ServerLevel level = player.serverLevel();
+        Dock d = port.ensureRegistered(null);
+        SpaceData data = SpaceData.get(player.server);
+        switch (action) {
+            case "rename" -> {
+                if (arg.isBlank()) return null;
+                d.name = arg.trim().substring(0, Math.min(32, arg.trim().length()));
+                data.touch();
+                return Component.translatable("message.starhaven.dock_renamed", d.name).withStyle(ChatFormatting.GREEN);
+            }
+            case "rename_station" -> {
+                Station st = d.station >= 0 ? data.station(d.station) : null;
+                if (st == null || arg.isBlank()) return null;
+                data.renameStation(st, arg.trim().substring(0, Math.min(32, arg.trim().length())));
+                return Component.translatable("message.starhaven.station_renamed", st.name).withStyle(ChatFormatting.GREEN);
+            }
+            case "refuel", "unload" -> {
+                Object ship = Docks.vesselAt(level, d);
+                if (ship == null) ship = Docks.shuttleAt(level, d);
+                if (ship == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
+                List<FuelTankBlockEntity> tanks = Docks.tanks(level, pos);
+                int fuel = Shipyard.fuelOf(ship), cap = Shipyard.statsOf(ship).fuelCapacity();
+                if (action.equals("refuel")) {
+                    int got = Docks.drain(tanks, cap - fuel);
+                    if (got == 0) return Component.translatable(tanks.isEmpty() ? "dock.starhaven.no_tanks" : "dock.starhaven.tanks_empty").withStyle(ChatFormatting.GOLD);
+                    setFuel(player, ship, fuel + got);
+                    ModSounds.play(level, pos, ModSounds.REFUEL, 1f, 1f);
+                    return Component.translatable("dock.starhaven.refuelled", got, fuel + got, cap).withStyle(ChatFormatting.GREEN);
+                } else {
+                    int moved = 0;
+                    for (FuelTankBlockEntity tank : tanks) moved += tank.add(fuel - moved);
+                    if (moved == 0) return Component.translatable("dock.starhaven.tanks_full").withStyle(ChatFormatting.GOLD);
+                    setFuel(player, ship, fuel - moved);
+                    ModSounds.play(level, pos, ModSounds.REFUEL, 1f, 0.8f);
+                    return Component.translatable("dock.starhaven.unloaded", moved).withStyle(ChatFormatting.GREEN);
+                }
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    private static void setFuel(ServerPlayer player, Object ship, int value) {
+        if (ship instanceof SkylarkEntity s) s.setFuel(value);
+        else if (ship instanceof VesselRecord v) {
+            v.fuel = Math.max(0, Math.min(v.stats().fuelCapacity(), value));
+            SpaceData.get(player.server).touch();
+        }
+    }
+
+    @Nullable
+    private static Component shipyardAction(ServerPlayer player, CompoundTag ref, String action, String arg) {
+        BlockPos pos = near(player, ref);
+        if (pos == null) return null;
+        ServerLevel level = player.serverLevel();
+        if (action.equals("build")) {
+            String[] a = arg.split("\\|", 2);
+            return Shipyard.build(player, level, pos, ShipClass.byId(a[0]), a.length > 1 ? a[1] : "");
+        }
+        Object ship = Shipyard.dockedShip(level, pos);
+        if (ship == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
+        return switch (action) {
+            case "install" -> {
+                for (Upgrade u : Upgrade.values()) if (u.id().equals(arg)) yield Shipyard.install(player, ship, u);
+                yield null;
+            }
+            case "remove" -> {
+                try {
+                    yield Shipyard.remove(player, ship, Integer.parseInt(arg));
+                } catch (NumberFormatException e) {
+                    yield null;
+                }
+            }
+            case "overhaul" -> Shipyard.overhaul(player, ship);
+            default -> null;
+        };
+    }
+
+    @Nullable
+    private static Component engineeringAction(ServerPlayer player, CompoundTag ref, String action) {
+        VesselRecord v = vessel(player, ref);
+        if (v == null) return null;
+        return switch (action) {
+            case "generator" -> {
+                Component c = Vessels.burnFuelForPower(v);
+                SpaceData.get(player.server).touch();
+                yield c;
+            }
+            case "repair" -> {
+                for (ItemStack s : player.getInventory().items) {
+                    if (s.is(ModItems.REPAIR_KIT)) {
+                        Vessels.repairWithKit(player, v, s);
+                        yield null;
+                    }
+                }
+                yield Component.translatable("shipyard.starhaven.need_kit").withStyle(ChatFormatting.GOLD);
+            }
+            default -> null;
+        };
+    }
+}

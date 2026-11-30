@@ -55,11 +55,20 @@ public final class HabitatBuilder {
      * @param modules the modules of this dimension (server: the manager; client: a synced snapshot)
      */
     public static Plan plan(Level level, Player player, BlockHitResult hit, ModuleType type, Collection<HabitatModule> modules) {
+        return plan(level, player, hit, type, 0, modules);
+    }
+
+    /**
+     * @param turn the player's rotation choice (R key): extra quarter-turns for a free-standing module, or which of the
+     *             new module's ports connects when snapping to a port
+     */
+    public static Plan plan(Level level, Player player, BlockHitResult hit, ModuleType type, int turn, Collection<HabitatModule> modules) {
         BlockPos target = hit.getBlockPos();
         HabitatModule host = null;
         for (HabitatModule m : modules) if (m.contains(target)) host = m;
         Plan plan;
-        if (host != null) {
+        boolean onDeck = host != null && host.type == ModuleType.FOUNDATION;
+        if (host != null && !onDeck) {
             int port = portAt(host, target);
             if (port < 0) {
                 return new Plan(type, 0, target, -1, -1, -1, Component.translatable("builder.starhaven.aim_port"));
@@ -67,12 +76,19 @@ public final class HabitatBuilder {
             if (host.link(port) >= 0) {
                 return new Plan(type, 0, target, -1, -1, -1, Component.translatable("builder.starhaven.port_used"));
             }
-            plan = snapped(type, host, port);
+            if (type.ports.isEmpty()) {
+                return new Plan(type, 0, target, -1, -1, -1, Component.translatable("builder.starhaven.no_ports"));
+            }
+            plan = snapped(type, host, port, Math.floorMod(turn, type.ports.size()));
         } else {
-            int rotation = rotationFacing(player.getDirection());
+            int rotation = (rotationFacing(player.getDirection()) + turn) & 3;
             int sx = ModuleLayout.sizeX(type, rotation), sz = ModuleLayout.sizeZ(type, rotation);
-            BlockPos floor = hit.getDirection() == Direction.UP ? target : target.below();
-            if (!level.getBlockState(target).isSolid()) floor = target;
+            BlockPos floor;
+            if (onDeck) floor = target.above(); // stand the module on the foundation deck
+            else {
+                floor = hit.getDirection() == Direction.UP ? target : target.below();
+                if (!level.getBlockState(target).isSolid()) floor = target;
+            }
             // The aimed block becomes the middle of the wall nearest the player; the module extends away from them,
             // so aiming at the ground in front of you never puts you inside the plan.
             Direction away = player.getDirection();
@@ -98,11 +114,10 @@ public final class HabitatBuilder {
     }
 
     /** A new module attached to {@code host}'s port: its own port faces back, openings line up, one block apart. */
-    private static Plan snapped(ModuleType type, HabitatModule host, int hostPort) {
+    private static Plan snapped(ModuleType type, HabitatModule host, int hostPort, int ownPort) {
         Direction out = ModuleLayout.rotate(host.type.ports.get(hostPort).side(), host.rotation);
         BlockPos hostCenter = ModuleLayout.portCenter(host.type, host.rotation, host.min, hostPort);
         BlockPos wanted = hostCenter.relative(out);
-        int ownPort = 0;
         for (int rotation = 0; rotation < 4; rotation++) {
             Direction own = ModuleLayout.rotate(type.ports.get(ownPort).side(), rotation);
             if (own != out.getOpposite()) continue;
@@ -150,8 +165,14 @@ public final class HabitatBuilder {
                 }
             }
         }
-        if (solid * 2 > volume) return Component.translatable("builder.starhaven.too_much_ground");
-        if (plan.snapModule < 0 && supported * 4 < sx * sz) return Component.translatable("builder.starhaven.needs_ground");
+        if (solid * 2 > volume && plan.type.height > 1) return Component.translatable("builder.starhaven.too_much_ground");
+        // In orbit there is no ground to stand on: modules float where you put them.
+        boolean orbit = com.starhaven.world.Planets.isOrbit(level);
+        if (!orbit && plan.snapModule < 0 && supported * 4 < sx * sz) return Component.translatable("builder.starhaven.needs_ground");
+        if (plan.type.requires != null && !player.getAbilities().instabuild
+            && !com.starhaven.discovery.Discoveries.knows(player, plan.type.requires)) {
+            return Component.translatable("builder.starhaven.needs_research", Component.translatable("research.starhaven." + plan.type.requires));
+        }
         if (!player.getAbilities().instabuild) {
             for (ModuleType.Cost cost : plan.type.costs) {
                 int have = player.getInventory().countItem(cost.item());
@@ -182,8 +203,20 @@ public final class HabitatBuilder {
             manager.editing = false;
         }
         BlockPos center = BlockPos.containing(module.box().getCenter());
-        level.playSound(null, center, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.6f);
-        level.playSound(null, center, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.5f, 1.8f);
+        level.playSound(null, center, com.starhaven.registry.ModSounds.BUILD_MODULE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        return module;
+    }
+
+    /** Builds a module directly (no player, no cost): used when a station kit unfolds. */
+    public static HabitatModule buildFree(ServerLevel level, ModuleType type, int rotation, BlockPos min) {
+        HabitatManager manager = HabitatManager.get(level);
+        HabitatModule module = manager.add(type, rotation, min);
+        manager.editing = true;
+        try {
+            place(level, module);
+        } finally {
+            manager.editing = false;
+        }
         return module;
     }
 
@@ -205,10 +238,21 @@ public final class HabitatBuilder {
                         continue;
                     }
                     if (cell == ModuleLayout.Cell.DOOR_UPPER) continue; // placed with the lower half
+                    if (cell == ModuleLayout.Cell.LADDER) continue; // second pass: ladders need their wall first
                     if (have != want) level.setBlock(pos, want, Block.UPDATE_CLIENTS);
                     if (cell == ModuleLayout.Cell.DOOR_LOWER) {
                         level.setBlock(pos.above(), want.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), Block.UPDATE_CLIENTS);
                     }
+                }
+            }
+        }
+        for (int x = 0; x < m.type.width; x++) {
+            for (int y = 0; y < m.type.height; y++) {
+                for (int z = 0; z < m.type.length; z++) {
+                    if (ModuleLayout.cell(m.type, x, y, z, connected) != ModuleLayout.Cell.LADDER) continue;
+                    BlockPos pos = ModuleLayout.toWorld(m.type, m.rotation, m.min, x, y, z);
+                    BlockState want = stateFor(m, ModuleLayout.Cell.LADDER, x, y, z);
+                    if (level.getBlockState(pos) != want) level.setBlock(pos, want, Block.UPDATE_CLIENTS);
                 }
             }
         }
@@ -220,7 +264,8 @@ public final class HabitatBuilder {
 
     static boolean isHull(BlockState state) {
         return state.is(ModBlocks.HABITAT_HULL) || state.is(ModBlocks.HABITAT_FLOOR) || state.is(ModBlocks.HABITAT_GLASS)
-            || state.is(ModBlocks.HABITAT_LIGHT) || state.is(ModBlocks.HABITAT_PORT) || state.is(ModBlocks.AIRLOCK_DOOR);
+            || state.is(ModBlocks.HABITAT_LIGHT) || state.is(ModBlocks.HABITAT_PORT) || state.is(ModBlocks.AIRLOCK_DOOR)
+            || state.is(ModBlocks.DECK_PLATING);
     }
 
     private static BlockState stateFor(HabitatModule m, ModuleLayout.Cell cell, int x, int y, int z) {
@@ -236,6 +281,9 @@ public final class HabitatBuilder {
                     .setValue(DoorBlock.FACING, ModuleLayout.rotate(local, m.rotation))
                     .setValue(DoorBlock.HALF, cell == ModuleLayout.Cell.DOOR_LOWER ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER);
             }
+            case DECK -> ModBlocks.DECK_PLATING.defaultBlockState();
+            case LADDER -> Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING,
+                ModuleLayout.rotate(Direction.WEST, m.rotation));
             case AIR -> Blocks.AIR.defaultBlockState();
         };
     }
@@ -245,6 +293,7 @@ public final class HabitatBuilder {
     /** Removes a module and refunds its materials. Returns a problem, or null on success. */
     @Nullable
     public static Component deconstruct(ServerLevel level, Player player, HabitatModule m) {
+        if (m.locked) return Component.translatable("builder.starhaven.core_locked");
         if (!level.getEntitiesOfClass(Player.class, m.box()).isEmpty()) return Component.translatable("builder.starhaven.someone_inside");
         HabitatManager manager = HabitatManager.get(level);
         List<HabitatModule> neighbours = new java.util.ArrayList<>();
@@ -257,7 +306,8 @@ public final class HabitatBuilder {
                         BlockPos pos = ModuleLayout.toWorld(m.type, m.rotation, m.min, x, y, z);
                         BlockState state = level.getBlockState(pos);
                         if (state.isAir()) continue;
-                        if (isHull(state)) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        boolean modulePart = isHull(state) || (state.is(Blocks.LADDER) && m.cell(pos) == ModuleLayout.Cell.LADDER);
+                        if (modulePart) level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
                         else level.destroyBlock(pos, true, player); // the player's own things inside drop as items
                     }
                 }
@@ -270,7 +320,7 @@ public final class HabitatBuilder {
         for (ModuleType.Cost cost : m.type.costs) {
             player.getInventory().placeItemBackInInventory(new ItemStack(cost.item(), cost.count()));
         }
-        level.playSound(null, BlockPos.containing(m.box().getCenter()), SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 0.5f, 1.4f);
+        level.playSound(null, BlockPos.containing(m.box().getCenter()), com.starhaven.registry.ModSounds.DISMANTLE_MODULE, SoundSource.BLOCKS, 1.0f, 1.0f);
         return null;
     }
 

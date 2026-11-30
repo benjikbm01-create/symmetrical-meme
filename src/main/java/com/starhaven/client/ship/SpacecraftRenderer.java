@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
  * departure and arrival comes from the entity position; this renderer only adds gear retraction, exhaust and a gentle
  * pitch for winged hulls.
  */
-public class SpacecraftRenderer extends EntityRenderer<SkylarkEntity> {
+public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> extends EntityRenderer<T> {
 
     private static final int STROBE_PERIOD = 32;
 
@@ -37,12 +37,12 @@ public class SpacecraftRenderer extends EntityRenderer<SkylarkEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(SkylarkEntity entity) {
+    public ResourceLocation getTextureLocation(T entity) {
         return style.texture();
     }
 
     @Override
-    public boolean shouldRender(SkylarkEntity entity, Frustum frustum, double camX, double camY, double camZ) {
+    public boolean shouldRender(T entity, Frustum frustum, double camX, double camY, double camZ) {
         if (!entity.shouldRender(camX, camY, camZ)) return false;
         if (entity.noCulling) return true;
         AABB box = entity.getBoundingBoxForCulling().inflate(style.cullMargin());
@@ -50,11 +50,27 @@ public class SpacecraftRenderer extends EntityRenderer<SkylarkEntity> {
     }
 
     @Override
-    public void render(SkylarkEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
+    public void render(T entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffers, int packedLight) {
-        SkylarkEntity.State state = entity.state();
+        // Both shuttles and vessel shells use the same four flight states.
+        int stateIndex;
+        float stateTicks, descent;
+        if (entity instanceof SkylarkEntity s) {
+            stateIndex = s.state().ordinal();
+            stateTicks = s.stateTicks();
+            descent = SkylarkEntity.DESCENT_TICKS;
+        } else if (entity instanceof com.starhaven.space.WayfarerEntity w) {
+            stateIndex = w.state().ordinal();
+            stateTicks = w.stateTicks();
+            descent = com.starhaven.space.VesselRecord.DESCENT_TICKS;
+        } else {
+            stateIndex = 0;
+            stateTicks = 0;
+            descent = 1;
+        }
+        SkylarkEntity.State state = SkylarkEntity.State.values()[stateIndex];
         if (state == SkylarkEntity.State.TRANSIT) return;
-        float t = entity.stateTicks() + partialTick;
+        float t = stateTicks + partialTick;
         float thrust;
         float deployed;
         float pitch;
@@ -63,7 +79,7 @@ public class SpacecraftRenderer extends EntityRenderer<SkylarkEntity> {
             deployed = 1 - ramp(t, 20, 40);
             pitch = style.flightPitch() * ramp(t, 30, 80);
         } else if (state == SkylarkEntity.State.ARRIVING) {
-            float end = SkylarkEntity.DESCENT_TICKS;
+            float end = descent;
             thrust = 1 - ramp(t, end - 6, end);
             deployed = ramp(t, end - 50, end - 20);
             pitch = 0;

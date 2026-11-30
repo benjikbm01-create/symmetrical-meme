@@ -103,5 +103,60 @@ public final class FabricatorRecipes {
         add("skylark_kit", Category.SPACECRAFT, ModItems.SKYLARK_KIT, 1, null,
             p(ModItems.ROCKET_ENGINE, 1), p(ModItems.FUEL_TANK, 1), p(ModItems.COCKPIT_MODULE, 1),
             p(ModItems.LANDING_GEAR, 2), p(ModItems.STRUCTURAL_PANEL, 8));
+
+        // ---- Stage 2 ----
+        String orbital = "research_orbital_construction", geology = "research_lunar_geology", rover = "research_rover_systems",
+            life = "research_life_support", deep = "research_deep_space";
+        // Spacecraft infrastructure
+        add("docking_port", Category.SPACECRAFT, ModItems.DOCKING_PORT, 1, null,
+            p(Items.IRON_INGOT, 6), p(Items.COPPER_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 2));
+        add("fuel_storage_tank", Category.SPACECRAFT, ModItems.FUEL_STORAGE_TANK, 1, null,
+            p(Items.IRON_INGOT, 6), p(Items.BUCKET, 1), p(Items.COPPER_INGOT, 2));
+        add("station_kit", Category.SPACECRAFT, ModItems.STATION_KIT, 1, orbital,
+            p(ModItems.STRUCTURAL_PANEL, 16), p(ModItems.TITANIUM_INGOT, 4), p(ModItems.DOCKING_PORT, 1), p(ModItems.CIRCUIT_BOARD, 2));
+        add("shipyard_console", Category.SPACECRAFT, ModItems.SHIPYARD_CONSOLE, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 8), p(ModItems.CIRCUIT_BOARD, 4), p(Items.GLASS, 2));
+        add("upgrade_fuel_pod", Category.SPACECRAFT, ModItems.UPGRADE_FUEL_POD, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.FUEL_TANK, 1));
+        add("upgrade_efficient_engine", Category.SPACECRAFT, ModItems.UPGRADE_EFFICIENT_ENGINE, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 4), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 2));
+        add("upgrade_cargo_pod", Category.SPACECRAFT, ModItems.UPGRADE_CARGO_POD, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.CHEST, 2));
+        add("upgrade_heat_shield", Category.SPACECRAFT, ModItems.UPGRADE_HEAT_SHIELD, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.LUNAR_BASALT, 4));
+        add("upgrade_battery_pack", Category.SPACECRAFT, ModItems.UPGRADE_BATTERY_PACK, 1, deep,
+            p(ModItems.BATTERY, 2), p(ModItems.TITANIUM_INGOT, 2), p(ModItems.PHOTONIC_CRYSTAL, 1));
+        // Science and power
+        add("research_station", Category.ELECTRONICS, ModItems.RESEARCH_STATION, 1, null,
+            p(Items.IRON_INGOT, 4), p(Items.GLASS, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 1));
+        add("telescope", Category.ELECTRONICS, ModItems.TELESCOPE, 1, orbital,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.GLASS, 3), p(ModItems.CIRCUIT_BOARD, 1));
+        add("orbital_crystallizer", Category.ELECTRONICS, ModItems.ORBITAL_CRYSTALLIZER, 1, geology,
+            p(ModItems.TITANIUM_INGOT, 6), p(Items.FURNACE, 1), p(ModItems.CIRCUIT_BOARD, 2), p(Items.GLASS, 2));
+        add("advanced_solar_panel", Category.ELECTRONICS, ModItems.ADVANCED_SOLAR_PANEL, 1, geology,
+            p(ModItems.PHOTONIC_CRYSTAL, 1), p(ModItems.TITANIUM_INGOT, 2), p(Items.GLASS, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        // Equipment: suit modules
+        add("suit_oxygen_reserve", Category.EQUIPMENT, ModItems.SUIT_OXYGEN_RESERVE, 1, life,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.COPPER_INGOT, 2), p(ModItems.OXYGEN_TANK, 1));
+        add("suit_thermal_lining", Category.EQUIPMENT, ModItems.SUIT_THERMAL_LINING, 1, geology,
+            Part.tag(ItemTags.WOOL, 6, Component.translatable("fabricator.starhaven.any_wool")), p(ModItems.TITANIUM_INGOT, 2), p(Items.COPPER_INGOT, 2));
+        add("suit_radiation_shielding", Category.EQUIPMENT, ModItems.SUIT_RADIATION_SHIELDING, 1, "observation_earth",
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.GOLD_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        add("suit_maneuvering_unit", Category.EQUIPMENT, ModItems.SUIT_MANEUVERING_UNIT, 1, orbital,
+            p(ModItems.TITANIUM_INGOT, 3), p(ModItems.CIRCUIT_BOARD, 2), p(ModItems.FUEL_CANISTER, 1));
+        add("suit_helmet_lamp", Category.EQUIPMENT, ModItems.SUIT_HELMET_LAMP, 1, life,
+            p(ModItems.CIRCUIT_BOARD, 1), p(Items.COPPER_INGOT, 2), p(Items.GLASS_PANE, 1));
+        add("repair_kit", Category.SURVIVAL, ModItems.REPAIR_KIT, 1, rover,
+            p(ModItems.TITANIUM_INGOT, 2), p(Items.IRON_INGOT, 2), p(Items.COPPER_INGOT, 1));
+        // Living
+        add("hydroponic_tray", Category.HABITAT, ModItems.HYDROPONIC_TRAY, 1, life,
+            p(Items.IRON_INGOT, 2), p(Items.DIRT, 2), p(Items.GLASS_PANE, 1));
+        add("bunk", Category.HABITAT, ModItems.BUNK, 1, null, p(Items.IRON_INGOT, 2), wool3);
+        add("locker", Category.HABITAT, ModItems.LOCKER, 1, null, p(Items.IRON_INGOT, 4), p(Items.CHEST, 1));
+        add("chair", Category.HABITAT, ModItems.CHAIR, 1, null, p(Items.IRON_INGOT, 2), Part.tag(ItemTags.WOOL, 1, Component.translatable("fabricator.starhaven.any_wool")));
+        add("table", Category.HABITAT, ModItems.TABLE, 1, null, p(Items.IRON_INGOT, 3));
+        add("wall_lamp", Category.HABITAT, ModItems.WALL_LAMP, 2, null, p(Items.IRON_INGOT, 1), p(Items.GLASS, 1), p(Items.COPPER_INGOT, 1));
+        add("status_display", Category.HABITAT, ModItems.STATUS_DISPLAY, 1, null,
+            p(ModItems.CIRCUIT_BOARD, 1), p(Items.GLASS_PANE, 1), p(Items.IRON_INGOT, 1));
     }
 }

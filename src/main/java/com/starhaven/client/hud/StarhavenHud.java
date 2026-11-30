@@ -36,6 +36,9 @@ public final class StarhavenHud {
             return;
         }
         oxygen(g, mc, player, time);
+        hazards(g, mc, player, time);
+        vessel(g, mc);
+        waypoint(g, mc, player);
         scanner(g, mc, player);
         BuilderHud.render(g, mc, player);
         hint(g, mc, time);
@@ -61,6 +64,7 @@ public final class StarhavenHud {
         switch (air) {
             case HABITAT -> { label = Component.translatable("hud.starhaven.air.habitat"); labelColor = UiTheme.GO; }
             case COCKPIT -> { label = Component.translatable("hud.starhaven.air.cockpit"); labelColor = UiTheme.GO; }
+            case VESSEL -> { label = Component.translatable("hud.starhaven.air.vessel"); labelColor = UiTheme.GO; }
             case ATMOSPHERE -> { label = Component.translatable("hud.starhaven.air.atmosphere"); labelColor = UiTheme.GO; }
             default -> { label = Component.translatable("hud.starhaven.air.vacuum"); labelColor = UiTheme.ORANGE; }
         }
@@ -79,6 +83,65 @@ public final class StarhavenHud {
         UiTheme.bar(g, x, y, w, 9, fill, color);
         Component text = Component.translatable("hud.starhaven.oxygen", seconds);
         g.drawString(font, text, x + (w - font.width(text)) / 2, y + 1, 0xFFFFFFFF, true);
+    }
+
+    // ------------------------------------------------------------------ hazards, vessel, waypoint
+
+    /** Contextual lines above the oxygen bar: crater cold, radiation, spacewalk controls, helmet lamp. */
+    private static void hazards(GuiGraphics g, Minecraft mc, LocalPlayer player, long time) {
+        if (player.isCreative() || player.isSpectator()) return;
+        Font font = mc.font;
+        int x = Math.min(g.guiWidth() / 2 + 98, g.guiWidth() - 98);
+        int y = g.guiHeight() - 46;
+        int f = ClientState.envFlags;
+        if ((f & 1) != 0) {
+            g.drawString(font, Component.translatable("hud.starhaven.cold"), x, y, 0xFF8FD3FF, true);
+            y -= 10;
+        }
+        if ((f & 2) != 0 || ClientState.radiation > 0) {
+            int dose = ClientState.radiation;
+            int color = dose >= 300 ? ((time / 8) % 2 == 0 ? UiTheme.NO_GO : 0xFFFFFFFF) : dose >= 150 ? UiTheme.ORANGE : 0xFFE6E05A;
+            g.drawString(font, Component.translatable("hud.starhaven.radiation", dose * 100 / 300), x, y, color, true);
+            y -= 10;
+        }
+        if ((f & 4) != 0) {
+            g.drawString(font, Component.translatable("hud.starhaven.eva"), x, y, UiTheme.CYAN, true);
+            y -= 10;
+        }
+        if ((f & 8) != 0) g.drawString(font, Component.translatable("hud.starhaven.lamp"), x, y, 0xFFFFF1C8, true);
+    }
+
+    /** Aboard a vessel: where it is, its state, fuel, battery and hull. */
+    private static void vessel(GuiGraphics g, Minecraft mc) {
+        var v = ClientState.vessel;
+        if (v == null) return;
+        Font font = mc.font;
+        int w = 150, x = 6, y = 6;
+        g.fill(x - 1, y - 1, x + w + 1, y + 47, 0xFFFFFFFF);
+        g.fill(x, y, x + w, y + 46, 0xE6102030);
+        g.drawString(font, UiTheme.fit(font, v.getString("name"), w - 8), x + 4, y + 4, UiTheme.CYAN, false);
+        String where = v.getString("dock").isEmpty() ? Component.translatable("planet.starhaven." + v.getString("planet")).getString() : v.getString("dock");
+        Component state = Component.translatable("engineering.starhaven.state." + v.getString("state").toLowerCase());
+        g.drawString(font, UiTheme.fit(font, where + " · " + state.getString(), w - 8), x + 4, y + 14, UiTheme.TEXT_DIM, false);
+        int fuel = v.getInt("fuel"), cap = Math.max(1, v.getInt("capacity"));
+        int e = v.getInt("energy"), ec = Math.max(1, v.getInt("energyCapacity"));
+        UiTheme.bar(g, x + 4, y + 25, w - 8, 4, fuel / (double) cap, UiTheme.ORANGE);
+        UiTheme.bar(g, x + 4, y + 31, w - 8, 4, e / (double) ec, 0xFF5BC8F5);
+        UiTheme.bar(g, x + 4, y + 37, w - 8, 4, v.getInt("condition") / 100.0, v.getInt("condition") < 40 ? UiTheme.ORANGE : UiTheme.GO);
+    }
+
+    /** The telescope's target: distance and direction (on the Moon). */
+    private static void waypoint(GuiGraphics g, Minecraft mc, LocalPlayer player) {
+        net.minecraft.core.BlockPos wp = player.getAttached(ModAttachments.WAYPOINT);
+        if (wp == null || !player.level().dimension().equals(Planets.MOON_KEY)) return;
+        double dx = wp.getX() + 0.5 - player.getX(), dz = wp.getZ() + 0.5 - player.getZ();
+        int dist = (int) Math.sqrt(dx * dx + dz * dz);
+        if (dist < 12) return;
+        double target = Math.toDegrees(Math.atan2(-dx, dz));
+        double rel = Mth.wrapDegrees(target - player.getYRot());
+        String arrow = Math.abs(rel) < 22.5 ? "↑" : Math.abs(rel) > 157.5 ? "↓" : rel > 0 ? (rel < 67.5 ? "↗" : rel < 112.5 ? "→" : "↘") : (rel > -67.5 ? "↖" : rel > -112.5 ? "←" : "↙");
+        Component c = Component.translatable("hud.starhaven.waypoint", arrow, dist);
+        g.drawString(mc.font, c, (g.guiWidth() - mc.font.width(c)) / 2, 4, UiTheme.CYAN, true);
     }
 
     // ------------------------------------------------------------------ scanner

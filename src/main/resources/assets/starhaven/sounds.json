@@ -1,0 +1,156 @@
+{
+  "airlock_cycle": {
+    "subtitle": "subtitles.starhaven.airlock_cycle",
+    "sounds": [
+      "starhaven:sfx/airlock_cycle"
+    ]
+  },
+  "airlock_door": {
+    "subtitle": "subtitles.starhaven.airlock_door",
+    "sounds": [
+      "starhaven:sfx/airlock_door"
+    ]
+  },
+  "machine_hum": {
+    "subtitle": "subtitles.starhaven.machine_hum",
+    "sounds": [
+      "starhaven:sfx/machine_hum"
+    ]
+  },
+  "launch_ignition": {
+    "subtitle": "subtitles.starhaven.launch_ignition",
+    "sounds": [
+      "starhaven:sfx/launch_ignition"
+    ]
+  },
+  "engine_roar": {
+    "subtitle": "subtitles.starhaven.engine_roar",
+    "sounds": [
+      "starhaven:sfx/engine_roar"
+    ]
+  },
+  "touchdown": {
+    "subtitle": "subtitles.starhaven.touchdown",
+    "sounds": [
+      "starhaven:sfx/touchdown"
+    ]
+  },
+  "docking_clamp": {
+    "subtitle": "subtitles.starhaven.docking_clamp",
+    "sounds": [
+      "starhaven:sfx/docking_clamp"
+    ]
+  },
+  "oxygen_low": {
+    "subtitle": "subtitles.starhaven.oxygen_low",
+    "sounds": [
+      "starhaven:sfx/oxygen_low"
+    ]
+  },
+  "oxygen_critical": {
+    "subtitle": "subtitles.starhaven.oxygen_critical",
+    "sounds": [
+      "starhaven:sfx/oxygen_critical"
+    ]
+  },
+  "scanner_scan": {
+    "subtitle": "subtitles.starhaven.scanner_scan",
+    "sounds": [
+      "starhaven:sfx/scanner_scan"
+    ]
+  },
+  "scanner_complete": {
+    "subtitle": "subtitles.starhaven.scanner_complete",
+    "sounds": [
+      "starhaven:sfx/scanner_complete"
+    ]
+  },
+  "build_module": {
+    "subtitle": "subtitles.starhaven.build_module",
+    "sounds": [
+      "starhaven:sfx/build_module"
+    ]
+  },
+  "dismantle_module": {
+    "subtitle": "subtitles.starhaven.dismantle_module",
+    "sounds": [
+      "starhaven:sfx/dismantle_module"
+    ]
+  },
+  "refuel": {
+    "subtitle": "subtitles.starhaven.refuel",
+    "sounds": [
+      "starhaven:sfx/refuel"
+    ]
+  },
+  "charging": {
+    "subtitle": "subtitles.starhaven.charging",
+    "sounds": [
+      "starhaven:sfx/charging"
+    ]
+  },
+  "research_complete": {
+    "subtitle": "subtitles.starhaven.research_complete",
+    "sounds": [
+      "starhaven:sfx/research_complete"
+    ]
+  },
+  "discovery": {
+    "subtitle": "subtitles.starhaven.discovery",
+    "sounds": [
+      "starhaven:sfx/discovery"
+    ]
+  },
+  "hatch": {
+    "subtitle": "subtitles.starhaven.hatch",
+    "sounds": [
+      "starhaven:sfx/hatch"
+    ]
+  },
+  "transit_whoosh": {
+    "subtitle": "subtitles.starhaven.transit_whoosh",
+    "sounds": [
+      "starhaven:sfx/transit_whoosh"
+    ]
+  },
+  "music.moon": {
+    "sounds": [
+      {
+        "name": "starhaven:music/regolith",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/earthrise",
+        "stream": true
+      }
+    ]
+  },
+  "music.orbit": {
+    "sounds": [
+      {
+        "name": "starhaven:music/low_orbit",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/station_lights",
+        "stream": true
+      }
+    ]
+  },
+  "music.vessel": {
+    "sounds": [
+      {
+        "name": "starhaven:music/wayfarer",
+        "stream": true
+      }
+    ]
+  },
+  "music.transit": {
+    "sounds": [
+      {
+        "name": "starhaven:music/between_worlds",
+        "stream": true
+      }
+    ]
+  }
+}

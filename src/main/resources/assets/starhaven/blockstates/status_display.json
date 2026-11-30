@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/status_display"
+    },
+    "facing=east": {
+      "model": "starhaven:block/status_display",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/status_display",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/status_display",
+      "y": 270
+    }
+  }
+}

@@ -27,7 +27,7 @@ public final class MoonSky {
 
     private static final ResourceLocation EARTH = Starhaven.id("textures/environment/earth.png");
     private static final ResourceLocation SUN = Starhaven.id("textures/environment/moon_sun.png");
-    private static float[] stars;
+    static float[] stars;
 
     private MoonSky() {}
 
@@ -38,7 +38,7 @@ public final class MoonSky {
         DimensionRenderingRegistry.registerWeatherRenderer(Planets.MOON_KEY, context -> {});
     }
 
-    private static void buildStars() {
+    static void buildStars() {
         RandomSource random = RandomSource.create(10842L);
         stars = new float[2400 * 4];
         for (int i = 0; i < 2400; i++) {
@@ -98,7 +98,7 @@ public final class MoonSky {
         RenderSystem.disableBlend();
     }
 
-    private static void quad(BufferBuilder b, Matrix4f m, Vec3 d, Vec3 a, Vec3 c, int r, int g, int bl, int alpha) {
+    static void quad(BufferBuilder b, Matrix4f m, Vec3 d, Vec3 a, Vec3 c, int r, int g, int bl, int alpha) {
         b.addVertex(m, (float) (d.x - a.x - c.x), (float) (d.y - a.y - c.y), (float) (d.z - a.z - c.z)).setColor(r, g, bl, alpha);
         b.addVertex(m, (float) (d.x + a.x - c.x), (float) (d.y + a.y - c.y), (float) (d.z + a.z - c.z)).setColor(r, g, bl, alpha);
         b.addVertex(m, (float) (d.x + a.x + c.x), (float) (d.y + a.y + c.y), (float) (d.z + a.z + c.z)).setColor(r, g, bl, alpha);
@@ -106,7 +106,7 @@ public final class MoonSky {
     }
 
     /** A square facing the viewer at distance 100 straight up in the given pose. */
-    private static void texturedQuad(Matrix4f m, ResourceLocation texture, float size) {
+    static void texturedQuad(Matrix4f m, ResourceLocation texture, float size) {
         RenderSystem.setShaderTexture(0, texture);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         b.addVertex(m, -size, 100, -size).setUv(0, 0);

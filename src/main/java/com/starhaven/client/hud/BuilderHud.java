@@ -20,6 +20,7 @@ public final class BuilderHud {
 
     private static HabitatBuilder.Plan cached;
     private static long cachedAt = -1;
+    private static int turnSeen;
 
     private BuilderHud() {}
 
@@ -30,8 +31,9 @@ public final class BuilderHud {
         if (!(stack.getItem() instanceof HabitatBuilderItem)) return null;
         if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return null;
         long now = mc.level.getGameTime();
-        if (cached == null || now - cachedAt >= 2 || cached.type() != HabitatBuilderItem.selected(stack)) {
-            cached = HabitatBuilder.plan(mc.level, player, hit, HabitatBuilderItem.selected(stack), ClientState.habitats);
+        if (cached == null || now - cachedAt >= 2 || cached.type() != HabitatBuilderItem.selected(stack) || turnSeen != HabitatBuilderItem.turn(stack)) {
+            turnSeen = HabitatBuilderItem.turn(stack);
+            cached = HabitatBuilder.plan(mc.level, player, hit, HabitatBuilderItem.selected(stack), HabitatBuilderItem.turn(stack), ClientState.habitats);
             cachedAt = now;
         }
         return cached;

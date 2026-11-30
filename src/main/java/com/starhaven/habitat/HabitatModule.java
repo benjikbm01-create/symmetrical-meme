@@ -20,6 +20,8 @@ public final class HabitatModule {
     boolean breached;
     /** Airlocks: ticks left until re-pressurised after the outer door closed (0 = pressurised). */
     int cycle;
+    /** A station's core deck: cannot be taken down with the builder. */
+    public boolean locked;
 
     HabitatModule(int id, ModuleType type, int rotation, BlockPos min) {
         this.id = id;
@@ -103,6 +105,7 @@ public final class HabitatModule {
         t.putInt("Oxygen", oxygen);
         t.putBoolean("Breached", breached);
         t.putInt("Cycle", cycle);
+        t.putBoolean("Locked", locked);
         return t;
     }
 
@@ -114,6 +117,7 @@ public final class HabitatModule {
         m.oxygen = t.getInt("Oxygen");
         m.breached = t.getBoolean("Breached");
         m.cycle = t.getInt("Cycle");
+        m.locked = t.getBoolean("Locked");
         return m;
     }
 }

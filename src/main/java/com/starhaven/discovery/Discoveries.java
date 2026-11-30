@@ -30,7 +30,14 @@ public final class Discoveries {
     public static final Discovery ILMENITE = new Discovery("ilmenite", "moon", ModItems.RAW_ILMENITE, s -> s.is(ModBlocks.ILMENITE_ORE));
     public static final Discovery LUNAR_ICE = new Discovery("lunar_ice", "moon", ModItems.LUNAR_ICE_CRYSTAL, s -> s.is(ModBlocks.LUNAR_ICE));
 
-    public static final List<Discovery> ALL = List.of(IRON, COPPER, COAL, REGOLITH, ROCK, ILMENITE, LUNAR_ICE);
+    public static final Discovery ANORTHOSITE = new Discovery("anorthosite", "moon", ModItems.ANORTHOSITE, s -> s.is(ModBlocks.ANORTHOSITE));
+    public static final Discovery WRECKAGE = new Discovery("wreckage", "moon", ModItems.SALVAGED_COMPONENTS,
+        s -> s.is(ModBlocks.SALVAGE_DEBRIS) || s.is(ModBlocks.WEATHERED_HULL));
+    public static final Discovery TERMINAL = new Discovery("abandoned_terminal", "moon", ModItems.PROBE_DATA_CORE,
+        s -> s.is(ModBlocks.DATA_TERMINAL));
+
+    public static final List<Discovery> ALL = List.of(IRON, COPPER, COAL, REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE,
+        WRECKAGE, TERMINAL);
 
     private Discoveries() {}
 
@@ -47,12 +54,27 @@ public final class Discoveries {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         if (data.hasDiscovered(discovery.id())) return false;
         player.setAttached(ModAttachments.PLAYER, data.withDiscovery(discovery.id()));
-        player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.4f);
+        player.level().playSound(null, player.blockPosition(), com.starhaven.registry.ModSounds.DISCOVERY, SoundSource.PLAYERS, 1, 1f);
         player.displayClientMessage(Component.translatable("message.starhaven.discovered", discovery.title())
             .withStyle(ChatFormatting.AQUA), false);
         Hints.show(player, "first_scan");
         if (discovery == ILMENITE) Hints.show(player, "unlocked_titanium");
         if (discovery == LUNAR_ICE) Hints.show(player, "unlocked_ice");
+        if (discovery == ANORTHOSITE) Hints.show(player, "anorthosite");
+        if (discovery == WRECKAGE || discovery == TERMINAL) Hints.show(player, "abandoned_site");
+        return true;
+    }
+
+    /** Whether the player has a discovery or completed research with this id (works on both sides). */
+    public static boolean knows(net.minecraft.world.entity.player.Player player, String id) {
+        return player.getAttachedOrCreate(ModAttachments.PLAYER).hasDiscovered(id);
+    }
+
+    /** Records a research result or observation (no scan message). Returns false if already known. */
+    public static boolean unlock(ServerPlayer player, String id) {
+        PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
+        if (data.hasDiscovered(id)) return false;
+        player.setAttached(ModAttachments.PLAYER, data.withDiscovery(id));
         return true;
     }
 

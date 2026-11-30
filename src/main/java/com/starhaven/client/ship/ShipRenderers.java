@@ -9,11 +9,19 @@ public final class ShipRenderers {
 
     /** Horizontal lander: 5 blocks long, swept wings; pitches nose-up slightly as it climbs out. */
     public static final ShipStyle SKYLARK = ShipStyle.of("skylark", 2.0F, 5.0F, 8.0F, 1.4F, 1.5F);
+    /** Exploration shuttle: longer and lower, swept wings. */
+    public static final ShipStyle KESTREL = ShipStyle.of("kestrel", 2.4F, 15.0F, 6.0F, 1.5F, 3.0F);
+    /** Deep-space vessel: 15 blocks long on a 7-block hitbox, so a generous culling margin; climbs out level. */
+    public static final ShipStyle WAYFARER = ShipStyle.of("wayfarer", 4.5F, 20.0F, 0.0F, 2.0F, 8.0F);
 
     private ShipRenderers() {}
 
     public static void init() {
         EntityModelLayerRegistry.registerModelLayer(SKYLARK.layer(), ShipGeometry::skylark);
-        EntityRendererRegistry.register(ModEntities.SKYLARK, context -> new SpacecraftRenderer(context, SKYLARK));
+        EntityRendererRegistry.register(ModEntities.SKYLARK, context -> new SpacecraftRenderer<>(context, SKYLARK));
+        EntityModelLayerRegistry.registerModelLayer(KESTREL.layer(), ShipGeometry::kestrel);
+        EntityRendererRegistry.register(ModEntities.KESTREL, context -> new SpacecraftRenderer<>(context, KESTREL));
+        EntityModelLayerRegistry.registerModelLayer(WAYFARER.layer(), ShipGeometry::wayfarer);
+        EntityRendererRegistry.register(ModEntities.WAYFARER, context -> new SpacecraftRenderer<>(context, WAYFARER));
     }
 }

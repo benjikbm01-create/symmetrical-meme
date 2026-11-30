@@ -13,6 +13,16 @@ public final class ModEntities {
         EntityType.Builder.<SkylarkEntity>of(SkylarkEntity::new, MobCategory.MISC).sized(3.0f, 2.75f)
             .clientTrackingRange(12).updateInterval(1).build("skylark"));
 
+    public static final EntityType<SkylarkEntity> KESTREL = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("kestrel"),
+        EntityType.Builder.<SkylarkEntity>of(SkylarkEntity::new, MobCategory.MISC).sized(3.5f, 3.0f)
+            .clientTrackingRange(12).updateInterval(1).build("kestrel"));
+    public static final EntityType<com.starhaven.space.WayfarerEntity> WAYFARER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        Starhaven.id("wayfarer"), EntityType.Builder.<com.starhaven.space.WayfarerEntity>of(com.starhaven.space.WayfarerEntity::new, MobCategory.MISC)
+            .sized(7.0f, 5.0f).clientTrackingRange(16).updateInterval(1).build("wayfarer"));
+    public static final EntityType<com.starhaven.furniture.SeatEntity> SEAT = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("seat"),
+        EntityType.Builder.<com.starhaven.furniture.SeatEntity>of(com.starhaven.furniture.SeatEntity::new, MobCategory.MISC).sized(0.1f, 0.1f)
+            .noSummon().clientTrackingRange(8).build("seat"));
+
     private ModEntities() {}
 
     public static void init() {}

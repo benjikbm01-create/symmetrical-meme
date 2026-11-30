@@ -4,8 +4,7 @@ import com.starhaven.client.UiTheme;
 import com.starhaven.network.ModNetwork;
 import com.starhaven.ship.CockpitMenu;
 import com.starhaven.ship.SkylarkEntity;
-import com.starhaven.world.Planet;
-import com.starhaven.world.Planets;
+import com.starhaven.space.Upgrade;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -14,30 +13,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
-
-import java.util.List;
+import net.minecraft.world.item.ItemStack;
 
 /**
- * The cockpit: where you are, every destination with its fuel cost, what is left after arrival and whether you can
- * get back, a Launch button that tells you what is missing, the fuel slot and the cargo hold.
+ * The shuttle's cockpit: fuel (pour canisters into the slot), hull integrity, installed upgrades, the Navigation
+ * button (choose a destination and launch there) and the cargo hold.
  */
 public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
 
-    private Button launch;
-    private Planet target;
+    private Button navigation;
 
     public CockpitScreen(CockpitMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 262;
-    }
-
-    private Planet here() {
-        return Planets.of(minecraft.level.dimension()).orElse(Planets.EARTH);
-    }
-
-    private List<Planet> destinations() {
-        return Planets.ALL.stream().filter(p -> Planets.fuelCost(here(), p) > 0).toList();
+        imageHeight = 296;
     }
 
     private boolean seated() {
@@ -48,17 +37,14 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
     @Override
     protected void init() {
         super.init();
-        target = destinations().isEmpty() ? null : destinations().getFirst();
-        launch = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.launch"), b -> {
-            if (target != null) ClientPlayNetworking.send(new ModNetwork.Launch(menu.shipId(), target.id()));
-        }).bounds(leftPos + 104, topPos + 55, 64, 18).build());
+        navigation = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.navigation"),
+            b -> ClientPlayNetworking.send(new ModNetwork.OpenNavigation())).bounds(leftPos + 8, topPos + 92, 160, 20).build());
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        launch.active = target != null && seated() && menu.state() == SkylarkEntity.State.LANDED
-            && menu.fuel() >= Planets.fuelCost(here(), target);
+        navigation.active = seated() && menu.state() == SkylarkEntity.State.LANDED;
     }
 
     @Override
@@ -66,42 +52,31 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
         int x = leftPos, y = topPos;
         UiTheme.frame(g, x, y, imageWidth, imageHeight);
         UiTheme.title(g, font, x, y, imageWidth, title);
-        for (Slot s : menu.slots) UiTheme.slot(g, x + s.x, y + s.y);
-        // Fuel
-        int fuel = menu.fuel();
-        g.drawString(font, Component.translatable("cockpit.starhaven.fuel", fuel, SkylarkEntity.FUEL_CAPACITY), x + 8, y + 21, UiTheme.TEXT_DARK, false);
-        UiTheme.bar(g, x + 8, y + 31, 138, 8, fuel / (double) SkylarkEntity.FUEL_CAPACITY, 0xFFF2922E);
+        for (Slot s : menu.slots) if (s.isActive()) UiTheme.slot(g, x + s.x, y + s.y);
+        int fuel = menu.fuel(), cap = menu.fuelCapacity();
+        g.drawString(font, Component.translatable("cockpit.starhaven.fuel", fuel, cap), x + 8, y + 21, UiTheme.TEXT_DARK, false);
+        UiTheme.bar(g, x + 8, y + 31, 138, 8, fuel / (double) cap, UiTheme.ORANGE);
         g.drawString(font, Component.translatable("cockpit.starhaven.fuel_slot"), x + 8, y + 42, UiTheme.FRAME_DARK, false);
-        // Navigation
-        UiTheme.display(g, x + 6, y + 52, imageWidth - 12, 62);
-        Planet here = here();
-        g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.location", here.displayName()).getString(), 90), x + 11, y + 56, UiTheme.TEXT_DIM, false);
-        if (target == null) {
-            g.drawString(font, Component.translatable("cockpit.starhaven.no_destinations"), x + 11, y + 70, UiTheme.ORANGE, false);
-        } else {
-            int cost = Planets.fuelCost(here, target);
-            int after = fuel - cost;
-            int back = Planets.fuelCost(target, here);
-            g.fill(x + 11, y + 68, x + 15, y + 72, 0xFF000000 | target.colour());
-            g.drawString(font, target.displayName(), x + 19, y + 66, UiTheme.CYAN, false);
-            g.drawString(font, Component.translatable("cockpit.starhaven.cost", cost), x + 11, y + 78, after >= 0 ? UiTheme.TEXT : UiTheme.NO_GO, false);
-            if (after < 0) {
-                g.drawString(font, Component.translatable("cockpit.starhaven.short", -after), x + 11, y + 89, UiTheme.NO_GO, false);
-            } else {
-                g.drawString(font, Component.translatable("cockpit.starhaven.after", after), x + 11, y + 89, UiTheme.TEXT_DIM, false);
-                boolean canReturn = after >= back;
-                if (seated()) {
-                    g.drawString(font, UiTheme.fit(font, Component.translatable(canReturn ? "cockpit.starhaven.return_ok" : "cockpit.starhaven.return_no", back).getString(), imageWidth - 22),
-                        x + 11, y + 100, canReturn ? UiTheme.GO : UiTheme.ORANGE, false);
-                }
-            }
-            if (!seated()) {
-                // Loading cargo from outside (sneak-click): say why Launch is greyed out, inside the display.
-                g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.sit_first").getString(), imageWidth - 22),
-                    x + 11, y + 100, UiTheme.ORANGE, false);
-            }
+        // Status display
+        UiTheme.display(g, x + 6, y + 52, imageWidth - 12, 36);
+        int c = menu.condition();
+        g.drawString(font, Component.translatable("cockpit.starhaven.hull", c), x + 11, y + 56, c < 40 ? UiTheme.ORANGE : UiTheme.TEXT, false);
+        UiTheme.bar(g, x + 90, y + 57, 74, 6, c / 100.0, c < 40 ? UiTheme.ORANGE : UiTheme.GO);
+        int ux = x + 11;
+        boolean any = false;
+        for (Upgrade u : Upgrade.values()) {
+            if (!menu.hasUpgrade(u)) continue;
+            g.renderItem(new ItemStack(u.item()), ux, y + 68);
+            ux += 18;
+            any = true;
         }
-        g.drawString(font, Component.translatable("cockpit.starhaven.cargo"), x + 8, y + 118, UiTheme.TEXT_DARK, false);
+        if (!any) g.drawString(font, Component.translatable("cockpit.starhaven.no_upgrades"), x + 11, y + 72, UiTheme.TEXT_DIM, false);
+        if (!seated()) {
+            g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.sit_first").getString(), imageWidth - 16),
+                x + 8, y + 116, UiTheme.ORANGE, false);
+        } else {
+            g.drawString(font, Component.translatable("cockpit.starhaven.cargo", menu.cargoSlots()), x + 8, y + 117, UiTheme.TEXT_DARK, false);
+        }
     }
 
     @Override
@@ -110,11 +85,14 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        if (launch.isHovered() && !launch.active && target != null) {
-            Component why;
-            if (!seated()) why = Component.translatable("cockpit.starhaven.sit_first");
-            else if (menu.state() != SkylarkEntity.State.LANDED) why = Component.translatable("cockpit.starhaven.in_flight");
-            else why = Component.translatable("cockpit.starhaven.need_fuel", Planets.fuelCost(here(), target) - menu.fuel());
+        int ux = leftPos + 11;
+        for (Upgrade u : Upgrade.values()) {
+            if (!menu.hasUpgrade(u)) continue;
+            if (mouseX >= ux && mouseX < ux + 16 && mouseY >= topPos + 68 && mouseY < topPos + 84) g.renderTooltip(font, u.effect(), mouseX, mouseY);
+            ux += 18;
+        }
+        if (navigation.isHovered() && !navigation.active) {
+            Component why = !seated() ? Component.translatable("cockpit.starhaven.sit_first") : Component.translatable("cockpit.starhaven.in_flight");
             g.renderTooltip(font, why, mouseX, mouseY);
         }
         renderTooltip(g, mouseX, mouseY);

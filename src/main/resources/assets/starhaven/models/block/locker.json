@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/locker_front",
+    "side": "starhaven:block/locker_side",
+    "top": "starhaven:block/locker_top"
+  }
+}

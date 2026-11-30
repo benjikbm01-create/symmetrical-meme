@@ -1,0 +1,100 @@
+package com.starhaven.client.screen;
+
+import com.starhaven.client.UiTheme;
+import com.starhaven.space.Panels;
+import com.starhaven.space.ShipClass;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Docking Port screen: the dock's (and its station's) name, the fuel depot of connected tanks, power and charging,
+ * whether each spacecraft fits on the pad, and the ship docked here with buttons to refuel it or to return its fuel.
+ */
+public class DockScreen extends PanelScreen {
+
+    private static final int W = 320, H = 222;
+    private EditBox dockName, stationName;
+
+    public DockScreen(CompoundTag data) {
+        super(Component.translatable("block.starhaven.docking_port"), Panels.DOCK, data, W, H);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        dockName = addRenderableWidget(new EditBox(font, left + 60, top + 22, 160, 14, Component.translatable("dock.starhaven.name")));
+        dockName.setMaxLength(32);
+        dockName.setValue(data.getString("name"));
+        addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.rename"), b -> act("rename", dockName.getValue()))
+            .bounds(left + 226, top + 21, 86, 16).build());
+        if (!data.getString("station").isEmpty()) {
+            stationName = addRenderableWidget(new EditBox(font, left + 60, top + 40, 160, 14, Component.translatable("dock.starhaven.station")));
+            stationName.setMaxLength(32);
+            stationName.setValue(data.getString("station"));
+            addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.rename"), b -> act("rename_station", stationName.getValue()))
+                .bounds(left + 226, top + 39, 86, 16).build());
+        }
+        boolean ship = data.contains("ship");
+        Button refuel = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.refuel"), b -> act("refuel", ""))
+            .bounds(left + 8, top + H - 26, 148, 18).build());
+        Button unload = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.unload"), b -> act("unload", ""))
+            .bounds(left + 164, top + H - 26, 148, 18).build());
+        refuel.active = ship && data.getInt("tankFuel") > 0;
+        unload.active = ship && data.getCompound("ship").getInt("fuel") > 0 && data.getInt("room") > 0;
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        g.drawString(font, Component.translatable("dock.starhaven.name"), left + 8, top + 25, UiTheme.TEXT_DARK, false);
+        if (!data.getString("station").isEmpty()) g.drawString(font, Component.translatable("dock.starhaven.station"), left + 8, top + 43, UiTheme.TEXT_DARK, false);
+        int y = top + 60;
+        // Fuel depot
+        UiTheme.display(g, left + 6, y, 150, 62);
+        g.drawString(font, Component.translatable("dock.starhaven.depot"), left + 10, y + 4, UiTheme.CYAN, false);
+        int tanks = data.getInt("tanks"), fuel = data.getInt("tankFuel"), cap = Math.max(1, data.getInt("tankCapacity"));
+        if (tanks == 0) {
+            UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.no_tanks_help"), left + 10, y + 16, 140, UiTheme.TEXT_DIM);
+        } else {
+            g.drawString(font, Component.translatable("dock.starhaven.tanks", tanks), left + 10, y + 16, UiTheme.TEXT, false);
+            UiTheme.bar(g, left + 10, y + 28, 140, 7, fuel / (double) cap, UiTheme.ORANGE);
+            g.drawString(font, String.format("%,d / %,d", fuel, data.getInt("tankCapacity")), left + 10, y + 39, UiTheme.TEXT, false);
+        }
+        // Power and pad
+        UiTheme.display(g, left + 162, y, 152, 62);
+        g.drawString(font, Component.translatable("dock.starhaven.power", data.getLong("gen"), data.getLong("use")), left + 166, y + 4, UiTheme.TEXT, false);
+        g.drawString(font, Component.translatable(data.getBoolean("charging") ? "dock.starhaven.charging" : "dock.starhaven.not_charging"),
+            left + 166, y + 15, data.getBoolean("charging") ? UiTheme.GO : UiTheme.TEXT_DIM, false);
+        g.drawString(font, Component.translatable("dock.starhaven.pad"), left + 166, y + 28, UiTheme.CYAN, false);
+        int py = y + 39;
+        for (ShipClass c : ShipClass.values()) {
+            boolean clear = data.getBoolean("clear_" + c.id());
+            g.drawString(font, (clear ? "✔ " : "✖ ") + c.displayName().getString(), left + 166 + (c.ordinal() % 2) * 72, py + (c.ordinal() / 2) * 10,
+                clear ? UiTheme.GO : UiTheme.ORANGE, false);
+        }
+        // Docked ship
+        y += 68;
+        UiTheme.display(g, left + 6, y, W - 12, H - 30 - (y - top) - 4);
+        if (!data.contains("ship")) {
+            UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.empty_help"), left + 10, y + 4, W - 20, UiTheme.TEXT_DIM);
+            return;
+        }
+        CompoundTag s = data.getCompound("ship");
+        g.drawString(font, Component.translatable("dock.starhaven.docked", s.getString("name"),
+            Component.translatable("ship.starhaven." + s.getString("class"))), left + 10, y + 4, UiTheme.CYAN, false);
+        int sf = s.getInt("fuel"), sc = Math.max(1, s.getInt("capacity"));
+        g.drawString(font, Component.translatable("dock.starhaven.ship_fuel", sf, sc), left + 10, y + 16, UiTheme.TEXT, false);
+        UiTheme.bar(g, left + 160, y + 17, W - 176, 6, sf / (double) sc, UiTheme.ORANGE);
+        g.drawString(font, Component.translatable("dock.starhaven.ship_hull", s.getInt("condition")), left + 10, y + 28,
+            s.getInt("condition") < 40 ? UiTheme.ORANGE : UiTheme.TEXT, false);
+        if (s.contains("energy")) {
+            int e = s.getInt("energy"), ec = Math.max(1, s.getInt("energyCapacity"));
+            g.drawString(font, Component.translatable("dock.starhaven.ship_energy", String.format("%,d", e), String.format("%,d", ec)),
+                left + 10, y + 40, UiTheme.TEXT, false);
+            UiTheme.bar(g, left + 160, y + 41, W - 176, 6, e / (double) ec, 0xFF5BC8F5);
+        }
+    }
+}

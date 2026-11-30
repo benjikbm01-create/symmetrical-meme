@@ -76,6 +76,13 @@ public class FuelRefineryBlockEntity extends PoweredBlockEntity implements World
     protected void tick(ServerLevel level, BlockPos pos, BlockState state, PowerGrid grid) {
         gridGen = grid.generation();
         gridUse = grid.consumption();
+        // A Fuel Storage Tank touching the refinery is filled directly.
+        if (buffer > 0) {
+            for (Direction d : Direction.values()) {
+                if (buffer <= 0) break;
+                if (level.getBlockEntity(pos.relative(d)) instanceof FuelTankBlockEntity tank) buffer -= tank.add(buffer);
+            }
+        }
         // Bottle up finished fuel first.
         while (buffer >= FUEL_PER_CANISTER && canOutput()) {
             buffer -= FUEL_PER_CANISTER;

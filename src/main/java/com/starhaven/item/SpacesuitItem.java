@@ -20,5 +20,13 @@ public class SpacesuitItem extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.starhaven.spacesuit").withStyle(ChatFormatting.GRAY));
+        if (getType() == Type.CHESTPLATE) {
+            var modules = com.starhaven.survival.Suits.modules(stack);
+            tooltip.add(Component.translatable("tooltip.starhaven.suit_modules", modules.size(), com.starhaven.survival.Suits.SLOTS)
+                .withStyle(ChatFormatting.AQUA));
+            for (String m : modules) {
+                tooltip.add(Component.literal("  • ").append(Component.translatable("item.starhaven." + m)).withStyle(ChatFormatting.DARK_AQUA));
+            }
+        }
     }
 }

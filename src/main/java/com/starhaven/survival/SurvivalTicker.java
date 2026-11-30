@@ -2,37 +2,60 @@ package com.starhaven.survival;
 
 import com.starhaven.Starhaven;
 import com.starhaven.guide.Hints;
+import com.starhaven.habitat.HabitatManager;
 import com.starhaven.network.ModNetwork;
 import com.starhaven.registry.ModAttachments;
 import com.starhaven.registry.ModItems;
+import com.starhaven.registry.ModSounds;
+import com.starhaven.space.Dock;
+import com.starhaven.space.Docks;
+import com.starhaven.space.ShipClass;
+import com.starhaven.space.SpaceData;
+import com.starhaven.space.Station;
+import com.starhaven.world.MoonTerrain;
 import com.starhaven.world.Planets;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Once a second for every player: breathe (consume or refill oxygen), take vacuum damage when out of air, apply the
- * planet's gravity, and send the HUD its environment status. Also welcomes new players with a PDA.
+ * The environment acting on players: once a second they breathe (consume or refill oxygen), take vacuum damage when
+ * out of air, feel crater cold and orbital radiation, and get the planet's gravity; in orbit, several times a second,
+ * zero-gravity spacewalking is switched on outside pressurised modules and off inside them. Also welcomes new players
+ * with a PDA and recovers spacewalkers who drift too far from their station.
  */
 public final class SurvivalTicker {
 
     public static final ResourceKey<DamageType> VACUUM = ResourceKey.create(Registries.DAMAGE_TYPE, Starhaven.id("vacuum"));
     private static final net.minecraft.resources.ResourceLocation GRAVITY_ID = Starhaven.id("planet_gravity");
     private static final net.minecraft.resources.ResourceLocation FALL_ID = Starhaven.id("planet_fall");
+    /** Player tag: this player's flight was granted by zero-g spacewalking (so we may take it away again). */
+    private static final String EVA_TAG = "starhaven_eva";
+    public static final int RADIATION_SICK = 300;
+    /** Spacewalkers further than this from every station are pulled back by their suit tether. */
+    public static final int TETHER_RANGE = 160;
+
+    /** Environment flags for the HUD. */
+    public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8;
 
     private SurvivalTicker() {}
 
@@ -41,6 +64,8 @@ public final class SurvivalTicker {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> welcome(handler.getPlayer()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof LivingEntity living) applyGravity(living);
+            // Dropped items float in orbit instead of falling into the void.
+            if (entity instanceof ItemEntity item && Planets.isOrbit(level)) item.setNoGravity(true);
         });
     }
 
@@ -53,13 +78,81 @@ public final class SurvivalTicker {
     }
 
     private static void tick(MinecraftServer server) {
-        if (server.getTickCount() % 20 != 0) return;
+        boolean second = server.getTickCount() % 20 == 0;
+        boolean quick = server.getTickCount() % 5 == 0;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (quick) spacewalk(player);
+            if (!second) continue;
             applyGravity(player);
             if (player.isSpectator()) continue;
             breathe(player);
         }
     }
+
+    // ------------------------------------------------------------------ spacewalking
+
+    /** Inside a station module: gravity plating. Outside, in orbit: suit thrusters (flight controls, slow). */
+    private static void spacewalk(ServerPlayer player) {
+        boolean orbit = Planets.isOrbit(player.level());
+        boolean ours = player.getTags().contains(EVA_TAG);
+        boolean survival = !player.isCreative() && !player.isSpectator();
+        boolean eva = orbit && survival && !insideModule(player) && !player.isPassenger();
+        var abilities = player.getAbilities();
+        if (eva) {
+            float speed = Suits.has(player, Suits.MANEUVERING_UNIT) ? 0.045f : 0.022f;
+            if (!ours || !abilities.mayfly || !abilities.flying || abilities.getFlyingSpeed() != speed) {
+                abilities.mayfly = true;
+                abilities.flying = true;
+                abilities.setFlyingSpeed(speed);
+                player.addTag(EVA_TAG);
+                player.onUpdateAbilities();
+                Hints.show(player, "spacewalk");
+            }
+            player.fallDistance = 0;
+            if (player.getY() < SpaceData.STATION_Y - 120 || player.getY() > SpaceData.STATION_Y + 150 || tooFar(player)) tether(player);
+        } else if (ours) {
+            player.removeTag(EVA_TAG);
+            if (survival) {
+                abilities.mayfly = false;
+                abilities.flying = false;
+            }
+            abilities.setFlyingSpeed(0.05f);
+            player.onUpdateAbilities();
+        }
+    }
+
+    private static boolean insideModule(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        HabitatManager habitats = HabitatManager.get(level);
+        return habitats.interiorAt(player.blockPosition()) != null || habitats.interiorAt(BlockPos.containing(player.getEyePosition())) != null;
+    }
+
+    private static boolean tooFar(ServerPlayer player) {
+        if (player.tickCount % 20 != 0) return false;
+        Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
+        return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
+    }
+
+    /** The suit tether reels a lost spacewalker back to the nearest station's docking port (or to Earth). */
+    private static void tether(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        SpaceData data = SpaceData.get(player.server);
+        Station s = data.nearestStation(Planets.of(level.dimension()).get().id(), player.blockPosition());
+        Vec3 to;
+        if (s != null) {
+            Dock dock = data.docksOf(s.id).stream().findFirst().orElse(null);
+            to = dock != null ? Docks.park(dock.pos, dock.facing, ShipClass.SKYLARK).add(0, 1, 0) : Vec3.atCenterOf(s.centre.above(2));
+            player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());
+        } else {
+            ServerLevel earth = player.server.overworld();
+            BlockPos spawn = earth.getSharedSpawnPos();
+            player.teleportTo(earth, spawn.getX() + 0.5, earth.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, spawn.getX(), spawn.getZ()), spawn.getZ() + 0.5, 0, 0);
+        }
+        player.displayClientMessage(Component.translatable("message.starhaven.tether").withStyle(ChatFormatting.GOLD), false);
+        player.playNotifySound(ModSounds.HATCH, SoundSource.PLAYERS, 0.8f, 1.4f);
+    }
+
+    // ------------------------------------------------------------------ breathing and hazards
 
     private static void breathe(ServerPlayer player) {
         if (player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON) > 0
@@ -68,32 +161,91 @@ public final class SurvivalTicker {
         boolean creative = player.isCreative();
         boolean suit = Oxygen.wearsFullSuit(player);
         int before = Oxygen.total(player);
+        int flags = 0;
+        boolean cold = false;
         if (air != Breathing.Air.VACUUM) {
             Oxygen.refill(player, Oxygen.REFILL_PER_SECOND);
             if (air == Breathing.Air.HABITAT) Hints.show(player, "habitat_air");
         } else if (!creative) {
-            var habitats = com.starhaven.habitat.HabitatManager.get(player.serverLevel());
-            var module = habitats.interiorAt(net.minecraft.core.BlockPos.containing(player.getEyePosition()));
+            var habitats = HabitatManager.get(player.serverLevel());
+            var module = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
             if (module != null) Hints.show(player, "habitat_no_air");
             Hints.show(player, "vacuum");
+            cold = inCraterShadow(player);
             if (!suit) {
                 hurt(player, 3.0f);
                 player.displayClientMessage(Component.translatable("message.starhaven.no_suit").withStyle(ChatFormatting.RED), true);
             } else {
-                int missing = Oxygen.consume(player, 20);
+                int use = 20;
+                if (cold && !Suits.has(player, Suits.THERMAL_LINING)) {
+                    use = 40; // suit heaters
+                    Hints.show(player, "crater_cold");
+                }
+                int missing = Oxygen.consume(player, use);
                 int after = Oxygen.total(player);
                 if (missing > 0) {
                     hurt(player, 2.0f);
                     player.displayClientMessage(Component.translatable("message.starhaven.out_of_oxygen").withStyle(ChatFormatting.RED), true);
-                } else if (crossed(before, after, 30 * 20) || crossed(before, after, 10 * 20)) {
-                    player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.seconds(after))
-                        .withStyle(ChatFormatting.GOLD), true);
-                    player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.9f, 0.6f);
-                    Hints.show(player, "low_oxygen");
+                    player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
+                } else if (crossed(before, after, 30 * 20)) {
+                    warn(player, after, ModSounds.OXYGEN_LOW);
+                } else if (crossed(before, after, 10 * 20)) {
+                    warn(player, after, ModSounds.OXYGEN_CRITICAL);
+                } else if (after <= 10 * 20 && player.tickCount % 60 < 20) {
+                    player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 0.6f, 1f);
                 }
             }
         }
-        ModNetwork.sendEnvironment(player, air);
+        if (cold) flags |= FLAG_COLD;
+        int dose = radiation(player, air);
+        if (dose > 0) flags |= FLAG_RADIATION;
+        if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
+        if (helmetLamp(player)) flags |= FLAG_LAMP;
+        ModNetwork.sendEnvironment(player, air, flags, dose);
+    }
+
+    private static void warn(ServerPlayer player, int after, net.minecraft.sounds.SoundEvent sound) {
+        player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.seconds(after)).withStyle(ChatFormatting.GOLD), true);
+        player.playNotifySound(sound, SoundSource.PLAYERS, 1f, 1f);
+        Hints.show(player, "low_oxygen");
+    }
+
+    /** Deep crater floors on the Moon never see the Sun: bitterly cold. */
+    public static boolean inCraterShadow(ServerPlayer player) {
+        return player.level().dimension().equals(Planets.MOON_KEY) && player.getY() < MoonTerrain.BASE_HEIGHT - 10;
+    }
+
+    /** Spacewalks in orbit build up a radiation dose; it fades again under shielding (anywhere else). */
+    private static int radiation(ServerPlayer player, Breathing.Air air) {
+        PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
+        int dose = data.radiation();
+        boolean exposed = Planets.isOrbit(player.level()) && air == Breathing.Air.VACUUM && !player.isCreative();
+        int next = dose;
+        if (exposed) {
+            boolean shielded = Suits.has(player, Suits.RADIATION_SHIELDING);
+            if (!shielded || player.tickCount % 80 < 20) next = dose + 1;
+            if (dose == 120) Hints.show(player, "radiation");
+        } else if (dose > 0) {
+            next = Math.max(0, dose - 3);
+        }
+        if (next != dose) player.setAttached(ModAttachments.PLAYER, data.withRadiation(next));
+        if (next >= RADIATION_SICK) {
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0, true, false, true));
+            if (dose < RADIATION_SICK) {
+                player.displayClientMessage(Component.translatable("message.starhaven.radiation_sick").withStyle(ChatFormatting.RED), false);
+            }
+        }
+        return next;
+    }
+
+    /** Helmet lamp: lights dark places away from Earth (night vision while it is dark around you). */
+    private static boolean helmetLamp(ServerPlayer player) {
+        if (!Suits.has(player, Suits.HELMET_LAMP) || Planets.breathable(player.level())) return false;
+        int light = player.level().getMaxLocalRawBrightness(BlockPos.containing(player.getEyePosition()));
+        if (light >= 8) return false;
+        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 15 * 20, 0, true, false, false));
+        return true;
     }
 
     private static boolean crossed(int before, int after, int threshold) {
@@ -105,22 +257,34 @@ public final class SurvivalTicker {
         player.hurt(source, amount);
     }
 
-    /** Moon gravity: lower gravity attribute and softer falls, removed again on Earth. */
+    // ------------------------------------------------------------------ gravity
+
+    /** Moon gravity: lower gravity attribute and softer falls; inside a station module, gravity plating (Earth-normal). */
     public static void applyGravity(LivingEntity entity) {
         double g = Planets.gravity(entity.level());
+        if (Planets.isOrbit(entity.level()) && entity.level() instanceof ServerLevel level
+            && HabitatManager.get(level).interiorAt(entity.blockPosition()) != null) {
+            g = 1.0;
+        }
         AttributeInstance gravity = entity.getAttribute(Attributes.GRAVITY);
         AttributeInstance fall = entity.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER);
         if (gravity == null) return;
+        AttributeModifier existing = gravity.getModifier(GRAVITY_ID);
         if (g >= 0.999) {
-            gravity.removeModifier(GRAVITY_ID);
+            if (existing != null) gravity.removeModifier(GRAVITY_ID);
             if (fall != null) fall.removeModifier(FALL_ID);
             return;
         }
-        if (!gravity.hasModifier(GRAVITY_ID)) {
-            gravity.addTransientModifier(new AttributeModifier(GRAVITY_ID, g - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (existing != null && Math.abs(existing.amount() - (g - 1.0)) > 1e-6) {
+            gravity.removeModifier(GRAVITY_ID);
+            existing = null;
         }
-        if (fall != null && !fall.hasModifier(FALL_ID)) {
-            fall.addTransientModifier(new AttributeModifier(FALL_ID, g - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (existing == null) gravity.addTransientModifier(new AttributeModifier(GRAVITY_ID, g - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        AttributeModifier fallMod = fall == null ? null : fall.getModifier(FALL_ID);
+        if (fall != null && fallMod != null && Math.abs(fallMod.amount() - (g - 1.0)) > 1e-6) {
+            fall.removeModifier(FALL_ID);
+            fallMod = null;
         }
+        if (fall != null && fallMod == null) fall.addTransientModifier(new AttributeModifier(FALL_ID, g - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:earth_orbit",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "starhaven:earth_orbit",
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

@@ -6,6 +6,15 @@
     "starhaven:habitat_light",
     "starhaven:habitat_port",
     "starhaven:habitat_glass",
-    "starhaven:airlock_door"
+    "starhaven:airlock_door",
+    "starhaven:deck_plating",
+    "starhaven:vessel_hull",
+    "starhaven:vessel_floor",
+    "starhaven:vessel_window",
+    "starhaven:vessel_light",
+    "starhaven:helm_console",
+    "starhaven:engineering_console",
+    "starhaven:vessel_hatch",
+    "starhaven:data_terminal"
   ]
 }

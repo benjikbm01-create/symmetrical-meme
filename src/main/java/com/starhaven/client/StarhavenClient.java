@@ -1,5 +1,8 @@
 package com.starhaven.client;
 
+import net.minecraft.client.KeyMapping;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+
 import com.starhaven.block.FabricatorBlock;
 import com.starhaven.client.hud.StarhavenHud;
 import com.starhaven.client.screen.CockpitScreen;
@@ -32,6 +35,8 @@ import java.util.ArrayList;
 public final class StarhavenClient implements ClientModInitializer {
 
     private static boolean jumpWasDown;
+    /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
+    public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
 
     @Override
     public void onInitializeClient() {
@@ -42,24 +47,56 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.REFINERY, RefineryScreen::new);
         MenuScreens.register(ModMenus.OXYGEN_GENERATOR, OxygenGeneratorScreen::new);
         MenuScreens.register(ModMenus.COCKPIT, CockpitScreen::new);
+        MenuScreens.register(ModMenus.RESEARCH_STATION, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.CRYSTALLIZER, com.starhaven.client.screen.ProcessScreen::new);
 
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.HABITAT_GLASS, RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.AIRLOCK_DOOR, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SOLAR_PANEL, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.POWER_CABLE, RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.VESSEL_WINDOW, RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.ADVANCED_SOLAR_PANEL, ModBlocks.TELESCOPE, ModBlocks.CHAIR,
+            ModBlocks.TABLE, ModBlocks.WALL_LAMP, ModBlocks.STATUS_DISPLAY, ModBlocks.BUNK, ModBlocks.HELM_CONSOLE, ModBlocks.DATA_TERMINAL,
+            ModBlocks.HYDROPONIC_TRAY, ModBlocks.SALVAGE_DEBRIS, ModBlocks.LOCKER);
 
         ShipRenderers.init();
         MoonSky.init();
+        com.starhaven.client.sky.OrbitSky.init();
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
+            net.minecraft.client.renderer.entity.NoopRenderer::new);
+        KeyBindingHelper.registerKeyBinding(ROTATE);
         HudRenderCallback.EVENT.register(StarhavenHud::render);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 
-        ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) ->
-            ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(3, p.air()))]);
+        ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
+            ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];
+            ClientState.envFlags = p.flags();
+            ClientState.radiation = p.radiation();
+        });
+        ClientPlayNetworking.registerGlobalReceiver(ModNetwork.VesselStatus.TYPE, (p, ctx) -> {
+            ClientState.vessel = p.data();
+            ClientState.vesselSeen = ctx.client().level == null ? 0 : ctx.client().level.getGameTime();
+        });
+        ClientPlayNetworking.registerGlobalReceiver(ModNetwork.PanelData.TYPE, (p, ctx) -> {
+            Minecraft mc = ctx.client();
+            if (mc.screen instanceof com.starhaven.client.screen.PanelScreen open && open.kind().equals(p.kind())) {
+                open.update(p.data());
+            } else if (p.open()) {
+                mc.setScreen(switch (p.kind()) {
+                    case com.starhaven.space.Panels.NAV -> new com.starhaven.client.screen.NavigationScreen(p.data());
+                    case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
+                    case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
+                    default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
+                });
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Hint.TYPE, (p, ctx) -> ClientState.hints.add(p.id()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Transit.TYPE, (p, ctx) -> {
             ClientState.transitPlanet = p.planet();
             ClientState.transitTicks = p.ticks();
             ClientState.transitStart = ctx.client().level.getGameTime();
+            ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
+            ctx.client().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.starhaven.registry.ModSounds.TRANSIT_WHOOSH, 1f, 0.6f));
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Habitats.TYPE, (p, ctx) -> {
             var list = new ArrayList<com.starhaven.habitat.HabitatModule>();
@@ -75,6 +112,10 @@ public final class StarhavenClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new ModNetwork.OpenCockpit());
             }
             jumpWasDown = jump;
+            while (ROTATE.consumeClick()) {
+                if (mc.player.getMainHandItem().getItem() instanceof HabitatBuilderItem) ClientPlayNetworking.send(new ModNetwork.RotateModule());
+            }
+            if (mc.player != null && !com.starhaven.world.Planets.isInterior(mc.player.level())) ClientState.vessel = null;
             // The transit clock runs on level time; a new level (after the dimension change) restarts it.
             if (ClientState.transitPlanet != null && mc.level != null && mc.level.getGameTime() < ClientState.transitStart) {
                 ClientState.transitStart = mc.level.getGameTime();

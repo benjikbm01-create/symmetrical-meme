@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -34,9 +35,10 @@ public final class ModNetwork {
     // ------------------------------------------------------------------ server -> client
 
     /** Once a second: what the player is breathing (for the HUD). */
-    public record Environment(int air) implements CustomPacketPayload {
+    public record Environment(int air, int flags, int radiation) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
-        public static final StreamCodec<ByteBuf, Environment> CODEC = ByteBufCodecs.VAR_INT.map(Environment::new, Environment::air);
+        public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
+            ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation, Environment::new);
         @Override public Type<Environment> type() { return TYPE; }
     }
 
@@ -72,7 +74,46 @@ public final class ModNetwork {
         @Override public Type<Habitats> type() { return TYPE; }
     }
 
+    /** Data for a station/ship panel (navigation, dock, shipyard, engineering); open = show the screen. */
+    public record PanelData(String kind, CompoundTag data, boolean open) implements CustomPacketPayload {
+        public static final Type<PanelData> TYPE = new Type<>(Starhaven.id("panel_data"));
+        public static final StreamCodec<ByteBuf, PanelData> CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, PanelData::kind, ByteBufCodecs.TRUSTED_COMPOUND_TAG, PanelData::data, ByteBufCodecs.BOOL, PanelData::open,
+            PanelData::new);
+        @Override public Type<PanelData> type() { return TYPE; }
+    }
+
+    /** Once a second for everyone aboard a vessel: its status (HUD, interior sky). */
+    public record VesselStatus(CompoundTag data) implements CustomPacketPayload {
+        public static final Type<VesselStatus> TYPE = new Type<>(Starhaven.id("vessel_status"));
+        public static final StreamCodec<ByteBuf, VesselStatus> CODEC = ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(VesselStatus::new, VesselStatus::data);
+        @Override public Type<VesselStatus> type() { return TYPE; }
+    }
+
     // ------------------------------------------------------------------ client -> server
+
+    /** A button on a panel. */
+    public record PanelAction(String kind, CompoundTag ref, String action, String arg) implements CustomPacketPayload {
+        public static final Type<PanelAction> TYPE = new Type<>(Starhaven.id("panel_action"));
+        public static final StreamCodec<ByteBuf, PanelAction> CODEC = StreamCodec.composite(
+            ByteBufCodecs.STRING_UTF8, PanelAction::kind, ByteBufCodecs.COMPOUND_TAG, PanelAction::ref,
+            ByteBufCodecs.STRING_UTF8, PanelAction::action, ByteBufCodecs.STRING_UTF8, PanelAction::arg, PanelAction::new);
+        @Override public Type<PanelAction> type() { return TYPE; }
+    }
+
+    /** The cockpit's Navigation button. */
+    public record OpenNavigation() implements CustomPacketPayload {
+        public static final Type<OpenNavigation> TYPE = new Type<>(Starhaven.id("open_navigation"));
+        public static final StreamCodec<ByteBuf, OpenNavigation> CODEC = StreamCodec.unit(new OpenNavigation());
+        @Override public Type<OpenNavigation> type() { return TYPE; }
+    }
+
+    /** R pressed with the Habitat Builder: rotate the planned module / pick the connecting port. */
+    public record RotateModule() implements CustomPacketPayload {
+        public static final Type<RotateModule> TYPE = new Type<>(Starhaven.id("rotate_module"));
+        public static final StreamCodec<ByteBuf, RotateModule> CODEC = StreamCodec.unit(new RotateModule());
+        @Override public Type<RotateModule> type() { return TYPE; }
+    }
 
     public record Fabricate(BlockPos pos, String recipe) implements CustomPacketPayload {
         public static final Type<Fabricate> TYPE = new Type<>(Starhaven.id("fabricate"));
@@ -112,6 +153,18 @@ public final class ModNetwork {
         PayloadTypeRegistry.playC2S().register(Launch.TYPE, Launch.CODEC);
         PayloadTypeRegistry.playC2S().register(SelectModule.TYPE, SelectModule.CODEC);
         PayloadTypeRegistry.playC2S().register(OpenCockpit.TYPE, OpenCockpit.CODEC);
+        PayloadTypeRegistry.playS2C().register(PanelData.TYPE, PanelData.CODEC);
+        PayloadTypeRegistry.playS2C().register(VesselStatus.TYPE, VesselStatus.CODEC);
+        PayloadTypeRegistry.playC2S().register(PanelAction.TYPE, PanelAction.CODEC);
+        PayloadTypeRegistry.playC2S().register(OpenNavigation.TYPE, OpenNavigation.CODEC);
+        PayloadTypeRegistry.playC2S().register(RotateModule.TYPE, RotateModule.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(PanelAction.TYPE, (p, ctx) ->
+            com.starhaven.space.Panels.act(ctx.player(), p.kind(), p.ref(), p.action(), p.arg()));
+        ServerPlayNetworking.registerGlobalReceiver(OpenNavigation.TYPE, (p, ctx) -> com.starhaven.space.Panels.openShuttleNav(ctx.player()));
+        ServerPlayNetworking.registerGlobalReceiver(RotateModule.TYPE, (p, ctx) -> {
+            ItemStack stack = ctx.player().getMainHandItem();
+            if (stack.getItem() instanceof HabitatBuilderItem) stack.set(ModDataComponents.BUILDER_TURN, (stack.getOrDefault(ModDataComponents.BUILDER_TURN, 0) + 1) & 3);
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(Fabricate.TYPE, (p, ctx) -> Fabrication.craft(ctx.player(), p.pos(), p.recipe()));
         ServerPlayNetworking.registerGlobalReceiver(Launch.TYPE, (p, ctx) -> launch(ctx.player(), p.ship(), p.planet()));
@@ -131,7 +184,7 @@ public final class ModNetwork {
             player.displayClientMessage(Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.RED), true);
             return;
         }
-        Planet to = Planets.byId(planetId).orElse(null);
+        com.starhaven.space.Destination to = com.starhaven.space.Destination.decode(planetId);
         if (to == null) return;
         Component problem = ship.launchProblem(to);
         if (problem != null) {
@@ -140,11 +193,30 @@ public final class ModNetwork {
         }
         player.closeContainer();
         ship.launch(to);
-        player.displayClientMessage(Component.translatable("message.starhaven.launching", to.displayName()).withStyle(ChatFormatting.AQUA), true);
+        player.displayClientMessage(Component.translatable("message.starhaven.launching", to.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA), true);
     }
 
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal()));
+    public static void sendPanel(ServerPlayer player, String kind, CompoundTag data, boolean open) {
+        ServerPlayNetworking.send(player, new PanelData(kind, data, open));
+    }
+
+    public static void sendVesselStatus(ServerPlayer player, com.starhaven.space.VesselRecord v, com.starhaven.space.SpaceData data) {
+        CompoundTag t = new CompoundTag();
+        t.putString("name", v.name);
+        t.putString("planet", v.planet().id());
+        t.putString("state", v.state.name());
+        t.putInt("fuel", v.fuel);
+        t.putInt("capacity", v.stats().fuelCapacity());
+        t.putInt("energy", v.energy);
+        t.putInt("energyCapacity", v.stats().energyCapacity());
+        t.putInt("condition", v.condition);
+        var dock = v.dockedAt >= 0 ? data.dock(v.dockedAt) : null;
+        t.putString("dock", dock == null ? "" : dock.name);
+        ServerPlayNetworking.send(player, new VesselStatus(t));
+    }
+
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation) {
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation));
     }
 
     public static void sendHint(ServerPlayer player, String id) {

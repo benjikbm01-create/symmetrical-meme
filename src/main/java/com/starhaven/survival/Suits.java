@@ -1,0 +1,55 @@
+package com.starhaven.survival;
+
+import com.starhaven.registry.ModDataComponents;
+import com.starhaven.registry.ModItems;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Spacesuit modules: installed into the chestplate, they work while the full suit is worn. */
+public final class Suits {
+
+    public static final String OXYGEN_RESERVE = "suit_oxygen_reserve";
+    public static final String THERMAL_LINING = "suit_thermal_lining";
+    public static final String RADIATION_SHIELDING = "suit_radiation_shielding";
+    public static final String MANEUVERING_UNIT = "suit_maneuvering_unit";
+    public static final String HELMET_LAMP = "suit_helmet_lamp";
+    /** At most this many modules fit in one suit. */
+    public static final int SLOTS = 3;
+
+    private Suits() {}
+
+    public static List<String> modules(ItemStack chest) {
+        return chest.getOrDefault(ModDataComponents.SUIT_MODULES, List.of());
+    }
+
+    public static boolean has(Player player, String module) {
+        if (!Oxygen.wearsFullSuit(player)) return false;
+        return modules(player.getItemBySlot(EquipmentSlot.CHEST)).contains(module);
+    }
+
+    /** Installs a module into the worn chestplate. Returns the translation key of the outcome. */
+    public static String install(Player player, String module) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!chest.is(ModItems.SPACESUIT_CHESTPLATE)) return "message.starhaven.module_need_suit";
+        List<String> list = modules(chest);
+        if (list.contains(module)) return "message.starhaven.module_already";
+        if (list.size() >= SLOTS) return "message.starhaven.module_full";
+        List<String> next = new ArrayList<>(list);
+        next.add(module);
+        chest.set(ModDataComponents.SUIT_MODULES, List.copyOf(next));
+        return "message.starhaven.module_installed";
+    }
+
+    /** Removes a module back into the inventory (sneak-use the module item's slot is not needed: use the PDA). */
+    public static boolean remove(Player player, String module) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        List<String> list = new ArrayList<>(modules(chest));
+        if (!list.remove(module)) return false;
+        chest.set(ModDataComponents.SUIT_MODULES, List.copyOf(list));
+        return true;
+    }
+}

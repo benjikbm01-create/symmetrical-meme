@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/orbital_crystallizer_front_on",
+    "side": "starhaven:block/orbital_crystallizer_side",
+    "top": "starhaven:block/orbital_crystallizer_top"
+  }
+}

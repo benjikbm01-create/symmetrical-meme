@@ -1,0 +1,160 @@
+package com.starhaven.space;
+
+import com.starhaven.ship.LandingSites;
+import com.starhaven.world.Planet;
+import com.starhaven.world.Planets;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Journeys: which destinations a spacecraft can choose from where it is, what each costs, and where it actually
+ * arrives. Shared by every spacecraft class.
+ */
+public final class Travel {
+
+    /** Minimum hull integrity to depart. */
+    public static final int MIN_CONDITION = 15;
+
+    private Travel() {}
+
+    public enum Kind { SURFACE, DOCK, NEW_STATION, NO_STATION }
+
+    /** One row of the navigation computer. */
+    public record Option(Destination destination, Kind kind, Component name, String planet, int fuel, int ticks, long km,
+                         int depotFuel, @Nullable Component problem) {}
+
+    /** The ship asking: its stats, where it is, its fuel and hull, and whether it carries a station kit. */
+    public record Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt) {}
+
+    /** Fuel for a journey between two places, including short hops on the same body. */
+    public static int fuelCost(ShipStats stats, Planet from, Planet to) {
+        if (from.equals(to)) {
+            int base = from.orbit() ? 40 : from == Planets.EARTH ? 200 : 80;
+            return (int) Math.ceil(base * stats.fuelFactor());
+        }
+        return stats.fuelCost(from, to);
+    }
+
+    public static int ticks(Planet from, Planet to) {
+        return from.equals(to) ? 60 : Planets.transitTicks(from, to);
+    }
+
+    public static List<Option> options(MinecraftServer server, Ship ship) {
+        SpaceData data = SpaceData.get(server);
+        List<Option> out = new ArrayList<>();
+        for (Planet p : Planets.ALL) {
+            if (!p.orbit() && !p.equals(ship.here())) {
+                out.add(option(ship, Destination.surface(p), Kind.SURFACE, p.displayName(), p, -1, null));
+            }
+        }
+        for (Dock d : data.docks()) {
+            if (d.id == ship.dockedAt()) continue;
+            Planet p = Planets.of(d.dimension).orElse(null);
+            if (p == null) continue;
+            Station s = d.station >= 0 ? data.station(d.station) : null;
+            Component name = s != null && !s.name.equals(d.name)
+                ? Component.literal(s.name + " — " + d.name) : Component.literal(d.name);
+            Component problem = null;
+            ServerLevel level = server.getLevel(d.dimension);
+            if (level != null && level.isLoaded(d.pos) && !Docks.padClear(level, d, ship.stats().ship(), null)) {
+                problem = Component.translatable("nav.starhaven.pad_busy");
+            }
+            out.add(option(ship, Destination.dock(d, p), Kind.DOCK, name, p, d.fuelSeen, problem));
+        }
+        for (Planet p : Planets.ALL) {
+            if (!p.orbit()) continue;
+            if (ship.hasStationKit()) {
+                out.add(option(ship, Destination.station(p), Kind.NEW_STATION,
+                    Component.translatable("nav.starhaven.new_station", p.displayName()), p, -1, null));
+            } else if (data.stations().stream().noneMatch(s -> s.orbit.equals(p.id()))) {
+                Component why = ship.stats().ship() == ShipClass.WAYFARER ? Component.translatable("nav.starhaven.found_with_shuttle")
+                    : Component.translatable("nav.starhaven.needs_kit");
+                out.add(new Option(Destination.surface(p), Kind.NO_STATION, p.displayName(), p.id(), -1, ticks(ship.here(), p),
+                    Planets.distanceKm(ship.here(), p), -1, why));
+            }
+        }
+        return out;
+    }
+
+    private static Option option(Ship ship, Destination dest, Kind kind, Component name, Planet p, int depot, @Nullable Component problem) {
+        int cost = fuelCost(ship.stats(), ship.here(), p);
+        if (problem == null) problem = shipProblem(ship, cost);
+        if (problem == null && kind == Kind.NEW_STATION && ship.stats().ship() == ShipClass.WAYFARER) {
+            problem = Component.translatable("nav.starhaven.found_with_shuttle");
+        }
+        return new Option(dest, kind, name, p.id(), cost, ticks(ship.here(), p), Planets.distanceKm(ship.here(), p), depot, problem);
+    }
+
+    @Nullable
+    private static Component shipProblem(Ship ship, int cost) {
+        if (ship.condition() < MIN_CONDITION) return Component.translatable("nav.starhaven.hull_critical", ship.condition());
+        if (ship.fuel() < cost) return Component.translatable("nav.starhaven.need_fuel", cost - ship.fuel());
+        return null;
+    }
+
+    /** Re-checks a chosen destination at departure (the list on screen may be stale). */
+    @Nullable
+    public static Option validate(MinecraftServer server, Ship ship, Destination dest) {
+        for (Option o : options(server, ship)) {
+            if (o.destination().equals(dest) && o.kind() != Kind.NO_STATION) return o;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ arrival
+
+    /** Where a ship actually arrives. */
+    public record Arrival(ServerLevel level, Vec3 ground, float yaw, int dock, @Nullable Component note) {}
+
+    /**
+     * Works out the arrival point when the ship reaches its destination. Docks are re-checked (the pad may have been
+     * blocked meanwhile); a new station is founded now. Never fails: if a dock is unusable the ship lands on open
+     * ground nearby on that body (or, in an orbit without any usable dock, returns to the planet below).
+     */
+    public static Arrival arrive(MinecraftServer server, Destination dest, ShipClass ship, @Nullable BlockPos previousSite,
+                                 BlockPos departure, float yaw, Entity self, String stationName) {
+        SpaceData data = SpaceData.get(server);
+        Planet planet = dest.planetOrEarth();
+        ServerLevel level = server.getLevel(planet.dimension());
+        if (level == null) level = server.overworld();
+        if (dest.newStation()) {
+            Dock dock = Stations.found(level, planet, stationName);
+            return new Arrival(level, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), dock.id,
+                Component.translatable("message.starhaven.station_founded", stationName));
+        }
+        if (dest.dock() >= 0) {
+            Dock dock = data.dock(dest.dock());
+            if (dock != null) {
+                ServerLevel dl = server.getLevel(dock.dimension);
+                if (dl != null && Docks.padClear(dl, dock, ship, self)) {
+                    return new Arrival(dl, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), dock.id, null);
+                }
+            }
+            // Dock gone or blocked: another free dock of the same orbit, else open ground.
+            for (Dock d : data.docks()) {
+                if (!d.dimension.equals(planet.dimension())) continue;
+                ServerLevel dl = server.getLevel(d.dimension);
+                if (dl != null && Docks.padClear(dl, d, ship, self)) {
+                    return new Arrival(dl, Docks.park(d.pos, d.facing, ship), Docks.parkYaw(d.facing), d.id,
+                        Component.translatable("message.starhaven.diverted_dock", d.name));
+                }
+            }
+            if (planet.orbit()) {
+                Planet below = planet == Planets.LUNAR_ORBIT ? Planets.MOON : Planets.EARTH;
+                ServerLevel bl = server.getLevel(below.dimension());
+                BlockPos site = LandingSites.find(bl, null, departure);
+                return new Arrival(bl, Vec3.atBottomCenterOf(site), yaw, -1, Component.translatable("message.starhaven.diverted_surface", below.displayName()));
+            }
+        }
+        BlockPos site = LandingSites.find(level, previousSite, departure);
+        return new Arrival(level, Vec3.atBottomCenterOf(site), yaw, -1, null);
+    }
+}

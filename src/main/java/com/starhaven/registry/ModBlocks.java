@@ -58,7 +58,70 @@ public final class ModBlocks {
     public static final Block LUNAR_ICE = register("lunar_ice", new DropExperienceBlock(UniformInt.of(0, 2),
         BlockBehaviour.Properties.of().mapColor(MapColor.ICE).strength(1.2f).requiresCorrectToolForDrops().sound(SoundType.GLASS)));
 
+    // Stage 2: stations, docks, fuel and ships
+    public static final Block DOCKING_PORT = register("docking_port", new com.starhaven.block.DockingPortBlock(
+        machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 3)));
+    public static final Block FUEL_STORAGE_TANK = register("fuel_storage_tank", new com.starhaven.block.FuelTankBlock(machine()));
+    public static final Block SHIPYARD_CONSOLE = register("shipyard_console", new com.starhaven.block.PanelMachineBlock(
+        machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 9 : 4), com.starhaven.machine.ShipyardBlockEntity::new,
+        () -> ModBlockEntities.SHIPYARD, (p, pos, st) -> com.starhaven.space.Panels.openShipyard(p, pos)));
+    public static final Block RESEARCH_STATION = register("research_station", new MachineBlock(
+        machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 9 : 3), com.starhaven.machine.ResearchStationBlockEntity::new,
+        () -> ModBlockEntities.RESEARCH_STATION));
+    public static final Block ORBITAL_CRYSTALLIZER = register("orbital_crystallizer", new MachineBlock(
+        machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 11 : 2), com.starhaven.machine.CrystallizerBlockEntity::new,
+        () -> ModBlockEntities.CRYSTALLIZER));
+    public static final Block TELESCOPE = register("telescope", com.starhaven.block.InteractiveBlocks.telescope(furniture().noOcclusion()));
+    public static final Block ADVANCED_SOLAR_PANEL = register("advanced_solar_panel", new SolarPanelBlock(machine().noOcclusion(),
+        com.starhaven.machine.SolarPanelBlockEntity::advanced, () -> ModBlockEntities.ADVANCED_SOLAR_PANEL));
+
+    // Stage 2: living
+    public static final Block HYDROPONIC_TRAY = register("hydroponic_tray", new com.starhaven.block.HydroponicTrayBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.0f).sound(SoundType.METAL).randomTicks()));
+    public static final Block BUNK = register("bunk", com.starhaven.block.InteractiveBlocks.bunk(furniture().noOcclusion()));
+    public static final Block LOCKER = register("locker", new com.starhaven.block.LockerBlock(furniture()));
+    public static final Block CHAIR = register("chair", com.starhaven.block.InteractiveBlocks.chair(furniture().noOcclusion()));
+    public static final Block TABLE = register("table", new com.starhaven.block.InteractiveBlocks.Table(furniture().noOcclusion()));
+    public static final Block WALL_LAMP = register("wall_lamp", com.starhaven.block.InteractiveBlocks.wallLamp(
+        furniture().noOcclusion().lightLevel(s -> 14)));
+    public static final Block STATUS_DISPLAY = register("status_display", com.starhaven.block.InteractiveBlocks.statusDisplay(
+        furniture().noOcclusion().lightLevel(s -> 6)));
+
+    // Stage 2: lunar discoveries
+    public static final Block ANORTHOSITE = register("anorthosite", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.QUARTZ).strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE)));
+    public static final Block SALVAGE_DEBRIS = register("salvage_debris", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL).noOcclusion()));
+    public static final Block DATA_TERMINAL = register("data_terminal", new com.starhaven.block.InteractiveBlocks.DataTerminal(
+        BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(-1.0f, 1200f).sound(SoundType.METAL).noOcclusion()
+            .lightLevel(s -> s.getValue(com.starhaven.block.InteractiveBlocks.DataTerminal.LOOTED) ? 0 : 5)));
+    public static final Block WEATHERED_HULL = register("weathered_hull", new Block(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.TERRACOTTA_WHITE).strength(3f, 6f).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final Block DECK_PLATING = register("deck_plating", new HabitatBlock(hull(MapColor.COLOR_GRAY)));
+
+    // Stage 2: the Wayfarer's interior (placed by the vessel, never by hand)
+    public static final Block VESSEL_HULL = register("vessel_hull", new Block(vessel(MapColor.SNOW)));
+    public static final Block VESSEL_FLOOR = register("vessel_floor", new Block(vessel(MapColor.COLOR_BLUE)));
+    public static final Block VESSEL_WINDOW = register("vessel_window", new HabitatGlassBlock(vessel(MapColor.NONE)
+        .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).sound(SoundType.GLASS)));
+    public static final Block VESSEL_LIGHT = register("vessel_light", new Block(vessel(MapColor.SNOW).lightLevel(s -> 15)));
+    public static final Block HELM_CONSOLE = register("helm_console", com.starhaven.block.InteractiveBlocks.helm(
+        vessel(MapColor.COLOR_BLUE).noOcclusion().lightLevel(s -> 7)));
+    public static final Block ENGINEERING_CONSOLE = register("engineering_console", com.starhaven.block.InteractiveBlocks.engineering(
+        vessel(MapColor.COLOR_GRAY).lightLevel(s -> 5)));
+    public static final Block VESSEL_HATCH = register("vessel_hatch", com.starhaven.block.InteractiveBlocks.hatch(vessel(MapColor.SNOW)));
+
     private ModBlocks() {}
+
+    private static BlockBehaviour.Properties furniture() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.5f, 6f).sound(SoundType.METAL);
+    }
+
+    /** Vessel interior structure: as permanent as the vessel itself. */
+    private static BlockBehaviour.Properties vessel(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(-1.0f, 3_600_000f).sound(SoundType.METAL)
+            .pushReaction(PushReaction.BLOCK).noLootTable();
+    }
 
     /** Habitat parts: tough, removed by the Habitat Builder (creative players can still break them). */
     private static BlockBehaviour.Properties hull(MapColor color) {

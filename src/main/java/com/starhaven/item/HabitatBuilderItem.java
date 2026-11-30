@@ -38,6 +38,11 @@ public class HabitatBuilderItem extends Item {
         super(properties);
     }
 
+    /** Rotation choice set with the R key. */
+    public static int turn(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.BUILDER_TURN, 0);
+    }
+
     public static ModuleType selected(ItemStack stack) {
         return ModuleType.byId(stack.getOrDefault(ModDataComponents.SELECTED_MODULE, ModuleType.ROOM.id()));
     }
@@ -73,7 +78,7 @@ public class HabitatBuilderItem extends Item {
         }
         BlockHitResult blockHit = new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(), false);
         ModuleType type = selected(context.getItemInHand());
-        HabitatBuilder.Plan plan = HabitatBuilder.plan(level, player, blockHit, type, manager.modules());
+        HabitatBuilder.Plan plan = HabitatBuilder.plan(level, player, blockHit, type, turn(context.getItemInHand()), manager.modules());
         if (!plan.valid()) {
             player.displayClientMessage(plan.problem().copy().withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;

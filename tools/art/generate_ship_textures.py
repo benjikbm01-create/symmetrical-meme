@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exterior model of the Skylark shuttle: one geometry, four outputs.
+"""Exterior models of the spacecraft (Skylark, Kestrel, Wayfarer): one geometry per ship, four outputs each.
 
 Run:  python3 tools/art/generate_ship_textures.py
 
@@ -154,6 +154,7 @@ class Ship:
         self.groups = {g: Part(g, self.root) for g in GROUPS}
         self.names = set()
         self.tex_w = self.tex_h = 0
+        self.preview_scale = 5
 
     def _name(self, name):
         base, i = name, 2
@@ -187,7 +188,7 @@ class Ship:
     # ------------------------------------------------------------------ uv packing
     def pack(self):
         cubes = sorted(self.cubes(), key=lambda c: (-c.patch()[1], -c.patch()[0], c.name))
-        for width in (128, 256, 512):
+        for width in (128, 256, 512, 1024):
             x = y = shelf = 0
             ok = True
             for c in cubes:
@@ -205,7 +206,7 @@ class Ship:
                 self.tex_w = width
                 self.tex_h = 1 << max(0, (height - 1).bit_length())
                 return
-        raise SystemExit(f'{self.key}: atlas does not fit in 512x512')
+        raise SystemExit(f'{self.key}: atlas does not fit in 1024x1024')
 
 
 # ============================================================================================ painting
@@ -278,7 +279,7 @@ FONT = {
     'E': '111100110100111', 'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101',
     'I': '111010010010111', 'K': '101101110101101', 'L': '100100100100111', 'M': '101111111101101',
     'N': '110101101101101', 'O': '010101101101010', 'P': '110101110100100', 'Q': '010101101110011', 'R': '110101110101101',
-    'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010',
+    'S': '011100010001110', 'T': '111010010010010', 'U': '101101101101111', 'V': '101101101101010', 'W': '101101111111101',
     'X': '101101010101101', 'Y': '101101010010010', '0': '111101101101111', '1': '010110010010111',
     '2': '110001010100111', '3': '110001010001110', '4': '101101111001001', '5': '111100110001110',
     '6': '011100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001110',
@@ -550,7 +551,7 @@ def paint_shuttle(c):
 
 
 def plume_glow(c, core):
-    if not c.side:
+    if c.face in ('up', 'down'):     # the box's own long faces carry the glow (also for plumes rotated to point aft)
         return CLEAR
     # distance from the nozzle along the plume (plumes point down: their face V axis runs from nozzle to tip)
     t = (c.j + 0.5) / c.fh
@@ -633,6 +634,592 @@ def build_skylark():
         s.box('plume', 'plume_core', (-1, -9, -1), (2, 9, 2), 'plume_core', pivot=(jx, 8, jz))
         s.box('plume', 'plume', (-2, -15, -2), (4, 15, 4), 'plume', pivot=(jx, 8, jz))
     s.paint = paint_shuttle
+    return s
+
+
+# ------------------------------------------------------------------------------------------ shared Stage 2 painters
+
+def nozzle_face(c, em, core_hot=(255, 220, 140, 255), ring_hot=(200, 90, 30, 255)):
+    """Engine nozzle exit seen end-on: rolled rim, dark interior and a glowing throat (scales with the box)."""
+    cx, cy = (c.fw - 1) / 2, (c.fh - 1) / 2
+    r = max(abs(c.i - cx), abs(c.j - cy))
+    rim = cx
+    if r > rim - 0.6:
+        return BELL[3]
+    if r > rim - 1.6:
+        return BELL[1]
+    core = max(1.6, rim * 0.3)
+    if r < core:
+        em['thrust'] = core_hot
+        return BELL[1]
+    if r < core + 1.0 + rim * 0.1:
+        em['thrust'] = ring_hot
+        return BELL[0]
+    return BLACK
+
+
+def generic_parts(c, em):
+    """Materials shared by every hull (struts, feet, lights, plumes...). Returns None when the material is not one
+    of them."""
+    m = c.mat
+    if m in ('nav_red', 'nav_green', 'beacon', 'mount', 'strut', 'piston', 'foot', 'antenna', 'rcs', 'plume',
+             'plume_core', 'dome'):
+        return paint_shuttle(c)
+    if m == 'bell':
+        col = metal(c, BELL, 2)
+        if c.side and hl(c.z) % 2 == 1:
+            col = BELL[3]
+        return col, em
+    if m == 'bell_exit':
+        if c.facing(2, 1):
+            return nozzle_face(c, em), em
+        lip = c.tags.get('lip', 1e9)
+        if c.side:
+            return (HEATED if hl(c.z) >= lip else blend(BELL[2], HEATED, 0.35)), em
+        return metal(c, BELL, 2), em
+    if m == 'flood':
+        em['lights'] = GLOW_WARM
+        if c.facing(2, -1) or c.bottom:
+            return GLOW_WARM, em
+        return STEEL_DARK[2], em
+    if m == 'strobe_tip':
+        em['strobe'] = (255, 255, 255, 255)
+        return HULL[4], em
+    if m == 'radiator':
+        col = STEEL_DARK[3] if (c.i + (0 if c.side else c.j)) % 3 else STEEL_DARK[1]
+        if c.side and (c.j == 0 or c.j == c.fh - 1):
+            col = HULL[3]
+        return col, em
+    return None
+
+
+def tile_belly(c, em, jets, jet_r=3):
+    """Graphite heat tiles in a 4-texel grid; lift-jet grilles (glowing in the thrust pass) at ``jets``."""
+    x, z = c.x, c.z
+    tile = (hl(x) // 4 + hl(z) // 4) % 3
+    col = TILE[1 + tile] if not c.bottom else TILE[1 + (tile % 2)]
+    if hl(x) % 4 == 0 or hl(z) % 4 == 0:
+        col = TILE[0]
+    if c.bottom:
+        for jx, jz in jets:
+            if abs(x - jx) < jet_r and abs(z - jz) < jet_r:
+                edge = abs(x - jx) > jet_r - 1 or abs(z - jz) > jet_r - 1
+                col = STEEL[2] if edge else (STEEL_DARK[0] if hl(z) % 2 == 0 else STEEL_DARK[2])
+                if not edge:
+                    em['thrust'] = (255, 150, 60, 255) if hl(z) % 2 else (180, 70, 20, 255)
+    if c.side and c.j == 0:
+        col = STEEL[1]
+    return col, em
+
+
+def registration(c, text, u0, y_top, scale=1):
+    """True where the registration letters fall on a side face (u0: start in side_u units, per side)."""
+    col = math.floor((side_u(c) - u0) / scale)
+    row = math.floor((y_top - c.y) / scale)
+    return text_on(text, col, row)
+
+
+# ------------------------------------------------------------------------------------------ Kestrel
+
+KESTREL_SEAMS = (-36, -26, -4, 12, 26)
+KESTREL_JETS = ((-13, -2), (13, -2), (-13, 20), (13, 20))
+
+
+def paint_kestrel(c):
+    m, x, y, z = c.mat, c.x, c.y, c.z
+    em = {}
+    g = generic_parts(c, em)
+    if g is not None:
+        return g
+    side_x = c.side and abs(c.n[0]) > 0.7
+
+    if m in ('hull', 'nose'):
+        col = metal(c, HULL, 3 if not c.bottom else 2)
+        zi = hl(z)
+        if (c.side and abs(c.n[2]) < 0.7) or c.top:
+            if zi in KESTREL_SEAMS:
+                col = HULL[1]
+            elif zi - 1 in KESTREL_SEAMS and c.side:
+                col = HULL[4]
+        if side_x:
+            if hl(y) == 17:
+                col = NAVY[2]                      # boot-top line over the belly tiles
+            if 19 <= y < 22:
+                col = TEAL[3] if hl(y) == 21 else TEAL[2]   # cheat line
+            if 18 <= y < 19:
+                col = ORANGE[2]                    # pinstripe
+            if m == 'hull' and registration(c, 'KS-02', 2 if c.n[0] > 0 else -21, 27):
+                col = NAVY[2]
+            # small cabin window behind the canopy, one each side
+            if m == 'hull' and 24 <= y < 27 and -10 <= z < -4:
+                col = GLASS[3] if hl(y) == 26 else GLASS[1]
+                em['lights'] = GLOW_WINDOW
+        if c.facing(2, -1) and 19 <= y < 22:
+            col = TEAL[3] if hl(y) == 21 else TEAL[2]
+        if c.top and m == 'hull' and abs(x) >= 6 and hl(abs(x)) == 6 and z > -18:
+            col = HULL[2]                          # walkway edge
+        if m == 'nose' and c.facing(2, -1) and z < -52 and 21 <= y < 22 and abs(x) < 1:
+            col = GLASS[2]                         # docking camera
+        return col, em
+
+    if m == 'tiles':
+        return tile_belly(c, em, KESTREL_JETS)
+
+    if m == 'pod':
+        col = metal(c, HULL, 2)
+        if c.bottom:
+            col = TILE[2] if (hl(x) // 4 + hl(z) // 4) % 2 else TILE[1]
+            if hl(x) % 4 == 0 or hl(z) % 4 == 0:
+                col = TILE[0]
+        elif side_x:
+            col = metal(c, HULL, 3)
+            if hl(z) % 9 == 0:
+                col = HULL[1]                      # container ribs
+            if c.j == c.fh - 2:
+                col = hazard(c, a=hl(z), b=0, width=2)
+            if 11 <= y < 13 and -12 <= z < -6:
+                col = ORANGE[2] if hl(y) == 12 else ORANGE[1]   # cargo-door handle plate
+        elif c.facing(2, -1) or c.facing(2, 1):
+            col = metal(c, HULL, 3)
+            if c.j == c.fh - 1:
+                col = hazard(c, width=1)
+        return col, em
+
+    if m == 'canopy':
+        if c.bottom:
+            return STEEL_DARK[1], em
+        frame = c.face == 'south' or (c.side and c.j == c.fh - 1) or -13 <= z < -11 or (c.top and abs(x) < 0.6)
+        if c.top and (c.i == 0 or c.i == c.fw - 1):
+            frame = True
+        if frame:
+            return metal(c, HULL, 3), em
+        em['lights'] = GLOW_WINDOW
+        return glass(c), em
+
+    if m == 'windscreen':
+        if c.bottom:
+            return STEEL_DARK[1], em
+        if c.top and (c.i in (0, c.fw - 1) or c.j in (0, c.fh - 1) or abs(x) < 0.6):
+            return metal(c, HULL, 3), em
+        if not c.top:
+            return metal(c, HULL, 3), em
+        em['lights'] = GLOW_WINDOW
+        return glass(c), em
+
+    if m == 'nacelle':
+        col = metal(c, HULL, 3)
+        if c.side and hl(z) in (30, 31):
+            col = ORANGE[2] if hl(z) == 30 else ORANGE[1]
+        if c.side and hl(z) == 34:
+            col = HULL[1]
+        if c.bottom:
+            col = metal(c, TILE, 3, bevel=False)
+        return col, em
+
+    if m == 'fin':
+        col = metal(c, HULL, 3)
+        if c.side and abs(c.n[0]) > 0.4:
+            if c.j in (2, 3):
+                col = TEAL[2] if c.j == 2 else ORANGE[2]
+        if c.face == 'north':
+            col = STEEL_DARK[2]
+        return col, em
+
+    if m == 'wing':
+        col = metal(c, HULL, 3)
+        if c.top:
+            if hl(z) == c.tags.get('te', 99) - 7:
+                col = HULL[2]                      # flap hinge line
+            if hl(z) >= c.tags.get('te', 99) - 2:
+                col = HULL[2] if hl(z) == c.tags.get('te', 99) - 2 else HULL[4]
+            if c.tags.get('k') == 0 and hl(abs(x)) in (10, 11):
+                col = TEAL[2]                      # wing-root fairing line
+        if c.face == 'north':
+            col = STEEL_DARK[2] if c.j else STEEL_DARK[3]   # leading-edge boot
+        if c.side and c.fh <= 2 and c.face != 'north':
+            col = HULL[4] if c.j == 0 else HULL[2]
+        if c.bottom:
+            col = metal(c, TILE, 3, bevel=False)
+        return col, em
+
+    if m == 'wingpod':
+        col = metal(c, HULL, 3)
+        if c.side and c.j == 1:
+            col = ORANGE[2]
+        return col, em
+
+    raise KeyError(m)
+
+
+def build_kestrel():
+    """Exploration shuttle: long and low, swept delta wings with wingtip lights, twin engines, a raised tandem
+    two-seat canopy, a cargo pod under the belly and a dorsal antenna. Registration KS-02."""
+    s = Ship('kestrel', 'Kestrel exploration shuttle')
+    H = 'hull'
+    # --- fuselage, belly tiles, cargo pod
+    s.box(H, 'belly', (-9, 14, -30), (18, 2, 60), 'tiles')
+    s.box(H, 'fuselage', (-10, 16, -26), (20, 12, 58), 'hull')
+    s.box(H, 'deck', (-8, 28, -22), (16, 3, 50), 'hull')
+    s.box(H, 'cargo_pod', (-7, 9, -16), (14, 5, 36), 'pod')
+    s.box(H, 'pod_fairing', (-5, 10, -20), (10, 3, 4), 'pod')
+    # --- long, low nose
+    s.box(H, 'nose_1', (-9, 17, -36), (18, 10, 10), 'nose')
+    s.box(H, 'nose_2', (-7, 18, -44), (14, 8, 8), 'nose')
+    s.box(H, 'nose_3', (-5, 19, -50), (10, 6, 6), 'nose')
+    s.box(H, 'nose_4', (-3, 20, -54), (6, 3, 4), 'nose')
+    s.box(H, 'chin_light', (-2, 16, -42), (4, 2, 2), 'flood')
+    # --- raised tandem canopy: glazed bubble, sloped windscreen, aft fairing and dorsal spine
+    s.box(H, 'canopy', (-6, 31, -22), (12, 5, 18), 'canopy')
+    s.box(H, 'windscreen', (-5.5, -4, -12), (11, 4, 12), 'windscreen', pivot=(0, 36, -22), rot=(-28, 0, 0))
+    s.box(H, 'canopy_fairing', (-5, 31, -4), (10, 4, 12), 'hull')
+    s.box(H, 'spine', (-3, 31, 8), (6, 2, 18), 'hull')
+    # --- dorsal antenna with a strobe at the tip
+    s.box(H, 'antenna', (0, 33, 14), (1, 9, 1), 'antenna')
+    s.box(H, 'antenna_bar', (-3, 40, 13.5), (7, 1, 1), 'antenna')
+    s.box(H, 'antenna_strobe', (0, 42, 14), (1, 1, 1), 'beacon')
+    s.box(H, 'sensor_dome', (-2, 28, -28), (4, 2, 4), 'dome')
+    # --- RCS quads on the nose and tail
+    for side in (1, -1):
+        s.box(H, 'rcs', (9 if side > 0 else -11, 24, -34), (2, 2, 3), 'rcs')
+        s.box(H, 'rcs', (8 if side > 0 else -10, 28, 19), (2, 2, 3), 'rcs')
+    # --- twin engines with canted tail fins
+    for side in (1, -1):
+        cx = 7 * side
+        s.box(H, 'nacelle', (cx - 5, 16.5, 26), (10, 11, 10), 'nacelle')
+        s.box(H, 'bell_neck', (cx - 3, 19, 36), (6, 6, 2), 'bell')
+        s.box(H, 'bell_mid', (cx - 4, 18, 38), (8, 8, 2), 'bell')
+        s.box(H, 'bell_exit', (cx - 5, 17, 40), (10, 10, 3), 'bell_exit', lip=42)
+        fin = s.box(H, 'tail_fin', (-1, 0, 0), (2, 11, 11), 'fin', pivot=(cx + 2 * side, 27, 24),
+                    rot=(0, 0, -16 * side))
+        s.box(fin, 'tail_fin_tip', (-1, 11, 4.5), (2, 3, 6), 'fin')
+        s.box(fin, 'fin_strobe', (-1, 14, 7), (2, 1, 3), 'beacon')
+    # --- swept delta wings: six spanwise steps, leading edge swept back, straight trailing edge
+    lead = (-14, -10, -5, -1, 4, 8)
+    for side in (1, -1):
+        for k in range(6):
+            x0 = 10 + 3 * k
+            te = 30 - k
+            lo_x = x0 if side > 0 else -x0 - 3
+            s.box(H, 'wing', (lo_x, 17, lead[k]), (3, 2, te - lead[k]), 'wing', k=k, te=te)
+        tip = 28 if side > 0 else -30
+        s.box(H, 'wing_pod', (tip, 16, 10), (2, 4, 14), 'wingpod')
+        s.box(H, 'nav_light', (tip, 16, 7), (2, 4, 3), 'nav_red' if side > 0 else 'nav_green')
+        s.box(H, 'tip_strobe', (tip, 16, 24), (2, 3, 2), 'strobe_tip')
+    # --- tricycle landing gear (gear group), mounts on the hull
+    s.box(H, 'leg_mount', (-2, 15, -36), (4, 2, 4), 'mount')
+    strut = s.box('gear', 'leg_strut', (-1, -10, -1), (2, 10, 2), 'strut', pivot=(0, 17, -34))
+    s.box(strut, 'leg_piston', (-0.5, -6, -0.5), (1, 6, 1), 'piston', pivot=(0, -10, 0))
+    s.box(strut, 'leg_foot', (-2.5, -17, -2.5), (5, 1, 5), 'foot')
+    gamma, length, piston = 12.0, 10, 5
+    pivot_y = 1 + (length + piston) * math.cos(math.radians(gamma))
+    for side in (1, -1):
+        cx, zc = 13 * side, 12
+        s.box(H, 'leg_mount', (cx - 2, 15, zc - 2), (4, 2, 4), 'mount')
+        strut = s.box('gear', 'leg_strut', (-1, -length, -1), (2, length, 2), 'strut',
+                      pivot=(cx, pivot_y, zc), rot=(0, 0, gamma * side))
+        s.box(strut, 'leg_piston', (-0.5, -piston, -0.5), (1, piston, 1), 'piston', pivot=(0, -length, 0))
+        foot = s.frame(strut, 'leg_ankle', pivot=(0, -length - piston, 0), rot=(0, 0, -gamma * side))
+        s.box(foot, 'leg_foot', (-2.5, -1, -2.5), (5, 1, 5), 'foot')
+        s.box(foot, 'leg_foot_cap', (-1.5, 0, -1.5), (3, 1, 3), 'foot')
+    # --- plumes: four lift jets under the wing roots (down) and the two main engines (aft)
+    for jx, jz in KESTREL_JETS:
+        s.box('plume', 'plume_core', (-1, -9, -1), (2, 9, 2), 'plume_core', pivot=(jx, 17, jz))
+        s.box('plume', 'plume', (-2, -14, -2), (4, 14, 4), 'plume', pivot=(jx, 17, jz))
+    for side in (1, -1):
+        s.box('plume', 'plume_core', (-1.5, -14, -1.5), (3, 14, 3), 'plume_core', pivot=(7 * side, 22, 43),
+              rot=(-90, 0, 0))
+        s.box('plume', 'plume', (-3, -22, -3), (6, 22, 6), 'plume', pivot=(7 * side, 22, 43), rot=(-90, 0, 0))
+    s.paint = paint_kestrel
+    s.preview_scale = 4
+    return s
+
+
+# ------------------------------------------------------------------------------------------ Wayfarer
+
+WAYFARER_JETS = ((-18, -50), (18, -50), (-18, 52), (18, 52))
+WAYFARER_HATCH_Z = (-10, 12)
+
+
+def _window_row(c):
+    """Lit cabin windows along both sides of the main hull (a gap on the port side for the airlock)."""
+    if not (c.side and abs(c.n[0]) > 0.7):
+        return None
+    y, z = c.y, c.z
+    if c.n[0] > 0 and WAYFARER_HATCH_Z[0] - 4 <= z < WAYFARER_HATCH_Z[1] + 4:
+        return None
+    if not (-78 <= z < 74):
+        return None
+    k = math.floor((z + 78) / 12)
+    z0 = -78 + 12 * k
+    if 47 <= y < 53 and z0 <= z < z0 + 8:
+        if 48 <= y < 52 and z0 + 1 <= z < z0 + 7:
+            return 'glass'
+        return 'frame'
+    return None
+
+
+def paint_wayfarer(c):
+    m, x, y, z = c.mat, c.x, c.y, c.z
+    em = {}
+    if m == 'bell_exit' and c.facing(2, 1):
+        return round_nozzle(c, em), em
+    g = generic_parts(c, em)
+    if g is not None:
+        return g
+    side_x = c.side and abs(c.n[0]) > 0.7
+
+    if m in ('hull', 'hull_low', 'bridge', 'eng'):
+        lvl = 3 if m != 'hull_low' else 2
+        col = metal(c, HULL, lvl if not c.bottom else 2)
+        zi = hl(z)
+        if (c.side or c.top) and abs(c.n[2]) < 0.7:
+            if zi % 16 == 0:
+                col = HULL[1]                       # frame seams every 16 texels
+            elif zi % 16 == 1 and c.side:
+                col = HULL[4]
+            elif zi % 16 == 15 and c.side and hl(y) % 4 == 0:
+                col = HULL[2]                       # rivet rows
+        if side_x and hl(y) == 57:
+            col = HULL[1]                           # longitudinal seam under the shoulder
+        if side_x and m in ('hull', 'eng', 'bridge'):
+            if 42 <= y < 46:
+                col = TEAL[3] if hl(y) == 45 else TEAL[2]   # cheat line
+            elif 41 <= y < 42:
+                col = ORANGE[2]                     # pinstripe
+            elif 27 <= y < 30:
+                col = NAVY[2] if hl(y) != 29 else NAVY[3]   # boot-top band
+        if m == 'hull_low' and side_x:
+            col = NAVY[1] if hl(y) % 5 == 0 else NAVY[2]    # navy lower hull
+        if c.facing(2, -1) and m != 'bridge' and 42 <= y < 46:
+            col = TEAL[3] if hl(y) == 45 else TEAL[2]
+        if m == 'hull' and side_x and registration(c, 'WF-03', -74 if c.n[0] > 0 else 36, 40, 2):
+            col = NAVY[2]
+        if m == 'hull':
+            w = _window_row(c)
+            if w == 'glass':
+                em['lights'] = GLOW_WINDOW
+                return (GLASS[3] if hl(y) == 51 else GLASS[1]), em
+            if w == 'frame':
+                return STEEL_DARK[2], em
+        if c.top and m in ('hull', 'eng'):
+            if abs(x) < 26 and hl(z) % 8 == 0 and y > 70:
+                col = HULL[2]                       # crown deck plates
+            if y > 70 and hl(abs(x)) == 22 and hl(z) % 4 < 2:
+                col = hazard(c, a=hl(z), b=0, width=1)   # walkway edge marks
+        if m == 'eng' and side_x and 47 <= y < 55:
+            col = STEEL_DARK[3] if hl(z) % 3 else STEEL_DARK[1]   # engineering louvres
+        if m == 'eng' and side_x and hl(y) in (33, 34) and hl(z) % 6 < 3:
+            col = hazard(c, a=hl(z), b=hl(y), width=1)
+        if m == 'bridge':
+            in_band = 38 <= y < 58 and z < -84 and not c.bottom
+            if in_band and (c.side or c.facing(2, -1)) or (c.top and z < -98 and y > 50):
+                u = side_u(c) if c.side else x
+                frame = (hl(u) % 8 == 0) or hl(y) == 47 or (c.top and hl(z) % 6 == 0)
+                if frame:
+                    return metal(c, HULL, 3, bevel=False), em
+                em['lights'] = GLOW_WINDOW
+                return glass(c), em
+        return col, em
+
+    if m == 'tiles':
+        return tile_belly(c, em, WAYFARER_JETS, jet_r=4)
+
+    if m == 'sponson':
+        col = metal(c, HULL, 3)
+        if side_x:
+            if c.j == 1:
+                col = ORANGE[2]
+            if 3 <= c.j <= c.fh - 3 and hl(z) % 4 == 0:
+                col = STEEL_DARK[2]
+        if c.facing(2, -1) or c.facing(2, 1):
+            col = STEEL_DARK[3] if c.j % 2 else STEEL_DARK[2]
+        return col, em
+
+    if m == 'spine':
+        col = metal(c, HULL, 3)
+        if c.side and c.j == c.fh - 1:
+            col = HULL[1]
+        if c.top and abs(x) < 1:
+            col = TEAL[2]
+        if c.top and hl(z) % 10 == 0:
+            col = HULL[2]
+        return col, em
+
+    if m == 'dock_ring':
+        col = metal(c, STEEL_DARK, 3)
+        if c.top:
+            cx_, cz_ = 0, c.tags.get('cz', 0)
+            r = math.hypot(x - cx_, z - cz_)
+            if r < 3.5:
+                col = HULL[3] if r < 2.5 else STEEL_DARK[1]
+            elif r < 5.5:
+                col = ORANGE[2] if int((math.degrees(math.atan2(z - cz_, x)) + 360) // 45) % 2 else STEEL_DARK[2]
+        return col, em
+
+    if m == 'airlock':
+        if not c.facing(0, 1):
+            return metal(c, STEEL_DARK, 2), em
+        i, j, fw, fh = c.i, c.j, c.fw, c.fh
+        if i <= 1 or i >= fw - 2 or j <= 1 or j >= fh - 2:
+            return hazard(c), em
+        if i == 2 or i == fw - 3 or j == 2 or j == fh - 3:
+            return STEEL_DARK[1], em
+        col = HULL[3] if i > 3 and j > 3 else HULL[2]
+        if i == fw // 2:
+            col = HULL[1]                            # door split
+        if 5 <= j <= 8 and (fw // 2 - 4 <= i <= fw // 2 - 2 or fw // 2 + 2 <= i <= fw // 2 + 4):
+            col = GLASS[3] if j == 5 else GLASS[1]
+            em['lights'] = GLOW_WINDOW
+        if j == fh - 8 and i in (fw // 2 - 1, fw // 2 + 1):
+            col = TEAL[3]
+            em['lights'] = (40, 200, 170, 255)
+        if j == fh - 5:
+            col = STEEL_DARK[2]
+        return col, em
+
+    if m == 'airlock_sign':
+        em['lights'] = (60, 220, 120, 255)
+        return SH_GREEN_LIGHT if c.facing(0, 1) else STEEL_DARK[2], em
+
+    if m == 'nacelle':
+        col = metal(c, HULL, 3)
+        if c.side and c.j in (2, 3):
+            col = ORANGE[2] if c.j == 2 else ORANGE[1]
+        if c.facing(2, 1) or c.facing(2, -1):
+            col = STEEL_DARK[2] if (c.i in (0, c.fw - 1) or c.j in (0, c.fh - 1)) else STEEL_DARK[1]
+        return col, em
+
+    if m == 'strut_big':
+        col = metal(c, STEEL_DARK, 3, bevel=False)
+        if c.side and c.j in (2, 3):
+            col = ORANGE[2] if (c.i + c.j) % 2 == 0 else STEEL_DARK[0]
+        return col, em
+
+    if m == 'mast':
+        return (STEEL[4] if c.j == 0 else STEEL[2]), em
+
+    raise KeyError(m)
+
+
+def round_nozzle(c, em):
+    """A large engine exit seen end-on: a round rolled rim inside the square bell, dark interior, glowing throat."""
+    cx, cy = (c.fw - 1) / 2, (c.fh - 1) / 2
+    r = math.hypot(c.i - cx, c.j - cy)
+    rim = cx
+    if r > rim + 0.4:
+        return BELL[2] if (c.i + c.j) % 2 else BELL[1]      # square corners of the bell
+    if r > rim - 1.2:
+        return BELL[4] if (c.i - cx) + (c.j - cy) < 0 else BELL[3]
+    if r > rim - 2.2:
+        return BELL[1]
+    if r < rim * 0.32:
+        em['thrust'] = (255, 220, 140, 255)
+        return BELL[1]
+    if r < rim * 0.5:
+        em['thrust'] = (200, 90, 30, 255)
+        return BELL[0]
+    return BLACK
+
+
+SH_GREEN_LIGHT = hexc('8ff0a0')
+
+# Main hull cross-section (half width, y0, y1) from keel to crown: an octagon-like, rounded profile.
+WAYFARER_PROFILE = [(24, 14, 18, 'tiles'), (36, 18, 22, 'hull_low'), (44, 22, 27, 'hull_low'), (50, 27, 58, 'hull'),
+                    (46, 58, 64, 'hull'), (38, 64, 69, 'hull'), (26, 69, 73, 'hull')]
+
+
+def _section(s, name, z0, depth, sw, sh, mats=None, cy=44):
+    """One hull section: the profile scaled by sw (width) and sh (height, about y = cy)."""
+    for k, (hw, y0, y1, mat) in enumerate(WAYFARER_PROFILE):
+        w = int(round(hw * sw))
+        a = int(round(cy + (y0 - cy) * sh))
+        b = int(round(cy + (y1 - cy) * sh))
+        if w < 3 or b <= a:
+            continue
+        mat = mats(k, mat) if mats else mat
+        s.box('hull', f'{name}_{k}', (-w, a, z0), (2 * w, b - a, depth), mat)
+
+
+def build_wayfarer():
+    """Deep-space exploration vessel (about 7 x 5 x 15 blocks): a long rounded hull that tapers into a glazed bridge
+    with panoramic windows at the nose and into an engineering section with three large engines at the stern; lit
+    cabin windows down both sides, a docking airlock on the port side, radiator fins, floodlights, a dorsal spine with
+    a docking ring, four landing struts plus a nose strut. Registration WF-03."""
+    s = Ship('wayfarer', 'Wayfarer deep-space vessel')
+    H = 'hull'
+
+    def bow(k, mat):
+        return 'hull_low' if mat == 'tiles' or k <= 2 else 'bridge'
+
+    def stern(k, mat):
+        return 'hull_low' if k <= 2 else 'eng'
+    # --- main hull, bow (four tapering sections, glazed) and stern (two tapering sections)
+    _section(s, 'hull', -84, 164, 1.0, 1.0)
+    _section(s, 'bow_1', -96, 12, 0.92, 0.94, bow)
+    _section(s, 'bow_2', -106, 10, 0.82, 0.86, bow)
+    _section(s, 'bow_3', -114, 8, 0.68, 0.74, bow)
+    _section(s, 'bow_4', -119, 5, 0.5, 0.56, bow)
+    _section(s, 'stern_1', 80, 12, 0.94, 0.95, stern)
+    _section(s, 'stern_2', 92, 10, 0.86, 0.9, stern)
+    # --- three large engines
+    engines = ((0, 51, 24), (26, 36, 22), (-26, 36, 22))
+    for cx, cy, size in engines:
+        h = size // 2
+        s.box(H, 'engine_mount', (cx - h, cy - h, 102), (size, size, 3), 'nacelle')
+        s.box(H, 'bell_neck', (cx - h + 4, cy - h + 4, 105), (size - 8, size - 8, 3), 'bell')
+        s.box(H, 'bell_mid', (cx - h + 2, cy - h + 2, 108), (size - 4, size - 4, 4), 'bell')
+        s.box(H, 'bell_exit', (cx - h, cy - h, 112), (size, size, 5), 'bell_exit', lip=115)
+    # --- radiator fins: two canted dorsal panels over engineering, two flat side panels
+    for side in (1, -1):
+        s.box(H, 'radiator', (-1, 0, 0), (2, 10, 20), 'radiator', pivot=(20 * side, 68, 79), rot=(0, 0, -30 * side))
+        s.box(H, 'radiator_side', (50 if side > 0 else -56, 36, 82), (6, 2, 18), 'radiator')
+    # --- side sponsons (equipment fairings) aft of the airlock
+    for side in (1, -1):
+        s.box(H, 'sponson', (50 if side > 0 else -54, 29, 24), (4, 9, 48), 'sponson')
+    # --- port airlock (x+) near the middle, with a green "ready" lamp above
+    s.box(H, 'airlock', (50, 29, WAYFARER_HATCH_Z[0]), (3, 24, WAYFARER_HATCH_Z[1] - WAYFARER_HATCH_Z[0]), 'airlock')
+    s.box(H, 'airlock_lamp', (50, 55, 0), (2, 2, 2), 'airlock_sign')
+    # --- dorsal spine with a docking ring, sensor dome, comms mast with strobe, aft strobe
+    s.box(H, 'spine', (-8, 73, -64), (16, 3, 120), 'spine')
+    s.box(H, 'dock_ring', (-7, 76, -28), (14, 2, 14), 'dock_ring', cz=-21)
+    s.box(H, 'sensor_dome', (-5, 76, 24), (10, 2, 10), 'dome')
+    s.box(H, 'mast', (-1, 76, -52), (2, 3, 2), 'mast')
+    s.box(H, 'mast_strobe', (-1, 79, -52), (2, 1, 2), 'beacon')
+    s.box(H, 'aft_strobe', (-1, 73, 74), (2, 2, 4), 'beacon')
+    # --- navigation lights (red port, green starboard) and floodlights
+    s.box(H, 'nav_light', (50, 46, -82), (2, 3, 4), 'nav_red')
+    s.box(H, 'nav_light', (-52, 46, -82), (2, 3, 4), 'nav_green')
+    for side in (1, -1):
+        s.box(H, 'floodlight', (14 * side - 3, 20, -100), (6, 3, 3), 'flood')
+        s.box(H, 'floodlight', (22 * side - 3, 73, -84), (6, 2, 3), 'flood')
+        s.box(H, 'rcs', (50 if side > 0 else -52, 60, -70), (2, 3, 4), 'rcs')
+        s.box(H, 'rcs', (46 if side > 0 else -48, 60, 84), (2, 3, 4), 'rcs')
+    # --- landing struts (gear group): four splayed main struts and a nose strut
+    gamma, length, piston = 14.0, 10, 6
+    pivot_y = 3 + (length + piston) * math.cos(math.radians(gamma))
+    for side in (1, -1):
+        for zc in (-56, 56):
+            cx = 30 * side
+            s.box(H, 'leg_mount', (cx - 4, pivot_y - 1, zc - 4), (8, 3, 8), 'mount')
+            strut = s.box('gear', 'leg_strut', (-2, -length, -2), (4, length, 4), 'strut_big',
+                          pivot=(cx, pivot_y, zc), rot=(0, 0, gamma * side))
+            s.box(strut, 'leg_piston', (-1, -piston, -1), (2, piston, 2), 'piston', pivot=(0, -length, 0))
+            foot = s.frame(strut, 'leg_ankle', pivot=(0, -length - piston, 0), rot=(0, 0, -gamma * side))
+            s.box(foot, 'leg_foot', (-5, -3, -5), (10, 2, 10), 'foot')
+            s.box(foot, 'leg_foot_cap', (-3, -1, -3), (6, 1, 6), 'foot')
+    s.box(H, 'leg_mount', (-4, 19, -95.5), (8, 2, 7), 'mount')
+    strut = s.box('gear', 'leg_strut', (-2, -11, -2), (4, 11, 4), 'strut_big', pivot=(0, 20.5, -92))
+    s.box(strut, 'leg_piston', (-1, -7, -1), (2, 7, 2), 'piston', pivot=(0, -11, 0))
+    s.box(strut, 'leg_foot', (-4, -20.5, -4), (8, 2, 8), 'foot')
+    # --- plumes: four belly lift jets (down) and the three main engines (aft)
+    for jx, jz in WAYFARER_JETS:
+        s.box('plume', 'plume_core', (-2, -12, -2), (4, 12, 4), 'plume_core', pivot=(jx, 14, jz))
+        s.box('plume', 'plume', (-3, -18, -3), (6, 18, 6), 'plume', pivot=(jx, 14, jz))
+    for cx, cy, size in engines:
+        s.box('plume', 'plume_core', (-4, -30, -4), (8, 30, 8), 'plume_core', pivot=(cx, cy, 117), rot=(-90, 0, 0))
+        s.box('plume', 'plume', (-8, -46, -8), (16, 46, 16), 'plume', pivot=(cx, cy, 117), rot=(-90, 0, 0))
+    s.paint = paint_wayfarer
+    s.preview_scale = 2
     return s
 
 
@@ -736,15 +1323,18 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * Exterior geometry of the Skylark shuttle.
+ * Exterior geometry of the spacecraft: {{@link #skylark()}} (lander shuttle), {{@link #kestrel()}} (exploration shuttle)
+ * and {{@link #wayfarer()}} (deep-space vessel).
  *
  * <p><b>GENERATED by {{@code tools/art/generate_ship_textures.py}} — do not edit by hand.</b> The same script paints
- * the matching UV atlas and emissive layers ({{@code textures/entity/skylark*.png}}), so change the geometry there and
- * re-run it.
+ * the matching UV atlases and emissive layers ({{@code textures/entity/<ship>{{,_lights,_strobe,_thrust}}.png}}), so
+ * change the geometry there and re-run it.
  *
- * <p>The mesh has three top-level groups: {{@code hull}} (always drawn), {{@code gear}} (landing legs, translated up
- * by the spacecraft model to retract them in flight) and {{@code plume}} (engine exhaust, drawn only in the
- * additive thrust pass). Coordinates are model space: x = port, -y = up (the contact plane is y = 0), -z = nose.
+ * <p>Every mesh has the same three top-level groups: {{@code hull}} (always drawn), {{@code gear}} (landing legs,
+ * translated up by the spacecraft model to retract them in flight) and {{@code plume}} (engine exhaust, drawn only in
+ * the additive thrust pass; each direct child is one jet whose y scale is the plume length, pivoted at its nozzle -
+ * downward lift jets and, on the Kestrel and Wayfarer, main-engine jets rotated to point aft). Coordinates are model
+ * space: x = port, -y = up (the contact plane is y = 0), -z = nose.
  */
 public final class ShipGeometry {{
 
@@ -867,20 +1457,22 @@ def label(img, text, colour=(40, 46, 54)):
 
 
 def preview(ship, tex, emiss):
+    k = ship.preview_scale
     views = [
-        ('front', (0, 0, 1), 5),
-        ('port side', (1, 0, 0), 5),
-        ('top', (0, 1, 0), 5),
-        ('three quarter', (1.0, 0.75, 1.2), 5),
-        ('aft three quarter', (-1.0, 0.55, -1.2), 5),
+        ('front', (0, 0, 1), k),
+        ('port side', (1, 0, 0), k),
+        ('top', (0, 1, 0), k),
+        ('three quarter', (1.0, 0.75, 1.2), k),
+        ('aft three quarter', (-1.0, 0.55, -1.2), k),
     ]
     day = [label(render_view(ship, tex, emiss, t, s), n) for n, t, s in views]
     night = [
-        label(render_view(ship, tex, emiss, (1.0, 0.75, 1.2), 5, night=True), 'night', (150, 160, 170)),
-        label(render_view(ship, tex, emiss, (1.0, -0.35, 1.2), 5, night=True, show_plume=True), 'thrust',
+        label(render_view(ship, tex, emiss, (1.0, 0.75, 1.2), k, night=True), 'night', (150, 160, 170)),
+        label(render_view(ship, tex, emiss, (1.0, -0.35, 1.2), k, night=True, show_plume=True), 'thrust',
               (150, 160, 170)),
     ]
-    atlas = tex.resize((tex.width * 3, tex.height * 3), Image.NEAREST)
+    zoom = 3 if tex.width <= 256 else (2 if tex.width <= 512 else 1)
+    atlas = tex.resize((tex.width * zoom, tex.height * zoom), Image.NEAREST)
     checker = Image.new('RGBA', atlas.size, (60, 64, 70, 255))
     cp = checker.load()
     for yy in range(0, atlas.height, 12):
@@ -894,7 +1486,7 @@ def preview(ship, tex, emiss):
     em_sum = Image.new('RGBA', tex.size, (0, 0, 0, 255))
     for k in LAYERS:
         em_sum = Image.fromarray(np.clip(np.asarray(em_sum).astype(int) + np.asarray(emiss[k]).astype(int) * np.array([1, 1, 1, 0]), 0, 255).astype(np.uint8))
-    em_big = em_sum.resize((tex.width * 3, tex.height * 3), Image.NEAREST).convert('RGB')
+    em_big = em_sum.resize((tex.width * zoom, tex.height * zoom), Image.NEAREST).convert('RGB')
 
     rows = [day[:3], day[3:] + night, [checker.convert('RGB'), em_big]]
     pad = 10
@@ -924,7 +1516,8 @@ def preview(ship, tex, emiss):
 
 # Coplanar pairs that were checked and are never visible (sealed inside other geometry).
 HIDDEN_COPLANAR = {
-    ('chin', 'nose_1'),             # aft faces at z=-16, inside the fuselage
+    ('chin', 'nose_1'),             # Skylark: aft faces at z=-16, inside the fuselage
+    ('leg_mount', 'leg_strut'),     # Kestrel nose gear: top faces at y=17, sealed by the nose underside
 }
 
 
@@ -962,7 +1555,7 @@ def main():
     os.makedirs(TEX_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(JAVA_OUT), exist_ok=True)
     os.makedirs(DOC_DIR, exist_ok=True)
-    built = [(build_skylark(), 'skylark')]
+    built = [(build_skylark(), 'skylark'), (build_kestrel(), 'kestrel'), (build_wayfarer(), 'wayfarer')]
     for ship, _ in built:
         tex, emiss = generate(ship)
         tex.save(os.path.join(TEX_DIR, f'{ship.key}.png'))
@@ -974,6 +1567,7 @@ def main():
         for w in warn:
             print(f'  z-fight: {w}')
     write_java(built)
+    # the Skylark must stay byte-for-byte what the client was built against
     print(f'wrote {os.path.relpath(JAVA_OUT, ROOT)}')
 
 

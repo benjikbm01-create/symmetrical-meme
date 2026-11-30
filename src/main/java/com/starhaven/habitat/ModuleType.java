@@ -2,31 +2,55 @@ package com.starhaven.habitat;
 
 import com.starhaven.registry.ModItems;
 import net.minecraft.core.Direction;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 import java.util.List;
 
+import static net.minecraft.core.Direction.*;
+
 /**
  * Prefabricated habitat modules. Sizes are exterior sizes in the module's local frame (X = width, Z = length, Y =
- * height); every module has a 1-block hull all round and a floor at local y = 0. Ports are 3x3 openings at local
- * y = 1..3 centred on a wall; two modules connect when a port of one faces a port of the other.
+ * height); every module has a 1-block hull all round and a floor at local y = 0 (the foundation is just a deck).
+ * Ports are 3x3 openings centred on a wall; two modules connect when a port of one faces a port of the other.
  */
 public enum ModuleType {
-    ROOM(9, 6, 9, 2_000, List.of(
-        new Port(Direction.NORTH, 4), new Port(Direction.SOUTH, 4), new Port(Direction.WEST, 4), new Port(Direction.EAST, 4)),
+    ROOM(9, 6, 9, 2_000, null, List.of(port(NORTH, 4), port(SOUTH, 4), port(WEST, 4), port(EAST, 4)),
         List.of(new Cost(ModItems.STRUCTURAL_PANEL, 10), new Cost(Items.GLASS, 4), new Cost(Items.COPPER_INGOT, 2))),
-    CORRIDOR(5, 5, 7, 600, List.of(new Port(Direction.NORTH, 2), new Port(Direction.SOUTH, 2)),
+    LARGE_ROOM(13, 7, 13, 4_500, "research_life_support", List.of(port(NORTH, 6), port(SOUTH, 6), port(WEST, 6), port(EAST, 6)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 18), new Cost(Items.GLASS, 8), new Cost(Items.COPPER_INGOT, 4))),
+    CORRIDOR(5, 5, 7, 600, null, List.of(port(NORTH, 2), port(SOUTH, 2)),
         List.of(new Cost(ModItems.STRUCTURAL_PANEL, 4), new Cost(Items.GLASS, 2))),
-    AIRLOCK(5, 5, 5, 400, List.of(new Port(Direction.NORTH, 2)),
+    GLASS_CORRIDOR(5, 5, 7, 600, null, List.of(port(NORTH, 2), port(SOUTH, 2)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 3), new Cost(Items.GLASS, 10))),
+    CORNER(5, 5, 5, 300, null, List.of(port(NORTH, 2), port(EAST, 2)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 3), new Cost(Items.GLASS, 1))),
+    T_JUNCTION(5, 5, 5, 300, null, List.of(port(NORTH, 2), port(EAST, 2), port(WEST, 2)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 4), new Cost(Items.GLASS, 1))),
+    CROSS_JUNCTION(5, 5, 5, 300, null, List.of(port(NORTH, 2), port(EAST, 2), port(SOUTH, 2), port(WEST, 2)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 4))),
+    VERTICAL_CONNECTOR(5, 10, 5, 900, null, List.of(port(NORTH, 2), new Port(SOUTH, 2, 6)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 8), new Cost(Items.GLASS, 2), new Cost(Items.LADDER, 4))),
+    AIRLOCK(5, 5, 5, 400, null, List.of(port(NORTH, 2)),
         List.of(new Cost(ModItems.STRUCTURAL_PANEL, 6), new Cost(Items.GLASS, 2), new Cost(Items.COPPER_INGOT, 2))),
-    OBSERVATION(9, 6, 9, 2_000, List.of(
-        new Port(Direction.NORTH, 4), new Port(Direction.SOUTH, 4), new Port(Direction.WEST, 4), new Port(Direction.EAST, 4)),
-        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 8), new Cost(Items.GLASS, 16), new Cost(Items.COPPER_INGOT, 2)));
+    OBSERVATION(9, 6, 9, 2_000, null, List.of(port(NORTH, 4), port(SOUTH, 4), port(WEST, 4), port(EAST, 4)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 8), new Cost(Items.GLASS, 16), new Cost(Items.COPPER_INGOT, 2))),
+    GREENHOUSE(9, 6, 9, 2_000, "research_life_support", List.of(port(NORTH, 4), port(SOUTH, 4), port(WEST, 4), port(EAST, 4)),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 8), new Cost(Items.GLASS, 20), new Cost(Items.COPPER_INGOT, 2))),
+    FOUNDATION(15, 1, 15, 0, null, List.of(),
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 12)));
 
-    /** A connection opening on the local wall facing {@code side}, centred at {@code offset} along that wall. */
-    public record Port(Direction side, int offset) {}
+    private static Port port(Direction side, int offset) {
+        return new Port(side, offset, 1);
+    }
+
+    /**
+     * A 3x3 connection opening on the local wall facing {@code side}, centred at {@code offset} along that wall, with
+     * its bottom row at local y = {@code level}.
+     */
+    public record Port(Direction side, int offset, int level) {}
 
     public record Cost(Item item, int count) {}
 
@@ -37,8 +61,11 @@ public enum ModuleType {
     public final int airCapacity;
     public final List<Port> ports;
     public final List<Cost> costs;
+    /** Discovery/research id that unlocks this module, or null (available from the start). */
+    @Nullable public final String requires;
 
-    ModuleType(int width, int height, int length, int airCapacity, List<Port> ports, List<Cost> costs) {
+    ModuleType(int width, int height, int length, int airCapacity, @Nullable String requires, List<Port> ports, List<Cost> costs) {
+        this.requires = requires;
         this.width = width;
         this.height = height;
         this.length = length;
@@ -57,6 +84,11 @@ public enum ModuleType {
 
     public Component description() {
         return Component.translatable("module.starhaven." + id() + ".desc");
+    }
+
+    /** Pressurised modules hold air; the foundation is an open deck. */
+    public boolean pressurised() {
+        return airCapacity > 0;
     }
 
     public static ModuleType byId(String id) {
