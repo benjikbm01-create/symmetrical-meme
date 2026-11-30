@@ -13,8 +13,13 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runGametest           # GameTests (src/gametest), report build/gametest/junit.xml
 ./gradlew runSelftest1          # real-world survival-loop test (needs build/selftest/{eula.txt,server.properties})
 ./gradlew runSelftest2          # same world after a restart: persistence checks
+./gradlew runSelftest3          # Stage 2 loop (on a world left by phase 1, ideally from the Stage 1 build)
+./gradlew runSelftest4          # Stage 2 after a restart
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first)
 python3 tools/art/generate_textures.py                              # regenerate textures + docs/art/contact_sheet.png
+python3 tools/art/generate_textures_stage2.py                       # Stage 2 textures/models + contact_sheet_stage2.png
+python3 tools/art/generate_ship_textures.py                         # ship models (Skylark, Kestrel, Wayfarer) + ShipGeometry.java
+python3 tools/audio/generate_audio.py                               # sound effects + music (ffmpeg/libvorbis)
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 

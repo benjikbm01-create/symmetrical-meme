@@ -604,12 +604,6 @@ final class Stage2Loop {
             Destination back = Destination.dock(d2, Planets.EARTH_ORBIT);
             var problem = kestrel.launchProblem(back);
             t.note("Kestrel on the Moon at " + kestrel.blockPosition() + ", fuel " + kestrel.fuel());
-            Vec3 at = Docks.park(d2.pos, d2.facing, ShipClass.KESTREL);
-            AABB box = Docks.footprint(at, Docks.parkYaw(d2.facing), ShipClass.KESTREL, 3);
-            t.note("dock 2 pad " + box + ": noCollision=" + orbit().noCollision(box) + ", entities=" + orbit().getEntities(null, box.inflate(0.2)));
-            for (BlockPos bp : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-                if (!orbit().getBlockState(bp).getCollisionShape(orbit(), bp).isEmpty()) { t.note("  solid in pad: " + bp + " " + orbit().getBlockState(bp)); break; }
-            }
             Panels.act(t.pilot, Panels.NAV, ref, "launch", back.encode());
             check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "launching back to dock 2: " + (problem == null ? "?" : problem.getString()));
         });
@@ -624,7 +618,7 @@ final class Stage2Loop {
         t.run("farming: a tray inside the station grows wheat, one outside in vacuum does not", () -> {
             ServerLevel o = orbit();
             trayInside = ModuleLayout.toWorld(room.type, room.rotation, room.min, 6, 1, 6);
-            trayOutside = station.centre.offset(-3, 1, 6);
+            trayOutside = station.centre.offset(6, 1, 0); // open deck, outside every module
             BlockPos in = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 4);
             t.moveTo(t.pilot, o, in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0);
             placeOn(t.pilot, ModItems.HYDROPONIC_TRAY, trayInside.below(), ModBlocks.HYDROPONIC_TRAY);
