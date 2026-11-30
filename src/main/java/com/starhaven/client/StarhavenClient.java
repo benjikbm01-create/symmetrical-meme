@@ -73,16 +73,22 @@ public final class StarhavenClient implements ClientModInitializer {
             ModBlocks.HYDROPONIC_TRAY, ModBlocks.SALVAGE_DEBRIS, ModBlocks.LOCKER);
 
         ShipRenderers.init();
+        com.starhaven.client.sky.celestial.SkyProfiles.init();
         MoonSky.init();
         com.starhaven.client.sky.OrbitSky.init();
         com.starhaven.client.sky.MarsSky.init();
         com.starhaven.client.stage3.Stage3Client.init();
         com.starhaven.client.vehicle.VehicleRenderers.init();
-        HudRenderCallback.EVENT.register(com.starhaven.client.stage3.Stage3Hud::render);
+
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
             net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyBindingHelper.registerKeyBinding(ROTATE);
-        HudRenderCallback.EVENT.register(StarhavenHud::render);
+        // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
+        HudRenderCallback.EVENT.register((g, delta) -> {
+            com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
+            StarhavenHud.render(g, delta);
+            com.starhaven.client.stage3.Stage3Hud.render(g, delta);
+        });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {

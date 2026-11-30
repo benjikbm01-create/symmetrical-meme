@@ -33,7 +33,8 @@ public final class MoonSky {
 
     public static void init() {
         DimensionRenderingRegistry.registerDimensionEffects(Starhaven.id("moon"), new Effects());
-        DimensionRenderingRegistry.registerSkyRenderer(Planets.MOON_KEY, MoonSky::render);
+        DimensionRenderingRegistry.registerSkyRenderer(Planets.MOON_KEY, c -> com.starhaven.client.sky.celestial.CelestialRenderer.render("moon", c,
+            com.starhaven.client.sky.celestial.CelestialRenderer.Conditions.CLEAR));
         DimensionRenderingRegistry.registerCloudRenderer(Planets.MOON_KEY, context -> {});
         DimensionRenderingRegistry.registerWeatherRenderer(Planets.MOON_KEY, context -> {});
     }

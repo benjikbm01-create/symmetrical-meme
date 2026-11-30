@@ -55,9 +55,8 @@ public final class StarhavenHud {
         if (!show || player.isCreative() || player.isSpectator()) return;
         Font font = mc.font;
         int w = 96;
-        int x = g.guiWidth() / 2 + 98;
-        int y = g.guiHeight() - 22;
-        if (x + w > g.guiWidth() - 2) x = g.guiWidth() - w - 2;
+        int x = HudSlots.rightX();
+        int y = HudSlots.takeRight(26) + 13;          // label line, then the bar
 
         Component label;
         int labelColor;
@@ -97,24 +96,25 @@ public final class StarhavenHud {
     private static void hazards(GuiGraphics g, Minecraft mc, LocalPlayer player, long time) {
         if (player.isCreative() || player.isSpectator()) return;
         Font font = mc.font;
-        int x = Math.min(g.guiWidth() / 2 + 98, g.guiWidth() - 98);
-        int y = g.guiHeight() - 46;
+        int x = HudSlots.rightX();
         int f = ClientState.envFlags;
+        int maxW = Math.max(HudSlots.RIGHT_W, g.guiWidth() - x - 3);
+        // each line takes its own slot above the oxygen block, so nothing overlaps
         if ((f & 1) != 0) {
-            g.drawString(font, Component.translatable("hud.starhaven.cold"), x, y, 0xFF8FD3FF, true);
-            y -= 10;
+            g.drawString(font, UiTheme.fit(font, Component.translatable("hud.starhaven.cold").getString(), maxW), x, HudSlots.takeRight(10), 0xFF8FD3FF, true);
         }
         if ((f & 2) != 0 || ClientState.radiation > 0) {
             int dose = ClientState.radiation;
             int color = dose >= 300 ? ((time / 8) % 2 == 0 ? UiTheme.NO_GO : 0xFFFFFFFF) : dose >= 150 ? UiTheme.ORANGE : 0xFFE6E05A;
-            g.drawString(font, Component.translatable("hud.starhaven.radiation", dose * 100 / 300), x, y, color, true);
-            y -= 10;
+            g.drawString(font, UiTheme.fit(font, Component.translatable("hud.starhaven.radiation", dose * 100 / 300).getString(), maxW),
+                x, HudSlots.takeRight(10), color, true);
         }
         if ((f & 4) != 0) {
-            g.drawString(font, Component.translatable("hud.starhaven.eva"), x, y, UiTheme.CYAN, true);
-            y -= 10;
+            g.drawString(font, UiTheme.fit(font, Component.translatable("hud.starhaven.eva").getString(), maxW), x, HudSlots.takeRight(10), UiTheme.CYAN, true);
         }
-        if ((f & 8) != 0) g.drawString(font, Component.translatable("hud.starhaven.lamp"), x, y, 0xFFFFF1C8, true);
+        if ((f & 8) != 0) {
+            g.drawString(font, UiTheme.fit(font, Component.translatable("hud.starhaven.lamp").getString(), maxW), x, HudSlots.takeRight(10), 0xFFFFF1C8, true);
+        }
     }
 
     /** Aboard a vessel: where it is, its state, fuel, battery and hull. */
@@ -183,16 +183,22 @@ public final class StarhavenHud {
         }
         Font font = mc.font;
         String id = ClientState.currentHint;
-        int w = 190;
-        int x = g.guiWidth() - w - 6;
-        int y = 6;
+        // top left: vanilla's toasts (advancements, recipes) stack on the right, the compass and storm banner sit in
+        // the middle; on narrow screens the card goes below them
+        int w = Math.min(190, g.guiWidth() / 2 - 104);
+        int x = 6;
+        int y = ClientState.vessel != null ? 58 : 6;
+        if (w < 120) {
+            w = Math.min(190, g.guiWidth() - 12);
+            y += 44;
+        }
         Component title = Component.translatable("hint.starhaven." + id + ".title");
         Component text = Component.translatable("hint.starhaven." + id + ".text");
         int lines = font.split(text, w - 12).size();
         int h = 22 + lines * 10;
         long age = time - ClientState.hintShownAt;
         int slide = age < 6 ? (int) ((6 - age) * 30) : age > HINT_TICKS - 6 ? (int) ((age - (HINT_TICKS - 6)) * 30) : 0;
-        x += slide;
+        x -= slide;                                           // slides in from the left edge
         g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFFFFFFFF);
         g.fill(x, y, x + w, y + h, 0xE6102030);
         g.fill(x, y, x + 3, y + h, UiTheme.TEAL);

@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -23,6 +24,8 @@ public class RoverEntity extends VehicleEntity {
     private double speed;
     /** Wheel roll angle for the renderer (radians). */
     public float wheelRoll, wheelRollO;
+    /** Suspension for the renderer (client): body pitch and roll following the ground under the wheels, and a bob. */
+    public float bodyPitch, bodyPitchO, bodyRoll, bodyRollO, bob, bobO;
 
     public RoverEntity(EntityType<? extends RoverEntity> type, Level level) {
         super(type, level);
@@ -73,9 +76,10 @@ public class RoverEntity extends VehicleEntity {
             double moved = new Vec3(getX() - xo, 0, getZ() - zo).length();
             double dir = Vec3.directionFromRotation(0, getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo));
             wheelRoll += (float) (Math.signum(dir) * moved / 0.55);     // wheel radius ~0.55 blocks
+            suspension(moved);
         } else if (driver() != null && tickCount % 40 == 0 && Math.abs(getX() - xo) + Math.abs(getZ() - zo) > 0.02) {
-            // motor hum while it moves (movement is client-driven, so look at the position change)
-            level().playSound(null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.6f, 1.0f);
+            // motor hum for everyone else while it moves (the driver hears a continuous loop on the client)
+            level().playSound(driver() instanceof Player p ? p : null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.6f, 1.0f);
         }
         if (!level().isClientSide() && driver() instanceof ServerPlayer sp && has(VehicleUpgrade.SCANNER_MAST) && tickCount % 40 == 0) {
             com.starhaven.explore.Detector.mastPing(sp, this);
@@ -84,6 +88,32 @@ public class RoverEntity extends VehicleEntity {
             && tickCount % 20 == 0 && level().getMaxLocalRawBrightness(blockPosition().above()) < 8) {
             sp.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 15 * 20, 0, true, false, false));
         }
+    }
+
+    /** Ground height under a wheel (local offsets in blocks: x right, z forward), for the suspension. */
+    private double groundUnder(double right, double forward) {
+        Vec3 f = Vec3.directionFromRotation(0, getYRot()), r = new Vec3(-f.z, 0, f.x);
+        Vec3 p = position().add(f.scale(forward)).add(r.scale(right));
+        net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        for (int dy = 1; dy >= -2; dy--) {
+            pos.set(Mth.floor(p.x), Mth.floor(getY()) + dy, Mth.floor(p.z));
+            var shape = level().getBlockState(pos).getCollisionShape(level(), pos);
+            if (!shape.isEmpty()) return pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return getY() - 0.6;
+    }
+
+    private void suspension(double moved) {
+        bodyPitchO = bodyPitch;
+        bodyRollO = bodyRoll;
+        bobO = bob;
+        double fl = groundUnder(-0.95, 1.15), fr = groundUnder(0.95, 1.15), rl = groundUnder(-0.95, -1.15), rr = groundUnder(0.95, -1.15);
+        float pitch = (float) Math.toDegrees(Math.atan2((rl + rr) / 2 - (fl + fr) / 2, 2.3));
+        float roll = (float) Math.toDegrees(Math.atan2((fl + rl) / 2 - (fr + rr) / 2, 1.9));
+        bodyPitch = Mth.lerp(0.25f, bodyPitch, Mth.clamp(pitch, -25, 25));
+        bodyRoll = Mth.lerp(0.25f, bodyRoll, Mth.clamp(roll, -20, 20));
+        // a little bounce on rough ground, more at speed
+        bob = (float) (Mth.sin(tickCount * 1.7f) * Math.min(1, moved / TOP_SPEED) * 0.025);
     }
 
     @Override

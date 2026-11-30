@@ -67,6 +67,25 @@ height = {
 solid = {'type': 'starhaven:mars_solid', 'height': height}
 
 # ------------------------------------------------------------------ surface rules (per region)
+def y_band(lo, hi, rule):
+    """rule between absolute heights lo (inclusive) and hi (exclusive)."""
+    above = {'type': 'minecraft:y_above', 'anchor': {'absolute': lo}, 'surface_depth_multiplier': 0, 'add_stone_depth': False}
+    below = {'type': 'minecraft:not', 'invert': {'type': 'minecraft:y_above', 'anchor': {'absolute': hi},
+                                                 'surface_depth_multiplier': 0, 'add_stone_depth': False}}
+    return cond(above, cond(below, rule))
+
+
+def strata():
+    """Canyon-wall strata: thick beds of uneven height instead of a 16-pixel repeat."""
+    rock, clay, sed = block('starhaven:mars_rock'), block('starhaven:ferric_clay'), block('starhaven:layered_sediment')
+    set_a = seq(y_band(24, 31, rock), y_band(38, 41, clay), y_band(47, 55, rock), y_band(61, 63, clay),
+                y_band(70, 76, rock), y_band(83, 86, clay), y_band(93, 101, rock), sed)
+    set_b = seq(y_band(27, 30, clay), y_band(34, 43, rock), y_band(52, 54, clay), y_band(58, 66, rock),
+                y_band(74, 77, clay), y_band(80, 89, rock), y_band(97, 99, clay), sed)
+    return seq(cond({'type': 'minecraft:noise_threshold', 'noise': 'starhaven:mars_continents', 'min_threshold': 0.0,
+                     'max_threshold': 10.0}, set_a), set_b)
+
+
 top = depth(0, add_surface=True)      # the surface layer (thicker where the surface depth noise says so)
 near = depth(3)                       # the first few blocks below the surface
 deep = depth(10)                      # down to ~10 blocks (canyon walls show bands)
@@ -75,13 +94,14 @@ surface = seq(
           'true_at_and_below': {'above_bottom': 0}, 'false_at_and_above': {'above_bottom': 5}}, block('minecraft:bedrock')),
     # polar caps: ice layers over dusty layered deposits
     cond(biome_is('mars_polar'), seq(
-        cond(STEEP, cond(near, block('starhaven:layered_sediment'))),
+        cond(STEEP, cond(near, strata())),
         cond(top, block('starhaven:polar_ice')),
         cond(near, block('starhaven:polar_ice')),
         cond(deep, block('starhaven:layered_sediment')))),
-    # canyons: dust on the floors, banded sediment in every wall and step
+    # canyons: dust on the floors; walls show thick strata of uneven height (sediment, dark rock, red clay), with
+    # two band sets chosen by a broad noise so neighbouring canyons do not repeat each other
     cond(biome_is('mars_canyons'), seq(
-        cond(STEEP, cond(deep, block('starhaven:layered_sediment'))),
+        cond(STEEP, cond(deep, strata())),
         cond(top, block('starhaven:mars_dust')),
         cond(depth(14), block('starhaven:layered_sediment')))),
     # volcanic provinces: cinder over basalt

@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "starhaven:block/mars_dust"
-    }
+    "": [
+      {
+        "model": "starhaven:block/mars_dust"
+      },
+      {
+        "model": "starhaven:block/mars_dust_b"
+      },
+      {
+        "model": "starhaven:block/mars_dust",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/mars_dust_b",
+        "y": 180
+      }
+    ]
   }
 }

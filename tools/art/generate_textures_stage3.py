@@ -168,7 +168,12 @@ def mars_regolith_bottom():
     return c
 
 
-def mars_dust_top():
+def mars_dust_top_b():
+    """Second ripple layout for dust fields (different crest heights, phases and breaks)."""
+    return mars_dust_top(((1, 9, 1.0, (5, 6)), (6, 2, 1.3, (12,)), (11, 13, 1.2, (1, 2, 3))))
+
+
+def mars_dust_top(crests=None):
     """Fine pale ochre-pink dust with soft wind ripples: three gently waving crests (lit windward pixel, soft lee
     shadow) that continue into the next block, each with a gap where the ripple dies out and a short side crest,
     so a dust field reads as rippled sand without hard stripes."""
@@ -177,7 +182,7 @@ def mars_dust_top():
     lee = blend(F[2], F[1], 0.5)
     crest = blend(F[2], F[3], 0.8)
     # (base y, phase, amplitude, x positions where the crest is missing)
-    for y0, ph, amp, gaps in ((2, 0, 1.2, (11, 12)), (7, 5, 1.4, (3,)), (12, 10, 1.1, (7, 8, 9))):
+    for y0, ph, amp, gaps in crests or ((2, 0, 1.2, (11, 12)), (7, 5, 1.4, (3,)), (12, 10, 1.1, (7, 8, 9))):
         for x in range(16):
             if x in gaps:
                 continue
@@ -230,30 +235,36 @@ def mars_rock():
     return c
 
 
-def layered_sediment_side():
-    """Canyon wall: horizontal deposits of different thickness - a hard cream cap (lit top row) over a thin dark
-    parting, soft ochre, a rust bed that thins where the ochre above dips into it, a thin continuous cream ash bed,
-    maroon mudstone and tan/ochre at the base. Each bed has a lit upper edge; one eroded notch in the soft ochre."""
-    c = rows16([
-        'CCCCCCCCCCCCCCCC',
-        'cccccccccccccccc',
-        'cccccccccccccccc',
-        'mmmmmmmmmmmmmmmm',
-        'OOOOOOOOOOOOOOOO',
-        'oooooooooooooooo',
-        'oooooooooooooooo',
-        'kkkkoooooookkkkk',
-        'RRRRkkkkkkkRRRRR',
-        'rrrrRRRRRRRrrrrr',
-        'rrrrrrrrrrrrrrrr',
-        'CCCCCCCCCCCCCCCC',
-        'MMMMMMMMMMMMMMMM',
-        'mmmmmmmmmmmmmmmm',
-        'mmmmmmmmmmtttttm',
-        'ttttttttttoooooo',
-    ], SED)
-    grid(c, ['dm', 'mO'], SED, 12, 5)
+def layered_sediment_side(variant=0):
+    """Canyon wall: fine laminated ochre sandstone. Low-contrast, gently wavy laminae and one or two thin darker
+    partings, so a wall of it reads as one massive bed (the big strata come from the world generator, which bands it
+    with rock and clay) instead of a 16-pixel stripe repeat. Variant 1 shifts and mirrors the laminae."""
+    c = Canvas(fill=SED['o'])
+    light = blend(SED['o'], SED['O'], 0.7)
+    lighter = blend(SED['O'], SED['t'], 0.5)
+    dark = blend(SED['o'], SED['k'], 0.8)
+    parting = blend(SED['k'], SED['r'], 0.35)
+    lines = [(1, light, 0.8, 0), (4, dark, 0.6, 3), (6, lighter, 1.0, 7), (9, light, 0.7, 11), (12, parting, 0.5, 5),
+             (14, light, 0.9, 2)]
+    if variant:
+        lines = [(0, dark, 0.6, 9), (3, lighter, 0.9, 1), (7, light, 0.7, 6), (10, parting, 0.6, 13), (13, light, 1.0, 4)]
+    for y0, col, amp, ph in lines:
+        for x in range(16):
+            xx = 15 - x if variant else x
+            y = y0 + round(amp * math.sin(2 * math.pi * (xx + ph) / 16))
+            if (x * 7 + y0 * 3) % 11 == 0:       # laminae pinch out here and there
+                continue
+            wpx(c, x, y, col)
+    # a few sand grains and a small pebble
+    for x, y in ((3, 2), (11, 5), (7, 11), (14, 13)):
+        wpx(c, (x + 5 * variant) % 16, y, blend(SED['o'], SED['C'], 0.4))
+    wpx(c, (9 + 4 * variant) % 16, 8, SED['r'])
+    wpx(c, (10 + 4 * variant) % 16, 8, blend(SED['r'], SED['o'], 0.5))
     return c
+
+
+def layered_sediment_side_b():
+    return layered_sediment_side(1)
 
 
 def layered_sediment_top():
@@ -2113,10 +2124,20 @@ def build_models():
     STATES['mars_regolith'] = rotated_state('mars_regolith')
     model('mars_dust', {'top': tex('mars_dust_top'), 'side': tex('mars_dust_side'), 'bottom': tex('mars_dust_side')},
           parent='minecraft:block/cube_bottom_top')
-    STATES['mars_dust'] = simple_state('mars_dust')
+    model('mars_dust_b', {'top': tex('mars_dust_top_b'), 'side': tex('mars_dust_side'), 'bottom': tex('mars_dust_side')},
+          parent='minecraft:block/cube_bottom_top')
+    # two ripple layouts, each also turned half round, so a dust basin does not repeat every block
+    STATES['mars_dust'] = {'variants': {'': [{'model': 'starhaven:block/mars_dust'}, {'model': 'starhaven:block/mars_dust_b'},
+                                             {'model': 'starhaven:block/mars_dust', 'y': 180},
+                                             {'model': 'starhaven:block/mars_dust_b', 'y': 180}]}}
     model('layered_sediment', {'top': tex('layered_sediment_top'), 'side': tex('layered_sediment_side'),
                                'bottom': tex('layered_sediment_top')}, parent='minecraft:block/cube_bottom_top')
-    STATES['layered_sediment'] = simple_state('layered_sediment')
+    model('layered_sediment_b', {'top': tex('layered_sediment_top'), 'side': tex('layered_sediment_side_b'),
+                                 'bottom': tex('layered_sediment_top')}, parent='minecraft:block/cube_bottom_top')
+    STATES['layered_sediment'] = {'variants': {'': [{'model': 'starhaven:block/layered_sediment'},
+                                                    {'model': 'starhaven:block/layered_sediment_b'},
+                                                    {'model': 'starhaven:block/layered_sediment', 'y': 180},
+                                                    {'model': 'starhaven:block/layered_sediment_b', 'y': 180}]}}
     model('mars_basalt', {'top': tex('mars_basalt_top'), 'side': tex('mars_basalt_side'),
                           'bottom': tex('mars_basalt_top')}, parent='minecraft:block/cube_bottom_top')
     STATES['mars_basalt'] = rotated_state('mars_basalt')
@@ -2280,8 +2301,10 @@ def check_models():
 
 BLOCK_TEX = [
     ('mars_regolith_top', mars_regolith_top), ('mars_regolith_side', mars_regolith_side),
-    ('mars_regolith_bottom', mars_regolith_bottom), ('mars_dust_top', mars_dust_top), ('mars_dust_side', mars_dust_side),
+    ('mars_regolith_bottom', mars_regolith_bottom), ('mars_dust_top', mars_dust_top), ('mars_dust_top_b', mars_dust_top_b),
+    ('mars_dust_side', mars_dust_side),
     ('mars_rock', mars_rock), ('layered_sediment_side', layered_sediment_side),
+    ('layered_sediment_side_b', layered_sediment_side_b),
     ('layered_sediment_top', layered_sediment_top), ('mars_basalt_side', mars_basalt_side),
     ('mars_basalt_top', mars_basalt_top), ('volcanic_cinder', volcanic_cinder), ('polar_ice_side', polar_ice_side),
     ('polar_ice_top', polar_ice_top), ('subsurface_ice', subsurface_ice), ('hematite_ore', hematite_ore),

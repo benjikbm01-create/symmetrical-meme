@@ -1,0 +1,80 @@
+{
+  "_comment": "Earth orbit: the Earth fills the sky below, clouds turning over oceans and continents, a blue limb, city lights on the night side; the Moon hangs above, larger than life; the galaxy and two nebulae behind.",
+  "stars": {
+    "count": 11000,
+    "brightness": 1.0,
+    "day_visibility": 1.0,
+    "size": 1.0,
+    "twinkle": 0.03,
+    "seed": 31
+  },
+  "galaxy": {
+    "texture": "galaxy_band",
+    "alpha": 0.95,
+    "width": 28,
+    "arc": 240,
+    "tilt": 70,
+    "yaw": 15
+  },
+  "nebulae": [
+    {
+      "texture": "nebula_violet",
+      "azimuth": 40,
+      "elevation": 48,
+      "size": 52,
+      "roll": 15,
+      "alpha": 0.55
+    },
+    {
+      "texture": "nebula_rose",
+      "azimuth": 230,
+      "elevation": 22,
+      "size": 40,
+      "roll": -25,
+      "alpha": 0.42
+    }
+  ],
+  "sun": {
+    "size": 6,
+    "color": "#fffaf0",
+    "glow": 42,
+    "glow_alpha": 0.85
+  },
+  "bodies": [
+    {
+      "name": "earth",
+      "texture": "earth_surface",
+      "clouds": "earth_clouds",
+      "night": "earth_night",
+      "anchor": "below",
+      "azimuth": 0,
+      "elevation": -40,
+      "size": 112,
+      "spin_period": 96000,
+      "axial_tilt": 18,
+      "cloud_spin": 1.3,
+      "atmosphere": "#5aa8ff",
+      "atmosphere_strength": 1.25,
+      "ambient": 0.015
+    },
+    {
+      "name": "moon",
+      "texture": "moon_surface",
+      "anchor": "local",
+      "azimuth": 200,
+      "elevation": 26,
+      "size": 7,
+      "spin_period": 0,
+      "ambient": 0.02
+    },
+    {
+      "name": "mars",
+      "texture": "mars_surface",
+      "anchor": "local",
+      "azimuth": 80,
+      "elevation": 40,
+      "size": 1.0,
+      "ambient": 0.3
+    }
+  ]
+}

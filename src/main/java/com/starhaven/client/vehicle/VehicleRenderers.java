@@ -60,6 +60,18 @@ public final class VehicleRenderers {
             else if (entity instanceof ExosuitEntity exo) poseExosuit(exo, partial);
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, entity.yRotO, entity.getYRot())));
+            if (entity instanceof RoverEntity rover) {
+                // suspension: the body follows the ground under its wheels and bobs on rough ground
+                pose.translate(0, Mth.lerp(partial, rover.bobO, rover.bob), 0);
+                pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partial, rover.bodyPitchO, rover.bodyPitch)));
+                pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, rover.bodyRollO, rover.bodyRoll)));
+            } else if (entity instanceof ExosuitEntity exo) {
+                // the torso rises and sways a little with each step
+                float phase = Mth.lerp(partial, exo.walkPhaseO, exo.walkPhase);
+                pose.translate(0, Math.abs(Mth.sin(phase)) * 0.07f * exo.walkAmount, 0);
+                pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(phase) * 2.5f * exo.walkAmount));
+            }
+            if (entity.headlights() && entity.energy() > 0) beams(entity, pose, buffers);
             pose.scale(-1.0F, -1.0F, 1.0F);
             int overlay = OverlayTexture.NO_OVERLAY;
             var cutout = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
@@ -71,6 +83,30 @@ public final class VehicleRenderers {
             if (entity.headlights() && entity.energy() > 0) root.getChild("lights").render(pose, eyes, LightTexture.FULL_BRIGHT, overlay);
             pose.popPose();
             super.render(entity, yaw, partial, pose, buffers, light);
+        }
+
+        /**
+         * Soft headlight beams: additive cones from the lamps forward (local -z), widening and fading over 10 blocks.
+         * Lamp positions match the models (rover headlights at the front bumper, exosuit shoulder lamps).
+         */
+        private static void beams(VehicleEntity e, PoseStack pose, MultiBufferSource buffers) {
+            boolean rover = e instanceof RoverEntity;
+            float y = rover ? 0.78f : 1.84f, z = rover ? -2.2f : -0.85f, xOff = rover ? 0.44f : 0.75f;
+            var buf = buffers.getBuffer(RenderType.lightning());
+            var m = pose.last().pose();
+            int seg = 10;
+            float len = 10, r0 = 0.12f, r1 = 2.4f, droop = -1.2f;
+            for (int side = -1; side <= 1; side += 2) {
+                float x = side * xOff;
+                for (int k = 0; k < seg; k++) {
+                    float a0 = Mth.TWO_PI * k / seg, a1 = Mth.TWO_PI * (k + 1) / seg;
+                    float c0 = Mth.cos(a0), s0 = Mth.sin(a0), c1 = Mth.cos(a1), s1 = Mth.sin(a1);
+                    buf.addVertex(m, x + c0 * r0, y + s0 * r0, z).setColor(1f, 0.95f, 0.82f, 0.16f);
+                    buf.addVertex(m, x + c0 * r1, y + droop + s0 * r1, z - len).setColor(1f, 0.95f, 0.82f, 0f);
+                    buf.addVertex(m, x + c1 * r1, y + droop + s1 * r1, z - len).setColor(1f, 0.95f, 0.82f, 0f);
+                    buf.addVertex(m, x + c1 * r0, y + s1 * r0, z).setColor(1f, 0.95f, 0.82f, 0.16f);
+                }
+            }
         }
 
         private static String[] solids(VehicleEntity e) {

@@ -46,21 +46,22 @@ public final class Stage3Hud {
     }
 
     private static void vehiclePanel(GuiGraphics g, Font font, VehicleEntity v, int w, int h) {
-        int pw = 150, x = 6, y = h - 62;
-        UiTheme.display(g, x, y, pw, 40);
+        int pw = com.starhaven.client.hud.HudSlots.LEFT_W - 2, x = com.starhaven.client.hud.HudSlots.leftX();
+        Component keys = Component.translatable(v.kind() == 0 ? "hud.starhaven.rover_keys" : v.has(VehicleUpgrade.JUMP_JETS)
+            ? "hud.starhaven.exosuit_keys_jets" : "hud.starhaven.exosuit_keys");
+        var lines = font.split(keys, pw);
+        int y = com.starhaven.client.hud.HudSlots.takeLeft(36 + 2 + lines.size() * 10) + lines.size() * 10 + 2;
+        UiTheme.display(g, x, y, pw, 34);
         g.drawString(font, UiTheme.fit(font, v.getDisplayName().getString(), pw - 10), x + 5, y + 4, UiTheme.CYAN, false);
         double fill = v.energy() / (double) Math.max(1, v.capacity());
-        UiTheme.bar(g, x + 5, y + 16, pw - 10, 5, fill, fill < 0.1 ? UiTheme.NO_GO : 0xFF5BC8F5);
+        UiTheme.bar(g, x + 5, y + 15, pw - 10, 5, fill, fill < 0.1 ? UiTheme.NO_GO : 0xFF5BC8F5);
         Component line = v.charging() ? Component.translatable("hud.starhaven.vehicle_charging", (int) (fill * 100))
             : v.energy() == 0 ? Component.translatable("hud.starhaven.vehicle_flat")
             : Component.translatable("hud.starhaven.vehicle_battery", (int) (fill * 100));
-        g.drawString(font, line, x + 5, y + 25, v.charging() ? UiTheme.GO : v.energy() == 0 ? UiTheme.NO_GO : UiTheme.TEXT, false);
-        Component keys = Component.translatable(v.kind() == 0 ? "hud.starhaven.rover_keys" : v.has(VehicleUpgrade.JUMP_JETS)
-            ? "hud.starhaven.exosuit_keys_jets" : "hud.starhaven.exosuit_keys");
-        // controls reminder above the panel (beside it would run into the hotbar at small widths)
-        var lines = font.split(keys, Math.max(pw, w / 2 - 91 - x - 4));
+        g.drawString(font, line, x + 5, y + 23, v.charging() ? UiTheme.GO : v.energy() == 0 ? UiTheme.NO_GO : UiTheme.TEXT, false);
+        // controls reminder just above the panel
         for (int i = 0; i < lines.size(); i++) {
-            g.drawString(font, lines.get(i), x, y - 11 * (lines.size() - i), UiTheme.TEXT_DIM, true);
+            g.drawString(font, lines.get(i), x, y - 2 - 10 * (lines.size() - i), UiTheme.TEXT_DIM, true);
         }
     }
 
@@ -140,7 +141,7 @@ public final class Stage3Hud {
         if (!Jetpack.worn(player)) return;
         int fuel = Jetpack.fuel(player);
         if (fuel >= Jetpack.CAPACITY || player.onGround() && fuel > 0) return;
-        int x = w / 2 + 96, y = h - 50;
+        int x = com.starhaven.client.hud.HudSlots.rightX(), y = com.starhaven.client.hud.HudSlots.takeRight(17) + 11;
         UiTheme.bar(g, x, y, 60, 4, fuel / (double) Jetpack.CAPACITY, fuel < 100 ? UiTheme.NO_GO : UiTheme.ORANGE);
         g.drawString(font, Component.translatable("hud.starhaven.jetpack", fuel / 20), x, y - 10, UiTheme.TEXT, true);
     }

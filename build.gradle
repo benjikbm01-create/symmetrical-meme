@@ -117,3 +117,11 @@ java {
 jar {
     from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
 }
+
+// Compatibility check in a real production client (not the dev environment): the built JAR with Fabric API and
+// whatever other mods are in build/compat (Sodium, Iris). Run under xvfb-run; see docs/TESTING.md.
+tasks.register('prodClientCompat', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(fileTree('build/compat') { include '*.jar' })
+    programArgs.addAll('--quickPlaySingleplayer', 'compat', '--width', '1280', '--height', '720')
+}

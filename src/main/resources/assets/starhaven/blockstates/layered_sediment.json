@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "starhaven:block/layered_sediment"
-    }
+    "": [
+      {
+        "model": "starhaven:block/layered_sediment"
+      },
+      {
+        "model": "starhaven:block/layered_sediment_b"
+      },
+      {
+        "model": "starhaven:block/layered_sediment",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/layered_sediment_b",
+        "y": 180
+      }
+    ]
   }
 }

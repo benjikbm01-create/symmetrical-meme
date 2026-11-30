@@ -100,6 +100,18 @@ geometry by `tools/art` (`CockpitSeats.java`, `VehicleSeats.java`), and the gene
 seated eye fails `check_cockpit` (eye clearance 2.5 texels, forward cone ±24° yaw / −10…+20° pitch and side cones
 through glass only, head clearance). Glass is a separate model group drawn with `entityTranslucentCull`.
 
+## Stage 3.5 — celestial rendering
+| Piece | Responsibility |
+|---|---|
+| `client.sky.celestial.SkyProfile` / `SkyProfiles` | The data model of a sky and its loader (`assets/*/skies/*.json`, reloaded with resources). |
+| `client.sky.celestial.CelestialRenderer` | Draws a profile each frame: dome gradient (day/night/sunset, storm tint), high clouds, star buffer (two twinkle groups, crowded into the galactic band), galactic band strip, nebula billboards, sun glow and core (and sunset flare), bodies as lit camera-facing sphere caps (ground, night lights, clouds, atmosphere shell, rings split behind/in front), aurora curtains. `horizon()` gives the fog colour. |
+| `client.sky.celestial.Meteors` | Shooting stars and showers, deterministic per second of game time (no state). |
+| `client.sky.celestial.SkyQuality` | `config/starhaven-client.properties`: high / medium / low. |
+| `MoonSky`, `MarsSky`, `OrbitSky` | Now only register dimension effects and route each dimension (and vessel windows / transit) to its profile. |
+
+The celestial sphere turns once a day around the east–west axis; `season_tilt` swings the sun's path north and south
+over a 16-day cycle (the Moon's sky uses this for occasional eclipses of the Sun by the Earth).
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the

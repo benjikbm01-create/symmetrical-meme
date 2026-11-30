@@ -73,7 +73,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
         else plan();
@@ -833,12 +834,15 @@ public final class ClientShots implements ClientModInitializer {
     }
 
     private static volatile int[] target;
+    private static volatile net.minecraft.resources.ResourceKey<Level> targetDim;
 
     /** The camera player has reached the last teleport target (the server may still be generating it). */
     private static boolean arrived() {
         var pl = Minecraft.getInstance().player;
         int[] t = target;
-        return pl != null && t != null && Math.abs(pl.getX() - t[0]) < 8 && Math.abs(pl.getZ() - t[1]) < 8;
+        var dim = targetDim;
+        return pl != null && t != null && Math.abs(pl.getX() - t[0]) < 8 && Math.abs(pl.getZ() - t[1]) < 8
+            && (dim == null || pl.level().dimension().equals(dim));
     }
 
     /** The client holds the chunks around the camera (a far teleport takes a while to stream in). */
@@ -873,6 +877,141 @@ public final class ClientShots implements ClientModInitializer {
         then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_FRONT));
         then(20, inWorld, () -> shot("m_v_" + n + "_9_third_front"));
         then(5, inWorld, () -> camera(CameraType.FIRST_PERSON));
+    }
+
+    // ------------------------------------------------------------------ Stage 3.5: skies
+
+    private record SkyScene(String name, net.minecraft.resources.ResourceKey<Level> dim, int x, int z, int up, long time, float yaw, float pitch) {}
+
+    /** The first day from 6 on whose night has a Martian aurora (same draw as CelestialRenderer.drawAurora). */
+    private static long auroraDay() {
+        for (long day = 6; day < 200; day++) {
+            var rnd = net.minecraft.util.RandomSource.create(day / 2 * 341873128712L + 132897987541L);
+            if (rnd.nextFloat() <= 0.35f) return day;
+        }
+        return 6;
+    }
+
+    /** Every destination's sky at chosen times and directions (fast iteration on the celestial renderer). */
+    private void planSky() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var MOON = Planets.MOON_KEY;
+        var MARS = Planets.MARS_KEY;
+        List<SkyScene> scenes = List.of(
+            new SkyScene("sky_moon_day_earth", MOON, 40, 40, 2, 3000, 52, -30),
+            new SkyScene("sky_moon_day_horizon", MOON, 40, 40, 2, 3000, 45, -8),
+            new SkyScene("sky_moon_night", MOON, 40, 40, 2, 16000, 52, -30),
+            new SkyScene("sky_moon_galaxy", MOON, 40, 40, 2, 16000, 150, -55),
+            new SkyScene("sky_moon_eclipse", MOON, 40, 40, 2, 4 * 24000 + 9500, 52, -38),
+            new SkyScene("sky_mars_sunrise", MARS, 0, 0, 3, 23350, -90, -4),
+            new SkyScene("sky_mars_meteor_shower", MARS, 0, 0, 3, 5 * 24000 + 17800, 100, -45),
+            new SkyScene("sky_mars_aurora", MARS, 0, 0, 3, auroraDay() * 24000L + 16500, 180, -12),
+            new SkyScene("sky_mars_midday", MARS, 0, 0, 3, 5000, 0, -8),
+            new SkyScene("sky_mars_sunset", MARS, 0, 0, 3, 12350, 90, -4),
+            new SkyScene("sky_mars_night", MARS, 0, 0, 3, 17200, 10, -38),
+            new SkyScene("sky_earth_orbit_down", Planets.EARTH_ORBIT_KEY, 0, 0, 106, 4000, 180, 12),
+            new SkyScene("sky_earth_orbit_horizon", Planets.EARTH_ORBIT_KEY, 0, 0, 106, 4000, 160, 2),
+            new SkyScene("sky_earth_orbit_night", Planets.EARTH_ORBIT_KEY, 0, 0, 106, 16000, 180, 20),
+            new SkyScene("sky_lunar_orbit_earth", Planets.LUNAR_ORBIT_KEY, 0, 0, 100, 4000, -20, -10),
+            new SkyScene("sky_lunar_orbit_down", Planets.LUNAR_ORBIT_KEY, 0, 0, 100, 4000, 210, 8),
+            new SkyScene("sky_mars_orbit_down", Planets.MARS_ORBIT_KEY, 0, 0, 100, 4000, 180, 8),
+            new SkyScene("sky_mars_orbit_giant", Planets.MARS_ORBIT_KEY, 0, 0, 100, 4000, 130, -20));
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        for (SkyScene sc : scenes) {
+            then(5, inWorld, () -> {
+                target = new int[]{sc.x(), sc.z()};
+                targetDim = sc.dim();
+                onServer(p -> {
+                    p.server.overworld().setDayTime(sc.time());
+                    ServerLevel l = p.server.getLevel(sc.dim());
+                    l.getChunk(sc.x() >> 4, sc.z() >> 4);
+                    boolean orbit = Planets.isOrbit(l);
+                    int y = orbit ? sc.up() : l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, sc.x(), sc.z()) + sc.up();
+                    p.teleportTo(l, sc.x() + 0.5, y, sc.z() + 0.5, sc.yaw(), sc.pitch());
+                });
+            });
+            then(60, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot(sc.yaw());
+                pl.setXRot(sc.pitch());
+            });
+            then(10, inWorld, () -> shot(sc.name()));
+        }
+        // freshly generated Mars terrain (far from the old save): each region from above, morning light
+        java.util.Map<String, int[]> fresh = new java.util.TreeMap<>();
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel m = p.server.getLevel(Planets.MARS_KEY);
+            fresh.putAll(regionsAround(m, 6000, 6000));
+            Starhaven.LOG.info("[clientshot] fresh Mars regions: {}", fresh);
+        }));
+        String[] regionNames = {"mars_plains", "mars_canyons", "mars_highlands", "mars_polar", "mars_volcanic", "mars_dust_basin"};
+        for (String n : regionNames) {
+            then(5, inWorld, () -> {
+                int[] at = fresh.get(n);
+                if (at == null) return;
+                target = new int[]{at[0] - 40, at[1] - 40};
+                targetDim = Planets.MARS_KEY;
+                onServer(p -> {
+                    p.setGameMode(GameType.SPECTATOR);
+                    p.server.overworld().setDayTime(2500);
+                    ServerLevel m = p.server.getLevel(Planets.MARS_KEY);
+                    m.getChunk((at[0] - 40) >> 4, (at[1] - 40) >> 4);
+                    int y = m.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, at[0] - 40, at[1] - 40);
+                    p.teleportTo(m, at[0] - 40 + 0.5, y + 28, at[1] - 40 + 0.5, -45, 20);
+                });
+            });
+            then(80, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot(-45);
+                pl.setXRot(20);
+            });
+            then(10, inWorld, () -> shot("terrain_" + n.substring(5)));
+        }
+        // HUD at every GUI scale: in a rover on Mars at night (cold, radiation), a storm warning, oxygen and a hint
+        then(5, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            for (Item item : List.of(ModItems.RESOURCE_DETECTOR, ModItems.PDA, ModItems.SURVEY_BEACON, ModItems.FUEL_CANISTER)) p.getInventory().add(new ItemStack(item));
+            ItemStack tank = new ItemStack(ModItems.OXYGEN_TANK);
+            Oxygen.setStored(tank, Oxygen.capacity(tank) / 2);
+            p.getInventory().add(tank);
+            p.server.overworld().setDayTime(17000);
+            ServerLevel m = p.server.getLevel(Planets.MARS_KEY);
+            int y = m.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 3, 3);
+            var rover = com.starhaven.registry.ModEntities.ROVER.create(m);
+            rover.moveTo(3.5, y, 3.5, 30, 0);
+            m.addFreshEntity(rover);
+            rover.setEnergy(rover.capacity() * 2 / 3);
+            p.teleportTo(m, 3.5, y + 1, 6.5, 30, 0);
+            p.startRiding(rover, true);
+            com.starhaven.mars.MarsWeather.get(m).enter(m, com.starhaven.mars.MarsWeather.Phase.WARNING);
+        }));
+        then(80, inWorld, () -> { gui(true); camera(CameraType.FIRST_PERSON); });
+        for (int scale = 1; scale <= 4; scale++) {
+            int sc = scale;
+            then(10, inWorld, () -> {
+                Minecraft mc = Minecraft.getInstance();
+                mc.options.guiScale().set(sc);
+                mc.resizeDisplay();
+            });
+            then(20, inWorld, () -> shot("hud_scale" + sc));
+        }
+        then(5, inWorld, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
     }
 
     private static final class ResourceKeyLevelMoon {

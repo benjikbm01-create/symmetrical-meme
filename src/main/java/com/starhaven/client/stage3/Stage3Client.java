@@ -67,6 +67,10 @@ public final class Stage3Client {
         jetpack(mc, player);
         if (mars) dust(mc, player);
         float intensity = ClientWeatherView.intensity();
+        if (player.getVehicle() instanceof com.starhaven.vehicle.RoverEntity rover && (motor == null || motor.isStopped())) {
+            motor = new MotorSound(rover);
+            mc.getSoundManager().play(motor);
+        }
         if (mars && intensity > 0.05f && (storm == null || storm.isStopped())) {
             storm = new StormSound();
             mc.getSoundManager().play(storm);
@@ -109,6 +113,35 @@ public final class Stage3Client {
     }
 
     /** The storm's wind, looping while it blows, as loud as the storm is strong. */
+    private static MotorSound motor;
+
+    /** The rover's electric motor for its driver: a seamless loop, louder and higher with speed, silent at rest. */
+    static final class MotorSound extends AbstractTickableSoundInstance {
+        private final com.starhaven.vehicle.RoverEntity rover;
+
+        MotorSound(com.starhaven.vehicle.RoverEntity rover) {
+            super(ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());
+            this.rover = rover;
+            looping = true;
+            delay = 0;
+            volume = 0.01f;
+            relative = true;
+        }
+
+        @Override
+        public void tick() {
+            var p = Minecraft.getInstance().player;
+            if (p == null || p.getVehicle() != rover || rover.isRemoved()) {
+                stop();
+                return;
+            }
+            double speed = new net.minecraft.world.phys.Vec3(rover.getX() - rover.xo, 0, rover.getZ() - rover.zo).length();
+            float f = (float) Math.min(1, speed / com.starhaven.vehicle.RoverEntity.TOP_SPEED);
+            volume = Mth.lerp(0.15f, volume, rover.energy() > 0 ? 0.08f + 0.55f * f : 0);
+            pitch = Mth.lerp(0.15f, pitch, 0.75f + 0.55f * f);
+        }
+    }
+
     static final class StormSound extends AbstractTickableSoundInstance {
         StormSound() {
             super(ModSounds.STORM_WIND, SoundSource.AMBIENT, net.minecraft.client.resources.sounds.SoundInstance.createUnseededRandom());

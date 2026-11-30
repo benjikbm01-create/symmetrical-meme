@@ -77,12 +77,16 @@ public final class MarsTerrain {
         // volcanic provinces: a broad shield rise studded with cones and calderas
         if (v > VOLCANIC - 0.1) {
             double k = smooth((v - VOLCANIC + 0.1) / 0.5);
-            h += k * k * 22 + k * volcanoes(x, z, seed);
+            h += k * k * 22 + k * volcanoes(x, z, seed) + k * shieldVolcano(x, z, seed);
         }
-        // polar caps: layered plateaus in steps of three blocks
+        // mesas, buttes and needle spires: the landmarks of the highlands (and a few on the plains and canyon floors)
+        double rugged = Mth.clamp(Math.max(m, smooth((c - HIGHLAND + 0.15) / 0.3)), 0, 1);
+        h += mesas(x, z, seed, 0.12 + 0.35 * rugged);
+        h += spires(x, z, seed, 0.06 + 0.3 * rugged + 0.25 * canyonness(w, c));
+        // polar caps: a raised ice plateau of irregular layered steps
         if (t < POLAR + 0.1) {
             double k = smooth((POLAR + 0.1 - t) / 0.25);
-            double cap = Math.floor((h + 7) / 3) * 3;
+            double cap = h + 8 * k + terrace(Math.max(0, h - 60), 3.5 + 2.5 * Math.abs(detail)) - Math.max(0, h - 60);
             h = Mth.lerp(k, h, cap);
         }
         // impact craters (fewer and gentler on the dusty basin floors)
@@ -91,9 +95,9 @@ public final class MarsTerrain {
         // canyons: terraced walls stepping down to a floor (layered sediment shows on every step)
         double cy = canyonness(w, c);
         if (cy > 0) {
-            double depth = 34 * Math.pow(cy, 0.8);
-            double terraced = Math.floor(depth / 5) * 5 + (depth % 5) * 0.3;
-            h -= terraced;
+            // deep, wide canyons whose walls step down in ledges of uneven height (not a regular staircase)
+            double depth = 48 * Math.pow(cy, 0.75);
+            h -= terrace(depth, 4.5 + 4 * (0.5 + 0.5 * detail));
         }
         return Math.max(h, 20);
     }
@@ -118,7 +122,119 @@ public final class MarsTerrain {
     }
 
     static double craters(double x, double z, DensityFunction seed) {
-        return craterLayer(x, z, 72, 0.4, 6, 18, 11, seed) + craterLayer(x, z, 240, 0.45, 24, 46, 12, seed);
+        return craterLayer(x, z, 72, 0.4, 6, 18, 11, seed) + craterLayer(x, z, 240, 0.45, 24, 46, 12, seed) + giantCrater(x, z, seed);
+    }
+
+    /**
+     * A terrace: mostly flat ledges joined by steep risers. Unlike floor(), the riser keeps a little slope, and the
+     * step height can change from place to place.
+     */
+    static double terrace(double v, double step) {
+        double k = v / step, f = k - Math.floor(k);
+        return (Math.floor(k) + Math.pow(f, 3.0)) * step;
+    }
+
+    /** Rare giant impact basins (one in a few 1,024-block cells): terraced inner walls, a broad rim, a central massif. */
+    static double giantCrater(double x, double z, DensityFunction seed) {
+        int cell = 1024;
+        int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
+        double total = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, 31));
+                if (unit(h, 0) > 0.55) continue;
+                double r = 90 + 70 * unit(h, 16);
+                double px = (cx + dx + 0.25 + 0.5 * unit(h, 32)) * cell;
+                double pz = (cz + dz + 0.25 + 0.5 * unit(h, 48)) * cell;
+                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (d > r * 1.7) continue;
+                double t = d / r;
+                if (t < 1) {
+                    double bowl = r * 0.22 * (1 - Math.pow(t, 2.6));
+                    total -= terrace(bowl, 6);                                         // stepped slump terraces
+                    if (t < 0.16) total += r * 0.16 * Math.pow(1 - t / 0.16, 0.8);     // central massif
+                    total += r * 0.10 * Math.pow(t, 6);                                // rising to the rim
+                } else {
+                    double u = (t - 1) / 0.7;
+                    total += r * 0.10 * (1 - u) * (1 - u);                             // ejecta apron
+                }
+            }
+        }
+        return total;
+    }
+
+    /** Flat-topped mesas and buttes with steep sides and a ledge partway down. {@code density} 0..1. */
+    static double mesas(double x, double z, DensityFunction seed, double density) {
+        int cell = 150;
+        int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
+        double best = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, 41));
+                if (unit(h, 0) > density) continue;
+                double r = 12 + 26 * unit(h, 16);
+                double height = 14 + 22 * unit(h, 24);
+                double px = (cx + dx + 0.2 + 0.6 * unit(h, 32)) * cell;
+                double pz = (cz + dz + 0.2 + 0.6 * unit(h, 48)) * cell;
+                // slightly lobed outline
+                double ang = Math.atan2(z - pz, x - px);
+                double rr = r * (1 + 0.18 * Math.sin(ang * 3 + unit(h, 8) * 6) + 0.08 * Math.sin(ang * 7));
+                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) / rr;
+                if (d >= 1.25) continue;
+                double top = smooth((1.0 - d) / 0.12);                                 // cap
+                double ledge = smooth((1.25 - d) / 0.1) * 0.35;                         // talus ledge
+                best = Math.max(best, height * Math.max(top, ledge));
+            }
+        }
+        return best;
+    }
+
+    /** Needle spires and rock towers, a few blocks wide and up to 40 tall. {@code density} 0..1. */
+    static double spires(double x, double z, DensityFunction seed, double density) {
+        int cell = 56;
+        int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
+        double best = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, 51));
+                if (unit(h, 0) > density) continue;
+                double r = 3 + 5 * unit(h, 16);
+                double height = 12 + 30 * unit(h, 24);
+                double px = (cx + dx + 0.15 + 0.7 * unit(h, 32)) * cell;
+                double pz = (cz + dz + 0.15 + 0.7 * unit(h, 48)) * cell;
+                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (d >= r * 2.2) continue;
+                double t = d / r;
+                double spire = t < 1 ? height * Math.pow(1 - t, 0.55) : 0;
+                double base = height * 0.18 * Math.max(0, 1 - (t - 0.6) / 1.6);          // rubble skirt
+                best = Math.max(best, Math.max(spire, base));
+            }
+        }
+        return best;
+    }
+
+    /** One great shield volcano per ~900 blocks of volcanic ground: a vast gentle cone with a deep summit caldera. */
+    static double shieldVolcano(double x, double z, DensityFunction seed) {
+        int cell = 900;
+        int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
+        double best = 0;
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, 61));
+                if (unit(h, 0) > 0.8) continue;
+                double r = 150 + 90 * unit(h, 16);
+                double height = 55 + 30 * unit(h, 24);
+                double px = (cx + dx + 0.3 + 0.4 * unit(h, 32)) * cell;
+                double pz = (cz + dz + 0.3 + 0.4 * unit(h, 48)) * cell;
+                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                if (d >= r) continue;
+                double t = d / r;
+                double cone = height * Math.pow(1 - t, 1.35);
+                double caldera = t < 0.12 ? height * 0.3 * terrace((1 - t / 0.12) * 10, 3.3) / 10 : 0;
+                best = Math.max(best, cone - caldera);
+            }
+        }
+        return best;
     }
 
     private static double craterLayer(double x, double z, int cell, double chance, double minR, double maxR, long layer,

@@ -63,66 +63,7 @@ public final class OrbitSky {
     }
 
     private static void render(WorldRenderContext context, String which) {
-        if (MoonSky.stars == null) MoonSky.buildStars();
-        PoseStack pose = new PoseStack();
-        pose.mulPose(context.positionMatrix());
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.depthMask(false);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Matrix4f m = pose.last().pose();
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        float[] stars = MoonSky.stars;
-        for (int i = 0; i < stars.length / 4; i++) {
-            Vec3 d = new Vec3(stars[i * 4], stars[i * 4 + 1], stars[i * 4 + 2]).scale(100);
-            float s = stars[i * 4 + 3];
-            Vec3 up = Math.abs(d.y) > 90 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0);
-            Vec3 a = d.cross(up).normalize().scale(s);
-            Vec3 c = d.cross(a).normalize().scale(s);
-            MoonSky.quad(b, m, d, a, c, 255, 255, 255, Math.min(255, (int) (150 + 100 * (s / 0.6f))));
-        }
-        BufferUploader.drawWithShader(b.buildOrThrow());
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        float partial = context.tickCounter().getGameTimeDeltaPartialTick(true);
-        float time = (context.world().getGameTime() + partial) / 24000f;
-        // Sun
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(-90));
-        pose.mulPose(Axis.XP.rotationDegrees(context.world().getTimeOfDay(partial) * 360));
-        RenderSystem.blendFunc(com.mojang.blaze3d.platform.GlStateManager.SourceFactor.SRC_ALPHA, com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
-        MoonSky.texturedQuad(pose.last().pose(), SUN, 12);
-        RenderSystem.defaultBlendFunc();
-        pose.popPose();
-        if (which.equals("earth_orbit")) {
-            below(pose, EARTH_BELOW, 175, time * 360 * 4);
-            above(pose, MOON_BELOW, 5, 40, 30);
-        } else if (which.equals("lunar_orbit")) {
-            below(pose, MOON_BELOW, 150, time * 360 * 6);
-            above(pose, EARTH, 12, -30, -50);
-        } else if (which.equals("mars_orbit")) {
-            below(pose, MARS_BELOW, 165, time * 360 * 5);
-            above(pose, PHOBOS, 4, 60, 25);
-            above(pose, DEIMOS, 2, -110, 40);
-        }
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
-    }
-
-    /** The body you orbit: a huge disc below the horizon, turning slowly as you circle it. */
-    private static void below(PoseStack pose, ResourceLocation tex, float size, float spin) {
-        pose.pushPose();
-        pose.mulPose(Axis.XP.rotationDegrees(180));
-        pose.mulPose(Axis.YP.rotationDegrees(spin));
-        MoonSky.texturedQuad(pose.last().pose(), tex, size);
-        pose.popPose();
-    }
-
-    private static void above(PoseStack pose, ResourceLocation tex, float size, float yaw, float pitch) {
-        pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(yaw));
-        pose.mulPose(Axis.XP.rotationDegrees(pitch));
-        MoonSky.texturedQuad(pose.last().pose(), tex, size);
-        pose.popPose();
+        com.starhaven.client.sky.celestial.CelestialRenderer.render(which.isEmpty() ? "transit" : which, context,
+            com.starhaven.client.sky.celestial.CelestialRenderer.Conditions.CLEAR);
     }
 }

@@ -91,3 +91,23 @@ the Emergency Recovery Beacon.
 ## 31. The Vehicle Bay habitat module was dropped from Stage 3
 The garage is a Garage Console plus Vehicle Charging Pads you place anywhere (indoors or out). A dedicated open-fronted
 module added building rules (unpressurised module inside a pressurised habitat) without adding play. Not registered.
+
+## 32. Skies are data: one JSON profile per destination (Stage 3.5)
+`assets/<ns>/skies/<name>.json` describes a sky: atmosphere gradient and high clouds, stars, galactic band, nebulae,
+sun, bodies (planets and moons with clouds, night lights, atmospheres and rings; anchored to the ground, the turning
+sky, their own orbit, or below a station), meteors, auroras, a storm tint. `CelestialRenderer` draws any profile, so
+a new planet needs a JSON file and textures, not code, and a resource pack can restyle a sky (F3+T reloads).
+Beauty beats astronomy: moons are drawn larger than life, Mars orbit shows a distant ringed giant.
+
+## 33. Planets are lit spheres, built facing the camera
+Each body is the camera-facing cap of a sphere whose vertex rings run parallel to its silhouette, so the limb stays
+round at any size (a planet below a station spans over 100°). Lighting from the sun direction gives day and night
+sides, a soft terminator, phases and eclipses for free; night lights, a faster cloud layer and an atmosphere shell
+(fresnel limb glow, a red ring when back-lit) are extra passes. Celestial textures are high resolution (up to
+2048×1024) and linearly filtered: an explicit exception to the 16×16 block-art rule, made by
+`tools/art/generate_sky_textures.py`.
+
+## 34. Sky quality is a client setting, not a requirement
+`config/starhaven-client.properties` → `sky_quality=high|medium|low` trades star count, sphere detail, clouds,
+nebulae, meteors and auroras. Stars live in a static GPU buffer; per-frame geometry reuses scratch objects. No shader
+pack is needed; Sodium works (tested); Iris could not be tested in the development environment (see TESTING.md).

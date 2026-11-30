@@ -92,6 +92,17 @@ public final class Stage3GameTests implements FabricGameTest {
         }
         check(hi - lo >= 40, "terrain varies (canyons, basins, mountains): " + (int) lo + ".." + (int) hi);
         check(MarsTerrain.region(0.0, 0.0, 0.0, 0.0, 0.0) == MarsTerrain.Region.CANYONS, "ridges at zero cut a canyon");
+        // generation cost: the full terrain density (with its crater, mesa, spire and volcano layers) for 64 chunks of
+        // columns; a chunk's column heights should cost a few milliseconds at most
+        var fd = router.finalDensity();
+        long t0 = System.nanoTime();
+        double sink = 0;
+        for (int cx = 0; cx < 8; cx++) for (int cz = 0; cz < 8; cz++) for (int bx = 0; bx < 16; bx++) for (int bz = 0; bz < 16; bz++) {
+            sink += fd.compute(new net.minecraft.world.level.levelgen.DensityFunction.SinglePointContext(4000 + cx * 16 + bx, 80, 4000 + cz * 16 + bz));
+        }
+        double msPerChunk = (System.nanoTime() - t0) / 1e6 / 64;
+        Starhaven.LOG.info("[gametest] Mars terrain columns: {} ms per chunk (sink {})", String.format("%.2f", msPerChunk), (int) sink);
+        check(msPerChunk < 15, "Mars column heights cost " + msPerChunk + " ms per chunk");
         h.succeed();
     }
 

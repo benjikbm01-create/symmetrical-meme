@@ -9,7 +9,8 @@
   "client": [
     "client.CameraMixin",
     "client.FogRendererMixin",
-    "client.MinecraftMusicMixin"
+    "client.MinecraftMusicMixin",
+    "client.WorldOpenFlowsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
