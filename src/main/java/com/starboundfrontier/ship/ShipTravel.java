@@ -99,8 +99,21 @@ public final class ShipTravel {
         ServerTickEvents.END_SERVER_TICK.register(ShipTravel::tick);
     }
 
+    /** Every 10 s: recover lost exteriors of parked ships that a player is near (loaded chunks only, never loads any). */
+    private static void recoverNearbyExteriors(MinecraftServer server, SpacecraftRegistry registry) {
+        for (SpacecraftRecord record : registry.all()) {
+            ShipLocation loc = record.location();
+            if (!loc.parked() || record.transit() != null) continue;
+            ServerLevel level = server.getLevel(loc.dimension());
+            if (level == null || level.players().isEmpty()) continue;
+            if (level.getNearestPlayer(loc.pos().getX() + 0.5, loc.pos().getY(), loc.pos().getZ() + 0.5, 48, false) == null) continue;
+            ShipExterior.ensure(level, record);
+        }
+    }
+
     static void tick(MinecraftServer server) {
         SpacecraftRegistry registry = SpacecraftRegistry.get(server);
+        if (server.getTickCount() % 200 == 37) recoverNearbyExteriors(server, registry);
         for (SpacecraftRecord record : registry.inTransit()) {
             SpacecraftRecord.Transit transit = record.transit();
             if (transit == null) continue;

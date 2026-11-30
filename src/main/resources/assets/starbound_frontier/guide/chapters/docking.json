@@ -1,0 +1,33 @@
+{
+  "title": "Docking",
+  "icon": "starbound_frontier:docking_clamp",
+  "pages": [
+    [
+      "# Docking Clamps",
+      "A Docking Clamp is a landing pad and docking port for crewed spacecraft. The clamp belongs to whoever placed it. Rename it in an anvil before you place it, so the navigation computer shows a useful name. Otherwise it's named after its coordinates.",
+      "Right-click a clamp to see its name, the ship on it, its stored energy and its oxygen."
+    ],
+    [
+      "# Pads and ports",
+      "- On a planet's surface: a landing pad. Ships can land on it without landing gear.",
+      "- In orbit (on a space station platform): a docking port. Arriving costs only the 0.3 km/s docking burn, with no descent.",
+      "Crewed ships only reach orbit through clamps. They can't use Ad Astra stations directly, so build an orbital clamp to give your station a port."
+    ],
+    [
+      "# One ship per clamp",
+      "A clamp holds one spacecraft. An occupied clamp shows as blocked in navigation. If it's taken while you're on the way, your ship turns back to where it started.",
+      "The navigation computer lists your own clamps on each destination's surface and in its orbit, even when they are far away and not loaded."
+    ],
+    [
+      "# Services",
+      "A clamp keeps a docked ship supplied while its area is loaded:",
+      "- Power: stores 60,000 E from Ad Astra cables and charges the ship at up to 600 E per second.",
+      "- Oxygen: a 16,000 mB tank filled by Ad Astra pipes. It tops up the ship's life support at up to 100 mB per second.",
+      "Put a Fuel Depot within 7 blocks and you have a complete spaceport."
+    ],
+    [
+      "# Removing a clamp",
+      "If you break a clamp with a ship on it, the ship stays where it is and counts as landed. The navigation computer stops listing the clamp."
+    ]
+  ]
+}

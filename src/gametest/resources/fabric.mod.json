@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.starboundfrontier.test.StarboundGameTests"
+      "com.starboundfrontier.test.StarboundGameTests",
+      "com.starboundfrontier.test.Stage2GameTests"
     ],
     "main": [
       "com.starboundfrontier.test.WorldSelfTest"

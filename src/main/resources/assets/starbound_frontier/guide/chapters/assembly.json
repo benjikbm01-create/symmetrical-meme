@@ -1,0 +1,49 @@
+{
+  "title": "Assembly",
+  "icon": "starbound_frontier:shipyard_console",
+  "pages": [
+    [
+      "# The Shipyard Console",
+      "Right-click the console to work on the nearest ship:",
+      "- a grounded, empty Ad Astra rocket within 6 blocks, or",
+      "- a parked crewed spacecraft within 9 blocks.",
+      "Drag components into the engine mount and bays. The console shows mass, tank size, cargo and battery as you work. Only one console can work on a ship at a time."
+    ],
+    [
+      "# Energy",
+      "The console stores up to 100,000 E. Charge it with Ad Astra cables, solar panels or generators. Cables can put energy in but can't take it out.",
+      "- Installing or removing a ground-class part: 5,000 E.",
+      "- Installing or removing an orbital-class part: 20,000 E.",
+      "- Swapping one part for another pays for the removal and the installation."
+    ],
+    [
+      "# Ground and orbital shipyards",
+      "A console on a planet can only handle ground-class parts. A console in an orbit dimension (an Ad Astra space station) can also handle orbital-fit parts: the Vacuum-Optimised Engine, the Orbital Cryotank and the Lattice Truss Frame.",
+      "Only an orbital console can do a full overhaul (see Maintenance). An orbital shipyard is worth building and powering."
+    ],
+    [
+      "# What the console refuses",
+      "- a part in the wrong kind of bay, or a crewed-only part on a rocket;",
+      "- a part that needs a higher hull rating;",
+      "- an orbital-fit part on a planet;",
+      "- anything that would push dry mass over the hull's structural limit;",
+      "- any work when its energy is too low.",
+      "When the ship tries to launch, its cargo is counted against the structural limit too."
+    ],
+    [
+      "# Lift and gravity",
+      "An engine's lift rating is for a 1 g surface (Earth). Elsewhere it is multiplied by 9.807 / local gravity:",
+      "- Moon x6.0, Mars and Mercury x2.6, Venus x1.1",
+      "Example: on Earth a Vacuum-Optimised Engine lifts only 14 t, but on the Moon it lifts about 85 t. Leaving from orbit has no lift limit.",
+      "If a ship is too heavy, the navigation computer says so. Fit a stronger engine, or unload cargo."
+    ],
+    [
+      "# Removal rules",
+      "Nothing is ever deleted when you take a part out:",
+      "- Removing a tank: first drain any fuel that wouldn't fit in the smaller tank.",
+      "- Removing a Cargo Module: first empty the hold slots that would disappear.",
+      "- Removing a Life Support Module: the oxygen reserve must fit in what remains.",
+      "Every installed part starts at 100% condition."
+    ]
+  ]
+}

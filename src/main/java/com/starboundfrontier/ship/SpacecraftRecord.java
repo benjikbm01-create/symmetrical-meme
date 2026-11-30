@@ -176,6 +176,11 @@ public final class SpacecraftRecord implements ShipTarget {
     }
 
     @Override
+    public void clearCourse() {
+        setPlan(null);
+    }
+
+    @Override
     public boolean serviceable() {
         return location.parked() && transit == null;
     }

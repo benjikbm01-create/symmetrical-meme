@@ -21,6 +21,11 @@ public record RocketTarget(Rocket rocket) implements ShipTarget {
     }
 
     @Override
+    public void clearCourse() {
+        SpacecraftHolder.of(rocket).sbf$setFlightPlan(null);
+    }
+
+    @Override
     public Component displayName() {
         return rocket.hasCustomName() ? rocket.getCustomName() : rocket.getName();
     }

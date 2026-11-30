@@ -1,0 +1,46 @@
+{
+  "title": "Spacecraft Types",
+  "icon": "ad_astra:tier_1_rocket",
+  "pages": [
+    [
+      "# Hull ratings",
+      "Every hull has a rating, matching Ad Astra's rocket tiers. A destination needs at least that rating:",
+      "- Rating 1: Earth and the Moon",
+      "- Rating 2: Mars",
+      "- Rating 3: Venus and Mercury",
+      "- Rating 4: Glacio, in another star system"
+    ],
+    [
+      "# Basic rockets (Ad Astra Tier 1-4)",
+      "Built at the NASA Workbench as usual. Each has a Stock Chemical Engine built in (lift 30 t) that a fitted engine replaces. Each has 8 cargo slots, and general bays that take tanks, systems, shielding and structure parts.",
+      "- Tier 1: 6 t, 4,000 mB tank, 14 t limit, 1 bay",
+      "- Tier 2: 9 t, 6,000 mB, 20 t limit, 2 bays",
+      "- Tier 3: 13 t, 8,000 mB, 28 t limit, 3 bays",
+      "- Tier 4: 18 t, 10,000 mB, 36 t limit, 4 bays",
+      "Only rockets can visit Ad Astra space stations, build new ones or reach Glacio."
+    ],
+    [
+      "# Exploration Shuttle",
+      "An efficient expedition craft with a walkable interior. Rating 3: Earth, Moon, Mars, Venus and Mercury.",
+      "- 10 t dry, 26 t structural limit",
+      "- 5,000 mB tank, 9 hold slots, 12,000 E battery",
+      "- Bays: engine, 2 tank, cargo, power, 2 systems, shielding, structure",
+      "Its single shielding bay holds either a heat shield or radiation shielding, not both."
+    ],
+    [
+      "# Industrial Freighter",
+      "A heavy hauler between bases you have already set up. Rating 2: Earth, Moon and Mars.",
+      "- 18 t dry, 70 t structural limit",
+      "- 9,000 mB tank, 18 hold slots (up to 54 with three Cargo Modules), 16,000 E battery",
+      "- Bays: engine, 2 tank, 3 cargo, power, systems, structure (no shielding bay)",
+      "It uses a lot of fuel, and when loaded it needs a strong engine to lift off Earth."
+    ],
+    [
+      "# What's different about crewed ships",
+      "- Hulls come from the NASA Workbench and have no engine. Fit one before the first flight.",
+      "- They fly from the cockpit, and you walk around inside while they travel.",
+      "- They land on your Docking Clamps, or on open ground if they have Landing Gear. They don't use Ad Astra stations.",
+      "- A ship can't be destroyed and is never turned back into an item. Its fuel, cargo and parts are always safe."
+    ]
+  ]
+}

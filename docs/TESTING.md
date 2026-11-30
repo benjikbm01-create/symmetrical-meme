@@ -20,7 +20,18 @@ Dedicated GameTest server (`src/gametest/.../StarboundGameTests.java`). JUnit re
 | `adAstraFuelRefineryStillProducesFuel` | Ad Astra's Fuel Refinery turns oil into fuel with the addon installed. |
 | `everyStageOneItemHasASurvivalRecipe` | All 8 Stage 1 recipes load, every ingredient resolves to real items, outputs are correct. |
 
-**Latest result:** `All 10 required tests passed` (see `PROGRESS.md` for the date).
+Stage 2 GameTests (`src/gametest/.../Stage2GameTests.java`):
+
+| Test | Verifies |
+|---|---|
+| `typedBaysEnforceCompatibility` | Cryogenic engine on the shuttle mount; cargo module only in a CARGO bay; battery refused on the engine mount; crewed-only parts refused on basic rockets; Stage 1 tank still fits basic rockets; vacuum engine needs orbit; radiation shielding needs rating 2; missing bays locked; no energy → no install. |
+| `massLiftAndStructureLimits` | Shuttle mass/cargo/battery/O2/gear sums; cryogenic shuttle lifts off Earth; a fully fitted shuttle with a full hold exceeds 26 t; a loaded freighter cannot lift off Earth on a cryogenic engine but can with Heavy-Lift; Moon gravity multiplies lift; unfitted crewed hull has no engine; basic hulls keep a stock engine. |
+| `wearDegradesAndFailsComponents` | Launch wear (engine −3.5 %), atmospheric landing wear (heat shield −6 %); efficiency loss below 50 %; failed engine → no engine; failed heat shield protects nothing; replacing restores 100 %; stock engine wears. |
+| `loadoutCodecIsLenientAndBackwardCompatible` | A Stage 1 saved loadout (4 modules, no condition, one unknown id) loads; unknown parts become empty bays; NBT round trip. |
+| `spacecraftRecordPersistsEverything` | Registry save/load round trip: identity, components + condition, cryo fuel, energy, oxygen, cargo + cached mass, docking location, destination, interior index; plots never reused after reload; energy clamps when a battery is removed. |
+| `everyStageTwoItemHasASurvivalRecipe` | All 13 Stage 2 crafting recipes and both NASA Workbench hull recipes load with resolvable ingredients and correct outputs (14 parts each). |
+
+**Latest result:** `All 16 required tests passed` (10 Stage 1 + 6 Stage 2; see `PROGRESS.md` for the date).
 
 Balance numbers logged by the run:
 ```
@@ -52,15 +63,40 @@ The GameTest server does not create Ad Astra's dimensions, so a normal dedicated
 12. Leaves a named, fitted, cryo-fuelled Tier 3 with a course and cargo, a depot (7,777 mB) and a console (33,300 E),
     then saves.
 
+13. **Crewed flight (Stage 2)** on a mock survival pilot:
+    - Docking Clamp placed (owner registered), charged with 60,000 E and 16,000 mB oxygen; Fuel Depot; Shipyard Console.
+    - Exploration Shuttle item "Odyssey" placed on the clamp: item consumed, exactly one record, one exterior, clamp
+      occupied, record remembers the clamp; an unfitted hull has no compatible destination.
+    - Console finds the parked shuttle; cargo module refused in a tank bay; vacuum engine refused planetside; six
+      components installed; console charged 6 × 5,000 E. Result: 16.8 t, 7,500 mB, 21 slots, 42,000 E, 12,000 mB O2.
+    - Depot with Cryo Fuel refuels the parked shuttle to exactly 7,500 mB (depot down by exactly that); clamp charges
+      power and oxygen.
+    - Boarding builds the interior (cockpit console, beds, terminals, life-support unit, airlock found); life support
+      online; the cabin is breathable through Ad Astra's oxygen API.
+    - Cockpit course to the Moon surface; launch burns exactly 3,413 mB; clamp released; leaving is refused in transit.
+    - Travel state ≈ 570 ticks with the crew aboard; lands on the Moon with landing gear; engine wore.
+    - Exit onto the Moon next to the hull; exactly one exterior; cargo mass (0.6 t); Fuel Canister (4,000 mB) emptied
+      into the tank through the hatch panel; Spare Parts Kit +25 % to the most worn part, kit consumed; a deleted
+      exterior is re-created once, never twice.
+    - Return course to the Earth Docking Clamp (1,822 mB); docks on the clamp; cargo carried home; still one record.
+14. **Industrial Freighter** "Mule" placed on open ground: own interior plot, delivered with a charged battery; Heavy-Lift
+    engine, cargo module, life support, landing gear; a loaded freighter could not lift off Earth with a cryogenic
+    engine; refuelled with standard fuel (9,000 mB); flies Earth → Moon (6,914 mB) and lands.
+
 **Phase 2** (after a full server restart): the rocket is reloaded with loadout, fuel and fuel type, capacity, course,
 cargo and name, with no duplicate; the depot's fuel, the console's energy and the known-supply registry (including the
-unloaded orbital depot) are restored.
+unloaded orbital depot) are restored. The crewed shuttle's record is restored (identity, loadout + condition, fuel,
+cargo, docked at the clamp, dock registry occupant) and exactly one exterior stands on the clamp.
 
 **Latest result:** phase 1 `RESULT: ALL PASSED`, phase 2 `RESULT: ALL PASSED`.
 
 **Harness limitation:** player-piloted vehicles are client-authoritative in Minecraft, and the mock pilot has no client,
 so the harness applies the per-tick movement Ad Astra's flight logic requests (what the pilot's client would do). Ad
 Astra forbids leaving a lander above y≈590, so the harness lowers the lander before dismounting, as a landing would.
+
+**Bugs found by this test and fixed:** a crewed exterior could be duplicated for a few seconds when the crew left
+during the arrival animation (recovery now searches the descent column and waits for entity loading); a harness
+bug skipped the step after a failure.
 
 ## 3. Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots`
 
@@ -72,6 +108,9 @@ Minecraft's standard "experimental settings" prompt; the harness confirms it.
 
 Verified visually: block models and textures render in-world; the console faces correctly; item icons; Navigation
 Computer data (fuel costs, Δv legs, return feasibility, roles); Shipyard Console bays, locked bay, live stats, energy.
+Stage 2 (shots 06–15): shuttle and freighter exteriors by day and night, the shuttle interior (airlock, aft and cockpit
+views), cockpit navigation for a crewed ship, the hatch panel with cargo, the Field Guide, and the Shipyard Console with
+a crewed hull's typed bays. The run copies `build/selftest/world` after the self-test, so run the self-test first.
 
 ## 4. Production boot of the release jar
 
@@ -84,6 +123,18 @@ read the rocket's NBT, kill it, save, stop.
 TransitTicks: -1}` (our `RocketMixin` is active in production); blocks placed; world saved.
 
 ## Not covered by automated tests (please test by hand)
+
+Stage 2:
+- Right-clicking the hull to board, sneak-right-click for the hatch, clicking the airlock to leave (the self-test calls
+  the same server methods directly).
+- Using the cockpit console and Launch button with a real client (packets are covered by validation code, the screen
+  by a screenshot).
+- Crafting the hulls in a real NASA Workbench GUI (recipe content is GameTested).
+- Departure/arrival animations and sounds in a real client; the ship model while moving.
+- Multiplayer: two players aboard one ship; another player's clamps.
+- Long sessions: life support running out, solar recharging over a day.
+
+Stage 1:
 
 - Keyboard flow: `N` keybind and the *Navigation* button on Ad Astra's rocket screen; holding SPACE to launch.
 - Real client-side flight (camera, sounds, particles) and the action-bar travel progress.

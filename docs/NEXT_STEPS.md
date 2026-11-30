@@ -1,29 +1,25 @@
 # Next steps
 
-Stage 1 is complete when the user has reviewed it. **Stage 2 has not been started.** Suggested order:
+Stage 2 is complete when the user has reviewed it. **Stage 3 has not been started** and will not be started without
+the user's go-ahead.
 
-## Stage 2 candidates (in priority order)
+## Suggestions for Stage 3 (to be decided by the user)
 
-1. **Playtest feedback pass** on the fuel constants (`TravelCalculator.MB_PER_TONNE_KMS`, body ascent values, hull
-   tanks). They are central to the feel and are all data/constants.
-2. **Data-driven components** (`data/*/starbound/components/*.json`) and component **condition/wear** with maintenance
-   at shipyards using planet materials (gives Mars/Moon/Venus recurring demand).
-3. **Refuelling infrastructure II**: refuelling port that connects to a launch pad by pipe (instead of a radius),
-   landing pad markers that navigation lists as "known landing sites", emergency fuel caches.
-4. **Station modules**: docking bay (multi-block), orbital laboratory, telescope revealing destinations, zero-g crystal
-   growth.
-5. **Mercury & Venus process machines** (heliostat furnace → electronics; atmospheric collector → gases/acids) so every
-   Ad Astra planet has an implemented Stage-2 role.
-6. **In-game handbook** (Patchouli-free, own screen using `UiTheme`) for every Stage 1 system.
-7. **Walkable interiors** prototype for a single larger hull class (see `SPACECRAFT_DESIGN.md` §4).
-8. **Art**: once the Stage 1 direction is approved, block models for future machines, custom rocket hull variants.
+1. **Playtest pass** on Stage 2 numbers: crewed fuel costs (shuttle Earth→Moon 3,413 mB cryo, freighter 6,914 mB),
+   transit durations (15–50 s), clamp charge rates, life-support draw, wear rates.
+2. **Executable multi-stop routes**: today navigation suggests a refuelling stop through known depots; a route plan
+   could chain legs with a confirmation at each stop.
+3. **Data-driven components** (`data/*/starbound/components/*.json`) so packs can add parts.
+4. **Station modules** (docking ring multiblock, laboratory, telescope) and **base machinery** for Mercury/Venus roles.
+5. **Long-range hulls** (explorer, interstellar) once Glacio-tier content exists.
 
-## Known issues to address
+## Known issues / limitations
 
-- Ad Astra's own planet menu is still shown for "generic orbit" courses; choosing a different body there is refused
-  with a message rather than greyed out (cosmetic).
-- The travel state is shown in the action bar; a dedicated cinematic overlay is not implemented.
-- Navigation does not yet offer "intermediate stop" multi-leg planning; players chain courses manually.
-- Ad Astra's rocket inventory screen still shows its fuel bar (it reflects our capacity correctly), but
-  not the component loadout (shown in the rocket item tooltip and the Shipyard Console instead).
+- Crewed ships cannot target generic orbit or Ad Astra station decks directly: place a Docking Clamp on the station.
+- Ad Astra pipes cannot connect to a ship (entities); pipe fuel into a Fuel Depot beside it (a Docking Clamp takes power and oxygen by cable/pipe).
+- The freighter has no shielding bay, so it cannot land on Venus or Mercury (by design).
+- The NASA Workbench GUI hull recipes were verified as data (GameTest), not by clicking in a real client.
+- Multiplayer (several crew aboard, other players' clamps) is untested.
 - Only English localisation.
+- Stage 1 known issues still apply: Ad Astra's planet menu for generic orbit courses; travel state is shown in the
+  action bar only.

@@ -80,6 +80,7 @@ public final class FlightController {
     public static boolean consumeFuelForPlan(Rocket rocket, FlightPlan plan, boolean simulate) {
         Optional<TravelEstimate> estimate = estimate(rocket, plan.destination());
         if (estimate.isEmpty()) return false;
+        if (!stats(rocket).hasEngine()) return false; // engine at 0 % condition: repair before flying
         long needed = FluidAmounts.toPlatformAmount(estimate.get().fuel());
         CommonStorage<FluidResource> tank = rocket.fluidContainer();
         FluidResource resource = tank.getResource(0);
@@ -91,7 +92,9 @@ public final class FlightController {
             tank.insert(resource, extracted, false);
             return false;
         }
-        SpacecraftHolder.of(rocket).sbf$setFlightPlan(plan.withBurned(estimate.get().fuel()));
+        SpacecraftHolder holder = SpacecraftHolder.of(rocket);
+        holder.sbf$setFlightPlan(plan.withBurned(estimate.get().fuel()));
+        holder.sbf$setLoadout(holder.sbf$getLoadout().worn(com.starboundfrontier.spacecraft.HullType.forTier(rocket.tier()), true, false));
         return true;
     }
 
@@ -191,6 +194,10 @@ public final class FlightController {
             }
             holder.sbf$setFlightPlan(null);
             holder.sbf$setTransitTicks(-1);
+            CelestialBody landingBody = CelestialBodies.INSTANCE.get(destination.body());
+            if (landingBody != null && landingBody.atmosphere() > 0.05) {
+                holder.sbf$setLoadout(holder.sbf$getLoadout().worn(com.starboundfrontier.spacecraft.HullType.forTier(rocket.tier()), false, true));
+            }
             LaunchingDimensionHandler.addSpawnLocation(player, current);
             BlockPos targetPos = previous != null ? previous.pos() : player.blockPosition();
             ModUtils.land(player, target, new Vec3(targetPos.getX(), AdAstraConfig.atmosphereLeave, targetPos.getZ()));

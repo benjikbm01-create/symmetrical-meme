@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "RKR",
+    " P "
+  ],
+  "key": {
+    "C": {
+      "item": "ad_astra:photovoltaic_etrium_cell"
+    },
+    "R": {
+      "item": "ad_astra:steel_rod"
+    },
+    "K": {
+      "item": "ad_astra:steel_cable"
+    },
+    "P": {
+      "item": "ad_astra:steel_plate"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:solar_array",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DID",
+    "IEI",
+    "DFD"
+  ],
+  "key": {
+    "D": {
+      "item": "ad_astra:desh_plate"
+    },
+    "I": {
+      "item": "ad_astra:ice_shard"
+    },
+    "E": {
+      "item": "ad_astra:steel_engine"
+    },
+    "F": {
+      "item": "ad_astra:engine_frame"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:cryogenic_engine",
+    "count": 1
+  }
+}

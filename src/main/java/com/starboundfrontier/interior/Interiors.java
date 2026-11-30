@@ -134,10 +134,18 @@ public final class Interiors {
 
     // ------------------------------------------------------------------ life support
 
-    /** Breathable when a working life-support unit has power and oxygen. Never "free" oxygen. */
+    /**
+     * Breathable when a working life-support unit has power and oxygen. Never "free" oxygen. Life support never draws the
+     * power reserved for the next launch, so a crew can always fly out (to a Docking Clamp) instead of being stranded.
+     */
     public static boolean lifeSupportOnline(SpacecraftRecord record) {
         SpacecraftStats stats = record.stats();
-        return stats.oxygenCapacity() > 0 && record.oxygenMb() > 0 && record.energy() > 0;
+        return stats.oxygenCapacity() > 0 && record.oxygenMb() > 0 && record.energy() > launchReserve(record);
+    }
+
+    /** Power life support leaves untouched: one launch. */
+    public static long launchReserve(SpacecraftRecord record) {
+        return com.starboundfrontier.navigation.NavigationService.launchEnergy(record.stats());
     }
 
     public static void init() {
@@ -164,7 +172,7 @@ public final class Interiors {
                     if (seconds == 120 || seconds == 30) warn(player, "message.starbound_frontier.ls.low_oxygen", seconds);
                 } else if (server.getTickCount() % 100 == 0 && !player.isCreative()) {
                     warn(player, record.stats().oxygenCapacity() <= 0 ? "message.starbound_frontier.ls.none"
-                        : record.energy() <= 0 ? "message.starbound_frontier.ls.no_power" : "message.starbound_frontier.ls.no_oxygen", 0);
+                        : record.energy() <= launchReserve(record) ? "message.starbound_frontier.ls.no_power" : "message.starbound_frontier.ls.no_oxygen", 0);
                 }
             }
         });

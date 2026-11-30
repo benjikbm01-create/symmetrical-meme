@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "YBY",
+    "FLC",
+    "PPP"
+  ],
+  "key": {
+    "Y": {
+      "tag": "c:dyes/yellow"
+    },
+    "B": {
+      "tag": "c:dyes/black"
+    },
+    "F": {
+      "item": "ad_astra:fluid_pipe_duct"
+    },
+    "L": {
+      "item": "ad_astra:launch_pad"
+    },
+    "C": {
+      "item": "ad_astra:cable_duct"
+    },
+    "P": {
+      "item": "ad_astra:steel_plate"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:docking_clamp",
+    "count": 1
+  }
+}

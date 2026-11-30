@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "CPC",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "ad_astra:steel_plate"
+    },
+    "R": {
+      "item": "ad_astra:steel_rod"
+    },
+    "C": {
+      "tag": "c:chests/wooden"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:cargo_module",
+    "count": 1
+  }
+}

@@ -111,3 +111,43 @@ making mass, engines, fuel grade, gravity wells and atmospheres matter. See `doc
 The Fabric GameTest server does not create Ad Astra's dimensions, so cross-dimension behaviour (launch, travel,
 docking, landing, orbital shipyard, restart persistence) is verified by `WorldSelfTest` on a real dedicated-server world
 in two phases separated by a full restart, and visuals by `ClientShots` running the real client under Xvfb.
+
+## D-009 — Two spacecraft families: basic rockets stay Ad Astra rockets; crewed ships are records (Stage 2)
+
+Basic Tier 1–4 rockets keep D-004 (state on the rocket entity/item, Ad Astra's own flight and lander). Crewed ships
+(Exploration Shuttle, Industrial Freighter) need state that is reachable while the exterior's chunk is unloaded (the
+crew is inside a different dimension), so they are **record-authoritative**: a `SpacecraftRecord` in SavedData holds
+everything, and the exterior entity holds only the record id. There is never an item form after placement, so a ship
+cannot be duplicated by pick-up/place cycles, and a lost exterior can always be rebuilt from the record. D-004 is not
+superseded for basic rockets; it would be impossible to retrofit without breaking Stage 1 worlds.
+
+## D-010 — Interiors are fixed plots in one dimension; travel never moves blocks (Stage 2)
+
+Each crewed ship gets plot `n` at x = n × 1024 in `starbound_frontier:spacecraft_interiors`. Travel changes only the
+record (location, transit). The interior is loaded only while someone is inside; nothing is force-loaded. This satisfies
+the "no physically moving block ships / no permanent chunk loading" exclusions while letting the crew walk around
+during the travel state.
+
+## D-011 — Life support through Ad Astra's oxygen event (Stage 2)
+
+The interior dimension is breathable only when the ship's life support is online, decided in Ad Astra's own
+`EntityOxygenEvent`, so suits, oxygen gear and all of Ad Astra's damage logic keep working. Life support never consumes
+the launch reserve (one launch's energy) so the crew can always fly to a clamp: no power softlock.
+
+## D-012 — Docking Clamps instead of free landings and generic orbit (Stage 2)
+
+Crewed ships arrive only at concrete places: one of the owner's Docking Clamps (any dimension, including orbit and Ad
+Astra stations) or open ground with Landing Gear. Generic "orbit" and Ad Astra station landing decks remain basic-rocket
+destinations. This avoids seamless/free landings and keeps arrival deterministic; impossible arrivals divert back.
+
+## D-013 — Typed bays and constraint-first balance (Stage 2)
+
+Bays are typed per hull (ENGINE/TANK/CARGO/POWER/SYSTEMS/SHIELDING/STRUCTURE). Basic rockets use UNIVERSAL bays that
+accept the Stage 1 kinds so old loadouts still load. Balance comes from constraints rather than numbers alone: lift vs
+departure gravity (the loaded freighter needs a Heavy-Lift engine on Earth), the shuttle's single shielding bay (Venus
+or Mercury, not both), Cryo-Fuel-only engines, structural mass with cargo, and wear.
+
+## D-014 — Route suggestions trust only verified fuel (Stage 2)
+
+Navigation suggests an intermediate refuelling stop only through depots the player has *seen* report their stock
+(`FuelDepotRegistry`); destinations without known fuel carry an explicit warning. The game never assumes fuel exists.

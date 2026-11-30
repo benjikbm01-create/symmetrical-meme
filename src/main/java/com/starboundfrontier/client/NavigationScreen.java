@@ -143,9 +143,9 @@ public class NavigationScreen extends Screen {
         g.drawString(font, origin, left + W - 6 - font.width(origin), top + 3, UiTheme.TEXT_DIM, false);
 
         renderMap(g, left + 6, top + 17, W - 12, 44);
-        renderList(g, left + 6, top + 65, LIST_W, H - 65 - 28, mouseX, mouseY);
-        renderDetails(g, left + LIST_W + 10, top + 65, W - LIST_W - 16, H - 65 - 28);
-        renderShipLine(g, left + 6, top + H - 22);
+        renderList(g, left + 6, top + 65, LIST_W, H - 65 - 40, mouseX, mouseY);
+        renderDetails(g, left + LIST_W + 10, top + 65, W - LIST_W - 16, H - 65 - 40);
+        renderShipLine(g, left + 6, top + H - 35, W - 12);
     }
 
     private void renderMap(GuiGraphics g, int x, int y, int w, int h) {
@@ -263,8 +263,7 @@ public class NavigationScreen extends Screen {
         ty += 10;
         String env = String.format("g %.2f m/s²  ·  %d °C  ·  ", e.gravity(), e.temperature())
             + Component.translatable(e.oxygen() ? "screen.starbound_frontier.air" : "screen.starbound_frontier.no_air").getString();
-        g.drawString(font, font.plainSubstrByWidth(env, w - 10), tx, ty, e.oxygen() ? UiTheme.TEXT : UiTheme.AMBER, false);
-        ty += 11;
+        ty = paragraph(g, Component.literal(env), tx, ty, w - 10, e.oxygen() ? UiTheme.TEXT : UiTheme.AMBER) + 1;
 
         double total = e.ascent() + e.transfer() + e.descent() + e.docking();
         List<String> legs = new ArrayList<>();
@@ -272,8 +271,7 @@ public class NavigationScreen extends Screen {
         if (e.transfer() > 0) legs.add(Component.translatable(e.interstellar() ? "screen.starbound_frontier.leg.interstellar" : "screen.starbound_frontier.leg.transfer", fmt(e.transfer())).getString());
         if (e.descent() > 0) legs.add(Component.translatable("screen.starbound_frontier.leg.descent", fmt(e.descent())).getString());
         if (e.docking() > 0) legs.add(Component.translatable("screen.starbound_frontier.leg.docking", fmt(e.docking())).getString());
-        g.drawString(font, "Δv " + fmt(total) + " km/s  " + String.join(" · ", legs), tx, ty, UiTheme.TEXT_DIM, false);
-        ty += 12;
+        ty = paragraph(g, Component.literal("Δv " + fmt(total) + " km/s  " + String.join(" · ", legs)), tx, ty, w - 10, UiTheme.TEXT_DIM) + 2;
 
         long cap = Math.max(1, data.capacityMb());
         long after = data.fuelMb() - e.fuelCost();
@@ -319,16 +317,18 @@ public class NavigationScreen extends Screen {
         return y + 1;
     }
 
-    private void renderShipLine(GuiGraphics g, int x, int y) {
+    private void renderShipLine(GuiGraphics g, int x, int y, int width) {
+        UiTheme.inset(g, x, y - 3, width, 13);
+        x += 4;
+        width -= 8;
         String fuelName = data.fuelFluid().isEmpty() ? Component.translatable("screen.starbound_frontier.empty").getString()
             : String.format("%s x%.2f", Component.translatable("block." + data.fuelFluid().replace(':', '.')).getString(), data.fuelDensity());
-        int width = LIST_W;
-        g.drawString(font, font.plainSubstrByWidth(fuelName + " · " + String.format("%,d/%,d mB", data.fuelMb(), data.capacityMb()), width),
-            x, y, UiTheme.TEXT_DIM, false);
+        String first = fuelName + " · " + String.format("%,d/%,d mB", data.fuelMb(), data.capacityMb());
+        g.drawString(font, first, x, y, UiTheme.TEXT_DIM, false);
         String second = data.crewed()
             ? String.format("%.1f t · %,d/%,d E", data.dryMass() + data.cargoMass(), data.energy(), data.energyCapacity())
             : String.format("%.1f t · %s", data.dryMass() + data.cargoMass(), Component.translatable(data.engineName()).getString());
-        g.drawString(font, font.plainSubstrByWidth(second, width), x, y + 10, UiTheme.TEXT_MUTED, false);
+        g.drawString(font, font.plainSubstrByWidth("  ·  " + second, width - font.width(first)), x + font.width(first), y, UiTheme.TEXT_MUTED, false);
     }
 
     private static String fmt(double v) {

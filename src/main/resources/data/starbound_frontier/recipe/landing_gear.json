@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "R R",
+    "W W"
+  ],
+  "key": {
+    "P": {
+      "item": "ad_astra:iron_plate"
+    },
+    "R": {
+      "item": "ad_astra:steel_rod"
+    },
+    "W": {
+      "item": "ad_astra:wheel"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:landing_gear",
+    "count": 1
+  }
+}

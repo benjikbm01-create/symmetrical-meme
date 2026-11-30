@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "starbound_frontier:item/spare_parts_kit"
+  }
+}

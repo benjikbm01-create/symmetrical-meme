@@ -136,3 +136,53 @@ class Canvas:
 
 def blend(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(4))
+
+
+# ----------------------------------------------------------------------------- Stage 2 additions
+# New material ramps (outline, dark, mid, light, highlight). Each has one job in the material language:
+ICE = [hexc('16324d'), hexc('4f7fa6'), hexc('8fb8d6'), hexc('cfe6f4'), hexc('ffffff')]          # frosted cryogenic metal
+ENAMEL = [hexc('262d35'), hexc('69757f'), hexc('a7b2ba'), hexc('d6dde2'), hexc('f4f8fa')]       # white life-support enamel
+CARGO = [hexc('1b2116'), hexc('3c4a2c'), hexc('5c6e3f'), hexc('83975a'), hexc('b5c48a')]        # olive cargo paint
+SAFETY = [hexc('3a2a08'), hexc('8a6414'), hexc('c99a22'), hexc('f2c53d'), hexc('ffe9a0')]       # safety-yellow tool paint
+PV = [hexc('0a1328'), hexc('14295a'), hexc('1f4290'), hexc('2f6cc4'), hexc('8fe6f5')]           # photovoltaic cells
+NAVY = [hexc('0d1420'), hexc('1c2a40'), hexc('2b3f5e'), hexc('3f5a80'), hexc('6f8fb5')]         # book cloth / dark paint
+PAPER = hexc('e9dcc2')
+PAPER_DARK = hexc('b9a98a')
+AMBER = hexc('f2b33d')
+SCREEN_BG = hexc('07131d')
+GLOW_GREEN_DIM = hexc('2f6b37')
+GLOW_CYAN_HL = hexc('b8f4ff')
+CHAR = hexc('241a18')
+
+
+def bevel(c, x0, y0, x1, y1, ramp, fill=2, raised=True):
+    """Filled panel with a 1px bevel: light top/left and dark bottom/right when raised (inverted when recessed)."""
+    c.rect(x0, y0, x1, y1, ramp[fill])
+    hi, lo = (ramp[min(4, fill + 1)], ramp[max(0, fill - 1)]) if raised else (ramp[max(0, fill - 1)], ramp[min(4, fill + 1)])
+    c.hline(x0, x1, y0, hi)
+    c.vline(x0, y0, y1, hi)
+    c.hline(x0, x1, y1, lo)
+    c.vline(x1, y0 + 1, y1, lo)
+
+
+def rivet(c, x, y, ramp):
+    """Two-pixel rivet: lit head with a shadow below-right."""
+    c.px(x, y, ramp[4])
+    c.px(x + 1, y + 1, ramp[1])
+
+
+def disc(c, cx, cy, r, col):
+    """Filled circle of radius r around a (possibly half-pixel) centre."""
+    for y in range(int(cy - r) - 1, int(cy + r) + 2):
+        for x in range(int(cx - r) - 1, int(cx + r) + 2):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                c.px(x, y, col)
+
+
+def stamp(c, x0, y0, rows, palette):
+    """Hand-placed pixel pattern: rows of characters looked up in palette ('.' = leave unchanged)."""
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != '.' and ch != ' ':
+                c.px(x0 + i, y0 + j, palette[ch])
+

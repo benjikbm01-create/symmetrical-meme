@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "starbound_frontier:block/airlock_hatch_front",
+    "north": "starbound_frontier:block/airlock_hatch_front",
+    "south": "starbound_frontier:block/airlock_hatch_front",
+    "east": "starbound_frontier:block/airlock_hatch_side",
+    "west": "starbound_frontier:block/airlock_hatch_side",
+    "up": "starbound_frontier:block/hull_plating",
+    "down": "starbound_frontier:block/hull_plating"
+  }
+}

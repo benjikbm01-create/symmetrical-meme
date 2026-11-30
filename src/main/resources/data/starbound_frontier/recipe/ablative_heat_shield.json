@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OBO",
+    "BCB",
+    "OBO"
+  ],
+  "key": {
+    "O": {
+      "item": "ad_astra:ostrum_plate"
+    },
+    "B": {
+      "item": "minecraft:obsidian"
+    },
+    "C": {
+      "item": "minecraft:coal_block"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:ablative_heat_shield",
+    "count": 1
+  }
+}

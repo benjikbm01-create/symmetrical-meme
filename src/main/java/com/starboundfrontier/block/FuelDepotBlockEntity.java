@@ -1,6 +1,8 @@
 package com.starboundfrontier.block;
 
 import com.starboundfrontier.registry.SBBlockEntities;
+import com.starboundfrontier.ship.SpacecraftEntity;
+import com.starboundfrontier.ship.SpacecraftRecord;
 import com.starboundfrontier.travel.FuelDepotRegistry;
 import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import earth.terrarium.adastra.common.registry.ModDataManagers;
@@ -10,6 +12,7 @@ import earth.terrarium.common_storage_lib.fluid.util.FluidProvider;
 import earth.terrarium.common_storage_lib.resources.fluid.FluidResource;
 import earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts;
 import earth.terrarium.common_storage_lib.storage.base.CommonStorage;
+import earth.terrarium.common_storage_lib.storage.base.UpdateManager;
 import earth.terrarium.common_storage_lib.storage.impl.AutoUpdatingCommonStorage;
 import earth.terrarium.common_storage_lib.storage.util.TransferUtil;
 import net.minecraft.core.BlockPos;
@@ -25,7 +28,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Fuel Depot: a 64-bucket rocket-fuel tank that automatically refuels any grounded rocket within range.
+ * Fuel Depot: a 64-bucket rocket-fuel tank that automatically refuels any grounded rocket, and any parked crewed
+ * spacecraft, within range.
  * <p>
  * Accepts any fluid in Ad Astra's {@code #ad_astra:fuel} tag (standard and cryo fuel), one fluid at a time. Fluid is
  * exposed through Common Storage Lib, so Ad Astra fluid pipes, the Fuel Refinery, Cryo Freezer and any Fabric Transfer
@@ -42,6 +46,8 @@ public class FuelDepotBlockEntity extends BlockEntity implements AttachmentBacke
     /** Transfer per operating cycle (every 10 ticks): 1,000 mB = 100 mB/tick, 2 buckets per second. */
     public static final long TRANSFER_PER_CYCLE_MB = 1_000;
     public static final double REFUEL_RANGE = 4.5;
+    /** Crewed spacecraft are larger than rockets, so their hull centre may sit a little further from the depot. */
+    public static final double SHIP_REFUEL_RANGE = REFUEL_RANGE + 2.5;
     private static final int CYCLE = 10;
     private static final int REPORT_INTERVAL = 100;
 
@@ -52,7 +58,7 @@ public class FuelDepotBlockEntity extends BlockEntity implements AttachmentBacke
     private final CommonStorage<FluidResource> committing = new AutoUpdatingCommonStorage<>(tank);
 
     private long lastAmount = -1;
-    /** Fuel delivered to rockets since placement (for status display / tests). */
+    /** Fuel delivered to rockets and crewed spacecraft since placement (for status display / tests). */
     private long deliveredMb;
     @Nullable private String lastRocketName;
 
@@ -104,26 +110,62 @@ public class FuelDepotBlockEntity extends BlockEntity implements AttachmentBacke
         if ((level.getGameTime() + pos.asLong()) % REPORT_INTERVAL == 0) depot.report();
     }
 
-    /** Moves fuel into every grounded rocket in range, sharing this cycle's transfer budget. */
+    /**
+     * Moves fuel into every grounded Ad Astra rocket and every parked crewed spacecraft in range, sharing this cycle's
+     * transfer budget (rockets first, then crewed ships). Fuel is only ever moved out of this tank, never created.
+     */
     public void refuelNearbyRockets(ServerLevel level) {
         resync();
         if (tank.getAmount(0) <= 0) return;
+        long budget = FluidAmounts.toPlatformAmount(TRANSFER_PER_CYCLE_MB);
+
         AABB area = new AABB(worldPosition).inflate(REFUEL_RANGE, 3, REFUEL_RANGE);
         List<Rocket> rockets = level.getEntitiesOfClass(Rocket.class, area,
             r -> r.isAlive() && !r.isLaunching() && !r.hasLaunched());
-        long budget = FluidAmounts.toPlatformAmount(TRANSFER_PER_CYCLE_MB);
         for (Rocket rocket : rockets) {
             if (budget <= 0) break;
-            FluidResource resource = tank.getResource(0);
-            if (resource.isBlank()) break;
-            CommonStorage<FluidResource> target = rocket.fluidContainer();
-            long moved = TransferUtil.move(tank, target, resource, budget, false);
+            long moved = moveInto(rocket.fluidContainer(), budget);
+            if (moved < 0) break;
             if (moved > 0) {
                 budget -= moved;
-                deliveredMb += FluidAmounts.toMillibuckets(moved);
                 lastRocketName = rocket.hasCustomName() ? rocket.getCustomName().getString() : rocket.getName().getString();
             }
         }
+        if (budget <= 0) return;
+
+        AABB shipArea = new AABB(worldPosition).inflate(SHIP_REFUEL_RANGE, 3, SHIP_REFUEL_RANGE);
+        List<SpacecraftEntity> ships = level.getEntitiesOfClass(SpacecraftEntity.class, shipArea,
+            s -> s.isAlive() && s.phase() == SpacecraftEntity.PHASE_PARKED);
+        for (SpacecraftEntity ship : ships) {
+            if (budget <= 0) break;
+            SpacecraftRecord record = ship.record();
+            if (record == null || !record.serviceable()) continue;
+            long moved = moveInto(record.tank(), budget);
+            if (moved < 0) break;
+            if (moved > 0) {
+                budget -= moved;
+                lastRocketName = record.name();
+            }
+        }
+    }
+
+    /**
+     * Moves up to {@code budget} (platform units) of this depot's fuel into {@code target}, committing both sides.
+     *
+     * @return the amount moved, or {@code -1} when the depot is empty and the caller should stop
+     */
+    private long moveInto(CommonStorage<FluidResource> target, long budget) {
+        FluidResource resource = tank.getResource(0);
+        if (resource.isBlank() || tank.getAmount(0) <= 0) return -1;
+        long moved = TransferUtil.move(tank, target, resource, budget, false);
+        if (moved > 0) {
+            // CSL storages persist only on update(): commit both sides so a reload can neither duplicate nor lose fuel.
+            tank.update();
+            if (target instanceof UpdateManager<?> manager) manager.update();
+            deliveredMb += FluidAmounts.toMillibuckets(moved);
+            setChanged();
+        }
+        return moved;
     }
 
     public void report() {

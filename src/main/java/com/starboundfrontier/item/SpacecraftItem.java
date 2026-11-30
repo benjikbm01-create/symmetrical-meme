@@ -71,6 +71,7 @@ public class SpacecraftItem extends Item {
         SpacecraftRegistry registry = SpacecraftRegistry.get(level.getServer());
         SpacecraftRecord record = registry.create(player.getUUID(), name, hull,
             new ShipLocation(ShipLocation.Status.LANDED, level.dimension(), base, 0, null));
+        record.setEnergy(record.stats().batteryCapacity()); // delivered with a charged battery; oxygen and fuel must be loaded
         float yaw = context.getHorizontalDirection().getOpposite().toYRot();
         ShipExterior.spawn(level, record, pos, yaw, onClamp ? clicked : null, false);
         if (onClamp) DockingClampBlock.occupy(level, clicked, record);

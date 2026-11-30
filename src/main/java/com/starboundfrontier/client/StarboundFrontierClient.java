@@ -43,9 +43,9 @@ public final class StarboundFrontierClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(NAVIGATION_KEY);
         MenuScreens.register(SBMenus.SHIPYARD, ShipyardScreen::new);
         MenuScreens.register(SBMenus.SHIP_PANEL, ShipPanelScreen::new);
-        // Placeholder until the spacecraft models land (Stage 2G): exteriors are interactable but not yet drawn.
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starboundfrontier.registry.SBEntities.EXPLORATION_SHUTTLE, net.minecraft.client.renderer.entity.NoopRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starboundfrontier.registry.SBEntities.INDUSTRIAL_FREIGHTER, net.minecraft.client.renderer.entity.NoopRenderer::new);
+        com.starboundfrontier.client.ship.ShipRenderers.init();
+        com.starboundfrontier.client.guide.GuideClient.init();
+        BlockRenderLayerMap.INSTANCE.putBlock(SBBlocks.HULL_WINDOW, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(SBBlocks.SHIPYARD_CONSOLE, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(SBBlocks.FUEL_DEPOT, RenderType.cutout());
 

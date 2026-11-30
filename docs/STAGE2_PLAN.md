@@ -35,20 +35,7 @@ for Mercury, landing gear or a Docking Clamp to land, a Docking Clamp to dock in
 2A architecture → 2B construction → 2C fuel & navigation → 2D interiors → 2E landing & docking → 2F power, life support,
 maintenance, recovery → 2G polish & verification.
 
-## Checkpoint status (paused mid-stage at the user's request)
+## Checkpoint status
 
-Compiles; the 10 Stage 1 GameTests pass. **Not yet playable for crewed ships; not yet tested in-game.**
-
-| Area | Status |
-|---|---|
-| 2A architecture: `HullType` (basic T1–4, Exploration Shuttle, Industrial Freighter), `ComponentCategory` typed bays, builder-based `ComponentStats` (lift, cargo, power, solar, oxygen, heat/radiation, landing gear, fuel type, wear), 9-slot `SpacecraftLoadout` with per-component condition (Stage 1 saves still load), `SpacecraftStats`, `ShipyardRules` (bay type, rating, structural mass, orbital assembly, safe removal), `SpacecraftRecord`/`SpacecraftRegistry` SavedData with UUIDs | code complete, untested in-game |
-| 2B construction: `SpacecraftEntity` exterior (record-backed, invulnerable, departure/arrival animation, solar charging), `SpacecraftItem` placement, generalized `ShipyardMenu`/`ShipyardScreen` (any ship, repair, orbital overhaul), `ShipPanelMenu`/`ShipPanelScreen` (fuel/O2 service slots, cargo, repair) | code complete; **missing**: NASA Workbench recipes for hulls, exterior models/renderer (currently `NoopRenderer` = invisible) |
-| 2C navigation: `ShipContext` (rocket/record), blockers with explanations, verified-fuel route suggestions, distance/duration, `Launch` packet, `ShipTravel` (launch → transit → dock/land/divert), new `NavigationScreen` | code complete, untested |
-| 2D interiors: dimension JSON, `Interiors` (board/exit/plots/restrictions/life support via Ad Astra oxygen event), `InteriorBuilder` layouts, fixture blocks | code complete; **missing**: block models/textures/blockstates, `spacecraft_prohibited` tag |
-| 2E docking: `DockingClampBlock`/BE (charge + oxygen resupply), `DockRegistry`, depot refuel of crewed ships | **missing**: depot targeting `SpacecraftEntity`, clamp model/texture/recipe |
-| 2F survival | life support + power + wear + minor repair + overhaul coded; **missing**: field guide screen, first-join guide, recipes for all new items |
-| 2G polish | **not started**: textures/models for ~20 new things, lang keys for all new text, recipes, tests (GameTests + world self-test for crewed flow), docs, JAR |
-
-Next steps when resuming: recipes + lang + textures/models (so the build is playable), depot → crewed refuel, then a
-world self-test for: place shuttle → fit at console → refuel → board → set course → launch → transit inside → dock →
-exit → cargo persistence → restart persistence.
+All checkpoints 2A–2G are complete and verified (see `PROGRESS.md` Stage 2 table and `TESTING.md`). The earlier
+mid-stage pause (commit 578f464) is superseded.

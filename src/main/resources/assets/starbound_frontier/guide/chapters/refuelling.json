@@ -1,0 +1,39 @@
+{
+  "title": "Refuelling",
+  "icon": "starbound_frontier:fuel_depot",
+  "pages": [
+    [
+      "# The Fuel Depot",
+      "A tank that holds 64,000 mB of one rocket fuel: Ad Astra Fuel, Cryo Fuel or any other fuel in the #ad_astra:fuel tag.",
+      "- Fill it: right-click with a fuel bucket or any fluid container, or connect Ad Astra fluid pipes, a Fuel Refinery or a Cryo Freezer.",
+      "- Right-click with an empty container to take fuel out. Right-click with an empty hand to read its contents.",
+      "- Break it and the fuel stays inside the item."
+    ],
+    [
+      "# Automatic refuelling",
+      "Every half second the depot moves up to 1,000 mB (2,000 mB per second). That amount is shared between:",
+      "- grounded Ad Astra rockets within 4.5 blocks;",
+      "- parked crewed spacecraft whose hull centre is within 7 blocks.",
+      "A redstone signal pauses automatic refuelling, so the depot becomes plain storage. A comparator reads how full it is.",
+      "! Depots only work while their area is loaded. Nothing refuels while you are away."
+    ],
+    [
+      "# Other ways to refuel",
+      "- Rockets: put fuel buckets into the fuel slot of Ad Astra's rocket inventory.",
+      "- Crewed ships: sneak + right-click the hull (or use a Ship Terminal inside) and put a fuel container in the fuel slot.",
+      "- Pipes can't connect to a ship. Pipe fuel into a Fuel Depot beside the clamp instead.",
+      "A ship's tank holds one kind of fuel at a time. Burn off the old fuel before switching grades."
+    ],
+    [
+      "# Fuel Canister",
+      "A portable 4,000 mB tank for any rocket fuel. Fill it by right-clicking a depot with an empty canister. A canister that already holds fuel pours into the depot instead.",
+      "Empty it into a crewed ship's hatch fuel slot or a rocket's fuel slot. It carries real fuel and never makes any. Keep one aboard for emergencies."
+    ],
+    [
+      "# Orbital depots",
+      "A depot in orbit is the best upgrade to your fuel network. Trips that start from orbit skip the ascent leg, which is the most expensive part of leaving Earth (9.0 km/s) or Venus (11.0 km/s).",
+      "The Moon is the cheapest place in Sol to launch from (1.8 km/s), and its ice becomes Cryo Fuel in a Cryo Freezer. That makes it a natural supplier for orbital depots.",
+      "The navigation computer lists depots it knows about at each destination and uses them for route suggestions."
+    ]
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    "VOV",
+    "PTP"
+  ],
+  "key": {
+    "P": {
+      "item": "ad_astra:steel_plate"
+    },
+    "F": {
+      "item": "ad_astra:fan"
+    },
+    "V": {
+      "item": "ad_astra:vent"
+    },
+    "O": {
+      "item": "ad_astra:oxygen_gear"
+    },
+    "T": {
+      "item": "ad_astra:gas_tank"
+    }
+  },
+  "result": {
+    "id": "starbound_frontier:life_support_module",
+    "count": 1
+  }
+}

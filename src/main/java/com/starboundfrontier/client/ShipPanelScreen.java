@@ -21,7 +21,7 @@ public class ShipPanelScreen extends AbstractContainerScreen<ShipPanelMenu> {
     protected void init() {
         super.init();
         addRenderableWidget(Button.builder(Component.translatable("screen.starbound_frontier.shipyard.repair"),
-            b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)).bounds(leftPos + 116, topPos + 50, 54, 16).build());
+            b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)).bounds(leftPos + 122, topPos + 53, 48, 14).build());
     }
 
     @Override

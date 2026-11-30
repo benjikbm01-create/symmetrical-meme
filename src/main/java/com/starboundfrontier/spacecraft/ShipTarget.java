@@ -25,4 +25,7 @@ public interface ShipTarget {
     boolean serviceable();
 
     Component displayName();
+
+    /** A refit invalidates the filed course (its compatibility and cost must be re-checked). */
+    void clearCourse();
 }

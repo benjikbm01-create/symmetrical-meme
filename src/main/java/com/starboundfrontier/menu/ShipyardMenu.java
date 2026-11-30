@@ -227,6 +227,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
         console.energy().extract(Math.min(cost, console.energy().getStoredAmount()), false);
         console.setChanged();
         target.setLoadout(after);
+        target.clearCourse();
         if (owner != null) owner.level().playSound(null, console.getBlockPos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5f, 1.4f);
     }
 

@@ -53,8 +53,12 @@ public final class ShipExterior {
     public static void ensure(ServerLevel level, SpacecraftRecord record) {
         if (!record.location().parked() || !level.dimension().equals(record.location().dimension())) return;
         BlockPos pos = record.location().pos();
-        if (!level.isLoaded(pos)) return;
-        List<SpacecraftEntity> nearby = level.getEntitiesOfClass(SpacecraftEntity.class, new AABB(pos).inflate(6),
+        // Only once the chunk's entities are loaded: otherwise a perfectly good exterior may simply not be visible yet.
+        if (!level.isLoaded(pos) || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))) return;
+        if (find(level.getServer(), record) != null) return;
+        // Includes the descent column: an exterior still playing its arrival animation is above its rest position.
+        List<SpacecraftEntity> nearby = level.getEntitiesOfClass(SpacecraftEntity.class,
+            new AABB(pos).inflate(6, SpacecraftEntity.ARRIVAL_HEIGHT + 8, 6),
             e -> e.shipId().map(record.id()::equals).orElse(false));
         if (!nearby.isEmpty()) return;
         spawn(level, record, Vec3.atBottomCenterOf(pos), record.location().yaw(), record.location().clamp(), false);

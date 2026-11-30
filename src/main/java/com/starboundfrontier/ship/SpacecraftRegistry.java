@@ -87,7 +87,7 @@ public final class SpacecraftRegistry extends SavedData {
         return tag;
     }
 
-    private static SpacecraftRegistry load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static SpacecraftRegistry load(CompoundTag tag, HolderLookup.Provider registries) {
         SpacecraftRegistry registry = new SpacecraftRegistry();
         registry.nextInterior = tag.getInt("NextInterior");
         for (Tag raw : tag.getList("Ships", Tag.TAG_COMPOUND)) {
