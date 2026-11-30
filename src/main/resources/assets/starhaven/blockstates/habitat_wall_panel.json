@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,kind=plain": {
+      "model": "starhaven:block/habitat_wall_panel_plain"
+    },
+    "facing=east,kind=plain": {
+      "model": "starhaven:block/habitat_wall_panel_plain",
+      "y": 90
+    },
+    "facing=south,kind=plain": {
+      "model": "starhaven:block/habitat_wall_panel_plain",
+      "y": 180
+    },
+    "facing=west,kind=plain": {
+      "model": "starhaven:block/habitat_wall_panel_plain",
+      "y": 270
+    },
+    "facing=north,kind=stripe": {
+      "model": "starhaven:block/habitat_wall_panel_stripe"
+    },
+    "facing=east,kind=stripe": {
+      "model": "starhaven:block/habitat_wall_panel_stripe",
+      "y": 90
+    },
+    "facing=south,kind=stripe": {
+      "model": "starhaven:block/habitat_wall_panel_stripe",
+      "y": 180
+    },
+    "facing=west,kind=stripe": {
+      "model": "starhaven:block/habitat_wall_panel_stripe",
+      "y": 270
+    },
+    "facing=north,kind=vent": {
+      "model": "starhaven:block/habitat_wall_panel_vent"
+    },
+    "facing=east,kind=vent": {
+      "model": "starhaven:block/habitat_wall_panel_vent",
+      "y": 90
+    },
+    "facing=south,kind=vent": {
+      "model": "starhaven:block/habitat_wall_panel_vent",
+      "y": 180
+    },
+    "facing=west,kind=vent": {
+      "model": "starhaven:block/habitat_wall_panel_vent",
+      "y": 270
+    },
+    "facing=north,kind=hatch": {
+      "model": "starhaven:block/habitat_wall_panel_hatch"
+    },
+    "facing=east,kind=hatch": {
+      "model": "starhaven:block/habitat_wall_panel_hatch",
+      "y": 90
+    },
+    "facing=south,kind=hatch": {
+      "model": "starhaven:block/habitat_wall_panel_hatch",
+      "y": 180
+    },
+    "facing=west,kind=hatch": {
+      "model": "starhaven:block/habitat_wall_panel_hatch",
+      "y": 270
+    }
+  }
+}

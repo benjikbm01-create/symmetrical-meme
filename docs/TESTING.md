@@ -1,5 +1,29 @@
 # Testing
 
+## Stage 3.5 — habitat looks
+
+### GameTests — 28 tests (25 earlier + 3 `HabitatLookGameTests`), all passed (`./gradlew runGametest`)
+- `everyModuleUsesMatchingHullVariants` — builds every module type (rotations 0–3) and checks every position: hull
+  cells hold an opaque hull variant, glass cells a glass variant, lights shine at 15, ports hold the 3×3 hatch (part
+  0–8, columns in order), floors are floor or floor trim; rounded edges, panels, ribs, collars, hazard frames, base
+  plates and ports face out of the module; floor trims face the wall; every collar piece sits on the ring with the
+  opening on the right side (corners only diagonally); window axes cross their wall. Dumps the modules for the preview.
+- `stageOneHullStillWorks` — rebuilds a room out of the Stage 1 blocks (plain hull/glass/light/port/floor): it is
+  sealed, an old port cap reads as the single-block hatch, destroying an old block is a breach, repair restyles the
+  room with the variants, destroying a rounded corner is a breach too, and a mixed old/new room deconstructs completely
+  with the unchanged refund (10 panels, 4 glass) and no drops.
+- `demoBaseForThePreview` — room + airlock + corridor + observation dome + glass corridor + greenhouse + corridor +
+  large room snapped together with the real planner: all connected, connected ports open, collars meet face to face at
+  a joint, struts appear over a dip in the ground. Dumps the base for `tools/art/render_habitat_preview.py`.
+- The earlier habitat tests (`habitatBuildsConnectsAndBreathes`, `newModulesSnapTogether`) pass unchanged except that
+  "hull corner placed" now accepts any habitat part (the corner is a base plate now); the self-test's two "hull"
+  checks were changed the same way (self-tests not re-run for this change).
+
+### Graphical (offline)
+`docs/art/habitat_preview.png` renders the dumped modules through the real blockstate/model JSON and textures (day,
+night with a block-light flood fill, interior cut-away, ceiling, close-ups, every module type). Reviewed by eye;
+not a substitute for in-game screenshots, which are still to be taken.
+
 ## Stage 3 (0.3.0-stage3) — Mars, planetary vehicles, exploration
 
 Three kinds of evidence, kept apart: **automated** (GameTests and the dedicated-server survival loop, which drive the

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "corner=false,facing=north": {
+      "model": "starhaven:block/habitat_floor_trim"
+    },
+    "corner=false,facing=east": {
+      "model": "starhaven:block/habitat_floor_trim",
+      "y": 90
+    },
+    "corner=false,facing=south": {
+      "model": "starhaven:block/habitat_floor_trim",
+      "y": 180
+    },
+    "corner=false,facing=west": {
+      "model": "starhaven:block/habitat_floor_trim",
+      "y": 270
+    },
+    "corner=true,facing=north": {
+      "model": "starhaven:block/habitat_floor_trim_corner"
+    },
+    "corner=true,facing=east": {
+      "model": "starhaven:block/habitat_floor_trim_corner",
+      "y": 90
+    },
+    "corner=true,facing=south": {
+      "model": "starhaven:block/habitat_floor_trim_corner",
+      "y": 180
+    },
+    "corner=true,facing=west": {
+      "model": "starhaven:block/habitat_floor_trim_corner",
+      "y": 270
+    }
+  }
+}

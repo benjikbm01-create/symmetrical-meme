@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.starhaven.Starhaven;
 import com.starhaven.discovery.Discoveries;
 import com.starhaven.fabricator.Fabrication;
+import com.starhaven.habitat.HabitatBuilder;
 import com.starhaven.habitat.HabitatManager;
 import com.starhaven.habitat.HabitatModule;
 import com.starhaven.habitat.ModuleLayout;
@@ -741,7 +742,7 @@ public final class WorldSelfTest implements ModInitializer {
             check(manager.modules().size() == before + 1, "module registered");
             room = manager.modules().stream().filter(m -> m.type == ModuleType.ROOM).reduce((a, b) -> b).orElseThrow();
             check(count(pilot, ModItems.STRUCTURAL_PANEL) == panels - 10, "room cost 10 panels");
-            check(moon.getBlockState(room.min).is(ModBlocks.HABITAT_HULL), "hull placed");
+            check(HabitatBuilder.isHull(moon.getBlockState(room.min)), "hull placed");
             note("room " + room.id + " at " + room.min + " rotation " + room.rotation);
         });
 
@@ -999,7 +1000,7 @@ public final class WorldSelfTest implements ModInitializer {
                 long stored = ((BatteryBlockEntity) moon.getBlockEntity(parse(expect.getProperty("battery")))).stored();
                 long savedCharge = Long.parseLong(expect.getProperty("batteryStored"));
                 check(Math.abs(stored - savedCharge) <= 200, "battery charge kept: " + stored + " vs " + savedCharge);
-                check(moon.getBlockState(r.min).is(ModBlocks.HABITAT_HULL), "hull blocks kept");
+                check(HabitatBuilder.isHull(moon.getBlockState(r.min)), "hull blocks kept");
                 room = r;
                 airlock = a;
             });

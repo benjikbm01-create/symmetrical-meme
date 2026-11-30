@@ -91,3 +91,16 @@ the Emergency Recovery Beacon.
 ## 31. The Vehicle Bay habitat module was dropped from Stage 3
 The garage is a Garage Console plus Vehicle Charging Pads you place anywhere (indoors or out). A dedicated open-fronted
 module added building rules (unpressurised module inside a pressurised habitat) without adding play. Not registered.
+
+## 32. Habitat looks are hull variants chosen by position, not by neighbours
+Stage 3.5 makes modules look like homes (rounded edges, ribs, collars, framed windows, a real dome) without new
+items or gameplay rules. The builder still places one cell type per position; `ModuleLayout.style` picks a variant block
+and state for it deterministically, so every module of a type looks the same, previews and integrity stay simple, and
+the blocks never change on neighbour updates (players can build against a habitat as before; every variant collides
+as a full cube). Old worlds keep their Stage 1 blocks until the builder re-places a module, which restyles it; breach
+detection was already event based, so both generations count as hull. Support struts are part of the base block's
+model, shown where the ground is missing, rather than extra blocks, so refunds and overlap checks are unchanged.
+Rounded blocks are `noOcclusion` (neighbours keep their faces behind the curves) but still block light fully, so
+interiors stay dark at night and are lit by their own lamps. Protruding parts draw their side faces with the light of
+the neighbouring wall block (vanilla samples the face's neighbour for full-collision blocks), so they look shadowed;
+they are dark graphite, where that reads as depth.

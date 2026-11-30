@@ -115,3 +115,46 @@ electrical hum loop), `exosuit.step` (heavy servo footstep), `exosuit.servo`, `e
 `beacon.place`.
 Music (continuous, original, ~2.5–4 min each): `music.mars` (vast, warm, lonely surface exploration),
 `music.mars_storm` (tense, low drones, wind-like pads), `music.mars_habitat` (calm, warm, homely).
+
+## Stage 3.5: habitat looks (✅ implemented)
+Modules no longer read as boxes of one repeated panel. The Habitat Builder still places the same cells (hull, glass,
+light, port, floor; `ModuleLayout.cell`), but each position now gets a **hull variant** chosen deterministically by
+`ModuleLayout.style` and mapped to a block state in `HabitatBuilder.stateFor`. All variants are habitat blocks like the
+Stage 1 ones: unbreakable, no item, no drops, conduct power, breach when destroyed, collide as full cubes (so building
+against a habitat works as before), and none has a block entity. Art: `tools/art/generate_habitat_hull.py`
+(→ `docs/art/contact_sheet_habitat.png`); review renders of real built modules: `tools/art/render_habitat_preview.py`
+(→ `docs/art/habitat_preview.png`, from the GameTest dump in `build/gametest/habitat_preview/`).
+
+Models are drawn for `facing=north`, where north is **outside** the module and south the interior; corner pieces face
+out on the facing and its counter-clockwise side.
+
+| id | states | where | look |
+|---|---|---|---|
+| habitat_hull_edge | facing, shape (vertical/roof/roof_corner), trim (plain/rib/light) | wall corners, roof edges, roof corners | rounded edge (6 px radius, voxel staircase); `rib` = dark structural post / rib riding 2 px over the roof edge; `light` = cyan light strip on the curve (light 8) |
+| habitat_rib | facing, mount (wall/roof/cross) | wall columns beside each collared port, continued over the roof as a rib grid | graphite rib 8 px wide, 2 px proud outside, 1 px inside (wall) / a 2 px beam under the ceiling (roof) |
+| habitat_wall_panel | facing, kind (plain/stripe/vent/hatch) | every other wall block; the row above the floor is a teal + safety-yellow accent band with a louvred vent at the start of each run and a service hatch (lit cyan indicator) at its end | white enamel with a horizontal band seam |
+| habitat_collar | facing, part (top/bottom/west/east/top_west/…) | the 5×5 ring round every port whose surround is all hull | outside: 12 px graphite collar with quarter-round outer corners and a teal seal lip; inside: a 7 px door frame; tunnel lining towards the opening. Collars of connected modules meet face to face |
+| habitat_hazard_frame | facing, part (top/west/east/top_west/top_east) | round both airlock doors | white wall with a raised yellow-black band along the door; `top` carries an amber lamp (light 11) |
+| habitat_base | facing, corner, leg | bottom row of the walls | dark plinth; `leg` adds a support strut with a foot pad under corners and wall middles where the ground below is not solid (not in orbit) — model only, no extra blocks |
+| habitat_floor_trim | facing, corner | floor plates along the walls | Stage 1 tread plate with a lit teal guide strip on the wall side |
+| habitat_roof | — | roof blocks between ribs | roof plating on top, a ceiling coffer underneath |
+| habitat_ceiling_light | — | roof lights (light 15) in the bays between ribs | roof lamp housing outside, warm diffuser inside |
+| habitat_window | axis, north/south/east/west/up/down (frame sides) | all wall glass | pane set into the middle of the wall in a 3 px graphite frame; frames only on the edges of each group of glass, so adjacent blocks read as one large framed pane (translucent layer) |
+| habitat_dome_glass | facing, shape (flat/bar/cross/diagonal/hub/slope/slope_rib/lamp/lamp_diagonal) | glass roofs | observation dome: sloped glass edge ring, radial ribs to a hub, lamp nodes on the diagonals; greenhouse: bars on the rib grid, grow lamps at the crossings; `lamp*` give light 15 |
+| habitat_port (Stage 1 id) | facing, part 0–9 | capped ports | parts 0–8 tile one big round 3×3 hatch (white collar ring, domed door, hand-wheel, docking lights); part 9 (default) is the Stage 1 single-block hatch |
+
+Layout changes that came with the looks: room windows are a tall pane either side of each collar (a = 1 and 7),
+large-room windows 3×3 (a = 1–3, 9–11); room/large-room lights moved into the bays between the roof ribs; greenhouse
+grow lights moved from the walls to the glass roof; the observation dome's roof is all glass with a sloped edge.
+Costs, air capacity and ports are unchanged.
+
+**Old worlds**: nothing is renamed or removed and old modules keep their Stage 1 blocks. Breach detection is event
+based (a habitat block removed without the builder) and every Stage 1 block is still a habitat part, so an old module
+stays sealed, conducts power and deconstructs with the usual refund. The first time the builder runs its placement
+pass on an old module (repair, or a neighbour connected or removed) it is restyled with the variants. A Stage 1
+`habitat_port` loads as part 9 and keeps its old look.
+
+**Skipped**: real terrain-following legs (extra blocks below the module) — they would add blocks outside the module's
+box that integrity, overlap checks and refunds do not know about. The strut is a model part of the base block
+instead: it shows wherever the ground under a base block is missing and is hidden inside the ground otherwise (one
+block long at most).

@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,shape=lamp": {
+      "model": "starhaven:block/habitat_dome_glass_lamp"
+    },
+    "facing=east,shape=lamp": {
+      "model": "starhaven:block/habitat_dome_glass_lamp",
+      "y": 90
+    },
+    "facing=south,shape=lamp": {
+      "model": "starhaven:block/habitat_dome_glass_lamp",
+      "y": 180
+    },
+    "facing=west,shape=lamp": {
+      "model": "starhaven:block/habitat_dome_glass_lamp",
+      "y": 270
+    },
+    "facing=north,shape=lamp_diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_lamp_diagonal"
+    },
+    "facing=east,shape=lamp_diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_lamp_diagonal",
+      "y": 90
+    },
+    "facing=south,shape=lamp_diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_lamp_diagonal",
+      "y": 180
+    },
+    "facing=west,shape=lamp_diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_lamp_diagonal",
+      "y": 270
+    },
+    "facing=north,shape=flat": {
+      "model": "starhaven:block/habitat_dome_glass_flat"
+    },
+    "facing=east,shape=flat": {
+      "model": "starhaven:block/habitat_dome_glass_flat",
+      "y": 90
+    },
+    "facing=south,shape=flat": {
+      "model": "starhaven:block/habitat_dome_glass_flat",
+      "y": 180
+    },
+    "facing=west,shape=flat": {
+      "model": "starhaven:block/habitat_dome_glass_flat",
+      "y": 270
+    },
+    "facing=north,shape=bar": {
+      "model": "starhaven:block/habitat_dome_glass_bar"
+    },
+    "facing=east,shape=bar": {
+      "model": "starhaven:block/habitat_dome_glass_bar",
+      "y": 90
+    },
+    "facing=south,shape=bar": {
+      "model": "starhaven:block/habitat_dome_glass_bar",
+      "y": 180
+    },
+    "facing=west,shape=bar": {
+      "model": "starhaven:block/habitat_dome_glass_bar",
+      "y": 270
+    },
+    "facing=north,shape=cross": {
+      "model": "starhaven:block/habitat_dome_glass_cross"
+    },
+    "facing=east,shape=cross": {
+      "model": "starhaven:block/habitat_dome_glass_cross",
+      "y": 90
+    },
+    "facing=south,shape=cross": {
+      "model": "starhaven:block/habitat_dome_glass_cross",
+      "y": 180
+    },
+    "facing=west,shape=cross": {
+      "model": "starhaven:block/habitat_dome_glass_cross",
+      "y": 270
+    },
+    "facing=north,shape=diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_diagonal"
+    },
+    "facing=east,shape=diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_diagonal",
+      "y": 90
+    },
+    "facing=south,shape=diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_diagonal",
+      "y": 180
+    },
+    "facing=west,shape=diagonal": {
+      "model": "starhaven:block/habitat_dome_glass_diagonal",
+      "y": 270
+    },
+    "facing=north,shape=hub": {
+      "model": "starhaven:block/habitat_dome_glass_hub"
+    },
+    "facing=east,shape=hub": {
+      "model": "starhaven:block/habitat_dome_glass_hub",
+      "y": 90
+    },
+    "facing=south,shape=hub": {
+      "model": "starhaven:block/habitat_dome_glass_hub",
+      "y": 180
+    },
+    "facing=west,shape=hub": {
+      "model": "starhaven:block/habitat_dome_glass_hub",
+      "y": 270
+    },
+    "facing=north,shape=slope": {
+      "model": "starhaven:block/habitat_dome_glass_slope"
+    },
+    "facing=east,shape=slope": {
+      "model": "starhaven:block/habitat_dome_glass_slope",
+      "y": 90
+    },
+    "facing=south,shape=slope": {
+      "model": "starhaven:block/habitat_dome_glass_slope",
+      "y": 180
+    },
+    "facing=west,shape=slope": {
+      "model": "starhaven:block/habitat_dome_glass_slope",
+      "y": 270
+    },
+    "facing=north,shape=slope_rib": {
+      "model": "starhaven:block/habitat_dome_glass_slope_rib"
+    },
+    "facing=east,shape=slope_rib": {
+      "model": "starhaven:block/habitat_dome_glass_slope_rib",
+      "y": 90
+    },
+    "facing=south,shape=slope_rib": {
+      "model": "starhaven:block/habitat_dome_glass_slope_rib",
+      "y": 180
+    },
+    "facing=west,shape=slope_rib": {
+      "model": "starhaven:block/habitat_dome_glass_slope_rib",
+      "y": 270
+    }
+  }
+}

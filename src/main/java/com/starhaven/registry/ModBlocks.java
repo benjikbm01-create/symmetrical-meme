@@ -6,6 +6,7 @@ import com.starhaven.block.BatteryBlock;
 import com.starhaven.block.FabricatorBlock;
 import com.starhaven.block.HabitatBlock;
 import com.starhaven.block.HabitatGlassBlock;
+import com.starhaven.block.HabitatStyleBlocks;
 import com.starhaven.block.MachineBlock;
 import com.starhaven.block.PowerCableBlock;
 import com.starhaven.block.SolarPanelBlock;
@@ -29,10 +30,26 @@ public final class ModBlocks {
     public static final Block HABITAT_HULL = register("habitat_hull", new HabitatBlock(hull(MapColor.SNOW)));
     public static final Block HABITAT_FLOOR = register("habitat_floor", new HabitatBlock(hull(MapColor.COLOR_GRAY)));
     public static final Block HABITAT_LIGHT = register("habitat_light", new HabitatBlock(hull(MapColor.SNOW).lightLevel(s -> 15)));
-    public static final Block HABITAT_PORT = register("habitat_port", new HabitatBlock(hull(MapColor.COLOR_CYAN)));
-    public static final Block HABITAT_GLASS = register("habitat_glass", new HabitatGlassBlock(hull(MapColor.NONE)
-        .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).sound(SoundType.GLASS)));
+    public static final Block HABITAT_PORT = register("habitat_port", new HabitatStyleBlocks.Port(hull(MapColor.COLOR_CYAN)));
+    public static final Block HABITAT_GLASS = register("habitat_glass", new HabitatGlassBlock(glass()));
     public static final Block AIRLOCK_DOOR = register("airlock_door", new AirlockDoorBlock(hull(MapColor.SNOW).noOcclusion()));
+
+    // Stage 3.5: hull variants chosen per position by ModuleLayout.style (same rules as the blocks above)
+    public static final Block HABITAT_HULL_EDGE = register("habitat_hull_edge", new HabitatStyleBlocks.Edge(hull(MapColor.SNOW)
+        .noOcclusion().lightLevel(s -> s.getValue(HabitatStyleBlocks.Edge.TRIM) == com.starhaven.habitat.ModuleLayout.Trim.LIGHT ? 8 : 0)));
+    public static final Block HABITAT_RIB = register("habitat_rib", new HabitatStyleBlocks.Rib(hull(MapColor.COLOR_GRAY)));
+    public static final Block HABITAT_WALL_PANEL = register("habitat_wall_panel", new HabitatStyleBlocks.Panel(hull(MapColor.SNOW)));
+    public static final Block HABITAT_COLLAR = register("habitat_collar", new HabitatStyleBlocks.Collar(hull(MapColor.COLOR_GRAY)));
+    public static final Block HABITAT_HAZARD_FRAME = register("habitat_hazard_frame", new HabitatStyleBlocks.Hazard(hull(MapColor.COLOR_YELLOW)
+        .lightLevel(s -> s.getValue(HabitatStyleBlocks.Hazard.PART) == com.starhaven.habitat.ModuleLayout.Ring.TOP ? 11 : 0)));
+    public static final Block HABITAT_BASE = register("habitat_base", new HabitatStyleBlocks.Base(hull(MapColor.COLOR_GRAY)));
+    public static final Block HABITAT_FLOOR_TRIM = register("habitat_floor_trim", new HabitatStyleBlocks.FloorTrim(hull(MapColor.COLOR_GRAY)));
+    public static final Block HABITAT_ROOF = register("habitat_roof", new HabitatStyleBlocks.Hull(hull(MapColor.SNOW)));
+    public static final Block HABITAT_CEILING_LIGHT = register("habitat_ceiling_light", new HabitatStyleBlocks.Hull(hull(MapColor.SNOW)
+        .lightLevel(s -> 15)));
+    public static final Block HABITAT_WINDOW = register("habitat_window", new HabitatStyleBlocks.Window(glass()));
+    public static final Block HABITAT_DOME_GLASS = register("habitat_dome_glass", new HabitatStyleBlocks.Dome(glass()
+        .lightLevel(s -> s.getValue(HabitatStyleBlocks.Dome.SHAPE).lamp() ? 15 : 0)));
 
     // Machines
     public static final Block FABRICATOR = register("fabricator", new FabricatorBlock(machine()));
@@ -157,7 +174,21 @@ public final class ModBlocks {
         BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(-1.0f, 1200f).sound(SoundType.METAL).noOcclusion()
             .lightLevel(s -> 12).noLootTable()));
 
+    /** Every block the Habitat Builder places as part of a module (see {@link #isHabitatPart}). */
+    private static final java.util.Set<Block> HABITAT_PARTS = java.util.Set.of(HABITAT_HULL, HABITAT_FLOOR, HABITAT_LIGHT, HABITAT_PORT,
+        HABITAT_GLASS, AIRLOCK_DOOR, DECK_PLATING, HABITAT_HULL_EDGE, HABITAT_RIB, HABITAT_WALL_PANEL, HABITAT_COLLAR,
+        HABITAT_HAZARD_FRAME, HABITAT_BASE, HABITAT_FLOOR_TRIM, HABITAT_ROOF, HABITAT_CEILING_LIGHT, HABITAT_WINDOW, HABITAT_DOME_GLASS);
+
     private ModBlocks() {}
+
+    /** A block of a habitat module: Stage 1 hull family or one of its Stage 3.5 variants. */
+    public static boolean isHabitatPart(net.minecraft.world.level.block.state.BlockState state) {
+        return HABITAT_PARTS.contains(state.getBlock());
+    }
+
+    private static BlockBehaviour.Properties glass() {
+        return hull(MapColor.NONE).noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).sound(SoundType.GLASS);
+    }
 
     private static BlockBehaviour.Properties furniture() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(1.5f, 6f).sound(SoundType.METAL);
