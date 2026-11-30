@@ -149,7 +149,7 @@ public final class Stage2GameTests implements FabricGameTest {
         check(l.engine() == SBItems.VACUUM_ENGINE, "engine survives");
         check(l.get(1) == SBItems.AUXILIARY_FUEL_TANK, "module survives");
         check(l.get(2) == Items.AIR, "unknown component becomes an empty bay");
-        check(l.modules().size() == SpacecraftLoadout.MODULES && l.condition().size() == HullType.MAX_BAYS, "normalised sizes");
+        check(l.modules().size() == SpacecraftLoadout.MODULES && l.condition().size() == SpacecraftLoadout.CONDITION_ENTRIES, "normalised sizes");
         check(l.conditionOf(0) == 1000, "missing condition = full");
         SpacecraftLoadout round = SpacecraftLoadout.fromTag(l.withCondition(1, 420).toTag());
         check(round.equals(l.withCondition(1, 420)), "round trip");
@@ -224,6 +224,41 @@ public final class Stage2GameTests implements FabricGameTest {
         check(shuttle.value().getType() == earth.terrarium.adastra.common.registry.ModRecipeTypes.NASA_WORKBENCH.get(), "shuttle is a NASA Workbench recipe");
         check(((earth.terrarium.adastra.common.recipes.machines.NasaWorkbenchRecipe) shuttle.value()).ingredients().size() == 14,
             "NASA Workbench recipes take 14 parts");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void wornPartsKeepTheirWearAndSwapsPayTwice(GameTestHelper h) {
+        BlockPos consolePos = new BlockPos(1, 1, 1);
+        h.setBlock(consolePos, com.starboundfrontier.registry.SBBlocks.SHIPYARD_CONSOLE);
+        var console = (com.starboundfrontier.block.ShipyardConsoleBlockEntity) h.getBlockEntity(consolePos);
+        console.getEnergy(null).insert(100_000, false);
+        var rocket = h.spawn(earth.terrarium.adastra.common.registry.ModEntityTypes.TIER_2_ROCKET.get(), new BlockPos(4, 1, 1));
+        rocket.setNoGravity(true);
+        var holder = com.starboundfrontier.spacecraft.SpacecraftHolder.of(rocket);
+        // Stock engine worn to 60 %, then a Heavy-Lift engine at 30 % installed over it.
+        holder.sbf$setLoadout(SpacecraftLoadout.EMPTY.withCondition(0, 600));
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var target = new com.starboundfrontier.spacecraft.RocketTarget(rocket);
+        var menu = com.starboundfrontier.menu.ShipyardMenu.server(0, player.getInventory(), console, target, rocket);
+        ItemStack worn = new ItemStack(SBItems.HEAVY_LIFT_ENGINE);
+        worn.set(com.starboundfrontier.registry.SBDataComponents.CONDITION, 300);
+        menu.slots.get(0).set(worn);
+        check(holder.sbf$getLoadout().conditionOf(0) == 300, "installed part brings its wear: " + holder.sbf$getLoadout().conditionOf(0));
+        check(holder.sbf$getLoadout().conditionOf(SpacecraftLoadout.STOCK_ENGINE) == 600, "stock engine wear remembered");
+        // Taking it out yields an item that still carries 30 %; refitting does not repair it.
+        ItemStack out = menu.slots.get(0).getItem().copy();
+        check(out.getOrDefault(com.starboundfrontier.registry.SBDataComponents.CONDITION, 1000) == 300, "removed part carries its wear");
+        menu.slots.get(0).set(ItemStack.EMPTY);
+        check(holder.sbf$getLoadout().conditionOf(0) == 600, "stock engine resumes at its own wear, not 100 %");
+        menu.slots.get(0).set(out);
+        check(holder.sbf$getLoadout().conditionOf(0) == 300, "refitting a worn part does not repair it");
+        // A swap needs energy for both the removal and the installation.
+        long before = console.energy().getStoredAmount();
+        console.energy().extract(before - (ShipyardRules.GROUND_OPERATION_ENERGY + 1_000), false);
+        check(!menu.slots.get(0).mayPlace(new ItemStack(SBItems.CRYOGENIC_ENGINE)), "swap refused without energy for two operations");
+        menu.removed(player);
+        rocket.discard();
         h.succeed();
     }
 }

@@ -13,6 +13,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -73,6 +75,10 @@ public final class SBNetwork {
         ServerPlayNetworking.registerGlobalReceiver(SetCourse.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
             NavigationService.resolve(player, payload.ship()).ifPresent(ctx -> {
+                if (ctx instanceof RecordContext rc && !NavigationService.aboard(player, rc.record())) {
+                    player.displayClientMessage(Component.translatable("message.starbound_frontier.board_first").withStyle(ChatFormatting.RED), true);
+                    return;
+                }
                 player.displayClientMessage(NavigationService.setCourse(player, ctx, payload.destinationKey()), false);
                 sendNavigation(player, ctx);
             });
@@ -81,6 +87,11 @@ public final class SBNetwork {
             ServerPlayer player = context.player();
             NavigationService.resolve(player, payload.ship()).ifPresent(ctx -> {
                 if (ctx instanceof RecordContext rc) {
+                    // Flown from its own cockpit only: no crewless launches, no launching other people's crew from outside.
+                    if (!NavigationService.aboard(player, rc.record())) {
+                        player.displayClientMessage(Component.translatable("message.starbound_frontier.board_first").withStyle(ChatFormatting.RED), true);
+                        return;
+                    }
                     player.displayClientMessage(ShipTravel.launch(player, rc.record()), false);
                     player.closeContainer();
                 }

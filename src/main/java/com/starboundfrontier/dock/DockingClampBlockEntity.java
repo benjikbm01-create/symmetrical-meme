@@ -107,6 +107,30 @@ public class DockingClampBlockEntity extends BlockEntity implements AttachmentBa
         if (charge > 0 || o2 > 0) clamp.setChanged();
     }
 
+    // Breaking the clamp keeps its stored energy and oxygen on the item (like the Fuel Depot and Shipyard Console).
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        resync();
+        builder.set(ModDataManagers.VALUE_CONTENT.componentType(), energy.createSnapshot());
+        builder.set(ModDataManagers.FLUID_CONTENTS.componentType(), oxygen.createSnapshot());
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        Long storedEnergy = input.get(ModDataManagers.VALUE_CONTENT.componentType());
+        if (storedEnergy != null) {
+            energy.readSnapshot(storedEnergy);
+            energy.update();
+        }
+        earth.terrarium.common_storage_lib.fluid.util.FluidStorageData storedOxygen = input.get(ModDataManagers.FLUID_CONTENTS.componentType());
+        if (storedOxygen != null) {
+            oxygen.readSnapshot(storedOxygen);
+            oxygen.update();
+        }
+    }
+
     @Override
     public void sbf$afterLoad() {
         stale = true;

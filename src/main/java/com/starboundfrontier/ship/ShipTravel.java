@@ -53,6 +53,7 @@ public final class ShipTravel {
     // ------------------------------------------------------------------ launch
 
     public static Component launch(ServerPlayer player, SpacecraftRecord record) {
+        if (!NavigationService.aboard(player, record)) return fail("message.starbound_frontier.board_first");
         if (!record.serviceable()) return fail("message.starbound_frontier.launch.not_parked");
         FlightPlan plan = record.plan();
         if (plan == null) return fail("message.starbound_frontier.no_course_crewed");
@@ -111,6 +112,25 @@ public final class ShipTravel {
         }
     }
 
+    /** How long before a surface landing the search area starts generating, off the server thread. */
+    private static final int PRELOAD_TICKS = 150;
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> LANDING =
+        net.minecraft.server.level.TicketType.create("starbound_frontier_landing",
+            java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), PRELOAD_TICKS + 100);
+    /** Search radius in blocks (the preloaded area covers it: 3 chunks each way). */
+    private static final int LANDING_RADIUS = 48;
+
+    /** Temporary region ticket (expires by itself) so the landing search never generates chunks synchronously. */
+    private static void preloadLandingArea(MinecraftServer server, SpacecraftRecord.Transit transit) {
+        Destination dest = transit.plan().destination();
+        if (dest.type() != Destination.Type.SURFACE) return;
+        Planet planet = AdAstraData.getPlanet(ResourceKey.create(Registries.DIMENSION, dest.body()));
+        ServerLevel level = planet == null ? null : server.getLevel(planet.dimension());
+        if (level == null) return;
+        net.minecraft.world.level.ChunkPos center = new net.minecraft.world.level.ChunkPos(transit.from().pos());
+        level.getChunkSource().addRegionTicket(LANDING, center, 3, center);
+    }
+
     static void tick(MinecraftServer server) {
         SpacecraftRegistry registry = SpacecraftRegistry.get(server);
         if (server.getTickCount() % 200 == 37) recoverNearbyExteriors(server, registry);
@@ -126,6 +146,7 @@ public final class ShipTravel {
                         FlightController.destinationName(transit.plan().destination())).withStyle(ChatFormatting.AQUA)
                     .append(Component.literal(" " + "█".repeat(filled) + "░".repeat(20 - filled) + " " + pct + "%").withStyle(ChatFormatting.WHITE)), true);
             }
+            if (transit.elapsed() == Math.max(1, transit.total() - PRELOAD_TICKS)) preloadLandingArea(server, transit);
             if (transit.elapsed() >= transit.total()) arrive(server, record, transit);
         }
     }
@@ -172,6 +193,11 @@ public final class ShipTravel {
                 ShipExterior.spawn(level, record, Vec3.atBottomCenterOf(transit.from().pos()), transit.from().yaw(), clampOk ? clamp : null, true);
                 if (clampOk) DockingClampBlock.occupy(level, clamp, record);
             }
+            // The landing never happened: the fuel for it was not spent (refund, clamped to the tank).
+            long refund = Math.min(transit.plan().burnedFuel(), Math.max(0, record.fuelCapacity() - record.fuelMb()));
+            if (refund > 0 && !record.fuel().isBlank()) {
+                record.tank().insert(record.fuel(), earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toPlatformAmount(refund), false);
+            }
             record.setTransit(null);
             broadcast(server, record, Component.translatable("message.starbound_frontier.transit.diverted", where).withStyle(ChatFormatting.GOLD), false);
             sound(server, record, SoundEvents.NOTE_BLOCK_BASS.value(), 1, 0.5f);
@@ -193,12 +219,13 @@ public final class ShipTravel {
     private static BlockPos landingSpot(ServerLevel level, SpacecraftRecord record, ShipLocation from) {
         int bx = from.pos().getX();
         int bz = from.pos().getZ();
-        for (int r = 0; r <= 48; r += 8) {
+        level.getChunk(bx >> 4, bz >> 4); // at most one synchronous load: the centre (normally already preloaded)
+        for (int r = 0; r <= LANDING_RADIUS; r += 8) {
             for (int dx = -r; dx <= r; dx += 8) {
                 for (int dz = -r; dz <= r; dz += 8) {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     int x = bx + dx, z = bz + dz;
-                    level.getChunk(x >> 4, z >> 4);
+                    if (level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null) continue; // not generated yet: skip
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                     BlockPos pos = new BlockPos(x, y, z);
                     if (y <= level.getMinBuildHeight() + 1 || !level.getBlockState(pos.below()).isSolid()) continue;

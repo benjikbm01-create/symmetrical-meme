@@ -52,6 +52,16 @@ public class SpacecraftItem extends Item {
         if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
+        // Only on a real celestial body (surface or orbit) and never inside another ship: otherwise it could never fly.
+        if (com.starboundfrontier.interior.Interiors.isInterior(level)
+            || com.starboundfrontier.space.CelestialBodies.INSTANCE.siteOf(level.dimension()).isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.starbound_frontier.ship.bad_dimension").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
+        }
+        if (!com.starboundfrontier.interior.Interiors.plotFits(level.getServer(), SpacecraftRegistry.get(level.getServer()).nextInteriorIndex())) {
+            player.displayClientMessage(Component.translatable("message.starbound_frontier.ship.no_plot").withStyle(ChatFormatting.RED), true);
+            return InteractionResult.FAIL;
+        }
         BlockPos clicked = context.getClickedPos();
         boolean onClamp = level.getBlockState(clicked).getBlock() instanceof DockingClampBlock;
         BlockPos base = onClamp ? clicked.above() : clicked.relative(context.getClickedFace());

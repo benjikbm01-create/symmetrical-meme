@@ -24,6 +24,11 @@ public class SpacecraftComponentItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        Integer condition = stack.get(com.starboundfrontier.registry.SBDataComponents.CONDITION);
+        if (condition != null) {
+            tooltip.add(Component.translatable("tooltip.starbound_frontier.condition", condition / 10)
+                .withStyle(condition >= 500 ? ChatFormatting.GREEN : condition >= 250 ? ChatFormatting.GOLD : ChatFormatting.RED));
+        }
         tooltip.add(Component.translatable("tooltip.starbound_frontier.bay", Component.translatable(stats.category().translationKey()))
             .withStyle(ChatFormatting.GRAY));
         String key = "tooltip.starbound_frontier.desc." + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).getPath();

@@ -117,7 +117,9 @@ public final class SpacecraftRecord implements ShipTarget {
 
     void setFuel(FluidResource resource, long mb) {
         this.fuelMb = Math.max(0, mb);
-        this.fuel = fuelMb == 0 ? FluidResource.BLANK : resource;
+        // An empty tank remembers its last fuel type (e.g. for a refund after a diverted landing); the tank view still
+        // reports BLANK when empty, and any fuel type may be filled into an empty tank.
+        if (!resource.isBlank()) this.fuel = resource;
         markDirty();
     }
 

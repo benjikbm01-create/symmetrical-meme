@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "starbound_frontier:hull_plating",
+    "starbound_frontier:deck_plating",
+    "starbound_frontier:hull_window",
+    "starbound_frontier:hull_light",
+    "starbound_frontier:navigation_console",
+    "starbound_frontier:ship_terminal",
+    "starbound_frontier:life_support_unit",
+    "starbound_frontier:airlock_hatch"
+  ]
+}

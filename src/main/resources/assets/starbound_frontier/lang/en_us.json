@@ -281,5 +281,9 @@
   "category.starbound_frontier.systems.short": "SYS",
   "category.starbound_frontier.shielding.short": "SHLD",
   "category.starbound_frontier.structure.short": "FRAME",
-  "category.starbound_frontier.universal.short": "BAY"
+  "category.starbound_frontier.universal.short": "BAY",
+  "message.starbound_frontier.board_first": "Board the ship and use the cockpit console to do that.",
+  "message.starbound_frontier.ship.bad_dimension": "A spacecraft can only be registered on a planet, moon or orbit.",
+  "message.starbound_frontier.ship.no_plot": "No room left for another ship interior inside the world border.",
+  "tooltip.starbound_frontier.condition": "Condition: %s%%"
 }

@@ -29,9 +29,10 @@ Stage 2 GameTests (`src/gametest/.../Stage2GameTests.java`):
 | `wearDegradesAndFailsComponents` | Launch wear (engine −3.5 %), atmospheric landing wear (heat shield −6 %); efficiency loss below 50 %; failed engine → no engine; failed heat shield protects nothing; replacing restores 100 %; stock engine wears. |
 | `loadoutCodecIsLenientAndBackwardCompatible` | A Stage 1 saved loadout (4 modules, no condition, one unknown id) loads; unknown parts become empty bays; NBT round trip. |
 | `spacecraftRecordPersistsEverything` | Registry save/load round trip: identity, components + condition, cryo fuel, energy, oxygen, cargo + cached mass, docking location, destination, interior index; plots never reused after reload; energy clamps when a battery is removed. |
+| `wornPartsKeepTheirWearAndSwapsPayTwice` | A worn part brings its wear when installed; removing it yields an item that still carries its condition (no repair by refitting); a basic hull's stock engine keeps its own wear while another engine is fitted; a swap needs energy for both operations. |
 | `everyStageTwoItemHasASurvivalRecipe` | All 13 Stage 2 crafting recipes and both NASA Workbench hull recipes load with resolvable ingredients and correct outputs (14 parts each). |
 
-**Latest result:** `All 16 required tests passed` (10 Stage 1 + 6 Stage 2; see `PROGRESS.md` for the date).
+**Latest result:** `All 17 required tests passed` (10 Stage 1 + 7 Stage 2; see `PROGRESS.md` for the date).
 
 Balance numbers logged by the run:
 ```
@@ -94,6 +95,20 @@ cargo, docked at the clamp, dock registry occupant) and exactly one exterior sta
 so the harness applies the per-tick movement Ad Astra's flight logic requests (what the pilot's client would do). Ad
 Astra forbids leaving a lander above y≈590, so the harness lowers the lander before dismounting, as a landing would.
 
+**Adversarial code review (Stage 2).** Five reviewers (duplication, persistence, softlocks, validation, performance),
+each followed by a skeptic that tried to refute every finding: 26 findings, 22 confirmed, all fixed before release —
+life support could suffocate a sealed crew in flight (launch reserve now applies only while parked); refitting a worn
+part restored it to 100 % (components now carry their condition as an item component); swaps paid for one operation;
+crewed ships could be launched or re-routed from outside by a modified client (Launch/Set Course now require being
+aboard; spectators rejected); navigation listed the reader's clamps instead of the ship owner's; hulls could be placed in
+the Nether/End/inside interiors or beyond the world border; the airlock could drop the crew into the void at orbital
+clamps; diverted landings burned the fuel (now refunded); surface landings generated up to 49 chunks synchronously (now
+preloaded with a temporary region ticket); Docking Clamps lost their energy/oxygen when broken; stale exteriors could be
+boarded/refuelled for a second; the arrival animation started at the world origin on clients; open hatch panels could
+fill cargo slots that no longer existed; bunks did nothing (they now set the respawn point aboard, with a guard against
+respawning into an unlivable sealed ship); players could leave the hull via chorus fruit/pearls; chest minecarts, chest
+boats, hulls and rockets could bypass the hold; a Wither could break the hull.
+
 **Bugs found by this test and fixed:** a crewed exterior could be duplicated for a few seconds when the crew left
 during the arrival animation (recovery now searches the descent column and waits for entity loading); a harness
 bug skipped the step after a failure.
@@ -121,6 +136,12 @@ read the rocket's NBT, kill it, save, stop.
 
 **Latest result:** 54 mods loaded, no mixin/remapping errors; `ProdCheck has the following entity data: {Loadout: …,
 TransitTicks: -1}` (our `RocketMixin` is active in production); blocks placed; world saved.
+
+**Stage 2 production check:** `release/starbound-frontier-0.2.0-stage2.jar` on the same production server: 54 mods,
+1,846 recipes loaded with no recipe or mixin errors (only Ad Astra's own "No data fixer" lines and the offline
+auth-server lookups); a Docking Clamp placed in the Overworld (block entity with energy/fluid attachments), Hull
+Plating placed in `starbound_frontier:spacecraft_interiors` (the dimension exists in production), and a summoned Tier
+2 rocket carries the Stage 2 loadout format (10 condition entries) — `RocketMixin` active.
 
 ## Not covered by automated tests (please test by hand)
 

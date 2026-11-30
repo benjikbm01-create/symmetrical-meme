@@ -32,6 +32,9 @@ public record SpacecraftLoadout(Item engine, List<Item> modules, List<Integer> c
 
     public static final int MODULES = HullType.MAX_BAYS - 1;
     public static final int FULL = 1000;
+    /** Condition index remembering a basic hull's stock engine while an optional engine is installed over it. */
+    public static final int STOCK_ENGINE = HullType.MAX_BAYS;
+    public static final int CONDITION_ENTRIES = HullType.MAX_BAYS + 1;
 
     public static final SpacecraftLoadout EMPTY = normalised(Items.AIR, List.of(), List.of());
 
@@ -48,7 +51,7 @@ public record SpacecraftLoadout(Item engine, List<Item> modules, List<Integer> c
     public static final StreamCodec<RegistryFriendlyByteBuf, SpacecraftLoadout> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.registry(Registries.ITEM), SpacecraftLoadout::engine,
         ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list(MODULES)), SpacecraftLoadout::modules,
-        ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(HullType.MAX_BAYS)), SpacecraftLoadout::condition,
+        ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(CONDITION_ENTRIES)), SpacecraftLoadout::condition,
         SpacecraftLoadout::normalised
     );
 
@@ -63,7 +66,7 @@ public record SpacecraftLoadout(Item engine, List<Item> modules, List<Integer> c
         while (list.size() < MODULES) list.add(Items.AIR);
         while (list.size() > MODULES) list.removeLast();
         List<Integer> cond = new ArrayList<>();
-        for (int i = 0; i < HullType.MAX_BAYS; i++) {
+        for (int i = 0; i < CONDITION_ENTRIES; i++) {
             cond.add(i < condition.size() ? Mth.clamp(condition.get(i), 0, FULL) : FULL);
         }
         return new SpacecraftLoadout(engine, list, cond);

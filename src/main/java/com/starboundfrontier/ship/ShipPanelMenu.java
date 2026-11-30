@@ -106,7 +106,14 @@ public class ShipPanelMenu extends AbstractContainerMenu {
         addSlot(new Slot(service, 2, 30, 20) { @Override public boolean mayPlace(ItemStack s) { return true; } });
         addSlot(new Slot(service, 3, 30, 40) { @Override public boolean mayPlace(ItemStack s) { return false; } });
         for (int i = 0; i < cargoSlots; i++) {
-            addSlot(new Slot(cargo, i, 8 + (i % 9) * 18, cargoTop() + (i / 9) * 18));
+            final int index = i;
+            addSlot(new Slot(cargo, i, 8 + (i % 9) * 18, cargoTop() + (i / 9) * 18) {
+                // The hold may shrink while this panel is open (a Cargo Module removed): never fill a slot that no longer exists.
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return ShipPanelMenu.this.record == null || index < ShipPanelMenu.this.record.stats().cargoSlots();
+                }
+            });
         }
         int invTop = cargoTop() + cargoRows * 18 + 14;
         for (int row = 0; row < 3; row++) {
@@ -177,6 +184,7 @@ public class ShipPanelMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         if (record == null) return true;
+        if (record.stats().cargoSlots() < cargoSlots) return false; // hold shrank: reopen to see the real hold
         if (Interiors.isInterior(player.level())) return record.equals(Interiors.recordAt(player.getServer(), player.blockPosition()));
         SpacecraftEntity exterior = ShipExterior.find(player.getServer(), record);
         return exterior != null && exterior.level() == player.level() && player.distanceToSqr(exterior) < 100 && record.serviceable();

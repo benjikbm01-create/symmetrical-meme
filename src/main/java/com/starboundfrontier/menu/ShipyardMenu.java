@@ -1,6 +1,7 @@
 package com.starboundfrontier.menu;
 
 import com.starboundfrontier.block.ShipyardConsoleBlockEntity;
+import com.starboundfrontier.registry.SBDataComponents;
 import com.starboundfrontier.registry.SBItems;
 import com.starboundfrontier.registry.SBMenus;
 import com.starboundfrontier.ship.ShipPanelMenu;
@@ -119,10 +120,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
         if (target != null) {
             syncing = true;
             SpacecraftLoadout loadout = target.loadout();
-            for (int i = 0; i < SLOTS; i++) {
-                Item item = loadout.get(i);
-                mirror.setItem(i, item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item));
-            }
+            for (int i = 0; i < SLOTS; i++) mirror.setItem(i, stackFor(loadout, i));
             syncing = false;
         }
         for (int i = 0; i < SLOTS; i++) {
@@ -134,6 +132,36 @@ public class ShipyardMenu extends AbstractContainerMenu {
         }
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 26 + col * 18, 214));
         addDataSlots(data);
+    }
+
+    /** The item form of an installed component: carries its wear, so removing and refitting never repairs it. */
+    private static ItemStack stackFor(SpacecraftLoadout loadout, int slot) {
+        Item item = loadout.get(slot);
+        if (item == Items.AIR) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(item);
+        int condition = loadout.conditionOf(slot);
+        if (condition < SpacecraftLoadout.FULL) stack.set(SBDataComponents.CONDITION, condition);
+        return stack;
+    }
+
+    private static int conditionOf(ItemStack stack) {
+        return stack.getOrDefault(SBDataComponents.CONDITION, SpacecraftLoadout.FULL);
+    }
+
+    /**
+     * Applies a slot change to the loadout keeping wear honest: the installed part brings its own condition, and on a
+     * basic hull the stock engine's condition is remembered while another engine is fitted over it.
+     */
+    private SpacecraftLoadout change(SpacecraftLoadout before, SpacecraftLoadout after, int slot, ItemStack stack) {
+        Item item = stack.isEmpty() ? Items.AIR : stack.getItem();
+        boolean stock = slot == 0 && hull.hasStockEngine();
+        if (stock && before.get(0) == Items.AIR && item != Items.AIR) {
+            after = after.withCondition(SpacecraftLoadout.STOCK_ENGINE, before.conditionOf(0));
+        }
+        after = after.with(slot, item);
+        if (item != Items.AIR) return after.withCondition(slot, conditionOf(stack));
+        if (stock) return after.withCondition(0, before.get(0) == Items.AIR ? before.conditionOf(0) : before.conditionOf(SpacecraftLoadout.STOCK_ENGINE));
+        return after;
     }
 
     /** Engine mount on the left, bays in a 4-wide grid. */
@@ -171,7 +199,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = mirror.getItem(i);
             Item item = stack.isEmpty() ? Items.AIR : stack.getItem();
-            if (loadout.get(i) != item) loadout = loadout.with(i, item);
+            if (loadout.get(i) != item) loadout = change(loadout, loadout, i, stack);
         }
         if (target == null) {
             for (int i = 0; i < SLOTS; i++) loadout = loadout.withCondition(i, data.get(DATA_COND + i));
@@ -212,13 +240,13 @@ public class ShipyardMenu extends AbstractContainerMenu {
             Item item = stack.isEmpty() ? Items.AIR : stack.getItem();
             if (item == before.get(i)) continue;
             cost += ShipyardRules.energyCost(before.get(i)) + ShipyardRules.energyCost(item);
-            after = after.with(i, item);
+            after = change(before, after, i, stack);
         }
         if (after == before) return;
         if (!targetValid()) {
             for (int i = 0; i < SLOTS; i++) {
                 if (after.get(i) != Items.AIR && after.get(i) != before.get(i) && owner != null) {
-                    owner.getInventory().placeItemBackInInventory(new ItemStack(after.get(i)));
+                    owner.getInventory().placeItemBackInInventory(mirror.getItem(i).copy());
                 }
             }
             resyncMirror();
@@ -235,10 +263,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
         if (target == null) return;
         syncing = true;
         SpacecraftLoadout loadout = target.loadout();
-        for (int i = 0; i < SLOTS; i++) {
-            Item item = loadout.get(i);
-            mirror.setItem(i, item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item));
-        }
+        for (int i = 0; i < SLOTS; i++) mirror.setItem(i, stackFor(loadout, i));
         syncing = false;
         broadcastChanges();
     }
@@ -246,9 +271,9 @@ public class ShipyardMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         if (target == null || console == null || !(player instanceof ServerPlayer sp) || !targetValid()) return false;
-        if (id == 0) return ShipPanelMenu.minorRepair(sp, hull, target.loadout(), target::setLoadout);
-        if (id == 1) return overhaul(sp);
-        return false;
+        boolean done = id == 0 ? ShipPanelMenu.minorRepair(sp, hull, target.loadout(), target::setLoadout) : id == 1 && overhaul(sp);
+        if (done) resyncMirror(); // the mirror stacks carry condition: refresh them after a repair
+        return done;
     }
 
     /** Orbital shipyards restore every component to 100 % for energy and two Spare Parts Kits. */
@@ -280,7 +305,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
         }
         console.energy().extract(ShipyardRules.OVERHAUL_ENERGY, false);
         SpacecraftLoadout loadout = target.loadout();
-        for (int i = 0; i < SLOTS; i++) loadout = loadout.withCondition(i, SpacecraftLoadout.FULL);
+        for (int i = 0; i < SpacecraftLoadout.CONDITION_ENTRIES; i++) loadout = loadout.withCondition(i, SpacecraftLoadout.FULL);
         target.setLoadout(loadout);
         player.level().playSound(null, console.getBlockPos(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1, 1);
         player.displayClientMessage(Component.translatable("message.starbound_frontier.repair.overhaul").withStyle(ChatFormatting.GREEN), true);
@@ -337,6 +362,11 @@ public class ShipyardMenu extends AbstractContainerMenu {
         public boolean mayPlace(ItemStack stack) {
             if (!targetValid() || !mirrorMatchesTarget()) return false;
             Optional<Component> reason = ShipyardRules.canInstall(stack, index, hull, open.inOrbit(), energy(), mirrorLoadout());
+            // A swap is a removal plus an installation: both must be paid for.
+            if (reason.isEmpty() && hasItem()
+                && energy() < ShipyardRules.energyCost(stack.getItem()) + ShipyardRules.energyCost(getItem().getItem())) {
+                reason = Optional.of(Component.translatable("shipyard.starbound_frontier.no_energy"));
+            }
             reason.ifPresent(ShipyardMenu.this::refuse);
             return reason.isEmpty();
         }

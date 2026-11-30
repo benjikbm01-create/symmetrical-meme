@@ -45,6 +45,8 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
     private static final EntityDataAccessor<String> HULL = SynchedEntityData.defineId(SpacecraftEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(SpacecraftEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> PHASE_TICKS = SynchedEntityData.defineId(SpacecraftEntity.class, EntityDataSerializers.INT);
+    /** Where the arrival animation ends; synced so clients animate towards the real landing site. */
+    private static final EntityDataAccessor<org.joml.Vector3f> REST = SynchedEntityData.defineId(SpacecraftEntity.class, EntityDataSerializers.VECTOR3);
 
     private Vec3 restPos = Vec3.ZERO;
 
@@ -60,6 +62,7 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
         builder.define(HULL, HullType.SHUTTLE.id());
         builder.define(PHASE, PHASE_PARKED);
         builder.define(PHASE_TICKS, 0);
+        builder.define(REST, new org.joml.Vector3f());
     }
 
     public void bind(SpacecraftRecord record, int phase) {
@@ -102,6 +105,17 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
 
     public void setRestPosition(Vec3 pos) {
         this.restPos = pos;
+        entityData.set(REST, pos.toVector3f());
+    }
+
+    private Vec3 restPosition() {
+        return level().isClientSide() ? new Vec3(entityData.get(REST)) : restPos;
+    }
+
+    /** True only for the record's current, parked exterior in this dimension (stale leftovers must not be used). */
+    public boolean isCurrent(@Nullable SpacecraftRecord record) {
+        return record != null && getUUID().equals(record.exteriorId()) && record.location().parked()
+            && record.location().dimension().equals(level().dimension());
     }
 
     public void startDeparture() {
@@ -126,10 +140,11 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
         if (phase == PHASE_ARRIVING) {
             double progress = Math.min(1, (t + 1) / (double) ANIMATION_TICKS);
             double eased = 1 - Math.pow(1 - progress, 3);
-            setPos(restPos.x, restPos.y + ARRIVAL_HEIGHT * (1 - eased), restPos.z);
+            Vec3 rest = restPosition();
+            setPos(rest.x, rest.y + ARRIVAL_HEIGHT * (1 - eased), rest.z);
             if (level().isClientSide()) exhaust(2);
             if (!level().isClientSide() && t >= ANIMATION_TICKS) {
-                setPos(restPos);
+                setPos(rest);
                 entityData.set(PHASE, PHASE_PARKED);
             }
             return;
@@ -165,7 +180,11 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         SpacecraftRecord record = record();
-        if (record == null || !(player instanceof ServerPlayer serverPlayer) || phase() != PHASE_PARKED) return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer serverPlayer) || phase() != PHASE_PARKED) return InteractionResult.PASS;
+        if (!isCurrent(record)) {
+            discard(); // a stale leftover: the record lives elsewhere
+            return InteractionResult.PASS;
+        }
         if (player.isSecondaryUseActive()) {
             ShipMenus.openHatch(serverPlayer, record);
         } else {
@@ -177,7 +196,7 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
     @Override
     public CommonStorage<FluidResource> getFluids(@Nullable Direction direction) {
         SpacecraftRecord record = record();
-        return record == null ? null : record.tank();
+        return record != null && (level().isClientSide() || isCurrent(record)) ? record.tank() : null;
     }
 
     // ------------------------------------------------------------------ entity plumbing
@@ -211,7 +230,7 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(SHIP_ID, tag.getString("Ship"));
         entityData.set(HULL, tag.getString("Hull"));
-        restPos = new Vec3(tag.getDouble("RestX"), tag.getDouble("RestY"), tag.getDouble("RestZ"));
+        setRestPosition(new Vec3(tag.getDouble("RestX"), tag.getDouble("RestY"), tag.getDouble("RestZ")));
         if (tag.getInt("Phase") == PHASE_ARRIVING) {
             entityData.set(PHASE, PHASE_PARKED);
             setPos(restPos);

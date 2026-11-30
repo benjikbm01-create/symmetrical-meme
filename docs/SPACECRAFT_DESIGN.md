@@ -180,7 +180,8 @@ Every component has a condition (0–100 %). Engines (including the stock engine
 landing gear wear on atmospheric landings. Below 50 % an engine loses up to 20 % efficiency; at 0 % it fails (no
 launch) and a failed heat shield or landing gear stops protecting. Repairs: a **Spare Parts Kit** restores +25 % to the
 most-worn component (ship hatch panel, cockpit terminal or shipyard console); an **orbital overhaul** at an orbital
-Shipyard Console (40,000 E + 2 kits) restores everything. Replacing a component installs it at 100 %.
+Shipyard Console (40,000 E + 2 kits) restores everything. A new component installs at 100 %; a used component taken out of a ship keeps its condition on the item (shown in its
+tooltip), so refitting never repairs it. A basic hull's stock engine remembers its own wear while another engine is fitted.
 
 ## 8. Crewed flight (✅ Stage 2)
 
@@ -197,7 +198,10 @@ Shipyard Console (40,000 E + 2 kits) restores everything. Replacing a component 
    around, use beds, crafting table, lockers and terminals.
 6. Arrival: docks on the target clamp, or lands on open ground near the previous landing position on that body
    (spiral search). If the clamp is gone/occupied or no landing spot exists, the ship **diverts back** to where it left.
-7. Step out through the airlock next to the hull.
+7. Step out through the airlock next to the hull (the side with solid footing; at a void orbital clamp, onto the clamp).
+
+Course changes and launches are only accepted from inside the ship's own interior. Hulls can only be registered on a
+planet, moon or orbit dimension. Bunks set your respawn point aboard.
 
 ## 9. Interiors (✅ Stage 2)
 
@@ -213,7 +217,8 @@ crafting stay allowed.
 
 Interior air is decided through Ad Astra's own oxygen event: breathable only while a Life Support Module is fitted,
 the ship has oxygen, and its battery holds more than one launch reserve. Each occupant uses 2 mB O2 and 4 E per second.
-Life support never draws the launch reserve, so a crew can always fly to a clamp to recharge. Ships are delivered with
+While parked, life support never draws the launch reserve, so a crew can always fly to a clamp to recharge; in flight it
+may use everything (the crew cannot leave anyway). Ships are delivered with
 a charged battery. Space suits work as usual.
 
 ## 11. Docking and landing infrastructure (✅ Stage 2)

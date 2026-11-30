@@ -109,7 +109,7 @@ public class ShipyardConsoleBlockEntity extends BlockEntity implements Attachmen
     public Serviced findTarget() {
         if (level == null) return null;
         SpacecraftEntity crewed = level.getEntitiesOfClass(SpacecraftEntity.class, new AABB(worldPosition).inflate(CREWED_RANGE),
-                e -> e.phase() == SpacecraftEntity.PHASE_PARKED)
+                e -> e.phase() == SpacecraftEntity.PHASE_PARKED && e.isCurrent(e.record()))
             .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(worldPosition.getCenter()))).orElse(null);
         if (crewed != null) {
             SpacecraftRecord record = crewed.record();

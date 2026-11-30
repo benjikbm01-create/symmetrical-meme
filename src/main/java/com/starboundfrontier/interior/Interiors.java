@@ -44,6 +44,9 @@ public final class Interiors {
     public static final int PLOT_SPACING = 1024;
     public static final int PLOT_Y = 64;
     public static final TagKey<Block> PROHIBITED = TagKey.create(Registries.BLOCK, StarboundFrontier.id("spacecraft_prohibited"));
+    /** Items that would smuggle containers or vehicles aboard (chest minecarts, chest boats, hulls, rockets). */
+    public static final TagKey<net.minecraft.world.item.Item> PROHIBITED_ITEMS =
+        TagKey.create(Registries.ITEM, StarboundFrontier.id("spacecraft_prohibited_items"));
 
     /** Life support consumption per occupant per second. */
     public static final long OXYGEN_PER_SECOND = 2;
@@ -53,6 +56,15 @@ public final class Interiors {
 
     public static BlockPos origin(int index) {
         return new BlockPos(index * PLOT_SPACING, PLOT_Y, 0);
+    }
+
+    /** True if plot {@code index} (with margin) lies inside the interior dimension's world border. */
+    public static boolean plotFits(MinecraftServer server, int index) {
+        ServerLevel interior = server.getLevel(DIMENSION);
+        if (interior == null) return false;
+        BlockPos o = origin(index);
+        var border = interior.getWorldBorder();
+        return border.isWithinBounds(o.offset(-8, 0, -8)) && border.isWithinBounds(o.offset(32, 0, 32));
     }
 
     public static boolean isInterior(Level level) {
@@ -112,24 +124,32 @@ public final class Interiors {
         ShipLocation loc = record.location();
         ServerLevel level = player.server.getLevel(loc.dimension());
         if (level == null) return;
-        Vec3 out = Vec3.atBottomCenterOf(loc.pos()).add(Vec3.directionFromRotation(0, loc.yaw()).scale(3.2));
-        BlockPos target = BlockPos.containing(out);
-        level.getChunk(target); // load the destination chunk once
-        BlockPos safe = safeStand(level, target);
-        player.teleportTo(level, safe.getX() + 0.5, safe.getY(), safe.getZ() + 0.5, loc.yaw() + 180, 0);
+        level.getChunk(loc.pos()); // load the ship's chunk once
+        BlockPos safe = null;
+        float facing = loc.yaw() + 180;
+        // In front of the airlock first, then the other sides; never off the edge of a station or into the void.
+        for (int turn = 0; turn < 4 && safe == null; turn++) {
+            float yaw = loc.yaw() + turn * 90;
+            BlockPos target = BlockPos.containing(Vec3.atBottomCenterOf(loc.pos()).add(Vec3.directionFromRotation(0, yaw).scale(3.2)));
+            if (!level.isLoaded(target)) level.getChunk(target);
+            safe = safeStand(level, target);
+            facing = yaw + 180;
+        }
+        if (safe == null) safe = loc.pos(); // the ship's own resting spot: the exterior has no collision
+        player.teleportTo(level, safe.getX() + 0.5, safe.getY(), safe.getZ() + 0.5, facing, 0);
         level.playSound(null, safe, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1, 0.6f);
         // Recovery: if the exterior was lost, re-create it once its chunk is ready.
         ServerTasks.schedule(player.server, 20, () -> ShipExterior.ensure(level, record));
     }
 
+    @Nullable
     private static BlockPos safeStand(ServerLevel level, BlockPos near) {
         for (int dy = 0; dy <= 3; dy++) {
             for (BlockPos p : new BlockPos[]{near.above(dy), near.below(dy)}) {
                 if (level.getBlockState(p).isAir() && level.getBlockState(p.above()).isAir() && level.getBlockState(p.below()).isSolid()) return p;
             }
         }
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ());
-        return new BlockPos(near.getX(), Math.max(y, level.getMinBuildHeight() + 1), near.getZ());
+        return null;
     }
 
     // ------------------------------------------------------------------ life support
@@ -145,6 +165,8 @@ public final class Interiors {
 
     /** Power life support leaves untouched: one launch. */
     public static long launchReserve(SpacecraftRecord record) {
+        // In flight the crew cannot leave anyway: life support may use everything rather than let a sealed crew suffocate.
+        if (record.transit() != null) return 0;
         return com.starboundfrontier.navigation.NavigationService.launchEnergy(record.stats());
     }
 
@@ -164,7 +186,11 @@ public final class Interiors {
             for (ServerPlayer player : level.players()) {
                 if (player.isSpectator()) continue;
                 SpacecraftRecord record = recordAt(server, player.blockPosition());
-                if (record == null) continue;
+                if (record == null) {
+                    // Outside every hull (chorus fruit, ender pearl onto the roof...): back inside, or home if no ship is here.
+                    if (!player.isCreative()) returnToSafety(player);
+                    continue;
+                }
                 if (lifeSupportOnline(record)) {
                     record.setOxygen(record.oxygenMb() - OXYGEN_PER_SECOND);
                     record.setEnergy(record.energy() - ENERGY_PER_SECOND);
@@ -177,9 +203,40 @@ public final class Interiors {
             }
         });
 
+        // Bunks: set the respawn point aboard (the interior has no night to sleep through).
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (!isInterior(world) || world.isClientSide() || player.isSecondaryUseActive()) return InteractionResult.PASS;
+            if (!(world.getBlockState(hit.getBlockPos()).getBlock() instanceof net.minecraft.world.level.block.BedBlock)) return InteractionResult.PASS;
+            SpacecraftRecord record = recordAt(world.getServer(), hit.getBlockPos());
+            if (record == null || !(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
+            sp.setRespawnPosition(DIMENSION, hit.getBlockPos(), sp.getYRot(), false, true);
+            return InteractionResult.SUCCESS;
+        });
+        // Respawning aboard a ship that cannot keep you alive and cannot be left (in transit, no life support): go home.
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
+            if (!isInterior(player.level())) return;
+            SpacecraftRecord record = recordAt(player.server, player.blockPosition());
+            if (record == null || (!lifeSupportOnline(record) && !record.serviceable())) returnToSafety(player);
+        });
+        // No container minecarts/boats, hulls or rockets aboard (they would bypass the hold's cargo limits).
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, world, hand) -> {
+            net.minecraft.world.item.ItemStack stack = player.getItemInHand(hand);
+            if (isInterior(world) && !player.isCreative() && stack.is(PROHIBITED_ITEMS)) {
+                if (!world.isClientSide()) {
+                    player.displayClientMessage(Component.translatable("message.starbound_frontier.interior.no_industry").withStyle(ChatFormatting.RED), true);
+                }
+                return net.minecraft.world.InteractionResultHolder.fail(stack);
+            }
+            return net.minecraft.world.InteractionResultHolder.pass(stack);
+        });
+
         // Build restrictions: only inside the hull, and no industrial machinery or extra containers aboard.
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (!isInterior(world) || player.isCreative() || world.isClientSide()) return InteractionResult.PASS;
+            if (player.getItemInHand(hand).is(PROHIBITED_ITEMS)) {
+                player.displayClientMessage(Component.translatable("message.starbound_frontier.interior.no_industry").withStyle(ChatFormatting.RED), true);
+                return InteractionResult.FAIL;
+            }
             if (!(player.getItemInHand(hand).getItem() instanceof BlockItem blockItem)) return InteractionResult.PASS;
             if (world.getBlockState(hit.getBlockPos()).getMenuProvider(world, hit.getBlockPos()) != null && !player.isSecondaryUseActive()) {
                 return InteractionResult.PASS;
@@ -201,6 +258,21 @@ public final class Interiors {
             SpacecraftRecord record = recordAt(world.getServer(), pos);
             return record != null && insideHull(record, pos);
         });
+    }
+
+    /** Puts a player who is in the interior dimension but not inside a hull back into the nearest ship, or home. */
+    private static void returnToSafety(ServerPlayer player) {
+        int index = Math.floorDiv(player.getBlockX() + PLOT_SPACING / 2, PLOT_SPACING);
+        SpacecraftRecord record = index >= 0 ? SpacecraftRegistry.get(player.server).byInterior(index) : null;
+        if (record != null && record.interiorBuilt()) {
+            BlockPos spawn = origin(index).offset(layout(record).spawn());
+            player.teleportTo(player.serverLevel(), spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, layout(record).spawnYaw(), 0);
+            return;
+        }
+        ServerLevel overworld = player.server.overworld();
+        BlockPos spawn = overworld.getSharedSpawnPos();
+        player.teleportTo(overworld, spawn.getX() + 0.5, overworld.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()),
+            spawn.getZ() + 0.5, player.getYRot(), 0);
     }
 
     private static void warn(Player player, String key, long seconds) {

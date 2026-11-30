@@ -71,7 +71,14 @@ public final class NavigationService {
     }
 
     /** Resolves a packet key to a ship the player may operate right now. */
+    /** A non-spectator player standing inside this ship's interior. */
+    public static boolean aboard(ServerPlayer player, SpacecraftRecord record) {
+        return !player.isSpectator() && Interiors.isInterior(player.level())
+            && record.equals(Interiors.recordAt(player.server, player.blockPosition()));
+    }
+
     public static Optional<ShipContext> resolve(ServerPlayer player, String key) {
+        if (player.isSpectator()) return Optional.empty();
         if (key.startsWith("rocket:")) {
             try {
                 Entity e = player.level().getEntity(Integer.parseInt(key.substring(7)));
@@ -131,6 +138,8 @@ public final class NavigationService {
         FuelDepotRegistry depots = FuelDepotRegistry.get(server);
         DockRegistry docks = DockRegistry.get(server);
         UUID shipId = ctx instanceof RecordContext rc ? rc.record().id() : null;
+        // A crewed ship may only target its owner's clamps, whoever is reading the console.
+        UUID dockOwner = ctx instanceof RecordContext rc2 ? rc2.record().owner() : player.getUUID();
 
         // 1. Candidate destinations and their estimates.
         List<Candidate> candidates = new ArrayList<>();
@@ -161,7 +170,7 @@ public final class NavigationService {
                     List<ResourceKey<Level>> dims = new ArrayList<>(List.of(planet.dimension()));
                     planet.orbit().ifPresent(dims::add);
                     for (ResourceKey<Level> dim : dims) {
-                        for (DockRegistry.Dock dock : docks.in(dim, player.getUUID())) {
+                        for (DockRegistry.Dock dock : docks.in(dim, dockOwner)) {
                             if (shipId != null && shipId.equals(dock.occupant()) && dim.equals(ctx.dimension())) continue;
                             dests.add(Destination.dock(body.dimension(), dock.pos()));
                             labels.add(dock.name());
@@ -248,7 +257,9 @@ public final class NavigationService {
         }
         if (c.dest().type() == Destination.Type.DOCK) {
             DockRegistry.Dock dock = c.dest().dock().map(docks::get).orElse(null);
-            if (dock == null) out.add(Component.translatable("nav.starbound_frontier.block.dock_gone"));
+            if (dock == null || (ctx instanceof RecordContext owned && !dock.owner().equals(owned.record().owner()))) {
+                out.add(Component.translatable("nav.starbound_frontier.block.dock_gone"));
+            }
             else if (dock.occupant() != null && !dock.occupant().equals(shipId)) out.add(Component.translatable("nav.starbound_frontier.block.dock_occupied"));
         }
         if (originGravity > 0 && stats.hasEngine() && stats.totalMass() > stats.liftAt(originGravity)) {

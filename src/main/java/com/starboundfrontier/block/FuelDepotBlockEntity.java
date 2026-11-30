@@ -139,7 +139,7 @@ public class FuelDepotBlockEntity extends BlockEntity implements AttachmentBacke
         for (SpacecraftEntity ship : ships) {
             if (budget <= 0) break;
             SpacecraftRecord record = ship.record();
-            if (record == null || !record.serviceable()) continue;
+            if (record == null || !ship.isCurrent(record) || !record.serviceable()) continue;
             long moved = moveInto(record.tank(), budget);
             if (moved < 0) break;
             if (moved > 0) {

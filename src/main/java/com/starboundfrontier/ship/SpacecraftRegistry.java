@@ -48,6 +48,11 @@ public final class SpacecraftRegistry extends SavedData {
         return record;
     }
 
+    /** Interior plot index the next crewed ship would receive. */
+    public int nextInteriorIndex() {
+        return nextInterior;
+    }
+
     @Nullable
     public SpacecraftRecord get(UUID id) {
         return ships.get(id);
