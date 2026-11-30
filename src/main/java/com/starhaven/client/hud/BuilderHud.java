@@ -42,7 +42,7 @@ public final class BuilderHud {
         if (!(stack.getItem() instanceof HabitatBuilderItem)) return;
         ModuleType type = HabitatBuilderItem.selected(stack);
         Font font = mc.font;
-        int w = 200;
+        int w = 248;
         int x = g.guiWidth() / 2 - w / 2;
         int y = 8;
         int lines = 3 + type.costs.size();
@@ -70,8 +70,8 @@ public final class BuilderHud {
             status = plan.problem();
             color = UiTheme.NO_GO;
         }
-        g.drawString(font, font.plainSubstrByWidth(status.getString(), w - 12), x + 6, ty + 2, color, false);
-        g.drawString(font, font.plainSubstrByWidth(Component.translatable("hud.starhaven.builder.controls").getString(), w - 12),
+        g.drawString(font, UiTheme.fit(font, status.getString(), w - 12), x + 6, ty + 2, color, false);
+        g.drawString(font, UiTheme.fit(font, Component.translatable("hud.starhaven.builder.controls").getString(), w - 12),
             x + 6, ty + 13, UiTheme.TEXT_DIM, false);
     }
 }

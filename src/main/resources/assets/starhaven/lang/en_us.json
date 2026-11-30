@@ -230,7 +230,7 @@
   "screen.starhaven.oxygen.habitat": "Habitat air %s/%s",
   "screen.starhaven.oxygen.outdoors": "Outdoors: no habitat to fill",
   "screen.starhaven.oxygen.tank": "Tank",
-  "screen.starhaven.refinery.help": "2 items → 1 canister · 20 power/t",
+  "screen.starhaven.refinery.help": "2 items make 1 fuel canister",
   "screen.starhaven.refinery.in": "Feed",
   "screen.starhaven.refinery.out": "Fuel",
   "status.starhaven.battery": "Battery: %s / %s",

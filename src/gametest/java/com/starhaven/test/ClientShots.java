@@ -227,14 +227,17 @@ public final class ClientShots implements ClientModInitializer {
             if (s != null) ModNetwork.launch(p, s.getId(), Planets.MOON.id());
         }));
         then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_BACK));
-        then(45, inWorld, () -> { gui(false); shot("09_launch"); });
+        then(40, inWorld, () -> gui(false));
+        then(5, inWorld, () -> shot("09_launch"));
+        then(1, inWorld, () -> gui(true));
         then(25, () -> inWorld.getAsBoolean() && com.starhaven.client.ClientState.transitPlanet != null
             && Minecraft.getInstance().level.getGameTime() - com.starhaven.client.ClientState.transitStart > 30
             && Minecraft.getInstance().level.getGameTime() - com.starhaven.client.ClientState.transitStart < 120,
-            () -> { gui(true); shot("10_transit_overlay"); });
+            () -> shot("10_transit_overlay"));
+        then(1, inWorld, () -> gui(false));
         then(10, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Planets.MOON_KEY
             && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.ARRIVING
-            && s.stateTicks() > 70, () -> { gui(false); shot("11_moon_descent"); });
+            && s.stateTicks() > 70, () -> shot("11_moon_descent"));
         then(20, () -> onMoon() && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
             && s.state() == SkylarkEntity.State.LANDED, () -> shot("12_moon_landed"));
         then(5, inWorld, () -> camera(CameraType.FIRST_PERSON));
@@ -258,7 +261,8 @@ public final class ClientShots implements ClientModInitializer {
             hand(p, ModItems.PDA);
             go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 6.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 6.5, 135, 12);
         }));
-        then(80, inWorld, () -> { gui(true); shot("17_habitat_interior_hud"); });
+        then(75, inWorld, () -> gui(true));
+        then(5, inWorld, () -> shot("17_habitat_interior_hud"));
         then(5, inWorld, () -> onServer(p -> {
             if (p.serverLevel().getBlockEntity(GENERATOR) instanceof MenuProvider gen) p.openMenu(gen);
         }));
@@ -269,14 +273,14 @@ public final class ClientShots implements ClientModInitializer {
             ItemStack builder = new ItemStack(ModItems.HABITAT_BUILDER);
             builder.set(ModDataComponents.SELECTED_MODULE, ModuleType.CORRIDOR.id());
             p.setItemInHand(InteractionHand.MAIN_HAND, builder);
-            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 15.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 4.5, 90, 2);
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 12.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 4.5, 90, 2);
         }));
         then(120, inWorld, () -> shot("19_builder_preview_port"));
         then(5, inWorld, () -> onServer(p -> {
             ItemStack builder = new ItemStack(ModItems.HABITAT_BUILDER);
             builder.set(ModDataComponents.SELECTED_MODULE, ModuleType.OBSERVATION.id());
             p.setItemInHand(InteractionHand.MAIN_HAND, builder);
-            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 4.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() - 6.5, 180, 30);
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 4.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() - 1.5, 180, 38);
         }));
         then(80, inWorld, () -> shot("20_builder_preview_ground"));
         then(5, inWorld, () -> Minecraft.getInstance().setScreen(new ModulePickerScreen()));
