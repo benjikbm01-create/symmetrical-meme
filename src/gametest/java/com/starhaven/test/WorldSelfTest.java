@@ -1,9 +1,994 @@
 package com.starhaven.test;
 
+import com.mojang.authlib.GameProfile;
+import com.starhaven.Starhaven;
+import com.starhaven.discovery.Discoveries;
+import com.starhaven.fabricator.Fabrication;
+import com.starhaven.habitat.HabitatManager;
+import com.starhaven.habitat.HabitatModule;
+import com.starhaven.habitat.ModuleLayout;
+import com.starhaven.habitat.ModuleType;
+import com.starhaven.machine.BatteryBlockEntity;
+import com.starhaven.machine.FuelRefineryBlockEntity;
+import com.starhaven.machine.OxygenGeneratorBlockEntity;
+import com.starhaven.network.ModNetwork;
+import com.starhaven.registry.ModAttachments;
+import com.starhaven.registry.ModBlocks;
+import com.starhaven.registry.ModDataComponents;
+import com.starhaven.registry.ModItems;
+import com.starhaven.ship.CockpitMenu;
+import com.starhaven.ship.SkylarkEntity;
+import com.starhaven.survival.Breathing;
+import com.starhaven.survival.Oxygen;
+import com.starhaven.survival.PlayerData;
+import com.starhaven.world.Planets;
+import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
-/** Placeholder until the survival-loop self test is written (see docs/TESTING.md). */
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+
+/**
+ * The Stage 1 acceptance loop on a real dedicated server, played by a survival-mode player (a server-side player
+ * without a client). Phase 1 plays the whole loop; phase 2 restarts the server on the same world and checks that
+ * everything survived the save.
+ *
+ * <p>What the harness does on the player's behalf: it hands over the vanilla materials a player would mine (after
+ * demonstrating mining with a real pickaxe), moves the player where they would walk, and presses the same buttons the
+ * client screens would press (fabricator recipe, cockpit slots, launch). Everything after that is the mod's real
+ * server code: item use, block placement, menus, power grids, machines, flight, landing, breathing, habitats.
+ *
+ * <p>Run: {@code ./gradlew runSelftest1} then {@code ./gradlew runSelftest2}; reports in {@code build/selftest}.
+ */
 public final class WorldSelfTest implements ModInitializer {
+
+    private static final UUID PILOT_ID = UUID.fromString("5a7a7e00-0000-4000-8000-00000000c0de");
+    private static final BlockPos EARTH_BASE = new BlockPos(1000, 200, 1000);
+    private static final Path EXPECT = Path.of("selftest-expect.properties");
+
+    private record Step(String name, BooleanSupplier until, Runnable action, int timeout) {}
+
+    private final Deque<Step> steps = new ArrayDeque<>();
+    private final List<String> report = new ArrayList<>();
+    private final Set<Long> forcedEarth = new HashSet<>(), forcedMoon = new HashSet<>();
+    private String phase = "";
+    private MinecraftServer server;
+    private int waited, failures;
+    private boolean loopComplete;
+
+    // Phase-1 state shared between steps.
+    private ServerPlayer pilot;
+    private SkylarkEntity ship;
+    private BlockPos fabricator, earthRefinery, pad, moonGround, batteryPos, generatorPos, moonRefinery;
+    private HabitatModule room, airlock;
+    private int oxygenBefore;
+
     @Override
-    public void onInitialize() {}
+    public void onInitialize() {
+        phase = System.getProperty("starhaven.selftest", "");
+        if (phase.isEmpty()) return;
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+            server = s;
+            report.add("Starhaven world self-test " + phase);
+            if (phase.equals("phase1")) planPhase1();
+            else planPhase2();
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+            if (phase.equals("phase1") && loopComplete) writeExpectations();
+        });
+        ServerTickEvents.END_SERVER_TICK.register(s -> tick());
+    }
+
+    // ------------------------------------------------------------------ step machinery
+
+    private void run(String name, Runnable action) {
+        steps.add(new Step(name, () -> true, action, 0));
+    }
+
+    private void await(String name, BooleanSupplier until, int timeout, Runnable then) {
+        steps.add(new Step(name, until, then, timeout));
+    }
+
+    private void tick() {
+        if (server == null || steps.isEmpty()) return;
+        // The player has no client sending movement packets; keep chunk tracking up to date as those packets would.
+        // After a dimension change the client confirms its arrival; until then vanilla keeps the player invulnerable.
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            p.serverLevel().getChunkSource().move(p);
+            if (p.isChangingDimension()) p.hasChangedDimension();
+        }
+        Step step = steps.peek();
+        try {
+            if (!step.until().getAsBoolean()) {
+                if (++waited > step.timeout()) {
+                    fail(step.name(), "timed out after " + step.timeout() + " ticks");
+                    steps.clear();
+                    finish();
+                }
+                return;
+            }
+            steps.poll();
+            int took = waited;
+            waited = 0;
+            step.action().run();
+            pass(step.name() + (took > 0 ? " (" + took + " ticks)" : ""));
+        } catch (Throwable t) {
+            if (steps.peek() == step) steps.poll();
+            waited = 0;
+            fail(step.name(), t.toString());
+            Starhaven.LOG.error("[selftest] step failed", t);
+            if (step.name().startsWith("!")) steps.clear();
+        }
+        if (steps.isEmpty()) finish();
+    }
+
+    private void pass(String what) {
+        report.add("PASS  " + what);
+        Starhaven.LOG.info("[selftest] PASS {}", what);
+    }
+
+    private void fail(String what, String why) {
+        failures++;
+        report.add("FAIL  " + what + " -- " + why);
+        Starhaven.LOG.error("[selftest] FAIL {} -- {}", what, why);
+    }
+
+    private void note(String text) {
+        report.add("      " + text);
+        Starhaven.LOG.info("[selftest] {}", text);
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+
+    private void finish() {
+        report.add(failures == 0 ? "RESULT: ALL PASSED" : "RESULT: " + failures + " FAILURE(S)");
+        try {
+            Files.write(Path.of("report-" + phase + ".txt"), report);
+        } catch (IOException e) {
+            Starhaven.LOG.error("Could not write self-test report", e);
+        }
+        // Leave no forced chunks behind: phase 2 must load everything from disk like a normal session.
+        release(level(Level.OVERWORLD), forcedEarth);
+        if (server.getLevel(Planets.MOON_KEY) != null) release(server.getLevel(Planets.MOON_KEY), forcedMoon);
+        int code = failures == 0 ? 0 : 3;
+        Thread watchdog = new Thread(() -> {
+            try { Thread.sleep(120_000); } catch (InterruptedException ignored) {}
+            Runtime.getRuntime().halt(code);
+        }, "selftest-watchdog");
+        watchdog.setDaemon(true);
+        watchdog.start();
+        server.halt(false);
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private ServerLevel level(ResourceKey<Level> key) {
+        ServerLevel level = server.getLevel(key);
+        check(level != null, "dimension " + key.location() + " missing");
+        return level;
+    }
+
+    private ServerLevel moon() {
+        return level(Planets.MOON_KEY);
+    }
+
+    private ServerPlayer joinPilot(ServerLevel level) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(PILOT_ID, "starhaven-pilot"), false);
+        ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), ClientInformation.createDefault());
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        server.getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+
+    /** Test-harness chunk loading (stands in for the player's view distance while the harness teleports them). */
+    private static void force(ServerLevel level, BlockPos center, int chunkRadius, Set<Long> into) {
+        ChunkPos c = new ChunkPos(center);
+        for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+            for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+                level.setChunkForced(c.x + dx, c.z + dz, true);
+                into.add(ChunkPos.asLong(c.x + dx, c.z + dz));
+            }
+        }
+    }
+
+    private static void release(ServerLevel level, Set<Long> chunks) {
+        for (long l : chunks) level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
+        chunks.clear();
+    }
+
+    private void moveTo(ServerPlayer p, ServerLevel level, double x, double y, double z, float yaw) {
+        p.teleportTo(level, x, y, z, yaw, 0);
+        level.getChunkSource().move(p);
+    }
+
+    private static void give(ServerPlayer p, Item item, int count) {
+        while (count > 0) {
+            int n = Math.min(count, item.getDefaultMaxStackSize());
+            p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
+            count -= n;
+        }
+    }
+
+    private static int count(ServerPlayer p, Item item) {
+        return p.getInventory().countItem(item);
+    }
+
+    private static void take(ServerPlayer p, Item item, int n) {
+        Inventory inv = p.getInventory();
+        for (int i = 0; i < inv.items.size() && n > 0; i++) {
+            ItemStack s = inv.items.get(i);
+            if (s.is(item)) {
+                int t = Math.min(n, s.getCount());
+                s.shrink(t);
+                n -= t;
+            }
+        }
+        check(n == 0, "player lacks " + n + " " + item);
+    }
+
+    /** Selects the hotbar slot holding {@code item} (swapping it into the hotbar if needed). */
+    private static ItemStack hold(ServerPlayer p, Item item) {
+        Inventory inv = p.getInventory();
+        int slot = -1;
+        for (int i = 0; i < inv.items.size(); i++) {
+            if (inv.items.get(i).is(item)) { slot = i; break; }
+        }
+        check(slot >= 0, "player has no " + item);
+        if (slot >= 9) {
+            ItemStack a = inv.items.get(0);
+            inv.items.set(0, inv.items.get(slot));
+            inv.items.set(slot, a);
+            slot = 0;
+        }
+        inv.selected = slot;
+        return inv.getSelected();
+    }
+
+    /** Right-click with the held item on a block face, exactly as the client's use packet would. */
+    private static InteractionResult useOn(ServerPlayer p, Item item, BlockPos pos, Direction face) {
+        ItemStack stack = hold(p, item);
+        Vec3 hitAt = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
+        return stack.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(hitAt, face, pos, false)));
+    }
+
+    /** Places a block item on top of {@code ground} (survival placement: consumes the item). */
+    private static void placeOn(ServerPlayer p, Item item, BlockPos ground, Block expected) {
+        int before = count(p, item);
+        InteractionResult result = useOn(p, item, ground, Direction.UP);
+        check(result.consumesAction(), "placing " + item + " on " + ground + " -> " + result);
+        check(p.serverLevel().getBlockState(ground.above()).is(expected), "placed " + expected + " at " + ground.above());
+        check(count(p, item) == before - 1, "placing consumed one " + item);
+    }
+
+    /** Mines a block with whatever the player holds; collects the drops into the inventory. Returns the drops. */
+    private static List<ItemStack> mine(ServerPlayer p, BlockPos pos) {
+        ServerLevel level = p.serverLevel();
+        check(p.gameMode.destroyBlock(pos), "mining " + level.getBlockState(pos) + " at " + pos);
+        List<ItemStack> drops = new ArrayList<>();
+        for (ItemEntity e : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1.5))) {
+            drops.add(e.getItem().copy());
+            p.getInventory().placeItemBackInInventory(e.getItem().copy());
+            e.discard();
+        }
+        return drops;
+    }
+
+    /** Aims at a block and holds right-click with the scanner until the scan completes (the scanner's server logic). */
+    private static void scan(ServerPlayer p, BlockPos target) {
+        p.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(target));
+        ItemStack scanner = hold(p, ModItems.SCANNER);
+        scanner.use(p.serverLevel(), p, InteractionHand.MAIN_HAND);
+        int duration = scanner.getUseDuration(p);
+        for (int used = 0; used <= com.starhaven.item.ScannerItem.SCAN_TICKS; used++) {
+            scanner.onUseTick(p.serverLevel(), p, duration - used);
+        }
+    }
+
+    private static PlayerData data(ServerPlayer p) {
+        return p.getAttachedOrCreate(ModAttachments.PLAYER);
+    }
+
+    private void craft(String recipe, int times) {
+        for (int i = 0; i < times; i++) Fabrication.craft(pilot, fabricator, recipe);
+    }
+
+    /** Puts a stack into a menu slot by clicking with it on the cursor, as a player does. Returns what stays on the cursor. */
+    private static ItemStack clickInto(ServerPlayer p, int slot, ItemStack stack) {
+        p.containerMenu.setCarried(stack);
+        p.containerMenu.clicked(slot, 0, ClickType.PICKUP, p);
+        ItemStack left = p.containerMenu.getCarried();
+        p.containerMenu.setCarried(ItemStack.EMPTY);
+        return left;
+    }
+
+    private static ItemStack takeAll(ServerPlayer p, Item item) {
+        int n = count(p, item);
+        take(p, item, n);
+        return new ItemStack(item, n);
+    }
+
+    private static boolean isLunarGround(BlockState s) {
+        return s.is(ModBlocks.LUNAR_REGOLITH) || s.is(ModBlocks.LUNAR_BASALT) || s.is(ModBlocks.LUNAR_ROCK)
+            || s.is(ModBlocks.ILMENITE_ORE) || s.is(ModBlocks.LUNAR_ICE);
+    }
+
+    private static boolean gravityModified(ServerPlayer p) {
+        return p.getAttributeValue(Attributes.GRAVITY) < 0.05;
+    }
+
+    // ------------------------------------------------------------------ phase 1: the whole loop
+
+    private void planPhase1() {
+        run("!environment: Earth, the Moon dimension, a day-lit start", () -> {
+            ServerLevel earth = level(Level.OVERWORLD);
+            ServerLevel moon = moon();
+            check(Planets.of(moon.dimension()).orElseThrow() == Planets.MOON, "Moon is a known planet");
+            // Deterministic conditions for the harness: daylight for solar power, clear weather.
+            server.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+            server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+            server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+            earth.setDayTime(3000);
+            earth.setWeatherParameters(1_000_000, 0, false, false);
+            note("Moon dimension present: " + moon.dimension().location() + ", gravity " + Planets.MOON.gravity());
+        });
+
+        run("!new survival player joins on Earth and is welcomed with a PDA", () -> {
+            ServerLevel earth = level(Level.OVERWORLD);
+            force(earth, EARTH_BASE, 2, forcedEarth);
+            for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+                earth.setBlockAndUpdate(EARTH_BASE.offset(dx, -1, dz), Blocks.SMOOTH_STONE.defaultBlockState());
+                for (int dy = 0; dy < 30; dy++) earth.setBlockAndUpdate(EARTH_BASE.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
+            }
+            pilot = joinPilot(earth);
+            pilot.setGameMode(GameType.SURVIVAL);
+            moveTo(pilot, earth, EARTH_BASE.getX() + 0.5, EARTH_BASE.getY(), EARTH_BASE.getZ() + 0.5, 180);
+            check(!pilot.isCreative(), "survival mode");
+            check(count(pilot, ModItems.PDA) == 1, "welcome PDA in the inventory: " + count(pilot, ModItems.PDA));
+            check(data(pilot).hasSeenHint("welcome"), "welcome hint shown");
+            check(Breathing.air(pilot) == Breathing.Air.ATMOSPHERE, "Earth air is breathable");
+        });
+
+        run("resources: mining real ore with a pickaxe drops resources", () -> {
+            ServerLevel earth = pilot.serverLevel();
+            give(pilot, Items.IRON_PICKAXE, 1);
+            hold(pilot, Items.IRON_PICKAXE);
+            BlockPos iron = EARTH_BASE.offset(2, 0, 0), coal = EARTH_BASE.offset(3, 0, 0);
+            earth.setBlockAndUpdate(iron, Blocks.IRON_ORE.defaultBlockState());
+            earth.setBlockAndUpdate(coal, Blocks.COAL_ORE.defaultBlockState());
+            List<ItemStack> a = mine(pilot, iron), b = mine(pilot, coal);
+            check(a.stream().anyMatch(s -> s.is(Items.RAW_IRON)), "iron ore dropped raw iron: " + a);
+            check(b.stream().anyMatch(s -> s.is(Items.COAL)), "coal ore dropped coal: " + b);
+            take(pilot, Items.RAW_IRON, count(pilot, Items.RAW_IRON));
+            take(pilot, Items.COAL, count(pilot, Items.COAL));
+            // The rest of the vanilla gathering is condensed: exactly the bill of materials for this whole session.
+            give(pilot, Items.IRON_INGOT, 111);
+            give(pilot, Items.COPPER_INGOT, 51);
+            give(pilot, Items.GLASS, 33);
+            give(pilot, Items.REDSTONE, 27);
+            give(pilot, Items.GLASS_PANE, 2);
+            give(pilot, Items.WHITE_WOOL, 10);
+            give(pilot, Items.GOLD_NUGGET, 7);
+            give(pilot, Items.FURNACE, 3);
+            give(pilot, Items.BUCKET, 3);
+            give(pilot, Items.PISTON, 2);
+            give(pilot, Items.CRAFTING_TABLE, 1);
+            give(pilot, Items.COAL, 12);
+            note("bill of materials handed over: 111 iron, 51 copper, 33 glass, 27 redstone, 2 panes, 10 wool, 7 gold nuggets, 3 furnaces, 3 buckets, 2 pistons, 1 crafting table, 12 coal");
+        });
+
+        run("!fabricator: crafted in a vanilla crafting table and placed", () -> {
+            ServerLevel earth = pilot.serverLevel();
+            ItemStack I = new ItemStack(Items.IRON_INGOT), C = new ItemStack(Items.COPPER_INGOT), G = new ItemStack(Items.GLASS),
+                T = new ItemStack(Items.CRAFTING_TABLE), R = new ItemStack(Items.REDSTONE);
+            CraftingInput grid = CraftingInput.of(3, 3, List.of(I, C, I, G, T, G, I, R, I));
+            var recipe = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, earth);
+            check(recipe.isPresent(), "a crafting recipe matches ICI/GTG/IRI");
+            ItemStack result = recipe.get().value().assemble(grid, earth.registryAccess());
+            check(result.is(ModItems.FABRICATOR), "the recipe makes the Fabricator: " + result);
+            take(pilot, Items.IRON_INGOT, 4); take(pilot, Items.COPPER_INGOT, 1); take(pilot, Items.GLASS, 2);
+            take(pilot, Items.CRAFTING_TABLE, 1); take(pilot, Items.REDSTONE, 1);
+            pilot.getInventory().placeItemBackInInventory(result);
+            fabricator = EARTH_BASE.offset(0, 0, -3);
+            placeOn(pilot, ModItems.FABRICATOR, fabricator.below(), ModBlocks.FABRICATOR);
+        });
+
+        run("!fabricator: every Stage 1 item crafted from the inventory", () -> {
+            int ironBefore = count(pilot, Items.IRON_INGOT);
+            craft("scanner", 1);
+            check(count(pilot, ModItems.SCANNER) == 1, "scanner crafted");
+            check(count(pilot, Items.IRON_INGOT) == ironBefore - 2, "scanner took exactly 2 iron");
+            Fabrication.craft(pilot, fabricator, "high_capacity_oxygen_tank");
+            check(count(pilot, ModItems.HIGH_CAPACITY_OXYGEN_TANK) == 0, "high-capacity tank stays locked until ilmenite is scanned");
+            craft("habitat_builder", 1);
+            craft("spacesuit_helmet", 1); craft("spacesuit_chestplate", 1); craft("spacesuit_leggings", 1); craft("spacesuit_boots", 1);
+            craft("oxygen_tank", 1);
+            craft("circuit_board", 7);
+            craft("solar_panel", 6);
+            craft("battery", 2);
+            craft("fuel_refinery", 2);
+            craft("oxygen_generator", 1);
+            craft("structural_panel", 12);
+            craft("rocket_engine", 1); craft("fuel_tank", 1); craft("cockpit_module", 1); craft("landing_gear", 2);
+            craft("skylark_kit", 1);
+            Map<Item, Integer> want = new LinkedHashMap<>();
+            want.put(ModItems.HABITAT_BUILDER, 1); want.put(ModItems.SPACESUIT_HELMET, 1); want.put(ModItems.SPACESUIT_CHESTPLATE, 1);
+            want.put(ModItems.SPACESUIT_LEGGINGS, 1); want.put(ModItems.SPACESUIT_BOOTS, 1); want.put(ModItems.OXYGEN_TANK, 1);
+            want.put(ModItems.SOLAR_PANEL, 6); want.put(ModItems.BATTERY, 2); want.put(ModItems.FUEL_REFINERY, 2);
+            want.put(ModItems.OXYGEN_GENERATOR, 1); want.put(ModItems.STRUCTURAL_PANEL, 16); want.put(ModItems.SKYLARK_KIT, 1);
+            want.put(ModItems.CIRCUIT_BOARD, 0); want.put(ModItems.ROCKET_ENGINE, 0); want.put(ModItems.LANDING_GEAR, 0);
+            want.forEach((item, n) -> check(count(pilot, item) == n, item + ": have " + count(pilot, item) + ", want " + n));
+            // Exactly the habitat's glass and copper are left over: no recipe took more or less than it shows.
+            check(count(pilot, Items.IRON_INGOT) == 0 && count(pilot, Items.REDSTONE) == 0 && count(pilot, Items.WHITE_WOOL) == 0
+                && count(pilot, Items.GOLD_NUGGET) == 0 && count(pilot, Items.FURNACE) == 0 && count(pilot, Items.BUCKET) == 0,
+                "bill of materials used up exactly");
+            check(count(pilot, Items.GLASS) == 6 && count(pilot, Items.COPPER_INGOT) == 4,
+                "6 glass + 4 copper left for the habitat: " + count(pilot, Items.GLASS) + "/" + count(pilot, Items.COPPER_INGOT));
+            ItemStack tank = pilot.getInventory().items.stream().filter(st -> st.is(ModItems.OXYGEN_TANK)).findFirst().orElseThrow();
+            check(Oxygen.stored(tank) == Oxygen.TANK_CAPACITY, "the tank comes filled");
+        });
+
+        run("scanner: scanning iron ore records a discovery", () -> {
+            BlockPos ore = EARTH_BASE.offset(-2, 0, 0);
+            pilot.serverLevel().setBlockAndUpdate(ore, Blocks.IRON_ORE.defaultBlockState());
+            scan(pilot, ore);
+            check(data(pilot).hasDiscovered(Discoveries.IRON.id()), "iron deposit in the databank: " + data(pilot).discoveries());
+        });
+
+        run("spacesuit: equipped, suit + tank oxygen", () -> {
+            for (Item piece : List.of(ModItems.SPACESUIT_HELMET, ModItems.SPACESUIT_CHESTPLATE, ModItems.SPACESUIT_LEGGINGS, ModItems.SPACESUIT_BOOTS)) {
+                ItemStack stack = hold(pilot, piece);
+                stack.use(pilot.serverLevel(), pilot, InteractionHand.MAIN_HAND); // right-click equips armour
+            }
+            check(Oxygen.wearsFullSuit(pilot), "full suit worn: " + pilot.getItemBySlot(EquipmentSlot.HEAD) + " " + pilot.getItemBySlot(EquipmentSlot.CHEST));
+            check(Oxygen.totalCapacity(pilot) == Oxygen.SUIT_CAPACITY + Oxygen.TANK_CAPACITY, "suit 45 s + tank 90 s: " + Oxygen.totalCapacity(pilot));
+            note("oxygen " + Oxygen.seconds(Oxygen.total(pilot)) + " of " + Oxygen.seconds(Oxygen.totalCapacity(pilot)));
+        });
+
+        run("!power + fuel: solar panels, battery and refinery placed in a row", () -> {
+            BlockPos row = EARTH_BASE.offset(0, -1, -6);
+            placeOn(pilot, ModItems.SOLAR_PANEL, row.offset(-2, 0, 0), ModBlocks.SOLAR_PANEL);
+            placeOn(pilot, ModItems.SOLAR_PANEL, row.offset(-1, 0, 0), ModBlocks.SOLAR_PANEL);
+            placeOn(pilot, ModItems.SOLAR_PANEL, row.offset(0, 0, 0), ModBlocks.SOLAR_PANEL);
+            placeOn(pilot, ModItems.BATTERY, row.offset(1, 0, 0), ModBlocks.BATTERY);
+            placeOn(pilot, ModItems.FUEL_REFINERY, row.offset(2, 0, 0), ModBlocks.FUEL_REFINERY);
+            earthRefinery = row.offset(2, 1, 0);
+            FuelRefineryBlockEntity refinery = (FuelRefineryBlockEntity) pilot.serverLevel().getBlockEntity(earthRefinery);
+            refinery.setItem(FuelRefineryBlockEntity.INPUT, takeAll(pilot, Items.COAL));
+        });
+
+        await("refinery: 12 coal -> 6 fuel canisters on solar power", () -> {
+            FuelRefineryBlockEntity r = (FuelRefineryBlockEntity) level(Level.OVERWORLD).getBlockEntity(earthRefinery);
+            return r.getItem(FuelRefineryBlockEntity.OUTPUT).getCount() >= 6;
+        }, 1600, () -> {
+            FuelRefineryBlockEntity r = (FuelRefineryBlockEntity) level(Level.OVERWORLD).getBlockEntity(earthRefinery);
+            ItemStack out = r.getItem(FuelRefineryBlockEntity.OUTPUT).copy();
+            r.setItem(FuelRefineryBlockEntity.OUTPUT, ItemStack.EMPTY);
+            pilot.getInventory().placeItemBackInInventory(out);
+            note("status line: " + r.statusLine().getString());
+            check(count(pilot, ModItems.FUEL_CANISTER) == 6, "6 canisters collected");
+        });
+
+        run("!spacecraft: Skylark kit assembled on the pad", () -> {
+            ServerLevel earth = pilot.serverLevel();
+            pad = EARTH_BASE.offset(0, 0, 6);
+            moveTo(pilot, earth, pad.getX() + 0.5, pad.getY(), pad.getZ() - 4.5, 0);
+            InteractionResult result = useOn(pilot, ModItems.SKYLARK_KIT, pad.below(), Direction.UP);
+            check(result.consumesAction(), "kit used: " + result);
+            List<SkylarkEntity> ships = earth.getEntitiesOfClass(SkylarkEntity.class, new AABB(pad).inflate(3));
+            check(ships.size() == 1, "one shuttle assembled: " + ships.size());
+            ship = ships.get(0);
+            check(count(pilot, ModItems.SKYLARK_KIT) == 0, "kit consumed");
+            check(ship.state() == SkylarkEntity.State.LANDED && ship.fuel() == 0, "landed, empty tank");
+        });
+
+        run("!cockpit: board, pour 6 canisters, load habitat kit into the cargo hold", () -> {
+            check(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarding accepted");
+            check(pilot.getVehicle() == ship, "pilot seated");
+            check(pilot.containerMenu instanceof CockpitMenu, "cockpit screen open: " + pilot.containerMenu);
+            check(Breathing.air(pilot) == Breathing.Air.COCKPIT, "sealed cockpit air");
+            ItemStack left = clickInto(pilot, CockpitMenu.FUEL_SLOT, takeAll(pilot, ModItems.FUEL_CANISTER));
+            check(left.isEmpty(), "all canisters accepted");
+            check(ship.fuel() == 600, "fuel 600: " + ship.fuel());
+            check(pilot.containerMenu.getSlot(CockpitMenu.FUEL_SLOT).getItem().isEmpty(), "canisters poured (slot empty)");
+            // Cargo slots are menu slots 1..18.
+            Item[] cargo = {ModItems.STRUCTURAL_PANEL, Items.GLASS, Items.COPPER_INGOT, ModItems.SOLAR_PANEL, ModItems.BATTERY,
+                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR};
+            for (int i = 0; i < cargo.length; i++) {
+                check(clickInto(pilot, 1 + i, takeAll(pilot, cargo[i])).isEmpty(), cargo[i] + " stowed");
+            }
+            check(ship.cargo().getItem(0).is(ModItems.STRUCTURAL_PANEL) && ship.cargo().getItem(0).getCount() == 16, "panels in hold slot 0");
+            check(ship.launchProblem(Planets.MOON) == null, "ready to launch: " + ship.launchProblem(Planets.MOON));
+        });
+
+        run("!launch to the Moon (the cockpit's launch button)", () -> {
+            ModNetwork.launch(pilot, ship.getId(), Planets.MOON.id());
+            check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching: " + ship.state());
+            check(ship.fuel() == 0, "600 fuel burned: " + ship.fuel());
+            check(!(pilot.containerMenu instanceof CockpitMenu), "cockpit closed at launch");
+        });
+
+        await("flight: ascent, transit, descent and landing on the Moon",
+            () -> pilot.level().dimension() == Planets.MOON_KEY && pilot.getVehicle() instanceof SkylarkEntity s
+                && s.state() == SkylarkEntity.State.LANDED, 900, () -> {
+                ship = (SkylarkEntity) pilot.getVehicle();
+                BlockPos at = ship.blockPosition();
+                BlockState ground = moon().getBlockState(at.below());
+                note("landed at " + at + " on " + ground.getBlock().getName().getString());
+                check(isLunarGround(ground), "landed on lunar ground: " + ground);
+                check(data(pilot).hasSeenHint("landed_moon"), "Moon landing hint shown");
+                check(moon().getEntitiesOfClass(SkylarkEntity.class, new AABB(at).inflate(200)).size() == 1, "exactly one shuttle on the Moon");
+                check(level(Level.OVERWORLD).getEntitiesOfClass(SkylarkEntity.class, new AABB(pad).inflate(50)).isEmpty(), "no copy left on Earth");
+            });
+
+        await("Moon gravity applies to the pilot", () -> gravityModified(pilot), 40, () ->
+            note(String.format("gravity attribute %.4f (Earth 0.08)", pilot.getAttributeValue(Attributes.GRAVITY))));
+
+        run("!step out: vacuum, the suit supplies air", () -> {
+            force(moon(), ship.blockPosition(), 3, forcedMoon);
+            pilot.stopRiding();
+            check(!pilot.isPassenger(), "out of the cockpit");
+            check(Breathing.air(pilot) == Breathing.Air.VACUUM, "Moon surface is vacuum: " + Breathing.air(pilot));
+            oxygenBefore = Oxygen.total(pilot);
+            moonGround = ship.blockPosition().below();
+        });
+
+        await("oxygen drains in vacuum (3 s), no damage with a suit", () -> waited >= 60, 80, () -> {
+            int used = oxygenBefore - Oxygen.total(pilot);
+            note("oxygen used in 3 s: " + Oxygen.seconds(used) + ", left " + Oxygen.seconds(Oxygen.total(pilot)));
+            check(used >= 40 && used <= 80, "about 20 oxygen ticks per second: " + used);
+            check(pilot.getHealth() == pilot.getMaxHealth(), "no vacuum damage with oxygen: " + pilot.getHealth());
+            check(data(pilot).hasSeenHint("vacuum"), "vacuum hint shown");
+        });
+
+        run("vacuum without a suit hurts (second player)", () -> {
+            ServerPlayer visitor = new ServerPlayer(server, moon(), new GameProfile(UUID.randomUUID(), "visitor"), ClientInformation.createDefault());
+            Connection c = new Connection(PacketFlow.SERVERBOUND);
+            new EmbeddedChannel(c);
+            server.getPlayerList().placeNewPlayer(c, visitor, CommonListenerCookie.createInitial(visitor.getGameProfile(), false));
+            visitor.setGameMode(GameType.SURVIVAL);
+            moveTo(visitor, moon(), ship.getX() - 3, ship.getY(), ship.getZ(), 0);
+            visitorRef = visitor;
+        });
+        await("  ... the visitor takes vacuum damage", () -> visitorRef.getHealth() < visitorRef.getMaxHealth(), 140, () -> {
+            note("visitor health " + visitorRef.getHealth() + " (vanilla spawn protection lasts 3 s after joining)");
+            server.getPlayerList().remove(visitorRef);
+        });
+
+        run("unload the cargo hold on the Moon", () -> {
+            Item[] cargo = {ModItems.STRUCTURAL_PANEL, Items.GLASS, Items.COPPER_INGOT, ModItems.SOLAR_PANEL, ModItems.BATTERY,
+                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR};
+            for (int i = 0; i < cargo.length; i++) {
+                ItemStack s = ship.cargo().removeItemNoUpdate(i);
+                check(s.is(cargo[i]), "hold slot " + i + " kept " + cargo[i] + ": " + s);
+                pilot.getInventory().placeItemBackInInventory(s);
+            }
+        });
+
+        run("lunar resources: natural ilmenite and ice near the landing site", () -> {
+            ServerLevel moon = moon();
+            BlockPos c = ship.blockPosition();
+            int ilmenite = 0, ice = 0;
+            nearestIce = null;
+            for (int dx = -40; dx <= 40; dx++) for (int dz = -40; dz <= 40; dz++) for (int dy = -40; dy <= 8; dy++) {
+                BlockPos p = c.offset(dx, dy, dz);
+                BlockState s = moon.getBlockState(p);
+                if (s.is(ModBlocks.ILMENITE_ORE)) ilmenite++;
+                else if (s.is(ModBlocks.LUNAR_ICE)) {
+                    ice++;
+                    if (nearestIce == null || p.distSqr(c) < nearestIce.distSqr(c)) nearestIce = p;
+                }
+            }
+            note("within 40 blocks: " + ilmenite + " ilmenite ore, " + ice + " lunar ice blocks (nearest ice " + nearestIce + ")");
+            check(ilmenite > 0, "ilmenite generates");
+        });
+
+        run("scanning: regolith, ilmenite and lunar ice", () -> {
+            ServerLevel moon = moon();
+            BlockPos feet = pilot.blockPosition();
+            scan(pilot, moonGround);
+            BlockPos ilm = feet.offset(0, 0, 3), ice = feet.offset(1, 0, 3);
+            moon.setBlockAndUpdate(ilm, ModBlocks.ILMENITE_ORE.defaultBlockState());
+            moon.setBlockAndUpdate(ice, ModBlocks.LUNAR_ICE.defaultBlockState());
+            scan(pilot, ilm);
+            scan(pilot, ice);
+            PlayerData d = data(pilot);
+            note("databank: " + d.discoveries());
+            check(d.hasDiscovered(Discoveries.ILMENITE.id()) && d.hasDiscovered(Discoveries.LUNAR_ICE.id()), "ilmenite + ice discovered");
+            check(d.discoveries().size() >= 4, "regolith/basalt/rock discovery too: " + d.discoveries());
+            moon.setBlockAndUpdate(ilm, Blocks.AIR.defaultBlockState());
+            moon.setBlockAndUpdate(ice, Blocks.AIR.defaultBlockState());
+        });
+
+        run("mining lunar ice yields ice crystals", () -> {
+            ServerLevel moon = moon();
+            hold(pilot, Items.IRON_PICKAXE);
+            int mined = 0, natural = 0;
+            List<BlockPos> targets = new ArrayList<>();
+            if (nearestIce != null) {
+                BlockPos c = nearestIce;
+                for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, -4, -4), c.offset(4, 4, 4))) {
+                    if (moon.getBlockState(p).is(ModBlocks.LUNAR_ICE) && targets.size() < 8) targets.add(p.immutable());
+                }
+            }
+            natural = targets.size();
+            BlockPos extra = pilot.blockPosition().offset(-2, 0, 0);
+            for (int i = targets.size(); i < 8; i++) {
+                BlockPos p = extra.offset(0, 0, i - 4);
+                moon.setBlockAndUpdate(p, ModBlocks.LUNAR_ICE.defaultBlockState());
+                targets.add(p);
+            }
+            for (BlockPos p : targets) {
+                if (count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 6) break;
+                mine(pilot, p);
+                mined++;
+            }
+            note("mined " + mined + " ice blocks (" + natural + " natural ones available) -> "
+                + count(pilot, ModItems.LUNAR_ICE_CRYSTAL) + " ice crystals");
+            check(count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 6, "enough ice for 300 fuel");
+            // A few regolith samples to bring home.
+            BlockPos dig = moonGround.offset(-3, 0, -3);
+            for (int i = 0; i < 4; i++) {
+                moon.setBlockAndUpdate(dig.offset(i, 0, 0), ModBlocks.LUNAR_REGOLITH.defaultBlockState());
+                mine(pilot, dig.offset(i, 0, 0));
+            }
+            check(count(pilot, ModItems.LUNAR_REGOLITH) >= 4, "regolith samples: " + count(pilot, ModItems.LUNAR_REGOLITH));
+        });
+
+        run("!habitat: room built with the Habitat Builder (survival costs)", () -> {
+            ServerLevel moon = moon();
+            BlockPos s = ship.blockPosition();
+            int g = s.getY() - 1;
+            force(moon, s.offset(17, 0, 0), 2, forcedMoon);
+            // Pick a level patch beside the shuttle (players do the same with a shovel).
+            for (int x = s.getX() + 6; x <= s.getX() + 28; x++) for (int z = s.getZ() - 14; z <= s.getZ() + 16; z++) {
+                moon.setBlockAndUpdate(new BlockPos(x, g - 1, z), ModBlocks.LUNAR_ROCK.defaultBlockState());
+                moon.setBlockAndUpdate(new BlockPos(x, g, z), ModBlocks.LUNAR_REGOLITH.defaultBlockState());
+                for (int y = g + 1; y <= g + 12; y++) moon.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+            }
+            moveTo(pilot, moon, s.getX() + 17.5, g + 1, s.getZ() + 14.5, 180); // facing north, towards the site
+            int panels = count(pilot, ModItems.STRUCTURAL_PANEL);
+            ItemStack builder = hold(pilot, ModItems.HABITAT_BUILDER);
+            builder.set(ModDataComponents.SELECTED_MODULE, ModuleType.ROOM.id());
+            HabitatManager manager = HabitatManager.get(moon);
+            int before = manager.modules().size();
+            InteractionResult r = useOn(pilot, ModItems.HABITAT_BUILDER, new BlockPos(s.getX() + 17, g, s.getZ()), Direction.UP);
+            check(r.consumesAction(), "room accepted: " + r);
+            check(manager.modules().size() == before + 1, "module registered");
+            room = manager.modules().stream().filter(m -> m.type == ModuleType.ROOM).reduce((a, b) -> b).orElseThrow();
+            check(count(pilot, ModItems.STRUCTURAL_PANEL) == panels - 10, "room cost 10 panels");
+            check(moon.getBlockState(room.min).is(ModBlocks.HABITAT_HULL), "hull placed");
+            note("room " + room.id + " at " + room.min + " rotation " + room.rotation);
+        });
+
+        run("!habitat: airlock snapped onto the room's south port", () -> {
+            ServerLevel moon = moon();
+            int port = -1;
+            for (int i = 0; i < room.type.ports.size(); i++) {
+                if (ModuleLayout.rotate(room.type.ports.get(i).side(), room.rotation) == Direction.SOUTH) port = i;
+            }
+            check(port >= 0, "room has a south port");
+            BlockPos portBlock = ModuleLayout.portCenter(room.type, room.rotation, room.min, port);
+            pilot.getMainHandItem().set(ModDataComponents.SELECTED_MODULE, ModuleType.AIRLOCK.id());
+            InteractionResult r = useOn(pilot, ModItems.HABITAT_BUILDER, portBlock, Direction.SOUTH);
+            check(r.consumesAction(), "airlock accepted: " + r);
+            HabitatManager manager = HabitatManager.get(moon);
+            airlock = manager.module(room.link(port));
+            check(airlock != null && airlock.type == ModuleType.AIRLOCK, "linked to an airlock");
+            check(moon.getBlockState(portBlock).isAir(), "the port opened into a passage");
+            check(count(pilot, ModItems.STRUCTURAL_PANEL) == 0 && count(pilot, Items.GLASS) == 0 && count(pilot, Items.COPPER_INGOT) == 0,
+                "room + airlock used exactly the carried materials");
+            check(manager.status(moon, room) == HabitatManager.Status.NO_OXYGEN, "no oxygen yet: " + manager.status(moon, room));
+        });
+
+        run("!habitat: solar outside, battery, oxygen generator and refinery inside", () -> {
+            ServerLevel moon = moon();
+            // Solar panels on the ground against the west wall (the hull conducts power).
+            for (int i = 0; i < 3; i++) {
+                BlockPos ground = room.min.offset(-1, 0, 2 + i);
+                placeOn(pilot, ModItems.SOLAR_PANEL, ground, ModBlocks.SOLAR_PANEL);
+            }
+            // Inside: stand in the room and place the machines on the floor.
+            BlockPos center = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 4);
+            moveTo(pilot, moon, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 0);
+            batteryPos = ModuleLayout.toWorld(room.type, room.rotation, room.min, 2, 1, 2);
+            generatorPos = ModuleLayout.toWorld(room.type, room.rotation, room.min, 3, 1, 2);
+            moonRefinery = ModuleLayout.toWorld(room.type, room.rotation, room.min, 5, 1, 2);
+            placeOn(pilot, ModItems.BATTERY, batteryPos.below(), ModBlocks.BATTERY);
+            placeOn(pilot, ModItems.OXYGEN_GENERATOR, generatorPos.below(), ModBlocks.OXYGEN_GENERATOR);
+            placeOn(pilot, ModItems.FUEL_REFINERY, moonRefinery.below(), ModBlocks.FUEL_REFINERY);
+            FuelRefineryBlockEntity refinery = (FuelRefineryBlockEntity) moon.getBlockEntity(moonRefinery);
+            refinery.setItem(FuelRefineryBlockEntity.INPUT, takeAll(pilot, ModItems.LUNAR_ICE_CRYSTAL));
+            oxygenBefore = Oxygen.total(pilot);
+            // Wait outside the habitat while it fills.
+            BlockPos out = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, 2, 1, 4).relative(
+                ModuleLayout.rotate(Direction.SOUTH, airlock.rotation), 2);
+            moveTo(pilot, moon, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 180);
+        });
+
+        await("habitat pressurises from the oxygen generator on solar power", () -> {
+            HabitatManager m = HabitatManager.get(moon());
+            return m.status(moon(), room) == HabitatManager.Status.PRESSURISED;
+        }, 200, () -> {
+            OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) moon().getBlockEntity(generatorPos);
+            note("generator: " + gen.statusLine().getString());
+            check(gen.status() == OxygenGeneratorBlockEntity.Status.RUNNING, "generator running: " + gen.status());
+        });
+
+        run("airlock: open the outer door from outside", () -> {
+            useDoor(airlockDoor(HabitatManagerAccess.OUTER));
+            check(HabitatManager.get(moon()).status(moon(), airlock) == HabitatManager.Status.AIRLOCK_OPEN, "airlock open to vacuum");
+            check(HabitatManager.get(moon()).isBreathable(moon(), roomCenter()), "room stays pressurised behind the inner door");
+            BlockPos inside = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, 2, 1, 2);
+            moveTo(pilot, moon(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, 0);
+            useDoor(airlockDoor(HabitatManagerAccess.OUTER)); // close behind
+            check(HabitatManager.get(moon()).status(moon(), airlock) == HabitatManager.Status.CYCLING, "cycling: "
+                + HabitatManager.get(moon()).status(moon(), airlock));
+            check(Breathing.air(pilot) == Breathing.Air.VACUUM, "no air while the airlock cycles");
+        });
+
+        await("airlock cycles and pressurises", () -> HabitatManager.get(moon()).status(moon(), airlock) == HabitatManager.Status.PRESSURISED,
+            200, () -> check(Breathing.air(pilot) == Breathing.Air.HABITAT, "breathing in the airlock: " + Breathing.air(pilot)));
+
+        run("walk into the room through the inner door", () -> {
+            useDoor(airlockDoor(HabitatManagerAccess.INNER));
+            BlockPos c = roomCenter();
+            moveTo(pilot, moon(), c.getX() + 0.5, c.getY() - 1, c.getZ() + 0.5, 0);
+            useDoor(airlockDoor(HabitatManagerAccess.INNER));
+            check(Breathing.air(pilot) == Breathing.Air.HABITAT, "habitat air: " + Breathing.air(pilot));
+            oxygenBefore = Oxygen.total(pilot);
+        });
+
+        await("breathable interior refills the suit and tank", () -> Oxygen.total(pilot) == Oxygen.totalCapacity(pilot), 400, () -> {
+            check(data(pilot).hasSeenHint("habitat_air"), "habitat hint shown");
+            check(pilot.getHealth() == pilot.getMaxHealth(), "never hurt on the Moon: " + pilot.getHealth());
+            note("refilled from " + Oxygen.seconds(oxygenBefore) + " to " + Oxygen.seconds(Oxygen.total(pilot)));
+        });
+
+        await("refinery turns ice into fuel canisters on the Moon", () -> {
+            FuelRefineryBlockEntity r = (FuelRefineryBlockEntity) moon().getBlockEntity(moonRefinery);
+            return r.getItem(FuelRefineryBlockEntity.OUTPUT).getCount() >= 3;
+        }, 1200, () -> {
+            FuelRefineryBlockEntity r = (FuelRefineryBlockEntity) moon().getBlockEntity(moonRefinery);
+            pilot.getInventory().placeItemBackInInventory(r.removeItemNoUpdate(FuelRefineryBlockEntity.OUTPUT));
+            BatteryBlockEntity battery = (BatteryBlockEntity) moon().getBlockEntity(batteryPos);
+            note("canisters " + count(pilot, ModItems.FUEL_CANISTER) + ", battery " + battery.stored() + " E");
+        });
+
+        run("expand: a corridor is refused without materials and explains why", () -> {
+            HabitatModule corridorHost = room;
+            int port = -1;
+            for (int i = 0; i < room.type.ports.size(); i++) {
+                if (ModuleLayout.rotate(room.type.ports.get(i).side(), room.rotation) == Direction.NORTH) port = i;
+            }
+            BlockPos portBlock = ModuleLayout.portCenter(corridorHost.type, corridorHost.rotation, corridorHost.min, port);
+            moveTo(pilot, moon(), roomCenter().getX() + 0.5, roomCenter().getY() - 1, roomCenter().getZ() + 0.5, 0);
+            hold(pilot, ModItems.HABITAT_BUILDER).set(ModDataComponents.SELECTED_MODULE, ModuleType.CORRIDOR.id());
+            var plan = com.starhaven.habitat.HabitatBuilder.plan(moon(), pilot,
+                new BlockHitResult(Vec3.atCenterOf(portBlock), Direction.UP, portBlock, false), ModuleType.CORRIDOR,
+                HabitatManager.get(moon()).modules());
+            check(!plan.valid(), "cannot build without panels");
+            note("builder says: " + plan.problem().getString());
+        });
+
+        run("!board the shuttle on the Moon and refuel with 3 canisters", () -> {
+            useDoor(airlockDoor(HabitatManagerAccess.INNER));
+            useDoor(airlockDoor(HabitatManagerAccess.INNER));
+            moveTo(pilot, moon(), ship.getX() + 3, ship.getY(), ship.getZ(), 90);
+            check(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarded");
+            check(clickInto(pilot, CockpitMenu.FUEL_SLOT, takeAll(pilot, ModItems.FUEL_CANISTER)).isEmpty(), "canisters accepted");
+            check(ship.fuel() >= 300, "fuel for the trip home: " + ship.fuel());
+            check(clickInto(pilot, 1, takeAll(pilot, ModItems.LUNAR_REGOLITH)).isEmpty(), "samples stowed");
+            check(ship.launchProblem(Planets.EARTH) == null, "ready: " + ship.launchProblem(Planets.EARTH));
+            ModNetwork.launch(pilot, ship.getId(), Planets.EARTH.id());
+            check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching home");
+        });
+
+        await("return flight lands on the Earth pad", () -> pilot.level().dimension() == Level.OVERWORLD
+            && pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 900, () -> {
+            ship = (SkylarkEntity) pilot.getVehicle();
+            note("landed at " + ship.blockPosition() + " (pad " + pad + "), fuel " + ship.fuel());
+            check(ship.blockPosition().equals(pad), "back on the same pad");
+            check(moon().getEntitiesOfClass(SkylarkEntity.class, new AABB(moonGround).inflate(200)).isEmpty(), "no copy left on the Moon");
+            pilot.stopRiding();
+            check(Breathing.air(pilot) == Breathing.Air.ATMOSPHERE, "home air");
+        });
+
+        await("Earth gravity restored", () -> !gravityModified(pilot), 40, () -> {
+            note("hints seen: " + data(pilot).hints());
+            loopComplete = true;
+        });
+    }
+
+    private ServerPlayer visitorRef;
+    private BlockPos nearestIce;
+
+    /** Local positions of the airlock's doors (mirrors HabitatManager's constants). */
+    private static final class HabitatManagerAccess {
+        static final int[] OUTER = {2, 1, 4};
+        static final int[] INNER = {2, 1, 0};
+    }
+
+    private BlockPos airlockDoor(int[] local) {
+        return ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, local[0], local[1], local[2]);
+    }
+
+    private BlockPos roomCenter() {
+        return ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 2, 4);
+    }
+
+    /** Right-clicks a door by hand. */
+    private void useDoor(BlockPos pos) {
+        ServerLevel level = pilot.serverLevel();
+        BlockState state = level.getBlockState(pos);
+        check(state.is(ModBlocks.AIRLOCK_DOOR), "airlock door at " + pos + ": " + state);
+        hold(pilot, ModItems.PDA); // any non-block item in hand
+        InteractionResult r = state.useWithoutItem(level, pilot, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        check(r.consumesAction(), "door used: " + r);
+    }
+
+    private void writeExpectations() {
+        Properties p = new Properties();
+        ServerLevel moon = moon();
+        HabitatManager manager = HabitatManager.get(moon);
+        p.setProperty("pad", pad.toShortString());
+        p.setProperty("shipFuel", Integer.toString(ship.fuel()));
+        p.setProperty("cargo0", ship.cargo().getItem(0).getItem().toString() + "x" + ship.cargo().getItem(0).getCount());
+        p.setProperty("modules", Integer.toString(manager.modules().size()));
+        p.setProperty("room", Integer.toString(room.id));
+        p.setProperty("airlock", Integer.toString(airlock.id));
+        p.setProperty("roomMin", room.min.toShortString());
+        p.setProperty("habitatOxygen", Integer.toString(manager.oxygen(manager.habitat(room))));
+        p.setProperty("battery", batteryPos.toShortString());
+        BatteryBlockEntity battery = (BatteryBlockEntity) moon.getBlockEntity(batteryPos);
+        p.setProperty("batteryStored", Long.toString(battery == null ? -1 : battery.stored()));
+        p.setProperty("discoveries", String.join(",", data(pilot).discoveries()));
+        p.setProperty("oxygen", Integer.toString(Oxygen.total(pilot)));
+        try (Writer w = Files.newBufferedWriter(EXPECT)) {
+            p.store(w, "Starhaven self-test phase 1 state at save time");
+        } catch (IOException e) {
+            Starhaven.LOG.error("Could not write expectations", e);
+        }
+    }
+
+    // ------------------------------------------------------------------ phase 2: after a restart
+
+    private Properties expect;
+
+    private static BlockPos parse(String s) {
+        String[] a = s.split(",\\s*");
+        return new BlockPos(Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim()), Integer.parseInt(a[2].trim()));
+    }
+
+    private void planPhase2() {
+        run("!phase 1 left its expectations", () -> {
+            check(Files.exists(EXPECT), "run phase 1 first");
+            expect = new Properties();
+            try (Reader r = Files.newBufferedReader(EXPECT)) {
+                expect.load(r);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        run("!the pilot rejoins with their progress", () -> {
+            ServerLevel earth = level(Level.OVERWORLD);
+            pilot = joinPilot(earth);
+            check(pilot.level().dimension() == Level.OVERWORLD, "saved on Earth: " + pilot.level().dimension());
+            PlayerData d = data(pilot);
+            check(String.join(",", d.discoveries()).equals(expect.getProperty("discoveries")), "discoveries kept: " + d.discoveries());
+            check(d.welcomed() && count(pilot, ModItems.PDA) == 1, "not welcomed twice: PDAs " + count(pilot, ModItems.PDA));
+            check(Oxygen.wearsFullSuit(pilot), "still wearing the suit");
+            check(Oxygen.total(pilot) == Integer.parseInt(expect.getProperty("oxygen")), "oxygen kept: " + Oxygen.total(pilot));
+            check(count(pilot, ModItems.SCANNER) == 1 && count(pilot, ModItems.HABITAT_BUILDER) == 1, "tools kept");
+        });
+
+        run("load the launch pad", () -> force(level(Level.OVERWORLD), parse(expect.getProperty("pad")), 1, forcedEarth));
+        await("the shuttle is on the pad with its fuel and cargo", () -> !level(Level.OVERWORLD)
+            .getEntitiesOfClass(SkylarkEntity.class, new AABB(parse(expect.getProperty("pad"))).inflate(3)).isEmpty(), 400, () -> {
+            List<SkylarkEntity> ships = level(Level.OVERWORLD).getEntitiesOfClass(SkylarkEntity.class,
+                new AABB(parse(expect.getProperty("pad"))).inflate(3));
+            check(ships.size() == 1, "exactly one shuttle: " + ships.size());
+            SkylarkEntity s = ships.get(0);
+            check(s.state() == SkylarkEntity.State.LANDED, "landed: " + s.state());
+            check(s.fuel() == Integer.parseInt(expect.getProperty("shipFuel")), "fuel kept: " + s.fuel());
+            String cargo = s.cargo().getItem(0).getItem().toString() + "x" + s.cargo().getItem(0).getCount();
+            check(cargo.equals(expect.getProperty("cargo0")), "cargo kept: " + cargo);
+            check(s.blockPosition().equals(parse(expect.getProperty("pad"))), "on the pad");
+        });
+
+        run("load the Moon base", () -> force(moon(), parse(expect.getProperty("roomMin")), 2, forcedMoon));
+        await("the habitat, its air and its battery survived the restart",
+            () -> moon().getBlockEntity(parse(expect.getProperty("battery"))) instanceof BatteryBlockEntity, 200, () -> {
+                ServerLevel moon = moon();
+                HabitatManager manager = HabitatManager.get(moon);
+                check(manager.modules().size() == Integer.parseInt(expect.getProperty("modules")), "module count");
+                HabitatModule r = manager.module(Integer.parseInt(expect.getProperty("room")));
+                HabitatModule a = manager.module(Integer.parseInt(expect.getProperty("airlock")));
+                check(r != null && r.type == ModuleType.ROOM && a != null && a.type == ModuleType.AIRLOCK, "modules kept");
+                check(manager.habitat(r).contains(a), "still connected");
+                int oxygen = manager.oxygen(manager.habitat(r));
+                int saved = Integer.parseInt(expect.getProperty("habitatOxygen"));
+                check(Math.abs(oxygen - saved) <= 10, "habitat oxygen kept: " + oxygen + " vs " + saved);
+                check(manager.status(moon, r) == HabitatManager.Status.PRESSURISED, "pressurised: " + manager.status(moon, r));
+                long stored = ((BatteryBlockEntity) moon.getBlockEntity(parse(expect.getProperty("battery")))).stored();
+                long savedCharge = Long.parseLong(expect.getProperty("batteryStored"));
+                check(Math.abs(stored - savedCharge) <= 200, "battery charge kept: " + stored + " vs " + savedCharge);
+                check(moon.getBlockState(r.min).is(ModBlocks.HABITAT_HULL), "hull blocks kept");
+                room = r;
+                airlock = a;
+            });
+
+        run("the habitat is breathable again for the returning pilot", () -> {
+            BlockPos c = roomCenter();
+            moveTo(pilot, moon(), c.getX() + 0.5, c.getY() - 1, c.getZ() + 0.5, 0);
+            check(Breathing.air(pilot) == Breathing.Air.HABITAT, "habitat air: " + Breathing.air(pilot));
+        });
+
+        run("stranded: the Emergency Recovery Beacon brings the pilot home", () -> {
+            give(pilot, ModItems.EMERGENCY_BEACON, 1);
+            ItemStack beacon = hold(pilot, ModItems.EMERGENCY_BEACON);
+            check(beacon.use(pilot.serverLevel(), pilot, InteractionHand.MAIN_HAND).getResult().consumesAction(), "channelling starts on the Moon");
+            check(pilot.isUsingItem(), "holding the beacon");
+            beacon.finishUsingItem(pilot.serverLevel(), pilot); // after the 5 s channel
+            check(pilot.level().dimension() == Level.OVERWORLD, "home on Earth: " + pilot.level().dimension());
+            check(count(pilot, ModItems.EMERGENCY_BEACON) == 0, "beacon used up");
+            check(pilot.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "arrives exhausted");
+            note("arrived at " + pilot.blockPosition());
+            check(!level(Level.OVERWORLD).getEntitiesOfClass(SkylarkEntity.class, new AABB(parse(expect.getProperty("pad"))).inflate(3)).isEmpty(),
+                "the shuttle stays where it was");
+        });
+    }
 }

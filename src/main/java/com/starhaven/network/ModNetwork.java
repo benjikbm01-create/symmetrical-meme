@@ -124,7 +124,8 @@ public final class ModNetwork {
         });
     }
 
-    private static void launch(ServerPlayer player, int shipId, String planetId) {
+    /** Server side of the cockpit's launch button (also used by the self-test). */
+    public static void launch(ServerPlayer player, int shipId, String planetId) {
         Entity entity = player.level().getEntity(shipId);
         if (!(entity instanceof SkylarkEntity ship) || !ship.hasPassenger(player)) {
             player.displayClientMessage(Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.RED), true);

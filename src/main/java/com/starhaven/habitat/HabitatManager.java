@@ -180,9 +180,14 @@ public final class HabitatManager extends SavedData {
         Starhaven.LOG.info("[habitat] module {} breached at {}", m.id, pos);
     }
 
-    public void onDoorChanged(BlockPos pos) {
+    /** An airlock door moved. Opening the outer door vents the airlock at once (however quickly it is shut again). */
+    public void onDoorChanged(ServerLevel level, BlockPos pos) {
         HabitatModule m = moduleAt(pos);
         if (m == null || m.type != ModuleType.AIRLOCK) return;
+        if (doorOpen(level, m, AIRLOCK_OUTER)) {
+            m.oxygen = 0;
+            m.cycle = CYCLE_TICKS;
+        }
         setDirty();
     }
 

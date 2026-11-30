@@ -90,14 +90,18 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
             } else {
                 g.drawString(font, Component.translatable("cockpit.starhaven.after", after), x + 11, y + 89, UiTheme.TEXT_DIM, false);
                 boolean canReturn = after >= back;
-                g.drawString(font, font.plainSubstrByWidth(Component.translatable(canReturn ? "cockpit.starhaven.return_ok" : "cockpit.starhaven.return_no", back).getString(), 90),
-                    x + 11, y + 100, canReturn ? UiTheme.GO : UiTheme.ORANGE, false);
+                if (seated()) {
+                    g.drawString(font, font.plainSubstrByWidth(Component.translatable(canReturn ? "cockpit.starhaven.return_ok" : "cockpit.starhaven.return_no", back).getString(), 90),
+                        x + 11, y + 100, canReturn ? UiTheme.GO : UiTheme.ORANGE, false);
+                }
             }
             if (!seated()) {
-                g.drawString(font, Component.translatable("cockpit.starhaven.sit_first"), x + 11, y + 116, UiTheme.ORANGE, false);
+                // Loading cargo from outside (sneak-click): say why Launch is greyed out, inside the display.
+                g.drawString(font, font.plainSubstrByWidth(Component.translatable("cockpit.starhaven.sit_first").getString(), 90),
+                    x + 11, y + 100, UiTheme.ORANGE, false);
             }
         }
-        g.drawString(font, Component.translatable("cockpit.starhaven.cargo"), x + 8, y + 118 + (seated() ? 0 : 0), UiTheme.TEXT_DARK, false);
+        g.drawString(font, Component.translatable("cockpit.starhaven.cargo"), x + 8, y + 118, UiTheme.TEXT_DARK, false);
     }
 
     @Override

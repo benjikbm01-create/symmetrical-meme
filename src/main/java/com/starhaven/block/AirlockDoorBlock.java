@@ -26,7 +26,7 @@ public class AirlockDoorBlock extends DoorBlock {
     @Override
     public void setOpen(@org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity entity, Level level, BlockState state, BlockPos pos, boolean open) {
         super.setOpen(entity, level, state, pos, open);
-        if (level instanceof ServerLevel server) HabitatManager.get(server).onDoorChanged(pos);
+        if (level instanceof ServerLevel server) HabitatManager.get(server).onDoorChanged(server, pos);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class AirlockDoorBlock extends DoorBlock {
                                                                    net.minecraft.world.entity.player.Player player,
                                                                    net.minecraft.world.phys.BlockHitResult hit) {
         net.minecraft.world.InteractionResult result = super.useWithoutItem(state, level, pos, player, hit);
-        if (level instanceof ServerLevel server) HabitatManager.get(server).onDoorChanged(pos);
+        if (level instanceof ServerLevel server) HabitatManager.get(server).onDoorChanged(server, pos);
         return result;
     }
 
