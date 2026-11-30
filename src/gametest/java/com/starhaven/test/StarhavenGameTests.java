@@ -153,7 +153,7 @@ public final class StarhavenGameTests implements FabricGameTest {
         check(roomPlan.valid(), "room fits: " + roomPlan.problem());
         HabitatModule room = HabitatBuilder.build(level, p, roomPlan);
         check(manager.modules().size() == before + 1, "registered");
-        check(level.getBlockState(room.min).is(ModBlocks.HABITAT_HULL), "hull corner placed");
+        check(HabitatBuilder.isHull(level.getBlockState(room.min)), "hull corner placed");
         // An airlock snapped onto a free port of the room.
         int freePort = -1;
         for (int i = 0; i < room.type.ports.size(); i++) if (room.link(i) < 0) { freePort = i; break; }

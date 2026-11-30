@@ -21,6 +21,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client 
                                 # which set runs depends on the expect-*.properties / cockpit-shots marker in build/clientrun)
 python3 tools/art/generate_textures.py                              # regenerate textures + docs/art/contact_sheet.png
 python3 tools/art/generate_textures_stage2.py                       # Stage 2 textures/models + contact_sheet_stage2.png
+python3 tools/art/generate_habitat_hull.py                          # Stage 3.5 hull variants + contact_sheet_habitat.png
+python3 tools/art/render_habitat_preview.py                         # docs/art/habitat_preview.png (after runGametest)
 python3 tools/art/generate_ship_textures.py                         # ship models (Skylark, Kestrel, Wayfarer) + ShipGeometry.java
 python3 tools/art/generate_vehicle_models.py                        # rover + exosuit models, VehicleGeometry/VehicleSeats.java
 python3 tools/art/generate_textures_stage3.py                       # Stage 3 textures/models + contact_sheet_stage3.png

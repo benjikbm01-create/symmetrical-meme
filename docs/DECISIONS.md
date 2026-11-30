@@ -111,3 +111,15 @@ sides, a soft terminator, phases and eclipses for free; night lights, a faster c
 `config/starhaven-client.properties` → `sky_quality=high|medium|low` trades star count, sphere detail, clouds,
 nebulae, meteors and auroras. Stars live in a static GPU buffer; per-frame geometry reuses scratch objects. No shader
 pack is needed; Sodium works (tested); Iris could not be tested in the development environment (see TESTING.md).
+## 35. Habitat looks are hull variants chosen by position, not by neighbours
+Stage 3.5 makes modules look like homes (rounded edges, ribs, collars, framed windows, a real dome) without new
+items or gameplay rules. The builder still places one cell type per position; `ModuleLayout.style` picks a variant block
+and state for it deterministically, so every module of a type looks the same, previews and integrity stay simple, and
+the blocks never change on neighbour updates (players can build against a habitat as before; every variant collides
+as a full cube). Old worlds keep their Stage 1 blocks until the builder re-places a module, which restyles it; breach
+detection was already event based, so both generations count as hull. Support struts are part of the base block's
+model, shown where the ground is missing, rather than extra blocks, so refunds and overlap checks are unchanged.
+Rounded blocks are `noOcclusion` (neighbours keep their faces behind the curves) but still block light fully, so
+interiors stay dark at night and are lit by their own lamps. Protruding parts draw their side faces with the light of
+the neighbouring wall block (vanilla samples the face's neighbour for full-collision blocks), so they look shadowed;
+they are dark graphite, where that reads as depth.

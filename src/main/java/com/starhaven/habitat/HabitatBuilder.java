@@ -1,5 +1,6 @@
 package com.starhaven.habitat;
 
+import com.starhaven.block.HabitatStyleBlocks;
 import com.starhaven.registry.ModBlocks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -228,8 +230,9 @@ public final class HabitatBuilder {
                 for (int z = 0; z < m.type.length; z++) {
                     BlockPos pos = ModuleLayout.toWorld(m.type, m.rotation, m.min, x, y, z);
                     ModuleLayout.Cell cell = ModuleLayout.cell(m.type, x, y, z, connected);
-                    BlockState want = stateFor(m, cell, x, y, z);
                     BlockState have = level.getBlockState(pos);
+                    BlockState want = cell == ModuleLayout.Cell.AIR ? null
+                        : stateFor(level, pos, m, cell, ModuleLayout.style(m.type, x, y, z, connected), x, y, z);
                     if (cell == ModuleLayout.Cell.AIR) {
                         // Keep the player's furniture inside; only clear terrain and our own port caps.
                         if (!have.isAir() && (isHull(have) || !m.interior(pos) || have.canBeReplaced() || isTerrain(have))) {
@@ -251,7 +254,7 @@ public final class HabitatBuilder {
                 for (int z = 0; z < m.type.length; z++) {
                     if (ModuleLayout.cell(m.type, x, y, z, connected) != ModuleLayout.Cell.LADDER) continue;
                     BlockPos pos = ModuleLayout.toWorld(m.type, m.rotation, m.min, x, y, z);
-                    BlockState want = stateFor(m, ModuleLayout.Cell.LADDER, x, y, z);
+                    BlockState want = plainState(m, ModuleLayout.Cell.LADDER, x, y, z);
                     if (level.getBlockState(pos) != want) level.setBlock(pos, want, Block.UPDATE_CLIENTS);
                 }
             }
@@ -262,13 +265,58 @@ public final class HabitatBuilder {
         return !state.hasBlockEntity() && state.getBlock().defaultDestroyTime() >= 0 && !isHull(state);
     }
 
-    static boolean isHull(BlockState state) {
-        return state.is(ModBlocks.HABITAT_HULL) || state.is(ModBlocks.HABITAT_FLOOR) || state.is(ModBlocks.HABITAT_GLASS)
-            || state.is(ModBlocks.HABITAT_LIGHT) || state.is(ModBlocks.HABITAT_PORT) || state.is(ModBlocks.AIRLOCK_DOOR)
-            || state.is(ModBlocks.DECK_PLATING);
+    /** A block placed by the builder as part of a module (any Stage 1 hull block or Stage 3.5 variant). */
+    public static boolean isHull(BlockState state) {
+        return ModBlocks.isHabitatPart(state);
     }
 
-    private static BlockState stateFor(HabitatModule m, ModuleLayout.Cell cell, int x, int y, int z) {
+    /**
+     * The block for one position of a module: the cell decides the family (hull, glass, light, port, floor), the
+     * layout's style picks the variant. Base plates grow a support strut where the ground below falls away (not in
+     * orbit, where modules float); that is the only part that depends on the world, and it is purely visual.
+     */
+    static BlockState stateFor(ServerLevel level, BlockPos pos, HabitatModule m, ModuleLayout.Cell cell, ModuleLayout.Style style,
+                                int x, int y, int z) {
+        Direction f = ModuleLayout.rotate(style.facing(), m.rotation);
+        DirectionProperty facing = HabitatStyleBlocks.FACING;
+        return switch (style.look()) {
+            case PLAIN -> plainState(m, cell, x, y, z);
+            case EDGE -> ModBlocks.HABITAT_HULL_EDGE.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Edge.SHAPE, (ModuleLayout.Edge) style.kind())
+                .setValue(HabitatStyleBlocks.Edge.TRIM, ModuleLayout.Trim.values()[style.bits()]);
+            case RIB -> ModBlocks.HABITAT_RIB.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Rib.MOUNT, (ModuleLayout.RibMount) style.kind());
+            case PANEL -> ModBlocks.HABITAT_WALL_PANEL.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Panel.KIND, (ModuleLayout.Panel) style.kind());
+            case COLLAR -> ModBlocks.HABITAT_COLLAR.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Collar.PART, (ModuleLayout.Ring) style.kind());
+            case HAZARD -> ModBlocks.HABITAT_HAZARD_FRAME.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Hazard.PART, (ModuleLayout.Ring) style.kind());
+            case HATCH -> ModBlocks.HABITAT_PORT.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Port.PART, style.bits());
+            case BASE -> {
+                boolean leg = (style.bits() & 2) != 0 && !com.starhaven.world.Planets.isOrbit(level)
+                    && !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
+                yield ModBlocks.HABITAT_BASE.defaultBlockState().setValue(facing, f)
+                    .setValue(HabitatStyleBlocks.CORNER, (style.bits() & 1) != 0).setValue(HabitatStyleBlocks.Base.LEG, leg);
+            }
+            case FLOOR_TRIM -> ModBlocks.HABITAT_FLOOR_TRIM.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.CORNER, style.bits() != 0);
+            case ROOF -> ModBlocks.HABITAT_ROOF.defaultBlockState();
+            case CEILING_LIGHT -> ModBlocks.HABITAT_CEILING_LIGHT.defaultBlockState();
+            case WINDOW -> {
+                BlockState s = ModBlocks.HABITAT_WINDOW.defaultBlockState().setValue(HabitatStyleBlocks.Window.AXIS, f.getAxis());
+                for (Direction d : Direction.values()) {
+                    if ((style.bits() & (1 << d.ordinal())) != 0) s = s.setValue(HabitatStyleBlocks.Window.side(ModuleLayout.rotate(d, m.rotation)), true);
+                }
+                yield s;
+            }
+            case DOME -> ModBlocks.HABITAT_DOME_GLASS.defaultBlockState().setValue(facing, f)
+                .setValue(HabitatStyleBlocks.Dome.SHAPE, (ModuleLayout.Dome) style.kind());
+        };
+    }
+
+    private static BlockState plainState(HabitatModule m, ModuleLayout.Cell cell, int x, int y, int z) {
         return switch (cell) {
             case FLOOR -> ModBlocks.HABITAT_FLOOR.defaultBlockState();
             case HULL -> ModBlocks.HABITAT_HULL.defaultBlockState();

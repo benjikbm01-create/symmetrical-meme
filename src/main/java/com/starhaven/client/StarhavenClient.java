@@ -63,7 +63,8 @@ public final class StarhavenClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register((stack, tint) ->
             tint == 0 ? 0xFF000000 | com.starhaven.explore.SurveyBeaconBlockEntity.COLOURS[0] : -1, com.starhaven.registry.ModItems.SURVEY_BEACON);
 
-        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.HABITAT_GLASS, RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), ModBlocks.HABITAT_GLASS, ModBlocks.HABITAT_WINDOW,
+            ModBlocks.HABITAT_DOME_GLASS);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.AIRLOCK_DOOR, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SOLAR_PANEL, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.POWER_CABLE, RenderType.cutout());
