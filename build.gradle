@@ -120,3 +120,12 @@ java {
 jar {
     from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } }
 }
+
+// Development helper: writes the full compile classpath so agents/tools can type-check single files with plain javac
+// (tools/dev/javac_check.sh) without running a Gradle build concurrently.
+tasks.register('writeCompileClasspath') {
+    doLast {
+        def cp = (sourceSets.main.compileClasspath + sourceSets.gametest.compileClasspath).files.collect { it.absolutePath }.unique()
+        file('build/compile_classpath.txt').text = cp.join(File.pathSeparator)
+    }
+}
