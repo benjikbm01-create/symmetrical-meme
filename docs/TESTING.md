@@ -1,5 +1,67 @@
 # Testing
 
+## Stage 2 (0.2.0-stage2)
+
+### GameTests — 18 tests (9 Stage 1 + 9 Stage 2)
+Stage 2 tests (`Stage2GameTests`): ship stats and upgrades (class costs, fuel pod, efficient engine, cargo pod, heat
+shield, battery pack only on vessels, a fuel pod cannot be removed while the tanks hold more than the smaller capacity);
+refinery fills a touching fuel tank and a docking port sees/drains it; Research Station analyses a Probe Data Core and
+unlocks Orbital Construction; Orbital Crystallizer refuses outside orbit and explains why; hydroponic tray accepts
+crops and grows them; suit module adds 60 s of oxygen and the suit holds 3 modules; a Four-way junction + Vertical
+Connector snap together with the upper port 5 blocks higher, ladders inside, and dismantling refunds the ladders once
+(no duplicates); anorthosite drops with a pickaxe; lunar sites are deterministic from the seed and destinations
+round-trip (Stage 1 saved destinations still decode).
+
+### Stage 2 survival loop on a real Stage 1 world — `runSelftest3` → 41/41 passed
+The world was produced by the **Stage 1 build** (git worktree at `ba3573e`, its own `runSelftest1`, which passed again)
+and then opened with the Stage 2 build. A survival player with no client did, in order (`report-phase3.txt`):
+1. Stage 1 world loads: discoveries, suit, the Stage 1 Skylark (Stage 1 save format: cargo kept, hull defaults to
+   100 %, stats unchanged) and the Moon habitat.
+2. Lunar sites: a crashed probe, an abandoned rover and a research outpost are found from the seed; each terminal is
+   used with a right-click and gives its data item; the outpost barrel has loot. 10+ anorthosite mined at an outcrop
+   and scanned.
+3. Research Station on the Stage 1 solar row: Orbital Construction, Rover Systems, Life Support, Lunar Geology
+   (≈200 ticks each, samples consumed).
+4. Every Stage 2 blueprint needed is fabricated at the Stage 1 Fabricator (parts handed over per blueprint).
+5. Skylark: 6 canisters, station kit in the hold, Navigation → "New station in Earth orbit": 400 fuel burned, kit
+   taken; it unfolds into a locked foundation deck with a docking port and the Skylark docks on it.
+6. Spacewalk: vacuum, suit thrusters (flight, slow), zero gravity, radiation builds up.
+7. A room built on the deck and an airlock snapped on (floating in orbit); 8 solar panels on the deck give exactly
+   112 E/t (14 each: orbit ×1.4, always lit); the room pressurises; inside: gravity plating, habitat air, no thrusters.
+8. Research station + Orbital Crystallizer + telescope on the station: Earth observed (unlocks radiation shielding);
+   6 photonic crystals grown; 2 analysed → Deep-Space Navigation.
+9. Fuel depot: a tank filled with canisters (stack by stack); the dock refuels the Skylark from it.
+10. A second deck with two docking ports (facing registered), two shipyard consoles and two tanks; both pads clear.
+11. Shipyard builds a Kestrel named "Osprey" (16 titanium used), fits a Fuel Pod and an Efficient Engine
+    (3,600 capacity) and the dock fills it from the depot.
+12. Shipyard builds a Wayfarer "Nautilus" in orbit: one vessel record, one shell, full battery; refuelled.
+13. Boarding the Wayfarer: helm, engineering, hatch and bridge windows present, vessel air; a locker is filled and a
+    flower pot placed. Life support draws power while aboard; the dock charges it.
+14. Helm navigation lists 5 destinations; launch to the Moon from inside (Earth orbit → Moon = 560 fuel): during the
+    transit the crew walks around, the hatch refuses to open and the shell is gone from the station; arrival on the
+    Moon, step out beside the vessel, the shell stands there; board again, fly back to dock 3 and dock.
+15. Kestrel: Earth orbit → Moon costs 224 (efficient engine), lands; launch back to dock 2 and docks.
+16. Farming: a tray inside the station grows wheat to age 7; a tray outside in vacuum stays at 0.
+17. Suit tether: a spacewalker 280 blocks away is pulled back to the station's dock.
+18. Radiation fades inside.
+
+### After a restart — `runSelftest4` → 6/6 passed
+Pilot back on the station with research kept; exactly one station, three docks, one vessel (docked at dock 3, fuel
+kept); the room still pressurised, wheat and depot fuel kept; the Kestrel at dock 2 with both upgrades and its fuel;
+exactly one Wayfarer shell; aboard, the locker still holds 7 diamonds and the flower pot is still there.
+
+### Bugs found and fixed by the Stage 2 tests
+- Docking pads that share an edge were counted as overlapping (entity collision inflates boxes) → pad footprints are
+  inset 0.05 and other ships are checked without extra margin.
+- The probe site's terminal floated one block above its impact crater (stale heightmap during world generation) →
+  site pieces are placed on the real surface.
+- Gravity plating took up to a second to apply when stepping inside → applied the moment spacewalk mode switches.
+- Spacewalk tether and radiation timing used the player's own tick counter → server ticks.
+- Floating-point rounding made a 384-fuel journey cost 385.
+- Dismantling a Vertical Connector could have dropped its ladders *and* refunded them → module ladders are removed
+  without drops (GameTest).
+
+
 Real results from this environment (Linux container, Java 21, no GPU, no sound device). Nothing here is assumed from
 compilation alone.
 
