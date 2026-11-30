@@ -30,9 +30,11 @@ Stage 2 GameTests (`src/gametest/.../Stage2GameTests.java`):
 | `loadoutCodecIsLenientAndBackwardCompatible` | A Stage 1 saved loadout (4 modules, no condition, one unknown id) loads; unknown parts become empty bays; NBT round trip. |
 | `spacecraftRecordPersistsEverything` | Registry save/load round trip: identity, components + condition, cryo fuel, energy, oxygen, cargo + cached mass, docking location, destination, interior index; plots never reused after reload; energy clamps when a battery is removed. |
 | `wornPartsKeepTheirWearAndSwapsPayTwice` | A worn part brings its wear when installed; removing it yields an item that still carries its condition (no repair by refitting); a basic hull's stock engine keeps its own wear while another engine is fitted; a swap needs energy for both operations. |
+| `refineryRateIsCorrectedOnFabric` | Ad Astra's Fuel Refinery refines 1,000 mB of oil into exactly 1,000 mB of fuel within 320 ticks (before `RefiningRecipeMixin`: 17 mB in 300 ticks — measured). |
+| `cryoFreezerRateIsCorrectedOnFabric` | Each ice shard freezes into 25 mB of cryo fuel (before `CryoFreezingRecipeMixin`: 25 droplets ≈ 0.3 mB). |
 | `everyStageTwoItemHasASurvivalRecipe` | All 13 Stage 2 crafting recipes and both NASA Workbench hull recipes load with resolvable ingredients and correct outputs (14 parts each). |
 
-**Latest result:** `All 17 required tests passed` (10 Stage 1 + 7 Stage 2; see `PROGRESS.md` for the date).
+**Latest result:** `All 19 required tests passed` (10 Stage 1 + 7 Stage 2 + 2 Ad Astra rate fixes; see `PROGRESS.md` for the date).
 
 Balance numbers logged by the run:
 ```

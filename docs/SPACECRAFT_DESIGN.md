@@ -151,7 +151,7 @@ needs a Heavy-Lift engine to leave Earth loaded and burns far more fuel (Earth�
 | Orbital Cryotank | TANK | 3.0 t | +6,000 mB | orbital | 3 | | |
 | Cargo Module | CARGO | 1.5 t | +12 cargo slots | ground | 1 | ✓ | |
 | Battery Bank | POWER | 0.8 t | +30,000 E | ground | 1 | ✓ | |
-| Solar Array | POWER | 0.6 t | +4,000 E, 20 E/s in daylight (parked) | ground | 1 | ✓ | |
+| Solar Array | POWER | 0.6 t | +4,000 E, 20 E/s in daylight while parked, scaled by the planet's sunlight (Earth 16 = ×1, Mercury 64 = ×4, Venus 8 = ×0.5) | ground | 1 | ✓ | |
 | Guidance Computer | SYSTEMS | 0.3 t | transfer Δv −12 %, 1,500 E per launch | ground | 1 | | 10/launch |
 | Life Support Module | SYSTEMS | 1.2 t | 12,000 mB cabin oxygen store | ground | 1 | ✓ | |
 | Ablative Heat Shield | SHIELDING | 1.5 t | heat protection 1 (Venus surface), aerobraking ×1.6 | ground | 2 | | 60/atmospheric landing |

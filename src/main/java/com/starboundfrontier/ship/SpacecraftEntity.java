@@ -172,7 +172,9 @@ public class SpacecraftEntity extends Entity implements FluidProvider.Entity {
         SpacecraftStats stats = record.stats();
         if (stats.solarGeneration() > 0 && record.energy() < stats.batteryCapacity()
             && level.getDayTime() % 24000 < 12000 && level.canSeeSky(blockPosition().above(4))) {
-            record.setEnergy(record.energy() + stats.solarGeneration());
+            // Rated for Earth's sunlight (16): Mercury's 64 quadruples it, Venus' 8 halves it.
+            long sunlight = earth.terrarium.adastra.api.planets.PlanetApi.API.getSolarPower(level);
+            record.setEnergy(record.energy() + Math.max(1, stats.solarGeneration() * sunlight / 16));
         }
     }
 

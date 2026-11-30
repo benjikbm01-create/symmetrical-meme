@@ -262,9 +262,12 @@ public final class Stage2GameTests implements FabricGameTest {
         h.succeed();
     }
 
-    /** Measurement probe (Stage 3 audit): Ad Astra Fuel Refinery throughput on Fabric, logged, always succeeds. */
+    /**
+     * Ad Astra's Fuel Refinery on Fabric made 5 droplets per tick (17 mB in 300 ticks, measured before the fix). With
+     * {@code RefiningRecipeMixin} it refines 5 mB per tick: 1,000 mB of oil becomes 1,000 mB of fuel in ~200 ticks.
+     */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
-    public void probeRefineryThroughput(GameTestHelper h) {
+    public void refineryRateIsCorrectedOnFabric(GameTestHelper h) {
         BlockPos pos = new BlockPos(2, 1, 2);
         h.setBlock(pos, earth.terrarium.adastra.common.registry.ModBlocks.FUEL_REFINERY.get().defaultBlockState());
         BlockPos abs = h.absolutePos(pos);
@@ -272,18 +275,36 @@ public final class Stage2GameTests implements FabricGameTest {
         var energy = earth.terrarium.common_storage_lib.energy.EnergyApi.BLOCK.find(h.getLevel(), abs, null);
         fluids.insert(FluidResource.of(earth.terrarium.adastra.common.registry.ModFluids.OIL.get()),
             earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toPlatformAmount(1_000), false);
-        h.runAtTickTime(100, () -> {
-            energy.insert(energy.getCapacity(), false);
-        });
-        h.runAtTickTime(20, () -> energy.insert(energy.getCapacity(), false));
+        energy.insert(energy.getCapacity(), false);
+        h.runAtTickTime(150, () -> energy.insert(energy.getCapacity(), false));
         h.runAtTickTime(320, () -> {
-            long fuel = 0, oil = 0;
+            long fuel = 0;
             for (int i = 0; i < fluids.size(); i++) {
                 if (fluids.getResource(i).isOf(earth.terrarium.adastra.common.registry.ModFluids.FUEL.get())) fuel += fluids.getAmount(i);
-                else oil += fluids.getAmount(i);
             }
-            com.starboundfrontier.StarboundFrontier.LOG.info("[probe] refinery after 300 ticks: fuel {} platform units ({} mB), oil left {} platform units, energy {}",
-                fuel, earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toMillibuckets(fuel), oil, energy.getStoredAmount());
+            long mb = earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toMillibuckets(fuel);
+            com.starboundfrontier.StarboundFrontier.LOG.info("[rate] refinery: {} mB fuel after 320 ticks", mb);
+            check(mb >= 950 && mb <= 1_000, "1,000 mB oil should be refined in ~200 ticks (no fuel created), got " + mb + " mB");
+            h.succeed();
+        });
+    }
+
+    /** Cryo Freezer on Fabric: an ice shard now freezes into 25 mB of cryo fuel (was 25 droplets = 0.3 mB). */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void cryoFreezerRateIsCorrectedOnFabric(GameTestHelper h) {
+        BlockPos pos = new BlockPos(2, 1, 2);
+        h.setBlock(pos, earth.terrarium.adastra.common.registry.ModBlocks.CRYO_FREEZER.get().defaultBlockState());
+        BlockPos abs = h.absolutePos(pos);
+        var freezer = (net.minecraft.world.Container) h.getBlockEntity(pos);
+        freezer.setItem(1, new ItemStack(earth.terrarium.adastra.common.registry.ModItems.ICE_SHARD.get(), 4));
+        var fluids = earth.terrarium.common_storage_lib.fluid.FluidApi.BLOCK.find(h.getLevel(), abs, null);
+        var energy = earth.terrarium.common_storage_lib.energy.EnergyApi.BLOCK.find(h.getLevel(), abs, null);
+        energy.insert(energy.getCapacity(), false);
+        h.runAtTickTime(360, () -> {
+            long mb = earth.terrarium.common_storage_lib.resources.fluid.util.FluidAmounts.toMillibuckets(fluids.getAmount(0));
+            int shardsLeft = freezer.getItem(1).getCount();
+            com.starboundfrontier.StarboundFrontier.LOG.info("[rate] cryo freezer: {} mB cryo, {} shards left", mb, shardsLeft);
+            check(mb == (4 - shardsLeft) * 25L && mb >= 50, "each ice shard should freeze into 25 mB, got " + mb + " mB from " + (4 - shardsLeft));
             h.succeed();
         });
     }

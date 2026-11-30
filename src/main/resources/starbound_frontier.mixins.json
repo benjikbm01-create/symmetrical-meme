@@ -4,6 +4,8 @@
   "package": "com.starboundfrontier.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "CryoFreezingRecipeMixin",
+    "RefiningRecipeMixin",
     "BlockEntityMixin",
     "EntityMixin",
     "ModUtilsMixin",
