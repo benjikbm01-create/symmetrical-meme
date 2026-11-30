@@ -50,24 +50,43 @@ Steps, all PASS:
 16. Board on the Moon, pour 3 canisters, stow regolith samples, launch home: lands back on the **same Earth pad** in
     399 ticks; no copy left on the Moon; Earth gravity restored.
 
-## 3. Save and reload — `runSelftest2` → 7/7 passed
+## 3. Save and reload — `runSelftest2` → 8/8 passed
 Same world after a full server stop/start (`build/selftest/report-phase2.txt`): the player rejoins with discoveries,
 suit, oxygen and tools and is not welcomed twice; the shuttle is on the pad with its fuel and the regolith in hold
 slot 0; the Moon habitat (room + airlock, still linked, pressurised), its oxygen and its battery charge match the
-values at save time; the returning player breathes in the habitat again.
+values at save time; the returning player breathes in the habitat again; standing in the habitat with an Emergency
+Recovery Beacon, the 5 s channel brings them to the Earth spawn (weakened), and the shuttle stays on its pad.
 
-## 4. Real client screenshots — `runClientshots` under Xvfb
-Pending — see the section below once the run completes.
+## 4. Real client — `runClientshots` under Xvfb → 26 screenshots
+`ClientShots` starts the real game client (software OpenGL under Xvfb, 1280×720, no sound device), loads a copy of the
+self-test world and drives it: Earth base, Fabricator, PDA, refinery, cockpit, **a real launch → transit → descent →
+landing on the Moon**, the Moon sky in four directions, terrain, the habitat outside and inside, the oxygen generator,
+builder previews, the module picker, the vacuum HUD and the inventory. The camera player hovers and is invulnerable
+(it is a camera, not a test subject). A selection is in `docs/screenshots/`.
+
+Verified visually: shuttle model and lights, launch flames/smoke, transit overlay, Moon craters and maria, black sky
+with Earth and the sun, habitat hull/glass/lights/ports, machines, all screens and HUD elements readable at GUI
+scale 2.
+
+The screenshots found five problems, all fixed and re-shot:
+- Habitat Builder centred a free-standing module on the aimed block, so the player was always "in the way" → the
+  module now starts at the aimed block and extends away from the player.
+- Cockpit: fuel/return lines collided with the Launch button → button moved to the top of the display.
+- Refinery and Oxygen Generator text ran past the panel edge → shortened and fitted (ellipsis helper).
+- The seated pilot stuck out through the shuttle roof → seat lowered.
+- Builder HUD instruction line was cut mid-word → wider panel, ellipsis.
 
 ## Bug found and fixed by these tests
 - Shuttle cargo lost slot positions on save (GameTest) → saved with slot indices.
 - Opening and closing the airlock's outer door within one second skipped the pressure cycle (self-test) → opening the
   outer door now vents the airlock immediately.
 - Cockpit screen: "Sit in the pilot seat" text overlapped the cargo label (code review) → moved into the display.
+- Fixes from the screenshots are listed in section 4.
 
 ## Not tested / limitations of testing
 - No human has played this build. Feel (jump height, timings, difficulty), readability at other GUI scales and
   client-side input (keybinds, mouse) are untested.
 - Sound is untested (no audio device in the container).
-- Rendering is checked only by screenshots from a software-rendered client.
+- Rendering is checked only by screenshots from a software-rendered client; frame rate on real hardware is unknown.
+- Client input was not exercised: the screenshot driver opens screens and sends the same packets the buttons send.
 - Multiplayer was not tested (singleplayer-first design; the server logic is multiplayer-safe by construction).
