@@ -28,8 +28,12 @@ public final class StarboundFrontier implements ModInitializer {
         SBBlocks.init();
         SBItems.init();
         SBBlockEntities.init();
+        com.starboundfrontier.registry.SBEntities.init();
         SBMenus.init();
         SBNetwork.init();
+        com.starboundfrontier.util.ServerTasks.init();
+        com.starboundfrontier.interior.Interiors.init();
+        com.starboundfrontier.ship.ShipTravel.init();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(CelestialBodies.INSTANCE);
         LOG.info("Starbound Frontier initialised (Ad Astra expansion)");
     }

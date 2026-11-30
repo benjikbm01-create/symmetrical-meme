@@ -330,7 +330,7 @@ public class StarboundGameTests implements FabricGameTest {
 
         Rocket rocket = spawnRocket(h, ModEntityTypes.TIER_2_ROCKET.get(), new BlockPos(4, 1, 1));
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
-        ShipyardMenu menu = ShipyardMenu.server(0, player.getInventory(), console, rocket);
+        ShipyardMenu menu = ShipyardMenu.server(0, player.getInventory(), console, new com.starboundfrontier.spacecraft.RocketTarget(rocket), rocket);
         check(h, !menu.slots.get(0).mayPlace(new ItemStack(SBItems.VACUUM_ENGINE)), "Vacuum engine must be refused planetside");
         check(h, menu.slots.get(1).mayPlace(new ItemStack(SBItems.AUXILIARY_FUEL_TANK)), "Auxiliary tank installs planetside");
         check(h, !menu.slots.get(3).isActive(), "Tier 2 hull has only two module bays");
@@ -343,7 +343,7 @@ public class StarboundGameTests implements FabricGameTest {
 
         // Removing a tank while carrying more fuel than the smaller tank can hold is refused.
         insertFuel(rocket, ModFluids.FUEL.get(), 8_000);
-        ShipyardMenu menu2 = ShipyardMenu.server(0, player.getInventory(), console, rocket);
+        ShipyardMenu menu2 = ShipyardMenu.server(0, player.getInventory(), console, new com.starboundfrontier.spacecraft.RocketTarget(rocket), rocket);
         check(h, !menu2.slots.get(1).mayPickup(player), "Cannot remove a tank holding fuel the hull cannot keep");
         menu2.removed(player);
         rocket.discard();

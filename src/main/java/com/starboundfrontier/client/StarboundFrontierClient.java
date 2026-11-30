@@ -42,13 +42,17 @@ public final class StarboundFrontierClient implements ClientModInitializer {
     public void onInitializeClient() {
         KeyBindingHelper.registerKeyBinding(NAVIGATION_KEY);
         MenuScreens.register(SBMenus.SHIPYARD, ShipyardScreen::new);
+        MenuScreens.register(SBMenus.SHIP_PANEL, ShipPanelScreen::new);
+        // Placeholder until the spacecraft models land (Stage 2G): exteriors are interactable but not yet drawn.
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starboundfrontier.registry.SBEntities.EXPLORATION_SHUTTLE, net.minecraft.client.renderer.entity.NoopRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starboundfrontier.registry.SBEntities.INDUSTRIAL_FREIGHTER, net.minecraft.client.renderer.entity.NoopRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(SBBlocks.SHIPYARD_CONSOLE, RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(SBBlocks.FUEL_DEPOT, RenderType.cutout());
 
         ClientPlayNetworking.registerGlobalReceiver(SBNetwork.NavigationPayload.TYPE, (payload, context) -> {
             NavigationData data = NavigationData.fromTag(payload.data());
             Minecraft mc = context.client();
-            if (mc.screen instanceof NavigationScreen open && open.rocketId() == data.rocketId()) open.update(data);
+            if (mc.screen instanceof NavigationScreen open && open.shipKey().equals(data.shipKey())) open.update(data);
             else mc.setScreen(new NavigationScreen(data));
         });
 

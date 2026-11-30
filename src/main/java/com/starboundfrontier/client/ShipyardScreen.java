@@ -1,72 +1,76 @@
 package com.starboundfrontier.client;
 
 import com.starboundfrontier.menu.ShipyardMenu;
-import com.starboundfrontier.spacecraft.ComponentStats;
-import com.starboundfrontier.spacecraft.HullClass;
+import com.starboundfrontier.spacecraft.HullType;
 import com.starboundfrontier.spacecraft.ShipyardRules;
 import com.starboundfrontier.spacecraft.SpacecraftStats;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-/** Shipyard Console screen: component bays, live stat preview of the refit, and the console's energy reserve. */
+/** Spacecraft assembly: typed bays, live engineering readout of the configuration, condition, repair and overhaul. */
 public class ShipyardScreen extends AbstractContainerScreen<ShipyardMenu> {
 
     public ShipyardScreen(ShipyardMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 176;
-        imageHeight = 204;
-        inventoryLabelY = imageHeight - 94;
+        imageWidth = 212;
+        imageHeight = 238;
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        addRenderableWidget(Button.builder(Component.translatable("screen.starbound_frontier.shipyard.repair"),
+            b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0)).bounds(leftPos + 146, topPos + 108, 60, 16).build());
+        addRenderableWidget(Button.builder(Component.translatable("screen.starbound_frontier.shipyard.overhaul"),
+            b -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1)).bounds(leftPos + 146, topPos + 126, 60, 16).build());
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
+        HullType hull = menu.hull();
         UiTheme.panel(g, x, y, imageWidth, imageHeight);
-        UiTheme.header(g, font, x + 1, y + 1, imageWidth - 2, title);
+        UiTheme.header(g, font, x + 1, y + 1, imageWidth - 2, Component.literal(menu.shipName()));
         Component mode = Component.translatable(menu.inOrbit() ? "screen.starbound_frontier.shipyard.orbital" : "screen.starbound_frontier.shipyard.ground");
         g.drawString(font, mode, x + imageWidth - 6 - font.width(mode), y + 3, menu.inOrbit() ? 0xFFC98BF2 : UiTheme.TEXT_DIM, false);
 
-        // Component bays
-        UiTheme.inset(g, x + 6, y + 18, imageWidth - 12, 46);
-        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.engine"), x + 12, y + 22, UiTheme.TEXT_DIM, false);
-        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.modules"), x + 62, y + 22, UiTheme.TEXT_DIM, false);
-        g.fill(x + 51, y + 34, x + 52, y + 62, UiTheme.BEZEL_DARK);
+        UiTheme.inset(g, x + 6, y + 16, imageWidth - 12, 84);
         for (int i = 0; i < ShipyardMenu.SLOTS; i++) {
             Slot slot = menu.slots.get(i);
             int sx = x + slot.x - 1, sy = y + slot.y - 1;
-            boolean available = ShipyardRules.slotAvailable(i, menu.tier());
             UiTheme.inset(g, sx, sy, 18, 18);
-            if (!available) {
+            if (!ShipyardRules.slotAvailable(hull, i)) {
                 g.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF1A1414);
-                for (int d = 2; d < 16; d += 3) g.fill(sx + d, sy + 16 - d, sx + d + 1, sy + 17 - d, 0xFF3A2626);
-            } else if (!slot.hasItem()) {
-                g.fill(sx + 6, sy + 8, sx + 12, sy + 10, 0x335B7388);
-                g.fill(sx + 8, sy + 6, sx + 10, sy + 12, 0x335B7388);
+                continue;
+            }
+            String cat = Component.translatable(hull.bays().get(i).translationKey()).getString();
+            g.drawString(font, font.plainSubstrByWidth(cat, 22), sx - 1, sy - 9, UiTheme.TEXT_MUTED, false);
+            int cond = menu.condition(i);
+            if (slot.hasItem() || (i == 0 && hull.hasStockEngine())) {
+                int color = cond >= 500 ? UiTheme.GO : cond >= 250 ? UiTheme.AMBER : UiTheme.NO_GO;
+                g.fill(sx + 1, sy + 18, sx + 1 + 16 * cond / 1000, sy + 19, color);
             }
         }
 
-        // Stats preview
-        SpacecraftStats stats = SpacecraftStats.compute(menu.tier(), menu.mirrorLoadout(), 0);
-        HullClass hull = stats.hull();
-        int ty = y + 66;
-        UiTheme.inset(g, x + 6, ty, imageWidth - 12, 33);
-        ComponentStats eng = stats.engine();
-        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.hull", hull.tier(), String.format("%.1f", stats.dryMass())), x + 10, ty + 4, UiTheme.TEXT, false);
-        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.tank", String.format("%,d", stats.fuelCapacity()), String.format("%,d", menu.fuelMb())), x + 10, ty + 13, UiTheme.ACCENT, false);
-        String eff = String.format("Vac x%.2f  Atm x%.2f", eng.vacuumEfficiency(), eng.atmosphericEfficiency())
-            + (eng.ascentMultiplier() != 1 ? String.format("  Lift %+d%%", Math.round((1 - eng.ascentMultiplier()) * 100)) : "");
-        g.drawString(font, eff, x + 10, ty + 22, UiTheme.TEXT_DIM, false);
+        SpacecraftStats s = SpacecraftStats.compute(hull, menu.mirrorLoadout(), 0);
+        int ty = y + 104;
+        UiTheme.inset(g, x + 6, ty, 136, 46);
+        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.mass", String.format("%.1f", s.dryMass()), String.format("%.0f", hull.maxMass())), x + 10, ty + 3, s.dryMass() > hull.maxMass() ? UiTheme.NO_GO : UiTheme.TEXT, false);
+        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.tank", String.format("%,d", s.fuelCapacity()), String.format("%,d", menu.fuelMb())), x + 10, ty + 12, UiTheme.ACCENT, false);
+        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.cargo_power", s.cargoSlots(), String.format("%,d", s.batteryCapacity())), x + 10, ty + 21, UiTheme.TEXT_DIM, false);
+        String eng = s.hasEngine() ? String.format("Vac x%.2f Atm x%.2f Lift %.0ft", s.vacuumEfficiency(), s.atmosphericEfficiency(), s.liftCapacity())
+            : Component.translatable("nav.starbound_frontier.no_engine").getString();
+        g.drawString(font, font.plainSubstrByWidth(eng, 130), x + 10, ty + 30, s.hasEngine() ? UiTheme.TEXT_DIM : UiTheme.NO_GO, false);
+        g.drawString(font, String.format("Heat %d  Rad %d  O2 %,d%s", s.heatProtection(), s.radiationProtection(), s.oxygenCapacity(), s.landingGear() ? "  Gear" : ""),
+            x + 10, ty + 39 - 0, UiTheme.TEXT_MUTED, false);
 
-        // Energy reserve
         double energy = menu.energy() / (double) ShipyardRules.CONSOLE_ENERGY_CAPACITY;
-        UiTheme.gauge(g, x + 6, y + 112, imageWidth - 12, 6, energy, 0, 0, 0xFF3FA34D, 0);
-        String e = String.format("%,d / %,d", menu.energy(), ShipyardRules.CONSOLE_ENERGY_CAPACITY);
-        g.drawString(font, e, x + imageWidth - 6 - font.width(e), y + 102, UiTheme.TEXT_MUTED, false);
+        UiTheme.gauge(g, x + 146, y + 146, 60, 5, energy, 0, 0, 0xFF3FA34D, 0);
 
-        // Player inventory wells
         for (Slot slot : menu.slots) {
             if (slot.index < ShipyardMenu.SLOTS) continue;
             g.fill(x + slot.x - 1, y + slot.y - 1, x + slot.x + 17, y + slot.y + 17, UiTheme.BEZEL_DARK);
@@ -76,7 +80,6 @@ public class ShipyardScreen extends AbstractContainerScreen<ShipyardMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, Component.translatable("screen.starbound_frontier.shipyard.energy"), 8, 102, UiTheme.TEXT_MUTED, false);
     }
 
     @Override

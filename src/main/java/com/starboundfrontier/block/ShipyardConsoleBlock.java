@@ -2,7 +2,6 @@ package com.starboundfrontier.block;
 
 import com.starboundfrontier.menu.ShipyardMenu;
 import com.starboundfrontier.spacecraft.ShipyardRules;
-import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -83,18 +82,18 @@ public class ShipyardConsoleBlock extends Block implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(level.getBlockEntity(pos) instanceof ShipyardConsoleBlockEntity console)) return InteractionResult.PASS;
-        Rocket rocket = console.findRocket();
-        if (rocket == null) {
+        ShipyardConsoleBlockEntity.Serviced target = console.findTarget();
+        if (target == null) {
             player.displayClientMessage(Component.translatable("message.starbound_frontier.shipyard.no_rocket")
                 .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
-        if (ShipyardMenu.isBeingServiced(rocket)) {
+        if (ShipyardMenu.isBeingServiced(target.key())) {
             player.displayClientMessage(Component.translatable("message.starbound_frontier.shipyard.busy")
                 .withStyle(ChatFormatting.RED), true);
             return InteractionResult.CONSUME;
         }
-        console.prepareOpen(rocket);
+        console.prepareOpen(target);
         ((ServerPlayer) player).openMenu(console);
         console.prepareOpen(null);
         player.displayClientMessage(Component.translatable(console.inOrbit()

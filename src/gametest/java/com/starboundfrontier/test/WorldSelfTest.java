@@ -316,7 +316,7 @@ public final class WorldSelfTest implements ModInitializer {
             ShipyardConsoleBlockEntity console = (ShipyardConsoleBlockEntity) earth.getBlockEntity(PAD.west(3));
             EnergyApi.BLOCK.find(earth, PAD.west(3), Direction.UP).insert(30_000, false);
             check(console.findRocket() == rocket, "console sees the rocket");
-            ShipyardMenu menu = ShipyardMenu.server(1, pilot.getInventory(), console, rocket);
+            ShipyardMenu menu = ShipyardMenu.server(1, pilot.getInventory(), console, new com.starboundfrontier.spacecraft.RocketTarget(rocket), rocket);
             check(!menu.slots.get(0).mayPlace(new ItemStack(SBItems.VACUUM_ENGINE)), "vacuum engine is orbital-only");
             menu.slots.get(1).set(new ItemStack(SBItems.AUXILIARY_FUEL_TANK));
             menu.removed(pilot);
@@ -355,7 +355,7 @@ public final class WorldSelfTest implements ModInitializer {
             pilot.startRiding(rocket, true);
             NavigationData nav = NavigationService.build(pilot, rocket);
             NavigationData.Entry station = nav.entries().stream().filter(e -> e.type().equals("STATION")).findFirst().orElseThrow();
-            check(station.stationName().equals("Gateway"), "station name");
+            check(station.label().equals("Gateway"), "station name");
             check(station.knownDepots() == 1 && station.knownFuel() == 12_000, "orbital depot known to navigation");
             NavigationData.Entry venus = nav.entries().stream().filter(e -> e.key().startsWith("ad_astra:venus|SURFACE")).findFirst().orElseThrow();
             check(!venus.tierOk(2), "Venus beyond a Tier 2 hull");
@@ -402,7 +402,7 @@ public final class WorldSelfTest implements ModInitializer {
             ShipyardConsoleBlockEntity console = (ShipyardConsoleBlockEntity) orbit.getBlockEntity(deck.west(4));
             check(console.inOrbit(), "console knows it is in orbit");
             console.getEnergy(null).insert(40_000, false);
-            ShipyardMenu menu = ShipyardMenu.server(2, pilot.getInventory(), console, rocket);
+            ShipyardMenu menu = ShipyardMenu.server(2, pilot.getInventory(), console, new com.starboundfrontier.spacecraft.RocketTarget(rocket), rocket);
             check(menu.slots.get(0).mayPlace(new ItemStack(SBItems.VACUUM_ENGINE)), "vacuum engine allowed in orbit");
             menu.slots.get(0).set(new ItemStack(SBItems.VACUUM_ENGINE));
             menu.removed(pilot);

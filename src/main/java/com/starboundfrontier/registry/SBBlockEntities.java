@@ -17,6 +17,10 @@ public final class SBBlockEntities {
         BuiltInRegistries.BLOCK_ENTITY_TYPE, StarboundFrontier.id("shipyard_console"),
         BlockEntityType.Builder.of(ShipyardConsoleBlockEntity::new, SBBlocks.SHIPYARD_CONSOLE).build(null));
 
+    public static final BlockEntityType<com.starboundfrontier.dock.DockingClampBlockEntity> DOCKING_CLAMP = Registry.register(
+        BuiltInRegistries.BLOCK_ENTITY_TYPE, StarboundFrontier.id("docking_clamp"),
+        BlockEntityType.Builder.of(com.starboundfrontier.dock.DockingClampBlockEntity::new, SBBlocks.DOCKING_CLAMP).build(null));
+
     private SBBlockEntities() {}
 
     public static void init() {}

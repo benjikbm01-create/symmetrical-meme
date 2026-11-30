@@ -144,6 +144,8 @@ public final class FlightController {
             case SURFACE -> body;
             case ORBIT -> Component.translatable("destination.starbound_frontier.orbit", body);
             case STATION -> Component.translatable("destination.starbound_frontier.station", body);
+            case DOCK -> Component.translatable(destination.isOrbital() ? "destination.starbound_frontier.dock_orbit"
+                : "destination.starbound_frontier.dock", body);
         };
     }
 

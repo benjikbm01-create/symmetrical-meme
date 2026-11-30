@@ -3,6 +3,11 @@ package com.starboundfrontier.block;
 import com.starboundfrontier.menu.ShipyardMenu;
 import com.starboundfrontier.registry.SBBlockEntities;
 import com.starboundfrontier.spacecraft.ShipyardRules;
+import com.starboundfrontier.ship.SpacecraftEntity;
+import com.starboundfrontier.ship.SpacecraftRecord;
+import com.starboundfrontier.spacecraft.HullType;
+import com.starboundfrontier.spacecraft.RocketTarget;
+import com.starboundfrontier.spacecraft.ShipTarget;
 import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import earth.terrarium.adastra.common.planets.AdAstraData;
 import earth.terrarium.adastra.common.registry.ModDataManagers;
@@ -61,7 +66,12 @@ public class ShipyardConsoleBlockEntity extends BlockEntity implements Attachmen
         @Override public void update() { energy.update(); }
     }
 
-    @Nullable private Rocket pendingRocket;
+    public static final double CREWED_RANGE = 9.0;
+
+    /** A ship in reach of the console and the identity used to lock it to one shipyard session. */
+    public record Serviced(ShipTarget target, Object key) {}
+
+    @Nullable private Serviced pending;
 
     public ShipyardConsoleBlockEntity(BlockPos pos, BlockState state) {
         super(SBBlockEntities.SHIPYARD_CONSOLE, pos, state);
@@ -83,7 +93,7 @@ public class ShipyardConsoleBlockEntity extends BlockEntity implements Attachmen
         return level != null && AdAstraData.isSpace(level.dimension());
     }
 
-    /** Nearest grounded, unoccupied rocket within service range. */
+    /** Nearest grounded, unoccupied Ad Astra rocket (Stage 1 behaviour). */
     @Nullable
     public Rocket findRocket() {
         if (level == null) return null;
@@ -94,8 +104,35 @@ public class ShipyardConsoleBlockEntity extends BlockEntity implements Attachmen
             .orElse(null);
     }
 
-    public void prepareOpen(Rocket rocket) {
-        this.pendingRocket = rocket;
+    /** Nearest serviceable ship of either kind: a crewed spacecraft (parked exterior) or an Ad Astra rocket. */
+    @Nullable
+    public Serviced findTarget() {
+        if (level == null) return null;
+        SpacecraftEntity crewed = level.getEntitiesOfClass(SpacecraftEntity.class, new AABB(worldPosition).inflate(CREWED_RANGE),
+                e -> e.phase() == SpacecraftEntity.PHASE_PARKED)
+            .stream().min(Comparator.comparingDouble(e -> e.distanceToSqr(worldPosition.getCenter()))).orElse(null);
+        if (crewed != null) {
+            SpacecraftRecord record = crewed.record();
+            if (record != null && record.serviceable()) return new Serviced(record, record.id());
+        }
+        Rocket rocket = findRocket();
+        return rocket == null ? null : new Serviced(new RocketTarget(rocket), rocket);
+    }
+
+    public boolean inRange(@Nullable ShipTarget target) {
+        if (target == null || level == null) return false;
+        if (target instanceof RocketTarget rt) {
+            return rt.rocket().distanceToSqr(worldPosition.getCenter()) <= Math.pow(SERVICE_RANGE + 2, 2);
+        }
+        if (target instanceof SpacecraftRecord record) {
+            return record.location().dimension().equals(level.dimension())
+                && record.location().pos().distSqr(worldPosition) <= Math.pow(CREWED_RANGE + 2, 2);
+        }
+        return false;
+    }
+
+    public void prepareOpen(@Nullable Serviced serviced) {
+        this.pending = serviced;
     }
 
     @Override
@@ -105,16 +142,16 @@ public class ShipyardConsoleBlockEntity extends BlockEntity implements Attachmen
 
     @Override
     public ShipyardMenu.OpenData getScreenOpeningData(ServerPlayer player) {
-        Rocket rocket = pendingRocket;
-        return new ShipyardMenu.OpenData(worldPosition, rocket == null ? -1 : rocket.getId(),
-            rocket == null ? 1 : rocket.tier(), inOrbit());
+        Serviced s = pending;
+        return new ShipyardMenu.OpenData(worldPosition, s == null ? HullType.BASIC_1.id() : s.target().hull().id(), inOrbit(),
+            s == null ? "" : s.target().displayName().getString());
     }
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
-        Rocket rocket = pendingRocket;
-        if (rocket == null) return null;
-        return ShipyardMenu.server(id, inventory, this, rocket);
+        Serviced s = pending;
+        if (s == null) return null;
+        return ShipyardMenu.server(id, inventory, this, s.target(), s.key());
     }
 
     /** Contents travel with the block item when broken (see the loot table's copy_components). */

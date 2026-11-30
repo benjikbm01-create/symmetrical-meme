@@ -67,7 +67,7 @@ public final class CelestialBodies extends SimpleJsonResourceReloadListener impl
     public List<CelestialBody> all() {
         Map<ResourceLocation, CelestialBody> result = new HashMap<>();
         for (Planet planet : AdAstraData.planets().values()) {
-            if (planet.isSpace()) continue;
+            if (planet.isSpace() || planet.dimension().equals(com.starboundfrontier.interior.Interiors.DIMENSION)) continue;
             CelestialBody body = get(planet.dimension().location());
             if (body != null) result.put(body.dimension(), body);
         }
@@ -111,7 +111,9 @@ public final class CelestialBodies extends SimpleJsonResourceReloadListener impl
             Math.max(1.0, gravity * 0.92),
             atmosphere,
             0x9A9A9A,
-            List.of()
+            List.of(),
+            planet.temperature() > 200 ? 1 : 0,
+            0
         );
     }
 }

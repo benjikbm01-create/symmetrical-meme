@@ -2,7 +2,6 @@ package com.starboundfrontier.travel;
 
 import com.starboundfrontier.space.CelestialBodies;
 import com.starboundfrontier.space.CelestialBody;
-import com.starboundfrontier.spacecraft.ComponentStats;
 import com.starboundfrontier.spacecraft.SpacecraftStats;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
@@ -51,9 +50,7 @@ public final class TravelCalculator {
      */
     public static TravelEstimate estimate(CelestialBody originBody, boolean originOrbit, CelestialBody destBody,
                                           Destination.Type destType, SpacecraftStats stats, double fuelDensity) {
-        ComponentStats engine = stats.engine();
-
-        double ascent = originOrbit ? 0 : originBody.ascent() * engine.ascentMultiplier();
+        double ascent = originOrbit ? 0 : originBody.ascent() * stats.ascentMultiplier();
         Transfer raw = transfer(originBody, destBody);
         Transfer transfer = new Transfer(raw.dv * stats.transferMultiplier(), raw.interstellar);
         boolean landing = destType == Destination.Type.SURFACE;
@@ -61,9 +58,9 @@ public final class TravelCalculator {
         double docking = landing ? 0 : DOCKING_DV * stats.transferMultiplier();
 
         // Same body, same site: nothing to do (e.g. surface -> same surface is filtered by the navigation UI).
-        double vac = engine.vacuumEfficiency();
-        double ascentEff = blend(vac, engine.atmosphericEfficiency(), originBody.atmosphere());
-        double descentEff = blend(vac, engine.atmosphericEfficiency(), destBody.atmosphere());
+        double vac = stats.vacuumEfficiency();
+        double ascentEff = blend(vac, stats.atmosphericEfficiency(), originBody.atmosphere());
+        double descentEff = blend(vac, stats.atmosphericEfficiency(), destBody.atmosphere());
 
         double effectiveDv = ascent / ascentEff + transfer.dv / vac + docking / vac + descent / descentEff;
         long fuel = (long) Math.ceil(MB_PER_TONNE_KMS * stats.totalMass() * effectiveDv / fuelDensity);

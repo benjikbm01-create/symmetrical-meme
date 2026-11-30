@@ -26,6 +26,8 @@ import java.util.Optional;
  *                        ascent and the aerobraking discount on descent.
  * @param mapColor        RGB colour used on the navigation computer's system map
  * @param roles           translation keys describing the body's permanent industrial roles
+ * @param heatShielding   heat protection level a spacecraft needs to land on the surface (e.g. Venus)
+ * @param radiationShielding radiation protection level needed to land on the surface (e.g. Mercury)
  */
 public record CelestialBody(
     ResourceLocation dimension,
@@ -36,7 +38,9 @@ public record CelestialBody(
     double ascent,
     double atmosphere,
     int mapColor,
-    List<String> roles
+    List<String> roles,
+    int heatShielding,
+    int radiationShielding
 ) {
     public static final Codec<CelestialBody> CODEC = RecordCodecBuilder.create(i -> i.group(
         ResourceLocation.CODEC.fieldOf("dimension").forGetter(CelestialBody::dimension),
@@ -47,7 +51,9 @@ public record CelestialBody(
         Codec.DOUBLE.fieldOf("ascent").forGetter(CelestialBody::ascent),
         Codec.DOUBLE.optionalFieldOf("atmosphere", 0.0).forGetter(CelestialBody::atmosphere),
         Codec.INT.optionalFieldOf("map_color", 0xAAAAAA).forGetter(CelestialBody::mapColor),
-        Codec.STRING.listOf().optionalFieldOf("roles", List.of()).forGetter(CelestialBody::roles)
+        Codec.STRING.listOf().optionalFieldOf("roles", List.of()).forGetter(CelestialBody::roles),
+        Codec.INT.optionalFieldOf("heat_shielding", 0).forGetter(CelestialBody::heatShielding),
+        Codec.INT.optionalFieldOf("radiation_shielding", 0).forGetter(CelestialBody::radiationShielding)
     ).apply(i, CelestialBody::new));
 
     /** Fraction of the descent delta-v that the atmosphere removes through aerobraking (capped at 85%). */

@@ -1,27 +1,38 @@
 package com.starboundfrontier.travel;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 
 import java.util.Optional;
 
 /**
- * Where a flight plan ends.
+ * Where a flight plan ends. Keys are stable strings (stored in saves and sent to the client).
  *
  * @param body    the celestial body (its surface dimension id)
- * @param type    surface, generic orbit, or a specific owned station in that body's orbit
- * @param station chunk of the target station (Ad Astra identifies stations by chunk) when {@code type == STATION}
+ * @param type    surface, generic orbit, an owned Ad Astra station, or a specific Docking Clamp
+ * @param station chunk of the target Ad Astra station when {@code type == STATION}
+ * @param dock    position of the target Docking Clamp when {@code type == DOCK} (surface or orbit dimension)
  */
-public record Destination(ResourceLocation body, Type type, Optional<ChunkPos> station) {
+public record Destination(ResourceLocation body, Type type, Optional<ChunkPos> station, Optional<GlobalPos> dock) {
 
     public enum Type {
-        /** Land on the surface near the player's previous landing site there (Ad Astra's behaviour). */
+        /** Land on the surface (basic rockets: near the last landing site; crewed ships need landing gear). */
         SURFACE,
-        /** Arrive in orbit and use Ad Astra's station screen to dock at, or construct, a station in that orbit. */
+        /** Basic rockets only: arrive in orbit and use Ad Astra's station screen. */
         ORBIT,
-        /** Dock directly at a specific space station the player owns. */
-        STATION
+        /** Basic rockets only: dock directly at an owned Ad Astra station. */
+        STATION,
+        /** Crewed spacecraft: set down on a specific Docking Clamp (planetary pad or station dock). */
+        DOCK
+    }
+
+    public Destination(ResourceLocation body, Type type, Optional<ChunkPos> station) {
+        this(body, type, station, Optional.empty());
     }
 
     public static Destination surface(ResourceLocation body) {
@@ -36,13 +47,26 @@ public record Destination(ResourceLocation body, Type type, Optional<ChunkPos> s
         return new Destination(body, Type.STATION, Optional.of(pos));
     }
 
-    public boolean isOrbital() {
-        return type != Type.SURFACE;
+    public static Destination dock(ResourceLocation body, GlobalPos clamp) {
+        return new Destination(body, Type.DOCK, Optional.empty(), Optional.of(clamp));
     }
 
-    /** Stable string key used by the navigation UI and packets. */
+    /** True when the trip ends in orbit (no descent leg). A DOCK is orbital when its clamp is in an orbit dimension. */
+    public boolean isOrbital() {
+        return switch (type) {
+            case SURFACE -> false;
+            case ORBIT, STATION -> true;
+            case DOCK -> dock.map(d -> !d.dimension().location().equals(body)).orElse(false);
+        };
+    }
+
     public String key() {
-        return body + "|" + type.name() + station.map(p -> "|" + p.x + "," + p.z).orElse("");
+        String base = body + "|" + type.name();
+        if (type == Type.STATION) return base + station.map(p -> "|" + p.x + "," + p.z).orElse("");
+        if (type == Type.DOCK) {
+            return base + dock.map(d -> "|" + d.dimension().location() + "|" + d.pos().getX() + "," + d.pos().getY() + "," + d.pos().getZ()).orElse("");
+        }
+        return base;
     }
 
     public static Optional<Destination> fromKey(String key) {
@@ -50,12 +74,18 @@ public record Destination(ResourceLocation body, Type type, Optional<ChunkPos> s
             String[] parts = key.split("\\|");
             ResourceLocation body = ResourceLocation.parse(parts[0]);
             Type type = Type.valueOf(parts[1]);
-            Optional<ChunkPos> pos = Optional.empty();
-            if (type == Type.STATION) {
-                String[] xz = parts[2].split(",");
-                pos = Optional.of(new ChunkPos(Integer.parseInt(xz[0]), Integer.parseInt(xz[1])));
-            }
-            return Optional.of(new Destination(body, type, pos));
+            return switch (type) {
+                case STATION -> {
+                    String[] xz = parts[2].split(",");
+                    yield Optional.of(station(body, new ChunkPos(Integer.parseInt(xz[0]), Integer.parseInt(xz[1]))));
+                }
+                case DOCK -> {
+                    ResourceKey<net.minecraft.world.level.Level> dim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(parts[2]));
+                    String[] xyz = parts[3].split(",");
+                    yield Optional.of(dock(body, GlobalPos.of(dim, new BlockPos(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2])))));
+                }
+                default -> Optional.of(new Destination(body, type, Optional.empty()));
+            };
         } catch (RuntimeException e) {
             return Optional.empty();
         }

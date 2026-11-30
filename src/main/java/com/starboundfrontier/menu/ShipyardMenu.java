@@ -1,13 +1,13 @@
 package com.starboundfrontier.menu;
 
 import com.starboundfrontier.block.ShipyardConsoleBlockEntity;
+import com.starboundfrontier.registry.SBItems;
 import com.starboundfrontier.registry.SBMenus;
-import com.starboundfrontier.spacecraft.HullClass;
+import com.starboundfrontier.ship.ShipPanelMenu;
+import com.starboundfrontier.spacecraft.HullType;
+import com.starboundfrontier.spacecraft.ShipTarget;
 import com.starboundfrontier.spacecraft.ShipyardRules;
-import com.starboundfrontier.spacecraft.SpacecraftHolder;
 import com.starboundfrontier.spacecraft.SpacecraftLoadout;
-import com.starboundfrontier.travel.FlightController;
-import earth.terrarium.adastra.common.entities.vehicles.Rocket;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -15,6 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -28,82 +30,78 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 
 /**
- * Shipyard Console menu. Its five slots mirror the serviced rocket's loadout (engine + four modules). The rocket is
- * the single source of truth: every slot change is validated and committed to the rocket immediately, the mirror is
- * never returned to the player on close, and pickups are refused unless the mirror still matches the rocket. Only one
- * shipyard session per rocket is allowed. Together these rule out component duplication.
+ * Spacecraft assembly menu of the Shipyard Console. Its slots mirror the serviced ship's engine mount and bays (typed by
+ * the hull). The ship (Ad Astra rocket entity or crewed record) is the single source of truth: every change is validated
+ * and committed immediately, the mirror is never handed to the player on close, pickups are refused if the mirror
+ * diverges, and only one session per ship is allowed. Buttons: 0 = minor repair (Spare Parts Kit), 1 = full overhaul
+ * (orbital consoles only).
  */
 public class ShipyardMenu extends AbstractContainerMenu {
 
-    public static final int SLOTS = 1 + HullClass.MAX_MODULE_SLOTS;
-    private static final Map<Rocket, ShipyardMenu> ACTIVE = new WeakHashMap<>();
+    public static final int SLOTS = HullType.MAX_BAYS;
+    private static final Map<Object, ShipyardMenu> ACTIVE = new IdentityHashMap<>();
 
-    public record OpenData(BlockPos pos, int rocketId, int tier, boolean inOrbit) {
+    public record OpenData(BlockPos pos, String hull, boolean inOrbit, String shipName) {
         public static final StreamCodec<ByteBuf, OpenData> STREAM_CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, OpenData::pos,
-            ByteBufCodecs.VAR_INT, OpenData::rocketId,
-            ByteBufCodecs.VAR_INT, OpenData::tier,
+            ByteBufCodecs.STRING_UTF8, OpenData::hull,
             ByteBufCodecs.BOOL, OpenData::inOrbit,
+            ByteBufCodecs.STRING_UTF8, OpenData::shipName,
             OpenData::new);
     }
 
-    // Data slots (synced as shorts): energy / 100, fuel mB / 10
+    // data: 0 energy/100, 1 fuel/10, 2.. condition per slot
     private static final int DATA_ENERGY = 0;
     private static final int DATA_FUEL = 1;
+    private static final int DATA_COND = 2;
 
     private final Container mirror;
     private final ContainerData data;
-    private final BlockPos pos;
-    private final int tier;
-    private final boolean inOrbit;
+    private final OpenData open;
+    private final HullType hull;
     @Nullable private final ShipyardConsoleBlockEntity console;
-    @Nullable private final Rocket rocket;
+    @Nullable private final ShipTarget target;
+    @Nullable private final Object targetKey;
     @Nullable private final Player owner;
     private boolean syncing;
     private long lastRefusal;
 
-    /** Client constructor (from the open-screen packet). */
+    /** Client constructor. */
     public ShipyardMenu(int id, Inventory inventory, OpenData open) {
-        this(id, inventory, open.pos(), open.tier(), open.inOrbit(), null, null, new SimpleContainerData(2));
+        this(id, inventory, open, null, null, null, new SimpleContainerData(DATA_COND + SLOTS));
     }
 
-    public static ShipyardMenu server(int id, Inventory inventory, ShipyardConsoleBlockEntity console, Rocket rocket) {
+    public static ShipyardMenu server(int id, Inventory inventory, ShipyardConsoleBlockEntity console, ShipTarget target, Object key) {
         ContainerData data = new ContainerData() {
             @Override
             public int get(int index) {
-                return switch (index) {
-                    case DATA_ENERGY -> (int) Math.min(Short.MAX_VALUE, console.energy().getStoredAmount() / 100);
-                    case DATA_FUEL -> (int) Math.min(Short.MAX_VALUE, FlightController.fuelMb(rocket) / 10);
-                    default -> 0;
-                };
+                if (index == DATA_ENERGY) return (int) Math.min(Short.MAX_VALUE, console.energy().getStoredAmount() / 100);
+                if (index == DATA_FUEL) return (int) Math.min(Short.MAX_VALUE, target.fuelMb() / 10);
+                return target.loadout().conditionOf(index - DATA_COND);
             }
 
-            @Override
-            public void set(int index, int value) {}
-
-            @Override
-            public int getCount() {
-                return 2;
-            }
+            @Override public void set(int index, int value) {}
+            @Override public int getCount() { return DATA_COND + SLOTS; }
         };
-        ShipyardMenu menu = new ShipyardMenu(id, inventory, console.getBlockPos(), rocket.tier(), console.inOrbit(), console, rocket, data);
-        ACTIVE.put(rocket, menu);
+        OpenData open = new OpenData(console.getBlockPos(), target.hull().id(), console.inOrbit(), target.displayName().getString());
+        ShipyardMenu menu = new ShipyardMenu(id, inventory, open, console, target, key, data);
+        ACTIVE.put(key, menu);
         return menu;
     }
 
-    private ShipyardMenu(int id, Inventory inventory, BlockPos pos, int tier, boolean inOrbit,
-                         @Nullable ShipyardConsoleBlockEntity console, @Nullable Rocket rocket, ContainerData data) {
+    private ShipyardMenu(int id, Inventory inventory, OpenData open, @Nullable ShipyardConsoleBlockEntity console,
+                         @Nullable ShipTarget target, @Nullable Object key, ContainerData data) {
         super(SBMenus.SHIPYARD, id);
-        this.pos = pos;
-        this.tier = tier;
-        this.inOrbit = inOrbit;
+        this.open = open;
+        this.hull = HullType.byId(open.hull()).orElse(HullType.BASIC_1);
         this.console = console;
-        this.rocket = rocket;
+        this.target = target;
+        this.targetKey = key;
         this.owner = inventory.player;
         this.data = data;
         this.mirror = new SimpleContainer(SLOTS) {
@@ -118,74 +116,83 @@ public class ShipyardMenu extends AbstractContainerMenu {
                 return 1;
             }
         };
-        if (rocket != null) {
+        if (target != null) {
             syncing = true;
-            SpacecraftLoadout loadout = SpacecraftHolder.of(rocket).sbf$getLoadout();
+            SpacecraftLoadout loadout = target.loadout();
             for (int i = 0; i < SLOTS; i++) {
                 Item item = loadout.get(i);
                 mirror.setItem(i, item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item));
             }
             syncing = false;
         }
-
-        addSlot(new ComponentSlot(0, 26, 44));
-        for (int i = 1; i < SLOTS; i++) addSlot(new ComponentSlot(i, 62 + (i - 1) * 22, 44));
-
-        for (int row = 0; row < 3; row++) {
-            for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 122 + row * 18));
-            }
+        for (int i = 0; i < SLOTS; i++) {
+            int[] xy = slotPosition(i);
+            addSlot(new ComponentSlot(i, xy[0], xy[1]));
         }
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 180));
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 26 + col * 18, 156 + row * 18));
+        }
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 26 + col * 18, 214));
         addDataSlots(data);
     }
 
-    public static boolean isBeingServiced(Rocket rocket) {
-        return ACTIVE.containsKey(rocket);
+    /** Engine mount on the left, bays in a 4-wide grid. */
+    public static int[] slotPosition(int index) {
+        if (index == 0) return new int[]{14, 46};
+        int b = index - 1;
+        return new int[]{48 + (b % 4) * 24, 30 + (b / 4) * 32};
     }
 
-    // ------------------------------------------------------------------ accessors used by the screen
-
-    public int tier() {
-        return tier;
+    public static boolean isBeingServiced(Object key) {
+        return ACTIVE.containsKey(key);
     }
 
-    public boolean inOrbit() {
-        return inOrbit;
-    }
+    // ------------------------------------------------------------------ accessors for the screen
 
-    public BlockPos pos() {
-        return pos;
-    }
+    public HullType hull() { return hull; }
+    public boolean inOrbit() { return open.inOrbit(); }
+    public String shipName() { return open.shipName(); }
+    public BlockPos pos() { return open.pos(); }
 
     public long energy() {
         return console != null ? console.energy().getStoredAmount() : data.get(DATA_ENERGY) * 100L;
     }
 
     public long fuelMb() {
-        return rocket != null ? FlightController.fuelMb(rocket) : data.get(DATA_FUEL) * 10L;
+        return target != null ? target.fuelMb() : data.get(DATA_FUEL) * 10L;
     }
 
-    /** The loadout as currently shown in the slots (live preview on the client). */
+    public int condition(int slot) {
+        return target != null ? target.loadout().conditionOf(slot) : data.get(DATA_COND + slot);
+    }
+
     public SpacecraftLoadout mirrorLoadout() {
-        SpacecraftLoadout loadout = SpacecraftLoadout.EMPTY;
+        SpacecraftLoadout loadout = target != null ? target.loadout() : SpacecraftLoadout.EMPTY;
         for (int i = 0; i < SLOTS; i++) {
             ItemStack stack = mirror.getItem(i);
-            loadout = loadout.with(i, stack.isEmpty() ? Items.AIR : stack.getItem());
+            Item item = stack.isEmpty() ? Items.AIR : stack.getItem();
+            if (loadout.get(i) != item) loadout = loadout.with(i, item);
+        }
+        if (target == null) {
+            for (int i = 0; i < SLOTS; i++) loadout = loadout.withCondition(i, data.get(DATA_COND + i));
         }
         return loadout;
     }
 
     // ------------------------------------------------------------------ server authority
 
-    private boolean rocketValid() {
-        if (rocket == null) return true; // client side: server decides
-        return rocket.isAlive() && !rocket.isLaunching() && !rocket.hasLaunched() && !rocket.isVehicle()
-            && rocket.distanceToSqr(pos.getCenter()) <= Math.pow(ShipyardConsoleBlockEntity.SERVICE_RANGE + 2, 2);
+    private boolean targetValid() {
+        return target == null || target.serviceable();
     }
 
-    private boolean mirrorMatchesRocket() {
-        return rocket == null || SpacecraftHolder.of(rocket).sbf$getLoadout().equals(mirrorLoadout());
+    private boolean mirrorMatchesTarget() {
+        if (target == null) return true;
+        SpacecraftLoadout loadout = target.loadout();
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack stack = mirror.getItem(i);
+            if ((stack.isEmpty() ? Items.AIR : stack.getItem()) != loadout.get(i)) return false;
+        }
+        return true;
     }
 
     private void refuse(Component reason) {
@@ -195,15 +202,20 @@ public class ShipyardMenu extends AbstractContainerMenu {
         }
     }
 
-    /** Writes the mirror into the rocket and charges the console for each changed slot. */
     private void commit() {
-        if (rocket == null || console == null) return;
-        SpacecraftHolder holder = SpacecraftHolder.of(rocket);
-        SpacecraftLoadout before = holder.sbf$getLoadout();
-        SpacecraftLoadout after = mirrorLoadout();
-        if (before.equals(after)) return;
-        if (!rocketValid()) {
-            // Cannot happen through normal slot rules; restore the mirror and give back anything just placed.
+        if (target == null || console == null) return;
+        SpacecraftLoadout before = target.loadout();
+        SpacecraftLoadout after = before;
+        long cost = 0;
+        for (int i = 0; i < SLOTS; i++) {
+            ItemStack stack = mirror.getItem(i);
+            Item item = stack.isEmpty() ? Items.AIR : stack.getItem();
+            if (item == before.get(i)) continue;
+            cost += ShipyardRules.energyCost(before.get(i)) + ShipyardRules.energyCost(item);
+            after = after.with(i, item);
+        }
+        if (after == before) return;
+        if (!targetValid()) {
             for (int i = 0; i < SLOTS; i++) {
                 if (after.get(i) != Items.AIR && after.get(i) != before.get(i) && owner != null) {
                     owner.getInventory().placeItemBackInInventory(new ItemStack(after.get(i)));
@@ -212,20 +224,16 @@ public class ShipyardMenu extends AbstractContainerMenu {
             resyncMirror();
             return;
         }
-        long cost = 0;
-        for (int i = 0; i < SLOTS; i++) {
-            if (before.get(i) == after.get(i)) continue;
-            cost += ShipyardRules.energyCost(before.get(i)) + ShipyardRules.energyCost(after.get(i));
-        }
         console.energy().extract(Math.min(cost, console.energy().getStoredAmount()), false);
         console.setChanged();
-        holder.sbf$setLoadout(after);
+        target.setLoadout(after);
+        if (owner != null) owner.level().playSound(null, console.getBlockPos(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.5f, 1.4f);
     }
 
     private void resyncMirror() {
-        if (rocket == null) return;
+        if (target == null) return;
         syncing = true;
-        SpacecraftLoadout loadout = SpacecraftHolder.of(rocket).sbf$getLoadout();
+        SpacecraftLoadout loadout = target.loadout();
         for (int i = 0; i < SLOTS; i++) {
             Item item = loadout.get(i);
             mirror.setItem(i, item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item));
@@ -235,15 +243,59 @@ public class ShipyardMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (target == null || console == null || !(player instanceof ServerPlayer sp) || !targetValid()) return false;
+        if (id == 0) return ShipPanelMenu.minorRepair(sp, hull, target.loadout(), target::setLoadout);
+        if (id == 1) return overhaul(sp);
+        return false;
+    }
+
+    /** Orbital shipyards restore every component to 100 % for energy and two Spare Parts Kits. */
+    private boolean overhaul(ServerPlayer player) {
+        if (!console.inOrbit()) {
+            refuse(Component.translatable("shipyard.starbound_frontier.overhaul_orbit"));
+            return false;
+        }
+        if (console.energy().getStoredAmount() < ShipyardRules.OVERHAUL_ENERGY) {
+            refuse(Component.translatable("shipyard.starbound_frontier.no_energy"));
+            return false;
+        }
+        boolean creative = player.getAbilities().instabuild;
+        int kits = player.getInventory().countItem(SBItems.SPARE_PARTS_KIT);
+        if (kits < ShipyardRules.OVERHAUL_KITS && !creative) {
+            refuse(Component.translatable("shipyard.starbound_frontier.overhaul_kits", ShipyardRules.OVERHAUL_KITS));
+            return false;
+        }
+        if (!creative) {
+            int remaining = ShipyardRules.OVERHAUL_KITS;
+            for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
+                ItemStack s = player.getInventory().getItem(i);
+                if (s.is(SBItems.SPARE_PARTS_KIT)) {
+                    int take = Math.min(remaining, s.getCount());
+                    s.shrink(take);
+                    remaining -= take;
+                }
+            }
+        }
+        console.energy().extract(ShipyardRules.OVERHAUL_ENERGY, false);
+        SpacecraftLoadout loadout = target.loadout();
+        for (int i = 0; i < SLOTS; i++) loadout = loadout.withCondition(i, SpacecraftLoadout.FULL);
+        target.setLoadout(loadout);
+        player.level().playSound(null, console.getBlockPos(), SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 1, 1);
+        player.displayClientMessage(Component.translatable("message.starbound_frontier.repair.overhaul").withStyle(ChatFormatting.GREEN), true);
+        return true;
+    }
+
+    @Override
     public boolean stillValid(Player player) {
         if (console == null) return true;
-        return !console.isRemoved() && player.distanceToSqr(pos.getCenter()) <= 64 && rocketValid();
+        return !console.isRemoved() && player.distanceToSqr(open.pos().getCenter()) <= 64 && targetValid() && console.inRange(target);
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        if (rocket != null && ACTIVE.get(rocket) == this) ACTIVE.remove(rocket);
+        if (targetKey != null && ACTIVE.get(targetKey) == this) ACTIVE.remove(targetKey);
     }
 
     @Override
@@ -254,8 +306,8 @@ public class ShipyardMenu extends AbstractContainerMenu {
         ItemStack copy = stack.copy();
         if (index < SLOTS) {
             if (!moveItemStackTo(stack, SLOTS, slots.size(), true)) return ItemStack.EMPTY;
-        } else {
-            if (!moveItemStackTo(stack, 0, SLOTS, false)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, 0, SLOTS, false)) {
+            return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
         else slot.setChanged();
@@ -272,7 +324,7 @@ public class ShipyardMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isActive() {
-            return ShipyardRules.slotAvailable(index, tier);
+            return ShipyardRules.slotAvailable(hull, index);
         }
 
         @Override
@@ -282,8 +334,8 @@ public class ShipyardMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            if (!rocketValid() || !mirrorMatchesRocket()) return false;
-            Optional<Component> reason = ShipyardRules.canInstall(stack, index, tier, inOrbit, energy());
+            if (!targetValid() || !mirrorMatchesTarget()) return false;
+            Optional<Component> reason = ShipyardRules.canInstall(stack, index, hull, open.inOrbit(), energy(), mirrorLoadout());
             reason.ifPresent(ShipyardMenu.this::refuse);
             return reason.isEmpty();
         }
@@ -291,12 +343,12 @@ public class ShipyardMenu extends AbstractContainerMenu {
         @Override
         public boolean mayPickup(Player player) {
             if (!hasItem()) return false;
-            if (!rocketValid() || !mirrorMatchesRocket()) {
-                if (rocket != null) resyncMirror();
+            if (!targetValid() || !mirrorMatchesTarget()) {
+                if (target != null) resyncMirror();
                 return false;
             }
-            SpacecraftLoadout after = mirrorLoadout().with(index, Items.AIR);
-            Optional<Component> reason = ShipyardRules.canRemove(getItem().getItem(), tier, inOrbit, energy(), fuelMb(), after);
+            if (target == null) return true;
+            Optional<Component> reason = ShipyardRules.canRemove(getItem().getItem(), index, hull, open.inOrbit(), energy(), target);
             reason.ifPresent(ShipyardMenu.this::refuse);
             return reason.isEmpty();
         }

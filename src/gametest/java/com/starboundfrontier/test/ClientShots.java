@@ -156,7 +156,7 @@ public final class ClientShots implements ClientModInitializer {
             ShipyardConsoleBlockEntity console = (ShipyardConsoleBlockEntity) player.serverLevel().getBlockEntity(SITE.west(3));
             Rocket rocket = console.findRocket();
             if (rocket == null) return;
-            console.prepareOpen(rocket);
+            console.prepareOpen(new ShipyardConsoleBlockEntity.Serviced(new com.starboundfrontier.spacecraft.RocketTarget(rocket), rocket));
             player.openMenu(console);
             console.prepareOpen(null);
         }));
