@@ -77,7 +77,7 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
         if (state == SkylarkEntity.State.LAUNCHING) {
             thrust = ramp(t, 0, 8);
             deployed = 1 - ramp(t, 20, 40);
-            pitch = style.flightPitch() * ramp(t, 30, 80);
+            pitch = SkylarkEntity.flightPitch(state, t, style.flightPitch()); // the pilot's seat uses the same pitch
         } else if (state == SkylarkEntity.State.ARRIVING) {
             float end = descent;
             thrust = 1 - ramp(t, end - 6, end);
@@ -104,6 +104,9 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
 
         int overlay = OverlayTexture.NO_OVERLAY;
         model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(style.texture())), packedLight,
+            overlay, -1);
+        // Cockpit glass: translucent with back-face culling, so from inside and outside you look through one pane.
+        model.renderGlass(poseStack, buffers.getBuffer(RenderType.entityTranslucentCull(style.texture())), packedLight,
             overlay, -1);
 
         // Steady lights: full strength at night, softer in daylight so lit glass does not look washed out.

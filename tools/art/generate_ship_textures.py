@@ -43,7 +43,7 @@ JAVA_OUT = os.path.join(ROOT, 'src/main/java/com/starhaven/client/ship/ShipGeome
 DOC_DIR = os.path.join(ROOT, 'docs/art')
 
 LAYERS = ('lights', 'strobe', 'thrust')
-GROUPS = ('hull', 'gear', 'plume')
+GROUPS = ('hull', 'gear', 'plume', 'glass')
 
 # Starhaven ship ramps (outline, dark, mid, light, highlight).
 HULL = [hexc('3c454e'), hexc('a3aeb7'), hexc('c9d1d7'), hexc('e1e6ea'), hexc('f6f9fa')]      # white enamel panels
@@ -376,7 +376,7 @@ def paint_shuttle(c):
             col = TILE[0]
         # four lift-jet grilles in the belly
         if c.bottom:
-            for jx, jz in ((-7, -8), (7, -8), (-7, 18), (7, 18)):
+            for jx, jz in SKYLARK_JETS:
                 if abs(x - jx) < 3 and abs(z - jz) < 3:
                     col = STEEL[2] if (abs(x - jx) > 2 or abs(z - jz) > 2) else (STEEL_DARK[0] if hl(z) % 2 == 0 else STEEL_DARK[2])
                     if abs(x - jx) < 2 and abs(z - jz) < 2:
@@ -571,34 +571,238 @@ def plume_glow(c, core):
     return (int(base[0] * k), int(base[1] * k), int(base[2] * k), 255)
 
 
+
+# ============================================================================================ cockpits
+
+EYE_ABOVE_SEAT = 16.32      # (1.62 eye height - 0.6 vehicle attachment) * 16: the seated player's eye above the seat
+HEAD = (8, 8, 8)            # player head box (texels), centred over the seat, bottom at seat + 14.4
+
+
+def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash, windshield_top_z, roof_front,
+                  aft_fairing=None, console=True):
+    """A hollow cockpit the pilot really sits in (shared by every crewed vehicle; see check_cockpit).
+
+    Opaque: floor slab, walls below the sill, the lower front wall, a rear bulkhead, the roof, the seat and the
+    dashboard. Glass (translucent 'glass' group): the sloped windshield and the side windows from the sill to the roof.
+    ``seat`` is the seat surface under the pilot's hips (ship space); the eye ends up EYE_ABOVE_SEAT above it."""
+    H = 'hull'
+    f0, f1 = floor
+    r0, r1 = roof
+    inner = half - wall
+    sx, sy, sz = seat
+    s.cockpit = {'seat': seat, 'eye': (sx, sy + EYE_ABOVE_SEAT, sz),
+                 'cabin': ((-inner, inner), (f1, r0), (z_front + 2, z_back - 1))}
+    COCKPITS[s.key] = s.cockpit
+    s.box(H, 'cabin_floor', (-half, f0, z_front), (2 * half, f1 - f0, z_back - z_front), 'cabin', ext='tiles')
+    for side in (1, -1):
+        s.box(H, 'cabin_wall', (inner if side > 0 else -half, f1, z_front), (wall, sill - f1, z_back - z_front),
+              'cabin', ext='hull')
+    s.box(H, 'cabin_front', (-inner, f1, z_front), (2 * inner, sill - f1, 2), 'cabin', ext='nose')
+    s.box(H, 'bulkhead', (-inner, f1, z_back - 1), (2 * inner, r0 - f1, 1), 'cabin', ext='hull')
+    s.box(H, 'cabin_roof', (-half, r0, roof_front), (2 * half, r1 - r0, z_back - roof_front), 'cabin', ext='hull')
+    if aft_fairing:
+        y0, z1, w = aft_fairing
+        s.box(H, 'cabin_fairing', (-w, y0, z_back), (2 * w, r0 - y0, z1 - z_back), 'hull')
+    # seat: cushion on the floor, backrest behind the torso, headrest behind the head
+    s.box(H, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat')
+    s.box(H, 'seat_back', (sx - 4, sy, sz + 2), (8, 14, 2), 'seat')
+    s.box(H, 'headrest', (sx - 3, sy + 15, sz + 4), (6, 6, 1), 'seat')
+    # dashboard across the nose, its top at the sill, with a tilted display panel facing the pilot
+    dz0, dz1, dyb = dash
+    s.box(H, 'dashboard', (-inner, dyb, dz0), (2 * inner, sill - dyb, dz1 - dz0), 'dash')
+    s.box(H, 'dash_screens', (-(inner - 2), 0, -1), (2 * (inner - 2), 5, 1), 'screen', pivot=(0, sill, dz1),
+          rot=(35, 0, 0))
+    if console:
+        # side console at the pilot's right hand (starboard = -x): throttle and navigation keys
+        s.box(H, 'side_console', (-inner, f1, sz - 7), (4, 7, 9), 'console')
+    # windshield: one sloped pane from the front wall to the roof, thin frame posts at its edges
+    d = windshield_top_z - (z_front + 1)
+    h = r0 - sill
+    ang = math.degrees(math.atan2(d, h))
+    length = int(math.ceil(math.hypot(d, h)))
+    s.box('glass', 'windshield', (-(inner + 1), 0, -1), (2 * (inner + 1), length, 1), 'glass',
+          pivot=(0, sill, z_front + 1), rot=(ang, 0, 0))
+    for side in (1, -1):
+        # frame posts ride just outside the glass column, so they never share a plane with it
+        s.box(H, 'pillar', (inner + 2 if side > 0 else -(inner + 3), 0, -1), (1, length, 1), 'frame',
+              pivot=(0, sill, z_front + 1), rot=(ang, 0, 0))
+        gx = inner + 1 if side > 0 else -(inner + 2)
+        # side window from the windshield's top edge to the bulkhead, then a stepped wedge under the slope
+        s.box('glass', 'side_window', (gx, sill, windshield_top_z), (1, r0 - sill, z_back - 1 - windshield_top_z), 'glass')
+        steps = 3
+        for k in range(steps):
+            za = int(round(z_front + 1 + d * k / steps))
+            zb = int(round(z_front + 1 + d * (k + 1) / steps))
+            hk = int(round(h * (k + 0.5) / steps))
+            if zb > za and hk > 0:
+                s.box('glass', 'side_wedge', (gx, sill, za), (1, hk, zb - za), 'glass')
+        s.box(H, 'sill_rail', (inner if side > 0 else -(inner + 1), sill, z_front + 3), (1, 1, z_back - 1 - z_front - 3), 'frame')
+
+
+def cabin_face(c):
+    """True when this texel's face looks into the cockpit (so it is painted as the cabin interior)."""
+    cp = COCKPITS.get(c.ship)
+    if cp is None:
+        return False
+    (x0, x1), (y0, y1), (z0, z1) = cp['cabin']
+    q = (c.p[0] + c.n[0] * 0.6, c.p[1] + c.n[1] * 0.6, c.p[2] + c.n[2] * 0.6)
+    return x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 and z0 - 2.01 <= q[2] <= z1 + 1.01
+
+
+CABIN = [hexc('4a5560'), hexc('8a96a1'), hexc('b5bec6'), hexc('d3d9de'), hexc('eef1f3')]   # interior panels
+
+
+def paint_cabin(c, em):
+    """Cockpit interior: grip floor, light wall panels with a teal sill stripe, roof light strip, aft hatch."""
+    x, y, z = c.p
+    if c.top:          # floor
+        col = TILE[2] if (hl(x) // 3 + hl(z) // 3) % 2 else TILE[3]
+        if hl(z) % 6 == 0:
+            col = STEEL_DARK[2]
+        return col
+    if c.bottom:       # ceiling
+        col = CABIN[3]
+        if abs(x) < 1:
+            em['lights'] = (150, 140, 110, 255)
+            return hexc('e8e0c8')
+        if hl(z) % 5 == 0:
+            col = CABIN[2]
+        return col
+    # walls and bulkhead
+    col = CABIN[3] if hl(y) % 6 else CABIN[2]
+    if c.facing(2, -1) or c.facing(2, 1):           # aft bulkhead: hatch outline and a status lamp
+        if abs(abs(x) - 5) < 0.6 and y < 30 or (hl(y) == 30 and abs(x) < 5.5):
+            col = CABIN[1]
+        if abs(x - 7) < 1 and 24 <= y < 26:
+            em['lights'] = GLOW_GREEN
+            col = (90, 220, 120, 255)
+    if 17 <= y < 19:
+        col = TEAL[2] if hl(y) == 18 else TEAL[1]
+    return col
+
+
+def paint_cockpit_part(c):
+    """Seat, dashboard, displays, console, frames and glass. Returns None for other materials."""
+    m, em = c.mat, {}
+    if m == 'seat':
+        col = NAVY[2] if (c.i + c.j) % 7 else NAVY[3]
+        if c.i in (0, c.fw - 1) or c.j in (0, c.fh - 1):
+            col = HULL[3]       # white piping
+        return col, em
+    if m == 'dash':
+        col = STEEL_DARK[1] if not c.top else STEEL_DARK[2]
+        if c.top and c.j % 3 == 1 and c.i % 4 == 1:
+            col = (240, 160, 60, 255) if c.i % 8 == 1 else (90, 200, 220, 255)     # rows of keys
+            em['lights'] = (120, 80, 30, 255) if c.i % 8 == 1 else (40, 100, 110, 255)
+        if c.facing(2, 1) and c.j == 1:
+            col = TEAL[2]
+        return col, em
+    if m == 'screen':
+        # three displays on the pilot-facing side: navigation map, attitude, ship status
+        if not (c.face == 'south'):
+            return STEEL_DARK[1], em
+        n = c.fw
+        third = n / 3.0
+        k = int(c.i // third)
+        li, lj = c.i - k * third, c.j
+        if li < 0.6 or li > third - 1.6 or lj == 0 or lj == c.fh - 1:
+            return STEEL_DARK[0], em
+        if k == 0:     # nav map: dark navy, teal orbit ring, orange "you are here"
+            cx, cy = third / 2, c.fh / 2
+            r = math.hypot(li - cx, (lj - cy) * 1.6)
+            col = NAVY[1]
+            if abs(r - 2.2) < 0.6:
+                col = TEAL[3]
+            if abs(li - cx - 1.4) < 0.8 and abs(lj - cy + 1) < 0.8:
+                col = ORANGE[3]
+        elif k == 1:   # attitude: sky over ground, a horizon line and wings
+            col = (40, 90, 140, 255) if lj < c.fh / 2 else (110, 80, 50, 255)
+            if abs(lj - c.fh / 2 + 0.5) < 0.6:
+                col = (230, 230, 230, 255)
+        else:          # status bars: fuel (orange), oxygen (cyan), hull (green)
+            col = NAVY[1]
+            bars = [(1, ORANGE[3], 0.8), (2, (90, 200, 230, 255), 0.6), (3, (90, 210, 110, 255), 0.95)]
+            for row, bc, frac in bars:
+                if lj == row and li < 1 + (third - 3) * frac:
+                    col = bc
+        em['lights'] = tuple(int(v * 0.55) for v in col[:3]) + (255,)
+        return col, em
+    if m == 'console':
+        col = STEEL_DARK[1] if not c.top else STEEL_DARK[2]
+        if c.top and c.i in (1, 2) and 2 <= c.j <= 5:
+            col = HULL[3]        # throttle lever slot
+        if c.top and c.j == 7 and c.i in (1, 2):
+            col = (240, 160, 60, 255)
+            em['lights'] = (120, 80, 30, 255)
+        return col, em
+    if m == 'frame':
+        return metal(c, HULL, 3, bevel=False), em
+    if m == 'glass':
+        # Uniformly clear with a hint of cyan, edges included: the stepped side panes must not draw extra posts,
+        # and glints read as floating specks from the seat. The frame posts (pillars) are the only window frames.
+        return (130, 205, 225, 26), em
+    return None
+
+
+def cockpit_aware(painter):
+    """Wraps a hull painter: cockpit parts and every face looking into the cabin get the interior look; the cabin
+    shell's outer faces are painted as their exterior material (tag ``ext``)."""
+    def paint(c):
+        r = paint_cockpit_part(c)
+        if r is not None:
+            return r
+        if c.mat == 'cabin' or cabin_face(c):
+            em = {}
+            if cabin_face(c):
+                return paint_cabin(c, em), em
+            saved = c.mat
+            c.mat = c.tags.get('ext', 'hull')
+            try:
+                return painter(c)
+            finally:
+                c.mat = saved
+        return painter(c)
+    return paint
+
+
+COCKPITS = {}
+
+
 # ============================================================================================ ship designs
+
+SKYLARK_JETS = ((-7, -4), (7, -4), (-7, 18), (7, 18))
+
 
 def build_skylark():
     s = Ship('skylark', 'Skylark shuttle')
     H = 'hull'
     # --- fuselage, belly and the stepped, tapering nose
-    s.box(H, 'belly', (-12, 8, -20), (24, 3, 46), 'tiles')
-    s.box(H, 'chin', (-9, 10, -31), (18, 3, 15), 'chin')
-    s.box(H, 'fuselage', (-14, 11, -16), (28, 18, 44), 'hull')
-    s.box(H, 'shoulder', (-13, 29, -16), (26, 4, 44), 'hull')
-    s.box(H, 'spine', (-10, 33, -10), (20, 3, 36), 'hull')
-    s.box(H, 'nose_1', (-13, 12, -24), (26, 17, 8), 'nose')
-    s.box(H, 'nose_2', (-11, 13, -31), (22, 13, 7), 'nose')
-    s.box(H, 'nose_3', (-8, 14, -36), (16, 9, 5), 'nose')
-    s.box(H, 'nose_4', (-5, 15, -40), (10, 6, 4), 'nose')
-    # --- wrap-around canopy: one glazed slab pitched down along the nose
-    s.box(H, 'canopy', (-12, -5, -22), (24, 5, 22), 'canopy', pivot=(0, 36, -10), rot=(-25.5, 0, 0))
+    # --- aft fuselage and belly (the cockpit section in front of z = -12 is built below)
+    s.box(H, 'belly', (-12, 8, -12), (24, 3, 38), 'tiles')
+    s.box(H, 'fuselage', (-14, 11, -12), (28, 18, 40), 'hull')
+    s.box(H, 'shoulder', (-13, 29, -12), (26, 4, 40), 'hull')
+    s.box(H, 'spine', (-10, 33, -8), (20, 3, 34), 'hull')
+    # --- cockpit: a hollow cabin the pilot really sits in. Floor, walls below the sill, a rear bulkhead and a roof
+    #     are opaque; above the sill (y 20) the windshield and side windows are glass (translucent pass). The seat
+    #     puts the pilot's eye (seat + 16.3 texels) at y 28.3, eight texels above the dashboard and the sill.
+    build_cockpit(s, floor=(5, 8), sill=20, roof=(36, 38), half=12, wall=2, z_front=-40, z_back=-12,
+                  seat=(0, 12, -18), dash=(-38, -31, 15), windshield_top_z=-32, roof_front=-34)
+    # --- low nose in front of the windshield (its top stays well below the pilot's sightline)
+    s.box(H, 'nose_1', (-11, 6, -46), (22, 13, 6), 'nose')
+    s.box(H, 'nose_2', (-8, 7, -51), (16, 10, 5), 'nose')
+    s.box(H, 'nose_3', (-5, 8, -54), (10, 7, 3), 'nose')
+    s.box(H, 'chin', (-9, 4, -46), (18, 2, 33), 'chin')
     # --- dorsal fin (stepped sweep), strobe, sensors
     s.box(H, 'fin_a', (-1, 36, 10), (2, 3, 16), 'fin')
     s.box(H, 'fin_b', (-1, 39, 15), (2, 2, 11), 'fin')
     s.box(H, 'fin_c', (-1, 41, 19), (2, 2, 7), 'fin')
     s.box(H, 'fin_strobe', (-1, 43, 22), (2, 1, 3), 'beacon')
-    s.box(H, 'sensor_dome', (-3, 36, -7), (6, 2, 6), 'dome')
+    s.box(H, 'sensor_dome', (-3, 38, -26), (6, 2, 6), 'dome')
     s.box(H, 'antenna', (6, 36, 4), (1, 6, 1), 'antenna')
     s.box(H, 'antenna_b', (-7, 36, 6), (1, 4, 1), 'antenna')
     # --- RCS quads at the four hull corners
     for side in (1, -1):
-        for zc in (-14, 22):
+        for zc in (-10, 22):
             s.box(H, 'rcs', (14 if side > 0 else -16, 27, zc), (2, 3, 3), 'rcs')
     # --- aft airlock between the engines, boarding ladder
     s.box(H, 'airlock', (-6, 11, 28), (12, 17, 1), 'doorframe')
@@ -621,7 +825,7 @@ def build_skylark():
     gamma, length, piston = 18.0, 6, 3
     pivot_y = 1 + (length + piston) * math.cos(math.radians(gamma))
     for side in (1, -1):
-        for zc in (-12, 18):
+        for zc in (-7, 18):
             s.box(H, 'leg_mount', (12 * side - 2, 6, zc - 2), (4, 2, 4), 'mount')
             strut = s.box('gear', 'leg_strut', (-1, -length, -1), (2, length, 2), 'strut',
                           pivot=(12 * side, pivot_y, zc), rot=(0, 0, gamma * side))
@@ -630,10 +834,10 @@ def build_skylark():
             s.box(foot, 'leg_foot', (-2.5, -1, -2.5), (5, 1, 5), 'foot')
             s.box(foot, 'leg_foot_cap', (-1.5, 0, -1.5), (3, 1, 3), 'foot')
     # --- belly lift-jet plumes (thrust pass only)
-    for jx, jz in ((-7, -8), (7, -8), (-7, 18), (7, 18)):
+    for jx, jz in SKYLARK_JETS:
         s.box('plume', 'plume_core', (-1, -9, -1), (2, 9, 2), 'plume_core', pivot=(jx, 8, jz))
         s.box('plume', 'plume', (-2, -15, -2), (4, 15, 4), 'plume', pivot=(jx, 8, jz))
-    s.paint = paint_shuttle
+    s.paint = cockpit_aware(paint_shuttle)
     return s
 
 
@@ -857,30 +1061,28 @@ def build_kestrel():
     s = Ship('kestrel', 'Kestrel exploration shuttle')
     H = 'hull'
     # --- fuselage, belly tiles, cargo pod
-    s.box(H, 'belly', (-9, 14, -30), (18, 2, 60), 'tiles')
-    s.box(H, 'fuselage', (-10, 16, -26), (20, 12, 58), 'hull')
-    s.box(H, 'deck', (-8, 28, -22), (16, 3, 50), 'hull')
+    s.box(H, 'belly', (-9, 14, -16), (18, 2, 46), 'tiles')
+    s.box(H, 'fuselage', (-10, 16, -16), (20, 12, 48), 'hull')
+    s.box(H, 'deck', (-8, 28, -6), (16, 3, 34), 'hull')
     s.box(H, 'cargo_pod', (-7, 9, -16), (14, 5, 36), 'pod')
-    s.box(H, 'pod_fairing', (-5, 10, -20), (10, 3, 4), 'pod')
-    # --- long, low nose
-    s.box(H, 'nose_1', (-9, 17, -36), (18, 10, 10), 'nose')
-    s.box(H, 'nose_2', (-7, 18, -44), (14, 8, 8), 'nose')
-    s.box(H, 'nose_3', (-5, 19, -50), (10, 6, 6), 'nose')
-    s.box(H, 'nose_4', (-3, 20, -54), (6, 3, 4), 'nose')
-    s.box(H, 'chin_light', (-2, 16, -42), (4, 2, 2), 'flood')
-    # --- raised tandem canopy: glazed bubble, sloped windscreen, aft fairing and dorsal spine
-    s.box(H, 'canopy', (-6, 31, -22), (12, 5, 18), 'canopy')
-    s.box(H, 'windscreen', (-5.5, -4, -12), (11, 4, 12), 'windscreen', pivot=(0, 36, -22), rot=(-28, 0, 0))
-    s.box(H, 'canopy_fairing', (-5, 31, -4), (10, 4, 12), 'hull')
+    # --- cockpit (see build_cockpit): seat at y 16 puts the pilot's eye at 32.3, ten texels over the sill
+    build_cockpit(s, floor=(10, 13), sill=22, roof=(39, 41), half=11, wall=2, z_front=-44, z_back=-16,
+                  seat=(0, 16, -26), dash=(-42, -36, 18), windshield_top_z=-37, roof_front=-38,
+                  aft_fairing=(28, -6, 8))
+    # --- long, low nose below the sightline
+    s.box(H, 'nose_1', (-9, 11, -50), (18, 11, 6), 'nose')
+    s.box(H, 'nose_2', (-7, 12, -56), (14, 9, 6), 'nose')
+    s.box(H, 'nose_3', (-4, 13, -60), (8, 6, 4), 'nose')
+    s.box(H, 'chin_light', (-2, 14, -61), (4, 2, 1), 'flood')
     s.box(H, 'spine', (-3, 31, 8), (6, 2, 18), 'hull')
     # --- dorsal antenna with a strobe at the tip
     s.box(H, 'antenna', (0, 33, 14), (1, 9, 1), 'antenna')
     s.box(H, 'antenna_bar', (-3, 40, 13.5), (7, 1, 1), 'antenna')
     s.box(H, 'antenna_strobe', (0, 42, 14), (1, 1, 1), 'beacon')
-    s.box(H, 'sensor_dome', (-2, 28, -28), (4, 2, 4), 'dome')
+    s.box(H, 'sensor_dome', (-2, 41, -30), (4, 2, 4), 'dome')
     # --- RCS quads on the nose and tail
     for side in (1, -1):
-        s.box(H, 'rcs', (9 if side > 0 else -11, 24, -34), (2, 2, 3), 'rcs')
+        s.box(H, 'rcs', (9 if side > 0 else -11, 15, -49), (2, 2, 3), 'rcs')
         s.box(H, 'rcs', (8 if side > 0 else -10, 28, 19), (2, 2, 3), 'rcs')
     # --- twin engines with canted tail fins
     for side in (1, -1):
@@ -906,10 +1108,10 @@ def build_kestrel():
         s.box(H, 'nav_light', (tip, 16, 7), (2, 4, 3), 'nav_red' if side > 0 else 'nav_green')
         s.box(H, 'tip_strobe', (tip, 16, 24), (2, 3, 2), 'strobe_tip')
     # --- tricycle landing gear (gear group), mounts on the hull
-    s.box(H, 'leg_mount', (-2, 15, -36), (4, 2, 4), 'mount')
-    strut = s.box('gear', 'leg_strut', (-1, -10, -1), (2, 10, 2), 'strut', pivot=(0, 17, -34))
-    s.box(strut, 'leg_piston', (-0.5, -6, -0.5), (1, 6, 1), 'piston', pivot=(0, -10, 0))
-    s.box(strut, 'leg_foot', (-2.5, -17, -2.5), (5, 1, 5), 'foot')
+    s.box(H, 'leg_mount', (-2, 9, -50), (4, 2, 4), 'mount')
+    strut = s.box('gear', 'leg_strut', (-1, -6, -1), (2, 6, 2), 'strut', pivot=(0, 11, -48))
+    s.box(strut, 'leg_piston', (-0.5, -4, -0.5), (1, 4, 1), 'piston', pivot=(0, -6, 0))
+    s.box(strut, 'leg_foot', (-2.5, -11, -2.5), (5, 1, 5), 'foot')
     gamma, length, piston = 12.0, 10, 5
     pivot_y = 1 + (length + piston) * math.cos(math.radians(gamma))
     for side in (1, -1):
@@ -929,7 +1131,7 @@ def build_kestrel():
         s.box('plume', 'plume_core', (-1.5, -14, -1.5), (3, 14, 3), 'plume_core', pivot=(7 * side, 22, 43),
               rot=(-90, 0, 0))
         s.box('plume', 'plume', (-3, -22, -3), (6, 22, 6), 'plume', pivot=(7 * side, 22, 43), rot=(-90, 0, 0))
-    s.paint = paint_kestrel
+    s.paint = cockpit_aware(paint_kestrel)
     s.preview_scale = 4
     return s
 
@@ -1516,6 +1718,8 @@ def preview(ship, tex, emiss):
 
 # Coplanar pairs that were checked and are never visible (sealed inside other geometry).
 HIDDEN_COPLANAR = {
+    ('sill_rail', 'windshield'),    # cockpits: the check compares the sloped pane's bounding box; the pane is above
+    ('sill_rail_2', 'windshield'),  # the rail where the rail runs
     ('chin', 'nose_1'),             # Skylark: aft faces at z=-16, inside the fuselage
     ('leg_mount', 'leg_strut'),     # Kestrel nose gear: top faces at y=17, sealed by the nose underside
 }
@@ -1551,6 +1755,142 @@ def coplanar_warnings(ship):
     return out
 
 
+# ============================================================================================ cockpit view check
+
+def _opaque_boxes(ship):
+    out = []
+    for cube in ship.cubes():
+        if cube.part.group() in ('plume', 'glass'):
+            continue
+        M = cube.part.world_matrix()
+        lo = np.array(cube.origin, float)
+        out.append((M[:3, :3], M[:3, 3], lo, lo + np.array(cube.size, float), cube.name))
+    return out
+
+
+def _ray_hit(boxes, o_ship, d_ship, max_t):
+    """Nearest opaque box along a ship-space ray (texels), or None."""
+    o_m, d_m = FLIP @ o_ship, FLIP @ d_ship
+    best = None
+    for R, t, lo, hi, name in boxes:
+        o = R.T @ (o_m - t)
+        d = R.T @ d_m
+        t0, t1 = 0.0, max_t
+        ok = True
+        for k in range(3):
+            if abs(d[k]) < 1e-9:
+                if o[k] < lo[k] or o[k] > hi[k]:
+                    ok = False
+                    break
+            else:
+                a, b = (lo[k] - o[k]) / d[k], (hi[k] - o[k]) / d[k]
+                t0, t1 = max(t0, min(a, b)), min(t1, max(a, b))
+                if t0 > t1:
+                    ok = False
+                    break
+        if ok and (best is None or t0 < best[0]):
+            best = (t0, name)
+    return best
+
+
+def _distance_to_box(boxes, p_ship):
+    p_m = FLIP @ np.array(p_ship, float)
+    best = (1e9, None)
+    for R, t, lo, hi, name in boxes:
+        q = R.T @ (p_m - t)
+        c = np.clip(q, lo, hi)
+        dist = float(np.linalg.norm(q - c))
+        if dist < best[0]:
+            best = (dist, name)
+    return best
+
+
+def _dir(yaw, pitch):
+    a, b = math.radians(yaw), math.radians(pitch)
+    return np.array([math.sin(a) * math.cos(b), math.sin(b), -math.cos(a) * math.cos(b)])
+
+
+# What every seated vehicle must give its driver (degrees; yaw 0 = straight ahead, pitch + = up).
+VIEW_FORWARD = dict(yaw=(-24, 24), pitch=(-10, 20))
+VIEW_SIDES = dict(yaw=(55, 100), pitch=(0, 15))
+EYE_CLEARANCE = 2.5      # texels between the eye and the nearest opaque surface (near plane and head)
+
+
+def check_cockpit(ship):
+    """Fails generation if the seated driver's view is blocked. Returns a one-line summary."""
+    cp = getattr(ship, 'cockpit', None)
+    if cp is None:
+        return None
+    boxes = _opaque_boxes(ship)
+    eye = np.array(cp['eye'], float)
+    problems = []
+    dist, near = _distance_to_box(boxes, eye)
+    if dist < EYE_CLEARANCE:
+        problems.append(f'eye {tuple(eye)} is {dist:.2f} texels from {near}')
+    sx, sy, sz = cp['seat']
+    head_lo = np.array([sx - HEAD[0] / 2, sy + 14.4, sz - HEAD[2] / 2])
+    for dy in (0, HEAD[1]):
+        for dx in (0, HEAD[0]):
+            for dz in (0, HEAD[2]):
+                d, n = _distance_to_box(boxes, head_lo + np.array([dx, dy, dz]))
+                if d < 0.01 and not n.startswith(('seat', 'headrest')):
+                    problems.append(f'head corner inside {n}')
+    blocked = []
+    for yaw in range(VIEW_FORWARD['yaw'][0], VIEW_FORWARD['yaw'][1] + 1, 4):
+        for pitch in range(VIEW_FORWARD['pitch'][0], VIEW_FORWARD['pitch'][1] + 1, 5):
+            hit = _ray_hit(boxes, eye, _dir(yaw, pitch), 400)
+            if hit:
+                blocked.append(f'forward {yaw}/{pitch} -> {hit[1]} at {hit[0]:.1f}')
+    for sgn in (1, -1):
+        for yaw in range(VIEW_SIDES['yaw'][0], VIEW_SIDES['yaw'][1] + 1, 9):
+            for pitch in range(VIEW_SIDES['pitch'][0], VIEW_SIDES['pitch'][1] + 1, 5):
+                hit = _ray_hit(boxes, eye, _dir(sgn * yaw, pitch), 400)
+                if hit:
+                    blocked.append(f'side {sgn * yaw}/{pitch} -> {hit[1]} at {hit[0]:.1f}')
+    total = clear = 0
+    for yaw in range(-180, 180, 10):
+        for pitch in range(-30, 61, 10):
+            total += 1
+            clear += _ray_hit(boxes, eye, _dir(yaw, pitch), 400) is None
+    problems += blocked
+    if problems:
+        raise SystemExit(f'{ship.key}: cockpit view check failed:\n  ' + '\n  '.join(problems[:20]))
+    return f'cockpit OK: eye {tuple(round(v, 1) for v in eye)}, {dist:.1f} texels clearance, ' \
+           f'{100 * clear // total}% of the upper sphere visible'
+
+
+SEATS_OUT = os.path.join(ROOT, 'src/main/java/com/starhaven/ship/CockpitSeats.java')
+
+
+def write_seats(ships):
+    lines = []
+    for ship, _ in ships:
+        cp = getattr(ship, 'cockpit', None)
+        if cp is None:
+            continue
+        sx, sy, sz = cp['seat']
+        k = ship.key.upper()
+        lines.append(f'    /** {ship.title}: seat surface {sy / 16:.4f} blocks above the pad, {-sz / 16:.4f} forward of the centre. */')
+        lines.append(f'    public static final double {k}_UP = {sy / 16!r};')
+        lines.append(f'    public static final double {k}_FORWARD = {-sz / 16!r};')
+    src = """package com.starhaven.ship;
+
+/**
+ * Where the pilot sits in each crewed vehicle, in blocks relative to the entity position (forward = along its yaw).
+ *
+ * <p><b>GENERATED by {@code tools/art/generate_ship_textures.py} from the same geometry as the models.</b> The
+ * script refuses to write a vehicle whose seated view is blocked (eye inside the hull, an opaque box in the forward
+ * or side view cones), so a seat and its cockpit can never drift apart.
+ */
+public final class CockpitSeats {
+
+    private CockpitSeats() {}
+
+""" + '\n'.join(lines) + '\n}\n'
+    with open(SEATS_OUT, 'w') as f:
+        f.write(src)
+
+
 def main():
     os.makedirs(TEX_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(JAVA_OUT), exist_ok=True)
@@ -1563,10 +1903,14 @@ def main():
             img.save(os.path.join(TEX_DIR, f'{ship.key}_{k}.png'))
         out = preview(ship, tex, emiss)
         warn = coplanar_warnings(ship)
+        summary = check_cockpit(ship)
+        if summary:
+            print(f'  {summary}')
         print(f'{ship.key}: {len(ship.cubes())} boxes, atlas {ship.tex_w}x{ship.tex_h}, preview {os.path.relpath(out, ROOT)}')
         for w in warn:
             print(f'  z-fight: {w}')
     write_java(built)
+    write_seats(built)
     # the Skylark must stay byte-for-byte what the client was built against
     print(f'wrote {os.path.relpath(JAVA_OUT, ROOT)}')
 

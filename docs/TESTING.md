@@ -1,5 +1,44 @@
 # Testing
 
+## Stage 3A — spacecraft cockpit view (and Moon falls)
+
+### The defect, measured before the fix (real client, `runClientshots` with `build/clientrun/cockpit-shots`)
+Seated in the Skylark the pilot's eye was at 22.7 texels above the pad and 23 forward — **inside the solid `nose_1`
+box** (y 12–29, z −24…−16); the Kestrel's eye was inside its `nose_1` too. The hull renders without back-face culling,
+so the inside of that box (0.05 blocks in front of the eye) filled the screen; the "canopy" was an opaque painted slab
+8 texels above eye level. Third person put the camera inside the hull; the exit spot collided with the docking port
+(`clear=false`). Screenshots: `docs/screenshots/stage3/before_*.jpg`.
+
+### The fix
+- A real cockpit for every crewed vehicle (`build_cockpit` in `tools/art/generate_ship_textures.py`): hollow cabin
+  (floor, walls to the sill, bulkhead, roof), seat with backrest and headrest, a dashboard with three lit displays
+  (navigation map, attitude, fuel/oxygen/hull bars) and keys, a side console, frame posts, and **translucent glass**
+  (windshield + side windows) drawn in a new `glass` render pass (`entityTranslucentCull`).
+- The seat comes from the same geometry (`CockpitSeats.java`, generated); the eye sits 3.1 texels from the nearest
+  surface and 8–10 texels above the dashboard.
+- **Guard for future vehicles**: `check_cockpit` ray-casts from the seated eye and refuses to generate a vehicle whose
+  eye is within 2.5 texels of an opaque box, whose head pokes through the roof, or whose forward cone (±24° yaw,
+  −10°…+20° pitch) or side cones (55°–100°) hit anything but glass. Skylark: 35 % of the upper sphere visible, Kestrel
+  41 %. The rover and exosuit use the same check.
+- The seat follows the climb-out pitch; the client now interpolates the server-driven flight the way vanilla boats do
+  (the old snap made the pilot trail a tick behind the hull, so at lift-off the view sank into the dashboard).
+- Third person: seated in a `CockpitVehicle` the camera backs off to 7.5 (Skylark) / 9 (Kestrel) blocks.
+- Exit: the dismount spot is searched (both sides, behind, in front; floor and collision checked, not inside the hull).
+
+### Verified in the real client after the fix (`docs/screenshots/stage3/cp_*.jpg`)
+First person forward / left / right / down at the dashboard / up / behind for the Skylark and the Kestrel; third
+person back and front; lift-off, climb, transit sequence, descent, landed on Earth, docking approach, docked at the
+station; exit (`dismounted … clear=true`). The transit sequence is still the full-screen star overlay (a presentation
+screen, by design).
+
+### Moon fall damage (user report: "fall damage every time you jump on the Moon")
+Cause: a jump peaks at ~6.7 blocks in Moon gravity; damage was `ceil((fall − 3) × 0.165)` and the ceil turned every
+landing into half a heart. Fix: the safe fall distance scales with gravity (3 / g: 18.2 blocks on the Moon, 7.9 on
+Mars). `runSelftest1` now checks on the real Moon: a jump-apex fall (+1 block) costs nothing, a 30-block fall still
+hurts (2.0 health). Regression after both fixes: GameTests 18/18, `runSelftest1` 37/37, `runSelftest2` 8/8,
+`runSelftest3` 41/41, `runSelftest4` 8/8.
+
+
 ## Stage 2 (0.2.0-stage2)
 
 ### GameTests — 18 tests (9 Stage 1 + 9 Stage 2)

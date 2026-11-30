@@ -48,6 +48,7 @@ public final class SurvivalTicker {
     public static final ResourceKey<DamageType> VACUUM = ResourceKey.create(Registries.DAMAGE_TYPE, Starhaven.id("vacuum"));
     private static final net.minecraft.resources.ResourceLocation GRAVITY_ID = Starhaven.id("planet_gravity");
     private static final net.minecraft.resources.ResourceLocation FALL_ID = Starhaven.id("planet_fall");
+    private static final net.minecraft.resources.ResourceLocation SAFE_FALL_ID = Starhaven.id("planet_safe_fall");
     /** Player tag: this player's flight was granted by zero-g spacewalking (so we may take it away again). */
     private static final String EVA_TAG = "starhaven_eva";
     public static final int RADIATION_SICK = 300;
@@ -275,6 +276,8 @@ public final class SurvivalTicker {
         if (g >= 0.999) {
             if (existing != null) gravity.removeModifier(GRAVITY_ID);
             if (fall != null) fall.removeModifier(FALL_ID);
+            AttributeInstance safe = entity.getAttribute(Attributes.SAFE_FALL_DISTANCE);
+            if (safe != null) safe.removeModifier(SAFE_FALL_ID);
             return;
         }
         if (existing != null && Math.abs(existing.amount() - (g - 1.0)) > 1e-6) {
@@ -282,6 +285,19 @@ public final class SurvivalTicker {
             existing = null;
         }
         if (existing == null) gravity.addTransientModifier(new AttributeModifier(GRAVITY_ID, g - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        // A fall hurts as much as the impact speed says: falling h blocks at gravity g lands like h*g blocks on Earth,
+        // so the 3-block safe distance becomes 3/g (18 on the Moon). Without this, an ordinary Moon jump (apex ~6.7
+        // blocks) cost half a heart every time: vanilla rounds any positive fall damage up to 1.
+        AttributeInstance safe = entity.getAttribute(Attributes.SAFE_FALL_DISTANCE);
+        if (safe != null) {
+            double extra = 3.0 / Math.max(0.05, g) - 3.0;
+            AttributeModifier safeMod = safe.getModifier(SAFE_FALL_ID);
+            if (safeMod != null && Math.abs(safeMod.amount() - extra) > 1e-6) {
+                safe.removeModifier(SAFE_FALL_ID);
+                safeMod = null;
+            }
+            if (safeMod == null) safe.addTransientModifier(new AttributeModifier(SAFE_FALL_ID, extra, AttributeModifier.Operation.ADD_VALUE));
+        }
         AttributeModifier fallMod = fall == null ? null : fall.getModifier(FALL_ID);
         if (fall != null && fallMod != null && Math.abs(fallMod.amount() - (g - 1.0)) > 1e-6) {
             fall.removeModifier(FALL_ID);

@@ -16,6 +16,7 @@ import com.starhaven.world.Planet;
 import com.starhaven.world.Planets;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -57,7 +58,7 @@ import java.util.Map;
  * State lives on this entity only (fuel, cargo, upgrades, hull, landing sites), so it can never be duplicated; when it
  * travels to another dimension the old entity is removed and a single copy continues there.
  */
-public class SkylarkEntity extends Entity implements MenuProvider {
+public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicle {
 
     /** Stage 1 constant kept for compatibility: the Skylark's base fuel capacity. */
     public static final int FUEL_CAPACITY = 1_000;
@@ -253,15 +254,49 @@ public class SkylarkEntity extends Entity implements MenuProvider {
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-        // The cockpit sits near the nose, which points along the entity's yaw.
-        double forward = shipClass() == ShipClass.KESTREL ? 2.0 : 1.45;
-        return new Vec3(0, 0.4, forward).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        // The seat inside the cockpit (generated with the model, see CockpitSeats). While the hull pitches nose-up on
+        // the climb-out the seat pitches with it, so the pilot stays in the cabin instead of sinking into the floor.
+        ShipClass c = shipClass();
+        double up = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_UP : CockpitSeats.SKYLARK_UP;
+        double forward = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_FORWARD : CockpitSeats.SKYLARK_FORWARD;
+        double pitch = Math.toRadians(flightPitch(state(), stateTicks(), c.flightPitch()));
+        double py = up - c.pitchPivot();
+        double y = py * Math.cos(pitch) + forward * Math.sin(pitch) + c.pitchPivot();
+        double z = forward * Math.cos(pitch) - py * Math.sin(pitch);
+        return new Vec3(0, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this). */
+    public static float flightPitch(State state, float ticks, double maxPitch) {
+        if (state != State.LAUNCHING || maxPitch == 0) return 0;
+        return (float) (maxPitch * Mth.clamp((ticks - 30) / 50.0, 0, 1));
+    }
+
+    @Override
+    public double cameraDistance() {
+        return shipClass().cameraDistance();
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        Vec3 side = new Vec3(shipClass().width / 2.0 + 1.1, 0, 0).yRot(-getYRot() * Mth.DEG_TO_RAD);
-        return position().add(side);
+        // Step out beside the hull: try both sides, then behind and in front, each at the nearest clear standing
+        // spot (not inside a block, a docking port or this hull). On the pad itself as a last resort: never stuck.
+        float yaw = -getYRot() * Mth.DEG_TO_RAD;
+        double side = shipClass().width / 2.0 + 1.1, end = shipClass().length / 2.0 + 1.2;
+        Vec3[] offsets = {new Vec3(side, 0, 0), new Vec3(-side, 0, 0), new Vec3(0, 0, -end), new Vec3(0, 0, end),
+            new Vec3(side + 1.5, 0, 0), new Vec3(-side - 1.5, 0, 0)};
+        for (Vec3 o : offsets) {
+            Vec3 at = position().add(o.yRot(yaw));
+            for (double dy : new double[]{0, 1, -1, 2}) {
+                Vec3 q = Vec3.atBottomCenterOf(BlockPos.containing(at.x, at.y + dy, at.z));
+                Vec3 safe = net.minecraft.world.entity.vehicle.DismountHelper.findSafeDismountLocation(passenger.getType(), level(),
+                    BlockPos.containing(q), true);
+                if (safe == null) continue;
+                AABB box = passenger.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(safe);
+                if (!box.intersects(getBoundingBox()) && level().noCollision(passenger, box)) return safe;
+            }
+        }
+        return new Vec3(getX(), getBoundingBox().maxY, getZ());
     }
 
     // ------------------------------------------------------------------ flight
@@ -327,8 +362,48 @@ public class SkylarkEntity extends Entity implements MenuProvider {
         launch(Destination.surface(to));
     }
 
+    // Client-side smoothing of the server-driven flight. Vanilla's Entity.lerpTo snaps to each update before the
+    // tick stores the old position, so the hull would jump while the seated pilot (who interpolates from the previous
+    // seat position) trails up to a tick's climb behind - at lift-off the view sank into the dashboard. Applying each
+    // update inside the tick, after the old position is stored, makes hull and pilot interpolate together.
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYRot;
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        lerpX = x;
+        lerpY = y;
+        lerpZ = z;
+        lerpYRot = yRot;
+        lerpSteps = 1;
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerpSteps > 0 ? lerpX : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerpSteps > 0 ? lerpY : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerpSteps > 0 ? lerpZ : getZ();
+    }
+
+    private void tickLerp() {
+        if (lerpSteps <= 0) return;
+        setPos(lerpX, lerpY, lerpZ);
+        setYRot(lerpYRot);
+        lerpSteps = 0;
+    }
+
     @Override
     public void tick() {
+        if (level().isClientSide()) tickLerp();
         super.tick();
         if (level().isClientSide()) {
             clientEffects();

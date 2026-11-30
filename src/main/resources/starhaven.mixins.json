@@ -6,7 +6,9 @@
   "mixins": [
     "CropBlockMixin"
   ],
-  "client": [],
+  "client": [
+    "client.CameraMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

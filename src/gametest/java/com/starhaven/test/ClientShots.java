@@ -72,7 +72,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
         else plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
@@ -455,6 +456,115 @@ public final class ClientShots implements ClientModInitializer {
         then(10, inWorld, () -> shot("s2_19_crashed_probe"));
         then(5, inWorld, () -> onServer(p -> at(p, ResourceKeyLevelMoon.MOON, 274.5, 63, -96.5, 135, 18)));
         then(160, inWorld, () -> shot("s2_20_abandoned_outpost"));
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ cockpit views (Stage 3A)
+
+    /** Turns the camera player's head relative to the vehicle it sits in (client side, as the mouse would). */
+    private static void look(float yawOffset, float pitch) {
+        var pl = Minecraft.getInstance().player;
+        if (pl == null) return;
+        float base = pl.getVehicle() != null ? pl.getVehicle().getYRot() : pl.getYRot();
+        pl.setYRot(base + yawOffset);
+        pl.setYHeadRot(base + yawOffset);
+        pl.setXRot(pitch);
+        pl.yRotO = pl.getYRot();
+        pl.xRotO = pl.getXRot();
+    }
+
+    private static SkylarkEntity nearestShip(ServerPlayer p, com.starhaven.space.ShipClass cls) {
+        return p.serverLevel().getEntitiesOfClass(SkylarkEntity.class, p.getBoundingBox().inflate(80),
+            s -> s.shipClass() == cls).stream().min(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(p))).orElse(null);
+    }
+
+    /** Seat views of every crewed spacecraft: first person in all directions, third person, flight phases, exit. */
+    private void planCockpits() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var ORBIT = Planets.EARTH_ORBIT_KEY;
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            at(p, ORBIT, 3.5, 102, -4.5, 90, 0);
+        }));
+        for (var cls : new com.starhaven.space.ShipClass[]{com.starhaven.space.ShipClass.SKYLARK, com.starhaven.space.ShipClass.KESTREL}) {
+            String n = cls.id();
+            then(80, inWorld, () -> onServer(p -> {
+                p.stopRiding();
+                SkylarkEntity s = nearestShip(p, cls);
+                if (s == null) { at(p, ORBIT, 14.5, 103, -8.5, 0, 0); s = nearestShip(p, cls); }
+                if (s != null) p.startRiding(s, true);
+                Starhaven.LOG.info("[clientshot] seated in {}: {}", n, s);
+            }));
+            then(40, inWorld, () -> { camera(net.minecraft.client.CameraType.FIRST_PERSON); gui(true); look(0, 4); });
+            then(20, inWorld, () -> shot("cp_" + n + "_1_forward"));
+            then(5, inWorld, () -> look(0, 4));
+            then(5, inWorld, () -> { gui(false); });
+            then(5, inWorld, () -> shot("cp_" + n + "_2_forward_nohud"));
+            then(5, inWorld, () -> { gui(true); look(-75, 6); });
+            then(10, inWorld, () -> shot("cp_" + n + "_3_left"));
+            then(5, inWorld, () -> look(75, 6));
+            then(10, inWorld, () -> shot("cp_" + n + "_4_right"));
+            then(5, inWorld, () -> look(0, 45));
+            then(10, inWorld, () -> shot("cp_" + n + "_5_down_dashboard"));
+            then(5, inWorld, () -> look(0, -40));
+            then(10, inWorld, () -> shot("cp_" + n + "_6_up"));
+            then(5, inWorld, () -> look(170, 10));
+            then(10, inWorld, () -> shot("cp_" + n + "_7_behind"));
+            then(5, inWorld, () -> { look(0, 12); camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK); });
+            then(20, inWorld, () -> shot("cp_" + n + "_8_third_back"));
+            then(5, inWorld, () -> camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+            then(20, inWorld, () -> shot("cp_" + n + "_9_third_front"));
+            then(5, inWorld, () -> camera(net.minecraft.client.CameraType.FIRST_PERSON));
+        }
+        // Flight phases in the Skylark: launch to Earth, transit, descent; then back to the station's Main Dock.
+        then(5, inWorld, () -> onServer(p -> {
+            p.stopRiding();
+            SkylarkEntity s = nearestShip(p, com.starhaven.space.ShipClass.SKYLARK);
+            if (s == null) return;
+            p.startRiding(s, true);
+            s.setFuel(1000);
+            s.launch(com.starhaven.space.Destination.surface(Planets.EARTH));
+        }));
+        then(5, inWorld, () -> look(0, 4));
+        then(45, inWorld, () -> shot("cp_flight_1_liftoff"));
+        then(5, inWorld, () -> look(0, 4));
+        then(45, inWorld, () -> shot("cp_flight_2_climb"));
+        then(5, inWorld, () -> look(0, 4));
+        then(70, inWorld, () -> shot("cp_flight_3_transit"));
+        then(5, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.ARRIVING, () -> look(0, 10));
+        then(60, inWorld, () -> shot("cp_flight_4_descent"));
+        then(5, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.LANDED, () -> look(0, 4));
+        then(20, inWorld, () -> shot("cp_flight_5_landed_earth"));
+        then(5, inWorld, () -> onServer(p -> {
+            if (p.getVehicle() instanceof SkylarkEntity s) {
+                var dock = com.starhaven.space.SpaceData.get(p.server).dock(1);
+                if (dock != null) s.launch(com.starhaven.space.Destination.dock(dock, Planets.EARTH_ORBIT));
+            }
+        }));
+        then(5, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.ARRIVING && Minecraft.getInstance().player.level().dimension() == Planets.EARTH_ORBIT_KEY,
+            () -> look(0, 15));
+        then(90, inWorld, () -> shot("cp_flight_6_docking_approach"));
+        then(5, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.LANDED, () -> look(0, 4));
+        then(20, inWorld, () -> shot("cp_flight_7_docked"));
+        // Exit: where does the pilot stand, and is it clear?
+        then(5, inWorld, () -> onServer(p -> {
+            p.stopRiding();
+            boolean clear = p.level().noCollision(p, p.getBoundingBox());
+            Starhaven.LOG.info("[clientshot] dismounted at {} clear={}", p.position(), clear);
+        }));
+        then(20, inWorld, () -> look(-90, 10));
+        then(20, inWorld, () -> shot("cp_exit_beside_ship"));
         then(20, inWorld, () -> Minecraft.getInstance().stop());
     }
 

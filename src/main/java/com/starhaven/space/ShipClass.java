@@ -49,6 +49,21 @@ public enum ShipClass {
         return Component.translatable("ship.starhaven." + id() + ".role");
     }
 
+    /** Nose-up pitch in degrees while climbing out (0 for vessels that climb level). Shared by renderer and seat. */
+    public double flightPitch() {
+        return switch (this) { case SKYLARK -> 8.0; case KESTREL -> 6.0; case WAYFARER -> 0.0; };
+    }
+
+    /** Height of the pitch pivot above the pad, in blocks. */
+    public double pitchPivot() {
+        return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; };
+    }
+
+    /** Third-person camera distance while seated: far enough back to frame the whole hull. */
+    public double cameraDistance() {
+        return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; };
+    }
+
     /** Distance from a docking port to the centre of a parked ship of this class. */
     public double padDistance() {
         return width / 2.0 + 1.5;

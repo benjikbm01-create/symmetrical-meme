@@ -587,6 +587,22 @@ public final class WorldSelfTest implements ModInitializer {
 
         await("Moon gravity applies to the pilot", () -> gravityModified(pilot), 40, () ->
             note(String.format("gravity attribute %.4f (Earth 0.08)", pilot.getAttributeValue(Attributes.GRAVITY))));
+        run("Moon falls: a jump's fall does no damage, a 30-block fall still hurts", () -> {
+            // apex of an ordinary jump under this gravity: v0^2 / (2 g), with vanilla's 0.42 take-off speed
+            double apex = 0.42 * 0.42 / (2 * pilot.getAttributeValue(Attributes.GRAVITY));
+            float before = pilot.getHealth();
+            boolean invulnerable = pilot.getAbilities().invulnerable;
+            pilot.getAbilities().invulnerable = false;
+            pilot.invulnerableTime = 0;
+            pilot.causeFallDamage((float) apex + 1.0F, 1.0F, pilot.damageSources().fall());
+            check(pilot.getHealth() == before, "jump apex " + String.format("%.1f", apex) + " blocks (+1): health " + before + " -> " + pilot.getHealth());
+            pilot.invulnerableTime = 0;
+            pilot.causeFallDamage(30.0F, 1.0F, pilot.damageSources().fall());
+            check(pilot.getHealth() < before, "a 30-block fall hurts: " + pilot.getHealth());
+            note(String.format("safe fall %.1f blocks; 30-block fall cost %.1f health", pilot.getAttributeValue(Attributes.SAFE_FALL_DISTANCE), before - pilot.getHealth()));
+            pilot.setHealth(before);
+            pilot.getAbilities().invulnerable = invulnerable;
+        });
 
         run("!step out: vacuum, the suit supplies air", () -> {
             force(moon(), ship.blockPosition(), 3, forcedMoon);

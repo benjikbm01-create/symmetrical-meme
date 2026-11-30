@@ -1,6 +1,7 @@
 package com.starhaven.client.ship;
 
 import com.starhaven.registry.ModEntities;
+import com.starhaven.space.ShipClass;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
@@ -8,11 +9,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 public final class ShipRenderers {
 
     /** Horizontal lander: 5 blocks long, swept wings; pitches nose-up slightly as it climbs out. */
-    public static final ShipStyle SKYLARK = ShipStyle.of("skylark", 2.0F, 5.0F, 8.0F, 1.4F, 1.5F);
+    public static final ShipStyle SKYLARK = ShipStyle.of("skylark", 2.0F, 5.0F, (float) ShipClass.SKYLARK.flightPitch(), (float) ShipClass.SKYLARK.pitchPivot(), 1.5F);
     /** Exploration shuttle: longer and lower, swept wings. */
-    public static final ShipStyle KESTREL = ShipStyle.of("kestrel", 2.4F, 15.0F, 6.0F, 1.5F, 3.0F);
+    public static final ShipStyle KESTREL = ShipStyle.of("kestrel", 2.4F, 15.0F, (float) ShipClass.KESTREL.flightPitch(), (float) ShipClass.KESTREL.pitchPivot(), 3.0F);
     /** Deep-space vessel: 15 blocks long on a 7-block hitbox, so a generous culling margin; climbs out level. */
-    public static final ShipStyle WAYFARER = ShipStyle.of("wayfarer", 4.5F, 20.0F, 0.0F, 2.0F, 8.0F);
+    public static final ShipStyle WAYFARER = ShipStyle.of("wayfarer", 4.5F, 20.0F, (float) ShipClass.WAYFARER.flightPitch(), (float) ShipClass.WAYFARER.pitchPivot(), 8.0F);
 
     private ShipRenderers() {}
 

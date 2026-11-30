@@ -46,3 +46,13 @@
 21. **Music uses biome music** in our dimensions (continuous, vanilla Music volume slider) plus a transit track; all
     audio is synthesized for this project (tools/audio).
 22. **Built JARs are committed** to `release/` (user request).
+
+## 23. Cockpits are real geometry, checked by the generator (Stage 3A)
+The first-person cockpit bug came from a seat placed by hand inside a solid nose box. Seats are now generated from the
+model geometry and every seated vehicle must pass `check_cockpit` (eye clearance, head clearance, forward and side view
+cones through glass only) or the model is not written. Glass is its own model group drawn translucent. We did not
+force third person or hide the hull: the player sits in a cabin and looks out.
+
+## 24. Fall damage follows gravity
+Safe fall distance = 3 / g (the impact speed of a 3-block Earth fall), damage multiplier = g. Low gravity makes high
+jumps safe but long falls still hurt.

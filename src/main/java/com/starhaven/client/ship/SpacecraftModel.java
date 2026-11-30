@@ -18,6 +18,7 @@ public class SpacecraftModel extends EntityModel<SkylarkEntity> {
     private final ModelPart hull;
     private final ModelPart gear;
     private final ModelPart plume;
+    private final ModelPart glass;
     private final List<ModelPart> plumeJets;
 
     public SpacecraftModel(ModelPart root) {
@@ -25,6 +26,7 @@ public class SpacecraftModel extends EntityModel<SkylarkEntity> {
         this.hull = root.getChild("hull");
         this.gear = root.getChild("gear");
         this.plume = root.getChild("plume");
+        this.glass = root.getChild("glass");
         this.plumeJets = plume.getAllParts().filter(part -> part != plume).toList();
     }
 
@@ -56,6 +58,11 @@ public class SpacecraftModel extends EntityModel<SkylarkEntity> {
     /** Hull only: the emissive passes (windows, lights, strobes, nozzle throats) live on hull boxes. */
     public void renderHull(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         hull.render(poseStack, buffer, packedLight, packedOverlay, color);
+    }
+
+    /** Cockpit glass (windshield, side windows), for the translucent pass. */
+    public void renderGlass(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        glass.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 
     /** Engine exhaust boxes, for the additive thrust pass. */
