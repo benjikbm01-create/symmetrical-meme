@@ -51,7 +51,7 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
         target = destinations().isEmpty() ? null : destinations().getFirst();
         launch = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.launch"), b -> {
             if (target != null) ClientPlayNetworking.send(new ModNetwork.Launch(menu.shipId(), target.id()));
-        }).bounds(leftPos + 104, topPos + 92, 64, 18).build());
+        }).bounds(leftPos + 104, topPos + 55, 64, 18).build());
     }
 
     @Override
@@ -75,7 +75,7 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
         // Navigation
         UiTheme.display(g, x + 6, y + 52, imageWidth - 12, 62);
         Planet here = here();
-        g.drawString(font, Component.translatable("cockpit.starhaven.location", here.displayName()), x + 11, y + 56, UiTheme.TEXT_DIM, false);
+        g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.location", here.displayName()).getString(), 90), x + 11, y + 56, UiTheme.TEXT_DIM, false);
         if (target == null) {
             g.drawString(font, Component.translatable("cockpit.starhaven.no_destinations"), x + 11, y + 70, UiTheme.ORANGE, false);
         } else {
@@ -91,13 +91,13 @@ public class CockpitScreen extends AbstractContainerScreen<CockpitMenu> {
                 g.drawString(font, Component.translatable("cockpit.starhaven.after", after), x + 11, y + 89, UiTheme.TEXT_DIM, false);
                 boolean canReturn = after >= back;
                 if (seated()) {
-                    g.drawString(font, font.plainSubstrByWidth(Component.translatable(canReturn ? "cockpit.starhaven.return_ok" : "cockpit.starhaven.return_no", back).getString(), 90),
+                    g.drawString(font, UiTheme.fit(font, Component.translatable(canReturn ? "cockpit.starhaven.return_ok" : "cockpit.starhaven.return_no", back).getString(), imageWidth - 22),
                         x + 11, y + 100, canReturn ? UiTheme.GO : UiTheme.ORANGE, false);
                 }
             }
             if (!seated()) {
                 // Loading cargo from outside (sneak-click): say why Launch is greyed out, inside the display.
-                g.drawString(font, font.plainSubstrByWidth(Component.translatable("cockpit.starhaven.sit_first").getString(), 90),
+                g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.sit_first").getString(), imageWidth - 22),
                     x + 11, y + 100, UiTheme.ORANGE, false);
             }
         }

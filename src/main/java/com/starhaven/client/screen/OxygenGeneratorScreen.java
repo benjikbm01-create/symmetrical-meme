@@ -29,7 +29,7 @@ public class OxygenGeneratorScreen extends AbstractContainerScreen<OxygenGenerat
         OxygenGeneratorBlockEntity.Status status = OxygenGeneratorBlockEntity.Status.values()[Math.max(0, Math.min(4, menu.data(0)))];
         int air = menu.data(1), cap = menu.data(2);
         if (cap > 0) {
-            g.drawString(font, Component.translatable("screen.starhaven.oxygen.habitat", air, cap), x + 52, y + 30, UiTheme.CYAN, false);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven.oxygen.habitat", air, cap).getString(), 112), x + 52, y + 30, UiTheme.CYAN, false);
             UiTheme.bar(g, x + 52, y + 42, 112, 8, air / (double) cap, 0xFF5BC8F5);
         } else {
             g.drawString(font, Component.translatable("screen.starhaven.oxygen.outdoors"), x + 52, y + 30, UiTheme.TEXT_DIM, false);

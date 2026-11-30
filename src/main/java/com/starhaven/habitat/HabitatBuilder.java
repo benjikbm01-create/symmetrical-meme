@@ -73,7 +73,11 @@ public final class HabitatBuilder {
             int sx = ModuleLayout.sizeX(type, rotation), sz = ModuleLayout.sizeZ(type, rotation);
             BlockPos floor = hit.getDirection() == Direction.UP ? target : target.below();
             if (!level.getBlockState(target).isSolid()) floor = target;
-            BlockPos min = new BlockPos(floor.getX() - sx / 2, floor.getY(), floor.getZ() - sz / 2);
+            // The aimed block becomes the middle of the wall nearest the player; the module extends away from them,
+            // so aiming at the ground in front of you never puts you inside the plan.
+            Direction away = player.getDirection();
+            int depth = away.getAxis() == Direction.Axis.X ? sx : sz;
+            BlockPos min = new BlockPos(floor.getX() - sx / 2, floor.getY(), floor.getZ() - sz / 2).relative(away, depth / 2);
             plan = new Plan(type, rotation, min, -1, -1, -1, null);
         }
         Component problem = problem(level, player, plan, modules);

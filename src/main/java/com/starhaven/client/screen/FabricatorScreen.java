@@ -89,7 +89,7 @@ public class FabricatorScreen extends Screen {
             g.renderItem(new ItemStack(r.result()), lx + 4, y + 1);
             boolean ok = unlocked(r);
             int color = !ok ? 0xFF5C6B78 : r.affordable(minecraft.player) ? UiTheme.TEXT : UiTheme.TEXT_DIM;
-            String name = font.plainSubstrByWidth(r.result().getDescription().getString(), lw - 30);
+            String name = UiTheme.fit(font, r.result().getDescription().getString(), lw - 30);
             g.drawString(font, name, lx + 24, y + 5, color, false);
         }
         // Details
@@ -118,13 +118,13 @@ public class FabricatorScreen extends Screen {
             boolean ok = minecraft.player.getAbilities().instabuild || have >= part.count();
             ItemStack icon = part.item() != null ? new ItemStack(part.item()) : new ItemStack(Items.WHITE_WOOL);
             g.renderItem(icon, dx + 6, ty - 3);
-            g.drawString(font, font.plainSubstrByWidth(part.name().getString(), dw - 70), dx + 26, ty + 1, UiTheme.TEXT, false);
+            g.drawString(font, UiTheme.fit(font, part.name().getString(), dw - 70), dx + 26, ty + 1, UiTheme.TEXT, false);
             String count = Math.min(have, 999) + " / " + part.count();
             g.drawString(font, count, dx + dw - 6 - font.width(count), ty + 1, ok ? UiTheme.GO : UiTheme.NO_GO, false);
             ty += 17;
         }
         if (!selected.affordable(minecraft.player)) {
-            g.drawString(font, Component.translatable("fabricator.starhaven.missing_parts"), left + 174, top + H - 21, UiTheme.ORANGE, false);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("fabricator.starhaven.missing_parts").getString(), W - 106 - 174 - 4), left + 174, top + H - 21, UiTheme.ORANGE, false);
         }
     }
 

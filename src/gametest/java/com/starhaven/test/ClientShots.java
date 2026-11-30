@@ -48,8 +48,21 @@ public final class ClientShots implements ClientModInitializer {
     private static final BlockPos PAD = new BlockPos(1000, 200, 1006);
     private static final BlockPos FABRICATOR = new BlockPos(1000, 200, 997);
     private static final BlockPos REFINERY = new BlockPos(1002, 200, 994);
-    private static final BlockPos ROOM_MIN = new BlockPos(1021, 76, 994);
-    private static final BlockPos GENERATOR = new BlockPos(1024, 77, 996);
+    /** Where the self-test built the Moon habitat (copied from build/selftest/selftest-expect.properties). */
+    private static final BlockPos ROOM_MIN = roomMin();
+    private static final BlockPos GENERATOR = ROOM_MIN.offset(3, 1, 2);
+
+    private static BlockPos roomMin() {
+        java.util.Properties p = new java.util.Properties();
+        try (var r = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of("selftest-expect.properties"))) {
+            p.load(r);
+        } catch (java.io.IOException e) {
+            Starhaven.LOG.error("[clientshot] copy selftest-expect.properties into the client run directory", e);
+            return BlockPos.ZERO;
+        }
+        String[] a = p.getProperty("roomMin").split(",\\s*");
+        return new BlockPos(Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim()), Integer.parseInt(a[2].trim()));
+    }
 
     private record Step(BooleanSupplier ready, Runnable action, int delay) {}
 
@@ -78,6 +91,11 @@ public final class ClientShots implements ClientModInitializer {
             }
         }
         mc.options.pauseOnLostFocus = false;
+        if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen && mc.player != null) {
+            Starhaven.LOG.error("[clientshot] the camera player died; respawning");
+            mc.player.respawn();
+            mc.setScreen(null);
+        }
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (++total > 20 * 60 * 12) {
             Starhaven.LOG.error("[clientshot] giving up after 12 minutes");
@@ -143,6 +161,11 @@ public final class ClientShots implements ClientModInitializer {
         // Kit the player out like the self-test pilot.
         then(60, inWorld, () -> onServer(p -> {
             p.setGameMode(GameType.SURVIVAL);
+            // A camera, not a test subject: hover in place (survival HUD kept) and never die mid-shoot.
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
             p.getInventory().clearContent();
             p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
             p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
@@ -205,7 +228,10 @@ public final class ClientShots implements ClientModInitializer {
         }));
         then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_BACK));
         then(45, inWorld, () -> { gui(false); shot("09_launch"); });
-        then(35, inWorld, () -> { gui(true); shot("10_transit_overlay"); });
+        then(25, () -> inWorld.getAsBoolean() && com.starhaven.client.ClientState.transitPlanet != null
+            && Minecraft.getInstance().level.getGameTime() - com.starhaven.client.ClientState.transitStart > 30
+            && Minecraft.getInstance().level.getGameTime() - com.starhaven.client.ClientState.transitStart < 120,
+            () -> { gui(true); shot("10_transit_overlay"); });
         then(10, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Planets.MOON_KEY
             && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.ARRIVING
             && s.stateTicks() > 70, () -> { gui(false); shot("11_moon_descent"); });
@@ -243,7 +269,7 @@ public final class ClientShots implements ClientModInitializer {
             ItemStack builder = new ItemStack(ModItems.HABITAT_BUILDER);
             builder.set(ModDataComponents.SELECTED_MODULE, ModuleType.CORRIDOR.id());
             p.setItemInHand(InteractionHand.MAIN_HAND, builder);
-            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 15.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 8.5, 120, 8);
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 15.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 4.5, 90, 2);
         }));
         then(120, inWorld, () -> shot("19_builder_preview_port"));
         then(5, inWorld, () -> onServer(p -> {

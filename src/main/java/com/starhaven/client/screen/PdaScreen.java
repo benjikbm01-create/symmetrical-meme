@@ -122,7 +122,7 @@ public class PdaScreen extends Screen {
             int y = ly + 3 + i * 18;
             if (i + scroll == selected) g.fill(lx + 1, y - 1, lx + lw - 1, y + 17, UiTheme.SELECTION);
             g.renderItem(e.icon(), lx + 3, y);
-            g.drawString(font, font.plainSubstrByWidth(e.title().getString(), lw - 26), lx + 22, y + 4, e.enabled() ? UiTheme.TEXT : 0xFF5C6B78, false);
+            g.drawString(font, UiTheme.fit(font, e.title().getString(), lw - 26), lx + 22, y + 4, e.enabled() ? UiTheme.TEXT : 0xFF5C6B78, false);
         }
         int dx = lx + lw + 6, dw = left + W - 6 - dx;
         UiTheme.display(g, dx, ly, dw, lh);

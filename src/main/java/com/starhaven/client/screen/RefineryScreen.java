@@ -32,10 +32,10 @@ public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
         UiTheme.bar(g, x + 66, y + 60, 44, 4, buffer / (double) FuelRefineryBlockEntity.FUEL_PER_CANISTER, 0xFFF2C53D);
         FuelRefineryBlockEntity.Status status = FuelRefineryBlockEntity.Status.values()[Math.max(0, Math.min(4, menu.data(2)))];
         Component text = Component.translatable("status.starhaven.refinery." + status.name().toLowerCase());
-        g.drawString(font, font.plainSubstrByWidth(text.getString(), imageWidth - 24), x + 12, y + 70,
+        g.drawString(font, UiTheme.fit(font, text.getString(), imageWidth - 24), x + 12, y + 70,
             status == FuelRefineryBlockEntity.Status.WORKING ? UiTheme.GO : UiTheme.ORANGE, false);
         g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(4), menu.data(5)), x + 12, y + 82, UiTheme.TEXT_DIM, false);
-        g.drawString(font, Component.translatable("screen.starhaven.refinery.help"), x + 8, y + 96 + 2, 0xFF5C6B78, false);
+        g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven.refinery.help").getString(), imageWidth - 24), x + 12, y + 91, UiTheme.TEXT_DIM, false);
     }
 
     @Override

@@ -42,6 +42,12 @@ public final class UiTheme {
     }
 
     /** Recessed navy display. */
+    /** {@code text} cut to {@code width} pixels, ending in an ellipsis when it had to be shortened. */
+    public static String fit(Font font, String text, int width) {
+        if (font.width(text) <= width) return text;
+        return font.plainSubstrByWidth(text, width - font.width("…")).stripTrailing() + "…";
+    }
+
     public static void display(GuiGraphics g, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, 0xFFFFFFFF);
         g.fill(x, y, x + w - 1, y + h - 1, DISPLAY_EDGE);

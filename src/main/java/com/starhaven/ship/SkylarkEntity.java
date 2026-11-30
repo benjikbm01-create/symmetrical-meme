@@ -184,7 +184,7 @@ public class SkylarkEntity extends Entity implements MenuProvider {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         // The cockpit sits near the nose, which points along the entity's yaw.
-        return new Vec3(0, 1.05, 1.45).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        return new Vec3(0, 0.4, 1.45).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
 
     @Override
