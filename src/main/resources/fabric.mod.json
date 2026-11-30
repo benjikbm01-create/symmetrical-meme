@@ -3,7 +3,7 @@
   "id": "starhaven",
   "version": "${version}",
   "name": "Starhaven",
-  "description": "A lone-astronaut space survival adventure: build a spacecraft, land on the Moon, manage your oxygen and build habitats that feel like home.",
+  "description": "A lone-astronaut space survival adventure: build spacecraft, land on the Moon and Mars, drive a rover, manage your oxygen and build habitats that feel like home.",
   "authors": ["Starhaven contributors"],
   "license": "MIT",
   "icon": "assets/starhaven/icon.png",

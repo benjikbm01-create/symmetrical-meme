@@ -31,11 +31,11 @@ in order (`report-phase5.txt`):
 2. Heat Shield fitted at the shipyard (third slot); refuelled at the depot (3,584 / 3,600).
 3. Navigation lists Mars, reachable, with a note about the way home; Earth orbit → Mars costs **1,920** (Kestrel,
    Efficient Engine), 20 s; launch burns exactly that.
-4. Lands on Mars (1,090 ticks of real flight) on Martian dust in the canyons. Gravity 0.0304 (0.38 g), safe fall
-   distance > 7.5, outside air unbreathable, nights cold (region-aware), radiation builds within 22 ticks.
+4. Lands on Mars (1,255 ticks of real flight) on Martian dust in the canyons. Gravity 0.0304 (0.38 g), safe fall
+   distance > 7.5, outside air unbreathable, nights cold (region-aware), radiation builds within 17 ticks.
    Regions within ~600 blocks of this landing: plains, highlands, canyons, dust basin.
-5. Atmospheric Sample collected outdoors; hematite found with `Detector.find` and mined (12 ores → 12 raw hematite, 2
-   concretions); ice mined for Ice Crystals.
+5. Atmospheric Sample collected outdoors; hematite found with `Detector.find` and mined until two concretions dropped
+   (4 ores in the final run, 12 in an earlier one: the drop is 25 %); ice mined for Ice Crystals.
 6. Survey station (196 blocks away), mining rig (196) and cargo lander (125) found from the seed; each terminal
    gives its data (Survey Records, Exosuit Actuator Data, Vehicle Bay Schematics).
 7. A base: Fabricator, six solar panels, a battery, a Research Station; all five Mars research topics complete
@@ -43,20 +43,20 @@ in order (`report-phase5.txt`):
 8. A habitat room built with the Habitat Builder pressurises; inside, habitat air.
 9. Water Extractor over subsurface ice + Atmospheric Processor beside it: water flows and the processor makes a fuel
    canister in 318 ticks ("Making fuel (6 water)").
-10. Rover: assembled from the kit (half charged), boarded (cab air), driven 60 blocks → **124 E** used. Charging pad
-    on a battery grid: in 100 ticks the rover gained 6,118 E and the grid lost exactly that (13,880 of 20,000 left).
+10. Rover: assembled from the kit (half charged), boarded (cab air), driven 60 blocks → **123 E** used. Charging pad
+    on a battery grid: in 100 ticks the rover gained 6,119 E and the grid battery lost 6,120 E (13,880 of 20,000 left).
     The Garage Console opens the rover in garage mode; Cargo Rack (27 slots) and Torque Motors installed by clicking
     the slots.
 11. Exosuit: assembled, piloted (sealed pod), block break speed 25.0 and reach 7.5 while seated; a hematite block
     mined from the seat: drill power 25 E and the ore lands in the exosuit's storage.
-12. Dust storm: warning → storm at full strength (572 ticks): solar ×0.2; inside the habitat you breathe normally;
+12. Dust storm: warning → storm at full strength (628 ticks): solar ×0.2; inside the habitat you breathe normally;
     storm counted when it clears.
 13. Survey Beacon named "Ice field" shows on the waypoint list with the habitat; an Emergency Shelter Pack inflates
     (shelter air) and packs up again.
 14. Rover packed at the garage (24,000 E, 9 hematite in slot 20) — the entity is gone; the crate goes into the
     Kestrel's hold through the cockpit screen. Launch to found a station in Mars orbit (station kit in the hold).
 15. Docked at the new Mars-orbit station; the crate unpacks on its deck: same cargo, both upgrades, same battery.
-16. Mars-made fuel poured into the Kestrel; Mars orbit → Earth orbit dock 2 (658 ticks), docked; the pilot never died.
+16. Mars-made fuel poured into the Kestrel; Mars orbit → Earth orbit dock 2 (659 ticks), docked; the pilot never died.
 
 Harness shortcuts (logged as `harness:` lines): the main inventory is emptied at the start except two oxygen tanks;
 Stage 1 items handed over (second Fabricator, Habitat Builder, pickaxe, glass, copper); vanilla/Stage 1 parts for
@@ -80,6 +80,10 @@ beacon; a rover and the exosuit from outside; **first person from both vehicle s
 HUD), left, right, down at the dashboard, up and behind, plus third person back and front; the rover screen; the
 Mars-orbit station with the rover on its deck and Mars below; the navigation screen listing Mars and Mars orbit.
 
+Four runs in all; the published set is from the last run on the fresh-world regression save, except the plains view,
+which comes from the run before on the same seed (the last run skipped it while the far chunks were still generating;
+polar and volcanic were captured). Polar ground was 1,000+ blocks from the base in this world.
+
 Seen and fixed after the first two runs (graphical review):
 - **Stars never rendered — on the Moon and in orbit since Stage 1, and on Mars**: the shared star quad was wound away
   from the camera and back-face culled (the Stage 1 Moon screenshots show no stars either). Winding reversed.
@@ -93,6 +97,17 @@ Seen and fixed after the first two runs (graphical review):
 - Martian sunset: the blue glow was added as light and washed out to white — now blended as colour.
 - Script issues (not game bugs): camera spots inside canyon walls, region views shot before the client had the
   chunks, the Kestrel searched for before its chunk loaded.
+
+### The released JAR on a production server
+`release/starhaven-0.3.0-stage3.jar` + Fabric API 0.116.18 on a plain Fabric 1.21.1 dedicated server (no dev
+environment): 43 mods load, the server is ready in 8 s, Mars chunks generate when force-loaded (no feature-order
+error), `/locate biome starhaven:mars_polar` answers (1,790 blocks for seed 42). The only ERROR lines are vanilla's
+"No data fixer registered" for modded entity types (harmless, also in Stages 1–2).
+
+### Final regression on the finished Stage 3 code (fresh world, one run, in order)
+GameTests **25/25** · `runSelftest1` **37/37** · `runSelftest2` **8/8** · `runSelftest3` **41/41** ·
+`runSelftest4` **8/8** · `runSelftest5` **43/43** · `runSelftest6` **5/5**. Stage 1 and Stage 2 behaviour is unchanged
+by Stage 3 (phases 1–4 are the Stage 1/2 loops).
 
 ### Bugs found and fixed by the Stage 3 tests
 - **Mars crashed on its first chunk** ("Feature order cycle"): the canyon biome listed hematite before rich ice, the
