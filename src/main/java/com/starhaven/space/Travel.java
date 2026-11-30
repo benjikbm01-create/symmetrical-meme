@@ -38,7 +38,7 @@ public final class Travel {
     public static int fuelCost(ShipStats stats, Planet from, Planet to) {
         if (from.equals(to)) {
             int base = from.orbit() ? 40 : from == Planets.EARTH ? 200 : 80;
-            return (int) Math.ceil(base * stats.fuelFactor());
+            return (int) Math.ceil(base * stats.fuelFactor() - 1e-6);
         }
         return stats.fuelCost(from, to);
     }

@@ -153,9 +153,15 @@ public final class Sites {
             level.setBlock(p, s, 2);
         }
 
-        /** Ground height near the anchor (the site sits on the real terrain). */
+        /**
+         * First free block above the real terrain at x/z. Scans down from the heightmap: the heightmap is not updated
+         * while this feature digs (the probe's impact bowl), so it can be stale.
+         */
         private static int ground(WorldGenLevel level, int x, int z) {
-            return level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+            int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) + 2;
+            BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(x, y, z);
+            while (y > level.getMinBuildHeight() + 1 && level.getBlockState(p.setY(y - 1)).isAir()) y--;
+            return y;
         }
 
         private static BlockState terminal(SiteKind kind, Direction facing) {

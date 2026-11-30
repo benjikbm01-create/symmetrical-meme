@@ -44,7 +44,7 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
     /** Fuel a journey costs, or -1 for no route. */
     public int fuelCost(Planet from, Planet to) {
         int base = Planets.fuelCost(from, to);
-        return base < 0 ? -1 : (int) Math.ceil(base * fuelFactor());
+        return base < 0 ? -1 : (int) Math.ceil(base * fuelFactor() - 1e-6);
     }
 
     /** Hull integrity lost by departing from {@code from}. */

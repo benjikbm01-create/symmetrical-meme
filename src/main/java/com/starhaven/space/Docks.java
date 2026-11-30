@@ -36,7 +36,8 @@ public final class Docks {
     /** Footprint of a ship standing at {@code at} with nose along {@code yaw}. */
     public static AABB footprint(Vec3 at, float yaw, ShipClass ship, double height) {
         Direction nose = Direction.fromYRot(yaw);
-        double halfAlong = ship.length / 2.0, halfAcross = ship.width / 2.0;
+        // A hair smaller than the ship, so two pads that share an edge do not count as overlapping.
+        double halfAlong = ship.length / 2.0 - 0.05, halfAcross = ship.width / 2.0 - 0.05;
         double hx = nose.getAxis() == Direction.Axis.X ? halfAlong : halfAcross;
         double hz = nose.getAxis() == Direction.Axis.Z ? halfAlong : halfAcross;
         return new AABB(at.x - hx, at.y + 0.05, at.z - hz, at.x + hx, at.y + height, at.z + hz);
@@ -48,7 +49,7 @@ public final class Docks {
         AABB box = footprint(at, parkYaw(dock.facing), ship, ship == ShipClass.WAYFARER ? 5 : 3);
         level.getChunk(BlockPos.containing(at));
         if (!level.noCollision(box)) return false;
-        for (Entity e : level.getEntities(ignore, box.inflate(1))) {
+        for (Entity e : level.getEntities(ignore, box.inflate(0.2))) {
             if (e instanceof SkylarkEntity || e instanceof WayfarerEntity) return false;
         }
         return true;

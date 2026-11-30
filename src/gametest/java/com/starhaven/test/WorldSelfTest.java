@@ -93,21 +93,22 @@ import java.util.function.BooleanSupplier;
 public final class WorldSelfTest implements ModInitializer {
 
     private static final UUID PILOT_ID = UUID.fromString("5a7a7e00-0000-4000-8000-00000000c0de");
-    private static final BlockPos EARTH_BASE = new BlockPos(1000, 200, 1000);
-    private static final Path EXPECT = Path.of("selftest-expect.properties");
+    static final BlockPos EARTH_BASE = new BlockPos(1000, 200, 1000);
+    static final Path EXPECT = Path.of("selftest-expect.properties");
 
     private record Step(String name, BooleanSupplier until, Runnable action, int timeout) {}
 
     private final Deque<Step> steps = new ArrayDeque<>();
     private final List<String> report = new ArrayList<>();
-    private final Set<Long> forcedEarth = new HashSet<>(), forcedMoon = new HashSet<>();
+    final Set<Long> forcedEarth = new HashSet<>(), forcedMoon = new HashSet<>(), forcedOrbit = new HashSet<>();
     private String phase = "";
-    private MinecraftServer server;
-    private int waited, failures;
-    private boolean loopComplete;
+    private final Stage2Loop stage2 = new Stage2Loop(this);
+    MinecraftServer server;
+    int waited, failures;
+    boolean loopComplete;
 
     // Phase-1 state shared between steps.
-    private ServerPlayer pilot;
+    ServerPlayer pilot;
     private SkylarkEntity ship;
     private BlockPos fabricator, earthRefinery, pad, moonGround, batteryPos, generatorPos, moonRefinery;
     private HabitatModule room, airlock;
@@ -121,21 +122,24 @@ public final class WorldSelfTest implements ModInitializer {
             server = s;
             report.add("Starhaven world self-test " + phase);
             if (phase.equals("phase1")) planPhase1();
-            else planPhase2();
+            else if (phase.equals("phase2")) planPhase2();
+            else if (phase.equals("phase3")) stage2.planPhase3();
+            else stage2.planPhase4();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
             if (phase.equals("phase1") && loopComplete) writeExpectations();
+            if (phase.equals("phase3") && loopComplete) stage2.writeExpectations();
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> tick());
     }
 
     // ------------------------------------------------------------------ step machinery
 
-    private void run(String name, Runnable action) {
+    void run(String name, Runnable action) {
         steps.add(new Step(name, () -> true, action, 0));
     }
 
-    private void await(String name, BooleanSupplier until, int timeout, Runnable then) {
+    void await(String name, BooleanSupplier until, int timeout, Runnable then) {
         steps.add(new Step(name, until, then, timeout));
     }
 
@@ -183,12 +187,12 @@ public final class WorldSelfTest implements ModInitializer {
         Starhaven.LOG.error("[selftest] FAIL {} -- {}", what, why);
     }
 
-    private void note(String text) {
+    void note(String text) {
         report.add("      " + text);
         Starhaven.LOG.info("[selftest] {}", text);
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
 
@@ -202,6 +206,7 @@ public final class WorldSelfTest implements ModInitializer {
         // Leave no forced chunks behind: phase 2 must load everything from disk like a normal session.
         release(level(Level.OVERWORLD), forcedEarth);
         if (server.getLevel(Planets.MOON_KEY) != null) release(server.getLevel(Planets.MOON_KEY), forcedMoon);
+        if (server.getLevel(Planets.EARTH_ORBIT_KEY) != null) release(server.getLevel(Planets.EARTH_ORBIT_KEY), forcedOrbit);
         int code = failures == 0 ? 0 : 3;
         Thread watchdog = new Thread(() -> {
             try { Thread.sleep(120_000); } catch (InterruptedException ignored) {}
@@ -214,17 +219,17 @@ public final class WorldSelfTest implements ModInitializer {
 
     // ------------------------------------------------------------------ helpers
 
-    private ServerLevel level(ResourceKey<Level> key) {
+    ServerLevel level(ResourceKey<Level> key) {
         ServerLevel level = server.getLevel(key);
         check(level != null, "dimension " + key.location() + " missing");
         return level;
     }
 
-    private ServerLevel moon() {
+    ServerLevel moon() {
         return level(Planets.MOON_KEY);
     }
 
-    private ServerPlayer joinPilot(ServerLevel level) {
+    ServerPlayer joinPilot(ServerLevel level) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(PILOT_ID, "starhaven-pilot"), false);
         ServerPlayer player = new ServerPlayer(server, level, cookie.gameProfile(), ClientInformation.createDefault());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -234,7 +239,7 @@ public final class WorldSelfTest implements ModInitializer {
     }
 
     /** Test-harness chunk loading (stands in for the player's view distance while the harness teleports them). */
-    private static void force(ServerLevel level, BlockPos center, int chunkRadius, Set<Long> into) {
+    static void force(ServerLevel level, BlockPos center, int chunkRadius, Set<Long> into) {
         ChunkPos c = new ChunkPos(center);
         for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
             for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
@@ -244,17 +249,17 @@ public final class WorldSelfTest implements ModInitializer {
         }
     }
 
-    private static void release(ServerLevel level, Set<Long> chunks) {
+    static void release(ServerLevel level, Set<Long> chunks) {
         for (long l : chunks) level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false);
         chunks.clear();
     }
 
-    private void moveTo(ServerPlayer p, ServerLevel level, double x, double y, double z, float yaw) {
+    void moveTo(ServerPlayer p, ServerLevel level, double x, double y, double z, float yaw) {
         p.teleportTo(level, x, y, z, yaw, 0);
         level.getChunkSource().move(p);
     }
 
-    private static void give(ServerPlayer p, Item item, int count) {
+    static void give(ServerPlayer p, Item item, int count) {
         while (count > 0) {
             int n = Math.min(count, item.getDefaultMaxStackSize());
             p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
@@ -262,11 +267,11 @@ public final class WorldSelfTest implements ModInitializer {
         }
     }
 
-    private static int count(ServerPlayer p, Item item) {
+    static int count(ServerPlayer p, Item item) {
         return p.getInventory().countItem(item);
     }
 
-    private static void take(ServerPlayer p, Item item, int n) {
+    static void take(ServerPlayer p, Item item, int n) {
         Inventory inv = p.getInventory();
         for (int i = 0; i < inv.items.size() && n > 0; i++) {
             ItemStack s = inv.items.get(i);
@@ -280,7 +285,7 @@ public final class WorldSelfTest implements ModInitializer {
     }
 
     /** Selects the hotbar slot holding {@code item} (swapping it into the hotbar if needed). */
-    private static ItemStack hold(ServerPlayer p, Item item) {
+    static ItemStack hold(ServerPlayer p, Item item) {
         Inventory inv = p.getInventory();
         int slot = -1;
         for (int i = 0; i < inv.items.size(); i++) {
@@ -298,14 +303,14 @@ public final class WorldSelfTest implements ModInitializer {
     }
 
     /** Right-click with the held item on a block face, exactly as the client's use packet would. */
-    private static InteractionResult useOn(ServerPlayer p, Item item, BlockPos pos, Direction face) {
+    static InteractionResult useOn(ServerPlayer p, Item item, BlockPos pos, Direction face) {
         ItemStack stack = hold(p, item);
         Vec3 hitAt = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
         return stack.useOn(new UseOnContext(p, InteractionHand.MAIN_HAND, new BlockHitResult(hitAt, face, pos, false)));
     }
 
     /** Places a block item on top of {@code ground} (survival placement: consumes the item). */
-    private static void placeOn(ServerPlayer p, Item item, BlockPos ground, Block expected) {
+    static void placeOn(ServerPlayer p, Item item, BlockPos ground, Block expected) {
         int before = count(p, item);
         InteractionResult result = useOn(p, item, ground, Direction.UP);
         check(result.consumesAction(), "placing " + item + " on " + ground + " -> " + result);
@@ -314,7 +319,7 @@ public final class WorldSelfTest implements ModInitializer {
     }
 
     /** Mines a block with whatever the player holds; collects the drops into the inventory. Returns the drops. */
-    private static List<ItemStack> mine(ServerPlayer p, BlockPos pos) {
+    static List<ItemStack> mine(ServerPlayer p, BlockPos pos) {
         ServerLevel level = p.serverLevel();
         check(p.gameMode.destroyBlock(pos), "mining " + level.getBlockState(pos) + " at " + pos);
         List<ItemStack> drops = new ArrayList<>();
@@ -327,7 +332,7 @@ public final class WorldSelfTest implements ModInitializer {
     }
 
     /** Aims at a block and holds right-click with the scanner until the scan completes (the scanner's server logic). */
-    private static void scan(ServerPlayer p, BlockPos target) {
+    static void scan(ServerPlayer p, BlockPos target) {
         p.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(target));
         ItemStack scanner = hold(p, ModItems.SCANNER);
         scanner.use(p.serverLevel(), p, InteractionHand.MAIN_HAND);
@@ -337,16 +342,16 @@ public final class WorldSelfTest implements ModInitializer {
         }
     }
 
-    private static PlayerData data(ServerPlayer p) {
+    static PlayerData data(ServerPlayer p) {
         return p.getAttachedOrCreate(ModAttachments.PLAYER);
     }
 
-    private void craft(String recipe, int times) {
+    void craft(String recipe, int times) {
         for (int i = 0; i < times; i++) Fabrication.craft(pilot, fabricator, recipe);
     }
 
     /** Puts a stack into a menu slot by clicking with it on the cursor, as a player does. Returns what stays on the cursor. */
-    private static ItemStack clickInto(ServerPlayer p, int slot, ItemStack stack) {
+    static ItemStack clickInto(ServerPlayer p, int slot, ItemStack stack) {
         p.containerMenu.setCarried(stack);
         p.containerMenu.clicked(slot, 0, ClickType.PICKUP, p);
         ItemStack left = p.containerMenu.getCarried();
@@ -354,7 +359,7 @@ public final class WorldSelfTest implements ModInitializer {
         return left;
     }
 
-    private static ItemStack takeAll(ServerPlayer p, Item item) {
+    static ItemStack takeAll(ServerPlayer p, Item item) {
         int n = count(p, item);
         take(p, item, n);
         return new ItemStack(item, n);
@@ -879,7 +884,7 @@ public final class WorldSelfTest implements ModInitializer {
         check(r.consumesAction(), "door used: " + r);
     }
 
-    private void writeExpectations() {
+    void writeExpectations() {
         Properties p = new Properties();
         ServerLevel moon = moon();
         HabitatManager manager = HabitatManager.get(moon);
@@ -905,9 +910,9 @@ public final class WorldSelfTest implements ModInitializer {
 
     // ------------------------------------------------------------------ phase 2: after a restart
 
-    private Properties expect;
+    Properties expect;
 
-    private static BlockPos parse(String s) {
+    static BlockPos parse(String s) {
         String[] a = s.split(",\\s*");
         return new BlockPos(Integer.parseInt(a[0].trim()), Integer.parseInt(a[1].trim()), Integer.parseInt(a[2].trim()));
     }

@@ -47,6 +47,20 @@ loom {
             runDir 'build/selftest'
             source sourceSets.gametest
         }
+        selftest3 {
+            server()
+            name 'SelfTest phase 3 (Stage 2 loop on a Stage 1 world)'
+            vmArg '-Dstarhaven.selftest=phase3'
+            runDir 'build/selftest'
+            source sourceSets.gametest
+        }
+        selftest4 {
+            server()
+            name 'SelfTest phase 4 (Stage 2 after restart)'
+            vmArg '-Dstarhaven.selftest=phase4'
+            runDir 'build/selftest'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

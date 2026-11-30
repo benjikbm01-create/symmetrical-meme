@@ -106,6 +106,7 @@ public final class SurvivalTicker {
                 abilities.setFlyingSpeed(speed);
                 player.addTag(EVA_TAG);
                 player.onUpdateAbilities();
+                applyGravity(player);
                 Hints.show(player, "spacewalk");
             }
             player.fallDistance = 0;
@@ -118,6 +119,7 @@ public final class SurvivalTicker {
             }
             abilities.setFlyingSpeed(0.05f);
             player.onUpdateAbilities();
+            applyGravity(player); // gravity plating takes hold the moment you step inside
         }
     }
 

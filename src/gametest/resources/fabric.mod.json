@@ -5,9 +5,19 @@
   "name": "Starhaven tests",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["com.starhaven.test.StarhavenGameTests"],
-    "main": ["com.starhaven.test.WorldSelfTest"],
-    "client": ["com.starhaven.test.ClientShots"]
+    "fabric-gametest": [
+      "com.starhaven.test.StarhavenGameTests",
+      "com.starhaven.test.Stage2GameTests"
+    ],
+    "main": [
+      "com.starhaven.test.WorldSelfTest"
+    ],
+    "client": [
+      "com.starhaven.test.ClientShots"
+    ]
   },
-  "depends": { "starhaven": "*", "fabric-gametest-api-v1": "*" }
+  "depends": {
+    "starhaven": "*",
+    "fabric-gametest-api-v1": "*"
+  }
 }
