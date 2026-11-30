@@ -31,6 +31,7 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
   displays). Preview on `docs/art/contact_sheet.png` before batches. No noise textures, no recolours, no copied assets.
 - Distinguish ✅ implemented from 🛠 planned in all docs; record real test results in `docs/TESTING.md`.
 - Commit locally; **do not push** unless the user asks.
+- **Always commit the built JAR** to `release/starhaven-<version>.jar` (copy it from `build/libs/` after `./gradlew build`).
 
 ## Docs
 `docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`.

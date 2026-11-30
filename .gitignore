@@ -11,4 +11,3 @@ bin/
 remappedSrc/
 __pycache__/
 *.pyc
-release/
