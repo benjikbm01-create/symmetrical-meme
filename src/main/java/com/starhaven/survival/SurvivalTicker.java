@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -194,7 +195,7 @@ public final class SurvivalTicker {
             if (module != null) Hints.show(player, "habitat_no_air");
             if (player.getVehicle() instanceof com.starhaven.oxygen.OxygenReservoir r && r.oxygen() <= 0) Hints.show(player, "craft_no_air");
             Hints.show(player, "vacuum");
-            cold = inCraterShadow(player) || com.starhaven.mars.MarsWorld.cold(player);
+            cold = inCraterShadow(player) || com.starhaven.mars.MarsWorld.cold(player) || extremeTemperature(player);
             float storm = com.starhaven.mars.MarsWeather.intensity(player.serverLevel());
             if (storm > 0.5f) flags |= FLAG_STORM;
             if (!suit) {
@@ -204,7 +205,8 @@ public final class SurvivalTicker {
                 int use = 1;                                   // one O₂ unit a second
                 if (cold && !Suits.has(player, Suits.THERMAL_LINING)) {
                     use = 2;                                   // suit heaters
-                    Hints.show(player, com.starhaven.world.Planets.isMars(player.level()) ? "mars_cold" : "crater_cold");
+                    Hints.show(player, com.starhaven.world.Planets.isMars(player.level()) ? "mars_cold"
+                        : Planets.has(player.level(), com.starhaven.world.Planet.Hazard.HEAT) ? "heat" : "crater_cold");
                 }
                 if (storm > 0.5f && player.server.getTickCount() % 40 < 20) use += Math.max(1, use / 2);   // ×1.5: filters against the dust
                 int missing = Oxygen.consume(player, use);
@@ -223,6 +225,7 @@ public final class SurvivalTicker {
                 }
             }
         }
+        if (!creative) destinationHazards(player, air, suit);
         if (cold) flags |= FLAG_COLD;
         if (com.starhaven.world.Planets.isMars(player.level())) flags |= FLAG_MARS;
         int dose = radiation(player, air);
@@ -252,6 +255,43 @@ public final class SurvivalTicker {
         Hints.show(player, "low_oxygen");
     }
 
+    /**
+     * Stage 4 worlds: scorching (Mercury by day, Venus) or frozen (Mercury's night and shadowed valleys, Europa, Titan,
+     * Enceladus). Either way the suit's climate control doubles its oxygen use unless the Thermal Lining is fitted.
+     */
+    private static boolean extremeTemperature(ServerPlayer player) {
+        var planet = Planets.of(player.level().dimension()).orElse(null);
+        if (planet == null) return false;
+        if (planet == Planets.MERCURY) return true;   // day: heat; night and shadowed valleys: cold
+        return planet.has(com.starhaven.world.Planet.Hazard.HEAT) || planet.has(com.starhaven.world.Planet.Hazard.COLD);
+    }
+
+    /**
+     * Venus' crushing, acidic air and Europa's deep ocean: without the Pressure Layer suit module the pressure hurts and
+     * the acid eats the suit. Underwater a suited astronaut breathes from the suit, never from the water (no drowning).
+     */
+    private static void destinationHazards(ServerPlayer player, Breathing.Air air, boolean suit) {
+        boolean shielded = suit && Suits.has(player, Suits.PRESSURE_LAYER);
+        if (suit && player.isUnderWater() && Oxygen.total(player) > 0) player.setAirSupply(player.getMaxAirSupply());
+        if (air != Breathing.Air.VACUUM || player.getVehicle() != null) return;
+        boolean venus = player.level().dimension().equals(Planets.VENUS_KEY);
+        boolean deep = player.level().dimension().equals(Planets.EUROPA_KEY) && player.isUnderWater() && player.getY() < 20;
+        if (player.level().dimension().equals(Planets.EUROPA_KEY) && player.isInWater() && player.getY() < 12) {
+            com.starhaven.advancement.Milestones.award(player, "europa_ocean");
+        }
+        if ((venus || deep) && !shielded) {
+            hurt(player, venus ? 2.0f : 1.0f);
+            player.displayClientMessage(Component.translatable(venus ? "message.starhaven.venus_pressure" : "message.starhaven.ocean_pressure")
+                .withStyle(ChatFormatting.RED), true);
+            Hints.show(player, venus ? "venus_surface" : "ocean_pressure");
+        }
+        if (venus && suit && !shielded && player.server.getTickCount() % 40 < 20) {
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                player.getItemBySlot(slot).hurtAndBreak(1, player, slot);
+            }
+        }
+    }
+
     /** Deep crater floors on the Moon never see the Sun: bitterly cold. */
     public static boolean inCraterShadow(ServerPlayer player) {
         return player.level().dimension().equals(Planets.MOON_KEY) && player.getY() < MoonTerrain.BASE_HEIGHT - 10;
@@ -262,11 +302,15 @@ public final class SurvivalTicker {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         int dose = data.radiation();
         boolean orbit = Planets.isOrbit(player.level());
-        boolean exposed = (orbit || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
+        boolean belts = Planets.has(player.level(), com.starhaven.world.Planet.Hazard.RADIATION);
+        boolean exposed = (orbit || belts || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
+        // Jupiter's belts reach into habitats without Radiation Lining (and into an unshielded ship)
+        if (belts && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
         int next = dose;
         if (exposed) {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
-            int period = (orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
+            int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
+            if (belts && air == Breathing.Air.HABITAT) period = 40;
             if (player.server.getTickCount() % period < 20) next = dose + 1;
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
@@ -281,6 +325,12 @@ public final class SurvivalTicker {
             }
         }
         return next;
+    }
+
+    private static boolean habitatLined(ServerPlayer player) {
+        var habitats = HabitatManager.get(player.serverLevel());
+        var m = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
+        return m == null || HabitatManager.allHave(habitats.habitat(m), com.starhaven.habitat.HabitatModule.Plating.RADIATION);
     }
 
     /** Helmet lamp: lights dark places away from Earth (night vision while it is dark around you). */

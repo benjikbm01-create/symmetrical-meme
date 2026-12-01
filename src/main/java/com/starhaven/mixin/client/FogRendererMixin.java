@@ -23,8 +23,19 @@ public abstract class FogRendererMixin {
     @Inject(method = "setupFog", at = @At("TAIL"))
     private static void starhaven$marsFog(Camera camera, FogRenderer.FogMode mode, float far, boolean thick, float partialTick, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !mc.level.dimension().equals(Planets.MARS_KEY) || mode != FogRenderer.FogMode.FOG_TERRAIN
-            || camera.getFluidInCamera() != FogType.NONE) return;
+        if (mc.level == null || mode != FogRenderer.FogMode.FOG_TERRAIN || camera.getFluidInCamera() != FogType.NONE) return;
+        // Stage 4: Venus' thick amber overcast and Titan's orange haze close the view in
+        if (mc.level.dimension().equals(Planets.VENUS_KEY)) {
+            RenderSystem.setShaderFogStart(Math.min(far, 8f));
+            RenderSystem.setShaderFogEnd(Math.min(far, 72f));
+            return;
+        }
+        if (mc.level.dimension().equals(Planets.TITAN_KEY)) {
+            RenderSystem.setShaderFogStart(Math.min(far, 16f));
+            RenderSystem.setShaderFogEnd(Math.min(far, 120f));
+            return;
+        }
+        if (!mc.level.dimension().equals(Planets.MARS_KEY)) return;
         float storm = ClientWeatherView.intensity();
         // clear weather: only a light haze in the last quarter of the view distance; a storm closes in to ~22 blocks
         float end = Mth.lerp(storm, far, Math.min(far, 22f));

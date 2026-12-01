@@ -49,6 +49,7 @@ public class OxygenRefillStationBlockEntity extends BlockEntity implements Oxyge
         if (moved <= 0) return Component.translatable("message.starhaven.refill_full", Oxygen.time(Oxygen.total(player))).withStyle(ChatFormatting.GREEN);
         ModSounds.play(level, worldPosition, ModSounds.OXYGEN_REFILL, 0.7f, 1f);
         com.starhaven.guide.Hints.show(player, "refill_station");
+        com.starhaven.advancement.Milestones.award(player, "finite_oxygen");
         return Component.translatable("message.starhaven.refill_done", moved, Oxygen.time(Oxygen.total(player)), String.format("%,d", lastNetwork))
             .withStyle(ChatFormatting.GREEN);
     }

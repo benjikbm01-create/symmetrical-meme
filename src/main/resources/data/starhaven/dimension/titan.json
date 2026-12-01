@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:titan",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:titan",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:titan"
+    }
+  }
+}

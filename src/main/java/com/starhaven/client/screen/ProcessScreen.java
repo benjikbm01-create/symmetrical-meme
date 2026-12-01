@@ -79,12 +79,16 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return "water_extractor";
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return "atmospheric_processor";
         if (menu.getType() == ModMenus.FUEL_CELL) return "fuel_cell_generator";
+        if (menu.getType() == ModMenus.ASTEROID_DRILL) return "asteroid_drill";
+        if (menu.getType() == ModMenus.METHANE_HARVESTER) return "methane_harvester";
         return null;
     }
 
     private String[] stage3Statuses() {
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return com.starhaven.machine.WaterExtractorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return com.starhaven.machine.AtmosphericProcessorBlockEntity.STATUSES;
+        if (menu.getType() == ModMenus.ASTEROID_DRILL) return com.starhaven.destination.AsteroidDrillBlockEntity.STATUSES;
+        if (menu.getType() == ModMenus.METHANE_HARVESTER) return com.starhaven.destination.MethaneHarvesterBlockEntity.STATUSES;
         return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
     }
 

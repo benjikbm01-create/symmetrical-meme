@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:jupiter_orbit",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "starhaven:jupiter_orbit",
+      "layers": [],
+      "lakes": false,
+      "features": true,
+      "structure_overrides": []
+    }
+  }
+}

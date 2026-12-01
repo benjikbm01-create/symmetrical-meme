@@ -111,6 +111,14 @@ public final class Sites {
             case CARGO -> ModItems.VEHICLE_BAY_SCHEMATICS;
             case SHELTER -> ModItems.EMERGENCY_SHELTER_PACK;
             case LAB -> ModItems.ATMOSPHERIC_SAMPLE;
+            case HELIOS -> ModItems.THERMAL_SURVEY_DATA;
+            case VENERA -> ModItems.PROBE_TELEMETRY;
+            case PROSPECTOR -> ModItems.MINING_SURVEY_LOG;
+            case MAGNETOSPHERE -> ModItems.MAGNETOSPHERE_DATA;
+            case ABYSSAL -> ModItems.OCEAN_SAMPLES;
+            case RING_BUOY -> ModItems.RING_PARTICLE_DATA;
+            case METHANE_RIG -> ModItems.HYDROCARBON_SAMPLES;
+            case PLUME -> ModItems.PLUME_CRYSTAL;
         };
         int count = state.getValue(DataTerminal.KIND) == com.starhaven.block.InteractiveBlocks.SiteKind.LAB ? 2 : 1;
         level.setBlockAndUpdate(pos, state.setValue(DataTerminal.LOOTED, true));
@@ -120,7 +128,10 @@ public final class Sites {
         player.getInventory().placeItemBackInInventory(reward);
         if (com.starhaven.world.Planets.isMars(level)) com.starhaven.advancement.Milestones.award(player, "mars_site");
         int cx = Math.floorDiv(pos.getX(), 16) * 16 + 8, cz = Math.floorDiv(pos.getZ(), 16) * 16 + 8;
-        Discoveries.unlock(player, com.starhaven.world.Planets.isMars(level) ? "mars_site_" + cx + "_" + cz : visitedId(cx, cz));
+        boolean stage4 = state.getValue(DataTerminal.KIND).ordinal() >= com.starhaven.block.InteractiveBlocks.SiteKind.HELIOS.ordinal();
+        if (stage4) com.starhaven.advancement.Milestones.award(player, "stage4_site");
+        Discoveries.unlock(player, com.starhaven.world.Planets.isMars(level) ? "mars_site_" + cx + "_" + cz
+            : stage4 ? com.starhaven.destination.DestinationSites.visitedId(level, cx, cz) : visitedId(cx, cz));
         Discoveries.discover(player, Discoveries.TERMINAL);
         ModSounds.play(level, pos, ModSounds.DISCOVERY, 1f, 1f);
         player.displayClientMessage(Component.translatable("message.starhaven.terminal_" + state.getValue(DataTerminal.KIND).getSerializedName())

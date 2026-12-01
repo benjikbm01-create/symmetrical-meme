@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:magnetosphere_data"
+    },
+    "title": {
+      "translate": "advancements.starhaven.jupiter.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.jupiter.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:asteroid_belt"
+}

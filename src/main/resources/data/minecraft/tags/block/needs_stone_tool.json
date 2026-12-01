@@ -5,6 +5,8 @@
     "starhaven:anorthosite",
     "starhaven:weathered_hull",
     "starhaven:hematite_ore",
-    "starhaven:subsurface_ice"
+    "starhaven:subsurface_ice",
+    "starhaven:vent_sulfide_ore",
+    "starhaven:metallic_asteroid"
   ]
 }

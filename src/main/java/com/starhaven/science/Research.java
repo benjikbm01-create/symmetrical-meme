@@ -27,7 +27,18 @@ public enum Research {
     WATER_PROSPECTING(() -> ModItems.SURVEY_RECORDS, 1, List.of()),
     ATMOSPHERIC_CHEMISTRY(() -> ModItems.ATMOSPHERIC_SAMPLE, 1, List.of()),
     VEHICLE_LOGISTICS(() -> ModItems.VEHICLE_BAY_SCHEMATICS, 1, List.of("research_rover_systems")),
-    EXOSUIT_ENGINEERING(() -> ModItems.EXOSUIT_ACTUATOR_DATA, 1, List.of("research_rover_systems"));
+    EXOSUIT_ENGINEERING(() -> ModItems.EXOSUIT_ACTUATOR_DATA, 1, List.of("research_rover_systems")),
+    // Stage 4: the solar system. Each destination's abandoned site holds one sample (one site per 320-block cell,
+    // always one near the origin); iridium comes from metallic asteroids.
+    EXTREME_ENVIRONMENTS(() -> ModItems.THERMAL_SURVEY_DATA, 1, List.of()),
+    PRESSURE_ENGINEERING(() -> ModItems.PROBE_TELEMETRY, 1, List.of("research_extreme_environments")),
+    ASTEROID_MINING(() -> ModItems.MINING_SURVEY_LOG, 1, List.of()),
+    DEEP_SPACE_PROPULSION(() -> ModItems.RAW_IRIDIUM, 2, List.of("research_deep_space")),
+    JOVIAN_RADIATION(() -> ModItems.MAGNETOSPHERE_DATA, 1, List.of()),
+    OCEANOGRAPHY(() -> ModItems.OCEAN_SAMPLES, 1, List.of("research_pressure_engineering")),
+    RING_DYNAMICS(() -> ModItems.RING_PARTICLE_DATA, 1, List.of()),
+    HYDROCARBON_CHEMISTRY(() -> ModItems.HYDROCARBON_SAMPLES, 1, List.of()),
+    CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of());
 
     private final Supplier<Item> sample;
     public final int samples;

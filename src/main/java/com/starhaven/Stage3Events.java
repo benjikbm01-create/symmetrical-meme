@@ -58,6 +58,20 @@ public final class Stage3Events {
                 com.starhaven.mars.MarsWeather.get(to).sync(to);
             }
             if (to.dimension().equals(Planets.MARS_ORBIT_KEY)) com.starhaven.advancement.Milestones.award(player, "mars_orbit");
+            // Stage 4: one advancement and one arrival hint per destination
+            Planets.of(to.dimension()).ifPresent(p -> {
+                com.starhaven.discovery.Discoveries.unlock(player, "visited_" + p.id());
+                String adv = switch (p.id()) {
+                    case "jupiter_orbit" -> "jupiter";
+                    case "saturn_orbit" -> "saturn";
+                    case "mercury", "venus", "asteroid_belt", "europa", "titan", "enceladus" -> p.id();
+                    default -> null;
+                };
+                if (adv != null) {
+                    com.starhaven.advancement.Milestones.award(player, adv);
+                    com.starhaven.guide.Hints.show(player, "arrive_" + p.id());
+                }
+            });
         });
     }
 

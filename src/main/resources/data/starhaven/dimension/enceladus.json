@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:enceladus",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:enceladus",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:enceladus"
+    }
+  }
+}

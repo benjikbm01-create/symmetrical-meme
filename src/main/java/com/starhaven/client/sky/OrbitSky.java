@@ -59,6 +59,7 @@ public final class OrbitSky {
         else if (place.equals("earth_orbit") || place.equals("earth")) render(context, "earth_orbit");
         else if (place.equals("lunar_orbit") || place.equals("moon")) render(context, "lunar_orbit");
         else if (place.equals("mars_orbit") || place.equals("mars")) render(context, "mars_orbit");
+        else if (com.starhaven.client.sky.celestial.SkyProfiles.get(place) != null) render(context, place);   // Stage 4 places
         else render(context, "");
     }
 

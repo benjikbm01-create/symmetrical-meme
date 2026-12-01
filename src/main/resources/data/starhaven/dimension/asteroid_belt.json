@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:asteroid_belt",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:asteroid_belt",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:asteroid_belt"
+    }
+  }
+}

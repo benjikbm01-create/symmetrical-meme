@@ -6,6 +6,13 @@
     "starhaven:mars_regolith",
     "starhaven:mars_dust",
     "starhaven:volcanic_cinder",
-    "starhaven:ferric_clay"
+    "starhaven:ferric_clay",
+    "starhaven:mercury_regolith",
+    "starhaven:venus_regolith",
+    "starhaven:europa_frost",
+    "starhaven:europa_silt",
+    "starhaven:tholin_sand",
+    "starhaven:titan_pebbles",
+    "starhaven:enceladus_snow"
   ]
 }

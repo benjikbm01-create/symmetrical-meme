@@ -22,6 +22,26 @@ public final class HabitatModule {
     int cycle;
     /** A station's core deck: cannot be taken down with the builder. */
     public boolean locked;
+    /** Specialisations fitted to this module (bit per {@link Plating}). */
+    int plating;
+
+    /** Habitat specialisations: what a module needs to stand up to a destination. */
+    public enum Plating {
+        /** Heat/cold: without it, life support works twice as hard on Mercury, Venus, Europa, Titan and Enceladus. */
+        INSULATION,
+        /** Radiation: without it, Jupiter's belts reach the crew even inside (Jupiter orbit, Europa). */
+        RADIATION,
+        /** Pressure: without it, a module is crushed on Venus or under Europa's ocean. */
+        PRESSURE;
+
+        public int bit() {
+            return 1 << ordinal();
+        }
+    }
+
+    public boolean has(Plating p) {
+        return (plating & p.bit()) != 0;
+    }
 
     HabitatModule(int id, ModuleType type, int rotation, BlockPos min) {
         this.id = id;
@@ -106,6 +126,7 @@ public final class HabitatModule {
         t.putBoolean("Breached", breached);
         t.putInt("Cycle", cycle);
         t.putBoolean("Locked", locked);
+        t.putInt("Plating", plating);
         return t;
     }
 
@@ -118,6 +139,7 @@ public final class HabitatModule {
         m.breached = t.getBoolean("Breached");
         m.cycle = t.getInt("Cycle");
         m.locked = t.getBoolean("Locked");
+        m.plating = t.getInt("Plating");
         return m;
     }
 }

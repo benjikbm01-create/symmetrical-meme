@@ -32,6 +32,7 @@ public final class LandingSites {
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                     if (y <= level.getMinBuildHeight() + 1) continue;
                     if (!level.getFluidState(new BlockPos(x, y - 1, z)).isEmpty()) continue;
+                    if (level.getBlockState(new BlockPos(x, y - 1, z)).is(com.starhaven.registry.ModBlocks.LIQUID_METHANE)) continue;
                     if (spread < bestSpread) {
                         bestSpread = spread;
                         best = new BlockPos(x, y, z);

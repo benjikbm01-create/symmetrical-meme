@@ -34,6 +34,11 @@ public final class ModMenus {
         (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.FUEL_CELL, id, inv, 1,
             com.starhaven.machine.FuelCellBlockEntity::accepts), FeatureFlags.VANILLA_SET));
 
+    public static final MenuType<com.starhaven.machine.ProcessMenu> ASTEROID_DRILL = register("asteroid_drill", new MenuType<>(
+        (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ASTEROID_DRILL, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> METHANE_HARVESTER = register("methane_harvester", new MenuType<>(
+        (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.METHANE_HARVESTER, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+
     private ModMenus() {}
 
     private static <T extends net.minecraft.world.inventory.AbstractContainerMenu> MenuType<T> register(String name, MenuType<T> type) {

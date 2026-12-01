@@ -114,7 +114,9 @@ public final class InteractiveBlocks {
 
     /** What an abandoned site's terminal holds. */
     public enum SiteKind implements StringRepresentable {
-        PROBE, ROVER, OUTPOST, SURVEY, MINING, CARGO, SHELTER, LAB;
+        PROBE, ROVER, OUTPOST, SURVEY, MINING, CARGO, SHELTER, LAB,
+        // Stage 4: one site per destination
+        HELIOS, VENERA, PROSPECTOR, MAGNETOSPHERE, ABYSSAL, RING_BUOY, METHANE_RIG, PLUME;
 
         @Override
         public String getSerializedName() {

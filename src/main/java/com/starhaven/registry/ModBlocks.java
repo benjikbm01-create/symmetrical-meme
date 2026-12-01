@@ -189,6 +189,65 @@ public final class ModBlocks {
     public static final Block OXYGEN_REFILL_STATION = register("oxygen_refill_station", new com.starhaven.oxygen.OxygenRefillStationBlock(
         machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2)));
 
+    // Stage 4: destinations
+    private static BlockBehaviour.Properties rock(MapColor c, float hardness) {
+        return BlockBehaviour.Properties.of().mapColor(c).strength(hardness, 6f).requiresCorrectToolForDrops().sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties soft(MapColor c, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(c).strength(0.6f).sound(sound);
+    }
+
+    // Mercury
+    public static final Block MERCURY_REGOLITH = register("mercury_regolith", new Block(soft(MapColor.COLOR_GRAY, SoundType.SAND)));
+    public static final Block MERCURY_ROCK = register("mercury_rock", new Block(rock(MapColor.COLOR_BROWN, 1.8f)));
+    public static final Block MERCURY_HOLLOWS = register("mercury_hollows", new Block(rock(MapColor.ICE, 1.2f).sound(SoundType.CALCITE)));
+    public static final Block IMPACT_GLASS = register("impact_glass", new Block(rock(MapColor.COLOR_BLACK, 1.5f).sound(SoundType.GLASS)));
+    // Venus
+    public static final Block VENUS_REGOLITH = register("venus_regolith", new Block(soft(MapColor.TERRACOTTA_BROWN, SoundType.GRAVEL)));
+    public static final Block VENUS_BASALT = register("venus_basalt", new Block(rock(MapColor.COLOR_BLACK, 2.0f).sound(SoundType.BASALT)));
+    public static final Block SULFUR_CRUST = register("sulfur_crust", new DropExperienceBlock(UniformInt.of(0, 2), rock(MapColor.COLOR_YELLOW, 1.0f)
+        .sound(SoundType.CALCITE)));
+    public static final Block VENUS_TESSERA = register("venus_tessera", new Block(rock(MapColor.TERRACOTTA_LIGHT_GRAY, 2.2f)));
+    // Asteroid belt
+    public static final Block ASTEROID_ROCK = register("asteroid_rock", new Block(rock(MapColor.COLOR_BLACK, 1.6f).sound(SoundType.DEEPSLATE)));
+    public static final Block METALLIC_ASTEROID = register("metallic_asteroid", new Block(rock(MapColor.METAL, 3.0f).sound(SoundType.METAL)));
+    public static final Block IRIDIUM_ORE = register("iridium_ore", new DropExperienceBlock(UniformInt.of(2, 4), rock(MapColor.METAL, 4.0f)
+        .sound(SoundType.METAL)));
+    public static final Block ASTEROID_ICE = register("asteroid_ice", new DropExperienceBlock(UniformInt.of(0, 1), rock(MapColor.ICE, 1.0f)
+        .sound(SoundType.GLASS)));
+    // Europa
+    public static final Block EUROPA_ICE = register("europa_ice", new Block(rock(MapColor.SNOW, 1.4f).sound(SoundType.GLASS)));
+    public static final Block EUROPA_CHAOS_ICE = register("europa_chaos_ice", new Block(rock(MapColor.TERRACOTTA_ORANGE, 1.4f).sound(SoundType.GLASS)));
+    public static final Block EUROPA_FROST = register("europa_frost", new Block(soft(MapColor.SNOW, SoundType.SNOW).strength(0.3f)));
+    public static final Block EUROPA_SILT = register("europa_silt", new Block(soft(MapColor.COLOR_GRAY, SoundType.MUD)));
+    public static final Block VENT_ROCK = register("vent_rock", new Block(rock(MapColor.COLOR_BLACK, 1.8f).sound(SoundType.BASALT)));
+    public static final Block HYDROTHERMAL_VENT = register("hydrothermal_vent", new com.starhaven.destination.VentBlock(
+        com.starhaven.destination.VentBlock.Kind.HYDROTHERMAL, rock(MapColor.COLOR_ORANGE, 1.8f).sound(SoundType.BASALT).lightLevel(s -> 8)));
+    public static final Block VENT_SULFIDE_ORE = register("vent_sulfide_ore", new DropExperienceBlock(UniformInt.of(1, 3), rock(MapColor.GOLD, 2.5f)
+        .sound(SoundType.BASALT)));
+    // Saturn orbit
+    public static final Block RING_ICE = register("ring_ice", new DropExperienceBlock(UniformInt.of(0, 1), rock(MapColor.ICE, 0.9f).sound(SoundType.GLASS)));
+    // Titan
+    public static final Block THOLIN_SAND = register("tholin_sand", new net.minecraft.world.level.block.ColoredFallingBlock(
+        new net.minecraft.util.ColorRGBA(0x6B4220), soft(MapColor.TERRACOTTA_BROWN, SoundType.SAND).strength(0.5f)));
+    public static final Block TITAN_BEDROCK_ICE = register("titan_bedrock_ice", new Block(rock(MapColor.COLOR_LIGHT_BLUE, 2.2f).sound(SoundType.GLASS)));
+    public static final Block TITAN_PEBBLES = register("titan_pebbles", new Block(soft(MapColor.TERRACOTTA_BROWN, SoundType.GRAVEL)));
+    public static final Block LIQUID_METHANE = register("liquid_methane", new com.starhaven.destination.LiquidMethaneBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BLACK).strength(100f).noLootTable().noOcclusion().replaceable()
+            .sound(SoundType.EMPTY).isViewBlocking((st, l, p) -> false).isSuffocating((st, l, p) -> false)));
+    // Enceladus
+    public static final Block ENCELADUS_SNOW = register("enceladus_snow", new Block(soft(MapColor.SNOW, SoundType.SNOW).strength(0.3f)));
+    public static final Block ENCELADUS_ICE = register("enceladus_ice", new Block(rock(MapColor.ICE, 1.3f).sound(SoundType.GLASS)));
+    public static final Block TIGER_STRIPE_ICE = register("tiger_stripe_ice", new Block(rock(MapColor.COLOR_BLUE, 1.5f).sound(SoundType.GLASS)));
+    public static final Block GEYSER_VENT = register("geyser_vent", new com.starhaven.destination.GeyserVentBlock(
+        rock(MapColor.COLOR_BLUE, 1.5f).sound(SoundType.GLASS).lightLevel(s -> 3)));
+    // Stage 4 machines
+    public static final Block ASTEROID_DRILL = register("asteroid_drill", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 9 : 0),
+        com.starhaven.destination.AsteroidDrillBlockEntity::new, () -> ModBlockEntities.ASTEROID_DRILL));
+    public static final Block METHANE_HARVESTER = register("methane_harvester", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
+        com.starhaven.destination.MethaneHarvesterBlockEntity::new, () -> ModBlockEntities.METHANE_HARVESTER));
+
     private ModBlocks() {}
 
     /** A block of a habitat module: Stage 1 hull family or one of its Stage 3.5 variants. */

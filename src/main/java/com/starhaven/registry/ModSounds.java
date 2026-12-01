@@ -48,6 +48,22 @@ public final class ModSounds {
     public static final SoundEvent BEACON_PLACE = register("beacon.place");
     // Stage 4
     public static final SoundEvent OXYGEN_REFILL = register("oxygen.refill");
+    public static final SoundEvent OXYGEN_LEAK = register("oxygen.hiss_leak");
+    public static final SoundEvent GEYSER_BURST = register("geyser.burst");
+    public static final SoundEvent ASTEROID_DRILL = register("drill.asteroid");
+    public static final SoundEvent SUBMARINE_MOTOR = register("submarine.motor");
+    public static final SoundEvent SUBMARINE_SONAR = register("submarine.sonar");
+    public static final SoundEvent VENUS_WIND = register("venus.wind");
+    public static final SoundEvent EUROPA_ICE_CREAK = register("europa.ice_creak");
+    public static final SoundEvent MUSIC_MERCURY = register("music.mercury");
+    public static final SoundEvent MUSIC_VENUS = register("music.venus");
+    public static final SoundEvent MUSIC_ASTEROID_BELT = register("music.asteroid_belt");
+    public static final SoundEvent MUSIC_JUPITER = register("music.jupiter");
+    public static final SoundEvent MUSIC_EUROPA = register("music.europa");
+    public static final SoundEvent MUSIC_EUROPA_OCEAN = register("music.europa_ocean");
+    public static final SoundEvent MUSIC_SATURN = register("music.saturn");
+    public static final SoundEvent MUSIC_TITAN = register("music.titan");
+    public static final SoundEvent MUSIC_ENCELADUS = register("music.enceladus");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS = registerHolder("music.mars");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS_STORM = registerHolder("music.mars_storm");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS_HABITAT = registerHolder("music.mars_habitat");

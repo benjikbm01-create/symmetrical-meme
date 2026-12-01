@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:geyser_vent"
+    },
+    "title": {
+      "translate": "advancements.starhaven.enceladus.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.enceladus.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:saturn"
+}

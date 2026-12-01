@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:tholin_sand"
+    },
+    "title": {
+      "translate": "advancements.starhaven.titan.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.titan.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:saturn"
+}

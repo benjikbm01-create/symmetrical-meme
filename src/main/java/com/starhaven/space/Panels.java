@@ -168,6 +168,13 @@ public final class Panels {
             options.add(x);
         }
         t.put("options", options);
+        ListTag visited = new ListTag();
+        for (com.starhaven.world.Planet pl : com.starhaven.world.Planets.ALL) {
+            if (pl == com.starhaven.world.Planets.EARTH || com.starhaven.discovery.Discoveries.knows(player, "visited_" + pl.id())) {
+                visited.add(net.minecraft.nbt.StringTag.valueOf(pl.id()));
+            }
+        }
+        t.put("visited", visited);
         ListTag stations = new ListTag();
         for (Station st : SpaceData.get(player.server).stations()) {
             CompoundTag x = new CompoundTag();

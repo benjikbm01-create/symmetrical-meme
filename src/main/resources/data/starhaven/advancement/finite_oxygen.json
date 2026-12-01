@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:oxygen_refill_station"
+    },
+    "title": {
+      "translate": "advancements.starhaven.finite_oxygen.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.finite_oxygen.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:moon"
+}

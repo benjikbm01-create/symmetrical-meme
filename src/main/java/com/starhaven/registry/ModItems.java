@@ -196,6 +196,56 @@ public final class ModItems {
     public static final Item UPGRADE_RADIATION_SHIELDING = upgrade("upgrade_radiation_shielding");
     public static final Item UPGRADE_PRESSURE_HULL = upgrade("upgrade_pressure_hull");
     public static final Item UPGRADE_DEEP_SPACE_DRIVE = upgrade("upgrade_deep_space_drive");
+    // Stage 4: destinations
+    public static final Item MERCURY_REGOLITH = block(ModBlocks.MERCURY_REGOLITH);
+    public static final Item MERCURY_ROCK = block(ModBlocks.MERCURY_ROCK);
+    public static final Item MERCURY_HOLLOWS = block(ModBlocks.MERCURY_HOLLOWS);
+    public static final Item IMPACT_GLASS = block(ModBlocks.IMPACT_GLASS);
+    public static final Item VENUS_REGOLITH = block(ModBlocks.VENUS_REGOLITH);
+    public static final Item VENUS_BASALT = block(ModBlocks.VENUS_BASALT);
+    public static final Item SULFUR_CRUST = block(ModBlocks.SULFUR_CRUST);
+    public static final Item VENUS_TESSERA = block(ModBlocks.VENUS_TESSERA);
+    public static final Item ASTEROID_ROCK = block(ModBlocks.ASTEROID_ROCK);
+    public static final Item METALLIC_ASTEROID = block(ModBlocks.METALLIC_ASTEROID);
+    public static final Item IRIDIUM_ORE = block(ModBlocks.IRIDIUM_ORE);
+    public static final Item ASTEROID_ICE = block(ModBlocks.ASTEROID_ICE);
+    public static final Item EUROPA_ICE = block(ModBlocks.EUROPA_ICE);
+    public static final Item EUROPA_CHAOS_ICE = block(ModBlocks.EUROPA_CHAOS_ICE);
+    public static final Item EUROPA_FROST = block(ModBlocks.EUROPA_FROST);
+    public static final Item EUROPA_SILT = block(ModBlocks.EUROPA_SILT);
+    public static final Item VENT_ROCK = block(ModBlocks.VENT_ROCK);
+    public static final Item HYDROTHERMAL_VENT = block(ModBlocks.HYDROTHERMAL_VENT);
+    public static final Item VENT_SULFIDE_ORE = block(ModBlocks.VENT_SULFIDE_ORE);
+    public static final Item RING_ICE = block(ModBlocks.RING_ICE);
+    public static final Item THOLIN_SAND = block(ModBlocks.THOLIN_SAND);
+    public static final Item TITAN_BEDROCK_ICE = block(ModBlocks.TITAN_BEDROCK_ICE);
+    public static final Item TITAN_PEBBLES = block(ModBlocks.TITAN_PEBBLES);
+    public static final Item ENCELADUS_SNOW = block(ModBlocks.ENCELADUS_SNOW);
+    public static final Item ENCELADUS_ICE = block(ModBlocks.ENCELADUS_ICE);
+    public static final Item TIGER_STRIPE_ICE = block(ModBlocks.TIGER_STRIPE_ICE);
+    public static final Item GEYSER_VENT = block(ModBlocks.GEYSER_VENT);
+    public static final Item ASTEROID_DRILL = block(ModBlocks.ASTEROID_DRILL);
+    public static final Item METHANE_HARVESTER = block(ModBlocks.METHANE_HARVESTER);
+    public static final Item RAW_IRIDIUM = simple("raw_iridium");
+    public static final Item IRIDIUM_INGOT = simple("iridium_ingot");
+    public static final Item SULFUR = simple("sulfur");
+    public static final Item PRESSURE_CERAMIC = simple("pressure_ceramic");
+    public static final Item VENT_MINERALS = simple("vent_minerals", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item THERMAL_SURVEY_DATA = simple("thermal_survey_data", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item PROBE_TELEMETRY = simple("probe_telemetry", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item MINING_SURVEY_LOG = simple("mining_survey_log", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item MAGNETOSPHERE_DATA = simple("magnetosphere_data", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item OCEAN_SAMPLES = simple("ocean_samples", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item RING_PARTICLE_DATA = simple("ring_particle_data", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item HYDROCARBON_SAMPLES = simple("hydrocarbon_samples", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item PLUME_CRYSTAL = simple("plume_crystal", new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final Item SUIT_PRESSURE_LAYER = suitModule("suit_pressure_layer");
+    public static final Item HABITAT_INSULATION = register("habitat_insulation", new com.starhaven.habitat.HabitatPlatingItem(
+        com.starhaven.habitat.HabitatModule.Plating.INSULATION, new Item.Properties().stacksTo(16)));
+    public static final Item HABITAT_RADIATION_LINING = register("habitat_radiation_lining", new com.starhaven.habitat.HabitatPlatingItem(
+        com.starhaven.habitat.HabitatModule.Plating.RADIATION, new Item.Properties().stacksTo(16)));
+    public static final Item HABITAT_PRESSURE_PLATING = register("habitat_pressure_plating", new com.starhaven.habitat.HabitatPlatingItem(
+        com.starhaven.habitat.HabitatModule.Plating.PRESSURE, new Item.Properties().stacksTo(16)));
     public static final Item OXYGEN_CANDLE = register("oxygen_candle", new com.starhaven.item.OxygenCandleItem(new Item.Properties().stacksTo(8)));
 
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("main"),

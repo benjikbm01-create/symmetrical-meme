@@ -61,6 +61,13 @@ public final class ModBlockEntities {
     public static final BlockEntityType<com.starhaven.oxygen.OxygenRefillStationBlockEntity> OXYGEN_REFILL_STATION = type("oxygen_refill_station",
         com.starhaven.oxygen.OxygenRefillStationBlockEntity::new, ModBlocks.OXYGEN_REFILL_STATION);
 
+    public static final BlockEntityType<com.starhaven.destination.GeyserVentBlock.Entity> GEYSER_VENT = type("geyser_vent",
+        com.starhaven.destination.GeyserVentBlock.Entity::new, ModBlocks.GEYSER_VENT);
+    public static final BlockEntityType<com.starhaven.destination.AsteroidDrillBlockEntity> ASTEROID_DRILL = type("asteroid_drill",
+        com.starhaven.destination.AsteroidDrillBlockEntity::new, ModBlocks.ASTEROID_DRILL);
+    public static final BlockEntityType<com.starhaven.destination.MethaneHarvesterBlockEntity> METHANE_HARVESTER = type("methane_harvester",
+        com.starhaven.destination.MethaneHarvesterBlockEntity::new, ModBlocks.METHANE_HARVESTER);
+
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> type(String name,
             BlockEntityType.BlockEntitySupplier<T> factory, net.minecraft.world.level.block.Block block) {
         return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id(name), BlockEntityType.Builder.of(factory, block).build(null));

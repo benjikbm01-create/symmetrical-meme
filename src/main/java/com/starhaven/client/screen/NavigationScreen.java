@@ -38,10 +38,13 @@ public class NavigationScreen extends PanelScreen {
     private String focus;
     private String chosen = "";
     private Button launch;
+    /** The map shows the whole solar system (true) or the Earth–Moon–Mars neighbourhood (false). */
+    private boolean solar;
 
     public NavigationScreen(CompoundTag data) {
         super(Component.translatable("screen.starhaven.navigation", data.getString("name")), Panels.NAV, data, W, H);
         focus = defaultFocus();
+        solar = !inner(data.getString("here"));
     }
 
     private String defaultFocus() {
@@ -76,6 +79,10 @@ public class NavigationScreen extends PanelScreen {
         }
         launch = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.launch"), b -> act("launch", chosen))
             .bounds(left + W - 84, top + H - 26, 76, 18).build());
+        addRenderableWidget(Button.builder(Component.translatable(solar ? "nav.starhaven.view_inner" : "nav.starhaven.view_solar"), b -> {
+            solar = !solar;
+            rebuildWidgets();
+        }).bounds(mapX() + MAP - 70, mapY() + 2, 68, 12).build());
         refreshButton();
     }
 
@@ -111,6 +118,120 @@ public class NavigationScreen extends PanelScreen {
         return switch (body) { case "earth" -> Planets.EARTH_ORBIT.id(); case "mars" -> Planets.MARS_ORBIT.id(); default -> Planets.LUNAR_ORBIT.id(); };
     }
 
+    /** Earth, the Moon and Mars (and their orbits) are drawn on the close map; everything else on the solar map. */
+    private static boolean inner(String planetId) {
+        return Planets.byId(planetId).map(p -> p.system().equals("earth") || p.system().equals("mars")).orElse(true);
+    }
+
+    // ------------------------------------------------------------------ solar-system map
+
+    /** A clickable place on the solar map: centre (map-relative), radius, colour, and the place it selects. */
+    private record Spot(String place, int x, int y, int r, int colour) {}
+
+    private static final List<Spot> SPOTS = List.of(
+        new Spot("mercury", 26, 96, 3, 0xFF9C8F86),
+        new Spot("venus", 44, 116, 5, 0xFFE3B96A),
+        new Spot("earth", 66, 90, 5, 0xFF3D7FD1),
+        new Spot("moon", 74, 82, 2, 0xFFB8BDC4),
+        new Spot("mars", 88, 120, 4, 0xFFC1663B),
+        new Spot("asteroid_belt", 108, 100, 6, 0xFF8D8378),
+        new Spot("jupiter_orbit", 133, 84, 11, 0xFFD8A877),
+        new Spot("europa", 149, 100, 2, 0xFFD9CFC0),
+        new Spot("saturn_orbit", 160, 130, 9, 0xFFE5CD94),
+        new Spot("titan", 147, 148, 3, 0xFFD49A4A),
+        new Spot("enceladus", 172, 113, 2, 0xFFF2F6F8));
+
+    /** Green: a route is open now; orange: known but something is missing (requirements, fuel); grey: nothing. */
+    private int reach(String place) {
+        List<CompoundTag> list = options(place);
+        if (list.isEmpty()) return 0xFF5C6B78;
+        for (CompoundTag o : list) if (!o.contains("problem")) return UiTheme.GO;
+        return UiTheme.ORANGE;
+    }
+
+    private boolean visited(String place) {
+        for (Tag t : data.getList("visited", Tag.TAG_STRING)) if (t.getAsString().equals(place)) return true;
+        return false;
+    }
+
+    private void drawSolar(GuiGraphics g, int mouseX, int mouseY, long time) {
+        int ox = mapX(), oy = mapY();
+        // the Sun's edge and its glow at the left of the chart
+        for (int r = 30; r > 0; r -= 3) {
+            int a = (int) (0x50 * (1 - r / 30.0)) + 0x10;
+            UiTheme.disc(g, ox, oy + 104, r + 8, (a << 24) | 0xFFC060);
+        }
+        UiTheme.disc(g, ox, oy + 104, 12, 0xFFFFE6A0);
+        // orbit arcs, faint
+        for (Spot s : SPOTS) {
+            if (s.place().equals("moon") || s.place().equals("europa") || s.place().equals("titan") || s.place().equals("enceladus")) continue;
+            int rr = s.x();
+            for (int a = -40; a <= 40; a += 3) {
+                double rad = Math.toRadians(a);
+                int x = ox + (int) Math.round(Math.cos(rad) * rr), y = oy + 104 + (int) Math.round(Math.sin(rad) * rr * 1.1);
+                if (y > oy + 18 && y < oy + MAP + 2) g.fill(x, y, x + 1, y + 1, 0xFF22384A);
+            }
+        }
+        // the belt: a band of specks
+        for (int i = 0; i < 60; i++) {
+            double a = Math.toRadians(-38 + i * 1.3);
+            int rr = 104 + Math.floorMod(i * 7, 9);
+            int x = ox + (int) Math.round(Math.cos(a) * rr), y = oy + 104 + (int) Math.round(Math.sin(a) * rr * 1.1);
+            g.fill(x, y, x + 1, y + 1, 0xFF6E6458);
+        }
+        String hovered = null;
+        for (Spot s : SPOTS) {
+            int cx = ox + s.x(), cy = oy + s.y();
+            boolean f = focus.equals(s.place());
+            boolean hover = Math.hypot(mouseX - cx, mouseY - cy) <= s.r() + 3;
+            if (hover) hovered = s.place();
+            if (s.place().equals("saturn_orbit")) {   // rings
+                for (int a = 0; a < 360; a += 6) {
+                    double rad = Math.toRadians(a);
+                    int x = cx + (int) Math.round(Math.cos(rad) * (s.r() + 6)), y = cy + (int) Math.round(Math.sin(rad) * 3);
+                    g.fill(x, y, x + 1, y + 1, 0xFFB8A070);
+                }
+            }
+            if (!s.place().equals("asteroid_belt")) {
+                if (f) UiTheme.disc(g, cx, cy, s.r() + 2, UiTheme.TEAL);
+                UiTheme.disc(g, cx, cy, s.r(), s.colour());
+            } else if (f) {
+                ring(g, cx, cy, s.r() + 2, UiTheme.TEAL);
+            }
+            if (s.place().equals("jupiter_orbit")) {   // cloud bands
+                g.fill(cx - 9, cy - 3, cx + 10, cy - 2, 0xFFB07850);
+                g.fill(cx - 10, cy + 2, cx + 11, cy + 3, 0xFFB88A60);
+                g.fill(cx + 2, cy + 3, cx + 5, cy + 5, 0xFFC0503A);
+            }
+            // reachability and "been there" markers
+            int dot = reach(s.place());
+            g.fill(cx + s.r(), cy - s.r() - 2, cx + s.r() + 3, cy - s.r() + 1, dot);
+            if (visited(s.place())) g.fill(cx - s.r() - 3, cy - s.r() - 2, cx - s.r(), cy - s.r() + 1, UiTheme.CYAN);
+            if (f) g.drawCenteredString(font, Component.translatable("planet.starhaven." + s.place()), cx, cy + s.r() + 4, UiTheme.CYAN);
+        }
+        String here = data.getString("here");
+        for (Spot s : SPOTS) {
+            boolean at = s.place().equals(here) || Planets.byId(here).map(p -> !p.orbit() && Planets.orbitOf(p).id().equals(s.place())
+                && SPOTS.stream().noneMatch(x -> x.place().equals(here))).orElse(false);
+            if (!at) continue;
+            int px = ox + s.x() - s.r() - 2, py = oy + s.y() + s.r();
+            int pulse = (int) (time % 20) / 5;
+            g.fill(px - 2 - pulse, py - 2 - pulse, px + 3 + pulse, py + 3 + pulse, 0x55F2922E);
+            g.fill(px - 2, py - 2, px + 3, py + 3, UiTheme.ORANGE);
+        }
+        if (hovered != null && !hovered.equals(focus)) {
+            g.drawString(font, Component.translatable("planet.starhaven." + hovered), ox + 4, oy + 16, UiTheme.TEXT, false);
+        }
+        // legend
+        int ly = oy + MAP - 18;
+        g.fill(ox + 4, ly + 2, ox + 7, ly + 5, UiTheme.GO);
+        g.drawString(font, Component.translatable("nav.starhaven.legend_open"), ox + 10, ly, UiTheme.TEXT_DIM, false);
+        g.fill(ox + 60, ly + 2, ox + 63, ly + 5, UiTheme.ORANGE);
+        g.drawString(font, Component.translatable("nav.starhaven.legend_needs"), ox + 66, ly, UiTheme.TEXT_DIM, false);
+        g.fill(ox + 118, ly + 2, ox + 121, ly + 5, UiTheme.CYAN);
+        g.drawString(font, Component.translatable("nav.starhaven.legend_visited"), ox + 124, ly, UiTheme.TEXT_DIM, false);
+    }
+
     private int bodyRadius(String body) {
         return body.equals("earth") ? 26 : body.equals("mars") ? 16 : 13;
     }
@@ -129,6 +250,9 @@ public class NavigationScreen extends PanelScreen {
             int sx = mapX() + 3 + Math.floorMod(i * 73 + 11, MAP - 6), sy = mapY() + 3 + Math.floorMod(i * 41 + 7, MAP + 20);
             g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);
         }
+        if (solar) {
+            drawSolar(g, mouseX, mouseY, time);
+        } else {
         int[] e = bodyCentre("earth"), m = bodyCentre("moon"), ma = bodyCentre("mars");
         dashedLine(g, e[0], e[1], m[0], m[1], 0xFF2B4A60);
         dashedLine(g, e[0] + 40, e[1] + 4, ma[0] - 24, ma[1], 0xFF5A3A2A);   // the long transfer to Mars
@@ -157,9 +281,10 @@ public class NavigationScreen extends PanelScreen {
             g.drawCenteredString(font, Component.translatable("planet.starhaven." + orbit), c[0], c[1] - orbitRadius(body) - 10,
                 orbitFocus ? UiTheme.CYAN : UiTheme.TEXT_DIM);
         }
+        }
         // You are here: a pulsing marker
         String here = data.getString("here");
-        Planets.byId(here).ifPresent(p -> {
+        if (!solar && inner(here)) Planets.byId(here).ifPresent(p -> {
             int[] c = bodyCentre(p.body());
             int r = p.orbit() ? orbitRadius(p.body()) : bodyRadius(p.body());
             int px = c[0] - (int) (r * 0.7), py = c[1] - (int) (r * 0.7);
@@ -268,8 +393,19 @@ public class NavigationScreen extends PanelScreen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (solar) {
+            for (Spot s : SPOTS) {
+                if (Math.hypot(mx - (mapX() + s.x()), my - (mapY() + s.y())) <= s.r() + 3) {
+                    focus = s.place();
+                    chosen = "";
+                    if (inner(focus)) solar = false;   // Earth, Moon and Mars open the close map
+                    rebuildWidgets();
+                    return true;
+                }
+            }
+        }
         // Map: a body selects its surface, its ring selects its orbit.
-        for (String body : BODIES) {
+        if (!solar) for (String body : BODIES) {
             int[] c = bodyCentre(body);
             double d = Math.sqrt(Math.pow(mx - c[0], 2) + Math.pow(my - c[1], 2));
             String surface = surfaceId(body);

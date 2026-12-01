@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:thermal_survey_data"
+    },
+    "title": {
+      "translate": "advancements.starhaven.stage4_site.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.stage4_site.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mercury"
+}

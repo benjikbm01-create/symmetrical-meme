@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:mercury",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:mercury",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:mercury"
+    }
+  }
+}

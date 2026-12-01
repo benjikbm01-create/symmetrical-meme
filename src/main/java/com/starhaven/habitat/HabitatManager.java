@@ -185,6 +185,20 @@ public final class HabitatManager extends SavedData {
         return amount - left;
     }
 
+    /** Fits a specialisation to a module; returns false if it already has it. */
+    public boolean fit(HabitatModule m, HabitatModule.Plating p) {
+        if (m.has(p)) return false;
+        m.plating |= p.bit();
+        setDirty();
+        return true;
+    }
+
+    /** True if every module of the habitat has the plating. */
+    public static boolean allHave(List<HabitatModule> habitat, HabitatModule.Plating p) {
+        for (HabitatModule m : habitat) if (!m.has(p)) return false;
+        return true;
+    }
+
     // ------------------------------------------------------------------ events
 
     /** A hull block disappeared without the builder: the module is breached until repaired. */
@@ -259,13 +273,42 @@ public final class HabitatManager extends SavedData {
             }
             return;
         }
+        crush(level, habitat);
         List<ServerPlayer> breathing = playersIn(level, habitat);
-        if (!breathing.isEmpty()) takeOxygen(habitat, breathing.size() * BREATH_PER_SECOND);
+        if (!breathing.isEmpty()) {
+            // On scorching or frozen worlds an uninsulated habitat's life support works twice as hard.
+            var planet = com.starhaven.world.Planets.of(level.dimension()).orElse(null);
+            boolean extreme = planet != null && (planet.has(com.starhaven.world.Planet.Hazard.HEAT) || planet.has(com.starhaven.world.Planet.Hazard.COLD));
+            int factor = extreme && !allHave(habitat, HabitatModule.Plating.INSULATION) ? 2 : 1;
+            takeOxygen(habitat, breathing.size() * BREATH_PER_SECOND * factor);
+        }
     }
 
     /** People breathing a habitat's air right now. */
     public int occupants(ServerLevel level, List<HabitatModule> habitat) {
         return playersIn(level, habitat).size();
+    }
+
+    /**
+     * Venus' atmosphere and Europa's ocean crush a module without Pressure Plating: it is breached (a slow leak the
+     * player can see and fix by plating and repairing). Checked every 10 s for modules in loaded chunks.
+     */
+    private void crush(ServerLevel level, List<HabitatModule> habitat) {
+        if (level.getGameTime() % 200 != 0) return;
+        boolean venus = level.dimension().equals(com.starhaven.world.Planets.VENUS_KEY);
+        boolean europa = level.dimension().equals(com.starhaven.world.Planets.EUROPA_KEY);
+        if (!venus && !europa) return;
+        for (HabitatModule m : habitat) {
+            if (m.breached || m.has(HabitatModule.Plating.PRESSURE)) continue;
+            boolean underwater = europa && !level.getFluidState(m.max().above()).isEmpty();
+            if (!venus && !underwater) continue;
+            m.breached = true;
+            setDirty();
+            for (ServerPlayer p : playersIn(level, habitat)) {
+                p.displayClientMessage(Component.translatable("message.starhaven.habitat_crushed").withStyle(ChatFormatting.RED), false);
+            }
+            Starhaven.LOG.info("[habitat] module {} crushed (no pressure plating) at {}", m.id, m.min);
+        }
     }
 
     private List<ServerPlayer> playersIn(ServerLevel level, List<HabitatModule> habitat) {

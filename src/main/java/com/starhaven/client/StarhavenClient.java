@@ -53,6 +53,8 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.WATER_EXTRACTOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.ATMOSPHERIC_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.FUEL_CELL, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ASTEROID_DRILL, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.METHANE_HARVESTER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.LAB_BENCH, ModBlocks.EQUIPMENT_RACK, ModBlocks.SURVEY_BEACON,
@@ -92,6 +94,8 @@ public final class StarhavenClient implements ClientModInitializer {
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 
+        com.starhaven.client.destination.DestinationEffects.init();
+        com.starhaven.client.destination.DestinationSkies.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
             ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];

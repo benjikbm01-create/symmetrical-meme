@@ -15,6 +15,8 @@ public final class Suits {
     public static final String OXYGEN_RESERVE = "suit_oxygen_reserve";
     /** Stage 4: the advanced oxygen tier (20 minutes by default). */
     public static final String LIFE_SUPPORT = "suit_life_support";
+    /** Stage 4: ceramic pressure plates — Venus' pressure and acid, the deep ocean of Europa. */
+    public static final String PRESSURE_LAYER = "suit_pressure_layer";
     public static final String THERMAL_LINING = "suit_thermal_lining";
     public static final String RADIATION_SHIELDING = "suit_radiation_shielding";
     public static final String MANEUVERING_UNIT = "suit_maneuvering_unit";

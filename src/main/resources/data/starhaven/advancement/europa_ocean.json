@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:hydrothermal_vent"
+    },
+    "title": {
+      "translate": "advancements.starhaven.europa_ocean.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.europa_ocean.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:europa"
+}

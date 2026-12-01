@@ -31,6 +31,8 @@
     "starhaven:status_display",
     "starhaven:vehicle_charging_pad",
     "starhaven:oxygen_distributor",
-    "starhaven:oxygen_refill_station"
+    "starhaven:oxygen_refill_station",
+    "starhaven:asteroid_drill",
+    "starhaven:methane_harvester"
   ]
 }

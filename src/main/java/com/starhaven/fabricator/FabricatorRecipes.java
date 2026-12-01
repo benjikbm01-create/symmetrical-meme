@@ -152,8 +152,8 @@ public final class FabricatorRecipes {
         // Equipment: suit modules
         add("suit_oxygen_reserve", Category.EQUIPMENT, ModItems.SUIT_OXYGEN_RESERVE, 1, life,
             p(ModItems.TITANIUM_INGOT, 4), p(Items.COPPER_INGOT, 2), p(ModItems.OXYGEN_TANK, 1));
-        add("suit_life_support", Category.EQUIPMENT, ModItems.SUIT_LIFE_SUPPORT, 1, deep,
-            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.PHOTONIC_CRYSTAL, 2), p(ModItems.HIGH_CAPACITY_OXYGEN_TANK, 1), p(ModItems.CIRCUIT_BOARD, 2));
+        add("suit_life_support", Category.EQUIPMENT, ModItems.SUIT_LIFE_SUPPORT, 1, "research_cryogenics",
+            p(ModItems.TITANIUM_INGOT, 4), p(ModItems.PLUME_CRYSTAL, 1), p(ModItems.HIGH_CAPACITY_OXYGEN_TANK, 1), p(ModItems.CIRCUIT_BOARD, 2));
         add("upgrade_oxygen_tanks", Category.SPACECRAFT, ModItems.UPGRADE_OXYGEN_TANKS, 1, life,
             p(ModItems.TITANIUM_INGOT, 6), p(ModItems.OXYGEN_TANK, 2), p(Items.COPPER_INGOT, 4));
         add("suit_thermal_lining", Category.EQUIPMENT, ModItems.SUIT_THERMAL_LINING, 1, geology,
@@ -238,5 +238,37 @@ public final class FabricatorRecipes {
             p(ModItems.CERAMIC_COMPOSITE, 4), p(ModItems.TITANIUM_INGOT, 2));
         add("exosuit_battery", Category.VEHICLES, ModItems.EXOSUIT_BATTERY, 1, exo,
             p(ModItems.BATTERY, 2), p(ModItems.TITANIUM_INGOT, 2));
+
+        // ---- Stage 4: the solar system ----
+        String extreme = "research_extreme_environments", pressure = "research_pressure_engineering", mining = "research_asteroid_mining",
+            propulsion = "research_deep_space_propulsion", jovian = "research_jovian_radiation", ocean = "research_oceanography",
+            rings = "research_ring_dynamics", hydrocarbons = "research_hydrocarbon_chemistry";
+        // ship upgrades: the way out
+        add("upgrade_thermal_shielding", Category.SPACECRAFT, ModItems.UPGRADE_THERMAL_SHIELDING, 1, marsGeo,
+            p(ModItems.CERAMIC_COMPOSITE, 8), p(ModItems.TITANIUM_INGOT, 4), p(Items.GOLD_INGOT, 2));
+        add("upgrade_pressure_hull", Category.SPACECRAFT, ModItems.UPGRADE_PRESSURE_HULL, 1, extreme,
+            p(ModItems.IRIDIUM_INGOT, 4), p(ModItems.TITANIUM_INGOT, 8), p(ModItems.CERAMIC_COMPOSITE, 4));
+        add("upgrade_deep_space_drive", Category.SPACECRAFT, ModItems.UPGRADE_DEEP_SPACE_DRIVE, 1, propulsion,
+            p(ModItems.IRIDIUM_INGOT, 6), p(ModItems.PHOTONIC_CRYSTAL, 2), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 4));
+        add("upgrade_radiation_shielding", Category.SPACECRAFT, ModItems.UPGRADE_RADIATION_SHIELDING, 1, propulsion,
+            p(ModItems.IRIDIUM_INGOT, 3), p(ModItems.TITANIUM_INGOT, 6), p(ModItems.WATER_CANISTER, 2));
+        // suit, habitat specialisations, materials
+        add("suit_pressure_layer", Category.EQUIPMENT, ModItems.SUIT_PRESSURE_LAYER, 1, extreme,
+            p(ModItems.CERAMIC_COMPOSITE, 6), p(ModItems.TITANIUM_INGOT, 4), p(Items.LEATHER, 2));
+        add("pressure_ceramic", Category.HABITAT, ModItems.PRESSURE_CERAMIC, 2, pressure,
+            p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.SULFUR, 2), p(ModItems.VENUS_BASALT, 2));
+        add("habitat_insulation", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, extreme,
+            p(Items.GOLD_INGOT, 1), p(Items.WHITE_WOOL, 4), p(ModItems.STRUCTURAL_PANEL, 2));
+        add("habitat_radiation_lining", Category.HABITAT, ModItems.HABITAT_RADIATION_LINING, 2, jovian,
+            p(ModItems.IRIDIUM_INGOT, 1), p(ModItems.WATER_CANISTER, 1), p(ModItems.STRUCTURAL_PANEL, 2));
+        add("habitat_pressure_plating", Category.HABITAT, ModItems.HABITAT_PRESSURE_PLATING, 2, pressure,
+            p(ModItems.PRESSURE_CERAMIC, 2), p(ModItems.TITANIUM_INGOT, 2));
+        // destination machines
+        add("asteroid_drill", Category.ELECTRONICS, ModItems.ASTEROID_DRILL, 1, mining,
+            p(ModItems.TITANIUM_INGOT, 6), p(Items.DIAMOND, 1), p(ModItems.CIRCUIT_BOARD, 2), p(Items.PISTON, 1));
+        add("methane_harvester", Category.ELECTRONICS, ModItems.METHANE_HARVESTER, 1, hydrocarbons,
+            p(ModItems.TITANIUM_INGOT, 4), p(ModItems.FUEL_TANK, 1), p(ModItems.CIRCUIT_BOARD, 2), p(Items.BUCKET, 1));
+        add("large_oxygen_storage_tank_iridium", Category.ELECTRONICS, ModItems.LARGE_OXYGEN_STORAGE_TANK, 2, rings,
+            p(ModItems.IRIDIUM_INGOT, 2), p(ModItems.OXYGEN_STORAGE_TANK, 2), p(ModItems.RING_ICE, 4));
     }
 }

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:sulfur_crust"
+    },
+    "title": {
+      "translate": "advancements.starhaven.venus.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.venus.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:mercury"
+}
