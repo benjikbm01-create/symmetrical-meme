@@ -951,6 +951,23 @@ public final class ClientShots implements ClientModInitializer {
         }));
         String[] regionNames = {"mars_plains", "mars_canyons", "mars_highlands", "mars_polar", "mars_volcanic", "mars_dust_basin"};
         for (String n : regionNames) {
+            // generate the spot on the server first (a small ticket), then move the camera there
+            then(5, inWorld, () -> onServer(p -> {
+                int[] at = fresh.get(n);
+                if (at == null) return;
+                ServerLevel m = p.server.getLevel(Planets.MARS_KEY);
+                var c = new net.minecraft.world.level.ChunkPos(new BlockPos(at[0] - 40, 0, at[1] - 40));
+                m.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED, c, 3, c);
+            }));
+            then(20, () -> {
+                int[] at = fresh.get(n);
+                var server = Minecraft.getInstance().getSingleplayerServer();
+                if (at == null || server == null) return true;
+                ServerLevel m = server.getLevel(Planets.MARS_KEY);
+                int cx = (at[0] - 40) >> 4, cz = (at[1] - 40) >> 4;
+                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (!m.hasChunk(cx + dx, cz + dz)) return false;
+                return true;
+            }, () -> {});
             then(5, inWorld, () -> {
                 int[] at = fresh.get(n);
                 if (at == null) return;

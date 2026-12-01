@@ -91,13 +91,14 @@ public final class MarsWeather extends SavedData {
         for (ServerPlayer p : mars.players()) {
             switch (next) {
                 case WARNING -> {
+                    // the action bar, not chat: the HUD banner already counts down, and chat would cover the vehicle panel
                     p.displayClientMessage(Component.translatable("message.starhaven.storm_warning", WARNING_TICKS / 20)
-                        .withStyle(ChatFormatting.GOLD), false);
+                        .withStyle(ChatFormatting.GOLD), true);
                     p.playNotifySound(ModSounds.STORM_WARNING, SoundSource.AMBIENT, 1f, 1f);
                     Hints.show(p, "dust_storm");
                 }
-                case STORM -> p.displayClientMessage(Component.translatable("message.starhaven.storm_start").withStyle(ChatFormatting.RED), false);
-                case CLEARING -> p.displayClientMessage(Component.translatable("message.starhaven.storm_clearing").withStyle(ChatFormatting.AQUA), false);
+                case STORM -> p.displayClientMessage(Component.translatable("message.starhaven.storm_start").withStyle(ChatFormatting.RED), true);
+                case CLEARING -> p.displayClientMessage(Component.translatable("message.starhaven.storm_clearing").withStyle(ChatFormatting.AQUA), true);
                 case CALM -> Milestones.award(p, "dust_storm");
             }
         }

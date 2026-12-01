@@ -11,10 +11,10 @@
     "haze_height": 20,
     "clouds": {
       "texture": "mars_cirrus",
-      "alpha": 0.4,
+      "alpha": 0.28,
       "tint": "#fff3e6",
       "speed": 0.00025,
-      "scale": 1.6
+      "scale": 2.2
     }
   },
   "stars": {
@@ -27,7 +27,7 @@
   },
   "galaxy": {
     "texture": "galaxy_band",
-    "alpha": 0.65,
+    "alpha": 0.8,
     "width": 24,
     "arc": 220,
     "tilt": 55,
