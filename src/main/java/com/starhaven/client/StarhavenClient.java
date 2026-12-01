@@ -39,6 +39,7 @@ public final class StarhavenClient implements ClientModInitializer {
     /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
     public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
     /** Stage 5 local flight: take off from the ground (G) and land / auto-land on a nearby pad (L). */
+    private static boolean elevatorJump, elevatorSneak;
     public static final KeyMapping TAKEOFF = new KeyMapping("key.starhaven.takeoff", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.starhaven");
     public static final KeyMapping LAND = new KeyMapping("key.starhaven.land", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.starhaven");
 
@@ -104,6 +105,16 @@ public final class StarhavenClient implements ClientModInitializer {
             if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
                 ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
             }
+            // Elevator Pads: a fresh jump or sneak while standing on one asks the server for a ride
+            boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
+            if (mc.player != null && mc.screen == null && !mc.player.isPassenger() && mc.level != null
+                && mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.2, mc.player.getZ()))
+                    .is(com.starhaven.registry.ModBlocks.HABITAT_ELEVATOR)) {
+                if (jump && !elevatorJump) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(true));
+                else if (sneak && !elevatorSneak) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(false));
+            }
+            elevatorJump = jump;
+            elevatorSneak = sneak;
         });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {

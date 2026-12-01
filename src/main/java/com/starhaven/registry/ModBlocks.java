@@ -263,6 +263,10 @@ public final class ModBlocks {
         com.starhaven.industry.IndustryMachine::regolithProcessor, () -> ModBlockEntities.REGOLITH_PROCESSOR));
     public static final Block ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
         com.starhaven.industry.IndustryMachine::atmosphericCollector, () -> ModBlockEntities.ATMOSPHERIC_COLLECTOR));
+    /** Stage 5: Elevator Pad — jump to ride up to the next pad in the column, sneak to ride down. */
+    public static final Block HABITAT_ELEVATOR = register("habitat_elevator", new Block(BlockBehaviour.Properties.of()
+        .mapColor(net.minecraft.world.level.material.MapColor.SNOW).strength(3.0f, 6.0f).requiresCorrectToolForDrops()
+        .sound(net.minecraft.world.level.block.SoundType.METAL).lightLevel(s -> 6)));
     /** Stage 5 capstones: the Deep-Space Relay (Saturn orbit) and the Interstellar Navigation Array (any orbit). */
     public static final Block DEEP_SPACE_RELAY = register("deep_space_relay", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
         com.starhaven.capstone.DeepSpaceRelay::new, () -> ModBlockEntities.DEEP_SPACE_RELAY));

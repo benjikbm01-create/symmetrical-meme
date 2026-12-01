@@ -315,6 +315,11 @@ public final class FabricatorRecipes {
             p(Items.GLOWSTONE_DUST, 2), p(Items.IRON_INGOT, 1), p(Items.GLASS, 1));
         add("upgrade_ion_drive", Category.SPACECRAFT, ModItems.UPGRADE_ION_DRIVE, 1, cryo,
             p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.ENERGY_CELL, 2), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 4));
+        // ---- Stage 5 habitat living: elevators and food ----
+        add("habitat_elevator", Category.HABITAT, ModItems.HABITAT_ELEVATOR, 2, null,
+            p(ModItems.STRUCTURAL_PANEL, 2), p(Items.IRON_INGOT, 2), p(Items.REDSTONE, 2), p(Items.ENDER_PEARL, 1));
+        add("space_ration", Category.SURVIVAL, ModItems.SPACE_RATION, 2, null,
+            p(Items.WHEAT, 3), p(Items.POTATO, 1), p(Items.CARROT, 1));
         // ---- Stage 5 capstones: the road to Halcyon ----
         add("deep_space_relay", Category.SPACECRAFT, ModItems.DEEP_SPACE_RELAY, 1, "research_ring_dynamics",
             p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.ENERGY_CELL, 4), p(ModItems.PHOTONIC_CRYSTAL, 4), p(ModItems.TITANIUM_INGOT, 16),

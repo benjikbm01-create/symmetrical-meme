@@ -1660,5 +1660,15 @@
   "fabricator.starhaven.desc.upgrade_interstellar_drive": "Wayfarer upgrade: a fold-field coil for the 40-light-year jump to Halcyon. Without it no ship can reach another star; with it the jump costs 60% less fuel.",
   "nav.starhaven.interstellar_vessel": "%s is another star: only a Wayfarer (with an Interstellar Drive) can make the jump.",
   "nav.starhaven.needs_route": "The course to %s is not charted: learn the route from an Interstellar Navigation Array.",
-  "tooltip.starhaven.upgrade_interstellar_drive": "Wayfarer only. A fold-field coil: the only way to reach another star. The jump also costs 60% less fuel."
+  "tooltip.starhaven.upgrade_interstellar_drive": "Wayfarer only. A fold-field coil: the only way to reach another star. The jump also costs 60% less fuel.",
+  "block.starhaven.habitat_elevator": "Elevator Pad",
+  "fabricator.starhaven.desc.habitat_elevator": "Place pads above each other (up to 32 blocks apart, standing room over each). Stand on one: jump to ride up to the next pad, sneak to ride down. No power needed.",
+  "tooltip.starhaven.habitat_elevator": "Jump on it to ride up to the next pad above; sneak to ride down. Pads up to 32 blocks apart, in one column.",
+  "message.starhaven.elevator_none_up": "No Elevator Pad above (within 32 blocks, with room to stand).",
+  "message.starhaven.elevator_none_down": "No Elevator Pad below (within 32 blocks, with room to stand).",
+  "hint.starhaven.elevator.title": "Elevator Pads",
+  "hint.starhaven.elevator.text": "Jump on a pad to go up to the next one in the column, sneak to go down. Put one at each floor of a Vertical Connector or a tall base.",
+  "item.starhaven.space_ration": "Space Ration",
+  "fabricator.starhaven.desc.space_ration": "A sealed meal from your own harvest (grow the crops in Hydroponic Trays). Very filling; stacks of 16, ideal for long journeys.",
+  "tooltip.starhaven.space_ration": "Restores a lot of hunger and keeps you full for a long time. Grow wheat, potatoes and carrots in Hydroponic Trays to make more."
 }

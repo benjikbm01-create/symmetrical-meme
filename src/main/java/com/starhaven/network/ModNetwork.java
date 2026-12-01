@@ -174,6 +174,13 @@ public final class ModNetwork {
 
     /** The cockpit's Navigation button. */
     /** Stage 5: a pilot's flight key ("takeoff", "land") for the ship they sit in; the server validates it. */
+    /** Client → server: the player on an Elevator Pad jumped (up) or sneaked (down). The server checks everything. */
+    public record ElevatorRide(boolean up) implements CustomPacketPayload {
+        public static final Type<ElevatorRide> TYPE = new Type<>(Starhaven.id("elevator_ride"));
+        public static final StreamCodec<ByteBuf, ElevatorRide> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ElevatorRide::up, ElevatorRide::new);
+        @Override public Type<ElevatorRide> type() { return TYPE; }
+    }
+
     public record ShipCommand(int ship, String command) implements CustomPacketPayload {
         public static final Type<ShipCommand> TYPE = new Type<>(Starhaven.id("ship_command"));
         public static final StreamCodec<ByteBuf, ShipCommand> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ShipCommand::ship,
@@ -253,6 +260,8 @@ public final class ModNetwork {
         ServerPlayNetworking.registerGlobalReceiver(ShipCommand.TYPE, (p, ctx) -> {
             if (ctx.player().level().getEntity(p.ship()) instanceof com.starhaven.ship.SkylarkEntity ship) ship.command(ctx.player(), p.command());
         });
+        PayloadTypeRegistry.playC2S().register(ElevatorRide.TYPE, ElevatorRide.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ElevatorRide.TYPE, (p, ctx) -> com.starhaven.habitat.Elevators.ride(ctx.player(), p.up()));
         PayloadTypeRegistry.playC2S().register(RotateModule.TYPE, RotateModule.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PanelAction.TYPE, (p, ctx) ->
             com.starhaven.space.Panels.act(ctx.player(), p.kind(), p.ref(), p.action(), p.arg()));
