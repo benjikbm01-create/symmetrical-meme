@@ -263,6 +263,11 @@ public final class ModBlocks {
         com.starhaven.industry.IndustryMachine::regolithProcessor, () -> ModBlockEntities.REGOLITH_PROCESSOR));
     public static final Block ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
         com.starhaven.industry.IndustryMachine::atmosphericCollector, () -> ModBlockEntities.ATMOSPHERIC_COLLECTOR));
+    /** Stage 5 capstones: the Deep-Space Relay (Saturn orbit) and the Interstellar Navigation Array (any orbit). */
+    public static final Block DEEP_SPACE_RELAY = register("deep_space_relay", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
+        com.starhaven.capstone.DeepSpaceRelay::new, () -> ModBlockEntities.DEEP_SPACE_RELAY));
+    public static final Block INTERSTELLAR_NAV_ARRAY = register("interstellar_nav_array", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
+        com.starhaven.capstone.InterstellarNavArray::new, () -> ModBlockEntities.INTERSTELLAR_NAV_ARRAY));
     public static final Block SURVEY_SCANNER = register("survey_scanner", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2),
         com.starhaven.industry.SurveyScanner::new, () -> ModBlockEntities.SURVEY_SCANNER));
     // Stage 5 landing pads: deck plates and markings to build the pad, and always-on landing lights

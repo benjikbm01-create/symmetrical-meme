@@ -86,6 +86,8 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         if (menu.getType() == ModMenus.ATMOSPHERIC_COLLECTOR) return "atmospheric_collector";
         if (menu.getType() == ModMenus.CRYO_CONDENSER) return "cryo_condenser";
         if (menu.getType() == ModMenus.SURVEY_SCANNER) return "survey_scanner";
+        if (menu.getType() == ModMenus.DEEP_SPACE_RELAY) return "deep_space_relay";
+        if (menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY) return "interstellar_nav_array";
         return null;
     }
 
@@ -99,6 +101,8 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             return com.starhaven.industry.IndustryMachine.STATUSES;
         }
         if (menu.getType() == ModMenus.SURVEY_SCANNER) return com.starhaven.industry.SurveyScanner.STATUSES;
+        if (menu.getType() == ModMenus.DEEP_SPACE_RELAY) return com.starhaven.capstone.DeepSpaceRelay.STATUSES;
+        if (menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY) return com.starhaven.capstone.InterstellarNavArray.STATUSES;
         return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
     }
 

@@ -398,4 +398,29 @@ public final class Stage5GameTests implements FabricGameTest {
         check(seats.size() == 5, "five distinct passenger seats");
         h.succeed();
     }
+
+    /** The road to Halcyon: a 20-minute jump (16 with an Ion Drive), only for a Wayfarer, cheaper with the drive. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void interstellarJumpFollowsItsRules(GameTestHelper h) {
+        var halcyonOrbit = new com.starhaven.world.Planet("test_halcyon_orbit", "test_halcyon", true, com.starhaven.world.Planets.SATURN_ORBIT_KEY,
+            false, 0.0, 100, 0, com.starhaven.world.Planets.HALCYON, 1.0);
+        var sol = com.starhaven.world.Planets.SATURN_ORBIT;
+        check(com.starhaven.world.Planets.interstellar(sol, halcyonOrbit) && !com.starhaven.world.Planets.interstellar(sol, com.starhaven.world.Planets.MARS),
+            "only Sun↔Halcyon is interstellar");
+        check(com.starhaven.world.Planets.transitTicks(sol, halcyonOrbit) == 20 * 60 * 20, "20 minutes");
+        var bare = new com.starhaven.space.ShipStats(com.starhaven.space.ShipClass.WAYFARER, java.util.Set.of());
+        var drive = new com.starhaven.space.ShipStats(com.starhaven.space.ShipClass.WAYFARER,
+            java.util.Set.of(com.starhaven.space.Upgrade.INTERSTELLAR_DRIVE, com.starhaven.space.Upgrade.ION_DRIVE));
+        int full = com.starhaven.config.StarhavenConfig.TRAVEL_TIME_PERCENT.get();
+        int t = com.starhaven.space.Travel.ticks(sol, halcyonOrbit, drive);
+        check(Math.abs(t - 20 * 60 * 20 * 0.8 * full / 100.0) < 2, "Ion Drive: 16 minutes (" + t + ")");
+        int costBare = bare.fuelCost(sol, halcyonOrbit), costDrive = drive.fuelCost(sol, halcyonOrbit);
+        check(costDrive * 2 <= drive.fuelCapacity(), "with the drive a full Wayfarer can go and come back: " + costDrive + " of " + drive.fuelCapacity());
+        check(costDrive < costBare / 2, "the fold field cuts the fuel: " + costDrive + " vs " + costBare);
+        check(!com.starhaven.space.Upgrade.INTERSTELLAR_DRIVE.fits(com.starhaven.space.ShipClass.CONDOR)
+            && com.starhaven.space.Upgrade.INTERSTELLAR_DRIVE.fits(com.starhaven.space.ShipClass.WAYFARER), "Wayfarer only");
+        check(com.starhaven.crew.Crews.isResearch(com.starhaven.capstone.InterstellarNavArray.ROUTE), "crews share the route");
+        check(!com.starhaven.capstone.DeepSpaceRelay.rightPlace(h.getLevel()), "the relay only aligns in Saturn orbit");
+        h.succeed();
+    }
 }

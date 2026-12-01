@@ -33,6 +33,18 @@ public final class SpaceData extends SavedData {
     private final Map<Integer, Dock> docks = new LinkedHashMap<>();
     private final Map<Integer, VesselRecord> vessels = new LinkedHashMap<>();
     private int nextStation = 1, nextDock = 1, nextVessel = 1, nextCell = 0;
+    /** Stage 5: a Deep-Space Relay has finished aligning somewhere on this server (a permanent world fact). */
+    private boolean relayAligned;
+
+    public boolean relayAligned() {
+        return relayAligned;
+    }
+
+    public void setRelayAligned() {
+        if (relayAligned) return;
+        relayAligned = true;
+        setDirty();
+    }
     private final Map<String, Integer> stationSlots = new LinkedHashMap<>();
 
     public static SpaceData get(MinecraftServer server) {
@@ -158,6 +170,7 @@ public final class SpaceData extends SavedData {
         tag.putInt("NextDock", nextDock);
         tag.putInt("NextVessel", nextVessel);
         tag.putInt("NextCell", nextCell);
+        tag.putBoolean("RelayAligned", relayAligned);
         CompoundTag slots = new CompoundTag();
         stationSlots.forEach(slots::putInt);
         tag.put("StationSlots", slots);
@@ -179,6 +192,7 @@ public final class SpaceData extends SavedData {
         data.nextDock = Math.max(1, tag.getInt("NextDock"));
         data.nextVessel = Math.max(1, tag.getInt("NextVessel"));
         data.nextCell = tag.getInt("NextCell");
+        data.relayAligned = tag.getBoolean("RelayAligned");   // absent in older worlds: not aligned yet
         CompoundTag slots = tag.getCompound("StationSlots");
         for (String k : slots.getAllKeys()) data.stationSlots.put(k, slots.getInt(k));
         if (upgraded) data.setDirty();

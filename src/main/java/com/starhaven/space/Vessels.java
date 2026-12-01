@@ -137,19 +137,33 @@ public final class Vessels {
     // ------------------------------------------------------------------ flight
 
     public static Travel.Ship travelInfo(VesselRecord v) {
-        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt);
+        return travelInfo(v, null);
+    }
+
+    /** The vessel's journey context, with the player at the helm (their route knowledge and pad access count). */
+    public static Travel.Ship travelInfo(VesselRecord v, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt, true, pilot);
     }
 
     @Nullable
     public static Component launchProblem(MinecraftServer server, VesselRecord v, Destination to) {
+        return launchProblem(server, v, to, null);
+    }
+
+    @Nullable
+    public static Component launchProblem(MinecraftServer server, VesselRecord v, Destination to, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
         if (v.state != VesselRecord.State.LANDED) return Component.translatable("cockpit.starhaven.in_flight");
-        Travel.Option o = Travel.validate(server, travelInfo(v), to);
+        Travel.Option o = Travel.validate(server, travelInfo(v, pilot), to);
         if (o == null) return Component.translatable("nav.starhaven.unavailable");
         return o.problem();
     }
 
     public static void launch(MinecraftServer server, VesselRecord v, Destination to) {
-        Travel.Option o = Travel.validate(server, travelInfo(v), to);
+        launch(server, v, to, null);
+    }
+
+    public static void launch(MinecraftServer server, VesselRecord v, Destination to, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+        Travel.Option o = Travel.validate(server, travelInfo(v, pilot), to);
         if (o == null) return;
         v.fuel -= o.fuel();
         v.condition = Math.max(0, v.condition - v.stats().wear(v.planet()));

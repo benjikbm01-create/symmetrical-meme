@@ -211,6 +211,7 @@ public final class ModItems {
     public static final Item UPGRADE_PRESSURE_HULL = upgrade("upgrade_pressure_hull");
     public static final Item UPGRADE_DEEP_SPACE_DRIVE = upgrade("upgrade_deep_space_drive");
     public static final Item UPGRADE_ION_DRIVE = upgrade("upgrade_ion_drive");
+    public static final Item UPGRADE_INTERSTELLAR_DRIVE = upgrade("upgrade_interstellar_drive");
     // Stage 4: destinations
     public static final Item MERCURY_REGOLITH = block(ModBlocks.MERCURY_REGOLITH);
     public static final Item MERCURY_ROCK = block(ModBlocks.MERCURY_ROCK);
@@ -251,6 +252,8 @@ public final class ModItems {
     public static final Item ATMOSPHERIC_COLLECTOR = block(ModBlocks.ATMOSPHERIC_COLLECTOR);
     public static final Item CRYO_CONDENSER = block(ModBlocks.CRYO_CONDENSER);
     public static final Item SURVEY_SCANNER = block(ModBlocks.SURVEY_SCANNER);
+    public static final Item DEEP_SPACE_RELAY = block(ModBlocks.DEEP_SPACE_RELAY);
+    public static final Item INTERSTELLAR_NAV_ARRAY = block(ModBlocks.INTERSTELLAR_NAV_ARRAY);
     public static final Item LANDING_PAD = block(ModBlocks.LANDING_PAD);
     public static final Item LANDING_PAD_MARKING = block(ModBlocks.LANDING_PAD_MARKING);
     public static final Item LANDING_LIGHT = block(ModBlocks.LANDING_LIGHT);

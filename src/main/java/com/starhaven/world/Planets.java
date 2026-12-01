@@ -212,6 +212,7 @@ public final class Planets {
      * so the outer planets are reachable with staging rather than impossible). Inside one system: a short hop.
      */
     static int transfer(Planet from, Planet to) {
+        if (interstellar(from, to)) return INTERSTELLAR_FUEL;
         if (from.system().equals(to.system())) return 160;
         double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
         return (int) Math.round(700 + 1900 * d);
@@ -220,6 +221,7 @@ public final class Planets {
     public static long distanceKm(Planet from, Planet to) {
         int a = index(from), b = index(to);
         if (a < DISTANCE_KM.length && b < DISTANCE_KM.length) return DISTANCE_KM[a][b];
+        if (interstellar(from, to)) return INTERSTELLAR_KM;
         if (from.system().equals(to.system())) {
             return from.body().equals(to.body()) ? 300 : moonDistanceKm(from.body()) + moonDistanceKm(to.body());
         }
@@ -245,7 +247,19 @@ public final class Planets {
      * moon 45 s); between planets by log distance (Earth → Mars ≈ 3 min, → Jupiter ≈ 8 min, → Saturn ≈ 10.5 min).
      * Engines and the server's {@code travel.time_scale} adjust it in {@code Travel.ticks}.
      */
+    /** Stage 5: the first other star. Its planets carry this system id; everything else is the Sun's. */
+    public static final String HALCYON = "halcyon";
+    /** The jump to Halcyon: 20 minutes with a standard drive, 2,400 base fuel, 40 light years. */
+    public static final int INTERSTELLAR_TICKS = 20 * 60 * 20, INTERSTELLAR_FUEL = 2400;
+    public static final long INTERSTELLAR_KM = 40L * 9_460_730_472_580L;
+
+    /** Whether a journey crosses between the Sun and Halcyon. */
+    public static boolean interstellar(Planet from, Planet to) {
+        return from.system().equals(HALCYON) != to.system().equals(HALCYON);
+    }
+
     public static int transitTicks(Planet from, Planet to) {
+        if (interstellar(from, to)) return INTERSTELLAR_TICKS;
         if (from.body().equals(to.body())) return 20 * 20;
         if (from.system().equals(to.system())) return from.system().equals("earth") ? 60 * 20 : 45 * 20;
         double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));

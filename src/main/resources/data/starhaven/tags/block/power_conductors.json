@@ -42,6 +42,8 @@
     "starhaven:regolith_processor",
     "starhaven:atmospheric_collector",
     "starhaven:cryo_condenser",
-    "starhaven:survey_scanner"
+    "starhaven:survey_scanner",
+    "starhaven:deep_space_relay",
+    "starhaven:interstellar_nav_array"
   ]
 }

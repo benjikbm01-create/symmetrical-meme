@@ -80,6 +80,10 @@ public final class ModBlockEntities {
         com.starhaven.industry.IndustryMachine::regolithProcessor, ModBlocks.REGOLITH_PROCESSOR);
     public static final BlockEntityType<com.starhaven.industry.IndustryMachine> ATMOSPHERIC_COLLECTOR = type("atmospheric_collector",
         com.starhaven.industry.IndustryMachine::atmosphericCollector, ModBlocks.ATMOSPHERIC_COLLECTOR);
+    public static final BlockEntityType<com.starhaven.capstone.DeepSpaceRelay> DEEP_SPACE_RELAY = type("deep_space_relay",
+        com.starhaven.capstone.DeepSpaceRelay::new, ModBlocks.DEEP_SPACE_RELAY);
+    public static final BlockEntityType<com.starhaven.capstone.InterstellarNavArray> INTERSTELLAR_NAV_ARRAY = type("interstellar_nav_array",
+        com.starhaven.capstone.InterstellarNavArray::new, ModBlocks.INTERSTELLAR_NAV_ARRAY);
     public static final BlockEntityType<com.starhaven.industry.SurveyScanner> SURVEY_SCANNER = type("survey_scanner",
         com.starhaven.industry.SurveyScanner::new, ModBlocks.SURVEY_SCANNER);
     public static final BlockEntityType<com.starhaven.industry.IndustryMachine> CRYO_CONDENSER = type("cryo_condenser",

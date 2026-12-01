@@ -79,6 +79,8 @@
     "starhaven:survey_scanner",
     "starhaven:landing_pad",
     "starhaven:landing_light",
-    "starhaven:landing_pad_marking"
+    "starhaven:landing_pad_marking",
+    "starhaven:deep_space_relay",
+    "starhaven:interstellar_nav_array"
   ]
 }

@@ -14,12 +14,13 @@ DATA = os.path.join(ROOT, 'data')
 
 # Orientable machine blocks with a lit variant (textures <id>_front, _front_on, _side, _top from the Stage 5 art script)
 MACHINES = ['vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_tap',
-            'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser', 'survey_scanner']
+            'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser', 'survey_scanner',
+            'deep_space_relay', 'interstellar_nav_array']
 # Plain full blocks (one texture on every face) and horizontally facing ones (rotated like the player looked)
 SIMPLE = ['landing_pad', 'landing_light']
 FACING_SIMPLE = ['landing_pad_marking']
 # Plain items with a generated sprite (textures/item/<id>.png)
-ITEMS = ['conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer', 'superconductor', 'energy_cell', 'upgrade_ion_drive']
+ITEMS = ['conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer', 'superconductor', 'energy_cell', 'upgrade_ion_drive', 'upgrade_interstellar_drive']
 OXYGEN_CONDUCTORS = ['regolith_processor']
 
 LANG = {
@@ -157,11 +158,9 @@ LANG = {
     'tooltip.starhaven.suit_thermal_lining': 'Keeps you comfortable in heat and cold: no extra oxygen for heating or cooling.',
     'tooltip.starhaven.station_kit': 'Founds an orbital station. Put it in a shuttle\'s cargo hold, open Navigation and choose "New station" in any orbit without one. It unfolds into a deck with a docking port; you build the rest.',
     'status.starhaven.survey_scanner.wrong_place': 'It has to be in orbit: it looks down at the world below.',
-    'fabricator.starhaven.desc.cryo_condenser': 'On a frozen world (Europa, Titan, Enceladus): 2 Conductive Alloy + 80 E/t → Superconductor. Twice as fast beside an Enceladus geyser vent.',
     'hint.starhaven.finite_oxygen.text': 'Breathable rooms, ships and vehicles no longer refill your suit for free. Oxygen comes from generators (water + power), is stored in tanks, and reaches you through distributors, refill stations, docks and charging pads. New ships and vehicles start with empty air: fill them before a long trip.',
     'crew.starhaven.welcome': 'Welcome aboard "%s": the crew shares research, survey finds and crew-access landing pads.',
     'crew.starhaven.explain': 'A crew shares research (study once, all know it), orbital survey finds and crew-access landing pads. Leaving keeps what you learned.',
-    'upgrade.starhaven.radiation_shielding.effect': 'Lets the ship enter Jupiter\'s radiation belts',
     'ship.starhaven.kestrel.desc': 'Longer range and lighter on fuel: 2,400 fuel, 20% more efficient than the Skylark, 27 cargo slots, 3 upgrade slots. Seats a pilot and one passenger; lands anywhere.',
     'research.starhaven.research_cryogenics.unlocks': 'Unlocks: Advanced Life Support (20-minute suit), Geyser Tap, Cryo Condenser, Ion Drive.',
     'research.starhaven.research_extreme_environments.unlocks': 'Unlocks: Pressure Layer, Pressure Hull, Habitat Insulation, Arc Furnace, Atmospheric Collector, Energy Cell, wafer Solar Panels.',
@@ -172,6 +171,43 @@ LANG = {
     'research.starhaven.research_life_support.unlocks': 'Unlocks: Greenhouse, Large Room, Hydroponic Tray, Suit Oxygen Reserve, Helmet Lamp, Regolith Processor.',
     'research.starhaven.research_vehicle_logistics.unlocks': 'Unlocks: packing vehicles for transport (Garage Console), Cargo Rack, Scanner Mast, the Condor dropship.',
     'research.starhaven.research_martian_geology.unlocks': 'Unlocks: Advanced Resource Detector, Battery Bank, Thermal Plating, Thermal Shielding.',
+    # ---------------------------------------------------------------- capstones: the road to Halcyon
+    'block.starhaven.deep_space_relay': 'Deep-Space Relay',
+    'fabricator.starhaven.desc.deep_space_relay': 'Capstone: built on a station in Saturn orbit, it spends 10 minutes at 150 E/t aligning a link to Earth across the whole system. Once aligned, the relay is online for good — the first step towards another star.',
+    'screen.starhaven.deep_space_relay.in': 'Aligning the high-gain link',
+    'screen.starhaven.deep_space_relay.out': '',
+    'screen.starhaven.deep_space_relay.extra': 'Alignment: %s%%',
+    'status.starhaven.deep_space_relay.idle': 'Idle.',
+    'status.starhaven.deep_space_relay.working': 'Aligning with Earth… %s%%',
+    'status.starhaven.deep_space_relay.no_power': 'No power (needs 150 E/t). Alignment paused at %s%%.',
+    'status.starhaven.deep_space_relay.wrong_place': 'It has to be in Saturn orbit, the edge of the charted system.',
+    'status.starhaven.deep_space_relay.online': 'Relay online: an Interstellar Navigation Array can now chart a course to another star.',
+    'message.starhaven.relay_online': 'Deep-Space Relay aligned. Earth hears you from the edge of the system — the relay is online for everyone on this server.',
+    'advancements.starhaven.deep_space_relay.title': 'Edge of the System',
+    'advancements.starhaven.deep_space_relay.description': 'Align a Deep-Space Relay in Saturn orbit.',
+    'block.starhaven.interstellar_nav_array': 'Interstellar Navigation Array',
+    'fabricator.starhaven.desc.interstellar_nav_array': 'Capstone: on a station in any orbit, once a Deep-Space Relay is online, it charts the 40-light-year course to the star Halcyon — 20 minutes at 200 E/t. Everyone nearby (and their crew) learns the route; visit it later to learn it too.',
+    'screen.starhaven.interstellar_nav_array.in': 'Charting the course to Halcyon',
+    'screen.starhaven.interstellar_nav_array.out': '',
+    'screen.starhaven.interstellar_nav_array.extra': 'Course charted: %s%%',
+    'status.starhaven.interstellar_nav_array.idle': 'Idle.',
+    'status.starhaven.interstellar_nav_array.working': 'Charting the route to Halcyon… %s%%',
+    'status.starhaven.interstellar_nav_array.no_power': 'No power (needs 200 E/t). Charting paused at %s%%.',
+    'status.starhaven.interstellar_nav_array.wrong_place': 'It has to be in orbit, away from a planet\'s glare.',
+    'status.starhaven.interstellar_nav_array.no_relay': 'Waiting for a Deep-Space Relay: align one in Saturn orbit first.',
+    'status.starhaven.interstellar_nav_array.charted': 'Route charted. Stand near the array to learn it; a Wayfarer with an Interstellar Drive can make the jump.',
+    'message.starhaven.route_charted': 'You know the route to Halcyon. A Wayfarer with an Interstellar Drive can make the 40-light-year jump from Navigation.',
+    'advancements.starhaven.interstellar_route.title': 'A Course Between Stars',
+    'advancements.starhaven.interstellar_route.description': 'Learn the route to Halcyon from an Interstellar Navigation Array.',
+    'research.starhaven.research_interstellar_route': 'The route to Halcyon',
+    'hint.starhaven.interstellar_route.title': 'The jump to Halcyon',
+    'hint.starhaven.interstellar_route.text': 'Fit an Interstellar Drive to a Wayfarer (Shipyard Console), fill its tanks, and pick a Halcyon destination in Navigation. The jump takes 20 minutes (16 with an Ion Drive); walk around inside while it flies. Make sure you can make fuel there, or bring enough for the way home.',
+    'item.starhaven.upgrade_interstellar_drive': 'Ship Upgrade: Interstellar Drive',
+    'tooltip.starhaven.upgrade_interstellar_drive': 'Wayfarer only. A fold-field coil: the only way to reach another star. The jump also costs 60% less fuel.',
+    'upgrade.starhaven.interstellar_drive.effect': 'Wayfarer only: makes the jump to Halcyon, at 40% of the fuel',
+    'fabricator.starhaven.desc.upgrade_interstellar_drive': 'Wayfarer upgrade: a fold-field coil for the 40-light-year jump to Halcyon. Without it no ship can reach another star; with it the jump costs 60% less fuel.',
+    'nav.starhaven.interstellar_vessel': '%s is another star: only a Wayfarer (with an Interstellar Drive) can make the jump.',
+    'nav.starhaven.needs_route': 'The course to %s is not charted: learn the route from an Interstellar Navigation Array.',
     'shipyard.starhaven.does_not_fit': 'This ship class cannot use this module.',
     'message.starhaven.pad_busy_beside': '%s is occupied: landed on clear ground beside it.',
     # ---------------------------------------------------------------- landing pads (docking ports)
@@ -191,7 +227,6 @@ LANG = {
     'crew.starhaven.invite_sent': 'Invitation sent to %s.',
     'crew.starhaven.no_invite': 'That invitation is no longer open.',
     'crew.starhaven.joined': '%s joined the crew "%s". Research is now shared.',
-    'crew.starhaven.welcome': 'Welcome aboard "%s": the crew shares research, crew pads and crew ships.',
     'crew.starhaven.declined': 'Invitation declined.',
     'crew.starhaven.left': 'You left "%s". You keep everything you learned.',
     'crew.starhaven.removed': '%s is no longer in the crew.',
@@ -216,7 +251,6 @@ LANG = {
     'crew.starhaven.no_invitations': 'No invitations. Found your own crew above, or ask a friend to invite you from their PDA.',
     'crew.starhaven.invite_row': '%s (from %s)',
     'crew.starhaven.remove_tip': 'Remove from the crew (founder only)',
-    'crew.starhaven.explain': 'A crew shares research (study once, all know it), crew-access landing pads and crew-access ships. Leaving keeps what you learned.',
     'pda.starhaven.crew_button': 'Crew…',
     # ---------------------------------------------------------------- local flight
     'key.starhaven.takeoff': 'Ship: take off (local flight)',
@@ -248,7 +282,6 @@ LANG = {
     'status.starhaven.survey_scanner.idle': 'Idle.',
     'status.starhaven.survey_scanner.working': 'Scanning the surface below…',
     'status.starhaven.survey_scanner.no_power': 'No power (needs 60 E/t).',
-    'status.starhaven.survey_scanner.wrong_place': 'It must be on an orbital station: it looks down at the world below.',
     'status.starhaven.survey_scanner.nothing_below': 'Nothing to survey below this orbit (Earth is already charted).',
     'status.starhaven.survey_scanner.done': 'Survey complete: the nearest %s sites are on your map.',
     'message.starhaven.survey_find': 'Orbital survey: an abandoned site on %s near %s, %s (±%s blocks). Added to your PDA map.',

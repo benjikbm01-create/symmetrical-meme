@@ -90,7 +90,8 @@ public final class Travel {
         int base = ticks(from, to);
         if (stats == null || from.equals(to)) return base;
         double factor = 1.0;
-        if (stats.has(Upgrade.ION_DRIVE)) factor = 0.55;
+        if (Planets.interstellar(from, to)) factor = stats.has(Upgrade.ION_DRIVE) ? 0.8 : 1.0;   // 20 min, 16 with an Ion Drive
+        else if (stats.has(Upgrade.ION_DRIVE)) factor = 0.55;
         else if (stats.has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor = 0.75;
         return (int) Math.max(60, Math.round(base * factor));
     }
@@ -159,6 +160,16 @@ public final class Travel {
         boolean deepSpace = leaving && !(p.system().equals("earth") && ship.here().system().equals("earth"));
         if (deepSpace && !ship.deepSpace()) {
             return Component.translatable(p.body().equals("mars") ? "nav.starhaven.mars_needs_research" : "nav.starhaven.needs_research", p.displayName());
+        }
+        if (Planets.interstellar(ship.here(), p)) {
+            // the jump to another star: a Wayfarer with an Interstellar Drive, and a pilot who knows the charted route
+            if (ship.stats().ship() != ShipClass.WAYFARER) return Component.translatable("nav.starhaven.interstellar_vessel", p.displayName());
+            if (!ship.stats().has(Upgrade.INTERSTELLAR_DRIVE)) {
+                return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.INTERSTELLAR_DRIVE.item().getDescription());
+            }
+            if (ship.pilot() == null || !com.starhaven.discovery.Discoveries.knows(ship.pilot(), com.starhaven.capstone.InterstellarNavArray.ROUTE)) {
+                return Component.translatable("nav.starhaven.needs_route", p.displayName());
+            }
         }
         if (leaving && (p.system().equals("mercury") || p.system().equals("venus")) && !ship.stats().has(Upgrade.THERMAL_SHIELDING)) {
             return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.THERMAL_SHIELDING.item().getDescription());

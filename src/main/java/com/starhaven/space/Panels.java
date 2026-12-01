@@ -200,7 +200,7 @@ public final class Panels {
         SkylarkEntity s = shuttle(player, ref);
         VesselRecord v = vessel(player, ref);
         if (s == null && v == null) return null;
-        Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v);
+        Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v, player);
         CompoundTag t = new CompoundTag();
         t.putString("name", s != null ? s.getDisplayName().getString() : v.name);
         t.putString("class", ship.stats().ship().id());
@@ -424,9 +424,9 @@ public final class Panels {
         }
         VesselRecord v = vessel(player, ref);
         if (v == null) return null;
-        Component problem = Vessels.launchProblem(player.server, v, dest);
+        Component problem = Vessels.launchProblem(player.server, v, dest, player);
         if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
-        Vessels.launch(player.server, v, dest);
+        Vessels.launch(player.server, v, dest, player);
         return null;
     }
 

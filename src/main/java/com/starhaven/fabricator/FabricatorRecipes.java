@@ -315,6 +315,16 @@ public final class FabricatorRecipes {
             p(Items.GLOWSTONE_DUST, 2), p(Items.IRON_INGOT, 1), p(Items.GLASS, 1));
         add("upgrade_ion_drive", Category.SPACECRAFT, ModItems.UPGRADE_ION_DRIVE, 1, cryo,
             p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.ENERGY_CELL, 2), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 4));
+        // ---- Stage 5 capstones: the road to Halcyon ----
+        add("deep_space_relay", Category.SPACECRAFT, ModItems.DEEP_SPACE_RELAY, 1, "research_ring_dynamics",
+            p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.ENERGY_CELL, 4), p(ModItems.PHOTONIC_CRYSTAL, 4), p(ModItems.TITANIUM_INGOT, 16),
+            p(ModItems.CIRCUIT_BOARD, 8));
+        add("interstellar_nav_array", Category.SPACECRAFT, ModItems.INTERSTELLAR_NAV_ARRAY, 1, "research_deep_space_propulsion",
+            p(ModItems.PHOTONIC_CRYSTAL, 8), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.CIRCUIT_BOARD, 12), p(ModItems.ADVANCED_POLYMER, 4),
+            p(Items.GLASS, 4));
+        add("upgrade_interstellar_drive", Category.SPACECRAFT, ModItems.UPGRADE_INTERSTELLAR_DRIVE, 1, cryo,
+            p(ModItems.SUPERCONDUCTOR, 8), p(ModItems.ENERGY_CELL, 6), p(ModItems.IRIDIUM_INGOT, 6), p(ModItems.ROCKET_ENGINE, 2),
+            p(ModItems.PHOTONIC_CRYSTAL, 4));
         // the new materials also make existing things better
         add("advanced_solar_panel_wafer", Category.ELECTRONICS, ModItems.ADVANCED_SOLAR_PANEL, 2, extreme,
             p(ModItems.PHOTOVOLTAIC_WAFER, 2), p(ModItems.TITANIUM_INGOT, 2), p(Items.GLASS, 2));
