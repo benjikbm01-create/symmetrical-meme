@@ -47,6 +47,7 @@ struct Profile {
 #define PROFILE_NERIDIA        18
 #define PROFILE_AETHERIS       19
 #define PROFILE_VULKAR         20
+#define PROFILE_HALCYON_ORBIT  21
 
 #ifndef DIM_PROFILE
 #define DIM_PROFILE PROFILE_OVERWORLD
@@ -258,8 +259,21 @@ const Profile PF = Profile(
     vec3(1.0, 1.0, 1.02), 1.0,
     HAB_LAMP, 0.0);
 
+#elif DIM_PROFILE == PROFILE_HALCYON_ORBIT
+// Orbit of the warm star Halcyon: vacuum, golden sunlight, soft warm fill.
+const Profile PF = Profile(
+    vec3(1.00, 0.88, 0.70), 3.0,   vec3(0.70, 0.66, 0.85), 0.20,
+    vec3(0.80, 0.70, 0.62) * 0.18, vec3(0.42, 0.42, 0.70) * 0.09,
+    1.0,
+    vec3(0.0), 0.0, 100.0, 1.0,
+    vec3(1.0), 0.0,
+    0.0, 1.0,
+    NO_WATER,
+    vec3(1.02, 1.00, 0.97), 1.0,
+    HAB_LAMP, 0.0);
+
 #elif DIM_PROFILE == PROFILE_VIRIDIA
-// Planned alien world (provisional look): lush, green-teal air.
+// Viridia: lush, green-teal air (matches its sky profile).
 const Profile PF = Profile(
     vec3(1.00, 0.95, 0.80), 2.8,   vec3(0.60, 0.85, 0.80), 0.16,
     vec3(0.58, 0.90, 0.72) * 0.55, vec3(0.30, 0.48, 0.46) * 0.09,
@@ -272,7 +286,7 @@ const Profile PF = Profile(
     WARM_LAMP, 0.0);
 
 #elif DIM_PROFILE == PROFILE_NERIDIA
-// Planned ocean world (provisional look): sea-blue air, clear tropical water.
+// Neridia: ocean world, sea-blue air, clear tropical water.
 const Profile PF = Profile(
     vec3(1.00, 0.96, 0.86), 2.9,   vec3(0.60, 0.72, 1.00), 0.18,
     vec3(0.55, 0.78, 1.00) * 0.55, vec3(0.32, 0.44, 0.72) * 0.09,
@@ -285,7 +299,7 @@ const Profile PF = Profile(
     WARM_LAMP, 0.0);
 
 #elif DIM_PROFILE == PROFILE_AETHERIS
-// Planned sky world (provisional look): pastel violet light.
+// Aetheris: pastel violet light.
 const Profile PF = Profile(
     vec3(1.00, 0.92, 0.95), 2.6,   vec3(0.80, 0.72, 1.00), 0.22,
     vec3(0.80, 0.72, 1.00) * 0.60, vec3(0.42, 0.38, 0.70) * 0.10,
@@ -298,7 +312,7 @@ const Profile PF = Profile(
     WARM_LAMP, 0.0);
 
 #elif DIM_PROFILE == PROFILE_VULKAR
-// Planned volcanic world (provisional look): ember light, ash haze.
+// Vulkar: volcanic, ember light, ash haze.
 const Profile PF = Profile(
     vec3(1.00, 0.70, 0.48), 1.8,   vec3(1.00, 0.40, 0.18), 0.16,
     vec3(1.00, 0.48, 0.26) * 0.34, vec3(0.70, 0.26, 0.12) * 0.12,

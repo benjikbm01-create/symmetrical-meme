@@ -44,7 +44,8 @@ DIMENSIONS = [
     ("titan",             "PROFILE_TITAN",         ["starhaven:titan"]),
     ("enceladus",         "PROFILE_ENCELADUS",     ["starhaven:enceladus"]),
     ("vessel_interiors",  "PROFILE_VESSEL",        ["starhaven:vessel_interiors"]),
-    # planned alien worlds (harmless while they do not exist)
+    # Stage 5 worlds around Halcyon
+    ("halcyon_orbit",     "PROFILE_HALCYON_ORBIT", ["starhaven:halcyon_orbit"]),
     ("viridia",           "PROFILE_VIRIDIA",       ["starhaven:viridia"]),
     ("neridia",           "PROFILE_NERIDIA",       ["starhaven:neridia"]),
     ("aetheris",          "PROFILE_AETHERIS",      ["starhaven:aetheris"]),

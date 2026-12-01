@@ -14,7 +14,7 @@ Windows or on macOS.
 ## Install
 1. Install Fabric for Minecraft 1.21.1 with Fabric API, Starhaven, **Sodium** (tested 0.8.13) and **Iris** (tested
    1.8.14-beta.1).
-2. Copy `release/StarhavenShaders-<version>.zip` (for this release `StarhavenShaders-0.4.0-stage4.zip`) into
+2. Copy `release/StarhavenShaders-<version>.zip` (for this release `StarhavenShaders-0.5.0-stage5.zip`) into
    `.minecraft/shaderpacks/`. Do not unzip it.
 3. In game: *Options → Video Settings → Shader Packs*, select **StarhavenShaders**, *Apply*.
 4. Pick a preset with the **Shader Pack Settings** button (Low / Balanced / Ultra), or tune each setting.
@@ -111,7 +111,8 @@ density, exposure, underwater colour/density, colour grade, saturation, block-li
 | `starhaven:titan` | dim orange haze |
 | `starhaven:enceladus` | bright ice, faint geyser sparkle haze, clear blue water |
 | `starhaven:vessel_interiors` | lamp-lit rooms, hard sunlight through windows |
-| `starhaven:viridia`, `neridia`, `aetheris`, `vulkar` | provisional looks for planned worlds (lush teal, sea blue, pastel violet, ember) |
+| `starhaven:halcyon_orbit` | vacuum, golden Halcyon sunlight |
+| `starhaven:viridia`, `neridia`, `aetheris`, `vulkar` | lush teal, sea blue, pastel violet, ember haze (tuned from their sky profiles, not seen in game with the pack yet) |
 
 **Adding a destination:** add a `#define PROFILE_<NAME> <n>` and a `#elif DIM_PROFILE == PROFILE_<NAME>` entry in
 `lib/profiles.glsl`, add one line to `DIMENSIONS` in `tools/shaders/package_shaderpack.py`, run the script. The lint
@@ -221,4 +222,6 @@ plus `other_dimensions_ultra.jpg` (one Ultra frame from each other dimension vis
 - Cockpit glass of the ships (Skylark/Kestrel/Wayfarer) and the Selkie submersible were not looked through with the
   pack; habitat glass was (it stays clear).
 - Dedicated servers are unaffected by design (the pack is client-only); not separately tested.
-- The planned worlds (viridia, neridia, aetheris, vulkar) do not exist yet; their profiles are mapped but unseen.
+- The Stage 5 worlds (Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar) and Stage 5's own overworld sky profile
+  arrived with the merge of the Stage 5 branch after the in-game tests; their pack profiles are mapped and lint-checked
+  but were **not** seen in game with the pack. The in-game tests used the 0.4.0-stage4 JAR.
