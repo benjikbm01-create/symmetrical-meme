@@ -1,6 +1,7 @@
 # Next steps
 
-Stage 4 (0.4.0-stage4, the solar system) is a playable development build: finite oxygen and eight new destinations.
+Stage 5 (0.5.0-stage5, The Frontier Update) is a playable development build: timed journeys, local flight, crews,
+industry, capstones and the first other star (Halcyon).
 Nothing below is in the game (🛠). Real test results and what was *not* tested are in `TESTING.md`.
 
 ## Needs a person playing (recommended first)
@@ -12,56 +13,18 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
 - Every Stage 4 screen at GUI scales 1–4.
 - Long sessions on each destination for performance with several players spread across many dimensions.
 
-## To fix in Stage 5 (reported by the user)
-- **Shipyard Console, "Docked ship" tab** (`client/screen/ShipyardScreen.java`), seen in a real client with a
-  Wayfarer:
-  - **Missing text:** the Stage 4 upgrades show raw keys (`upgrade.starhaven…`) instead of their names. Thermal
-    Shielding, Radiation Shielding, Pressure Hull and Deep-Space Drive have no lang entries for the effect line.
-  - **Overflow:** the "Upgrade modules you carry" list draws one 20 px row per upgrade with no scrolling; with all
-    ten upgrades it runs past the panel and under the Overhaul button.
-  - **Truncated text:** effects are cut off ("Halves hull wear on…", "Journeys use 20…") with no tooltip to read them.
-- **Navigation, solar-system map** (`client/screen/NavigationScreen.java`), seen in a Wayfarer at Mars:
-  - **Overlap:**
-    - the hovered label ("Saturn Orbit") runs over the map's edge into the detail panel;
-    - the legend's "route open" and "needs…" entries run into each other.
-  - **Overflow and cut-off:**
-    - the detail line "Vacuum: wear a spacesuit · gravity 0.00 g" spills past the panel's right edge;
-    - the ship status line is cut off ("h:..") with no tooltip.
-  - **Unclear rules:**
-    - The Wayfarer cannot found stations (only a shuttle with a Station Kit can). The panel says so, but the map
-      gives no hint before you click, and it should name the alternative: "fly a Kestrel with a Station Kit
-      first".
-    - Clicking Jupiter or Saturn should say "Gas giant: no surface; land on its moons (Europa / Titan,
-      Enceladus)".
-- **Docking ports on planets:**
-  - A port only sees a ship standing on its own pad. A ship that landed beside it gets no feedback, and there is
-    no way to move it onto the pad.
-  - The port should say "a ship is nearby but not on this pad: fly to this dock from Navigation".
-  - Consider letting a landed ship move onto a nearby free pad.
-- **Selkie Submersible steering** (`vehicle/SubmersibleEntity.drive`), user feedback from a real client:
-  - Today the sub turns towards the view at a fixed 4° a tick as soon as the view differs at all
-    (`Mth.approachDegrees(getYRot(), pilot.getYRot(), 4f)`), so it turns too easily.
-  - Wanted:
-    - a **deadzone**: no turning while the view is within a few degrees of the nose (about ±10–15°);
-    - a **gradient** beyond it: the further you look left or right, the faster it turns, e.g. turn rate rising
-      from 0 at the deadzone edge to the maximum at about 60–90° off the nose.
-  - Check the pitch (up/down thrust along the view) and the rover/exosuit for the same behaviour.
-- **Selkie buoyancy:**
-  - **Now:** a constant `vy -= 0.002` with drag 0.86 makes the sub sink at about 0.3 blocks/s whenever nothing
-    pushes it, piloted or parked. A parked sub with the Pressure Hull drifts to the sea floor; without it, it bobs
-    at the rated depth.
-  - **Wanted:**
-    - **Piloted, no input:** hold depth exactly (true neutral buoyancy).
-    - **Parked with power:** hold depth.
-    - **Parked with an empty battery:** slowly float up to the surface (under the ice: up to the ice), so a sub is
-      never lost on the bottom.
-    - Keep the rated-depth floor working.
-  - Test: a parked sub at mid-depth is still at the same y after a few minutes; one with an empty battery has risen.
-- **Same audit for every screen:**
-  - every translation key used in code must exist in `en_us.json` (an automated check, e.g. a GameTest);
-  - no list may grow past its panel (scroll or paginate);
-  - every shortened text gets a tooltip;
-  - screenshots of each screen at GUI scales 1–4 with full inventories, as proof.
+## Reported for Stage 5 — ✅ fixed in 0.5.0
+- Shipyard Console: every upgrade has its text; the module list scrolls (▲▼, "1–6 / 10"); shortened rows show the full
+  name and effect on hover. Real-client screenshots at GUI scale 2 and 3: `docs/screenshots/stage5/s5_shipyard_*`.
+- Navigation: hover labels and the selected name stay inside the map, the legend wraps, shortened lines and long route
+  problems show in tooltips, Jupiter/Saturn explain "gas giant: land on its moons", empty orbits say how to found a
+  station (and that a Wayfarer cannot). Screenshots `s5_nav_*`.
+- Docking ports: a ship landed beside the pad is named with its distance, and **Bring it onto the pad** hops it on (5
+  fuel); local flight (G, then L near a pad) does the same by hand.
+- Selkie: ±12° steering deadzone with a smooth gradient to full turn rate at 75°; pitch deadzone ±8°; holds depth with
+  power (piloted or parked), floats up slowly with an empty battery. GameTests cover both.
+- Screen audit: `tools/check/check_lang.py` checks every literal and enum-built translation key (0 missing); lists
+  scroll; shortened text has tooltips. Remaining: GUI scale 1 and 4 screenshots (720p allows 1–3; scale 1 not taken).
 
 ## Open issue
 - **Dev self-test shutdown spin after phase 6.** In about 1 of 4 runs the development server never finishes
@@ -86,3 +49,24 @@ needs its own terrain, hazard, resource, site, sky and a reason to go there.
   its music event and ambient loop ids (`STAGE4_CONTENT.md`), so a sound pass replaces files without code changes.
 - 4.6 shaders: Iris shader-pack compatibility for the custom skies and fog. Prepared: sky and fog are data-driven
   (profiles, `FogRendererMixin` values) and everything already looks right without shaders.
+
+
+## Stage 5 — not done / remaining work (🛠)
+- **Ship hangars** (a pressurised hangar a ship can fly into) and an **expedition cruiser** (DECISIONS 51).
+- **Species and plant counts below the brief's target**: 5 Europa species (+ the Halcyon wildlife workstream, see
+  `CREATURES.md`) and 19 Halcyon plants, against a target of 25–35 species / 40–60 plants. Quality first.
+- **Halcyon wildlife**, if not merged in this release (see PROGRESS).
+- **Shaders**: Overworld clouds do not render with the pack; a pale band on the Overworld horizon; Venus is hazier with
+  the pack; never run on macOS, Windows or a real GPU (`docs/SHADERS.md`).
+- **Audio** has never been heard by a person (no sound device in the sandbox): mix, loudness and the OpenAL low-pass.
+- **Creature sounds**: species use the generic creature kit events or vanilla fallbacks; bespoke calls per species.
+- Viridia/Neridia/Aetheris/Vulkar music borrows Stage 5 tracks per world; no per-biome music.
+- Europa: stars show beyond the loaded terrain when you look up through the ocean (Stage 4 sky).
+- Multiplayer with several real people: crews, passengers in a Condor, pad access — tested by code paths and GameTests
+  with mock players, not by people.
+
+## Needs a person playing (Stage 5)
+- Journey lengths at 100 % (`travel.time_percent`): do 3 min to Mars and 20 min to Halcyon feel right?
+- Local flight feel (mouse steering with the deadzone, speed, fuel burn) and auto-landing on pads.
+- Capstone lengths (10 + 20 minutes of steady power) and the fuel for the Halcyon round trip.
+- Every Stage 5 screen at GUI scales 1–4 with full inventories.
