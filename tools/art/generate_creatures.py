@@ -41,6 +41,10 @@ import generate_vehicle_models as gvm  # noqa: E402
 from generate_ship_textures import generate, java_for, hl, label  # noqa: E402
 from pixelkit import hexc, CLEAR  # noqa: E402
 
+# preview captions need two letters the ship font lacks (added for this script's labels only)
+gst.FONT.setdefault('J', '001001001101010')
+gst.FONT.setdefault('Z', '111001010100111')
+
 ROOT = gst.ROOT
 TEX_DIR = os.path.join(ROOT, 'src/main/resources/assets/starhaven/textures/entity/creature')
 DOC_DIR = gst.DOC_DIR
@@ -142,7 +146,7 @@ def build_frostglint():
     s.box(body, 'dorsal', (0, 2, -1.5), (0, 4, 5), 'dorsal')                 # sail, y 5..9
     s.box(body, 'anal_fin', (0, -3, 0.5), (0, 1, 3), 'small_fin')
     for side, name in ((1, 'fin_left'), (-1, 'fin_right')):
-        f = s.frame(body, name, pivot=(side * 1.5, -1, -1.5), rot=(0, -side * 35, -side * 25))
+        f = s.frame(body, name, pivot=(side * 1.5, -1, -1.5), rot=(0, -side * 35, -side * 12))
         s.box(f, 'pectoral', (0 if side > 0 else -4, 0, 0), (4, 0, 3), 'pectoral', side=side)
     tail = s.frame(body, 'tail', pivot=(0, 0, 3))
     s.box(tail, 'peduncle', (-1, -1.5, 0), (2, 3, 2), 'skin')                # z 3..5
@@ -181,7 +185,7 @@ def paint_frostglint(c):
             return FG_BACK[2], em
         if yy == 3:
             if hl(z) in (-2, 0, 2, 4):                                   # lateral photophores
-                return FG_FIN[4], {'lights': G_CYAN}
+                return hexc('7fe6ff'), {'lights': G_CYAN}
             return FG_BACK[3], em
         return (FG_SIDE[3] if yy == 2 else FG_SIDE[4]), em
     if m == 'lure':
@@ -211,7 +215,7 @@ def paint_frostglint(c):
     out = u if c.tags.get('side', 1) > 0 else 4 - u
     if w < out * 0.45 or w > 1.2 + out * 0.6 or out > 3.8:
         return CLEAR, em
-    return (FG_FIN[4] if w < out * 0.45 + 1 else FG_FIN[2]), em
+    return (FG_FIN[3] if w < out * 0.45 + 1 else FG_FIN[1]), em
 
 
 # ============================================================================================== VENTSHELL
@@ -574,10 +578,13 @@ def build_veilwhale():
     photophores along the flanks, two pairs of great veil fins with lit trailing hems and a crescent fluke."""
     s = Creature('veilwhale', 'Veilwhale', center=15.0, bbox=(3.0, 2.0))
     head = s.top('head', pivot=(0, 15, -18))
-    s.box(head, 'cranium', (-12, -4, -24), (24, 11, 24), 'skin', part='head')    # y 11..22, z -42..-18
-    s.box(head, 'brow', (-10, 7, -22), (20, 2, 19), 'skin', part='brow')         # y 22..24
-    s.box(head, 'snout', (-11, -3, -27), (22, 8, 3), 'skin', part='snout')       # y 12..20, z -45..-42
-    s.box(head, 'snout_tip', (-8, -1, -28), (16, 5, 1), 'skin', part='snout')    # z -46..-45
+    # the head rises in steps from a low, broad snout to the crown, so the profile slopes like a whale's
+    s.box(head, 'cranium_front', (-11, -4, -24), (22, 8, 12), 'skin', part='head')   # y 11..19, z -42..-30
+    s.box(head, 'forehead', (-9, 4, -22), (18, 2, 10), 'skin', part='brow')          # y 19..21
+    s.box(head, 'cranium', (-12, -4, -12), (24, 11, 12), 'skin', part='head')        # y 11..22, z -30..-18
+    s.box(head, 'brow', (-9, 7, -11), (18, 2, 10), 'skin', part='brow')              # y 22..24
+    s.box(head, 'snout', (-10, -3, -27), (20, 6, 3), 'skin', part='snout')           # y 12..18, z -45..-42
+    s.box(head, 'snout_tip', (-7, -2, -28), (14, 4, 1), 'skin', part='snout')        # z -46..-45
     s.box(head, 'throat', (-10, -5, -22), (20, 1, 19), 'throat')                 # y 10..11: roof of the mouth
     s.box(head, 'combs', (-10, -5, -23.5), (20, 3, 0), 'comb')                   # y 10..13: the filter curtain
     jaw = s.frame(head, 'jaw', pivot=(0, -4, -5))                                # hinge y 11, z -23
@@ -590,7 +597,7 @@ def build_veilwhale():
     for i, zz in enumerate((4, 11, 18)):                                         # dorsal ridge plates
         s.box(body, 'ridge', (-1.5, 10, zz), (3, 2 if i == 1 else 1, 5), 'ridge')
     for side, tag in ((1, 'left'), (-1, 'right')):
-        root = s.frame(body, f'fin_{tag}', pivot=(side * 12, -3, 4), rot=(0, 0, -side * 6))
+        root = s.frame(body, f'fin_{tag}', pivot=(side * 12, -3, 4), rot=(0, side * 8, -side * 16))   # drooping, swept
         s.box(root, 'fin_root', (0 if side > 0 else -5, -1.5, -3), (5, 3, 14), 'skin', part='finroot')
         s.box(root, 'fin_bone', (0 if side > 0 else -22, -0.5, -2), (22, 1, 2), 'bone')
         s.box(root, 'veil', (0 if side > 0 else -22, 0, -2), (22, 0, 20), 'veil', side=side, outer=0)
@@ -629,8 +636,6 @@ def paint_veilwhale(c):
         if c.top:
             if vw_spot(x, y, z):
                 return VW_BELLY[4], em
-            if part in ('brow', 'hump') and (c.j in (0, c.fh - 1) or c.i in (0, c.fw - 1)):
-                return VW_BACK[4], em
             return (VW_BACK[3] if abs(x) < 6 else VW_BACK[2]), em
         if c.bottom:
             if part in ('jaw', 'chin', 'belly', 'torso', 'tail1'):
@@ -642,19 +647,26 @@ def paint_veilwhale(c):
             t = v / max(1, h)
             if part in ('head', 'torso', 'tail1', 'tail2') and hl(v) == int(h * 0.45) and hl(z) % 4 == 0:
                 return VW_FIN[4], {'lights': G_VIOLET}                         # photophore line
-            if part == 'head' and hl(z) == -23 and hl(v) == int(h * 0.62):
-                return hexc('2a1a08'), {'lights': G_AMBER}                     # eye
+            eye_v = int(h * 0.5)
+            if part == 'head' and h == 11 and hl(z) in (-25, -24) and hl(v) in (eye_v, eye_v + 1):
+                return hexc('1a1006'), {'lights': G_AMBER}                     # eye (2x2), amber glow
+            if part == 'head' and h == 11 and -26 <= hl(z) <= -23 and eye_v - 1 <= hl(v) <= eye_v + 2:
+                return VW_BELLY[4], em                                         # pale eye ring
             if part == 'head' and hl(z) in (-20, -18) and 0.15 < t < 0.4:
                 return VW_BACK[1], em                                          # gill slits
+            if part == 'head' and hl(v) == 0:
+                return VW_MOUTH[2], em                                         # the long mouth line
             if part in ('jaw', 'chin'):
-                return (VW_BELLY[1] if c.j == 0 else VW_BELLY[2]), em
+                return (VW_BELLY[2] if c.j == 0 else VW_BELLY[3]), em
             if part in ('brow', 'hump', 'finroot'):
-                return VW_BACK[3], em
-            if t > 0.5:
-                if vw_spot(x, y, z + 2) and t > 0.65:
+                return VW_BACK[2], em
+            if t > 0.55:
+                if vw_spot(x, y, z + 2) and t > 0.62:
                     return VW_BELLY[4], em
-                return (VW_BACK[3] if t > 0.78 else VW_BACK[4]), em
-            return (VW_BELLY[1] if t > 0.32 else VW_BELLY[2]), em
+                return (VW_BACK[2] if t > 0.75 else VW_BACK[3]), em
+            if t > 0.45:
+                return VW_BACK[4], em
+            return (VW_BELLY[2] if t > 0.25 else VW_BELLY[3]), em
         if c.facing(2, -1):
             if part == 'snout':
                 return (VW_BACK[3] if c.j < c.fh // 2 else VW_BELLY[1]), em
@@ -727,7 +739,7 @@ def anim_frostglint(phase, amount, t):
 def anim_ventshell(phase, amount, t):
     out = {'antenna_left': (0.08 * math.sin(t * 0.11), 0.15 * math.sin(t * 0.07), 0),
            'antenna_right': (0.08 * math.sin(t * 0.11 + 1.3), -0.15 * math.sin(t * 0.07 + 0.6), 0),
-           'tail_fan': (0.12 * math.sin(t * 0.09), 0, 0)}
+           'tail_fan': (0.12 * math.sin(t * 0.09) + 0.25 * amount * math.sin(phase * 2), 0, 0)}
     for i in range(5):
         p = phase + i * 1.1
         for side, tag in ((1, 'l'), (-1, 'r')):
@@ -739,14 +751,14 @@ def anim_ventshell(phase, amount, t):
 def anim_lantern_bell(phase, amount, t):
     pulse = math.sin(phase)
     out = {'bell': (0, 0, 0)}
-    flare = 0.35 + 0.35 * pulse
-    out['flap_front'] = (flare, 0, 0)
-    out['flap_back'] = (-flare, 0, 0)
+    flare = 0.25 + 0.35 * pulse
+    out['flap_front'] = (-flare, 0, 0)
+    out['flap_back'] = (flare, 0, 0)
     out['flap_left'] = (0, 0, -flare)
     out['flap_right'] = (0, 0, flare)
     for k in range(8):
         sway = 0.12 * math.sin(t * 0.05 + k * 0.9)
-        trail = -0.15 * pulse
+        trail = -0.1 * pulse
         out[f'tentacle_{k}'] = (sway + trail, 0, 0.1 * math.cos(t * 0.04 + k))
         out[f'tentacle_{k}_2'] = (sway * 1.4, 0, 0)
         out[f'tentacle_{k}_3'] = (sway * 1.8, 0, 0)
@@ -758,8 +770,8 @@ def anim_lantern_bell(phase, amount, t):
 
 def anim_ribbonjaw(phase, amount, t, gape=0.0):
     a = 0.22 + 0.18 * amount
-    out = {'head': (0, 0.25 * a * math.sin(phase + 0.6), 0), 'jaw': (gape * 0.7 + 0.04 * math.sin(t * 0.1), 0, 0),
-           'frill_left': (0, 0.2 * math.sin(t * 0.2), 0), 'frill_right': (0, -0.2 * math.sin(t * 0.2), 0)}
+    out = {'head': (0, 0.25 * a * math.sin(phase + 0.6), 0), 'jaw': (gape * 0.45 + 0.04 * math.sin(t * 0.1), 0, 0),
+           'frill_left': (0, 0.2 * math.sin(t * 0.2) + gape * 0.4, 0), 'frill_right': (0, -0.2 * math.sin(t * 0.2) - gape * 0.4, 0)}
     for k in range(1, 7):
         out[f'seg_{k}'] = (0, a * math.sin(phase - k * 0.75) * (0.7 if k == 1 else 1.0), 0)
     out['tail_tip'] = (0, 1.3 * a * math.sin(phase - 7 * 0.75), 0)

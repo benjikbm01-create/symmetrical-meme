@@ -112,7 +112,7 @@ public final class CreatureSpecies {
         .spawns(MobCategory.WATER_CREATURE, 2, 1, 1)
         .density(1, 192)
         .band(16, 96, 6, 96)
-        .rarity(6)
+        .rarity(40)
         .swim(0.09f, 0.04f)
         .sounds(sound("veilwhale", "ambient", "minecraft:entity.dolphin.ambient_water", 1.6f, 0.35f),
             sound("veilwhale", "hurt", "minecraft:entity.dolphin.hurt", 1.2f, 0.4f),

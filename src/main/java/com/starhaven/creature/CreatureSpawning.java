@@ -80,8 +80,20 @@ public final class CreatureSpawning {
         if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
             && !level.getLevel().dimension().equals(sp.dimension())) return false;
         if (!habitatAllows(sp, level, pos)) return false;
-        if (sp.has(Trait.RARE) && sp.rarity() > 1 && random.nextInt(sp.rarity()) != 0) return false;
+        if (sp.has(Trait.RARE)) {
+            if (!rareRegion(level.getLevel().getSeed(), pos)) return false;
+            if (sp.rarity() > 1 && random.nextInt(sp.rarity()) != 0) return false;
+        }
         return densityAllows(sp, level, pos);
+    }
+
+    /**
+     * Rare species only roam one in three 512×512 regions (fixed per world seed), so many dives meet none at all and
+     * a sighting stays special.
+     */
+    public static boolean rareRegion(long seed, BlockPos pos) {
+        long h = net.minecraft.util.Mth.getSeed(Math.floorDiv(pos.getX(), 512), (int) (seed ^ (seed >>> 32)), Math.floorDiv(pos.getZ(), 512));
+        return Math.floorMod(h ^ (h >>> 17), 3) == 0;
     }
 
     /** Habitat rules alone (no dimension, rarity or density): used by the predicate and by the GameTests. */

@@ -237,7 +237,7 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
         }
         if (home == null) home = blockPosition();
         if (!steering || arrived()) steering = false;
-        if (species.has(Trait.FILTER_FEEDER)) feed();
+        if (species.has(Trait.FILTER_FEEDER) && !isNoAi()) feed();
     }
 
     /** Filter feeders cruise with the mouth closed, then open it wide for a few seconds now and then. */

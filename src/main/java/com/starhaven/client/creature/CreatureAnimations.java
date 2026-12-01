@@ -180,7 +180,7 @@ public final class CreatureAnimations {
             float p = phase(e, partial), a = 0.22f + 0.18f * Math.min(1, amount(e, partial)), b = bend(e, partial);
             float gape = display(e, partial);
             head.yRot += 0.25f * a * Mth.sin(p + 0.6f) - b * 0.15f;
-            jaw.xRot += gape * 0.7f + 0.04f * Mth.sin(age * 0.1f);
+            jaw.xRot += gape * 0.45f + 0.04f * Mth.sin(age * 0.1f);
             frillL.yRot += 0.2f * Mth.sin(age * 0.2f) + gape * 0.4f;
             frillR.yRot -= 0.2f * Mth.sin(age * 0.2f) + gape * 0.4f;
             for (int k = 1; k <= 6; k++) {

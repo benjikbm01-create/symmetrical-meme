@@ -229,6 +229,38 @@ final class Stage4Loop {
             check(sub.depthLimited(), "the plain hull is depth-rated on Europa");
             t.pilot.stopRiding();
         });
+        // Stage 5C: wildlife comes by natural spawning only (vanilla spawner + the species' placement rules)
+        t.run("Europa: back in the sub to watch for wildlife", () ->
+            check(sub.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && t.pilot.getVehicle() == sub, "re-boarded the sub"));
+        t.await("Europa: wildlife appears around the sub by natural spawning (30 s)", () -> t.waited >= 600, 700, () -> {
+            ServerLevel e = (ServerLevel) t.pilot.level();
+            StringBuilder counts = new StringBuilder();
+            int near = 0, whales = 0, loaded = 0;
+            for (var entity : e.getAllEntities()) if (entity instanceof com.starhaven.creature.AquaticCreature) loaded++;
+            for (var sp : com.starhaven.creature.CreatureSpecies.ALL) {
+                var list = e.getEntitiesOfClass(com.starhaven.creature.AquaticCreature.class, t.pilot.getBoundingBox().inflate(128, 96, 128),
+                    c -> c.species() == sp);
+                near += list.size();
+                if (sp == com.starhaven.creature.CreatureSpecies.VEILWHALE) whales = list.size();
+                double nearest = list.stream().mapToDouble(c -> c.distanceTo(t.pilot)).min().orElse(-1);
+                counts.append(sp.id()).append('=').append(list.size());
+                if (nearest >= 0) counts.append(String.format(" (nearest %.0f, y %d..%d)", nearest,
+                    list.stream().mapToInt(c -> c.getBlockY()).min().orElse(0), list.stream().mapToInt(c -> c.getBlockY()).max().orElse(0)));
+                counts.append("; ");
+            }
+            t.note("wildlife within 128 blocks of the sub after 30 s: " + counts + "total " + near + ", " + loaded + " in the loaded level; "
+                + String.format("server %.1f ms/tick (average of the last 100 ticks)", e.getServer().getAverageTickTimeNanos() / 1e6)
+                + "; rare-giant region here: " + com.starhaven.creature.CreatureSpawning.rareRegion(e.getSeed(), t.pilot.blockPosition()));
+            check(near >= 1, "wildlife spawned naturally under the ice");
+            check(whales <= 1, "at most one Veilwhale: " + whales);
+            check(loaded <= 40, "the mob caps keep the loaded area's wildlife small: " + loaded);
+            for (var entity : e.getAllEntities()) {
+                if (entity instanceof com.starhaven.creature.AquaticCreature c) {
+                    check(c.getBlockY() < com.starhaven.destination.WorldShapes.EUROPA_SEA, "wildlife only under the ice: " + c + " at " + c.blockPosition());
+                }
+            }
+            t.pilot.stopRiding();
+        });
         board();
 
         leg(Planets.SATURN_ORBIT, true, Upgrade.DEEP_SPACE_DRIVE, Upgrade.FUEL_POD, Upgrade.EFFICIENT_ENGINE);

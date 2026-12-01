@@ -11,45 +11,36 @@ import os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LANG = os.path.join(ROOT, 'src/main/resources/assets/starhaven/lang/en_us.json')
 
+# Four short lines each (behaviour, habitat, adaptations, materials): the PDA's detail pane holds about 13 lines.
 SPECIES = {
     'frostglint': ('Frostglint', (
-        'Behaviour: schools of four to eight dart just under the ice, following a leader. They scatter from swimmers, '
-        'moving vehicles and Ribbonjaws, but drift back to look at a submersible\'s lights from a few blocks away.',
-        'Habitat: Europa, the first fourteen blocks of water under the ice shell.',
-        'Adaptations: a row of cyan photophores on each flank keeps the school together in the dark; the bead on the '
-        'brow lures the ice algae it grazes.',
-        'Useful materials: none. Harmless; best left to swim.')),
+        'Behaviour: schools under the ice behind a leader. Scatters from swimmers, subs and Ribbonjaws, but comes '
+        'back to watch a sub\'s lights.',
+        'Habitat: Europa, the top 14 blocks of water under the ice.',
+        'Adaptations: cyan flank lights keep the school together; a lit lure.',
+        'Materials: none. Harmless.')),
     'ventshell': ('Ventshell Grazer', (
-        'Behaviour: walks the sea floor from vent to vent and grazes the bacterial mats on the warm rock. Slow and '
-        'peaceful; backs away from bright lamps.',
-        'Habitat: Europa\'s hydrothermal vent fields, on the floor within a few blocks of a vent.',
-        'Adaptations: overlapping basalt-brown plates crusted with sulfur shrug off the hot, acidic water; two rows of '
-        'amber heat pits on its head find the warmest rock.',
-        'Useful materials: none. Its crust is the same sulfide you can mine from the vents.')),
+        'Behaviour: walks from vent to vent, grazing the warm rock. Slow and peaceful; shy of bright lamps.',
+        'Habitat: Europa, the sea floor beside hydrothermal vents.',
+        'Adaptations: sulfur-crusted plates; amber heat pits find the warmest rock.',
+        'Materials: none (its crust is vent sulfide).')),
     'lantern_bell': ('Lantern Bell', (
-        'Behaviour: drifts in slow pulses through the flooded ice caves, and drifts toward lights - helmet lamps, a '
-        'torch in hand, a submersible\'s headlights.',
-        'Habitat: Europa, water inside the ice shell: caves and crevices enclosed by ice, away from bright light.',
-        'Adaptations: a glassy bell with a glowing gold core; four rim flaps flare and squeeze to push it along, and '
-        'beaded tentacles sweep up frost plankton.',
-        'Useful materials: none. It does not sting.')),
+        'Behaviour: pulses slowly through flooded ice caves and drifts toward lamps and headlights.',
+        'Habitat: Europa, dark water enclosed by ice, inside the shell.',
+        'Adaptations: a glassy bell around a glowing core; beaded tentacles.',
+        'Materials: none. It does not sting.')),
     'ribbonjaw': ('Ribbonjaw', (
-        'Behaviour: an ambush hunter of the mid-water that keeps a territory near the floor and hunts Frostglints. '
-        'When a swimmer comes close it turns broadside, gapes and flashes magenta chevrons with a ringing call. Back '
-        'away and it calms down; stay within a few blocks for several seconds and it nips once (a heart of damage), '
-        'then retreats. It never bites through a submersible\'s hull.',
-        'Habitat: Europa, mid-water within ten blocks of the sea floor, under deep water.',
-        'Adaptations: three blocks of ribbon-like body with a continuous fin above and below; four green eyes; needle '
-        'teeth in an underslung jaw.',
-        'Useful materials: none. Give it room.')),
+        'Behaviour: hunts Frostglints near the floor. Come close and it flashes and gapes: back away. Linger and it '
+        'nips once (1 heart), then leaves. Never through a hull.',
+        'Habitat: Europa, mid-water near the sea floor.',
+        'Adaptations: ribbon fins, four eyes, needle teeth.',
+        'Materials: none. Give it room.')),
     'veilwhale': ('Veilwhale', (
-        'Behaviour: a gentle giant that cruises slowly through open water, opening its great mouth now and then to '
-        'filter the drifting life of the dark. Curious about submersibles: it may turn to circle one. Ignores swimmers.',
-        'Habitat: Europa, deep open water far below the ice and well above the floor. Very rare: at most one in a '
-        'wide area.',
-        'Adaptations: wing-like veil fins with glowing hems, a curtain of luminous filter combs, violet photophores '
-        'along its flanks.',
-        'Useful materials: none. A sight worth the dive.')),
+        'Behaviour: a gentle giant that cruises the deep, filtering plankton with its mouth wide open. Curious about '
+        'subs; ignores swimmers.',
+        'Habitat: Europa, deep open water. Very rare: one per wide area.',
+        'Adaptations: veil fins with lit hems, glowing filter combs.',
+        'Materials: none. Worth the dive.')),
 }
 
 T = {
@@ -59,7 +50,7 @@ T = {
 for sid, (name, paragraphs) in SPECIES.items():
     T[f'entity.starhaven.{sid}'] = name
     T[f'discovery.starhaven.creature_{sid}'] = name
-    T[f'discovery.starhaven.creature_{sid}.text'] = '\n\n'.join(paragraphs)
+    T[f'discovery.starhaven.creature_{sid}.text'] = '\n'.join(paragraphs)
 
 with open(LANG) as f:
     lang = json.load(f, object_pairs_hook=collections.OrderedDict)
