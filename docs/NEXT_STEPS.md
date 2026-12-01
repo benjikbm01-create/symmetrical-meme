@@ -38,6 +38,14 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
     no way to move it onto the pad.
   - The port should say "a ship is nearby but not on this pad: fly to this dock from Navigation".
   - Consider letting a landed ship move onto a nearby free pad.
+- **Selkie Submersible steering** (`vehicle/SubmersibleEntity.drive`), user feedback from a real client:
+  - Today the sub turns towards the view at a fixed 4° a tick as soon as the view differs at all
+    (`Mth.approachDegrees(getYRot(), pilot.getYRot(), 4f)`), so it turns too easily.
+  - Wanted:
+    - a **deadzone**: no turning while the view is within a few degrees of the nose (about ±10–15°);
+    - a **gradient** beyond it: the further you look left or right, the faster it turns, e.g. turn rate rising
+      from 0 at the deadzone edge to the maximum at about 60–90° off the nose.
+  - Check the pitch (up/down thrust along the view) and the rover/exosuit for the same behaviour.
 - **Same audit for every screen:**
   - every translation key used in code must exist in `en_us.json` (an automated check, e.g. a GameTest);
   - no list may grow past its panel (scroll or paginate);
