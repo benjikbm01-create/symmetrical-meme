@@ -40,8 +40,13 @@ public class DeepSpaceRelay extends ProcessMachine {
     }
 
     @Override public String[] statuses() { return STATUSES; }
-    @Override protected int total() { return TICKS; }
-    @Override protected int extra() { return progress * 100 / TICKS; }
+    @Override protected int total() { return ticks(); }
+    @Override protected int extra() { return progress * 100 / ticks(); }
+
+    /** The project's length with the server's {@code capstone.time_percent}. */
+    public static int ticks() {
+        return Math.max(20, (int) ((long) TICKS * com.starhaven.config.StarhavenConfig.CAPSTONE_TIME_PERCENT.get() / 100));
+    }
     @Override protected MenuType<ProcessMenu> menuType() { return ModMenus.DEEP_SPACE_RELAY; }
     @Override protected boolean acceptsInput(ItemStack stack) { return false; }
     @Override protected String key() { return "deep_space_relay"; }
@@ -62,7 +67,7 @@ public class DeepSpaceRelay extends ProcessMachine {
         SpaceData data = SpaceData.get(level.getServer());
         if (!rightPlace(level)) {
             status = "wrong_place";
-        } else if (progress >= TICKS) {
+        } else if (progress >= ticks()) {
             status = "online";
             if (!data.relayAligned()) data.setRelayAligned();
         } else if (!grid.canDraw(POWER)) {
@@ -70,7 +75,7 @@ public class DeepSpaceRelay extends ProcessMachine {
         } else {
             grid.draw(POWER);
             status = "working";
-            if (++progress >= TICKS) aligned(level, pos, data);
+            if (++progress >= ticks()) aligned(level, pos, data);
             if (level.getGameTime() % 80 == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.4f, 0.7f);
             setChanged();
         }

@@ -43,8 +43,13 @@ public class InterstellarNavArray extends ProcessMachine {
     }
 
     @Override public String[] statuses() { return STATUSES; }
-    @Override protected int total() { return TICKS; }
-    @Override protected int extra() { return progress * 100 / TICKS; }
+    @Override protected int total() { return ticks(); }
+    @Override protected int extra() { return progress * 100 / ticks(); }
+
+    /** The project's length with the server's {@code capstone.time_percent}. */
+    public static int ticks() {
+        return Math.max(20, (int) ((long) TICKS * com.starhaven.config.StarhavenConfig.CAPSTONE_TIME_PERCENT.get() / 100));
+    }
     @Override protected MenuType<ProcessMenu> menuType() { return ModMenus.INTERSTELLAR_NAV_ARRAY; }
     @Override protected boolean acceptsInput(ItemStack stack) { return false; }
     @Override protected String key() { return "interstellar_nav_array"; }
@@ -59,7 +64,7 @@ public class InterstellarNavArray extends ProcessMachine {
         record(grid);
         if (!Planets.isOrbit(level)) {
             status = "wrong_place";
-        } else if (progress >= TICKS) {
+        } else if (progress >= ticks()) {
             status = "charted";
             if (level.getGameTime() % 100 == 0) {
                 for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new net.minecraft.world.phys.AABB(pos).inflate(VISIT_RANGE))) teach(p);
@@ -71,7 +76,7 @@ public class InterstellarNavArray extends ProcessMachine {
         } else {
             grid.draw(POWER);
             status = "working";
-            if (++progress >= TICKS) charted(level, pos);
+            if (++progress >= ticks()) charted(level, pos);
             if (level.getGameTime() % 100 == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.35f, 1.8f);
             setChanged();
         }
