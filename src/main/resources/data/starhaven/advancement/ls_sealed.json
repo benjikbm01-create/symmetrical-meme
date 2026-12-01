@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:habitat_builder"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ls_sealed.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ls_sealed.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:root"
+}

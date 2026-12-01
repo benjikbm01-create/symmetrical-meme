@@ -75,11 +75,20 @@ public final class StarhavenHud {
                 labelColor = UiTheme.ORANGE;
             }
         }
+        // inside a habitat that is not breathable (yet): say why, with its air level
+        if (air != Breathing.Air.HABITAT && air != Breathing.Air.ATMOSPHERE && ClientState.habitatStatus > 0) {
+            var st = com.starhaven.habitat.HabitatManager.Status.values()[Math.min(ClientState.habitatStatus - 1,
+                com.starhaven.habitat.HabitatManager.Status.values().length - 1)];
+            label = Component.translatable("hud.starhaven.air.habitat_state",
+                Component.translatable("habitat.starhaven.status." + st.name().toLowerCase(java.util.Locale.ROOT)));
+            labelColor = st == com.starhaven.habitat.HabitatManager.Status.PRESSURISING ? UiTheme.CYAN : UiTheme.ORANGE;
+        }
         // the air supply you are breathing from (habitat, ship, vehicle, vessel, shelter): how much is left
+        boolean habitatAir = air == Breathing.Air.HABITAT || ClientState.habitatStatus > 0;
         boolean hasSupply = ClientState.supply >= 0 && ClientState.supplyCapacity > 0 && air != Breathing.Air.ATMOSPHERE;
         if (hasSupply) {
             double sf = ClientState.supply / (double) ClientState.supplyCapacity;
-            String amount = air == Breathing.Air.HABITAT ? Math.round(sf * 100) + "%" : Oxygen.time(ClientState.supply);
+            String amount = habitatAir ? Math.round(sf * 100) + "%" : Oxygen.time(ClientState.supply);
             label = label.copy().append(Component.literal(" · " + amount).withStyle(s -> s.withColor(sf < 0.1 ? UiTheme.ORANGE : UiTheme.CYAN)));
         }
         g.drawString(font, label, x, y - 11, labelColor, true);

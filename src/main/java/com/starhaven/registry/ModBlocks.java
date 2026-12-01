@@ -248,6 +248,24 @@ public final class ModBlocks {
     public static final Block METHANE_HARVESTER = register("methane_harvester", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
         com.starhaven.destination.MethaneHarvesterBlockEntity::new, () -> ModBlockEntities.METHANE_HARVESTER));
 
+    // Stage 5: planetary power (environment-powered generators) and industry
+    public static final Block VENT_GENERATOR = register("vent_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 9 : 0),
+        com.starhaven.industry.EnvironmentGenerator::vent, () -> ModBlockEntities.VENT_GENERATOR));
+    public static final Block GEOTHERMAL_GENERATOR = register("geothermal_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
+        com.starhaven.industry.EnvironmentGenerator::geothermal, () -> ModBlockEntities.GEOTHERMAL_GENERATOR));
+    public static final Block WIND_TURBINE = register("wind_turbine", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 5 : 0),
+        com.starhaven.industry.EnvironmentGenerator::wind, () -> ModBlockEntities.WIND_TURBINE));
+    public static final Block GEYSER_TAP = register("geyser_tap", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.EnvironmentGenerator::geyser, () -> ModBlockEntities.GEYSER_TAP));
+    public static final Block ARC_FURNACE = register("arc_furnace", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 12 : 0),
+        com.starhaven.industry.IndustryMachine::arcFurnace, () -> ModBlockEntities.ARC_FURNACE));
+    public static final Block REGOLITH_PROCESSOR = register("regolith_processor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.IndustryMachine::regolithProcessor, () -> ModBlockEntities.REGOLITH_PROCESSOR));
+    public static final Block ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.IndustryMachine::atmosphericCollector, () -> ModBlockEntities.ATMOSPHERIC_COLLECTOR));
+    public static final Block CRYO_CONDENSER = register("cryo_condenser", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
+        com.starhaven.industry.IndustryMachine::cryoCondenser, () -> ModBlockEntities.CRYO_CONDENSER));
+
     private ModBlocks() {}
 
     /** A block of a habitat module: Stage 1 hull family or one of its Stage 3.5 variants. */

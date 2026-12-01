@@ -100,10 +100,7 @@ public final class FabricatorRecipes {
             p(ModItems.TITANIUM_INGOT, 2));
 
         // Survival
-        add("emergency_beacon", Category.SURVIVAL, ModItems.EMERGENCY_BEACON, 1, null,
-            p(Items.IRON_INGOT, 4), p(Items.REDSTONE, 2), p(Items.ENDER_PEARL, 1));
-        add("emergency_beacon_lunar", Category.SURVIVAL, ModItems.EMERGENCY_BEACON, 1, "lunar_ice",
-            p(ModItems.TITANIUM_INGOT, 2), p(ModItems.LUNAR_ICE_CRYSTAL, 4), p(Items.REDSTONE, 2));
+        // (the Emergency Recovery Beacon was retired in Stage 5: no recipe; old ones salvage into their parts)
 
         // Spacecraft
         add("rocket_engine", Category.SPACECRAFT, ModItems.ROCKET_ENGINE, 1, null,
@@ -287,5 +284,33 @@ public final class FabricatorRecipes {
             p(ModItems.VENT_MINERALS, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 4));
         add("sub_efficient_thrusters", Category.VEHICLES, ModItems.SUB_EFFICIENT_THRUSTERS, 1, ocean,
             p(ModItems.IRIDIUM_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 2));
+
+        // ---- Stage 5: planetary power and industry ----
+        String cryo = "research_cryogenics";
+        add("vent_generator", Category.ELECTRONICS, ModItems.VENT_GENERATOR, 1, ocean,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.PRESSURE_CERAMIC, 2), p(Items.COPPER_INGOT, 6), p(ModItems.CIRCUIT_BOARD, 2));
+        add("geothermal_generator", Category.ELECTRONICS, ModItems.GEOTHERMAL_GENERATOR, 1, pressure,
+            p(ModItems.PRESSURE_CERAMIC, 4), p(Items.IRON_INGOT, 8), p(Items.COPPER_INGOT, 6), p(ModItems.CIRCUIT_BOARD, 2));
+        add("wind_turbine", Category.ELECTRONICS, ModItems.WIND_TURBINE, 1, atmo,
+            p(ModItems.STRUCTURAL_PANEL, 4), p(Items.IRON_INGOT, 6), p(Items.COPPER_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 1));
+        add("geyser_tap", Category.ELECTRONICS, ModItems.GEYSER_TAP, 1, cryo,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.IRIDIUM_INGOT, 1), p(Items.COPPER_INGOT, 6), p(ModItems.CIRCUIT_BOARD, 2));
+        add("arc_furnace", Category.ELECTRONICS, ModItems.ARC_FURNACE, 1, extreme,
+            p(ModItems.TITANIUM_INGOT, 8), p(Items.COPPER_INGOT, 12), p(ModItems.CERAMIC_COMPOSITE, 4), p(ModItems.CIRCUIT_BOARD, 3));
+        add("regolith_processor", Category.ELECTRONICS, ModItems.REGOLITH_PROCESSOR, 1, life,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.IRON_INGOT, 6), p(Items.HOPPER, 1), p(ModItems.CIRCUIT_BOARD, 2));
+        add("atmospheric_collector", Category.ELECTRONICS, ModItems.ATMOSPHERIC_COLLECTOR, 1, extreme,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.CERAMIC_COMPOSITE, 2), p(Items.GLASS, 4), p(ModItems.CIRCUIT_BOARD, 2));
+        add("cryo_condenser", Category.ELECTRONICS, ModItems.CRYO_CONDENSER, 1, cryo,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.IRIDIUM_INGOT, 2), p(Items.COPPER_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
+        add("energy_cell", Category.ELECTRONICS, ModItems.ENERGY_CELL, 1, extreme,
+            p(ModItems.BATTERY, 1), p(ModItems.CONDUCTIVE_ALLOY, 2), p(ModItems.PHOTOVOLTAIC_WAFER, 1));
+        // the new materials also make existing things better
+        add("advanced_solar_panel_wafer", Category.ELECTRONICS, ModItems.ADVANCED_SOLAR_PANEL, 2, extreme,
+            p(ModItems.PHOTOVOLTAIC_WAFER, 2), p(ModItems.TITANIUM_INGOT, 2), p(Items.GLASS, 2));
+        add("habitat_pressure_plating_polymer", Category.HABITAT, ModItems.HABITAT_PRESSURE_PLATING, 4, pressure,
+            p(ModItems.ADVANCED_POLYMER, 2), p(ModItems.TITANIUM_INGOT, 2));
+        add("battery_bank_cells", Category.ELECTRONICS, ModItems.BATTERY_BANK, 1, extreme,
+            p(ModItems.ENERGY_CELL, 2), p(ModItems.STRUCTURAL_PANEL, 2), p(Items.COPPER_INGOT, 4));
     }
 }

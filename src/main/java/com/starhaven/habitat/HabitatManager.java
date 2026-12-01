@@ -38,7 +38,27 @@ public final class HabitatManager extends SavedData {
 
     private static final String NAME = "starhaven_habitats";
 
-    public enum Status { PRESSURISED, NO_OXYGEN, BREACH, VENTING, AIRLOCK_OPEN, CYCLING }
+    /**
+     * PRESSURISED = breathable (at least {@link #breathablePercent()} of the habitat's air capacity); FULL = 95 % or
+     * more. Below the threshold a sealed habitat is PRESSURISING (a distributor fed it in the last two seconds) or
+     * THIN_AIR (not breathable, nothing coming in); NO_OXYGEN = sealed but empty. Ids are appended, never reordered.
+     */
+    public enum Status { PRESSURISED, NO_OXYGEN, BREACH, VENTING, AIRLOCK_OPEN, CYCLING, PRESSURISING, THIN_AIR, FULL }
+
+    /** Whether people can breathe in a habitat with this status. */
+    public static boolean breathable(Status s) {
+        return s == Status.PRESSURISED || s == Status.FULL;
+    }
+
+    /** Air a habitat needs before it is breathable, as a percentage of its capacity (server config). */
+    public static int breathablePercent() {
+        return com.starhaven.config.StarhavenConfig.HABITAT_BREATHABLE_PERCENT.get();
+    }
+
+    /** Game time each module's habitat last received oxygen (in memory only: "is air coming in right now"). */
+    private final java.util.Map<Integer, Long> fedAt = new java.util.HashMap<>();
+    /** The level's game time at the last tick (stamps {@link #fedAt}). */
+    private long clock;
 
     /** Airlock door positions in local coordinates (lower halves). */
     static final int[] AIRLOCK_OUTER = {2, 1, 4};
@@ -134,12 +154,18 @@ public final class HabitatManager extends SavedData {
             if (doorOpen(level, module, AIRLOCK_OUTER)) return Status.AIRLOCK_OPEN;
             if (module.cycle > 0) return Status.CYCLING;
         }
-        return oxygen(habitat) > 0 ? Status.PRESSURISED : Status.NO_OXYGEN;
+        int air = oxygen(habitat), capacity = Math.max(1, airCapacity(habitat));
+        if (air <= 0) return Status.NO_OXYGEN;
+        if (air * 100L < (long) capacity * breathablePercent()) {
+            Long fed = fedAt.get(module.id);
+            return fed != null && clock - fed <= 40 ? Status.PRESSURISING : Status.THIN_AIR;
+        }
+        return air * 100L >= capacity * 95L ? Status.FULL : Status.PRESSURISED;
     }
 
     public boolean isBreathable(ServerLevel level, BlockPos pos) {
         HabitatModule m = interiorAt(pos);
-        return m != null && status(level, m) == Status.PRESSURISED;
+        return m != null && breathable(status(level, m));
     }
 
     static boolean doorOpen(ServerLevel level, HabitatModule airlock, int[] local) {
@@ -169,7 +195,10 @@ public final class HabitatManager extends SavedData {
             }
             if (left <= 0) break;
         }
-        if (left != amount) setDirty();
+        if (left != amount) {
+            setDirty();
+            for (HabitatModule m : habitat) fedAt.put(m.id, clock);
+        }
         return amount - left;
     }
 
@@ -227,6 +256,7 @@ public final class HabitatManager extends SavedData {
     // ------------------------------------------------------------------ ticking
 
     public void tick(ServerLevel level) {
+        clock = level.getGameTime();
         if (modules.isEmpty()) return;
         Set<Integer> done = new HashSet<>();
         for (HabitatModule start : List.copyOf(modules.values())) {

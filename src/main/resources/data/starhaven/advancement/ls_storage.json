@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:oxygen_storage_tank"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ls_storage.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ls_storage.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:ls_generator"
+}

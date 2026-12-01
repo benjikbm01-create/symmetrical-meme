@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:oxygen_generator"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ls_generator.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ls_generator.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:ls_water"
+}

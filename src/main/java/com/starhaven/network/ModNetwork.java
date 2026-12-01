@@ -90,11 +90,14 @@ public final class ModNetwork {
     }
 
     /** @param supply O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter), -1 if none */
-    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity) implements CustomPacketPayload {
+    /** {@code habitat}: 0 outside a habitat, else 1 + {@link com.starhaven.habitat.HabitatManager.Status} ordinal of the
+     *  habitat around the player (sent even when it is not breathable, with its air in supply/supplyCapacity). */
+    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity, int habitat) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
         public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
             ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation,
-            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity, Environment::new);
+            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity,
+            ByteBufCodecs.VAR_INT, Environment::habitat, Environment::new);
         @Override public Type<Environment> type() { return TYPE; }
     }
 
@@ -305,8 +308,8 @@ public final class ModNetwork {
             at == null ? 0 : at.getZ(), range));
     }
 
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity));
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat) {
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity, habitat));
     }
 
     public static void sendHint(ServerPlayer player, String id) {

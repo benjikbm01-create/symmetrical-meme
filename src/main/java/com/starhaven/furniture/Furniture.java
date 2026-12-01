@@ -66,7 +66,7 @@ public final class Furniture {
             player.displayClientMessage(Component.translatable("status.starhaven.display.habitat", habitat.size(),
                 Component.translatable("habitat.starhaven.status." + s.name().toLowerCase()),
                 habitats.oxygen(habitat), habitats.airCapacity(habitat))
-                .withStyle(s == HabitatManager.Status.PRESSURISED ? ChatFormatting.GREEN : ChatFormatting.GOLD), false);
+                .withStyle(HabitatManager.breathable(s) ? ChatFormatting.GREEN : ChatFormatting.GOLD), false);
         }
         // The wall the display hangs on (hull conducts power) tells us about the habitat's grid.
         BlockPos wall = pos.relative(state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).getOpposite());

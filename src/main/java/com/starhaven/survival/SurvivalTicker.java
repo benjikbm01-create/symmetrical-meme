@@ -71,6 +71,23 @@ public final class SurvivalTicker {
         });
     }
 
+    /** First-habitat guide, last step: carrying an emergency reserve (an Oxygen Candle or a full spare tank). */
+    private static void reserveCheck(ServerPlayer player) {
+        boolean reserve = false;
+        for (ItemStack s : player.getInventory().items) {
+            if (s.is(com.starhaven.registry.ModItems.OXYGEN_CANDLE)
+                || (Oxygen.capacity(s) > 0 && Oxygen.stored(s) >= Oxygen.capacity(s))) {
+                reserve = true;
+                break;
+            }
+        }
+        if (!reserve) return;
+        var done = player.server.getAdvancements().get(com.starhaven.Starhaven.id("finite_oxygen"));
+        if (done != null && player.getAdvancements().getOrStartProgress(done).isDone()) {
+            com.starhaven.advancement.Milestones.lifeSupport(player, "ls_reserve");
+        }
+    }
+
     private static void welcome(ServerPlayer player) {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         if (data.welcomed()) return;
@@ -87,6 +104,7 @@ public final class SurvivalTicker {
             if (!second) continue;
             applyGravity(player);
             if (player.isSpectator()) continue;
+            if (server.getTickCount() % 100 == 0) reserveCheck(player);
             breathe(player);
         }
     }
@@ -235,7 +253,19 @@ public final class SurvivalTicker {
         if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
         if (helmetLamp(player)) flags |= FLAG_LAMP;
         int[] supply = Breathing.supply(player, air);
-        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1]);
+        int habitatStatus = 0;
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel sl && air != Breathing.Air.COCKPIT && air != Breathing.Air.VEHICLE) {
+            var habitats = com.starhaven.habitat.HabitatManager.get(sl);
+            var module = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
+            if (module != null) {
+                habitatStatus = 1 + habitats.status(sl, module).ordinal();
+                if (supply == null) {
+                    var h = habitats.habitat(module);
+                    supply = new int[]{habitats.oxygen(h), habitats.airCapacity(h)};
+                }
+            }
+        }
+        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus);
     }
 
     /** A craft's reservoir crossing 10 % (and running dry) warns everyone breathing from it. */

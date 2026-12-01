@@ -33,6 +33,8 @@ import java.util.List;
 public final class ModItems {
 
     private static final List<Item> TAB_ORDER = new ArrayList<>();
+    /** Ids kept registered for old saves but no longer part of play (not in the creative tab, no recipe). */
+    private static final java.util.Set<String> RETIRED = java.util.Set.of("emergency_beacon");
 
     public static final Holder<ArmorMaterial> SPACESUIT_MATERIAL = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL,
         Starhaven.id("spacesuit"), new ArmorMaterial(defense(), 9, SoundEvents.ARMOR_EQUIP_IRON,
@@ -238,6 +240,20 @@ public final class ModItems {
     public static final Item GEYSER_VENT = block(ModBlocks.GEYSER_VENT);
     public static final Item ASTEROID_DRILL = block(ModBlocks.ASTEROID_DRILL);
     public static final Item METHANE_HARVESTER = block(ModBlocks.METHANE_HARVESTER);
+    // Stage 5: planetary power and industry
+    public static final Item VENT_GENERATOR = block(ModBlocks.VENT_GENERATOR);
+    public static final Item GEOTHERMAL_GENERATOR = block(ModBlocks.GEOTHERMAL_GENERATOR);
+    public static final Item WIND_TURBINE = block(ModBlocks.WIND_TURBINE);
+    public static final Item GEYSER_TAP = block(ModBlocks.GEYSER_TAP);
+    public static final Item ARC_FURNACE = block(ModBlocks.ARC_FURNACE);
+    public static final Item REGOLITH_PROCESSOR = block(ModBlocks.REGOLITH_PROCESSOR);
+    public static final Item ATMOSPHERIC_COLLECTOR = block(ModBlocks.ATMOSPHERIC_COLLECTOR);
+    public static final Item CRYO_CONDENSER = block(ModBlocks.CRYO_CONDENSER);
+    public static final Item CONDUCTIVE_ALLOY = register("conductive_alloy", new Item(new Item.Properties()));
+    public static final Item PHOTOVOLTAIC_WAFER = register("photovoltaic_wafer", new Item(new Item.Properties()));
+    public static final Item ADVANCED_POLYMER = register("advanced_polymer", new Item(new Item.Properties()));
+    public static final Item SUPERCONDUCTOR = register("superconductor", new Item(new Item.Properties()));
+    public static final Item ENERGY_CELL = register("energy_cell", new Item(new Item.Properties().stacksTo(16)));
     public static final Item RAW_IRIDIUM = simple("raw_iridium");
     public static final Item IRIDIUM_INGOT = simple("iridium_ingot");
     public static final Item SULFUR = simple("sulfur");
@@ -322,7 +338,7 @@ public final class ModItems {
 
     private static Item register(String name, Item item) {
         Item registered = Registry.register(BuiltInRegistries.ITEM, Starhaven.id(name), item);
-        TAB_ORDER.add(registered);
+        if (!RETIRED.contains(name)) TAB_ORDER.add(registered);
         return registered;
     }
 

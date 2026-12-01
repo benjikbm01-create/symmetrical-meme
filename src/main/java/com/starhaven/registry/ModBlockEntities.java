@@ -65,6 +65,23 @@ public final class ModBlockEntities {
         com.starhaven.destination.GeyserVentBlock.Entity::new, ModBlocks.GEYSER_VENT);
     public static final BlockEntityType<com.starhaven.destination.AsteroidDrillBlockEntity> ASTEROID_DRILL = type("asteroid_drill",
         com.starhaven.destination.AsteroidDrillBlockEntity::new, ModBlocks.ASTEROID_DRILL);
+    // Stage 5: planetary power and industry
+    public static final BlockEntityType<com.starhaven.industry.EnvironmentGenerator> VENT_GENERATOR = type("vent_generator",
+        com.starhaven.industry.EnvironmentGenerator::vent, ModBlocks.VENT_GENERATOR);
+    public static final BlockEntityType<com.starhaven.industry.EnvironmentGenerator> GEOTHERMAL_GENERATOR = type("geothermal_generator",
+        com.starhaven.industry.EnvironmentGenerator::geothermal, ModBlocks.GEOTHERMAL_GENERATOR);
+    public static final BlockEntityType<com.starhaven.industry.EnvironmentGenerator> WIND_TURBINE = type("wind_turbine",
+        com.starhaven.industry.EnvironmentGenerator::wind, ModBlocks.WIND_TURBINE);
+    public static final BlockEntityType<com.starhaven.industry.EnvironmentGenerator> GEYSER_TAP = type("geyser_tap",
+        com.starhaven.industry.EnvironmentGenerator::geyser, ModBlocks.GEYSER_TAP);
+    public static final BlockEntityType<com.starhaven.industry.IndustryMachine> ARC_FURNACE = type("arc_furnace",
+        com.starhaven.industry.IndustryMachine::arcFurnace, ModBlocks.ARC_FURNACE);
+    public static final BlockEntityType<com.starhaven.industry.IndustryMachine> REGOLITH_PROCESSOR = type("regolith_processor",
+        com.starhaven.industry.IndustryMachine::regolithProcessor, ModBlocks.REGOLITH_PROCESSOR);
+    public static final BlockEntityType<com.starhaven.industry.IndustryMachine> ATMOSPHERIC_COLLECTOR = type("atmospheric_collector",
+        com.starhaven.industry.IndustryMachine::atmosphericCollector, ModBlocks.ATMOSPHERIC_COLLECTOR);
+    public static final BlockEntityType<com.starhaven.industry.IndustryMachine> CRYO_CONDENSER = type("cryo_condenser",
+        com.starhaven.industry.IndustryMachine::cryoCondenser, ModBlocks.CRYO_CONDENSER);
     public static final BlockEntityType<com.starhaven.destination.MethaneHarvesterBlockEntity> METHANE_HARVESTER = type("methane_harvester",
         com.starhaven.destination.MethaneHarvesterBlockEntity::new, ModBlocks.METHANE_HARVESTER);
 

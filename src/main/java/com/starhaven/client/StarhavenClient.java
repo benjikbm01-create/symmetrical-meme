@@ -54,6 +54,10 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.ATMOSPHERIC_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.FUEL_CELL, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.ASTEROID_DRILL, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ARC_FURNACE, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.REGOLITH_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ATMOSPHERIC_COLLECTOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.CRYO_CONDENSER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.METHANE_HARVESTER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());
@@ -104,6 +108,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.radiation = p.radiation();
             ClientState.supply = p.supply();
             ClientState.supplyCapacity = p.supplyCapacity();
+            ClientState.habitatStatus = p.habitat();
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.VesselStatus.TYPE, (p, ctx) -> {
             ClientState.vessel = p.data();

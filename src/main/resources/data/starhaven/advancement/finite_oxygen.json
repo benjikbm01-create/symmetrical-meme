@@ -18,5 +18,5 @@
       "trigger": "minecraft:impossible"
     }
   },
-  "parent": "starhaven:moon"
+  "parent": "starhaven:ls_distributor"
 }

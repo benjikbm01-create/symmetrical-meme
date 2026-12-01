@@ -183,6 +183,10 @@ public final class StarhavenGameTests implements FabricGameTest {
         });
         h.runAfterDelay(140, () -> {
             check(manager.oxygen(manager.habitat(room)) > 0, "distributor filled the habitat: " + manager.oxygen(manager.habitat(room)));
+            // Stage 5: a few seconds of air is not yet breathable (30 % of the habitat's capacity is): pressurising
+            check(manager.status(level, room) == HabitatManager.Status.PRESSURISING, "pressurising, not breathable yet: " + manager.status(level, room));
+            check(!manager.isBreathable(level, inside), "not breathable at a few percent");
+            manager.addOxygen(manager.habitat(room), manager.airCapacity(manager.habitat(room)));   // test shortcut: top it up
             check(manager.isBreathable(level, inside), "room breathable");
             // Open both airlock doors: the habitat vents.
             BlockPos outer = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, 2, 1, 4);
