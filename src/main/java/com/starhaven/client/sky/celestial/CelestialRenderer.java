@@ -121,6 +121,8 @@ public final class CelestialRenderer {
         List<SkyProfile.Body> bodies = sortedBodies(p);
         for (SkyProfile.Body b : bodies) {
             float alpha = clear * (b.nightOnly() > 0 ? Mth.clamp(1.2f - daylight * 1.4f, 0, 1) : 1);
+            // under a daylit atmosphere the unlit side of a body is the sky's colour, not black (Stage 5)
+            skyFade = p.gradient() != null && !b.anchor().equals("below") ? daylight : 0f;
             if (alpha > 0.01f) drawBody(b, ticks, alpha, q);
         }
         if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) drawClouds(p.gradient(), ticks, daylight, storm);
@@ -456,9 +458,13 @@ public final class CelestialRenderer {
         draw(b);
     }
 
+    /** 0 in space or at night; up to 1 by day under an atmosphere, where unlit parts of a body turn transparent. */
+    private static float skyFade;
+
     private static void capVertex(BufferBuilder b, int k, float u, float[] tint, float alpha, boolean night) {
         float l = night ? Mth.clamp(1 - capLight[k] * 1.6f, 0, 1) : capLight[k];
-        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(u, capV[k]).setColor(tint[0] * l, tint[1] * l, tint[2] * l, alpha);
+        float a = night ? alpha : alpha * (1 - skyFade * (1 - Mth.clamp(capLight[k] * 2.5f, 0, 1)));
+        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(u, capV[k]).setColor(tint[0] * l, tint[1] * l, tint[2] * l, a);
     }
 
     private static void drawAtmosphere(float[] c, int rings, int sectors, float strength, float forward) {

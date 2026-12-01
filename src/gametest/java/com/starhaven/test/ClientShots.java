@@ -77,6 +77,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
@@ -1478,6 +1479,46 @@ public final class ClientShots implements ClientModInitializer {
         then(30, inWorld, () -> shot("s5_nav_array_screen"));
         then(5, inWorld, () -> Minecraft.getInstance().player.closeContainer());
         then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Stage 5D: the Halcyon worlds in a real client (day and night, looking around and up). */
+    private void planHalcyonShots() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        Object[][] scenes = {
+            {"halcyon_viridia_day", Planets.VIRIDIA_KEY, 5000L, 30f, 5f}, {"halcyon_viridia_sky", Planets.VIRIDIA_KEY, 5000L, 120f, -40f},
+            {"halcyon_viridia_night", Planets.VIRIDIA_KEY, 17000L, 60f, -10f},
+            {"halcyon_neridia_day", Planets.NERIDIA_KEY, 5000L, 200f, 8f}, {"halcyon_neridia_dusk", Planets.NERIDIA_KEY, 12300L, -90f, 0f},
+            {"halcyon_aetheris_day", Planets.AETHERIS_KEY, 5000L, 45f, 20f}, {"halcyon_aetheris_below", Planets.AETHERIS_KEY, 5000L, 0f, 50f},
+            {"halcyon_vulkar_day", Planets.VULKAR_KEY, 5000L, 160f, 10f}, {"halcyon_vulkar_night", Planets.VULKAR_KEY, 17000L, 20f, 5f},
+            {"halcyon_orbit", Planets.HALCYON_ORBIT_KEY, 5000L, 180f, 25f}, {"halcyon_orbit_b", Planets.HALCYON_ORBIT_KEY, 5000L, 0f, 25f}};
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        for (Object[] sc : scenes) {
+            @SuppressWarnings("unchecked") var dim = (net.minecraft.resources.ResourceKey<Level>) sc[1];
+            then(5, inWorld, () -> {
+                target = new int[]{0, 0};
+                targetDim = dim;
+                onServer(p -> {
+                    p.server.overworld().setDayTime((long) sc[2]);
+                    ServerLevel l = p.server.getLevel(dim);
+                    l.getChunk(0, 0);
+                    int top = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                    int y = Planets.isOrbit(l) || top <= l.getMinBuildHeight() + 1 ? 120 : top + 3;
+                    p.teleportTo(l, 0.5, y, 0.5, (float) sc[3], (float) sc[4]);
+                });
+            });
+            then(120, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot((float) sc[3]);
+                pl.setXRot((float) sc[4]);
+            });
+            then(20, inWorld, () -> shot((String) sc[0]));
+        }
+        then(5, inWorld, () -> Minecraft.getInstance().stop());
     }
 
     /** Stage 5 Overworld sky: day, sunset, a full and a quarter moon, the Milky Way, and rain. */

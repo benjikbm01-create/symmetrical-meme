@@ -77,8 +77,8 @@ loom {
         }
         selftestMigr {
             server()
-            name 'Migration check: phase 6 checks on a copy of an older world (build/selftest-migr)'
-            vmArg '-Dstarhaven.selftest=phase6'
+            name 'Migration check: phase 6 (or -PmigrPhase=phase2/phase4) checks on a copy of an older world (build/selftest-migr)'
+            vmArg "-Dstarhaven.selftest=${project.findProperty('migrPhase') ?: 'phase6'}"
             runDir 'build/selftest-migr'
             source sourceSets.gametest
         }
