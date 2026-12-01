@@ -24,14 +24,16 @@ import java.util.List;
  */
 public class ObservatoryScreen extends AbstractContainerScreen<ObservatoryMenu> {
 
-    private static final int ROW = 20, LIST_X = 8, LIST_W = 94, DETAIL_X = 106, DETAIL_W = 120;
+    private static final int ROW = 20, LIST_X = 8, LIST_W = 100, DETAIL_X = 114, DETAIL_W = 154;
+    /** Width of the detail text beside the two sample slots. */
+    private static final int TEXT_W = ObservatoryMenu.SLOT_X - DETAIL_X - 4;
     /** Texts shortened this frame: {x, y, width, full text}, shown whole in a tooltip on hover. */
     private final List<Object[]> clipped = new ArrayList<>();
     private int listScroll;
 
     public ObservatoryScreen(ObservatoryMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 236;
+        imageWidth = 276;
         imageHeight = 218;
     }
 
@@ -120,9 +122,9 @@ public class ObservatoryScreen extends AbstractContainerScreen<ObservatoryMenu> 
         int statusIndex = Math.max(0, Math.min(DeepSpaceObservatory.STATUSES.length - 1, menu.data(2)));
         String status = DeepSpaceObservatory.STATUSES[statusIndex];
         if (t == null) {
-            int end = UiTheme.paragraph(g, font, Component.translatable("screen.starhaven.observatory.pick"), dx, y + 24, w, UiTheme.TEXT_DIM);
+            UiTheme.paragraph(g, font, Component.translatable("screen.starhaven.observatory.pick"), dx, y + 24, TEXT_W, UiTheme.TEXT_DIM);
             if (!status.equals("idle")) {
-                fitTip(g, Component.translatable("status.starhaven.deep_space_observatory." + status, "", 0).getString(), dx, end + 4, w, UiTheme.ORANGE);
+                fitTip(g, Component.translatable("status.starhaven.deep_space_observatory." + status, "", 0).getString(), dx, y + 102, w, UiTheme.ORANGE);
             }
         } else {
             int i = SurveyTargets.indexOf(t);
@@ -131,15 +133,14 @@ public class ObservatoryScreen extends AbstractContainerScreen<ObservatoryMenu> 
             fitTip(g, Component.translatable("screen.starhaven.observatory.distance", String.format("%.0f", Planets.SOL.lightYearsTo(star))).getString(),
                 dx, y + 34, w, UiTheme.TEXT_DIM);
             if (menu.calibrated(i)) {
-                fitTip(g, Component.translatable("screen.starhaven.observatory.sample_done").getString(), dx, y + 46, w, UiTheme.GO);
+                fitTip(g, Component.translatable("screen.starhaven.observatory.sample_done").getString(), dx, y + 46, TEXT_W, UiTheme.GO);
+                UiTheme.paragraph(g, font, Component.translatable("screen.starhaven.observatory.sample_spent"), dx, y + 56, TEXT_W, UiTheme.TEXT_DIM);
             } else {
-                Component parts = Component.empty();
+                fitTip(g, Component.translatable("screen.starhaven.observatory.sample").getString(), dx, y + 46, TEXT_W, UiTheme.ORANGE);
                 for (int k = 0; k < t.calibration().size(); k++) {
                     SurveyTarget.Part p = t.calibration().get(k);
-                    if (k > 0) parts = parts.copy().append(" + ");
-                    parts = parts.copy().append(p.count() + "× ").append(p.get().getDescription());
+                    fitTip(g, Component.empty().append(p.count() + "× ").append(p.get().getDescription()).getString(), dx, y + 56 + k * 10, TEXT_W, UiTheme.TEXT);
                 }
-                fitTip(g, Component.translatable("screen.starhaven.observatory.sample", parts).getString(), dx, y + 46, w, UiTheme.ORANGE);
                 // ghost icons of what goes in the empty sample slots
                 for (int k = 0; k < Math.min(2, t.calibration().size()); k++) {
                     if (!menu.sample(k).isEmpty()) continue;
@@ -148,18 +149,17 @@ public class ObservatoryScreen extends AbstractContainerScreen<ObservatoryMenu> 
                     g.fill(sx, sy, sx + 16, sy + 16, 0xA00C1823);
                 }
             }
-            g.drawString(font, Component.translatable("screen.starhaven.observatory.slots"), dx, y + 62, UiTheme.TEXT_DIM, false);
             double fill = menu.data(0) / 1000.0;
-            UiTheme.bar(g, dx, y + 78, w, 8, fill, menu.charted(i) ? UiTheme.GO : UiTheme.TEAL);
+            UiTheme.bar(g, dx, y + 79, w, 8, fill, menu.charted(i) ? UiTheme.GO : UiTheme.TEAL);
             Component progress = menu.charted(i) ? Component.translatable("screen.starhaven.observatory.complete")
                 : Component.translatable("screen.starhaven.observatory.progress", menu.data(0) / 10,
                     com.starhaven.space.Travel.duration(menu.data(1) * 20));
-            fitTip(g, progress.getString(), dx, y + 89, w, UiTheme.TEXT);
+            fitTip(g, progress.getString(), dx, y + 90, w, UiTheme.TEXT);
             Component line = Component.translatable("status.starhaven.deep_space_observatory." + status, t.title(), menu.data(0) / 10);
             boolean ok = status.equals("working") || status.equals("charted");
-            fitTip(g, line.getString(), dx, y + 101, w, ok ? UiTheme.GO : UiTheme.ORANGE);
+            fitTip(g, line.getString(), dx, y + 102, w, ok ? UiTheme.GO : UiTheme.ORANGE);
         }
-        fitTip(g, Component.translatable("screen.starhaven.grid_short", menu.data(3), menu.data(4)).getString(), dx, y + 115, w, UiTheme.TEXT_DIM);
+        fitTip(g, Component.translatable("screen.starhaven.observatory.grid", menu.data(3), menu.data(4)).getString(), dx, y + 116, w, UiTheme.TEXT_DIM);
     }
 
     /** Draws text shortened to the width; when shortened, hovering shows all of it. */

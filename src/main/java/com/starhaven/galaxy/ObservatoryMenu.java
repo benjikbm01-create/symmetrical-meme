@@ -22,7 +22,7 @@ public class ObservatoryMenu extends AbstractContainerMenu {
 
     public static final int DATA = 9;
     /** Slot positions (the screen draws their frames). */
-    public static final int SLOT_X = 186, SLOT_Y = 58, INV_X = 37, INV_Y = 136;
+    public static final int SLOT_X = 230, SLOT_Y = 50, INV_X = 57, INV_Y = 136;
 
     private final Container container;
     private final ContainerData data;

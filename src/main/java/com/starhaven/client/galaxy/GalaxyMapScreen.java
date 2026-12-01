@@ -102,11 +102,15 @@ public class GalaxyMapScreen extends Screen {
             minY = Math.min(minY, s.y());
             maxY = Math.max(maxY, s.y());
         }
-        double margin = 16;
-        fitScale = Math.min(mapW / (maxX - minX + 2 * margin), mapH / (maxY - minY + 2 * margin));
+        double margin = 10;
+        // keep the stars clear of the help line (top) and the legend (bottom), with room for their labels
+        int top = 16, bottom = legendHeight() + 16;
+        double usableH = Math.max(40, mapH - top - bottom);
+        fitScale = Math.min((mapW - 24) / (maxX - minX + 2 * margin), usableH / (maxY - minY + 2 * margin));
         scale = fitScale;
         cx = (minX + maxX) / 2;
-        cy = (minY + maxY) / 2;
+        // the usable band's centre lies (top - bottom) / 2 px off the map's centre: shift the view so the stars sit in it
+        cy = (minY + maxY) / 2 + ((top - bottom) / 2.0) / scale;
         fitted = true;
     }
 
@@ -209,7 +213,7 @@ public class GalaxyMapScreen extends Screen {
                 g.fill(x, y, x + 1, y + 1, 0xFF1C3044);
             }
             String label = Component.translatable("galaxy.starhaven.ring", r).getString();
-            g.drawString(font, label, hx - font.width(label) / 2, hy - pr - 10, 0xFF3A5670, false);
+            if (hy - pr - 10 > mapY + 14) g.drawString(font, label, hx - font.width(label) / 2, hy - pr - 10, 0xFF3A5670, false);
         }
         // route lines from here to every charted star, with the standard crossing and base fuel
         for (Planets.Star s : Planets.STARS) {
@@ -220,7 +224,7 @@ public class GalaxyMapScreen extends Screen {
                 String.format("%,d", Galaxy.crossingFuel(here, s)));
             int lw = font.width(label);
             double len = Math.hypot(x2 - hx, y2 - hy);
-            if (len > lw + 36) {
+            if (len > lw + 14) {
                 int mx = (hx + x2) / 2 - lw / 2, my = (hy + y2) / 2 - 4;
                 g.fill(mx - 2, my - 2, mx + lw + 2, my + 10, 0xC0081420);
                 g.drawString(font, label, mx, my, 0xFF8FDCE4, false);
@@ -266,12 +270,9 @@ public class GalaxyMapScreen extends Screen {
             String label = k == Known.UNKNOWN ? "?" : s.displayName().getString();
             int lw = font.width(label);
             int lx = Mth.clamp(x - lw / 2, mapX + 2, mapX + mapW - 2 - lw);
-            g.drawString(font, label, lx, y + 9, k == Known.CHARTED ? UiTheme.TEXT : k == Known.RESOLVABLE ? UiTheme.TEXT_DIM : DIM_TEXT, true);
-            if (s.equals(here)) {
-                String you = Component.translatable("galaxy.starhaven.you_are_here").getString();
-                int yw = font.width(you);
-                g.drawString(font, you, Mth.clamp(x - yw / 2, mapX + 2, mapX + mapW - 2 - yw), y - 18, UiTheme.ORANGE, true);
-            }
+            // the current star's name is orange (with the pulsing ring and the legend's "you"); no extra label to collide
+            int labelColour = s.equals(here) ? UiTheme.ORANGE : k == Known.CHARTED ? UiTheme.TEXT : k == Known.RESOLVABLE ? UiTheme.TEXT_DIM : DIM_TEXT;
+            g.drawString(font, label, lx, y + 9, labelColour, true);
         }
         // help line, legend and scale bar
         g.drawString(font, UiTheme.fit(font, Component.translatable("galaxy.starhaven.help").getString(), mapW - 8), mapX + 4, mapY + 4,
@@ -281,15 +282,15 @@ public class GalaxyMapScreen extends Screen {
         g.disableScissor();
     }
 
-    /** Known places around a charted star as tiny moons on a ring: cyan where you have been. */
+    /** Known worlds of a charted star as tiny moons on an arc above it (clear of its name): cyan where you have been. */
     private void placeDots(GuiGraphics g, Planets.Star s, int x, int y) {
         List<Planet> places = Planets.aroundStar(s).stream().filter(p -> !p.orbit()).toList();
         int n = places.size();
         for (int i = 0; i < n; i++) {
-            double a = -Math.PI / 2 + 2 * Math.PI * i / n;
-            int px = x + (int) Math.round(Math.cos(a) * 7), py = y + (int) Math.round(Math.sin(a) * 7);
+            double a = Math.toRadians(n == 1 ? 270 : 200 + 140.0 * i / (n - 1));
+            int px = x + (int) Math.round(Math.cos(a) * 11), py = y + (int) Math.round(Math.sin(a) * 11);
             boolean been = Galaxy.visited(minecraft.player, places.get(i));
-            g.fill(px, py, px + 1, py + 1, been ? UiTheme.CYAN : 0xFF4C5E70);
+            g.fill(px - 1, py - 1, px + 1, py + 1, been ? UiTheme.CYAN : 0xFF7A8EA3);
         }
     }
 
@@ -323,14 +324,15 @@ public class GalaxyMapScreen extends Screen {
         return v;
     }
 
-    private void drawLegend(GuiGraphics g) {
-        String[] keys = {"galaxy.starhaven.legend.charted", "galaxy.starhaven.legend.uncharted", "galaxy.starhaven.legend.unknown",
-            "galaxy.starhaven.legend.route", "galaxy.starhaven.legend.visited", "galaxy.starhaven.legend.here"};
-        List<int[]> rows = new ArrayList<>();
+    private static final String[] LEGEND = {"galaxy.starhaven.legend.charted", "galaxy.starhaven.legend.uncharted",
+        "galaxy.starhaven.legend.unknown", "galaxy.starhaven.legend.route", "galaxy.starhaven.legend.visited", "galaxy.starhaven.legend.here"};
+
+    /** Legend entries laid out by their real widths, wrapping before the scale bar: {x..., y...} per entry. */
+    private int[][] legendLayout() {
         int lx = 0, ly = 0, maxW = mapW - 70;
-        int[] xs = new int[keys.length], ys = new int[keys.length];
-        for (int i = 0; i < keys.length; i++) {
-            int w = 10 + font.width(Component.translatable(keys[i])) + 8;
+        int[] xs = new int[LEGEND.length], ys = new int[LEGEND.length];
+        for (int i = 0; i < LEGEND.length; i++) {
+            int w = 10 + font.width(Component.translatable(LEGEND[i])) + 8;
             if (lx + w > maxW && lx > 0) {
                 lx = 0;
                 ly += 10;
@@ -339,11 +341,23 @@ public class GalaxyMapScreen extends Screen {
             ys[i] = ly;
             lx += w;
         }
-        int lines = ly / 10 + 1;
+        return new int[][]{xs, ys};
+    }
+
+    private int legendHeight() {
+        int[][] l = legendLayout();
+        return (l[1][LEGEND.length - 1] / 10 + 1) * 10 + 4;
+    }
+
+    private void drawLegend(GuiGraphics g) {
+        String[] keys = LEGEND;
+        int[][] layout = legendLayout();
+        int[] xs = layout[0], ys = layout[1];
+        int lines = ys[keys.length - 1] / 10 + 1;
         int bx = mapX + 3, by = mapY + mapH - 3 - lines * 10 - 2;
         int bw = 0;
         for (int i = 0; i < keys.length; i++) bw = Math.max(bw, xs[i] + 10 + font.width(Component.translatable(keys[i])));
-        g.fill(bx - 1, by - 2, bx + bw + 3, by + lines * 10 + 1, 0xB0081420);
+        g.fill(bx - 1, by - 2, bx + bw + 3, by + lines * 10 + 1, 0xE0081420);
         for (int i = 0; i < keys.length; i++) {
             int x = bx + 1 + xs[i], y = by + ys[i];
             switch (i) {
@@ -626,6 +640,11 @@ public class GalaxyMapScreen extends Screen {
     @Override
     public boolean isPauseScreen() {
         return false;
+    }
+
+    /** Where a star is drawn now (GUI coordinates), e.g. to point at it. */
+    public int[] screenPos(Planets.Star s) {
+        return new int[]{sx(s.x()), sy(s.y())};
     }
 
     /** For tests and screenshots: select a star as a click would. */
