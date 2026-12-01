@@ -315,9 +315,9 @@ public final class WorldSelfTest implements ModInitializer {
     /** Frees one inventory slot by taking out the last plain vanilla stack that is not {@code keep} or recently given. */
     static void stow(ServerPlayer p, Item keep) {
         var inv = p.getInventory();
-        for (int i = inv.items.size() - 1; i >= 9; i--) {
+        for (int i = inv.items.size() - 1; i >= 0; i--) {
             ItemStack s = inv.items.get(i);
-            if (s.isEmpty() || s.is(keep) || RECENT.contains(s.getItem())) continue;
+            if (i == inv.selected || s.isEmpty() || s.is(keep) || RECENT.contains(s.getItem())) continue;
             if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("minecraft")) continue;
             com.starhaven.Starhaven.LOG.info("[selftest] inventory full: stowed {} x{} to make room", s.getItem(), s.getCount());
             inv.items.set(i, ItemStack.EMPTY);
@@ -1140,6 +1140,10 @@ public final class WorldSelfTest implements ModInitializer {
             check(count(pilot, ModItems.EMERGENCY_BEACON) == 0, "beacon salvaged");
             check(count(pilot, Items.IRON_INGOT) == iron + 4 && count(pilot, Items.ENDER_PEARL) == pearls + 1, "its parts returned");
             check(com.starhaven.fabricator.FabricatorRecipes.byId("emergency_beacon").isEmpty(), "no recipe any more");
+            // the salvage is the harness's own detour: take it back, so the later phases see the inventory they expect
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.ENDER_PEARL), 1, pilot.inventoryMenu.getCraftSlots());
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.IRON_INGOT), 4, pilot.inventoryMenu.getCraftSlots());
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.REDSTONE), 2, pilot.inventoryMenu.getCraftSlots());
             // the harness brings the pilot home (phase 3 starts on Earth; the shuttle flight home was tested in phase 1)
             moveTo(pilot, level(Level.OVERWORLD), EARTH_BASE.getX() + 0.5, EARTH_BASE.getY(), EARTH_BASE.getZ() + 0.5, 0);
             check(!level(Level.OVERWORLD).getEntitiesOfClass(SkylarkEntity.class, new AABB(parse(expect.getProperty("pad"))).inflate(3)).isEmpty(),
