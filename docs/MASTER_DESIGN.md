@@ -93,6 +93,20 @@ terrain, hazard, resource, abandoned site and sky.
 | Machines | Asteroid Drill (iridium), Methane Harvester (Titan fuel). |
 | Skies | Pixel-art profiles for every new place (huge Sun on Mercury, Jupiter over Europa, the rings, Saturn over Titan's haze). |
 
+## Stage 5 — The Frontier Update (✅ implemented, see PROGRESS.md and STAGE5_REPORT.md)
+Every world earns a base, journeys take time, friends travel together, and the first other star is within reach.
+| System | Design |
+|---|---|
+| Purpose per world | Environmental power (vents, geothermal, wind, geysers, tides) and four industry machines turning local resources into five materials (alloy, wafer, polymer, superconductor, energy cell). |
+| Journeys | Destination-based and server-authoritative, but timed by distance (20 s … 20 min) through a transit lane you can sit in or walk around; paused while nobody aboard is online; faster with better engines. |
+| Local flight | Arcade flight inside one dimension (G/L), fuel-limited, auto-landing on pads. |
+| Together | Passengers (Kestrel, Condor dropship with 6 seats), crews (shared research, survey finds, crew pads), pad ownership and access. |
+| Halcyon | A second star 40 ly away: Viridia (breathable, food), Neridia (ocean, fuel), Aetheris (sky islands, wind, crystal), Vulkar (lava, geothermal, rhenium); reached after the Deep-Space Relay and the Interstellar Navigation Array with a Wayfarer and the Interstellar Drive. |
+| Life | 17 original species on a data-driven creature architecture (none hostile beyond a warning nip); 19 alien plants and crops. |
+| Hazards | Jovian storms, Venus pressure by altitude, Enceladus geysers, allergenic spores, the Aetheris void. |
+| Living | Honest habitat air (breathable from 30 %), a first-habitat guide, Elevator Pads, Space Rations, a 54-chapter PDA handbook. |
+| Sense | Breathing, vacuum muffling, ambience and a continuous music director (31 tracks); an Overworld sky; an optional Iris shader pack. |
+
 ## Later stages (🛠, not started)
-4G: Uranus, Neptune, Triton, Pluto. Stage 4.5 (audio) and 4.6 (shaders) only when the user starts them. Food needs,
-more habitat modules (lab, vehicle bay), alien flora.
+Ship hangars, an expedition cruiser, more species and plants (the Stage 5 target was 25–35 / 40–60), Uranus, Neptune,
+Triton and Pluto. Stage 6 only when the user starts it.
