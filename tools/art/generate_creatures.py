@@ -1329,7 +1329,7 @@ def build_lantern_slug():
         parent = front if half == 'front' else rear
         for side in (1, -1):
             cf = s.frame(parent, f'cerata_{k}', pivot=(side * 1.8, 2, zz + 0.5), rot=(0, 0, -side * 28))
-            s.box(cf, 'cerata', (-0.5, 0, -0.5), (1, 3, 1), 'cerata')
+            s.box(cf, f'cerata_tip_{k}', (-0.5, 0, -0.5), (1, 3, 1), 'cerata')
             k += 1
     s.paint = paint_lantern_slug
     s.preview_scale = 14

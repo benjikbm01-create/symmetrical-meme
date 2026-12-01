@@ -517,22 +517,22 @@ public final class CreatureGeometry {
         p6.addOrReplaceChild("mantle_rear", CubeListBuilder.create().texOffs(66, 0).addBox(-2.0F, -2.0F, 0.0F, 4.0F, 2.0F, 5.0F), PartPose.ZERO);
         PartDefinition p7 = p6.addOrReplaceChild("tail", CubeListBuilder.create(), PartPose.offset(0.0F, 1.0F, 6.0F));
         p7.addOrReplaceChild("tail_foot", CubeListBuilder.create().texOffs(96, 0).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 1.0F, 3.0F), PartPose.ZERO);
-        PartDefinition p8 = p6.addOrReplaceChild("cerata_4_2", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, 1.5F, 0.0F, 0.0F, 0.488692F));
-        p8.addOrReplaceChild("cerata_5", CubeListBuilder.create().texOffs(12, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
-        PartDefinition p9 = p6.addOrReplaceChild("cerata_5_2", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, 1.5F, 0.0F, 0.0F, -0.488692F));
-        p9.addOrReplaceChild("cerata_6", CubeListBuilder.create().texOffs(16, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
-        PartDefinition p10 = p6.addOrReplaceChild("cerata_6_2", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, 3.5F, 0.0F, 0.0F, 0.488692F));
-        p10.addOrReplaceChild("cerata_7", CubeListBuilder.create().texOffs(20, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
-        PartDefinition p11 = p6.addOrReplaceChild("cerata_7_2", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, 3.5F, 0.0F, 0.0F, -0.488692F));
-        p11.addOrReplaceChild("cerata_8", CubeListBuilder.create().texOffs(24, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p8 = p6.addOrReplaceChild("cerata_4", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, 1.5F, 0.0F, 0.0F, 0.488692F));
+        p8.addOrReplaceChild("cerata_tip_4", CubeListBuilder.create().texOffs(12, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p9 = p6.addOrReplaceChild("cerata_5", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, 1.5F, 0.0F, 0.0F, -0.488692F));
+        p9.addOrReplaceChild("cerata_tip_5", CubeListBuilder.create().texOffs(16, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p10 = p6.addOrReplaceChild("cerata_6", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, 3.5F, 0.0F, 0.0F, 0.488692F));
+        p10.addOrReplaceChild("cerata_tip_6", CubeListBuilder.create().texOffs(20, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p11 = p6.addOrReplaceChild("cerata_7", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, 3.5F, 0.0F, 0.0F, -0.488692F));
+        p11.addOrReplaceChild("cerata_tip_7", CubeListBuilder.create().texOffs(24, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
         PartDefinition p12 = front.addOrReplaceChild("cerata_0", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, -3.5F, 0.0F, 0.0F, 0.488692F));
-        p12.addOrReplaceChild("cerata", CubeListBuilder.create().texOffs(122, 0).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        p12.addOrReplaceChild("cerata_tip_0", CubeListBuilder.create().texOffs(122, 0).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
         PartDefinition p13 = front.addOrReplaceChild("cerata_1", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, -3.5F, 0.0F, 0.0F, -0.488692F));
-        p13.addOrReplaceChild("cerata_2", CubeListBuilder.create().texOffs(0, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
-        PartDefinition p14 = front.addOrReplaceChild("cerata_2_2", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, -1.5F, 0.0F, 0.0F, 0.488692F));
-        p14.addOrReplaceChild("cerata_3", CubeListBuilder.create().texOffs(4, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
-        PartDefinition p15 = front.addOrReplaceChild("cerata_3_2", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, -1.5F, 0.0F, 0.0F, -0.488692F));
-        p15.addOrReplaceChild("cerata_4", CubeListBuilder.create().texOffs(8, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        p13.addOrReplaceChild("cerata_tip_1", CubeListBuilder.create().texOffs(0, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p14 = front.addOrReplaceChild("cerata_2", CubeListBuilder.create(), PartPose.offsetAndRotation(1.8F, -2.0F, -1.5F, 0.0F, 0.0F, 0.488692F));
+        p14.addOrReplaceChild("cerata_tip_2", CubeListBuilder.create().texOffs(4, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
+        PartDefinition p15 = front.addOrReplaceChild("cerata_3", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.8F, -2.0F, -1.5F, 0.0F, 0.0F, -0.488692F));
+        p15.addOrReplaceChild("cerata_tip_3", CubeListBuilder.create().texOffs(8, 8).addBox(-0.5F, -3.0F, -0.5F, 1.0F, 3.0F, 1.0F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 16);
     }
 
