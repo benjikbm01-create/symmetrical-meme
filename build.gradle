@@ -140,6 +140,15 @@ tasks.register('prodClientCompat', net.fabricmc.loom.task.prod.ClientProductionR
     programArgs.addAll('--quickPlaySingleplayer', 'compat', '--width', '1280', '--height', '720')
 }
 
+// Same production client with Iris + Sodium (build/compat) for the Starhaven Shaders pack: put the zip from
+// tools/shaders/package_shaderpack.py in run/shaderpacks/ and select it in run/config/iris.properties (docs/SHADERS.md).
+// -PshaderWorld=<save> picks the world (default: compat).
+tasks.register('prodClientShaders', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(fileTree('build/compat') { include '*.jar' })
+    programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
+}
+
 // Joins a dedicated server on localhost:25599 with the production JAR (migration and multiplayer tests).
 // -PjoinName=Pilot1 picks the offline player name.
 tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRunTask) {

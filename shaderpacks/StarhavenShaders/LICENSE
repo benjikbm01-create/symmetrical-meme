@@ -1,0 +1,12 @@
+Starhaven Shaders
+Copyright (c) 2026 the Starhaven authors
+
+Starhaven Shaders is an optional shader pack for Iris that belongs to the Starhaven Minecraft mod. Every file in this
+pack (GLSL programs, includes, properties and language files) was written from scratch for Starhaven. No code, data or
+assets were copied or adapted from any other shader pack.
+
+The pack is distributed under the same MIT License as the Starhaven mod (see the LICENSE file at the root of the
+Starhaven repository). The Starhaven mod does not need this pack: everything looks right without it.
+
+Minecraft is a trademark of Mojang Studios. Iris and Sodium are separate projects by their own authors; this pack is
+not affiliated with them.
