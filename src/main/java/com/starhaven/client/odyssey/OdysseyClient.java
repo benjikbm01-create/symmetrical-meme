@@ -11,7 +11,7 @@ public final class OdysseyClient {
     private OdysseyClient() {}
 
     public static void init() {
-        BlockRenderLayerMap.INSTANCE.putBlock(OdysseyDecor.HANGAR_FIELD, RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.translucent(), OdysseyDecor.HANGAR_FIELD, OdysseyDecor.VIEWPORT);
         OdysseyDecor.openDeckMap = pos -> Minecraft.getInstance().setScreen(new DeckMapScreen());
     }
 }

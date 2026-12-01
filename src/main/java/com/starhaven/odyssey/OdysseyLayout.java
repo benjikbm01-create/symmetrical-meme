@@ -16,7 +16,7 @@ import java.util.Optional;
  */
 public final class OdysseyLayout {
 
-    public static final int W = 63, H = 19, L = 112;
+    public static final int W = 63, H = 19, L = 120;
     /** Floor block y of each deck (index 0 = lower deck, 1 = upper deck). */
     public static final int[] DECK_FLOOR_Y = {0, 7};
 
@@ -39,75 +39,79 @@ public final class OdysseyLayout {
     public static final Anchor ENGINEERING = new Anchor(31, 8, 104, Direction.SOUTH);
     public static final Anchor LIFE_SUPPORT = new Anchor(48, 1, 37, Direction.NORTH);
     public static final Anchor REACTOR = new Anchor(31, 1, 92, Direction.NORTH);
-    public static final Anchor LAB = new Anchor(14, 8, 37, Direction.NORTH);
-    public static final Anchor MEDICAL = new Anchor(48, 8, 37, Direction.NORTH);
+    public static final Anchor LAB = new Anchor(18, 8, 37, Direction.NORTH);
+    public static final Anchor MEDICAL = new Anchor(44, 8, 37, Direction.NORTH);
     public static final List<Anchor> POWER_TAPS = List.of(
-            new Anchor(56, 1, 37, Direction.WEST),
+            new Anchor(57, 1, 37, Direction.WEST),
             new Anchor(57, 1, 75, Direction.WEST),
-            new Anchor(22, 1, 92, Direction.SOUTH));
+            new Anchor(22, 1, 92, Direction.SOUTH),
+            new Anchor(36, 8, 38, Direction.EAST));
     public static final List<Anchor> OXYGEN_TAPS = List.of(
             new Anchor(40, 1, 37, Direction.EAST),
-            new Anchor(57, 1, 77, Direction.WEST));
+            new Anchor(57, 1, 77, Direction.WEST),
+            new Anchor(36, 8, 36, Direction.EAST));
     /** Deck-map terminals (placed by the interior builder). */
     public static final List<Anchor> DECK_MAPS = List.of(
             new Anchor(31, 2, 1, Direction.SOUTH),
             new Anchor(30, 2, 18, Direction.SOUTH),
             new Anchor(26, 2, 46, Direction.SOUTH),
-            new Anchor(31, 2, 90, Direction.NORTH),
+            new Anchor(28, 2, 90, Direction.NORTH),
             new Anchor(20, 9, 102, Direction.SOUTH),
             new Anchor(28, 9, 16, Direction.NORTH),
             new Anchor(30, 9, 18, Direction.SOUTH),
             new Anchor(34, 9, 46, Direction.SOUTH),
-            new Anchor(10, 9, 60, Direction.EAST),
-            new Anchor(52, 9, 60, Direction.WEST),
+            new Anchor(10, 9, 61, Direction.EAST),
+            new Anchor(52, 9, 61, Direction.WEST),
             new Anchor(33, 9, 101, Direction.NORTH));
     /** Status displays (placed by the interior builder). */
     public static final List<Anchor> STATUS_DISPLAYS = List.of(
             new Anchor(28, 3, 16, Direction.NORTH),
+            new Anchor(34, 3, 16, Direction.NORTH),
             new Anchor(41, 3, 26, Direction.EAST),
             new Anchor(27, 3, 31, Direction.WEST),
             new Anchor(47, 4, 30, Direction.SOUTH),
             new Anchor(49, 4, 30, Direction.SOUTH),
-            new Anchor(13, 3, 50, Direction.WEST),
+            new Anchor(13, 3, 49, Direction.WEST),
             new Anchor(13, 3, 67, Direction.WEST),
-            new Anchor(13, 3, 84, Direction.WEST),
+            new Anchor(13, 3, 85, Direction.WEST),
             new Anchor(61, 3, 73, Direction.WEST),
-            new Anchor(31, 4, 90, Direction.NORTH),
-            new Anchor(24, 3, 101, Direction.NORTH),
-            new Anchor(38, 3, 101, Direction.NORTH),
-            new Anchor(27, 10, 102, Direction.SOUTH),
-            new Anchor(35, 10, 102, Direction.SOUTH),
-            new Anchor(13, 10, 13, Direction.EAST),
-            new Anchor(49, 10, 13, Direction.WEST),
+            new Anchor(34, 3, 90, Direction.NORTH),
+            new Anchor(24, 3, 92, Direction.SOUTH),
+            new Anchor(38, 3, 92, Direction.SOUTH),
+            new Anchor(28, 10, 102, Direction.SOUTH),
+            new Anchor(34, 10, 102, Direction.SOUTH),
             new Anchor(25, 10, 16, Direction.NORTH),
             new Anchor(37, 10, 16, Direction.NORTH),
+            new Anchor(12, 10, 13, Direction.EAST),
+            new Anchor(50, 10, 13, Direction.WEST),
             new Anchor(21, 10, 26, Direction.WEST),
             new Anchor(41, 10, 26, Direction.EAST),
-            new Anchor(1, 10, 34, Direction.EAST),
-            new Anchor(1, 10, 40, Direction.EAST),
-            new Anchor(48, 11, 30, Direction.SOUTH));
+            new Anchor(1, 10, 38, Direction.EAST),
+            new Anchor(27, 10, 31, Direction.WEST),
+            new Anchor(44, 11, 30, Direction.SOUTH),
+            new Anchor(51, 10, 35, Direction.WEST));
     /** Vehicle pads: a charging pad (placed by the interior builder) on a marked apron in the vehicle bay. */
     public static final List<Anchor> VEHICLE_PADS = List.of(
-            new Anchor(20, 1, 51, Direction.SOUTH),
+            new Anchor(21, 1, 51, Direction.SOUTH),
             new Anchor(31, 1, 51, Direction.SOUTH),
-            new Anchor(42, 1, 51, Direction.SOUTH));
+            new Anchor(41, 1, 51, Direction.SOUTH));
     public static final List<Bay> BAYS = List.of(
-            new Bay(1, new Anchor(15, 1, 70, Direction.EAST), 7, new Anchor(20, 1, 70, Direction.NORTH)),
-            new Bay(2, new Anchor(47, 1, 65, Direction.WEST), 4, new Anchor(43, 1, 65, Direction.NORTH)),
-            new Bay(3, new Anchor(47, 1, 81, Direction.WEST), 4, new Anchor(43, 1, 81, Direction.NORTH)));
+            new Bay(1, new Anchor(15, 1, 70, Direction.EAST), 7, new Anchor(20, 1, 70, Direction.EAST)),
+            new Bay(2, new Anchor(47, 1, 65, Direction.WEST), 4, new Anchor(44, 1, 65, Direction.WEST)),
+            new Bay(3, new Anchor(47, 1, 81, Direction.WEST), 4, new Anchor(44, 1, 81, Direction.WEST)));
     public static final List<Berth> BERTHS = List.of(
-            new Berth(1, new Anchor(1, 8, 62, Direction.EAST), new Anchor(1, 8, 59, Direction.EAST), new Anchor(10, 10, 62, Direction.EAST)),
-            new Berth(2, new Anchor(1, 8, 67, Direction.EAST), new Anchor(1, 8, 64, Direction.EAST), new Anchor(10, 10, 67, Direction.EAST)),
-            new Berth(3, new Anchor(1, 8, 72, Direction.EAST), new Anchor(1, 8, 69, Direction.EAST), new Anchor(10, 10, 72, Direction.EAST)),
-            new Berth(4, new Anchor(1, 8, 77, Direction.EAST), new Anchor(1, 8, 74, Direction.EAST), new Anchor(10, 10, 77, Direction.EAST)),
-            new Berth(5, new Anchor(1, 8, 82, Direction.EAST), new Anchor(1, 8, 79, Direction.EAST), new Anchor(10, 10, 82, Direction.EAST)),
-            new Berth(6, new Anchor(1, 8, 87, Direction.EAST), new Anchor(1, 8, 84, Direction.EAST), new Anchor(10, 10, 87, Direction.EAST)),
-            new Berth(7, new Anchor(61, 8, 62, Direction.WEST), new Anchor(61, 8, 59, Direction.WEST), new Anchor(52, 10, 62, Direction.WEST)),
-            new Berth(8, new Anchor(61, 8, 67, Direction.WEST), new Anchor(61, 8, 64, Direction.WEST), new Anchor(52, 10, 67, Direction.WEST)),
-            new Berth(9, new Anchor(61, 8, 72, Direction.WEST), new Anchor(61, 8, 69, Direction.WEST), new Anchor(52, 10, 72, Direction.WEST)),
-            new Berth(10, new Anchor(61, 8, 77, Direction.WEST), new Anchor(61, 8, 74, Direction.WEST), new Anchor(52, 10, 77, Direction.WEST)),
-            new Berth(11, new Anchor(61, 8, 82, Direction.WEST), new Anchor(61, 8, 79, Direction.WEST), new Anchor(52, 10, 82, Direction.WEST)),
-            new Berth(12, new Anchor(61, 8, 87, Direction.WEST), new Anchor(61, 8, 84, Direction.WEST), new Anchor(52, 10, 87, Direction.WEST)));
+            new Berth(1, new Anchor(1, 8, 62, Direction.NORTH), new Anchor(4, 8, 62, Direction.NORTH), new Anchor(8, 10, 60, Direction.WEST)),
+            new Berth(2, new Anchor(1, 8, 67, Direction.NORTH), new Anchor(4, 8, 67, Direction.NORTH), new Anchor(8, 10, 65, Direction.WEST)),
+            new Berth(3, new Anchor(1, 8, 72, Direction.NORTH), new Anchor(4, 8, 72, Direction.NORTH), new Anchor(8, 10, 70, Direction.WEST)),
+            new Berth(4, new Anchor(1, 8, 77, Direction.NORTH), new Anchor(4, 8, 77, Direction.NORTH), new Anchor(8, 10, 75, Direction.WEST)),
+            new Berth(5, new Anchor(1, 8, 82, Direction.NORTH), new Anchor(4, 8, 82, Direction.NORTH), new Anchor(8, 10, 80, Direction.WEST)),
+            new Berth(6, new Anchor(1, 8, 87, Direction.NORTH), new Anchor(4, 8, 87, Direction.NORTH), new Anchor(8, 10, 85, Direction.WEST)),
+            new Berth(7, new Anchor(61, 8, 62, Direction.NORTH), new Anchor(58, 8, 62, Direction.NORTH), new Anchor(54, 10, 60, Direction.EAST)),
+            new Berth(8, new Anchor(61, 8, 67, Direction.NORTH), new Anchor(58, 8, 67, Direction.NORTH), new Anchor(54, 10, 65, Direction.EAST)),
+            new Berth(9, new Anchor(61, 8, 72, Direction.NORTH), new Anchor(58, 8, 72, Direction.NORTH), new Anchor(54, 10, 70, Direction.EAST)),
+            new Berth(10, new Anchor(61, 8, 77, Direction.NORTH), new Anchor(58, 8, 77, Direction.NORTH), new Anchor(54, 10, 75, Direction.EAST)),
+            new Berth(11, new Anchor(61, 8, 82, Direction.NORTH), new Anchor(58, 8, 82, Direction.NORTH), new Anchor(54, 10, 80, Direction.EAST)),
+            new Berth(12, new Anchor(61, 8, 87, Direction.NORTH), new Anchor(58, 8, 87, Direction.NORTH), new Anchor(54, 10, 85, Direction.EAST)));
     public static final List<Room> ROOMS = List.of(
             new Room("embarkation", 0, 11, 1, 51, 16, 0x5AA0C8),
             new Room("cargo", 0, 5, 18, 21, 28, 0xC89A4A),
@@ -122,8 +126,8 @@ public final class OdysseyLayout {
             new Room("hangar", 0, 15, 59, 47, 90, 0xE8C440),
             new Room("hangar", 1, 15, 59, 47, 90, 0xE8C440),
             new Room("reactor", 0, 1, 92, 61, 101, 0xE04848),
-            new Room("engineering", 0, 3, 103, 59, 110, 0xFF8A30),
-            new Room("engineering", 1, 3, 103, 59, 110, 0xFF8A30),
+            new Room("engineering", 0, 4, 103, 58, 118, 0xFF8A30),
+            new Room("engineering", 1, 4, 103, 58, 118, 0xFF8A30),
             new Room("bridge", 1, 11, 1, 51, 16, 0x3FC8E0),
             new Room("navigation", 1, 5, 18, 21, 28, 0x2FA0D8),
             new Room("forward_hall", 1, 23, 18, 39, 28, 0x8FA4B8),
@@ -137,8 +141,8 @@ public final class OdysseyLayout {
             new Room("quarters_port", 1, 54, 59, 61, 88, 0xD8A85A),
             new Room("gallery_port", 1, 49, 59, 52, 90, 0x8FA4B8),
             new Room("galley", 1, 1, 92, 61, 101, 0xF0A050));
-    /** Elevator Pad columns (x, z): one pad in the lower deck floor (y 0), one in the upper deck floor (y 7). */
-    public static final int[][] LIFTS = {{36, 24}, {46, 94}, {11, 90}, {51, 90}, {46, 94}};
+    /** Elevator Pad columns (x, z): one pad standing on the lower deck (y 1), one on the upper deck (y 8). */
+    public static final int[][] LIFTS = {{36, 22}, {46, 94}, {36, 22}, {11, 90}, {51, 90}};
 
     private OdysseyLayout() {}
 

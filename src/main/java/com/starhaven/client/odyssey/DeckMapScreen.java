@@ -52,17 +52,17 @@ public class DeckMapScreen extends Screen {
 
     @Override
     protected void init() {
-        int mapH = height - 56;
+        int mapH = height - 64;
         scale = mapH / (float) (OdysseyLayout.L * TEX_PX);
         int mapW = Math.round(OdysseyLayout.W * TEX_PX * scale);
         int total = mapW + 12 + 150;
         mapX = (width - total) / 2;
-        mapY = 40;
+        mapY = 48;
         listX = mapX + mapW + 12;
         addRenderableWidget(Button.builder(Component.translatable("gui.starhaven.deck_map.lower"), b -> deck = 0)
-            .bounds(listX, mapY - 22, 72, 18).build());
+            .bounds(listX, mapY, 72, 18).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.starhaven.deck_map.upper"), b -> deck = 1)
-            .bounds(listX + 76, mapY - 22, 72, 18).build());
+            .bounds(listX + 76, mapY, 72, 18).build());
     }
 
     private List<OdysseyLayout.Room> rooms() {
@@ -84,7 +84,7 @@ public class DeckMapScreen extends Screen {
         g.drawString(font, title.copy().append(" - ").append(Component.translatable(deck == 0 ? "gui.starhaven.deck_map.lower"
             : "gui.starhaven.deck_map.upper")), mapX, 8, UiTheme.TEXT);
         g.drawString(font, Component.translatable(here == null ? "gui.starhaven.deck_map.not_aboard" : "gui.starhaven.deck_map.hint"),
-            mapX, 20, UiTheme.TEXT_DIM);
+            mapX, 22, UiTheme.TEXT_DIM);
         UiTheme.display(g, mapX - 3, mapY - 3, mapW + 6, mapH + 6);
         g.blit(PLANS[deck], mapX, mapY, mapW, mapH, 0, 0, OdysseyLayout.W * TEX_PX, OdysseyLayout.L * TEX_PX, TEX_W, TEX_H);
 
@@ -95,7 +95,7 @@ public class DeckMapScreen extends Screen {
             int lx = (int) ((mouseX - mapX) / (TEX_PX * scale)), lz = (int) ((mouseY - mapY) / (TEX_PX * scale));
             hovered = OdysseyLayout.roomAt(lx, deck == 0 ? 1 : OdysseyLayout.DECK_FLOOR_Y[1] + 1, lz).orElse(null);
         }
-        int y = mapY;
+        int y = mapY + 24;
         OdysseyLayout.Room current = here == null ? null
             : OdysseyLayout.roomAt(here[0], here[1], here[2]).orElse(null);
         for (OdysseyLayout.Room r : rooms()) {

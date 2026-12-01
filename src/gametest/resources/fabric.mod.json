@@ -26,7 +26,8 @@
       "com.starhaven.test.OreWorldCheck"
     ],
     "client": [
-      "com.starhaven.test.ClientShots"
+      "com.starhaven.test.ClientShots",
+      "com.starhaven.test.OdysseyShots"
     ]
   },
   "depends": {

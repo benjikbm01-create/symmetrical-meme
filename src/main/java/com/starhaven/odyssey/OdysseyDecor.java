@@ -131,6 +131,10 @@ public final class OdysseyDecor {
         .isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).isRedstoneConductor((s, l, p) -> false)
         .isValidSpawn((s, l, p, e) -> false)), false);
 
+    /** Viewport glass: nearly clear, frameless panes for the hull's big windows (shows the sky of the ship's place). */
+    public static final Block VIEWPORT = register("odyssey_viewport", new com.starhaven.block.HabitatGlassBlock(protectedStructure(MapColor.NONE)
+        .noOcclusion().isViewBlocking((s, l, p) -> false).isSuffocating((s, l, p) -> false).sound(SoundType.GLASS)), false);
+
     // ---------------------------------------------------------------- obtainable decor
     public static final Block WALL_PANEL = register("odyssey_wall_panel", new Block(decor(MapColor.SNOW)), true);
     public static final Block WALL_PANEL_DARK = register("odyssey_wall_panel_dark", new Block(decor(MapColor.COLOR_GRAY)), true);

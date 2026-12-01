@@ -127,13 +127,24 @@ public class OdysseyGameTests implements FabricGameTest {
                 "bay " + b.number() + " is under the hangar field");
         }
 
-        // the deck carries power: a battery on the first power tap sees the machines of the ship in one grid
-        BlockPos tap = at(origin, OdysseyLayout.POWER_TAPS.getFirst());
-        level.setBlock(tap, ModBlocks.BATTERY.defaultBlockState(), Block.UPDATE_ALL);
-        var grid = PowerGrids.of(level).gridAt(level, tap);
-        int nodes = grid.nodes().size();
-        level.setBlock(tap, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        check(nodes >= 20, "the deck grid joins the ship's machines (" + nodes + " power nodes)");
+        // the decks carry power: a battery on each power tap sees one grid per deck, and every powered machine the
+        // builder placed is in one of them (so the taps feed them all)
+        Set<BlockPos> powered = new HashSet<>();
+        for (Anchor a : OdysseyLayout.POWER_TAPS) {
+            BlockPos tap = at(origin, a);
+            level.setBlock(tap, ModBlocks.BATTERY.defaultBlockState(), Block.UPDATE_ALL);
+            powered.addAll(PowerGrids.of(level).gridAt(level, tap).nodes());
+            level.setBlock(tap, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        int machines = 0, unpowered = 0;
+        for (int x = 0; x < OdysseyLayout.W; x++) for (int y = 0; y < OdysseyLayout.H; y++) for (int z = 0; z < OdysseyLayout.L; z++) {
+            BlockPos q = origin.offset(x, y, z);
+            if (level.getBlockEntity(q) instanceof com.starhaven.power.PowerNode) {
+                machines++;
+                if (!powered.contains(q)) unpowered++;
+            }
+        }
+        check(machines >= 40 && unpowered == 0, unpowered + " of " + machines + " powered machines are not on a tap's grid");
         h.succeed();
     }
 
@@ -169,7 +180,7 @@ public class OdysseyGameTests implements FabricGameTest {
             }
             int lx = c.getX() - origin.getX(), lz = c.getZ() - origin.getZ();
             if (lifts.contains(((long) lx << 32) | lz)) {
-                for (int y : new int[]{1, OdysseyLayout.DECK_FLOOR_Y[1] + 1}) {
+                for (int y : new int[]{2, OdysseyLayout.DECK_FLOOR_Y[1] + 2}) {
                     BlockPos n = new BlockPos(c.getX(), origin.getY() + y, c.getZ());
                     if (!seen.contains(n.asLong()) && standable(level, n)) {
                         seen.add(n.asLong());

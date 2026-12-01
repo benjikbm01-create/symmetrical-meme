@@ -2128,5 +2128,7 @@
   "gui.starhaven.deck_map.you_are_here": "You are here",
   "gui.starhaven.deck_map.hint": "Bow at the top. Click a deck to switch; hover a room for what it holds.",
   "gui.starhaven.deck_map.legend": "Green rings: lifts (jump to go up, sneak to go down). Grey ramps: stairs.",
-  "gui.starhaven.deck_map.not_aboard": "You are not aboard an Odyssey: this is the flagship's standard plan."
+  "gui.starhaven.deck_map.not_aboard": "You are not aboard an Odyssey: this is the flagship's standard plan.",
+  "block.starhaven.odyssey_viewport": "Odyssey Viewport",
+  "tooltip.starhaven.odyssey_viewport": "The flagship's window glass. Part of the ship: it cannot be broken."
 }

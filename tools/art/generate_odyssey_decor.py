@@ -56,32 +56,30 @@ def panel_seams(c, base=W, xs=(), ys=()):
 
 
 def t_wall_panel():
-    """White enamel wall panel: one seam, corner fasteners, a soft lower shadow."""
+    """White enamel wall panel: a calm surface that tiles into long walls. One soft vertical seam at the block edge,
+    a faint horizontal joint every block, two fasteners; no frame, so a wall reads as panels, not as a grid."""
     c = Canvas(fill=W[3])
-    c.hline(0, 15, 0, W[4])
-    c.hline(0, 15, 15, W[1])
-    c.vline(0, 0, 15, W[4])
-    c.vline(15, 1, 15, W[2])
-    c.vline(7, 1, 14, W[2])
-    c.vline(8, 1, 14, W[4])
-    for x, y in ((2, 2), (12, 2), (2, 12), (12, 12)):
-        c.px(x, y, W[1])
-        c.px(x + 1, y + 1, W[4])
-    c.hline(1, 14, 14, W[2])
+    for y in range(16):
+        c.px(0, y, W[2])
+        c.px(1, y, W[4])
+    c.hline(0, 15, 15, W[2])
+    c.hline(2, 15, 0, W[4])
+    for x, y in ((4, 3), (12, 12)):
+        c.px(x, y, W[2])
+    c.px(9, 6, W[4]); c.px(9, 7, W[4])
     return c
 
 
 def t_hull_trim():
     """The Odyssey's corridor wainscot: white panel over a navy band with a teal pinstripe and a graphite kick plate."""
     c = t_wall_panel()
-    c.rect(0, 9, 15, 13, N[2])
-    c.hline(0, 15, 9, N[3])
-    c.hline(0, 15, 10, T[3])
-    c.hline(0, 15, 13, N[1])
-    c.rect(0, 14, 15, 15, G[2])
-    c.hline(0, 15, 14, G[3])
-    for x in (3, 11):
-        c.px(x, 12, N[4])
+    c.rect(0, 8, 15, 12, N[2])
+    c.hline(0, 15, 8, N[3])
+    c.hline(0, 15, 9, T[3])
+    c.hline(0, 15, 12, N[1])
+    c.rect(0, 13, 15, 15, G[2])
+    c.hline(0, 15, 13, G[3])
+    c.vline(0, 8, 15, N[1])
     return c
 
 
@@ -108,17 +106,20 @@ def t_hull_rib():
 
 
 def t_wall_dark():
-    """Industrial graphite panel: framed, with a small orange service tag."""
-    c = Canvas(fill=G[2])
-    c.hline(0, 15, 0, G[3]); c.vline(0, 0, 15, G[3])
-    c.hline(0, 15, 15, G[0]); c.vline(15, 0, 15, G[0])
-    c.rect(2, 2, 13, 13, G[1])
-    c.hline(2, 13, 2, G[0]); c.vline(2, 2, 13, G[0])
-    c.hline(3, 13, 13, G[3]); c.vline(13, 3, 13, G[3])
-    c.hline(4, 6, 4, O[2])
-    c.px(4, 5, O[1])
-    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
-        c.px(x, y, G[4])
+    """Service panel for workshops and machine rooms: mid grey (lighter than the mechanics), a soft edge seam,
+    a recessed service strip and one orange tag per block."""
+    R = SH_GREY
+    c = Canvas(fill=R[3])
+    for y in range(16):
+        c.px(0, y, R[2])
+        c.px(1, y, R[4])
+    c.hline(0, 15, 15, R[2])
+    c.rect(4, 5, 12, 9, R[2])
+    c.hline(4, 12, 5, R[1])
+    c.hline(4, 12, 10, R[4])
+    for x in (6, 8, 10):
+        c.px(x, 7, R[4])
+    c.hline(12, 13, 2, O[2])
     return c
 
 
@@ -134,15 +135,13 @@ def t_hull_vent():
 
 
 def t_ceiling():
-    """Ceiling panel: light grey with a recessed cross grid and a lit centre dot pattern every other block."""
+    """Ceiling panel: light grey, a soft joint on two edges and a small perforated vent dot pattern."""
     c = Canvas(fill=W[2])
     c.hline(0, 15, 0, W[1]); c.vline(0, 0, 15, W[1])
     c.hline(1, 15, 1, W[3]); c.vline(1, 1, 15, W[3])
-    c.rect(5, 5, 10, 10, W[3])
-    c.hline(5, 10, 5, W[4]); c.vline(5, 5, 10, W[4])
-    c.hline(5, 10, 10, W[1]); c.vline(10, 6, 10, W[1])
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        c.px(x, y, W[1])
+    for x in range(5, 12, 2):
+        for y in range(5, 12, 2):
+            c.px(x, y, W[1])
     return c
 
 
@@ -163,62 +162,59 @@ def t_window_frame():
 # ---- floors
 
 def t_deck_plating():
-    """Corridor plating: four grey plates with bevels and a diamond tread on two of them."""
-    c = Canvas(fill=SH_GREY[2])
+    """Corridor plating: four light-grey plates with bevels and a diamond tread on two of them."""
+    R = [SH_GREY[1], SH_GREY[2], SH_GREY[3], SH_GREY[4], hexc('a9b2ba')]
+    c = Canvas(fill=R[2])
     for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
-        c.hline(x0, x0 + 7, y0, SH_GREY[3])
-        c.vline(x0, y0, y0 + 7, SH_GREY[3])
-        c.hline(x0, x0 + 7, y0 + 7, SH_GREY[1])
-        c.vline(x0 + 7, y0 + 1, y0 + 7, SH_GREY[1])
+        c.hline(x0, x0 + 7, y0, R[3])
+        c.vline(x0, y0, y0 + 7, R[3])
+        c.hline(x0, x0 + 7, y0 + 7, R[1])
+        c.vline(x0 + 7, y0 + 1, y0 + 7, R[1])
     for x0, y0 in ((0, 0), (8, 8)):
         for j in range(2, 6, 2):
             for i in range(2, 6, 2):
-                c.px(x0 + i, y0 + j, SH_GREY[4])
-                c.px(x0 + i + 1, y0 + j + 1, SH_GREY[1])
+                c.px(x0 + i, y0 + j, R[4])
+                c.px(x0 + i + 1, y0 + j + 1, R[1])
     return c
 
 
 def t_deck_tile():
-    """Living-area floor: warm pale tiles with thin joints (2x2 per block)."""
-    base = [hexc('4a4640'), hexc('8e8678'), hexc('b9b1a2'), hexc('d2cbbd'), hexc('e6e0d4')]
+    """Living-area floor: warm pale tiles, 2x2 per block, with soft joints."""
+    base = [hexc('4a4640'), hexc('a69e90'), hexc('c4bcad'), hexc('d6cfc1'), hexc('e6e0d4')]
     c = Canvas(fill=base[3])
     for x0, y0 in ((0, 0), (8, 0), (0, 8), (8, 8)):
-        c.hline(x0, x0 + 7, y0, base[4])
-        c.vline(x0, y0, y0 + 7, base[4])
-        c.hline(x0, x0 + 7, y0 + 7, base[1])
-        c.vline(x0 + 7, y0 + 1, y0 + 7, base[2])
-    c.px(7, 7, base[0]); c.px(8, 8, base[4])
+        c.hline(x0, x0 + 7, y0, base[2])
+        c.vline(x0, y0, y0 + 7, base[2])
+        c.hline(x0 + 1, x0 + 7, y0 + 1, base[4])
     return c
 
 
 def t_carpet():
-    """Quarters and lounge carpet: deep navy with a woven teal key pattern."""
+    """Quarters and lounge carpet: deep navy, large soft tiles (one per block) with a woven border and a teal stitch."""
     c = Canvas(fill=N[2])
-    for y in range(16):
-        for x in range(16):
-            if (x + y) % 4 == 0:
-                c.px(x, y, N[1])
-    c.hline(0, 15, 0, N[3]); c.hline(0, 15, 15, N[1])
-    for i in range(16):
-        if i % 8 in (2, 3):
-            c.px(i, 2, T[1]); c.px(i, 13, T[1])
-            c.px(2, i, T[1]); c.px(13, i, T[1])
-    c.rect(6, 6, 9, 9, T[1])
-    c.rect(7, 7, 8, 8, N[3])
+    c.hline(0, 15, 0, N[1])
+    c.vline(0, 0, 15, N[1])
+    c.hline(1, 15, 1, N[3])
+    c.vline(1, 1, 15, N[3])
+    for i in range(3, 15, 4):
+        c.px(i, 8, N[3])
+        c.px(8, i, N[3])
+    c.px(8, 8, T[1])
     return c
 
 
 def t_grate():
-    """Industrial grating: graphite bars over a dark sump, with two support rails."""
-    c = Canvas(fill=G[0])
+    """Industrial grating: mid-grey bars over a dark sump, with two support rails."""
+    c = Canvas(fill=G[1])
     for y in range(16):
         if y % 3 == 1:
-            c.hline(0, 15, y, G[3])
+            c.hline(0, 15, y, SH_GREY[3])
         elif y % 3 == 2:
-            c.hline(0, 15, y, G[1])
-    for x in (0, 7, 8, 15):
-        c.vline(x, 0, 15, G[2])
-    c.vline(7, 0, 15, G[3])
+            c.hline(0, 15, y, SH_GREY[1])
+    for x in (0, 8):
+        c.vline(x, 0, 15, SH_GREY[2])
+    c.vline(7, 0, 15, G[0])
+    c.vline(15, 0, 15, G[0])
     return c
 
 
@@ -624,10 +620,21 @@ def t_deck_map_screen():
     return c
 
 
+def t_viewport():
+    """Viewport glass: almost clear with a cool tint and two hand-placed glints; no frame, so big panes read as one
+    window (frame them with Window Frame hull)."""
+    c = Canvas(fill=(190, 228, 240, 34))
+    for i in range(4):
+        c.px(3 + i, 9 - i, (240, 252, 255, 110))
+    for i in range(2):
+        c.px(10 + i, 4 - i, (240, 252, 255, 90))
+    return c
+
+
 TEXTURES = {
     'odyssey_wall_panel': t_wall_panel, 'odyssey_hull_trim': t_hull_trim, 'odyssey_hull_rib': t_hull_rib,
     'odyssey_wall_panel_dark': t_wall_dark, 'odyssey_hull_vent': t_hull_vent, 'odyssey_ceiling': t_ceiling,
-    'odyssey_window_frame': t_window_frame,
+    'odyssey_window_frame': t_window_frame, 'odyssey_viewport': t_viewport,
     'odyssey_deck_plating': t_deck_plating, 'odyssey_floor_tile': t_deck_tile, 'odyssey_carpet': t_carpet,
     'odyssey_floor_grate': t_grate, 'odyssey_deck_hazard': t_hazard, 'odyssey_deck_guide': t_guide,
     'odyssey_deck_pad': t_pad, 'odyssey_light_panel': t_light_panel, 'odyssey_deck_edge': t_deck_edge,
@@ -741,6 +748,10 @@ def build_models():
           parent='minecraft:block/cube_all')
     STATES['odyssey_hangar_field'] = {'variants': {'': {'model': 'starhaven:block/odyssey_hangar_field'}}}
     ITEMS['odyssey_hangar_field'] = 'starhaven:block/odyssey_hangar_field'
+
+    model('odyssey_viewport', {'particle': 'odyssey_viewport', 'all': 'odyssey_viewport'}, parent='minecraft:block/cube_all')
+    STATES['odyssey_viewport'] = {'variants': {'': {'model': 'starhaven:block/odyssey_viewport'}}}
+    ITEMS['odyssey_viewport'] = 'starhaven:block/odyssey_viewport'
 
     # ---- obtainable full blocks
     simple('odyssey_wall_panel')
@@ -927,7 +938,7 @@ def main():
         im.save(os.path.join(TEX, name + '.png'))
         images[name] = im
         alphas = {p[3] for p in im.get_flattened_data()}
-        if name not in ('odyssey_hangar_field', 'odyssey_railing') and alphas != {255}:
+        if name not in ('odyssey_hangar_field', 'odyssey_railing', 'odyssey_viewport') and alphas != {255}:
             print(f'  WARNING {name}: alpha values {sorted(alphas)}')
     build_models()
     for name, m in MODELS.items():

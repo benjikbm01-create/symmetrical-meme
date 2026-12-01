@@ -26,6 +26,7 @@ BLOCKS = {
                      'it joins the ship\'s grids. Part of the ship: it cannot be broken.', None),
     'odyssey_hangar_field': ('Hangar Field', 'A containment field over the hangar bays. Spacecraft pass through it; people on '
                              'foot cannot. Part of the ship: it cannot be broken.', None),
+    'odyssey_viewport': ('Odyssey Viewport', 'The flagship\'s window glass. Part of the ship: it cannot be broken.', None),
     'odyssey_wall_panel': ('Odyssey Wall Panel', 'Clean white wall panelling in the flagship\'s style.',
                            'White wall panelling, eight at a time.'),
     'odyssey_wall_panel_dark': ('Odyssey Service Panel', 'Graphite panelling for workshops and machine rooms.',
