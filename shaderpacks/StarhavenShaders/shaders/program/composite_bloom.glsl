@@ -22,9 +22,10 @@ void main() {
 in vec2 texcoord;
 
 #if PROGRAM_KIND == PASS_BRIGHT
+#define USE_SCREEN_DEPTH 1
+#include "/lib/distant.glsl"
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
-uniform sampler2D depthtex0;
 
 /* RENDERTARGETS: 2 */
 layout(location = 0) out vec4 outBright;
@@ -34,7 +35,7 @@ void main() {
     vec3 c = decodeScene(texture(colortex0, texcoord).rgb);
     float emission = texture(colortex1, texcoord).b;
     float l = luma(c) * sceneExposure();
-    float isSky = step(1.0, texture(depthtex0, texcoord).r);
+    float isSky = screenIsSky(texcoord) ? 1.0 : 0.0;
 #if CELESTIAL_EFFECTS == 1
     float celestial = CELESTIAL_GLOW;
 #else

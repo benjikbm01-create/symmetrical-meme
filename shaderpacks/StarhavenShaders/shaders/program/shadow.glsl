@@ -33,7 +33,11 @@ in vec4 glcolor;
 layout(location = 0) out vec4 outColor;
 
 void main() {
+#if PROGRAM_KIND == 1
+    vec4 c = glcolor;  // dh_shadow: Distant Horizons LODs carry no texture
+#else
     vec4 c = texture(gtexture, texcoord) * glcolor;
+#endif
     if (c.a < 0.1) discard;
     outColor = c;
 }

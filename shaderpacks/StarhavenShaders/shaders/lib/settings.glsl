@@ -15,6 +15,7 @@ const bool shadowHardwareFiltering = true;
 const float sunPathRotation = 0.0;
 #define SHADOW_FILTER 2             // [0 1 2 3]
 #define SHADOW_SOFTNESS 1.0         // [0.0 0.5 1.0 1.5 2.0 3.0]
+#define DH_SHADOWS 0                // [0 1]
 
 // ---------------------------------------------------------------- lighting
 #define AO_STRENGTH 0.8             // [0.0 0.2 0.4 0.6 0.8 1.0]

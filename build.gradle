@@ -196,6 +196,14 @@ tasks.register('prodClientShaders', net.fabricmc.loom.task.prod.ClientProduction
     programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
 }
 
+// The same with Distant Horizons too (its JAR in build/compat-dh/, see docs/SHADERS.md, "Distant Horizons").
+tasks.register('prodClientDH', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(fileTree('build/compat') { include '*.jar' })
+    mods.from(fileTree('build/compat-dh') { include '*.jar' })
+    programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
+}
+
 // Joins a dedicated server on localhost:25599 with the production JAR (migration and multiplayer tests).
 // -PjoinName=Pilot1 picks the offline player name.
 tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRunTask) {

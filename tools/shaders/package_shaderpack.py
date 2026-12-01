@@ -80,7 +80,18 @@ PROGRAMS = {
     "composite1":             ("composite_bloom.glsl", 1),
     "composite2":             ("composite_bloom.glsl", 2),
     "final":                  ("final.glsl", 0),
+    # Distant Horizons (Iris uses these only when the DH mod is installed)
+    "dh_terrain":             ("dh.glsl", 1),
+    "dh_water":               ("dh.glsl", 2),
+    "dh_generic":             ("dh.glsl", 3),
+    "dh_shadow":              ("shadow.glsl", 1),
 }
+
+DH_PROGRAMS = ("dh_terrain", "dh_water", "dh_generic", "dh_shadow")
+# Uniforms that only exist with Distant Horizons: outside the dh_* programs they must sit inside #ifdef DISTANT_HORIZONS.
+DH_UNIFORMS = re.compile(r"\b(dhDepthTex[01]|dhProjection\w*|dhPreviousProjection|dhRenderDistance|dhNearPlane|dhFarPlane)\b")
+# Passes that test depth for sky/fog/bloom must merge vanilla depth with DH depth through lib/distant.glsl.
+DEPTH_PASSES = ("composite_atmosphere.glsl", "composite_bloom.glsl", "final.glsl")
 
 GLSL_VERSION = "#version 330 compatibility"
 STAGES = {".vsh": "STAGE_VERTEX", ".fsh": "STAGE_FRAGMENT"}
@@ -171,6 +182,7 @@ def lint():
         for rx, why in FORBIDDEN:
             if rx.search(text):
                 errors.append(f"{f.relative_to(PACK)}: uses {why}")
+    errors += lint_distant_horizons()
     for required in ("shaders.properties", "dimension.properties", "block.properties", "lang/en_us.lang"):
         if not (SHADERS / required).is_file():
             errors.append(f"missing shaders/{required}")
@@ -185,6 +197,35 @@ def lint():
                 continue
             if f"option.{tok}=" not in lang:
                 errors.append(f"lang: option.{tok} missing")
+    return errors
+
+
+def lint_distant_horizons():
+    """DH support: the programs exist and are generated, DH-only uniforms are guarded, depth passes merge DH depth."""
+    errors = []
+    for name in DH_PROGRAMS:
+        if name not in PROGRAMS:
+            errors.append(f"DH program {name} missing from PROGRAMS")
+    dh_sources = {PROGRAMS[n][0] for n in DH_PROGRAMS if PROGRAMS[n][0] == "dh.glsl"}
+    for f in sorted((SHADERS / "lib").glob("*.glsl")) + sorted((SHADERS / "program").glob("*.glsl")):
+        if f.name in dh_sources:
+            continue
+        depth = 0          # nesting of #if blocks
+        guarded = []       # stack: is this #if block a DISTANT_HORIZONS guard?
+        for no, line in enumerate(f.read_text().splitlines(), 1):
+            t = line.strip()
+            if t.startswith("#if"):
+                guarded.append("DISTANT_HORIZONS" in t)
+            elif t.startswith("#endif") and guarded:
+                guarded.pop()
+            elif DH_UNIFORMS.search(line) and not t.startswith("//") and not any(guarded):
+                errors.append(f"{f.relative_to(PACK)}:{no}: Distant Horizons uniform outside #ifdef DISTANT_HORIZONS")
+    for name in DEPTH_PASSES:
+        text = (SHADERS / "program" / name).read_text()
+        if '#include "/lib/distant.glsl"' not in text:
+            errors.append(f"program/{name}: depth pass does not merge Distant Horizons depth (lib/distant.glsl)")
+        if re.search(r"texture\(depthtex0[^)]*\)\.r\s*>=\s*1\.0", text):
+            errors.append(f"program/{name}: sky test on vanilla depth only (use screenIsSky / screenViewPos)")
     return errors
 
 
