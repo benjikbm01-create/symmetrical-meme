@@ -113,6 +113,14 @@ loom {
             runDir 'build/creaturecheck'
             source sourceSets.gametest
         }
+        // Everyday-resource ores: every Starhaven world generated for real, each world ore counted (fresh world, port 25641)
+        oreCheck {
+            server()
+            name 'World ore check (fresh world in build/orecheck)'
+            vmArg '-Dstarhaven.orecheck=true'
+            runDir 'build/orecheck'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

@@ -17,6 +17,8 @@ track (listed in MUSIC) until the Halcyon music exists.
 import json
 import os
 
+import vanilla_ores
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RES = os.path.join(ROOT, 'src/main/resources')
 DATA = os.path.join(RES, 'data/starhaven')
@@ -123,7 +125,9 @@ def dim_type(name, ambient=0.0, ultrawarm=False):
 
 # One global order for every Halcyon biome (see the module docstring).
 FEATURE_ORDER = {
-    6: ['abyssal_nodules_ore', 'aether_crystal_vein', 'rhenium_vein'],
+    # the worlds' own ores, then the everyday-resource ores of vanilla_ores.py (each id belongs to one world)
+    6: ['abyssal_nodules_ore', 'aether_crystal_vein', 'rhenium_vein'] + [i for w in ('viridia', 'neridia', 'aetheris', 'vulkar')
+                                                                          for i in vanilla_ores.feature_ids(w)],
     9: ['viridia_growth', 'neridia_growth', 'aetheris_growth', 'vulkar_growth'],
     10: ['halcyon_probe_site'],
 }
@@ -195,7 +199,8 @@ def worlds():
                                                            fluid='minecraft:water', continents=noise('viridia_b'),
                                                            vegetation=noise('viridia_spores')))
     simple_feature('viridia_growth')
-    vf = ['viridia_growth', 'halcyon_probe_site']
+    vanilla_ores.write_features('viridia', write)
+    vf = ['viridia_growth', 'halcyon_probe_site'] + vanilla_ores.feature_ids('viridia')
     teal_water = dict(water=0x2FB5A8, water_fog=0x0A3A3A)
     write('worldgen/biome/viridia_jungle.json', biome('viridia', vf, temp=0.95, downfall=0.9, **teal_water))
     write('worldgen/biome/viridia_spore_hollows.json', biome('viridia', vf, temp=0.9, downfall=0.9, **teal_water))
@@ -225,7 +230,8 @@ def worlds():
                                                            fluid='minecraft:water', continents=n_cont))
     ore('abyssal_nodules_ore', 6, [(R + 'neridia_basalt', R + 'abyssal_nodules')], 9, -60, 24)
     simple_feature('neridia_growth')
-    nf = ['abyssal_nodules_ore', 'neridia_growth', 'halcyon_probe_site']
+    vanilla_ores.write_features('neridia', write)
+    nf = ['abyssal_nodules_ore', 'neridia_growth', 'halcyon_probe_site'] + vanilla_ores.feature_ids('neridia')
     ocean = dict(water=0x1F6FB8, water_fog=0x04223F)
     write('worldgen/biome/neridia_isles.json', biome('neridia', nf, temp=1.0, **ocean))
     write('worldgen/biome/neridia_reefs.json', biome('neridia', nf, temp=1.0, water=0x2A9FC2, water_fog=0x063A4A))
@@ -245,7 +251,8 @@ def worlds():
                                                             vegetation=noise('aetheris_crystal')))
     ore('aether_crystal_vein', 5, [(R + 'skystone', R + 'aether_crystal_ore')], 10, 40, 170)
     simple_feature('aetheris_growth')
-    af = ['aether_crystal_vein', 'aetheris_growth', 'halcyon_probe_site']
+    vanilla_ores.write_features('aetheris', write)
+    af = ['aether_crystal_vein', 'aetheris_growth', 'halcyon_probe_site'] + vanilla_ores.feature_ids('aetheris')
     write('worldgen/biome/aetheris_skyreach.json', biome('aetheris', af, temp=0.3, ambient='venus.wind'))
     write('worldgen/biome/aetheris_crystal_drifts.json', biome('aetheris', af, temp=0.25, ambient='venus.wind'))
     dimension('aetheris', R + 'aetheris', {'type': 'minecraft:multi_noise', 'biomes': [
@@ -270,7 +277,8 @@ def worlds():
                                                           fluid='minecraft:lava', vegetation=noise('vulkar_ash')))
     ore('rhenium_vein', 4, [(R + 'vulkar_basalt', R + 'rhenium_ore')], 6, -60, 48)
     simple_feature('vulkar_growth')
-    kf = ['rhenium_vein', 'vulkar_growth', 'halcyon_probe_site']
+    vanilla_ores.write_features('vulkar', write)
+    kf = ['rhenium_vein', 'vulkar_growth', 'halcyon_probe_site'] + vanilla_ores.feature_ids('vulkar')
     write('worldgen/biome/vulkar_basalt_plains.json', biome('vulkar', kf, temp=2.0))
     write('worldgen/biome/vulkar_ash_wastes.json', biome('vulkar', kf, temp=2.0))
     dimension('vulkar', R + 'vulkar', {'type': 'minecraft:multi_noise', 'biomes': [

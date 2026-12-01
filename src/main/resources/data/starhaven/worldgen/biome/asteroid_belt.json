@@ -27,7 +27,9 @@
     [
       "starhaven:metallic_asteroid_ore",
       "starhaven:iridium_ore",
-      "starhaven:asteroid_ice_ore"
+      "starhaven:asteroid_ice_ore",
+      "starhaven:asteroid_diamond_ore",
+      "starhaven:asteroid_gold_ore"
     ],
     [],
     [],

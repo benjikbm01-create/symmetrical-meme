@@ -30,7 +30,9 @@
     [],
     [
       "starhaven:hematite_ore",
-      "starhaven:subsurface_ice_rich"
+      "starhaven:subsurface_ice_rich",
+      "starhaven:mars_copper_ore",
+      "starhaven:mars_redstone_ore"
     ],
     [],
     [],

@@ -22,6 +22,7 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftestMigr       # phase 6 checks on a COPY of an older world in build/selftest-migr (migration test)
 ./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
 ./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
+./gradlew runOreCheck           # vanilla-resource ores generated on every world, counted (fresh world, build/orecheck)
 xvfb-run -a ./gradlew prodClientJoin -PjoinName=Pilot1             # production client joins a server on localhost:25599
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
@@ -54,6 +55,8 @@ python3 tools/art/generate_sky_textures_stage5.py                   # Halcyon sk
 python3 tools/art/generate_creatures.py                             # creature models + CreatureGeometry.java + contact sheet
 python3 tools/audio/generate_audio_stage5.py                        # Stage 5 effects + music (stage5_music.py)
 python3 tools/shaders/package_shaderpack.py                         # Starhaven Shaders: check + zip (release/StarhavenShaders-*.zip)
+python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
+python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.

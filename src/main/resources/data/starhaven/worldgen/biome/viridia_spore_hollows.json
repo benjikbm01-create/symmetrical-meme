@@ -24,7 +24,10 @@
     [],
     [],
     [],
-    [],
+    [
+      "starhaven:viridia_coal_ore",
+      "starhaven:viridia_emerald_ore"
+    ],
     [],
     [],
     [

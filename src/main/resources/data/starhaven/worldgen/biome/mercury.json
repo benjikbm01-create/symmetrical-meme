@@ -26,7 +26,9 @@
     [],
     [
       "starhaven:impact_glass_ore",
-      "starhaven:mercury_ice_ore"
+      "starhaven:mercury_ice_ore",
+      "starhaven:mercury_gold_ore",
+      "starhaven:mercury_iron_ore"
     ],
     [],
     [],

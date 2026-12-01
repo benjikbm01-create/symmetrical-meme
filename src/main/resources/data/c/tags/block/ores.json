@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:moon_iron_ore",
+    "starhaven:moon_copper_ore",
+    "starhaven:mars_copper_ore",
+    "starhaven:mars_redstone_ore",
+    "starhaven:mercury_gold_ore",
+    "starhaven:mercury_iron_ore",
+    "starhaven:venus_gold_ore",
+    "starhaven:venus_redstone_ore",
+    "starhaven:asteroid_diamond_ore",
+    "starhaven:asteroid_gold_ore",
+    "starhaven:europa_lapis_ore",
+    "starhaven:europa_copper_ore",
+    "starhaven:titan_coal_ore",
+    "starhaven:enceladus_emerald_ore",
+    "starhaven:viridia_coal_ore",
+    "starhaven:viridia_emerald_ore",
+    "starhaven:neridia_lapis_ore",
+    "starhaven:neridia_copper_ore",
+    "starhaven:aetheris_diamond_ore",
+    "starhaven:vulkar_gold_ore",
+    "starhaven:vulkar_redstone_ore"
+  ]
+}

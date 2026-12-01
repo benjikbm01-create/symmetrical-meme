@@ -10,6 +10,8 @@ source never sees a feature-order cycle (the lesson of Mars' ORE_ORDER; GameTest
 import json
 import os
 
+import vanilla_ores
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = os.path.join(ROOT, 'src/main/resources/data/starhaven')
 MC = os.path.join(ROOT, 'src/main/resources/data/minecraft')
@@ -147,6 +149,12 @@ def ore(name, size, targets, count, lo, hi, air_discard=0.0):
         {'type': 'minecraft:biome'}]})
 
 
+def vores(world):
+    """A world's everyday-resource ores (vanilla_ores.py): written here, listed after the world's own ores."""
+    vanilla_ores.write_features(world, write)
+    return vanilla_ores.feature_ids(world)
+
+
 def simple_feature(name, ftype=None):
     write(f'worldgen/configured_feature/{name}.json', {'type': ftype or f'starhaven:{name}', 'config': {}})
     write(f'worldgen/placed_feature/{name}.json', {'feature': f'starhaven:{name}', 'placement': []})
@@ -185,7 +193,8 @@ def main():
     write('worldgen/noise_settings/mercury.json', settings(solid(height('mercury', 'mercury')), R + 'mercury_rock', mercury_rule))
     ore('impact_glass_ore', 12, [(R + 'mercury_rock', R + 'impact_glass')], 4, 30, 90)
     ore('mercury_ice_ore', 10, [(R + 'mercury_rock', R + 'polar_ice')], 2, -40, 40)
-    write('worldgen/biome/mercury.json', biome('music.mercury', {6: ['impact_glass_ore', 'mercury_ice_ore'], 10: ['destination_site']}, temp=2.0))
+    write('worldgen/biome/mercury.json', biome('music.mercury', {6: ['impact_glass_ore', 'mercury_ice_ore'] + vores('mercury'),
+                                                                  10: ['destination_site']}, temp=2.0))
     surface_dim('mercury', 'mercury', fixed('mercury'))
     write('dimension_type/mercury.json', dim_type('mercury'))
 
@@ -203,7 +212,7 @@ def main():
     write('worldgen/noise_settings/venus.json', settings(solid(height('venus', 'venus')), R + 'venus_basalt', venus_rule,
                                                          sea_level=58, fluid='minecraft:lava', continents=noise('venus_a')))
     ore('sulfur_ore', 10, [(R + 'venus_basalt', R + 'sulfur_crust'), (R + 'venus_tessera', R + 'sulfur_crust')], 8, 20, 100)
-    venus_feats = {6: ['sulfur_ore'], 10: ['destination_site']}
+    venus_feats = {6: ['sulfur_ore'] + vores('venus'), 10: ['destination_site']}
     write('worldgen/biome/venus_plains.json', biome('music.venus', venus_feats, temp=2.0, ambient='venus.wind'))
     write('worldgen/biome/venus_tessera.json', biome('music.venus', venus_feats, temp=2.0, ambient='venus.wind'))
     surface_dim('venus', 'venus', {'type': 'minecraft:multi_noise', 'biomes': [
@@ -218,7 +227,8 @@ def main():
     ore('iridium_ore', 7, [(R + 'metallic_asteroid', R + 'iridium_ore')], 30, 10, 230)
     ore('asteroid_ice_ore', 40, [(R + 'asteroid_rock', R + 'asteroid_ice')], 6, 10, 230)
     write('worldgen/biome/asteroid_belt.json', biome('music.asteroid_belt',
-                                                     {6: ['metallic_asteroid_ore', 'iridium_ore', 'asteroid_ice_ore'], 10: ['destination_site']}))
+                                                     {6: ['metallic_asteroid_ore', 'iridium_ore', 'asteroid_ice_ore'] + vores('asteroid_belt'),
+                                                      10: ['destination_site']}))
     surface_dim('asteroid_belt', 'asteroid_belt', fixed('asteroid_belt'))
     write('dimension_type/asteroid_belt.json', dim_type('asteroid_belt'))
 
@@ -241,7 +251,7 @@ def main():
                                                           fluid='minecraft:water', depth_fn=europa_depth))
     ore('vent_sulfide_ore', 8, [(R + 'vent_rock', R + 'vent_sulfide_ore')], 10, -40, 24)
     simple_feature('vent_field')
-    europa_feats = {6: ['vent_sulfide_ore'], 9: ['vent_field'], 10: ['destination_site']}
+    europa_feats = {6: ['vent_sulfide_ore'] + vores('europa'), 9: ['vent_field'], 10: ['destination_site']}
     write('worldgen/biome/europa_surface.json', biome('music.europa', europa_feats, water=0x1A3A5C, water_fog=0x020812,
                                                       additions=('europa.ice_creak', 0.0008)))
     write('worldgen/biome/europa_ocean.json', biome('music.europa_ocean', europa_feats, water=0x1A3A5C, water_fog=0x020812,
@@ -263,7 +273,7 @@ def main():
     )
     write('worldgen/noise_settings/titan.json', settings(solid(height('titan', 'titan')), R + 'titan_bedrock_ice', titan_rule,
                                                          sea_level=62, fluid=R + 'liquid_methane'))
-    write('worldgen/biome/titan.json', biome('music.titan', {10: ['destination_site']}))
+    write('worldgen/biome/titan.json', biome('music.titan', {6: vores('titan'), 10: ['destination_site']}))
     surface_dim('titan', 'titan', fixed('titan'))
     write('dimension_type/titan.json', dim_type('titan', ambient=0.02))
 
@@ -278,7 +288,7 @@ def main():
     )
     write('worldgen/noise_settings/enceladus.json', settings(solid(height('enceladus', 'enceladus')), R + 'enceladus_ice', enc_rule))
     simple_feature('geyser_field')
-    write('worldgen/biome/enceladus.json', biome('music.enceladus', {9: ['geyser_field'], 10: ['destination_site']}))
+    write('worldgen/biome/enceladus.json', biome('music.enceladus', {6: vores('enceladus'), 9: ['geyser_field'], 10: ['destination_site']}))
     surface_dim('enceladus', 'enceladus', fixed('enceladus'))
     write('dimension_type/enceladus.json', dim_type('enceladus'))
 

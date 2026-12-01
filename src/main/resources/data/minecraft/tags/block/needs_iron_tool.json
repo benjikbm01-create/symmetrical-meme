@@ -4,6 +4,17 @@
     "starhaven:iridium_ore",
     "starhaven:abyssal_nodules",
     "starhaven:aether_crystal_ore",
-    "starhaven:rhenium_ore"
+    "starhaven:rhenium_ore",
+    "starhaven:mars_redstone_ore",
+    "starhaven:mercury_gold_ore",
+    "starhaven:venus_gold_ore",
+    "starhaven:venus_redstone_ore",
+    "starhaven:asteroid_diamond_ore",
+    "starhaven:asteroid_gold_ore",
+    "starhaven:enceladus_emerald_ore",
+    "starhaven:viridia_emerald_ore",
+    "starhaven:aetheris_diamond_ore",
+    "starhaven:vulkar_gold_ore",
+    "starhaven:vulkar_redstone_ore"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:mars_redstone_ore",
+    "starhaven:venus_redstone_ore",
+    "starhaven:vulkar_redstone_ore"
+  ]
+}

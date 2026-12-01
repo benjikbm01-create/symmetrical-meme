@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "redstone",
+  "ingredient": [
+    {
+      "item": "starhaven:mars_redstone_ore"
+    },
+    {
+      "item": "starhaven:venus_redstone_ore"
+    },
+    {
+      "item": "starhaven:vulkar_redstone_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:redstone",
+    "count": 1
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}

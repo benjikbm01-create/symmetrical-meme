@@ -7,6 +7,14 @@
     "starhaven:hematite_ore",
     "starhaven:subsurface_ice",
     "starhaven:vent_sulfide_ore",
-    "starhaven:metallic_asteroid"
+    "starhaven:metallic_asteroid",
+    "starhaven:moon_iron_ore",
+    "starhaven:moon_copper_ore",
+    "starhaven:mars_copper_ore",
+    "starhaven:mercury_iron_ore",
+    "starhaven:europa_lapis_ore",
+    "starhaven:europa_copper_ore",
+    "starhaven:neridia_lapis_ore",
+    "starhaven:neridia_copper_ore"
   ]
 }

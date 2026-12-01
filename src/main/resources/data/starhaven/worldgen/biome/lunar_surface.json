@@ -28,7 +28,9 @@
       "starhaven:ilmenite_ore",
       "starhaven:ilmenite_ore_shallow",
       "starhaven:lunar_ice_ore",
-      "starhaven:anorthosite_ore"
+      "starhaven:anorthosite_ore",
+      "starhaven:moon_iron_ore",
+      "starhaven:moon_copper_ore"
     ],
     [],
     [],
