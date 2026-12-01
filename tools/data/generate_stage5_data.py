@@ -134,7 +134,7 @@ LANG = {
     'nav.starhaven.gas_giant_saturn': 'Gas giant: no surface to land on. Land on its moons Titan or Enceladus instead.',
     'nav.starhaven.no_station_wayfarer': 'No station here yet. A Wayfarer cannot found one: fly a Kestrel with a Station Kit here first.',
     'nav.starhaven.no_station_kit': 'No station here yet: carry a Station Kit to found one (it becomes a place to dock and refuel).',
-    'dock.starhaven.ship_nearby': '%s landed %s blocks away, beside this pad instead of on it, so the port cannot refuel or charge it. Bring it onto the pad below, or fly it here yourself (G to lift off, L near the pad to land on it).',
+    'dock.starhaven.ship_nearby': '%s landed %s blocks away, beside this pad, so the port cannot refuel or charge it. Bring it onto the pad, or fly it here yourself (G, then L near the pad).',
     'dock.starhaven.ship_beside': 'Your ship is beside the pad, not on it. Use "Bring it onto the pad" first.',
     'dock.starhaven.taxi': 'Bring it onto the pad',
     'dock.starhaven.taxi_tip': 'The ship\'s autopilot lifts off, lines up over this pad and lands on it. Costs 5 fuel.',

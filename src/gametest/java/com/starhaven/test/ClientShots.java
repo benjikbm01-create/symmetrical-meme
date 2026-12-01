@@ -76,6 +76,7 @@ public final class ClientShots implements ClientModInitializer {
         if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
@@ -1098,6 +1099,188 @@ public final class ClientShots implements ClientModInitializer {
     }
 
     /** Every destination's sky at chosen times and directions (fast iteration on the celestial renderer). */
+    // ================================================================== Stage 5 screens
+
+    /** Puts the mouse at a GUI position (scaled coordinates), so hover tooltips show in the screenshot. */
+    private static void mouseAt(double guiX, double guiY) {
+        Minecraft mc = Minecraft.getInstance();
+        double s = mc.getWindow().getGuiScale();
+        try {
+            var xf = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var yf = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            xf.setAccessible(true);
+            yf.setAccessible(true);
+            xf.setDouble(mc.mouseHandler, guiX * s);
+            yf.setDouble(mc.mouseHandler, guiY * s);
+        } catch (ReflectiveOperationException e) {
+            Starhaven.LOG.error("[clientshot] cannot move the mouse", e);
+        }
+    }
+
+    private static void guiScale(int scale) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(scale);
+        mc.resizeDisplay();
+    }
+
+    /** Screen origin of a centred panel of this size (as PanelScreen lays it out). */
+    private static int[] panelOrigin(int w, int h) {
+        Minecraft mc = Minecraft.getInstance();
+        return new int[]{(mc.getWindow().getGuiScaledWidth() - w) / 2, (mc.getWindow().getGuiScaledHeight() - h) / 2};
+    }
+
+    private static void press(String translationKey) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) return;
+        String label = net.minecraft.network.chat.Component.translatable(translationKey).getString();
+        for (var child : List.copyOf(mc.screen.children())) {
+            if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith(label)) {
+                b.onPress();
+                return;
+            }
+        }
+        Starhaven.LOG.warn("[clientshot] no button '{}'", label);
+    }
+
+    /**
+     * Stage 5 UI proof: the screens the user reported (Shipyard overflow/tooltips, Navigation overlaps and hints,
+     * Docking Port with a ship beside the pad) plus the new ones (Crew, PDA Manual, capstone machines), at GUI scales
+     * 2 and 3, with a full set of upgrade modules in the inventory.
+     */
+    private void planStage5Screens() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var E = Level.OVERWORLD;
+        int X = 3000, Z = 3000;
+        int[] y0 = new int[1];
+        BlockPos[] port = new BlockPos[2];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.getChunk(X >> 4, Z >> 4);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 2;
+            for (int dx = -12; dx <= 40; dx++) for (int dz = -16; dz <= 16; dz++) {
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+                for (int dy = 0; dy < 12; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getInventory().clearContent();
+            for (com.starhaven.space.Upgrade u : com.starhaven.space.Upgrade.values()) p.getInventory().add(new ItemStack(u.item(), 2));
+            p.setGameMode(GameType.SURVIVAL);
+            port[0] = new BlockPos(X, y0[0], Z);
+            port[1] = new BlockPos(X + 26, y0[0], Z);
+            for (BlockPos bp : port) {
+                l.setBlockAndUpdate(bp, ModBlocks.DOCKING_PORT.defaultBlockState());
+                if (l.getBlockEntity(bp) instanceof com.starhaven.machine.DockingPortBlockEntity d) d.ensureRegistered(bp == port[0] ? "Pad Alpha" : "Pad Beta");
+            }
+            l.setBlockAndUpdate(new BlockPos(X - 3, y0[0], Z + 2), ModBlocks.SHIPYARD_CONSOLE.defaultBlockState());
+            var docks = com.starhaven.space.SpaceData.get(p.server).docks();
+            for (var d : docks) {
+                if (!d.dimension.equals(E) || !(d.pos.equals(port[0]) || d.pos.equals(port[1]))) continue;
+                boolean alpha = d.pos.equals(port[0]);
+                SkylarkEntity s = (alpha ? com.starhaven.registry.ModEntities.KESTREL : com.starhaven.registry.ModEntities.SKYLARK).create(l);
+                var at = com.starhaven.space.Docks.park(d.pos, d.facing, alpha ? com.starhaven.space.ShipClass.KESTREL : com.starhaven.space.ShipClass.SKYLARK);
+                if (!alpha) at = at.add(9, 0, 4);   // landed beside Pad Beta, not on it
+                s.moveTo(at.x, at.y, at.z, com.starhaven.space.Docks.parkYaw(d.facing), 0);
+                s.setFuel(alpha ? 1800 : 40);
+                l.addFreshEntity(s);
+            }
+            target = new int[]{X, Z};
+            targetDim = E;
+            at(p, E, X - 2.5, y0[0], Z + 4.5, 180, 10);
+        }));
+        then(80, () -> arrived() && chunksAround(), () -> gui(true));
+        for (int scale : new int[]{2, 3}) {
+            String sfx = "_gui" + scale;
+            then(10, inWorld, () -> guiScale(scale));
+            // Shipyard: the docked Kestrel, every module in the inventory (the list scrolls), a tooltip on one row
+            then(10, inWorld, () -> onServer(p -> {
+                at(p, Level.OVERWORLD, X - 2.5, y0[0], Z + 4.5, 180, 10);
+                com.starhaven.space.Panels.openShipyard(p, new BlockPos(X - 3, y0[0], Z + 2));
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.ShipyardScreen, () -> press("shipyard.starhaven.tab_ship"));
+            then(20, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 260, o[1] + 74 + 9);
+            });
+            then(10, inWorld, () -> shot("s5_shipyard_modules" + sfx));
+            then(5, inWorld, () -> {
+                var sc = Minecraft.getInstance().screen;
+                if (sc != null) sc.mouseScrolled(0, 0, 0, -3);
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 60, o[1] + 120);
+            });
+            then(10, inWorld, () -> shot("s5_shipyard_scrolled" + sfx));
+            then(5, inWorld, () -> press("shipyard.starhaven.tab_build"));
+            then(10, inWorld, () -> shot("s5_shipyard_build" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+            // Docking Port with a ship beside its pad
+            then(10, inWorld, () -> onServer(p -> {
+                at(p, Level.OVERWORLD, port[1].getX() + 0.5, port[1].getY(), port[1].getZ() + 3.5, 180, 10);
+                com.starhaven.space.Panels.openDock(p, port[1]);
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.DockScreen, () -> shot("s5_dock_ship_beside" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+            // Navigation from the Kestrel: the solar map with a gas giant under the mouse
+            then(10, inWorld, () -> onServer(p -> {
+                SkylarkEntity k = ship(p);
+                for (SkylarkEntity s : p.serverLevel().getEntitiesOfClass(SkylarkEntity.class, new AABB(port[0]).inflate(8))) k = s;
+                if (k != null) p.startRiding(k, true);
+                com.starhaven.space.Panels.openShuttleNav(p);
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.NavigationScreen, () -> press("nav.starhaven.view_solar"));
+            then(10, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 8 + 133, o[1] + 22 + 84);
+            });
+            then(10, inWorld, () -> shot("s5_nav_jupiter_hover" + sfx));
+            then(5, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                var sc = Minecraft.getInstance().screen;
+                if (sc != null) sc.mouseClicked(o[0] + 8 + 160, o[1] + 22 + 130, 0);
+                mouseAt(o[0] + 300, o[1] + 200);
+            });
+            then(10, inWorld, () -> shot("s5_nav_saturn_selected" + sfx));
+            then(5, inWorld, () -> {
+                Minecraft.getInstance().setScreen(null);
+                onServer(ServerPlayer::stopRiding);
+            });
+            // Crew panel and the PDA Manual
+            then(10, inWorld, () -> onServer(p -> com.starhaven.space.Panels.act(p, com.starhaven.space.Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.CrewScreen, () -> shot("s5_crew" + sfx));
+            then(5, inWorld, () -> {
+                try {
+                    var f = com.starhaven.client.screen.PdaScreen.class.getDeclaredField("lastTab");
+                    f.setAccessible(true);
+                    @SuppressWarnings({"unchecked", "rawtypes"}) Object tab = Enum.valueOf((Class) f.getType(), "HANDBOOK");
+                    f.set(null, tab);
+                } catch (ReflectiveOperationException e) {
+                    Starhaven.LOG.error("[clientshot] PDA tab", e);
+                }
+                Minecraft.getInstance().setScreen(new PdaScreen());
+            });
+            then(20, inWorld, () -> shot("s5_pda_manual" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        }
+        // capstone machines (power status visible)
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            BlockPos a = new BlockPos(X + 4, y0[0], Z - 6), b = new BlockPos(X + 6, y0[0], Z - 6);
+            l.setBlockAndUpdate(a, ModBlocks.DEEP_SPACE_RELAY.defaultBlockState());
+            l.setBlockAndUpdate(b, ModBlocks.INTERSTELLAR_NAV_ARRAY.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 8, y0[0], Z - 6), ModBlocks.HABITAT_ELEVATOR.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 10, y0[0], Z - 6), ModBlocks.SURVEY_SCANNER.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 12, y0[0], Z - 6), ModBlocks.ARC_FURNACE.defaultBlockState());
+            at(p, E, X + 8.5, y0[0], Z - 1.5, 180, 15);
+        }));
+        then(60, inWorld, () -> shot("s5_machines_row"));
+        then(5, inWorld, () -> onServer(p -> {
+            if (p.serverLevel().getBlockEntity(new BlockPos(X + 6, y0[0], Z - 6)) instanceof MenuProvider m) p.openMenu(m);
+        }));
+        then(30, inWorld, () -> shot("s5_nav_array_screen"));
+        then(5, inWorld, () -> Minecraft.getInstance().player.closeContainer());
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
     /** Stage 5 Overworld sky: day, sunset, a full and a quarter moon, the Milky Way, and rain. */
     private void planEarthSky() {
         BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null

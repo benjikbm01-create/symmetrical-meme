@@ -27,6 +27,8 @@ public class NavigationScreen extends PanelScreen {
 
     private static final int W = 400, H = 236;
     private static final int MAP = 180;
+    /** Width of the map's view toggle (top right of the map). */
+    private static final int VIEW_BUTTON_W = 70;
     private static final ResourceLocation ICON_EARTH = Starhaven.id("textures/gui/nav_earth.png");
     private static final ResourceLocation ICON_MOON = Starhaven.id("textures/gui/nav_moon.png");
     private static final ResourceLocation ICON_MARS = Starhaven.id("textures/gui/nav_mars.png");
@@ -136,8 +138,8 @@ public class NavigationScreen extends PanelScreen {
             return;
         }
         for (Object[] c : clipped) {
-            int x = (int) c[0], y = (int) c[1], w = (int) c[2];
-            if (mouseX >= x && mouseX < x + w && mouseY >= y - 1 && mouseY < y + 9) {
+            int x = (int) c[0], y = (int) c[1], w = (int) c[2], hh = c.length > 4 ? (int) c[4] : 9;
+            if (mouseX >= x && mouseX < x + w && mouseY >= y - 1 && mouseY < y + hh) {
                 g.renderTooltip(font, font.split(Component.literal((String) c[3]), 220), mouseX, mouseY);
                 return;
             }
@@ -250,7 +252,13 @@ public class NavigationScreen extends PanelScreen {
             int dot = reach(s.place());
             g.fill(cx + s.r(), cy - s.r() - 2, cx + s.r() + 3, cy - s.r() + 1, dot);
             if (visited(s.place())) g.fill(cx - s.r() - 3, cy - s.r() - 2, cx - s.r(), cy - s.r() + 1, UiTheme.CYAN);
-            if (f) g.drawCenteredString(font, Component.translatable("planet.starhaven." + s.place()), cx, cy + s.r() + 4, UiTheme.CYAN);
+            if (f) {
+                // the focused name under the body, kept inside the map
+                String label = Component.translatable("planet.starhaven." + s.place()).getString();
+                int w = font.width(label);
+                int lx0 = Mth.clamp(cx - w / 2, ox + 3, ox + MAP - 3 - w);
+                g.drawString(font, label, lx0, cy + s.r() + 4, UiTheme.CYAN, true);
+            }
         }
         String here = data.getString("here");
         for (Spot s : SPOTS) {
@@ -352,7 +360,8 @@ public class NavigationScreen extends PanelScreen {
         });
         fitTip(g, Component.translatable("nav.starhaven.you_are_here",
             Component.translatable("planet.starhaven." + here)).getString(), mapX() + 4, mapY() + 170, MAP - 8, UiTheme.ORANGE);
-        g.drawString(font, Component.translatable("nav.starhaven.click_map"), mapX() + 4, mapY() + 4, UiTheme.TEXT_DIM, false);
+        // the hint stops before the map's view toggle button (top right of the map)
+        fitTip(g, Component.translatable("nav.starhaven.click_map").getString(), mapX() + 4, mapY() + 4, MAP - 8 - VIEW_BUTTON_W - 4, UiTheme.TEXT_DIM);
 
         // ---- destinations of the focused place
         int lx = mapX() + MAP + 6, ly = mapY(), lw = left + W - 8 - lx;
@@ -418,8 +427,18 @@ public class NavigationScreen extends PanelScreen {
                     cost > fuelNow ? UiTheme.NO_GO : UiTheme.TEXT);
                 ty += 11;
             }
-            if (o.contains("problem")) ty = UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
-            else if (o.contains("note")) UiTheme.paragraph(g, font, text(o.getString("note")), lx + 4, ty, lw - 8, UiTheme.ORANGE);
+            // the reason can be long: it is clipped to the panel, and hovering the panel's lower part shows all of it
+            Component why = o.contains("problem") ? text(o.getString("problem")) : o.contains("note") ? text(o.getString("note")) : null;
+            if (why != null) {
+                int bottom = dy + dh - 2;
+                g.enableScissor(lx + 1, dy + 1, lx + lw - 1, bottom);
+                int end = UiTheme.paragraph(g, font, why, lx + 4, ty, lw - 8, o.contains("problem") ? UiTheme.NO_GO : UiTheme.ORANGE);
+                g.disableScissor();
+                if (end > bottom) {
+                    clipped.add(new Object[]{lx + 4, ty, lw - 8, why.getString(), bottom - ty});
+                    g.drawString(font, "…", lx + lw - 10, bottom - 9, UiTheme.NO_GO, false);
+                }
+            }
         }
         // Ship line at the bottom
         // Ship line and seat reminder under the map (inside its panel, below the Earth's orbit ring)

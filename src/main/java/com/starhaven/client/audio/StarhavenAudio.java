@@ -44,7 +44,7 @@ public final class StarhavenAudio {
             if (screen instanceof PdaScreen) {
                 // the PDA frame is 340 x 210, centred; the button sits at the right end of its title bar
                 int left = (w - 340) / 2, top = (h - 210) / 2;
-                Screens.getButtons(screen).add(new AudioSettingsScreen.ThemedButton(left + 340 - 52, top + 3, 46, 12,
+                Screens.getButtons(screen).add(new AudioSettingsScreen.ThemedButton(left + 340 - 66 - 52, top + 4, 46, 12,
                     Component.translatable("screen.starhaven.audio"), () -> client.setScreen(new AudioSettingsScreen(screen))));
             }
             String n = screen.getClass().getSimpleName();
