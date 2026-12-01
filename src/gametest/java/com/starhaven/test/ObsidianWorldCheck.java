@@ -190,7 +190,14 @@ public final class ObsidianWorldCheck implements ModInitializer {
         if (name.equals("obsidian_orbit")) {
             check(voids > columns * 9 / 10, name + ": empty space (" + voids + "/" + columns + ")");
         } else {
-            check(biomes.size() == 3 || biomes.size() == 2, name + ": its biomes present near the origin (" + biomes.keySet() + ")");
+            // biomes are hundreds of blocks across: sample the biome source over 2 x 2 km (no chunks generated)
+            Map<String, Integer> wide = new TreeMap<>();
+            for (int bx = -1024; bx < 1024; bx += 64) for (int bz = -1024; bz < 1024; bz += 64) {
+                wide.merge(level.getUncachedNoiseBiome(bx >> 2, 80 >> 2, bz >> 2).unwrapKey().map(k -> k.location().getPath()).orElse("?"),
+                    1, Integer::sum);
+            }
+            report.add("  biomes over 2 x 2 km (1024 samples): " + wide);
+            check(wide.size() == 3 && wide.values().stream().allMatch(v -> v >= 20), name + ": all three biomes, each a real share of the land " + wide);
             check(caveAir > 0 || name.equals("tempest"), name + ": caverns below the surface (" + caveAir + " air samples)");
             report.add("  cavern air samples (every 4th column, y -50..40): " + caveAir);
             for (WorldOres.Ore ore : WorldOres.of(name)) {

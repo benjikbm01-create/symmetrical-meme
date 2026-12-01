@@ -97,7 +97,7 @@ public final class ObsidianFeatures {
         for (int i = 0; i < (mountains ? 1 : 3); i++) plant(level, o, r, ObsidianBlocks.RUSTCAP.defaultBlockState());
         for (int i = 0; i < (dunes ? 5 : 2); i++) plant(level, o, r, ObsidianBlocks.WIREWEED.defaultBlockState());
         // magnetite formations: black metallic pillars with side spikes, on the dark plains (and a few elsewhere)
-        if (r.nextInt(dunes ? 8 : mountains ? 5 : 3) == 0) {
+        if (r.nextInt(dunes ? 14 : mountains ? 9 : 7) == 0) {
             BlockPos g = top(level, o.getX() + 3 + r.nextInt(10), o.getZ() + 3 + r.nextInt(10));
             if (!nearHome(g, HOME_CLEAR) && !level.getBlockState(g.below()).isAir()) formation(level, g, r);
         }
@@ -120,7 +120,7 @@ public final class ObsidianFeatures {
     }
 
     static void formation(WorldGenLevel level, BlockPos g, RandomSource r) {
-        int h = 4 + r.nextInt(9);
+        int h = 3 + r.nextInt(6);
         BlockState mag = ObsidianBlocks.MAGNETITE.defaultBlockState();
         for (int y = -1; y < h; y++) {
             set(level, g.above(y), mag);

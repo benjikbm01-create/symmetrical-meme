@@ -73,6 +73,11 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
+        // Stage 6F: the Obsidian system has its own plan and step queue (ObsidianShots)
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("obsidian-shots"))) {
+            ObsidianShots.start();
+            return;
+        }
         if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();

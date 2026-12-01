@@ -58,6 +58,14 @@ python3 tools/shaders/package_shaderpack.py                         # Starhaven 
 python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
 python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
+# ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
+python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags
+python3 tools/data/generate_stage6_obsidian_data.py                  # Obsidian models, advancements, PDA chapters, all Obsidian text
+python3 tools/art/generate_textures_stage6_obsidian.py               # Obsidian blocks/items/machines + contact_sheet_stage6_obsidian.png
+python3 tools/art/generate_sky_textures_stage6_obsidian.py           # Obsidian planet maps, storm clouds, debris ring + sky sheet
+./gradlew runObsidianCheck      # Obsidian worlds generated + wildlife + machines tried for real (fresh world, build/obsidiancheck, port 25731)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runObsidianShots   # Obsidian screenshots (build/obsidianshots: marker obsidian-shots,
+                                # saves/obsidian = a copy of build/obsidiancheck/world)
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 

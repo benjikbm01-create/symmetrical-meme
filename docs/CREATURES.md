@@ -30,6 +30,21 @@ with a player, atlas): `docs/art/creature_preview_<id>.png`; in-game screenshots
 No loot from any Halcyon species: none had a clear use that the existing food (sunpods) and materials do not cover,
 so per "small and polished" nothing half-useful was registered. XP 1 (Deepwing 10).
 
+## Obsidian species ✅ (Stage 6F, `obsidian.ObsidianSpecies`; details in `STAGE6_OBSIDIAN.md`)
+
+| Species (id) | World, where | Behaviour | Spawning (category, weight, group) | Own cap |
+|---|---|---|---|---|
+| **Ore Grazer** (`ore_grazer`) — squat six-legged armoured grazer: three iron back plates with rusted rims and copper-gold mineral nodules, flat rasping muzzle, amber eyes | Ferrus, on its rock/sand within 10 blocks of metal lichen | Herds behind a leader, drops its head to lick the lichen | creature, 8, 2–3 | 6 within 32 |
+| **Ferrowing** (`ferrowing`) — palm-sized gunmetal flier with wings fringed in iron filaments (lit violet) | Ferrus, 1–12 over the ground within 12 of magnetite | Perches on the formations (wings folded up), flits on; skittish | ambient, 10, 2–3 | 8 within 24 |
+| **Storm Skimmer** (`storm_skimmer`) — kite-shaped glider, slate body, pale storm-blue delta wings with glowing cyan veins | Tempest plains and highlands, 3–16 over the ground | Flocks riding the wind; veins flicker brighter in storms | ambient, 10, 3–5 | 10 within 32 |
+| **Coil Snail** (`coil_snail`) — big snail with a coiled copper shell, verdigris rim and a glowing spiral line | Tempest valleys/plains, on turf within 8 of storm grass | Grazes; pulls into its shell when someone comes close | axolotls (own cap), 10, 1–2 | 4 within 24 |
+| **Slag Beetle** (`slag_beetle`) — cat-sized beetle with volcanic-glass wing cases split by a glowing seam | Infernum fissure fields/basins, within 8 of a fissure | Warms itself at the fissures; skittish; heat-proof | axolotls (own cap), 10, 1–3 | 6 within 20 |
+| **Ember Ray** (`ember_ray`) — charcoal ray whose wing edges glow like embers, whip tail with a coal tip | Infernum, 3–18 over the ground within 16 of a fissure | Soars in the thermals with slow wingbeats; heat-proof | ambient, 8, 1–2 | 4 within 40 |
+
+Real natural spawning (`runObsidianCheck`, 60–90 s watches at each origin, see `STAGE6_OBSIDIAN.md`): Ferrus 3 Ore
+Grazers + 14 Ferrowings, Tempest 16 Storm Skimmers + 5 Coil Snails, Infernum 6 Slag Beetles + 7 Ember Rays; every
+flier in its band, every walker on its own ground, none in lava.
+
 ## Europa species ✅ (Stage 5C, `creature.CreatureSpecies`)
 
 | Species (id) | Where | Behaviour | Spawning (category, weight, group) | Own cap |

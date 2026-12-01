@@ -97,7 +97,7 @@ public final class ObsidianTerrain {
         if (m > 0) {
             double raised = h + 26 + 8 * detail;
             double terraced = Math.floor(raised / 5) * 5 + 1.5 * detail;
-            h = Mth.lerp(m, h, Mth.lerp(0.6, raised, terraced));
+            h = Mth.lerp(m, h, Mth.lerp(0.3, raised, terraced));
         }
         double r = Math.abs(c), w = 0.035;
         if (r < w * 2.2) {

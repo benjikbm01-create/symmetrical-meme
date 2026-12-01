@@ -54,7 +54,7 @@ FE = ramp('101c2c', '1e3450', '34567c', '5a84ac', 'a8ccec')        # ferrite (bl
 LODE = ramp('5a1a04', 'a84010', 'e8781e', 'ffb048', 'fff0b0')      # glowing lode seam
 LI = ramp('22301c', '3c5230', '5e7a48', '8aa86a', 'c4dca0')        # metal lichen (pale green)
 PLT = ramp('1e2228', '343a42', '4c545e', '68727e', '98a2ae')       # ferrite plating
-TT = ramp('0e2a30', '16444c', '22626a', '33867e', '62b4a8')        # tempest turf (blue-green)
+TT = ramp('101e22', '1a3034', '25433f', '33584e', '4a7464')        # tempest turf (blue-green)
 TS = ramp('26282c', '3c3f45', '54585e', '6e7279', '8c9097')        # tempest stone
 SP = ramp('1a2422', '2c3a36', '40524c', '587068', '7c968c')        # spire rock (dark green-grey)
 CU = ramp('4a2008', '8a4618', 'c87232', 'ee9c5a', 'ffd0a0')        # copper veins
@@ -63,7 +63,7 @@ FG = ramp('2a4a66', '4c7aa0', '7eaed0', 'b6dcf2', 'f2fcff')        # fulgurite g
 SG = ramp('0c2038', '163a5e', '245a8a', '3c84b8', '7ab8e0')        # storm grass blue
 SB = ramp('2a3a6a', '4e6aa8', '86a8e0', 'c4dcff', 'ffffff')        # static bloom
 IR = ramp('22143a', '3c2464', '5c3c90', '8462bc', 'b896e2')        # ion reed violet
-IB = ramp('110d16', '211b29', '31283d', '453852', '62527a')        # infernum basalt (black-violet)
+IB = ramp('100e12', '1c181e', '29232b', '373039', '4c424e')        # infernum basalt (black-violet)
 PY = ramp('1a1210', '2a1e1a', '3c2c26', '524038', '6c5848')        # pyroclast gravel
 MAGMA = ramp('3a0800', '8a1c04', 'e04a10', 'ff9a30', 'fff0b0')     # fissure magma
 INF = ramp('3a0608', '6e0e14', 'a81c22', 'e04040', 'ff9a8a')       # infernite (deep red)
@@ -193,8 +193,11 @@ def ferrite_plating():
 
 
 def metal_lichen():
-    """Pale-green metal lichen: rosettes of crust with lit rims and dark centres, gaps showing (carpet)."""
-    c = Canvas()
+    """Pale-green metal lichen: a dark green-grey crust (opaque, it covers the rock) with raised rosettes that have lit
+    rims and dark centres."""
+    c = Canvas(fill=LI[1])
+    for x, y in ((4, 4), (12, 3), (9, 9), (2, 10), (14, 13), (6, 14)):
+        wpx(c, x, y, LI[0])
     for x0, y0 in ((1, 1), (8, 0), (4, 6), (11, 7), (0, 11), (7, 12)):
         wgrid(c, ['.43.', '4321', '3210', '.10.'], {'4': LI[4], '3': LI[3], '2': LI[2], '1': LI[1], '0': LI[0]}, x0, y0)
     return c
@@ -362,7 +365,7 @@ def infernum_basalt_top():
             'MMMMMOOONNNNNPPM', 'AAMMOOOOONNNPPPA', 'AAAOOOOOOBBCPPPA', 'AAABOOOOBBBCCDDA']
     tones = {k: [2, 3, 1, 2, 3, 2, 3, 1, 2, 3, 2, 2, 3, 1, 2, 3][i] for i, k in enumerate('ABCDEFGHIJKLMNOP')}
     c = Canvas()
-    cells(c, cmap, tones, IB)
+    cells(c, cmap, {k: 2 + (v > 2) for k, v in tones.items()}, IB, joint=1)
     return c
 
 
@@ -379,30 +382,19 @@ def pyroclast():
 
 
 def magma_fissure():
-    """A branching crack of magma in black basalt: white-hot core, orange, red rims, cooling crust flakes."""
-    c = Canvas(fill=IB[1])
-    path = [(0, 7), (2, 7), (3, 8), (5, 8), (6, 7), (8, 7), (9, 8), (11, 8), (12, 9), (14, 9), (15, 8)]
-    branch = [(6, 7), (6, 5), (5, 3), (5, 0)]
-    branch2 = [(11, 8), (11, 10), (12, 12), (12, 15)]
-    def line(pts, width):
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            n = max(abs(x1 - x0), abs(y1 - y0))
-            for k in range(n + 1):
-                x = round(x0 + (x1 - x0) * k / max(1, n))
-                y = round(y0 + (y1 - y0) * k / max(1, n))
-                for dx in range(-width, width + 1):
-                    for dy in range(-width, width + 1):
-                        d = abs(dx) + abs(dy)
-                        col = MAGMA[4] if d == 0 else MAGMA[3] if d == 1 else MAGMA[1]
-                        cur = c.get((x + dx) % 16, (y + dy) % 16)
-                        rank = {MAGMA[4]: 3, MAGMA[3]: 2, MAGMA[1]: 1}
-                        if rank.get(cur, 0) < rank[col]:
-                            wpx(c, x + dx, y + dy, col)
-    line(path, 2)
-    line(branch, 1)
-    line(branch2, 1)
-    for x, y in ((1, 2), (13, 3), (2, 13), (8, 14)):
-        wgrid(c, ['32', '21'], {'3': IB[3], '2': IB[2], '1': IB[0]}, x, y)
+    """The open crack seen from above: molten magma (white-hot centre lines, orange, red) with a few cooling crust
+    plates floating on it, so a row of these blocks reads as one glowing fissure."""
+    c = Canvas(fill=MAGMA[3])
+    for y in range(16):
+        for x in range(16):
+            k = (x * 2 + y * 3) % 11
+            if k in (0, 1):
+                c.px(x, y, MAGMA[4])
+            elif k == 6:
+                c.px(x, y, MAGMA[2])
+    plates = {'p': ['.3322.', '332221', '322211', '.2111.'], 's': ['332', '321', '21.']}
+    for x, y, k in ((1, 1, 'p'), (9, 6, 's'), (3, 10, 's'), (11, 12, 'p'), (12, 0, 's')):
+        wgrid(c, plates[k], {'3': IB[3], '2': IB[2], '1': MAGMA[1]}, x, y)
     return c
 
 

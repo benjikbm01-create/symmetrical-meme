@@ -548,7 +548,7 @@ public final class CelestialRenderer {
         float[] tint = mix(c.tint(), g.sunsetGlow(), set * 0.35f);
         if (litColor != null && lit > 0) {                      // Stage 6F: a lightning flash lights the deck from inside
             tint = mix(tint, litColor, Mth.clamp(lit, 0, 1));
-            lightLevel = Math.min(1.6f, lightLevel + lit);
+            lightLevel = Math.min(1.0f, lightLevel + lit);       // never above 1: vertex colours would overflow
         }
         float scroll = (float) (ticks * c.speed());
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
