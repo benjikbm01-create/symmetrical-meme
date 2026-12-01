@@ -48,6 +48,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.destination.DestinationFeatures.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();
+        com.starhaven.creature.CreatureSpawning.init();
         SurvivalTicker.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);

@@ -33,6 +33,18 @@ public final class ModEntities {
         EntityType.Builder.<com.starhaven.vehicle.ExosuitEntity>of(com.starhaven.vehicle.ExosuitEntity::new, MobCategory.MISC).sized(1.6f, 3.0f)
             .clientTrackingRange(10).updateInterval(1).build("exosuit"));
 
+    // Stage 5C: Europa's wildlife (one type per species; see com.starhaven.creature)
+    public static final EntityType<com.starhaven.creature.AquaticCreature> FROSTGLINT =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.FROSTGLINT);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> VENTSHELL =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.VENTSHELL);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> LANTERN_BELL =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.LANTERN_BELL);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> RIBBONJAW =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.RIBBONJAW);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> VEILWHALE =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.VEILWHALE);
+
     private ModEntities() {}
 
     public static void init() {}

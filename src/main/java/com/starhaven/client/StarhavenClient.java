@@ -83,6 +83,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.sky.MarsSky.init();
         com.starhaven.client.stage3.Stage3Client.init();
         com.starhaven.client.vehicle.VehicleRenderers.init();
+        com.starhaven.client.creature.CreatureRenderers.init();
 
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
             net.minecraft.client.renderer.entity.NoopRenderer::new);

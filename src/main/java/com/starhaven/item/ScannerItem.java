@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +35,8 @@ public class ScannerItem extends Item {
 
     public static final int SCAN_TICKS = 30;
     public static final double RANGE = 6.0;
+    /** Creatures can be scanned a little farther away than blocks. */
+    public static final double CREATURE_RANGE = 8.0;
 
     public ScannerItem(Properties properties) {
         super(properties);
@@ -57,11 +61,37 @@ public class ScannerItem extends Item {
     /** What the scanner is aimed at (shared by the server logic and the client's progress ring). */
     public static Optional<Discovery> target(Player player) {
         Vec3 eye = player.getEyePosition();
-        Vec3 end = eye.add(player.getViewVector(1).scale(RANGE));
+        Vec3 look = player.getViewVector(1);
+        Vec3 end = eye.add(look.scale(RANGE));
         BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        // a creature in view is scanned if nothing solid is in front of it (it may be a little farther than blocks:
+        // animals move, so the ray is forgiving)
+        double blockDist = hit.getType() == HitResult.Type.BLOCK ? hit.getLocation().distanceTo(eye) : Double.MAX_VALUE;
+        Entity animal = creatureInView(player, eye, look, Math.min(CREATURE_RANGE, blockDist));
+        if (animal != null) return Discoveries.of(animal);
         if (hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
         BlockPos pos = hit.getBlockPos();
         return Discoveries.of(player.level().getBlockState(pos));
+    }
+
+    /** The nearest scannable animal along the view ray within {@code range} (hitboxes padded by 0.3 blocks). */
+    public static Entity creatureInView(Player player, Vec3 eye, Vec3 look, double range) {
+        Vec3 end = eye.add(look.scale(range));
+        AABB box = new AABB(eye, end).inflate(1.5);
+        Entity best = null;
+        double bestD = Double.MAX_VALUE;
+        for (Entity e : player.level().getEntities(player, box, e -> e instanceof com.starhaven.creature.Wildlife && e.isAlive())) {
+            Optional<Vec3> at = e.getBoundingBox().inflate(0.3).clip(eye, end);
+            if (e.getBoundingBox().inflate(0.3).contains(eye)) at = Optional.of(eye);
+            if (at.isPresent()) {
+                double d = at.get().distanceToSqr(eye);
+                if (d < bestD) {
+                    bestD = d;
+                    best = e;
+                }
+            }
+        }
+        return best;
     }
 
     @Override

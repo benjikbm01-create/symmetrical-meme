@@ -1,0 +1,161 @@
+package com.starhaven.creature;
+
+import com.starhaven.creature.Species.Trait;
+import com.starhaven.registry.ModBlocks;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * Where wildlife may appear. Vanilla natural spawning does the rest: the mob category caps (per player area), the
+ * 24-block minimum distance from players and the despawn distances all apply as for fish. On top of that each species
+ * has a placement predicate ({@link #canSpawn}) that checks, with bounded block probes:
+ * <ul>
+ *   <li>the right world (natural spawns only happen in the species' dimension; biome spawners only list Europa's);</li>
+ *   <li>a solid ceiling over the water: nothing spawns on the open surface or in a lead open to the sky;</li>
+ *   <li>its habitat band: water depth under the ceiling and above the floor, near a vent, enclosed cave water, open
+ *       deep water, a dark spot for cave drifters;</li>
+ *   <li>a density cap: at most N of the species within R blocks (e.g. one Veilwhale in 192 blocks);</li>
+ *   <li>for rare species, one success in {@code rarity} otherwise-valid attempts.</li>
+ * </ul>
+ */
+public final class CreatureSpawning {
+
+    /** Water depth above (to the first non-water block) and below (to the floor); -1 = not found within the probe. */
+    public record Column(int ceiling, boolean solidCeiling, int floor) {}
+
+    private CreatureSpawning() {}
+
+    /** Adds every species to its biomes' spawner lists (Fabric biome modification: no world data is changed). */
+    public static void init() {
+        for (Species sp : CreatureSpecies.ALL) {
+            EntityType<?> type = Creatures.type(sp);
+            BiomeModifications.addSpawn(BiomeSelectors.includeByKey(sp.biomes()), sp.category(), type, sp.weight(),
+                sp.groupMin(), sp.groupMax());
+        }
+    }
+
+    public static boolean isWater(BlockGetter level, BlockPos pos) {
+        return level.getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    /** Probes the column through {@code pos}: at most {@code up} blocks up and {@code down} blocks down. */
+    public static Column probe(BlockGetter level, BlockPos pos, int up, int down) {
+        int ceiling = -1, floor = -1;
+        boolean solid = false;
+        BlockPos.MutableBlockPos m = pos.mutable();
+        for (int i = 1; i <= up; i++) {
+            m.setY(pos.getY() + i);
+            if (!isWater(level, m)) {
+                ceiling = i - 1;
+                BlockState s = level.getBlockState(m);
+                solid = s.isSolid();
+                break;
+            }
+        }
+        for (int i = 1; i <= down; i++) {
+            m.setY(pos.getY() - i);
+            if (!isWater(level, m)) {
+                floor = i - 1;
+                break;
+            }
+        }
+        return new Column(ceiling, solid, floor);
+    }
+
+    /** The placement predicate registered for each species' entity type. */
+    public static boolean canSpawn(Species sp, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
+        if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
+            && !level.getLevel().dimension().equals(sp.dimension())) return false;
+        if (!habitatAllows(sp, level, pos)) return false;
+        if (sp.has(Trait.RARE) && sp.rarity() > 1 && random.nextInt(sp.rarity()) != 0) return false;
+        return densityAllows(sp, level, pos);
+    }
+
+    /** Habitat rules alone (no dimension, rarity or density): used by the predicate and by the GameTests. */
+    public static boolean habitatAllows(Species sp, LevelReader level, BlockPos pos) {
+        if (!isWater(level, pos)) return false;
+        Column col = probe(level, pos, Math.max(sp.ceilingMax(), 24) + 1, Math.min(96, sp.floorMax() + 1));
+        // always under a solid ceiling (the ice): never on the open surface
+        if (col.ceiling() < 0 || !col.solidCeiling()) return false;
+        if (col.ceiling() < sp.ceilingMin() || col.ceiling() > sp.ceilingMax()) return false;
+        if (col.floor() >= 0 && (col.floor() < sp.floorMin() || col.floor() > sp.floorMax())) return false;
+        if (col.floor() < 0 && sp.floorMax() < 64) return false;
+        return switch (sp.habitat()) {
+            case UNDER_ICE, MID_WATER -> true;
+            case ICE_CAVE_WATER -> enclosure(level, pos, 6) >= 2 && level.getBrightness(LightLayer.BLOCK, pos) <= 6;
+            case VENT_FIELD -> nearVent(level, pos, 8, 4);
+            case DEEP_OPEN_WATER -> openAround(level, pos, 10) && openAround(level, pos.above(2), 10);
+        };
+    }
+
+    /** No more than the species' cap within its density radius (loaded entities only). */
+    public static boolean densityAllows(Species sp, LevelReader level, BlockPos pos) {
+        return count(sp, level, pos, sp.densityRadius()) < sp.densityCap();
+    }
+
+    public static int count(Species sp, LevelReader level, BlockPos pos, double radius) {
+        if (!(level instanceof net.minecraft.world.level.EntityGetter getter)) return 0;
+        AABB box = new AABB(pos).inflate(radius, Math.min(radius, 64), radius);
+        return getter.getEntitiesOfClass(Mob.class, box, m -> m instanceof Wildlife w && w.species() == sp).size();
+    }
+
+    /** How many of the four horizontal directions hit a solid block within {@code reach}. */
+    static int enclosure(BlockGetter level, BlockPos pos, int reach) {
+        int walls = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos.MutableBlockPos m = pos.mutable();
+            for (int i = 1; i <= reach; i++) {
+                m.move(d);
+                if (!isWater(level, m)) {
+                    if (level.getBlockState(m).isSolid()) walls++;
+                    break;
+                }
+            }
+        }
+        return walls;
+    }
+
+    static boolean openAround(BlockGetter level, BlockPos pos, int reach) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            BlockPos.MutableBlockPos m = pos.mutable();
+            for (int i = 1; i <= reach; i += 2) {
+                m.move(d, i == 1 ? 1 : 2);
+                if (!isWater(level, m)) return false;
+            }
+        }
+        return true;
+    }
+
+    /** A hydrothermal vent within {@code h} blocks horizontally and {@code v} vertically (bounded box scan). */
+    public static BlockPos nearestVent(BlockGetter level, BlockPos pos, int h, int v) {
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-h, -v, -h), pos.offset(h, v, h))) {
+            if (level.getBlockState(p).is(ModBlocks.HYDROTHERMAL_VENT)) {
+                double d = p.distSqr(pos);
+                if (d < bestD) {
+                    bestD = d;
+                    best = p.immutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    static boolean nearVent(BlockGetter level, BlockPos pos, int h, int v) {
+        return nearestVent(level, pos, h, v) != null;
+    }
+}
