@@ -47,6 +47,10 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.destination.DestinationSites.init();
         com.starhaven.destination.DestinationFeatures.init();
         com.starhaven.halcyon.HalcyonContent.init();
+        com.starhaven.odyssey.OdysseyBlocks.init();     // Stage 6 (O-sys): the Odyssey's functional blocks, items, shell, events
+        com.starhaven.odyssey.OdysseyItems.init();
+        com.starhaven.odyssey.OdysseyEntities.init();
+        com.starhaven.odyssey.OdysseyEvents.init();
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:flagship_drive_assembly"
+    },
+    "title": {
+      "translate": "advancements.starhaven.odyssey_commissioned.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.odyssey_commissioned.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:odyssey_yard"
+}

@@ -48,6 +48,13 @@ public class ChargingPadBlockEntity extends PoweredBlockEntity implements com.st
                 status = "full";
             } else {
                 long got = grid.draw(want);
+                // Stage 6: a pad inside an Odyssey's hangar draws the rest from the ship's battery (moved, at the pad's rate)
+                var ship = got < want ? com.starhaven.odyssey.Odysseys.at(level, pos) : null;
+                if (ship != null) {
+                    int fromShip = (int) Math.min(want - got, ship.energy);
+                    ship.energy -= fromShip;
+                    got += fromShip;
+                }
                 if (got > 0) {
                     v.charge((int) got, true);
                     lastDelivered = got;

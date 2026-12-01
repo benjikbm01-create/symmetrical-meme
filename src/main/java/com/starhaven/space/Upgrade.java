@@ -26,7 +26,7 @@ public enum Upgrade {
     DEEP_SPACE_DRIVE(() -> ModItems.UPGRADE_DEEP_SPACE_DRIVE, true, true),
     /** Stage 5: superconducting ion engine: every journey takes 45 % less time. */
     ION_DRIVE(() -> ModItems.UPGRADE_ION_DRIVE, true, true),
-    /** Stage 5: the fold-field drive for the 40-light-year jump to Halcyon. Vessels only (the Wayfarer). */
+    /** Stage 5: the fold-field drive for the 40-light-year jump to Halcyon. Vessels only (the Wayfarer, the Odyssey). */
     INTERSTELLAR_DRIVE(() -> ModItems.UPGRADE_INTERSTELLAR_DRIVE, false, true);
 
     private final Supplier<Item> item;
@@ -43,7 +43,7 @@ public enum Upgrade {
     }
 
     public boolean fits(ShipClass ship) {
-        return ship == ShipClass.WAYFARER ? vessel : shuttles;
+        return ship.vessel() ? vessel : shuttles;
     }
 
     public String id() {

@@ -172,6 +172,41 @@ solar-system map with reachability and visited markers.
 Europa, night vision from its lights, sonar pings, air kept for the pilot under water. `VehicleUpgrade.kind` selects
 which vehicle an upgrade fits.
 
+## Stage 6: the Odyssey
+Package `com.starhaven.odyssey` (common) and `com.starhaven.client.odyssey` (client); workstream O-sys owns the
+systems, O-art the generated interior (`OdysseyLayout`, `OdysseyInterior`) and exterior (`OdysseyRenderer` + model),
+which replace O-sys's stubs at the merge (same API).
+- **Record**: `ShipClass.ODYSSEY` in a `VesselRecord` (`SpaceData`): place, journey state, fuel, battery, air, water,
+  upgrades (8 slots), plus Stage 6 fields: roles and names, berth and locker claims, public boarding, journey number
+  and participants, bay service set, shuttles away, reactor switch. One record per ship, one cell per ship.
+- **Shell**: `OdysseyEntity` (`starhaven:odyssey`) mirrors the record (synced state for the renderer through
+  `OdysseyRenderer.STATE`), removes itself when stale, never collides or is pushed. `Odysseys.shellPosition` draws the
+  departure burn and arrival glide; there is no shell while crossing.
+- **Journeys** (`Odysseys.tick`, from `Vessels.tick`): LANDED (parked) → LAUNCHING (100 ticks) → TRANSIT (advances only
+  while someone aboard is online) → ARRIVING (parking point validated by `findParking`: no blocks within 8 of the
+  hull, no other parked Odyssey, alternate points in rings of 160 blocks) → LANDED. Fuel charged once in `launch`.
+  `check` builds the departure policy; `bayOperation` blocks departure while a shuttle moves in the hangar.
+- **Life support and reactor** once a second while anyone is aboard: reactor (2 fuel → 400 E), base 60 E + 20 E per
+  person, electrolysis (water + 40 E → 1 O₂, 20/s), 1 O₂ per person. Breathing aboard is `Breathing.Air.VESSEL` as
+  for the Wayfarer.
+- **Taps** (`PowerTapBlockEntity`, `OxygenTapBlockEntity`): the record as a battery node / storage node on the interior
+  networks (decision 53). Vehicle charging pads in the cell fall back to the record directly.
+- **Bays**: docking ports registered with `Dock.vessel`/`bay` by `OdysseyFitout`; `Odysseys.placeOf` gives their travel
+  place; `Travel.options` lists them as "Odyssey *name* · Bay n" (not from inside the same ship, not while it travels,
+  not for craft wider than the bay); `Travel.arrive` lands on the bay, another bay of that ship, or the orbit's docks.
+  `BayService` moves fuel/air from the record into a docked craft at 10 fuel and 60 O₂ a second when switched on.
+  `SkylarkEntity` resolves its planet from the carrier while in a hangar, refuses lift-off while the carrier travels,
+  keeps local flight inside the hangar volume, and reports lift-offs/arrivals so the record tracks shuttles away.
+- **Construction**: `FlagshipYardBlockEntity` (order, atomic deliveries per `FlagshipYard.STAGES`, build ticks only with
+  a player within 64 blocks, commission via `Odysseys.create` beside the yard, drops deliveries if broken).
+- **Fit-out**: `OdysseyFitout` (installed as `OdysseyInterior.FITOUT`) places helm, nav table, comms, engineering,
+  life-support core, reactor, lab (research station), medical station, hatches, taps, status displays, vehicle pads,
+  bunks/lockers/plaques and bay ports at the layout's anchors and registers the bays.
+- **Protection and events** (`OdysseyEvents`, `BlockItemPlaceMixin`): building/breaking for crew and up, system blocks
+  and bay ports unbreakable in survival, private lockers/berths, transit display on rejoin, berth respawn rule.
+- **Screens**: panel kind `odyssey` (`OdysseyPanels`): bridge, people, engineering, life support, yard — one generic
+  server-driven `OdysseyScreen` (lines, bars, row buttons, tabs, an input). The Docking Port screen shows bay service.
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the

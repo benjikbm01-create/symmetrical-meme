@@ -67,6 +67,28 @@ public final class VesselRecord {
     /** The interior cell has been furnished (done once, ever). */
     public boolean interiorBuilt;
 
+    // ---- Stage 6: the Odyssey (all absent in older records: the defaults below are what they always meant) ----
+    /** Who is who aboard (owner, captain, pilot, crew, guest). Everyone else is a visitor. */
+    public final Map<UUID, com.starhaven.odyssey.Role> roles = new java.util.LinkedHashMap<>();
+    /** Last known names of the people in {@link #roles}, claims and journeys (for screens while they are offline). */
+    public final Map<UUID, String> names = new java.util.LinkedHashMap<>();
+    /** Claimed berths and private lockers: berth number → claimant (one berth per person per ship). */
+    public final Map<Integer, UUID> berths = new java.util.TreeMap<>(), lockers = new java.util.TreeMap<>();
+    /** Anyone may board as a guest (otherwise only people with a role). */
+    public boolean publicBoarding;
+    /** Number of the current or last journey, and who was aboard when it departed. */
+    public int journey;
+    public final java.util.Set<UUID> participants = new java.util.LinkedHashSet<>();
+    /** Bay numbers whose docking port services docked craft from the ship's reserves. */
+    public final java.util.Set<Integer> bayService = new java.util.TreeSet<>();
+    /** Shuttles that left one of this ship's bays and have not docked in one again: id → name and last known place. */
+    public final Map<UUID, Away> away = new java.util.LinkedHashMap<>();
+    /** The reactor burns fuel into energy while it is switched on (and someone is aboard). */
+    public boolean reactorOn;
+
+    /** A shuttle away from its carrier: its name, the place it was last seen (planet id, or "transit") and since when. */
+    public record Away(String name, String where, long since) {}
+
     public VesselRecord(int id, String name, ShipClass shipClass, int cell) {
         this.id = id;
         this.name = name;
@@ -84,6 +106,19 @@ public final class VesselRecord {
     }
 
     public static final int WATER_TANK = 64;
+    /** Stage 6: the Odyssey's electrolyser tank. */
+    public static final int ODYSSEY_WATER_TANK = 1024;
+
+    public int waterCapacity() {
+        return shipClass == ShipClass.ODYSSEY ? ODYSSEY_WATER_TANK : WATER_TANK;
+    }
+
+    /** Stage 6: someone's role aboard (null: a visitor). */
+    @org.jetbrains.annotations.Nullable
+    public com.starhaven.odyssey.Role role(UUID player) {
+        if (player.equals(owner)) return com.starhaven.odyssey.Role.OWNER;
+        return roles.get(player);
+    }
 
     /** Air is breathable aboard while the fans have power and there is oxygen left. */
     public boolean lifeSupportOnline() {
@@ -116,6 +151,10 @@ public final class VesselRecord {
     /** Where you stand after boarding through the hatch. */
     public net.minecraft.world.phys.Vec3 boardingPoint() {
         BlockPos o = cellOrigin();
+        if (shipClass == ShipClass.ODYSSEY) {
+            var b = com.starhaven.odyssey.OdysseyLayout.BOARDING;
+            return new net.minecraft.world.phys.Vec3(o.getX() + b.x() + 0.5, o.getY() + b.y(), o.getZ() + b.z() + 0.5);
+        }
         return new net.minecraft.world.phys.Vec3(o.getX() + 8.5, o.getY() + 1, o.getZ() + 11.5);
     }
 
@@ -128,7 +167,7 @@ public final class VesselRecord {
         return new BlockPos(cell * 128, 64, 0);
     }
 
-    CompoundTag save(HolderLookup.Provider registries) {
+    public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag t = new CompoundTag();
         t.putInt("Id", id);
         t.putString("Name", name);
@@ -165,10 +204,90 @@ public final class VesselRecord {
         landingSites.forEach((k, v) -> sites.put(k, NbtUtils.writeBlockPos(v)));
         t.put("LandingSites", sites);
         t.putBoolean("InteriorBuilt", interiorBuilt);
+        if (shipClass == ShipClass.ODYSSEY || !roles.isEmpty()) saveOdyssey(t);
         return t;
     }
 
-    static VesselRecord load(CompoundTag t, HolderLookup.Provider registries) {
+    private void saveOdyssey(CompoundTag t) {
+        ListTag r = new ListTag();
+        roles.forEach((u, role) -> {
+            CompoundTag x = new CompoundTag();
+            x.putUUID("Id", u);
+            x.putString("Role", role.name());
+            r.add(x);
+        });
+        t.put("Roles", r);
+        ListTag n = new ListTag();
+        names.forEach((u, name) -> {
+            CompoundTag x = new CompoundTag();
+            x.putUUID("Id", u);
+            x.putString("Name", name);
+            n.add(x);
+        });
+        t.put("Names", n);
+        t.put("Berths", claims(berths));
+        t.put("Lockers", claims(lockers));
+        t.putBoolean("PublicBoarding", publicBoarding);
+        t.putInt("Journey", journey);
+        ListTag p = new ListTag();
+        for (UUID u : participants) p.add(NbtUtils.createUUID(u));
+        t.put("Participants", p);
+        t.putIntArray("BayService", bayService.stream().mapToInt(Integer::intValue).toArray());
+        ListTag a = new ListTag();
+        away.forEach((u, w) -> {
+            CompoundTag x = new CompoundTag();
+            x.putUUID("Id", u);
+            x.putString("Name", w.name());
+            x.putString("Where", w.where());
+            x.putLong("Since", w.since());
+            a.add(x);
+        });
+        t.put("Away", a);
+        t.putBoolean("ReactorOn", reactorOn);
+    }
+
+    private static ListTag claims(Map<Integer, UUID> map) {
+        ListTag l = new ListTag();
+        map.forEach((k, u) -> {
+            CompoundTag x = new CompoundTag();
+            x.putInt("N", k);
+            x.putUUID("Id", u);
+            l.add(x);
+        });
+        return l;
+    }
+
+    private static void readClaims(ListTag l, Map<Integer, UUID> into) {
+        for (Tag tag : l) {
+            CompoundTag x = (CompoundTag) tag;
+            if (x.hasUUID("Id")) into.put(x.getInt("N"), x.getUUID("Id"));
+        }
+    }
+
+    private void loadOdyssey(CompoundTag t) {
+        for (Tag tag : t.getList("Roles", Tag.TAG_COMPOUND)) {
+            CompoundTag x = (CompoundTag) tag;
+            com.starhaven.odyssey.Role role = com.starhaven.odyssey.Role.byId(x.getString("Role"));
+            if (x.hasUUID("Id") && role != null) roles.put(x.getUUID("Id"), role);
+        }
+        for (Tag tag : t.getList("Names", Tag.TAG_COMPOUND)) {
+            CompoundTag x = (CompoundTag) tag;
+            if (x.hasUUID("Id")) names.put(x.getUUID("Id"), x.getString("Name"));
+        }
+        readClaims(t.getList("Berths", Tag.TAG_COMPOUND), berths);
+        readClaims(t.getList("Lockers", Tag.TAG_COMPOUND), lockers);
+        publicBoarding = t.getBoolean("PublicBoarding");
+        journey = t.getInt("Journey");
+        for (Tag tag : t.getList("Participants", Tag.TAG_INT_ARRAY)) participants.add(NbtUtils.loadUUID(tag));
+        for (int b : t.getIntArray("BayService")) bayService.add(b);
+        for (Tag tag : t.getList("Away", Tag.TAG_COMPOUND)) {
+            CompoundTag x = (CompoundTag) tag;
+            if (x.hasUUID("Id")) away.put(x.getUUID("Id"), new Away(x.getString("Name"), x.getString("Where"), x.getLong("Since")));
+        }
+        reactorOn = t.getBoolean("ReactorOn");
+    }
+
+    public static VesselRecord load(CompoundTag t, HolderLookup.Provider registries) {
         VesselRecord v = new VesselRecord(t.getInt("Id"), t.getString("Name"), ShipClass.byId(t.getString("Class")), t.getInt("Cell"));
         if (t.hasUUID("Owner")) v.owner = t.getUUID("Owner");
         v.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("Dimension")));
@@ -191,7 +310,8 @@ public final class VesselRecord {
         CompoundTag sites = t.getCompound("LandingSites");
         for (String k : sites.getAllKeys()) NbtUtils.readBlockPos(sites, k).ifPresent(p -> v.landingSites.put(k, p));
         v.interiorBuilt = t.getBoolean("InteriorBuilt");
-        v.water = Math.max(0, Math.min(WATER_TANK, t.getInt("Water")));
+        v.water = Math.max(0, Math.min(v.waterCapacity(), t.getInt("Water")));
+        v.loadOdyssey(t);
         if (com.starhaven.data.DataVersions.read(t) < com.starhaven.data.DataVersions.FINITE_OXYGEN) {
             v.oxygen = v.oxygenCapacity() / 2;   // vessels had endless air before Stage 4: start half full, once
             com.starhaven.data.DataVersions.log("vessel " + v.name, 0, "air reservoir initialised to " + v.oxygen + " O2");
