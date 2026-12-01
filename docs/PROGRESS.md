@@ -1,6 +1,6 @@
 # Progress
 
-Version **0.4.0-stage4** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3, Stage 3.5: 0.3.5-stage3.5). ✅ = implemented and exercised by a test in `TESTING.md`;
+Version **0.5.0-stage5** (Stage 4: 0.4.0-stage4, Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3, Stage 3.5: 0.3.5-stage3.5). ✅ = implemented and exercised by a test in `TESTING.md`;
 🛠 = planned, not in the game.
 
 ## Checkpoints
@@ -40,7 +40,8 @@ Module · Landing Gear · Skylark Kit · Emergency Recovery Beacon (iron + ender
   deconstruct with full refund; breach detection + repair; airlock cycling (3 s) and venting; per-module air capacity.
 - ✅ Oxygen Generator: fills the habitat it stands in, or a tank placed in its slot.
 - ✅ Guidance: 20 first-time hint cards, kept in the PDA.
-- ✅ Recovery: Emergency Recovery Beacon (5 s channel → Earth spawn, shuttle stays put).
+- ✅ Recovery: Emergency Recovery Beacon (5 s channel → Earth spawn, shuttle stays put). **Retired in Stage 5**: kept
+  registered, salvages into its parts, no recipe (DECISIONS 49).
 - ✅ Persistence: player progress, shuttle (fuel, cargo, pads), habitats (modules, links, oxygen), machines.
 
 ## Stage 2 (0.2.0-stage2)
@@ -182,22 +183,57 @@ and Enceladus (Cryogenics → the 20-minute suit).
 | Oxygen | Oxygen Generators (water + power; Earth: air + power), Wayfarer electrolyser, Oxygen Candles (crafted) |
 | Upgrades, modules, machines, kits | Fabricator blueprints (research-gated as listed above) |
 
+## Stage 5 (0.5.0-stage5) — The Frontier Update
+| | Checkpoint | State |
+|---|---|---|
+| 5A | Recovery Beacon retired (salvage); honest habitat air states (breathable from 30 %); a guided first-habitat chain (7 hints + advancements); planetary power (Vent, Geothermal, Wind, Geyser Tap) and industry (Arc Furnace, Regolith Processor, Atmospheric Collector, Cryo Condenser) with five new materials | ✅ |
+| 5B | Timed journeys through a transit lane (20 s … 20 min, paused while nobody aboard is online); local arcade flight (G/L, fuel, auto-landing on pads); passengers (Kestrel 2, Condor 6 seats); Condor dropship; crews (shared research, survey finds, crew pads); pad ownership and access; "bring it onto the pad"; Orbital Survey Scanner; landing-pad blocks; Ion Drive | ✅ |
+| 5C | Europa wildlife on a reusable creature architecture: Frostglint, Ventshell Grazer, Lantern Bell, Ribbonjaw, Veilwhale (scannable, natural spawning under the ice, no unloaded wildlife) | ✅ (details `CREATURES.md`) |
+| 5D | The Halcyon system: Halcyon orbit + Viridia (breathable), Neridia (ocean, the fuel stop), Aetheris (floating islands, wind, crystal), Vulkar (volcanic, geothermal, rhenium); 19 plants, 16 terrain/resource blocks, survey-probe wrecks, Halcyon Survey research, Tidal Generator | ✅ |
+| 5D+ | Halcyon wildlife | see the section below |
+| 5E | Elevator Pads, Space Rations; capstones: Deep-Space Relay, Interstellar Navigation Array, Interstellar Drive; the 20-minute jump to Halcyon | ✅ — ship hangars and an expedition cruiser 🛠 not done (DECISIONS 51) |
+| 5F | Dynamic hazards: Jovian radiation storms, Venus pressure by altitude, Enceladus geysers | ✅ |
+| 5G | Audio (breathing, vacuum muffling, ambience, music director, 31 tracks / 88 min, audio settings); Starhaven Shaders (Iris, Low/Balanced/Ultra, separate ZIP); Overworld sky (lit Moon with real phases, Milky Way, planets); PDA handbook (54 chapters) | ✅ (audio never heard here; shaders tested on software rendering only) |
+| 5H | Tests, migration, docs, release | ✅ see TESTING.md |
+
+**Fixes from play feedback**: Shipyard module list scrolls with tooltips; navigation map without overlaps, with gas-giant
+and station hints; docking ports see ships beside the pad; Selkie steering deadzone + gradient, true neutral buoyancy
+(floats up with a dead battery); untranslated keys checked by `tools/check/check_lang.py`.
+
+**Bugs found and fixed in Stage 5 testing**: Battery Banks / Fuel Cells / Water Extractors / Atmospheric Processors
+never conducted power (a row of banks was not one grid, since Stage 3); a destination's origin site was never built
+when it fell at negative coordinates (Stage 4); the unlit side of planets showed as black discs in daylit skies;
+Mercury habitats needed Jupiter-only radiation lining; orbital research sites beyond the suit tether were unreachable
+(a parked ship now anchors the tether); stale text (oxygen tank, torso, station kit, unlock lists, Kestrel seats).
+
+**New blocks**: Hydrothermal Vent Generator · Geothermal Generator · Wind Turbine · Geyser Tap · Arc Furnace · Regolith
+Processor · Atmospheric Collector · Cryo Condenser · Orbital Survey Scanner · Landing Pad · Landing Pad Marking · Landing
+Light · Elevator Pad · Deep-Space Relay · Interstellar Navigation Array · Tidal Generator · Halcyon terrain and plants
+(see `STAGE5_CONTENT.md`).
+
+**New items**: Conductive Alloy · Photovoltaic Wafer · Advanced Polymer · Superconductor · Energy Cell · Ion Drive ·
+Interstellar Drive · Space Ration · Sunpod (+ seeds) · Threadleaf Fibre (+ seeds) · Abyssal Nodule · Aether Crystal ·
+Raw Rhenium · Rhenium Ingot · Survey Probe Log.
+
+**New entities**: Condor dropship · Frostglint · Ventshell Grazer · Lantern Bell · Ribbonjaw · Veilwhale.
+
+**New places**: Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar.
+
 ## Known limitations
-- Sounds in vacuum are not muffled.
 - Moon craters follow a fixed layout, identical in every world (not seeded).
 - No camera shake or countdown on launch.
 - The Moon shares Earth's day/night cycle (solar panels stop at night; batteries carry you through); orbits are
   always sunlit.
 - Destinations: Earth, Earth orbit, Moon, lunar orbit, Mars, Mars orbit, Mercury, Venus, the asteroid belt, Jupiter
   orbit, Europa, Saturn orbit, Titan, Enceladus. Uranus, Neptune, Triton and Pluto are not in the game.
-- Europa and the outer moons get almost no sunlight: bases there run on Fuel Cell Generators (fuel from Titan's
-  Methane Harvester or carried in); there is no thermal/vent generator.
+- Europa and the outer moons get almost no sunlight: bases there run on Fuel Cells, Vent Generators (Europa's sea
+  floor) or Geyser Taps (Enceladus).
 - Asteroids are generated as rounded rocks; ships "land" on the top of the nearest one (no zero-g docking to rocks).
 - Liquid methane is a still block, not a flowing fluid; you wade, you do not swim.
 - No Vehicle Bay habitat module (dropped, see DECISIONS 31): the garage is a Garage Console plus Charging Pads.
 - Vehicles are driven by the client (like boats); a lagging client can briefly see a vehicle stutter.
 - Martian days have the same length as Earth days.
 - New Mars terrain applies to newly generated chunks; in a Stage 3 world, old and new ground can meet in a visible seam.
-- The Overworld keeps the vanilla sky.
+- The Overworld sky is Starhaven's (switch off with `client.overworld_sky=0`).
 - The Kestrel has no walkable interior (by design); only the Wayfarer does.
 - Stations in lunar orbit work the same as in Earth orbit; the telescope's survey is their only unique use so far.
