@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Starhaven Stage 5 art. Checkpoint 5A (planetary power and industry): the four environment-powered generators,
 the four industry machines and the five new materials. Checkpoint 5B: the landing-pad blocks (deck plate, approach
-marking, landing light), the orbital survey scanner and the ion drive ship upgrade. 16x16 textures and a review
+marking, landing light), the orbital survey scanner and the ion drive ship upgrade. Capstones (5C): the deep-space
+relay, the interstellar navigation array and the interstellar drive upgrade. 16x16 textures and a review
 contact sheet (the Condor dropship model lives in generate_ship_textures.py).
 
 Run:  python3 tools/art/generate_textures_stage5.py      (the one entry point for this art)
@@ -1172,18 +1173,223 @@ def pad_field(images, n=9, scale=3):
     return out.resize((16 * n * scale, 16 * n * scale), Image.NEAREST)
 
 
+# ============================================================================================ 5C: capstones
+
+LOCK_AMBER = (AMB[4], AMB[3], AMB[2])        # relay searching
+LOCK_TEAL = (T[4], T[3], T[2])               # relay locked
+STARS_DIM = [(3, 3), (6, 3), (12, 3), (4, 6), (10, 5), (12, 8), (2, 9), (7, 9)]   # hand-placed star chart
+TARGET = (10, 5)                             # the distant star under the reticle
+SOL = (3, 8)
+
+
+def _relay_front(on):
+    """Deep-space relay front: a deep navy station housing filled by a white high-gain dish seen face-on - a lit rim
+    and a concave bowl shaded the other way round - with four thin graphite struts carrying the feed horn at the
+    centre; an alignment readout and a signal-lock lamp below. Idle: the lamp is amber (searching), the
+    alignment mark off-centre. Running: the lamp is teal (locked), the mark centred and the feed glows with the beam."""
+    c = casing(Canvas(), N)
+    cx, cy = 7.5, 6.5
+    circle(c, cx, cy, 5.0, 5.9, lit3(W[4], W[3], W[1]))                    # rim
+    circle(c, cx, cy, -1, 5.0, lit3(W[2], W[3], W[4]))                     # concave bowl
+    for k in (2, 3, 4):                                                    # four thin feed struts (X)
+        for sx_, sy_ in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+            x = int(cx + sx_ * (k + 0.5) - (0.5 if sx_ > 0 else -0.5))
+            y = int(cy + sy_ * (k + 0.5) - (0.5 if sy_ > 0 else -0.5))
+            c.px(x, y, G[3] if sy_ < 0 else G[2])
+    if on:
+        circle(c, cx, cy, 1.0, 2.0, lambda x, y, d, s: CY[3] if s > 0 else CY[2])   # beam glow round the feed
+        grid(c, ['ab', 'bc'], {'a': hexc('ffffff'), 'b': CY[4], 'c': CY[3]}, 7, 6)
+    else:
+        grid(c, ['ab', 'bc'], {'a': G[4], 'b': G[3], 'c': G[1]}, 7, 6)
+    # alignment readout x2..9, y12..14 and the lock lamp
+    grid(c, ['33333333',
+             '3......1',
+             '11111111'], {'3': G[3], '1': G[1]}, 2, 12)
+    c.hline(3, 8, 13, hexc('07131d'))
+    mark = 5 if on else 7
+    c.px(3 + (8 - 3) // 2, 13, CY[1])
+    c.px(mark, 13, CY[4] if on else AMB[3]); c.px(mark + 1, 13, CY[3] if on else AMB[2])
+    lamp = LOCK_TEAL if on else LOCK_AMBER
+    grid(c, ['.33.', '3ab1', '3bc1', '.11.'], {'a': lamp[0], 'b': lamp[1], 'c': lamp[2], '3': G[3], '1': G[1]},
+         10, 11)
+    return c
+
+
+def deep_space_relay_front():
+    return _relay_front(False)
+
+
+def deep_space_relay_front_on():
+    return _relay_front(True)
+
+
+def deep_space_relay_side():
+    """Side: heavy-duty cooling - a bank of wide white radiator louvres (lit lip, dark slot) in a graphite frame - over
+    a graphite cable trunk carrying three thick cables (orange power, teal data, graphite ground) held by bolted
+    clamps, on deep navy station paint."""
+    c = casing(Canvas(), N)
+    c.rect(2, 1, 13, 8, G[1])
+    for y in (2, 4, 6):
+        c.hline(3, 12, y, W[4]); c.px(3, y, hexc('ffffff'))
+        c.hline(3, 12, y + 1, G[0])
+    c.hline(2, 13, 9, N[4])
+    c.rect(1, 10, 14, 14, G[1]); c.hline(1, 14, 10, G[3]); c.hline(1, 14, 14, G[0])
+    for x in range(1, 15):
+        c.px(x, 11, O[3] if x % 2 else O[2])
+        c.px(x, 12, T[3] if x % 2 else T[2])
+        c.px(x, 13, G[3] if x % 2 else G[2])
+    for x in (4, 11):                                                      # clamps
+        c.vline(x, 10, 14, G[4]); c.vline(x + 1, 10, 14, G[2])
+        c.px(x, 12, G[0])
+    return c
+
+
+def deep_space_relay_top():
+    """Top: the dish seen from above - its white rim as a ring, the graphite back frame (a cross of struts and a hub)
+    inside - and four short antenna whips at the corners, each with a red tip light."""
+    c = casing(Canvas(), N)
+    circle(c, 7.5, 7.5, 4.6, 5.8, lit3(W[4], W[3], W[1]))
+    circle(c, 7.5, 7.5, -1, 4.6, lambda x, y, d, s: G[1])
+    for k in range(3, 13):
+        c.px(k, 7, G[3]); c.px(k, 8, G[2]); c.px(7, k, G[3]); c.px(8, k, G[2])
+    grid(c, ['43', '31'], {'4': G[4], '3': G[3], '1': G[1]}, 7, 7)
+    for x, y in ((1, 1), (13, 1), (1, 13), (13, 13)):
+        grid(c, ['rW', 'WD'], {'r': SH_RED[3], 'W': W[4], 'D': W[1]}, x, y)
+    return c
+
+
+def _navarray_front(on):
+    """Interstellar navigation array front: a graphite console with violet trim around a big star-chart display -
+    hand-placed stars, a bracket reticle on one distant star at the upper right - and a segmented progress band
+    below. Idle: the chart is dark with dim stars. Running: the chart glows violet to cyan, the stars shine, a dotted
+    cyan route runs from home (lower left) to the target, the reticle brightens and the progress band lights."""
+    c = casing(Canvas(), G)
+    c.hline(1, 14, 1, VIOLET[2]); c.hline(1, 14, 11, VIOLET[1])
+    c.rect(2, 2, 13, 10, G[0])
+    for y in range(2, 11):
+        for x in range(2, 14):
+            if on:
+                t = (y - 2) / 8
+                c.px(x, y, VIOLET[1] if t < 0.3 else (blend(VIOLET[1], N[2], 0.5) if t < 0.65 else N[2]))
+            else:
+                c.px(x, y, hexc('08090f'))
+    for x, y in STARS_DIM:
+        c.px(x, y, (hexc('ffffff') if (x + y) % 3 else CY[3]) if on else N[3])
+    if on:
+        for k in range(1, 8):                                              # dotted route, home -> target
+            t = k / 8
+            x = round(SOL[0] + (TARGET[0] - SOL[0]) * t)
+            y = round(SOL[1] + (TARGET[1] - SOL[1]) * t)
+            if k % 2:
+                c.px(x, y, CY[4])
+        c.px(SOL[0], SOL[1], SH_ORANGE[3])
+    tx, ty = TARGET
+    ret = VIOLET[4] if on else VIOLET[2]
+    for dx, dy in ((-2, -2), (-1, -2), (-2, -1), (2, -2), (1, -2), (2, -1), (-2, 2), (-1, 2), (-2, 1), (2, 2), (1, 2),
+                   (2, 1)):
+        c.px(tx + dx, ty + dy, ret)
+    c.px(tx, ty, hexc('ffffff') if on else VIOLET[3])
+    # progress band x2..13, y13
+    c.hline(2, 13, 12, G[3]); c.hline(2, 13, 14, G[1])
+    for x in range(2, 14):
+        seg = (x - 2) // 2
+        filled = seg < 4
+        if x % 2 == 1:
+            col = G[0]
+        elif on:
+            col = (CY[3] if filled else CY[1])
+        else:
+            col = (VIOLET[1] if filled else G[0])
+        c.px(x, 13, col)
+    return c
+
+
+def interstellar_nav_array_front():
+    return _navarray_front(False)
+
+
+def interstellar_nav_array_front_on():
+    return _navarray_front(True)
+
+
+def interstellar_nav_array_side():
+    """Side: two graphite server racks (rows of drive slots with small cyan and green status lamps) either side of a
+    stack of violet photonic crystal prisms in a titanium cradle."""
+    c = casing(Canvas(), G)
+    for x0 in (1, 10):
+        c.rect(x0, 1, x0 + 4, 14, G[1])
+        for y in range(2, 14, 2):
+            c.hline(x0, x0 + 4, y, G[3])
+            c.px(x0 + 3, y, CY[3] if (y // 2) % 3 else SH_GREEN[3])
+    for y in range(1, 15):
+        c.px(6, y, SH_TITAN[3]); c.px(9, y, SH_TITAN[1])
+    for k, y0 in enumerate((2, 6, 10)):                                    # three stacked prisms
+        grid(c, ['.e', 'Ec', 'CB', 'B<'], {'e': VIOLET[4], 'E': VIOLET[4], 'c': VIOLET[3], 'C': VIOLET[3],
+                                           'B': VIOLET[2], '<': VIOLET[1]}, 7, y0)
+    return c
+
+
+def interstellar_nav_array_top():
+    """Top: sensor optics - a large violet-tinted lens in a stepped titanium bezel and two small lenses, each with a
+    bright glint, on graphite with violet trim."""
+    c = casing(Canvas(), G)
+    c.hline(1, 14, 14, VIOLET[1])
+    circle(c, 6.5, 7.0, 3.6, 4.8, lit3(SH_TITAN[4], SH_TITAN[2], SH_TITAN[1]))
+    circle(c, 6.5, 7.0, -1, 3.6, lambda x, y, d, s: VIOLET[3] if d < 1.4 else (VIOLET[2] if d < 2.6 else VIOLET[1]))
+    c.px(5, 5, hexc('ffffff'))
+    for cx, cy in ((12.0, 3.5), (12.0, 10.5)):
+        circle(c, cx, cy, 1.0, 2.0, lit3(SH_TITAN[4], SH_TITAN[2], SH_TITAN[1]))
+        circle(c, cx, cy, -1, 1.0, lambda x, y, d, s: N[1])
+        c.px(int(cx) - 1 if cx % 1 == 0 else int(cx), int(cy), CY[3])
+    return c
+
+
+def upgrade_interstellar_drive():
+    """Interstellar drive (vessel upgrade): a wide toroidal field coil seen from a low angle - its windings in
+    alternating silver and navy segments, lit on top, dark underneath - with a glowing violet core sphere floating in
+    the ring (the near half of the torus passes in front of it) and a faint violet glow above."""
+    c = Canvas()
+    cx, cy, rx, ry, irx, iry = 7.5, 10.0, 6.9, 3.6, 3.7, 1.5
+
+    def torus(front):
+        for y in range(16):
+            for x in range(16):
+                eo = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                ei = ((x - cx) / irx) ** 2 + ((y - cy) / iry) ** 2
+                if eo > 1.0 or ei <= 1.0 or (y >= cy) != front:
+                    continue
+                ang = (math.degrees(math.atan2((y - cy) / ry, (x - cx) / rx)) + 360) % 360
+                silver = int((ang + 15) // 30) % 2 == 0
+                ramp_ = SILVER if silver else N
+                if not front:                              # far half: the lit top of the ring
+                    lvl = 4 if eo > 0.55 else 3
+                else:                                      # near half: top near the hole, outer side below
+                    lvl = 3 if ei < 2.0 else (2 if eo < 0.75 else 1)
+                c.px(x, y, ramp_[lvl])
+    torus(False)
+    circle(c, 7.5, 7.0, -1, 2.7, lambda x, y, d, s: ARC if d < 0.9 else (VIOLET[4] if s > 0.5 and d < 1.9 else
+                                                                         (VIOLET[3] if d < 2.0 else VIOLET[2])))
+    torus(True)
+    for x, y in ((7, 3), (8, 3), (7, 2)):
+        c.px(x, y, VIOLET[3] if y == 3 else VIOLET[2])
+    c.outline(OUT_LIT, OUT_SHADOW)
+    return c
+
+
 # ============================================================================================ registry
 
 MACHINES = ('vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_tap',
             'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser')
 FACES = ('front', 'front_on', 'side', 'top')
 MACHINES_5B = ('survey_scanner',)
-ALL_MACHINES = MACHINES + MACHINES_5B
+MACHINES_5C = ('deep_space_relay', 'interstellar_nav_array')
+ALL_MACHINES = MACHINES + MACHINES_5B + MACHINES_5C
 PAD_BLOCKS = ('landing_pad', 'landing_pad_marking', 'landing_light')     # one texture each, all faces
 BLOCK_TEX = [(f'{m}_{f}', globals()[f'{m}_{f}']) for m in ALL_MACHINES for f in FACES] + \
             [(n, globals()[n]) for n in PAD_BLOCKS]
 ITEM_TEX = [(n, globals()[n]) for n in ('conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer',
-                                        'superconductor', 'energy_cell', 'upgrade_ion_drive')]
+                                        'superconductor', 'energy_cell', 'upgrade_ion_drive',
+                                        'upgrade_interstellar_drive')]
 
 FAMILY = [  # (existing item, new item) pairs lined up for the family check
     ('iridium_ingot', 'conductive_alloy'), ('titanium_ingot', 'conductive_alloy'),
@@ -1191,6 +1397,7 @@ FAMILY = [  # (existing item, new item) pairs lined up for the family check
     ('power_cable', 'superconductor'), ('lunar_ice_crystal', 'superconductor'),
     ('portable_power_cell', 'energy_cell'), ('rover_battery_cell', 'energy_cell'),
     ('upgrade_deep_space_drive', 'upgrade_ion_drive'), ('upgrade_efficient_engine', 'upgrade_ion_drive'),
+    ('upgrade_deep_space_drive', 'upgrade_interstellar_drive'), ('upgrade_ion_drive', 'upgrade_interstellar_drive'),
 ]
 NEIGHBOURS = [('asteroid drill', 'asteroid_drill'), ('methane harvester', 'methane_harvester_on'),
               ('fuel cell on', 'fuel_cell_generator_on'), ('water extractor', 'water_extractor_on')]
@@ -1249,7 +1456,7 @@ def lineup_band(images):
     band = Image.new('RGBA', (W_, H_), g1.BG)
     d = ImageDraw.Draw(band)
     d.rectangle([0, 0, W_ - 1, 2], fill=(70, 80, 92, 255))
-    d.text((10, 10), 'LINE-UP - Stage 5 machines (5A + survey scanner) off (top) and on (bottom), then Stage 4 / 3 '
+    d.text((10, 10), 'LINE-UP - Stage 5 machines (5A, survey scanner, capstones) off (top) and on (bottom), then Stage 4 / 3 '
                      'machines for '
                      'comparison', fill=g1.INK, font=font)
     for row, rs in enumerate((renders, renders_on)):
@@ -1294,7 +1501,7 @@ def item_band(items, existing_items):
            fill=g1.INK, font=font)
     imgs = dict(items)
     for k, (old, new) in enumerate(FAMILY):
-        x = 10 + k * 140
+        x = 10 + k * 136
         for j, im in enumerate((existing_items[old], imgs[new])):
             bg = Image.new('RGBA', (64, 64), (139, 139, 139, 255))
             bg.alpha_composite(im.resize((64, 64), Image.NEAREST))
@@ -1330,7 +1537,7 @@ def contact_sheet(images, items, existing_items):
     sheet = Image.new('RGBA', (W_, H_), g1.BG)
     d = ImageDraw.Draw(sheet)
     d.text((12, 12), 'Starhaven Stage 5 contact sheet (5A: planetary power and industry; 5B: landing pads, survey '
-                     'scanner, ion drive) - machines, pad blocks and items', fill=g1.INK, font=font)
+                     'scanner, ion drive; 5C: relay, nav array, interstellar drive) - machines, pads, items', fill=g1.INK, font=font)
     y = 40
     for b in bands:
         sheet.alpha_composite(b, (5, y))
