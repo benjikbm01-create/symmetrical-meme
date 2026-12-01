@@ -29,7 +29,8 @@
     ],
     "client": [
       "com.starhaven.test.ClientShots",
-      "com.starhaven.test.OdysseyShots"
+      "com.starhaven.test.OdysseyShots",
+      "com.starhaven.test.OdysseyLiveShots"
     ]
   },
   "depends": {

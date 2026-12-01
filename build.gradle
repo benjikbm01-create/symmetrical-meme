@@ -145,6 +145,16 @@ loom {
             runDir 'build/clientrun'
             source sourceSets.gametest
         }
+        // Stage 6: a real commissioned Odyssey (copy build/selftest8/world to build/clientrun-odyssey/saves/odyssey and
+        // create the marker file build/clientrun-odyssey/odyssey-live-shots; see OdysseyLiveShots)
+        clientshotsOdyssey {
+            client()
+            name 'Client screenshots: live Odyssey'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'odyssey', '--width', '1280', '--height', '720'
+            runDir 'build/clientrun-odyssey'
+            source sourceSets.gametest
+        }
     }
 }
 

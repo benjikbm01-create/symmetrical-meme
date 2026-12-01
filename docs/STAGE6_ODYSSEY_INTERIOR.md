@@ -1,6 +1,6 @@
 # The Odyssey — interior, decor and exterior (Stage 6, workstream O-art)
 
-✅ = built and tested in this branch, 🛠 = depends on workstream O-sys (systems) and is not in this branch.
+✅ = built and tested. Workstream O-art's design, merged with O-sys's systems (see "After the merge" at the end).
 Everything below is generated from one design (`tools/art/generate_odyssey.py`); the numbers are what is built.
 
 ## Dimensions and coordinates ✅
@@ -112,7 +112,7 @@ network). Partitions inside the ship are ordinary decor blocks, so crews can reb
 (`textures/gui/odyssey_deck_0/1.png`), the room list highlights a room, hovering names it and shows what it holds, a
 blinking "you are here" marker when aboard. Opened through the `OdysseyDecor.openDeckMap` hook set by the client.
 
-## Exterior ✅ (renderer), 🛠 (entity)
+## Exterior ✅
 `tools/art/generate_odyssey_exterior.py` → `client/odyssey/OdysseyGeometry.java` (216 boxes, 961 visible faces, in
 quarter-block units) and `textures/entity/odyssey{,_lights,_strobe,_thrust}.png` (2048 × 1024). The ship is about
 135 blocks long including the drives and 106 across the radiators: stepped bow with the bridge's forward windows and
@@ -122,9 +122,8 @@ frame rings, ventral sensor module, engineering superstructure, three drive nace
 (red port, green starboard, white strobes), the navy-and-teal livery and the ODYSSEY name.
 `client.odyssey.OdysseyRenderer(EntityRendererProvider.Context)` renders it for any entity: baked once, four passes
 (albedo, lights, strobe, thrust), drives bright when `OdysseyRenderer.STATE` returns non-zero, drawn up to 1,024
-blocks with a large frustum box. 🛠 O-sys registers the `starhaven:odyssey` entity and this renderer for it (and sets
-its tracking range); in this branch the screenshots use a vanilla item display whose renderer is replaced in the
-screenshot run only.
+blocks with a large frustum box. The `starhaven:odyssey` shell entity (O-sys) is drawn with it; its client tracking
+range is 64 chunks (capped by the server's view distance), its synced state lights the drives in flight.
 
 ## Regenerate
 ```bash
@@ -158,3 +157,15 @@ runs the same reachability/bay/berth/anchor checks on the design and refuses to 
   (no Odyssey record exists in this branch).
 - Not tested here: O-sys's FITOUT blocks, the real `starhaven:odyssey` entity and its tracking range, a dedicated
   server run of the ticked build with a real vessel record, multiplayer (none of it exists in this branch).
+
+## After the merge (O-art + O-sys) ✅
+- `OdysseyFitout` fills exactly the functional anchors (HELM, NAV_TABLE, COMMS, ENGINEERING, LIFE_SUPPORT, REACTOR,
+  LAB, MEDICAL, 4 POWER_TAPS, 3 OXYGEN_TAPS, 3 bay ports, 12 berth plaques); the build's own hatches, deck maps, status
+  displays, charging pads, bunks and lockers are never placed twice. Anchor facing = the block's front: the HELM faces
+  the pilot's seat (south), ENGINEERING the catwalk (north) — both changed in the generator at the merge.
+- Bay ports do not refill a docked craft's air from the deck network by themselves (only switched bay service moves
+  ship air); a shuttle's "unload" in a bay fills the ship's tanks before the Fuel Storage Tanks beside it. The decor
+  Oxygen Distributor in Life Support no longer draws 4 E/t outside a habitat (no distributor does).
+- Real numbers (dedicated server, phase 8 on a fresh world, a ship commissioned through the Flagship Yard): see
+  `TESTING.md` "Odyssey merge" — build time, server tick time, the expedition loop, restart persistence and the
+  live-client screenshots `docs/screenshots/stage6_odyssey/live_*`.
