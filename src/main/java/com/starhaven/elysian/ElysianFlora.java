@@ -152,9 +152,20 @@ public final class ElysianFlora {
         public boolean conditionMet(ServerLevel level, BlockPos pos) {
             return switch (need) {
                 case NONE -> true;
-                case SKY -> level.canSeeSky(pos) && level.isDay();
+                case SKY -> openSky(level, pos) && level.isDay();
                 case SHADE -> !level.isDay() || level.getBrightness(LightLayer.SKY, pos) - level.getSkyDarken() <= 9;
             };
+        }
+
+        /** Nothing above that stops daylight (glass and leaves-free air let it through), up to the column's top. */
+        public static boolean openSky(LevelReader level, BlockPos pos) {
+            int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ());
+            BlockPos.MutableBlockPos m = pos.mutable();
+            for (int y = pos.getY() + 1; y < top; y++) {
+                m.setY(y);
+                if (level.getBlockState(m).getLightBlock(level, m) > 0) return false;
+            }
+            return true;
         }
 
         @Override

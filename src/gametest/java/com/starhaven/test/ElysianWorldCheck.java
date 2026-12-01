@@ -275,7 +275,7 @@ public final class ElysianWorldCheck implements ModInitializer {
         if (topY <= level.getMinBuildHeight()) topY = 100;
         pilot.teleportTo(level, 0.5, topY + 2, 0.5, 0, 0);
         level.getChunkSource().move(pilot);
-        report.add(l.name() + ": watching from (0, " + (topY + 2) + ", 0) for " + l.ticks() / 20 + " s, day " + level.isDay());
+        report.add(l.name() + ": watching from (0, " + (topY + 2) + ", 0) for " + l.ticks() / 20 + " s, time of day " + l.dayTime());
     }
 
     private void count(Leg l) {
