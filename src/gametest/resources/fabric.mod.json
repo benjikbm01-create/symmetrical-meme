@@ -9,6 +9,7 @@
       "com.starhaven.test.StarhavenGameTests",
       "com.starhaven.test.Stage2GameTests",
       "com.starhaven.test.Stage3GameTests",
+      "com.starhaven.test.Stage4GameTests",
       "com.starhaven.test.HabitatLookGameTests"
     ],
     "main": [

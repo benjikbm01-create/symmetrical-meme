@@ -13,7 +13,17 @@ public enum Upgrade {
     EFFICIENT_ENGINE(() -> ModItems.UPGRADE_EFFICIENT_ENGINE, true, true),
     CARGO_POD(() -> ModItems.UPGRADE_CARGO_POD, true, false),
     HEAT_SHIELD(() -> ModItems.UPGRADE_HEAT_SHIELD, true, true),
-    BATTERY_PACK(() -> ModItems.UPGRADE_BATTERY_PACK, false, true);
+    BATTERY_PACK(() -> ModItems.UPGRADE_BATTERY_PACK, false, true),
+    /** Stage 4: +50 % breathing-air reservoir. */
+    OXYGEN_TANKS(() -> ModItems.UPGRADE_OXYGEN_TANKS, true, true),
+    /** Stage 4: reflective ceramic tiles; needed to approach Mercury and Venus. */
+    THERMAL_SHIELDING(() -> ModItems.UPGRADE_THERMAL_SHIELDING, true, true),
+    /** Stage 4: water-jacketed crew section; needed in Jupiter's radiation belts, and halves crew dose in orbits. */
+    RADIATION_SHIELDING(() -> ModItems.UPGRADE_RADIATION_SHIELDING, true, true),
+    /** Stage 4: reinforced hull; needed to land on Venus. */
+    PRESSURE_HULL(() -> ModItems.UPGRADE_PRESSURE_HULL, true, true),
+    /** Stage 4: the long-range engine: needed for Jupiter and Saturn, and a quarter less fuel between planets. */
+    DEEP_SPACE_DRIVE(() -> ModItems.UPGRADE_DEEP_SPACE_DRIVE, true, true);
 
     private final Supplier<Item> item;
     private final boolean shuttles, vessel;

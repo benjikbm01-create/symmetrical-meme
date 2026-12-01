@@ -19,15 +19,26 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Docking Port: spacecraft arrive automatically on the pad in front of it. Connected Fuel Storage Tanks (within 8
- * blocks) refuel docked ships on request; with power, it charges a docked vessel's batteries (up to 50 E/t).
+ * blocks) refuel docked ships on request; with power, it charges a docked vessel's batteries (up to 50 E/t). On an
+ * oxygen network (the station's hull, an oxygen pipe or tank) it fills a docked craft's breathing-air reservoir.
  */
-public class DockingPortBlockEntity extends PoweredBlockEntity {
+public class DockingPortBlockEntity extends PoweredBlockEntity implements com.starhaven.oxygen.OxygenNode {
 
     public static final int CHARGE_PER_TICK = 50;
 
     private long gridGen, gridUse;
     private int tankFuel, tankCount;
     private boolean charging;
+    private int airDelivered;
+
+    @Override public int o2Stored() { return 0; }
+    @Override public int o2Capacity() { return 0; }
+    @Override public int o2Take(int amount) { return 0; }
+    @Override public int o2Put(int amount) { return 0; }
+
+    public int airDelivered() {
+        return airDelivered;
+    }
 
     public DockingPortBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.DOCKING_PORT, pos, state);
@@ -71,6 +82,15 @@ public class DockingPortBlockEntity extends PoweredBlockEntity {
             if (charging && level.getGameTime() % 100 == 0) ModSounds.play(level, pos, ModSounds.CHARGING, 0.3f, 1f);
         }
         if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
+            // breathing air for the docked craft, from the oxygen network this port sits on
+            airDelivered = 0;
+            com.starhaven.oxygen.OxygenReservoir craft = vessel != null ? vessel.reservoir() : Docks.shuttleAt(level, dock);
+            if (craft != null && craft.oxygenRoom() > 0) {
+                var o2 = com.starhaven.oxygen.OxygenGrids.of(level).gridAt(level, pos);
+                o2.beginTick(level.getGameTime());
+                airDelivered = com.starhaven.oxygen.OxygenTransfers.toReservoir(o2, craft, com.starhaven.config.StarhavenConfig.DOCK_RATE.get());
+                if (airDelivered > 0 && vessel != null) SpaceData.get(level.getServer()).touch();
+            }
             var tanks = Docks.tanks(level, pos);
             tankCount = tanks.size();
             tankFuel = Docks.fuelIn(tanks);

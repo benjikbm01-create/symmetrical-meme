@@ -57,8 +57,8 @@ public class ShelterCoreBlock extends BaseEntityBlock {
                 c.pack((ServerLevel) level, player);
                 player.displayClientMessage(Component.translatable("message.starhaven.shelter_packed").withStyle(ChatFormatting.AQUA), true);
             } else {
-                player.displayClientMessage(Component.translatable("message.starhaven.shelter_status", Oxygen.seconds(c.oxygen()))
-                    .withStyle(c.oxygen() > 1200 ? ChatFormatting.AQUA : ChatFormatting.GOLD), true);
+                player.displayClientMessage(Component.translatable("message.starhaven.shelter_status", Oxygen.time(c.oxygen()))
+                    .withStyle(c.oxygen() > 60 ? ChatFormatting.AQUA : ChatFormatting.GOLD), true);
             }
         }
         return InteractionResult.CONSUME;

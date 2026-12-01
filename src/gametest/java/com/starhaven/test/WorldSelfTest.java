@@ -112,7 +112,7 @@ public final class WorldSelfTest implements ModInitializer {
     // Phase-1 state shared between steps.
     ServerPlayer pilot;
     private SkylarkEntity ship;
-    private BlockPos fabricator, earthRefinery, pad, moonGround, batteryPos, generatorPos, moonRefinery;
+    private BlockPos fabricator, earthRefinery, pad, moonGround, batteryPos, generatorPos, moonRefinery, earthGenerator, distributorPos, refillPos;
     private HabitatModule room, airlock;
     private int oxygenBefore;
 
@@ -425,19 +425,19 @@ public final class WorldSelfTest implements ModInitializer {
             take(pilot, Items.RAW_IRON, count(pilot, Items.RAW_IRON));
             take(pilot, Items.COAL, count(pilot, Items.COAL));
             // The rest of the vanilla gathering is condensed: exactly the bill of materials for this whole session.
-            give(pilot, Items.IRON_INGOT, 111);
-            give(pilot, Items.COPPER_INGOT, 51);
+            give(pilot, Items.IRON_INGOT, 119);
+            give(pilot, Items.COPPER_INGOT, 58);
             give(pilot, Items.GLASS, 33);
-            give(pilot, Items.REDSTONE, 27);
-            give(pilot, Items.GLASS_PANE, 2);
+            give(pilot, Items.REDSTONE, 31);
+            give(pilot, Items.GLASS_PANE, 3);
             give(pilot, Items.WHITE_WOOL, 10);
-            give(pilot, Items.GOLD_NUGGET, 7);
+            give(pilot, Items.GOLD_NUGGET, 8);
             give(pilot, Items.FURNACE, 3);
             give(pilot, Items.BUCKET, 3);
             give(pilot, Items.PISTON, 2);
             give(pilot, Items.CRAFTING_TABLE, 1);
             give(pilot, Items.COAL, 12);
-            note("bill of materials handed over: 111 iron, 51 copper, 33 glass, 27 redstone, 2 panes, 10 wool, 7 gold nuggets, 3 furnaces, 3 buckets, 2 pistons, 1 crafting table, 12 coal");
+            note("bill of materials handed over: 119 iron, 58 copper, 33 glass, 31 redstone, 3 panes, 10 wool, 8 gold nuggets, 3 furnaces, 3 buckets, 2 pistons, 1 crafting table, 12 coal");
         });
 
         run("!fabricator: crafted in a vanilla crafting table and placed", () -> {
@@ -466,11 +466,13 @@ public final class WorldSelfTest implements ModInitializer {
             craft("habitat_builder", 1);
             craft("spacesuit_helmet", 1); craft("spacesuit_chestplate", 1); craft("spacesuit_leggings", 1); craft("spacesuit_boots", 1);
             craft("oxygen_tank", 1);
-            craft("circuit_board", 7);
+            craft("circuit_board", 8);
             craft("solar_panel", 6);
             craft("battery", 2);
             craft("fuel_refinery", 2);
             craft("oxygen_generator", 1);
+            craft("oxygen_distributor", 1);
+            craft("oxygen_refill_station", 1);
             craft("structural_panel", 12);
             craft("rocket_engine", 1); craft("fuel_tank", 1); craft("cockpit_module", 1); craft("landing_gear", 2);
             craft("skylark_kit", 1);
@@ -478,7 +480,8 @@ public final class WorldSelfTest implements ModInitializer {
             want.put(ModItems.HABITAT_BUILDER, 1); want.put(ModItems.SPACESUIT_HELMET, 1); want.put(ModItems.SPACESUIT_CHESTPLATE, 1);
             want.put(ModItems.SPACESUIT_LEGGINGS, 1); want.put(ModItems.SPACESUIT_BOOTS, 1); want.put(ModItems.OXYGEN_TANK, 1);
             want.put(ModItems.SOLAR_PANEL, 6); want.put(ModItems.BATTERY, 2); want.put(ModItems.FUEL_REFINERY, 2);
-            want.put(ModItems.OXYGEN_GENERATOR, 1); want.put(ModItems.STRUCTURAL_PANEL, 16); want.put(ModItems.SKYLARK_KIT, 1);
+            want.put(ModItems.OXYGEN_GENERATOR, 1); want.put(ModItems.OXYGEN_DISTRIBUTOR, 1); want.put(ModItems.OXYGEN_REFILL_STATION, 1);
+            want.put(ModItems.STRUCTURAL_PANEL, 16); want.put(ModItems.SKYLARK_KIT, 1);
             want.put(ModItems.CIRCUIT_BOARD, 0); want.put(ModItems.ROCKET_ENGINE, 0); want.put(ModItems.LANDING_GEAR, 0);
             want.forEach((item, n) -> check(count(pilot, item) == n, item + ": have " + count(pilot, item) + ", want " + n));
             // Exactly the habitat's glass and copper are left over: no recipe took more or less than it shows.
@@ -488,7 +491,7 @@ public final class WorldSelfTest implements ModInitializer {
             check(count(pilot, Items.GLASS) == 6 && count(pilot, Items.COPPER_INGOT) == 4,
                 "6 glass + 4 copper left for the habitat: " + count(pilot, Items.GLASS) + "/" + count(pilot, Items.COPPER_INGOT));
             ItemStack tank = pilot.getInventory().items.stream().filter(st -> st.is(ModItems.OXYGEN_TANK)).findFirst().orElseThrow();
-            check(Oxygen.stored(tank) == Oxygen.TANK_CAPACITY, "the tank comes filled");
+            check(Oxygen.stored(tank) == 0, "the tank comes empty (oxygen only comes from a generator)");
         });
 
         run("scanner: scanning iron ore records a discovery", () -> {
@@ -504,8 +507,9 @@ public final class WorldSelfTest implements ModInitializer {
                 stack.use(pilot.serverLevel(), pilot, InteractionHand.MAIN_HAND); // right-click equips armour
             }
             check(Oxygen.wearsFullSuit(pilot), "full suit worn: " + pilot.getItemBySlot(EquipmentSlot.HEAD) + " " + pilot.getItemBySlot(EquipmentSlot.CHEST));
-            check(Oxygen.totalCapacity(pilot) == Oxygen.SUIT_CAPACITY + Oxygen.TANK_CAPACITY, "suit 45 s + tank 90 s: " + Oxygen.totalCapacity(pilot));
-            note("oxygen " + Oxygen.seconds(Oxygen.total(pilot)) + " of " + Oxygen.seconds(Oxygen.totalCapacity(pilot)));
+            check(Oxygen.totalCapacity(pilot) == 600, "suit 5 min + tank 5 min: " + Oxygen.totalCapacity(pilot));
+            check(Oxygen.total(pilot) == 300, "the suit's factory charge, the tank still empty: " + Oxygen.total(pilot));
+            note("oxygen " + Oxygen.time(Oxygen.total(pilot)) + " of " + Oxygen.time(Oxygen.totalCapacity(pilot)));
         });
 
         run("!power + fuel: solar panels, battery and refinery placed in a row", () -> {
@@ -518,6 +522,30 @@ public final class WorldSelfTest implements ModInitializer {
             earthRefinery = row.offset(2, 1, 0);
             FuelRefineryBlockEntity refinery = (FuelRefineryBlockEntity) pilot.serverLevel().getBlockEntity(earthRefinery);
             refinery.setItem(FuelRefineryBlockEntity.INPUT, takeAll(pilot, Items.COAL));
+        });
+
+        run("!oxygen: generator on the Earth grid fills the tank from the air (no water on Earth)", () -> {
+            BlockPos row = EARTH_BASE.offset(0, -1, -6);
+            placeOn(pilot, ModItems.OXYGEN_GENERATOR, row.offset(1, 0, 1), ModBlocks.OXYGEN_GENERATOR);
+            earthGenerator = row.offset(1, 1, 1);
+            OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) pilot.serverLevel().getBlockEntity(earthGenerator);
+            check(gen.airIntake(), "Earth: air intake");
+            gen.setItem(OxygenGeneratorBlockEntity.SLOT_TANK, takeAll(pilot, ModItems.OXYGEN_TANK));
+        });
+
+        await("oxygen: the tank fills in the generator", () -> {
+            OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) level(Level.OVERWORLD).getBlockEntity(earthGenerator);
+            ItemStack t = gen.getItem(OxygenGeneratorBlockEntity.SLOT_TANK);
+            return Oxygen.stored(t) >= Oxygen.capacity(t);
+        }, 900, () -> {
+            ServerLevel earth = level(Level.OVERWORLD);
+            OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) earth.getBlockEntity(earthGenerator);
+            note("generator: " + gen.statusLine().getString() + ", buffer " + gen.o2Stored());
+            pilot.getInventory().placeItemBackInInventory(gen.removeItemNoUpdate(OxygenGeneratorBlockEntity.SLOT_TANK));
+            check(Oxygen.total(pilot) == 600, "suit + full tank: " + Oxygen.total(pilot));
+            // pick the generator up again for the Moon (what it had made but not handed out is lost with the buffer)
+            earth.removeBlock(earthGenerator, false);
+            give(pilot, ModItems.OXYGEN_GENERATOR, 1);
         });
 
         await("refinery: 12 coal -> 6 fuel canisters on solar power", () -> {
@@ -543,20 +571,29 @@ public final class WorldSelfTest implements ModInitializer {
             ship = ships.get(0);
             check(count(pilot, ModItems.SKYLARK_KIT) == 0, "kit consumed");
             check(ship.state() == SkylarkEntity.State.LANDED && ship.fuel() == 0, "landed, empty tank");
+            check(ship.oxygen() == 0 && ship.oxygenCapacity() == 3600, "a new Skylark's cabin air is empty (60 min capacity): " + ship.oxygen());
         });
 
         run("!cockpit: board, pour 6 canisters, load habitat kit into the cargo hold", () -> {
             check(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarding accepted");
             check(pilot.getVehicle() == ship, "pilot seated");
             check(pilot.containerMenu instanceof CockpitMenu, "cockpit screen open: " + pilot.containerMenu);
-            check(Breathing.air(pilot) == Breathing.Air.COCKPIT, "sealed cockpit air");
+            check(Breathing.air(pilot) == Breathing.Air.ATMOSPHERE, "on Earth with an empty cabin reservoir: Earth air");
+            pilot.stopRiding();
+            ItemStack poured = pilot.getInventory().items.stream().filter(st -> st.is(ModItems.OXYGEN_TANK)).findFirst().orElseThrow();
+            hold(pilot, ModItems.OXYGEN_TANK);
+            check(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "tank poured into the ship");
+            check(ship.oxygen() == 300 && Oxygen.stored(poured) == 0, "300 O2 moved from tank to cabin: " + ship.oxygen() + " / tank " + Oxygen.stored(poured));
+            hold(pilot, ModItems.PDA);
+            check(ship.interact(pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarding again");
+            check(Breathing.air(pilot) == Breathing.Air.COCKPIT, "sealed cockpit air from the reservoir");
             ItemStack left = clickInto(pilot, CockpitMenu.FUEL_SLOT, takeAll(pilot, ModItems.FUEL_CANISTER));
             check(left.isEmpty(), "all canisters accepted");
             check(ship.fuel() == 600, "fuel 600: " + ship.fuel());
             check(pilot.containerMenu.getSlot(CockpitMenu.FUEL_SLOT).getItem().isEmpty(), "canisters poured (slot empty)");
             // Cargo slots are menu slots 1..18.
             Item[] cargo = {ModItems.STRUCTURAL_PANEL, Items.GLASS, Items.COPPER_INGOT, ModItems.SOLAR_PANEL, ModItems.BATTERY,
-                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR};
+                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR, ModItems.OXYGEN_DISTRIBUTOR, ModItems.OXYGEN_REFILL_STATION};
             for (int i = 0; i < cargo.length; i++) {
                 check(clickInto(pilot, 1 + i, takeAll(pilot, cargo[i])).isEmpty(), cargo[i] + " stowed");
             }
@@ -620,8 +657,8 @@ public final class WorldSelfTest implements ModInitializer {
 
         await("oxygen drains in vacuum (3 s), no damage with a suit", () -> waited >= 60, 80, () -> {
             int used = oxygenBefore - Oxygen.total(pilot);
-            note("oxygen used in 3 s: " + Oxygen.seconds(used) + ", left " + Oxygen.seconds(Oxygen.total(pilot)));
-            check(used >= 40 && used <= 80, "about 20 oxygen ticks per second: " + used);
+            note("oxygen used in 3 s: " + used + " O2, left " + Oxygen.time(Oxygen.total(pilot)));
+            check(used >= 2 && used <= 4, "one O2 unit per second: " + used);
             check(pilot.getHealth() == pilot.getMaxHealth(), "no vacuum damage with oxygen: " + pilot.getHealth());
             check(data(pilot).hasSeenHint("vacuum"), "vacuum hint shown");
         });
@@ -642,7 +679,7 @@ public final class WorldSelfTest implements ModInitializer {
 
         run("unload the cargo hold on the Moon", () -> {
             Item[] cargo = {ModItems.STRUCTURAL_PANEL, Items.GLASS, Items.COPPER_INGOT, ModItems.SOLAR_PANEL, ModItems.BATTERY,
-                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR};
+                ModItems.FUEL_REFINERY, ModItems.OXYGEN_GENERATOR, ModItems.OXYGEN_DISTRIBUTOR, ModItems.OXYGEN_REFILL_STATION};
             for (int i = 0; i < cargo.length; i++) {
                 ItemStack s = ship.cargo().removeItemNoUpdate(i);
                 check(s.is(cargo[i]), "hold slot " + i + " kept " + cargo[i] + ": " + s);
@@ -693,24 +730,24 @@ public final class WorldSelfTest implements ModInitializer {
             if (nearestIce != null) {
                 BlockPos c = nearestIce;
                 for (BlockPos p : BlockPos.betweenClosed(c.offset(-4, -4, -4), c.offset(4, 4, 4))) {
-                    if (moon.getBlockState(p).is(ModBlocks.LUNAR_ICE) && targets.size() < 8) targets.add(p.immutable());
+                    if (moon.getBlockState(p).is(ModBlocks.LUNAR_ICE) && targets.size() < 16) targets.add(p.immutable());
                 }
             }
             natural = targets.size();
             BlockPos extra = pilot.blockPosition().offset(-2, 0, 0);
-            for (int i = targets.size(); i < 8; i++) {
+            for (int i = targets.size(); i < 16; i++) {
                 BlockPos p = extra.offset(0, 0, i - 4);
                 moon.setBlockAndUpdate(p, ModBlocks.LUNAR_ICE.defaultBlockState());
                 targets.add(p);
             }
             for (BlockPos p : targets) {
-                if (count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 6) break;
+                if (count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 12) break;
                 mine(pilot, p);
                 mined++;
             }
             note("mined " + mined + " ice blocks (" + natural + " natural ones available) -> "
                 + count(pilot, ModItems.LUNAR_ICE_CRYSTAL) + " ice crystals");
-            check(count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 6, "enough ice for 300 fuel");
+            check(count(pilot, ModItems.LUNAR_ICE_CRYSTAL) >= 12, "enough ice for 300 fuel and the oxygen generator");
             // A few regolith samples to bring home.
             BlockPos dig = moonGround.offset(-3, 0, -3);
             for (int i = 0; i < 4; i++) {
@@ -781,9 +818,18 @@ public final class WorldSelfTest implements ModInitializer {
             moonRefinery = ModuleLayout.toWorld(room.type, room.rotation, room.min, 5, 1, 2);
             placeOn(pilot, ModItems.BATTERY, batteryPos.below(), ModBlocks.BATTERY);
             placeOn(pilot, ModItems.OXYGEN_GENERATOR, generatorPos.below(), ModBlocks.OXYGEN_GENERATOR);
+            distributorPos = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 2);
+            refillPos = ModuleLayout.toWorld(room.type, room.rotation, room.min, 6, 1, 2);
             placeOn(pilot, ModItems.FUEL_REFINERY, moonRefinery.below(), ModBlocks.FUEL_REFINERY);
+            placeOn(pilot, ModItems.OXYGEN_DISTRIBUTOR, distributorPos.below(), ModBlocks.OXYGEN_DISTRIBUTOR);
+            placeOn(pilot, ModItems.OXYGEN_REFILL_STATION, refillPos.below(), ModBlocks.OXYGEN_REFILL_STATION);
+            // Half the ice is water for the oxygen generator (2 water units a crystal), half feeds the fuel refinery.
+            OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) moon.getBlockEntity(generatorPos);
+            check(!gen.airIntake(), "no air to compress on the Moon: the generator needs water");
+            ItemStack ice = takeAll(pilot, ModItems.LUNAR_ICE_CRYSTAL);
+            gen.setItem(OxygenGeneratorBlockEntity.SLOT_WATER, ice.split(6));
             FuelRefineryBlockEntity refinery = (FuelRefineryBlockEntity) moon.getBlockEntity(moonRefinery);
-            refinery.setItem(FuelRefineryBlockEntity.INPUT, takeAll(pilot, ModItems.LUNAR_ICE_CRYSTAL));
+            refinery.setItem(FuelRefineryBlockEntity.INPUT, ice);
             oxygenBefore = Oxygen.total(pilot);
             // Wait outside the habitat while it fills.
             BlockPos out = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, 2, 1, 4).relative(
@@ -791,13 +837,15 @@ public final class WorldSelfTest implements ModInitializer {
             moveTo(pilot, moon, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, 180);
         });
 
-        await("habitat pressurises from the oxygen generator on solar power", () -> {
+        await("habitat pressurises: generator splits ice water, the distributor lets the air in", () -> {
             HabitatManager m = HabitatManager.get(moon());
             return m.status(moon(), room) == HabitatManager.Status.PRESSURISED;
         }, 200, () -> {
             OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) moon().getBlockEntity(generatorPos);
-            note("generator: " + gen.statusLine().getString());
+            var dist = (com.starhaven.oxygen.OxygenDistributorBlockEntity) moon().getBlockEntity(distributorPos);
+            note("generator: " + gen.statusLine().getString() + " · distributor: " + dist.statusLine().getString());
             check(gen.status() == OxygenGeneratorBlockEntity.Status.RUNNING, "generator running: " + gen.status());
+            check(dist.status() == com.starhaven.oxygen.OxygenDistributorBlockEntity.Status.FILLING, "distributor filling: " + dist.status());
         });
 
         run("airlock: open the outer door from outside", () -> {
@@ -824,10 +872,28 @@ public final class WorldSelfTest implements ModInitializer {
             oxygenBefore = Oxygen.total(pilot);
         });
 
-        await("breathable interior refills the suit and tank", () -> Oxygen.total(pilot) == Oxygen.totalCapacity(pilot), 400, () -> {
+        await("habitat air does not refill the suit by itself (finite oxygen)", () -> waited >= 60, 80, () -> {
+            check(Oxygen.total(pilot) == oxygenBefore, "suit unchanged after 3 s in habitat air: " + oxygenBefore + " -> " + Oxygen.total(pilot));
             check(data(pilot).hasSeenHint("habitat_air"), "habitat hint shown");
+        });
+
+        await("the habitat fills up, then the network keeps the rest for the refill station", () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(moon()).gridAt(moon(), refillPos);
+            return grid.stored() >= Oxygen.totalCapacity(pilot) - Oxygen.total(pilot);
+        }, 4000, () -> {
+            HabitatManager m = HabitatManager.get(moon());
+            note("habitat air " + m.oxygen(m.habitat(room)) + " / " + m.airCapacity(m.habitat(room)));
+        });
+
+        run("!suit refill station: exactly what fills the suit leaves the network", () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(moon()).gridAt(moon(), refillPos);
+            int network = grid.stored(), carried = Oxygen.total(pilot);
+            var station = (com.starhaven.oxygen.OxygenRefillStationBlockEntity) moon().getBlockEntity(refillPos);
+            note(station.refill(moon(), pilot).getString());
+            int gained = Oxygen.total(pilot) - carried, spent = network - grid.stored();
+            check(Oxygen.total(pilot) == Oxygen.totalCapacity(pilot), "suit and tank full: " + Oxygen.total(pilot));
+            check(gained == spent && gained > 0, "conserved: +" + gained + " carried, -" + spent + " network");
             check(pilot.getHealth() == pilot.getMaxHealth(), "never hurt on the Moon: " + pilot.getHealth());
-            note("refilled from " + Oxygen.seconds(oxygenBefore) + " to " + Oxygen.seconds(Oxygen.total(pilot)));
         });
 
         await("refinery turns ice into fuel canisters on the Moon", () -> {

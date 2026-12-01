@@ -37,6 +37,16 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
         return has(Upgrade.BATTERY_PACK) ? ship.energyCapacity * 3 / 2 : ship.energyCapacity;
     }
 
+    /** Breathing-air reservoir (O₂ units; one person breathes one a second). The Oxygen Tanks upgrade adds half. */
+    public int oxygenCapacity() {
+        int base = switch (ship) {
+            case SKYLARK -> com.starhaven.config.StarhavenConfig.SKYLARK.get();
+            case KESTREL -> com.starhaven.config.StarhavenConfig.KESTREL.get();
+            case WAYFARER -> com.starhaven.config.StarhavenConfig.WAYFARER.get();
+        };
+        return has(Upgrade.OXYGEN_TANKS) ? base * 3 / 2 : base;
+    }
+
     public double fuelFactor() {
         return ship.fuelFactor * (has(Upgrade.EFFICIENT_ENGINE) ? 0.8 : 1.0);
     }
@@ -44,7 +54,10 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
     /** Fuel a journey costs, or -1 for no route. */
     public int fuelCost(Planet from, Planet to) {
         int base = Planets.fuelCost(from, to);
-        return base < 0 ? -1 : (int) Math.ceil(base * fuelFactor() - 1e-6);
+        if (base < 0) return -1;
+        double factor = fuelFactor();
+        if (has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor *= 0.75;
+        return (int) Math.ceil(base * factor - 1e-6);
     }
 
     /** Hull integrity lost by departing from {@code from}. */

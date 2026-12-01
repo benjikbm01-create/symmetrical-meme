@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class EngineeringScreen extends PanelScreen {
 
-    private static final int W = 300, H = 226;
+    private static final int W = 300, H = 248;
 
     public EngineeringScreen(CompoundTag data) {
         super(Component.translatable("block.starhaven.engineering_console"), Panels.ENGINEERING, data, W, H);
@@ -27,10 +27,13 @@ public class EngineeringScreen extends PanelScreen {
     protected void init() {
         super.init();
         Button gen = addRenderableWidget(Button.builder(Component.translatable("engineering.starhaven.generator"), b -> act("generator", ""))
-            .bounds(left + 8, top + H - 26, 160, 18).build());
+            .bounds(left + 8, top + H - 26, 110, 18).build());
+        Button water = addRenderableWidget(Button.builder(Component.translatable("engineering.starhaven.load_water"), b -> act("water", ""))
+            .bounds(left + 122, top + H - 26, 82, 18).build());
+        water.active = data.getInt("water") < data.getInt("waterCapacity");
         gen.active = data.getInt("fuel") >= 50 && data.getInt("energy") < data.getInt("energyCapacity");
         Button repair = addRenderableWidget(Button.builder(Component.translatable("engineering.starhaven.repair", data.getInt("kits")), b -> act("repair", ""))
-            .bounds(left + 174, top + H - 26, 118, 18).build());
+            .bounds(left + 208, top + H - 26, 84, 18).build());
         repair.active = data.getInt("kits") > 0 && data.getInt("condition") < 100;
     }
 
@@ -38,7 +41,7 @@ public class EngineeringScreen extends PanelScreen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         int x = left + 6, y = top + 22, dw = W - 12;
-        UiTheme.display(g, x, y, dw, 96);
+        UiTheme.display(g, x, y, dw, 118);
         g.drawString(font, data.getString("name"), x + 4, y + 4, UiTheme.CYAN, false);
         String where = data.getString("dock").isEmpty() ? Component.translatable("planet.starhaven." + data.getString("planet")).getString() : data.getString("dock");
         g.drawString(font, Component.translatable("engineering.starhaven.where", where,
@@ -50,11 +53,14 @@ public class EngineeringScreen extends PanelScreen {
             e / (double) ec, 0xFF5BC8F5);
         int c = data.getInt("condition");
         row(g, x + 4, y + 70, dw - 8, Component.translatable("dock.starhaven.ship_hull", c), c / 100.0, c < 40 ? UiTheme.ORANGE : UiTheme.GO);
+        int o = data.getInt("oxygen"), oc = Math.max(1, data.getInt("oxygenCapacity"));
+        row(g, x + 4, y + 88, dw - 8, Component.translatable("engineering.starhaven.oxygen", String.format("%,d", o), String.format("%,d", oc),
+            com.starhaven.survival.Oxygen.time(o), data.getInt("water"), data.getInt("waterCapacity")), o / (double) oc, 0xFF8FE3FF);
         boolean ls = data.getBoolean("lifeSupport");
-        g.drawString(font, Component.translatable(ls ? "engineering.starhaven.life_ok" : "engineering.starhaven.life_off"), x + 4, y + 86,
+        g.drawString(font, Component.translatable(ls ? "engineering.starhaven.life_ok" : "engineering.starhaven.life_off"), x + 4, y + 106,
             ls ? UiTheme.GO : UiTheme.NO_GO, false);
         // Upgrades
-        int uy = y + 102;
+        int uy = y + 124;
         UiTheme.display(g, x, uy, dw, H - 30 - (uy - top));
         g.drawString(font, Component.translatable("engineering.starhaven.upgrades"), x + 4, uy + 4, UiTheme.CYAN, false);
         ListTag installed = data.getList("upgrades", Tag.TAG_STRING);

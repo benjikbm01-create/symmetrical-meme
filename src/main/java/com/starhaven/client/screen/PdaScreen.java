@@ -135,7 +135,7 @@ public class PdaScreen extends Screen {
                     Planets.of(minecraft.level.dimension()).map(Planet::displayName).orElse(Component.literal("?")),
                     Component.translatable("hud.starhaven.air." + ClientState.air.name().toLowerCase()),
                     Component.translatable(Oxygen.wearsFullSuit(minecraft.player) ? "pda.starhaven.suit_on" : "pda.starhaven.suit_off"),
-                    Oxygen.seconds(total), Oxygen.seconds(cap),
+                    Oxygen.time(total), Oxygen.time(cap),
                     Discoveries.ALL.stream().filter(d -> data.hasDiscovered(d.id())).count(), Discoveries.ALL.size());
                 out.add(new Entry(Component.translatable("pda.starhaven.status"), text, new ItemStack(ModItems.SPACESUIT_HELMET), true));
                 var chest = minecraft.player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);

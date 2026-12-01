@@ -30,6 +30,13 @@ public final class PowerGrids {
 
     private final Map<BlockPos, PowerGrid> byNode = new HashMap<>();
     private int version;
+    private long generatedTick = Long.MIN_VALUE;
+    private final Set<BlockPos> generatedThisTick = new HashSet<>();
+
+    /** True if the generator at {@code pos} already produced during game tick {@code tick} in a grid since replaced. */
+    boolean alreadyGenerated(BlockPos pos, long tick) {
+        return generatedTick == tick && generatedThisTick.contains(pos);
+    }
 
     private PowerGrids() {}
 
@@ -41,8 +48,21 @@ public final class PowerGrids {
     public static void invalidate(Level level) {
         if (level.isClientSide()) return;
         PowerGrids grids = of(level);
+        // This tick's generation waits in each grid's pool until the next tick charges batteries with it: hand it to
+        // the batteries now, or rebuilding the grid would lose it (energy must never vanish when someone builds).
+        // Generators that already produced this tick inside a replaced grid must not produce again in the new grid.
+        long now = level.getGameTime();
+        if (grids.generatedTick != now) {
+            grids.generatedTick = now;
+            grids.generatedThisTick.clear();
+        }
+        for (PowerGrid grid : new java.util.HashSet<>(grids.byNode.values())) {
+            if (grid.stampedAt(now)) grids.generatedThisTick.addAll(grid.nodes());
+            grid.flush();
+        }
         grids.version++;
         grids.byNode.clear();
+        com.starhaven.oxygen.OxygenGrids.invalidate(level);
     }
 
     public static boolean conducts(Level level, BlockPos pos) {

@@ -164,10 +164,10 @@ public final class Stage2GameTests implements FabricGameTest {
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
         p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
-        check(Oxygen.totalCapacity(p) == Oxygen.SUIT_CAPACITY, "plain suit 45 s");
+        check(Oxygen.totalCapacity(p) == 300, "plain suit 5 min");
         check(Suits.install(p, Suits.OXYGEN_RESERVE).equals("message.starhaven.module_installed"), "installed");
         check(Suits.install(p, Suits.OXYGEN_RESERVE).equals("message.starhaven.module_already"), "no duplicates");
-        check(Oxygen.totalCapacity(p) == Oxygen.SUIT_CAPACITY + 1200, "reserve adds 60 s: " + Oxygen.totalCapacity(p));
+        check(Oxygen.totalCapacity(p) == 600, "reserve: improved suit 10 min: " + Oxygen.totalCapacity(p));
         Suits.install(p, Suits.THERMAL_LINING);
         Suits.install(p, Suits.HELMET_LAMP);
         check(Suits.install(p, Suits.MANEUVERING_UNIT).equals("message.starhaven.module_full"), "three slots");

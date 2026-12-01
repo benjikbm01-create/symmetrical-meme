@@ -157,30 +157,42 @@ public final class SurvivalTicker {
 
     // ------------------------------------------------------------------ breathing and hazards
 
+    /** Personal-supply warnings, in O₂ units (seconds). */
+    public static final int WARN_LOW = 60, WARN_CRITICAL = 20;
+
     private static void breathe(ServerPlayer player) {
+        com.starhaven.data.Migrations.player(player);
         if (player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON) > 0
             || player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT) > 0) Hints.show(player, "first_iron");
         Breathing.Air air = Breathing.air(player);
-        boolean creative = player.isCreative();
+        boolean creative = player.isCreative() || player.isSpectator();
         boolean suit = Oxygen.wearsFullSuit(player);
         int before = Oxygen.total(player);
         int flags = 0;
         boolean cold = false;
         if (air != Breathing.Air.VACUUM) {
-            Oxygen.refill(player, Oxygen.REFILL_PER_SECOND);
+            // Breathable air comes from a finite supply (except a planet's own atmosphere). Ships, vehicles and vessels
+            // also top the suit and tanks up — moving oxygen out of their reservoir, never creating it.
+            com.starhaven.oxygen.OxygenReservoir craft = Breathing.craft(player, air);
+            if (craft != null && !creative) {
+                if (air != Breathing.Air.VESSEL) craft.takeOxygen(1);   // vessels count their crew in Vessels.tick
+                com.starhaven.oxygen.OxygenTransfers.toPlayer(craft, player, com.starhaven.oxygen.OxygenTransfers.refillRate());
+                lowSupplyWarning(player, craft.oxygen(), craft.oxygenCapacity());
+            }
             if (air == Breathing.Air.HABITAT) Hints.show(player, "habitat_air");
             if (air == Breathing.Air.HABITAT || air == Breathing.Air.ATMOSPHERE) com.starhaven.Stage3Events.breathable(player);
             if (air == Breathing.Air.HABITAT && com.starhaven.world.Planets.isMars(player.level())) {
                 com.starhaven.advancement.Milestones.award(player, "mars_habitat");
             }
             if (air == Breathing.Air.SHELTER) {
-                com.starhaven.explore.ShelterCoreBlockEntity.breathe(player.serverLevel(), player);
+                if (!creative) com.starhaven.explore.ShelterCoreBlockEntity.breathe(player.serverLevel(), player);
                 Hints.show(player, "shelter");
             }
         } else if (!creative) {
             var habitats = HabitatManager.get(player.serverLevel());
             var module = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
             if (module != null) Hints.show(player, "habitat_no_air");
+            if (player.getVehicle() instanceof com.starhaven.oxygen.OxygenReservoir r && r.oxygen() <= 0) Hints.show(player, "craft_no_air");
             Hints.show(player, "vacuum");
             cold = inCraterShadow(player) || com.starhaven.mars.MarsWorld.cold(player);
             float storm = com.starhaven.mars.MarsWeather.intensity(player.serverLevel());
@@ -189,23 +201,24 @@ public final class SurvivalTicker {
                 hurt(player, 3.0f);
                 player.displayClientMessage(Component.translatable("message.starhaven.no_suit").withStyle(ChatFormatting.RED), true);
             } else {
-                int use = 20;
+                int use = 1;                                   // one O₂ unit a second
                 if (cold && !Suits.has(player, Suits.THERMAL_LINING)) {
-                    use = 40; // suit heaters
+                    use = 2;                                   // suit heaters
                     Hints.show(player, com.starhaven.world.Planets.isMars(player.level()) ? "mars_cold" : "crater_cold");
                 }
-                if (storm > 0.5f) use += use / 2;   // filters and seals working against the dust
+                if (storm > 0.5f && player.server.getTickCount() % 40 < 20) use += Math.max(1, use / 2);   // ×1.5: filters against the dust
                 int missing = Oxygen.consume(player, use);
                 int after = Oxygen.total(player);
                 if (missing > 0) {
                     hurt(player, 2.0f);
                     player.displayClientMessage(Component.translatable("message.starhaven.out_of_oxygen").withStyle(ChatFormatting.RED), true);
                     player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
-                } else if (crossed(before, after, 30 * 20)) {
+                    Hints.show(player, "oxygen_recovery");
+                } else if (crossed(before, after, WARN_LOW)) {
                     warn(player, after, ModSounds.OXYGEN_LOW);
-                } else if (crossed(before, after, 10 * 20)) {
+                } else if (crossed(before, after, WARN_CRITICAL)) {
                     warn(player, after, ModSounds.OXYGEN_CRITICAL);
-                } else if (after <= 10 * 20 && player.server.getTickCount() % 60 < 20) {
+                } else if (after <= WARN_CRITICAL && player.server.getTickCount() % 60 < 20) {
                     player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 0.6f, 1f);
                 }
             }
@@ -216,11 +229,25 @@ public final class SurvivalTicker {
         if (dose > 0) flags |= FLAG_RADIATION;
         if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
         if (helmetLamp(player)) flags |= FLAG_LAMP;
-        ModNetwork.sendEnvironment(player, air, flags, dose);
+        int[] supply = Breathing.supply(player, air);
+        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1]);
+    }
+
+    /** A craft's reservoir crossing 10 % (and running dry) warns everyone breathing from it. */
+    private static void lowSupplyWarning(ServerPlayer player, int oxygen, int capacity) {
+        if (capacity <= 0) return;
+        int tenth = capacity / 10;
+        if (oxygen == tenth || oxygen == tenth - 1) {
+            player.displayClientMessage(Component.translatable("message.starhaven.craft_air_low", Oxygen.time(oxygen)).withStyle(ChatFormatting.GOLD), false);
+            player.playNotifySound(ModSounds.OXYGEN_LOW, SoundSource.PLAYERS, 1f, 1f);
+        } else if (oxygen == 0) {
+            player.displayClientMessage(Component.translatable("message.starhaven.craft_air_out").withStyle(ChatFormatting.RED), false);
+            player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
+        }
     }
 
     private static void warn(ServerPlayer player, int after, net.minecraft.sounds.SoundEvent sound) {
-        player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.seconds(after)).withStyle(ChatFormatting.GOLD), true);
+        player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.time(after)).withStyle(ChatFormatting.GOLD), true);
         player.playNotifySound(sound, SoundSource.PLAYERS, 1f, 1f);
         Hints.show(player, "low_oxygen");
     }

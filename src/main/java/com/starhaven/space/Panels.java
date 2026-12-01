@@ -158,11 +158,12 @@ public final class Panels {
             x.putInt("depot", o.depotFuel());
             if (o.problem() != null) x.putString("problem", json(player, o.problem()));
             com.starhaven.world.Planet dest = com.starhaven.world.Planets.byId(o.planet()).orElse(null);
-            if (dest != null && dest.body().equals("mars") && !ship.here().body().equals("mars")) {
-                // Going to Mars is half the trip: say what the way home costs before anyone commits.
+            if (dest != null && !dest.system().equals(ship.here().system()) && !dest.system().equals("earth")) {
+                // Going out is half the trip: say what the way home costs before anyone commits.
                 int back = Travel.fuelCost(ship.stats(), dest, com.starhaven.world.Planets.EARTH_ORBIT);
-                x.putString("note", json(player, net.minecraft.network.chat.Component.translatable("nav.starhaven.mars_return", back)));
-                com.starhaven.guide.Hints.show(player, "mars_prep");
+                x.putString("note", json(player, net.minecraft.network.chat.Component.translatable(
+                    dest.body().equals("mars") ? "nav.starhaven.mars_return" : "nav.starhaven.return_cost", back, dest.displayName())));
+                if (dest.body().equals("mars")) com.starhaven.guide.Hints.show(player, "mars_prep");
             }
             options.add(x);
         }
@@ -293,6 +294,10 @@ public final class Panels {
         t.putString("state", v.state.name());
         t.putBoolean("lifeSupport", v.lifeSupportOnline());
         t.putInt("kits", Shipyard.have(player, ModItems.REPAIR_KIT));
+        t.putInt("oxygen", v.oxygen);
+        t.putInt("oxygenCapacity", v.oxygenCapacity());
+        t.putInt("water", v.water);
+        t.putInt("waterCapacity", VesselRecord.WATER_TANK);
         return t;
     }
 
@@ -425,6 +430,7 @@ public final class Panels {
                 SpaceData.get(player.server).touch();
                 yield c;
             }
+            case "water" -> Vessels.loadWater(player, v);
             case "repair" -> {
                 for (ItemStack s : player.getInventory().items) {
                     if (s.is(ModItems.REPAIR_KIT)) {

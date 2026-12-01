@@ -586,7 +586,7 @@ final class Stage3Loop {
                 m.setBlock(spot.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             t.moveTo(t.pilot, m, spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0);
             ItemStack pack = new ItemStack(ModItems.EMERGENCY_SHELTER_PACK);
-            com.starhaven.explore.ShelterPackItem.setOxygen(pack, com.starhaven.explore.ShelterPackItem.CAPACITY);
+            com.starhaven.explore.ShelterPackItem.setOxygen(pack, com.starhaven.explore.ShelterPackItem.capacity());
             t.pilot.setItemInHand(InteractionHand.MAIN_HAND, pack);
             pack.use(m, t.pilot, InteractionHand.MAIN_HAND);
             check(Breathing.air(t.pilot) == Breathing.Air.SHELTER, "shelter air");

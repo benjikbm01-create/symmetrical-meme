@@ -32,6 +32,7 @@ public class ShelterCoreBlockEntity extends BlockEntity {
     }
 
     public int oxygen() {
+        // O₂ units left in the shelter
         return oxygen;
     }
 
@@ -54,11 +55,17 @@ public class ShelterCoreBlockEntity extends BlockEntity {
         return null;
     }
 
+    /** O₂ left in the shelter around the player (0 if none). */
+    public static int oxygenAround(ServerLevel level, Player player) {
+        ShelterCoreBlockEntity c = find(level, player);
+        return c == null ? 0 : c.oxygen;
+    }
+
     /** One second of breathing for one person. */
     public static void breathe(ServerLevel level, Player player) {
         ShelterCoreBlockEntity c = find(level, player);
         if (c != null) {
-            c.oxygen = Math.max(0, c.oxygen - 20);
+            c.oxygen = Math.max(0, c.oxygen - 1);
             c.setChanged();
         }
     }
@@ -80,6 +87,7 @@ public class ShelterCoreBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("Floor", NbtUtils.writeBlockPos(floor));
         tag.putInt("Oxygen", oxygen);
+        com.starhaven.data.DataVersions.write(tag);
     }
 
     @Override
@@ -87,5 +95,10 @@ public class ShelterCoreBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         floor = NbtUtils.readBlockPos(tag, "Floor").orElse(worldPosition);
         oxygen = tag.getInt("Oxygen");
+        if (com.starhaven.data.DataVersions.read(tag) < com.starhaven.data.DataVersions.FINITE_OXYGEN) {
+            int before = oxygen;   // ticks of breathing → O₂ units, in proportion to the old 5-minute reserve
+            oxygen = (int) Math.round(com.starhaven.explore.ShelterPackItem.capacity() * Math.min(1.0, before / 6000.0));
+            com.starhaven.data.DataVersions.log("shelter at " + worldPosition.toShortString(), 0, before + " ticks -> " + oxygen + " O2");
+        }
     }
 }

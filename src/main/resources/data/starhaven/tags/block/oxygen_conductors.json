@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:oxygen_generator",
+    "starhaven:habitat_hull",
+    "starhaven:habitat_floor",
+    "starhaven:habitat_light",
+    "starhaven:habitat_port",
+    "starhaven:habitat_glass",
+    "starhaven:airlock_door",
+    "starhaven:deck_plating",
+    "starhaven:habitat_hull_edge",
+    "starhaven:habitat_rib",
+    "starhaven:habitat_wall_panel",
+    "starhaven:habitat_collar",
+    "starhaven:habitat_hazard_frame",
+    "starhaven:habitat_base",
+    "starhaven:habitat_floor_trim",
+    "starhaven:habitat_roof",
+    "starhaven:habitat_ceiling_light",
+    "starhaven:habitat_window",
+    "starhaven:habitat_dome_glass",
+    "starhaven:docking_port",
+    "starhaven:vehicle_charging_pad",
+    "starhaven:oxygen_distributor",
+    "starhaven:oxygen_refill_station",
+    "starhaven:oxygen_pipe",
+    "starhaven:oxygen_storage_tank",
+    "starhaven:large_oxygen_storage_tank"
+  ]
+}

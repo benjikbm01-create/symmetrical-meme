@@ -31,6 +31,7 @@ public final class Starhaven implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        com.starhaven.config.StarhavenConfig.load();
         ModDataComponents.init();
         ModAttachments.init();
         ModBlocks.init();
@@ -49,6 +50,11 @@ public final class Starhaven implements ModInitializer {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
         });
         ServerTickEvents.END_SERVER_TICK.register(com.starhaven.space.Vessels::tick);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(com.starhaven.data.WorldInfo::onServerStarted);
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            ModNetwork.sendBalance(handler.player);
+            com.starhaven.data.Migrations.player(handler.player);
+        });
         LOG.info("Starhaven ready");
     }
 }

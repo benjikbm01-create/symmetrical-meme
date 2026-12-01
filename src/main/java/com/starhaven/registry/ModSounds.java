@@ -46,6 +46,8 @@ public final class ModSounds {
     public static final SoundEvent SHELTER_DEPLOY = register("shelter.deploy");
     public static final SoundEvent MACHINE_EXTRACTOR = register("machine.extractor");
     public static final SoundEvent BEACON_PLACE = register("beacon.place");
+    // Stage 4
+    public static final SoundEvent OXYGEN_REFILL = register("oxygen.refill");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS = registerHolder("music.mars");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS_STORM = registerHolder("music.mars_storm");
     public static final Holder.Reference<SoundEvent> MUSIC_MARS_HABITAT = registerHolder("music.mars_habitat");

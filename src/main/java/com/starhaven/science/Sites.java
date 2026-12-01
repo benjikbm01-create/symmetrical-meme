@@ -115,7 +115,8 @@ public final class Sites {
         int count = state.getValue(DataTerminal.KIND) == com.starhaven.block.InteractiveBlocks.SiteKind.LAB ? 2 : 1;
         level.setBlockAndUpdate(pos, state.setValue(DataTerminal.LOOTED, true));
         ItemStack reward = new ItemStack(data, count);
-        if (reward.is(ModItems.EMERGENCY_SHELTER_PACK)) com.starhaven.survival.Oxygen.setStored(reward, com.starhaven.survival.Oxygen.capacity(reward));
+        // A found shelter pack still holds half its charge: finite loot, one per site.
+        if (reward.is(ModItems.EMERGENCY_SHELTER_PACK)) com.starhaven.explore.ShelterPackItem.setOxygen(reward, com.starhaven.explore.ShelterPackItem.capacity() / 2);
         player.getInventory().placeItemBackInInventory(reward);
         if (com.starhaven.world.Planets.isMars(level)) com.starhaven.advancement.Milestones.award(player, "mars_site");
         int cx = Math.floorDiv(pos.getX(), 16) * 16 + 8, cz = Math.floorDiv(pos.getZ(), 16) * 16 + 8;

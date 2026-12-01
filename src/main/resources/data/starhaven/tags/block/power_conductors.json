@@ -29,6 +29,8 @@
     "starhaven:orbital_crystallizer",
     "starhaven:advanced_solar_panel",
     "starhaven:status_display",
-    "starhaven:vehicle_charging_pad"
+    "starhaven:vehicle_charging_pad",
+    "starhaven:oxygen_distributor",
+    "starhaven:oxygen_refill_station"
   ]
 }

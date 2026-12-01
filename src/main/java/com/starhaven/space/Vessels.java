@@ -199,13 +199,22 @@ public final class Vessels {
                 if (v.stateTicks >= VesselRecord.DESCENT_TICKS) arrive(server, data, v, crew);
             }
         }
-        // Life support while anyone is aboard.
+        // Life support while anyone is aboard (nothing runs while the vessel is empty: no unattended production).
         if (server.getTickCount() % 20 == 0 && !crew.isEmpty()) {
             int before = v.energy;
             v.energy = Math.max(0, v.energy - LIFE_SUPPORT_PER_TICK * 20);
             if (before > 0 && v.energy == 0) {
                 for (ServerPlayer p : crew) {
                     p.displayClientMessage(Component.translatable("message.starhaven.vessel_no_power").withStyle(ChatFormatting.RED), false);
+                    p.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
+                }
+            }
+            electrolyse(v);
+            int airBefore = v.oxygen;
+            if (v.energy > 0) v.oxygen = Math.max(0, v.oxygen - crew.size());   // each person breathes 1 O₂ a second
+            if (airBefore > 0 && v.oxygen == 0) {
+                for (ServerPlayer p : crew) {
+                    p.displayClientMessage(Component.translatable("message.starhaven.vessel_no_air").withStyle(ChatFormatting.RED), false);
                     p.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
                 }
             }
@@ -278,6 +287,51 @@ public final class Vessels {
         v.fuel -= 50;
         v.energy = Math.min(v.stats().energyCapacity(), v.energy + 10_000);
         return Component.translatable("message.starhaven.vessel_generator", String.format("%,d", v.energy)).withStyle(ChatFormatting.GREEN);
+    }
+
+    /** Energy per O₂ unit made aboard, and the onboard electrolyser's rate (units a second). */
+    public static final int ELECTROLYSIS_ENERGY = 40, ELECTROLYSIS_RATE = 10;
+
+    /** The onboard electrolyser: water + energy into breathing air, a few units a second while crew is aboard. */
+    private static void electrolyse(VesselRecord v) {
+        int perWater = com.starhaven.config.StarhavenConfig.WATER_TO_OXYGEN.get();
+        for (int i = 0; i < ELECTROLYSIS_RATE; i++) {
+            if (v.oxygen >= v.oxygenCapacity() || v.energy < ELECTROLYSIS_ENERGY * 4) return;   // keep power for the fans
+            if (v.waterLeft <= 0) {
+                if (v.water <= 0) return;
+                v.water--;
+                v.waterLeft = perWater;
+            }
+            v.waterLeft--;
+            v.energy -= ELECTROLYSIS_ENERGY;
+            v.oxygen++;
+        }
+    }
+
+    /** Engineering console: loads water from the player's inventory into the electrolyser's tank. */
+    public static Component loadWater(ServerPlayer player, VesselRecord v) {
+        int loaded = 0;
+        var inv = player.getInventory();
+        for (int i = 0; i < inv.items.size() && v.water < VesselRecord.WATER_TANK; i++) {
+            ItemStack s = inv.items.get(i);
+            while (v.water < VesselRecord.WATER_TANK) {
+                int value = com.starhaven.machine.OxygenGeneratorBlockEntity.waterValue(s);
+                if (value <= 0 || v.water + value > VesselRecord.WATER_TANK) break;
+                if (s.is(ModItems.WATER_CANISTER)) {
+                    com.starhaven.item.WaterCanisterItem.setWater(s, com.starhaven.item.WaterCanisterItem.water(s) - 1);
+                } else if (s.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
+                    inv.items.set(i, new ItemStack(net.minecraft.world.item.Items.BUCKET));
+                    s = inv.items.get(i);
+                } else {
+                    s.shrink(1);
+                }
+                v.water += value;
+                loaded += value;
+            }
+        }
+        if (loaded == 0) return Component.translatable("message.starhaven.vessel_no_water").withStyle(ChatFormatting.GOLD);
+        SpaceData.get(player.server).touch();
+        return Component.translatable("message.starhaven.vessel_water_loaded", loaded, v.water, VesselRecord.WATER_TANK).withStyle(ChatFormatting.GREEN);
     }
 
     /** The upgrade slots read the vessel's capacity; keep fuel/energy inside it after a change. */

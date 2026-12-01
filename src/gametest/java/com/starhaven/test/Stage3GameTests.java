@@ -225,7 +225,7 @@ public final class Stage3GameTests implements FabricGameTest {
         ((BatteryBlockEntity) h.getBlockEntity(new BlockPos(0, 1, 4))).setStored(30_000);
         AtmosphericProcessorBlockEntity proc = (AtmosphericProcessorBlockEntity) h.getBlockEntity(new BlockPos(1, 1, 4));
         proc.setItem(0, new ItemStack(ModItems.LUNAR_ICE_CRYSTAL, 4));
-        h.runAfterDelay(260, () -> {
+        h.runAfterDelay(320, () -> {
             WaterExtractorBlockEntity ex = (WaterExtractorBlockEntity) h.getBlockEntity(new BlockPos(1, 1, 1));
             check(ex.water() >= 3, "extractor made water from the ice: " + ex.water());
             // the last tick's 30 E is still in the grid pool when we look (it reaches the battery next tick)
@@ -244,13 +244,13 @@ public final class Stage3GameTests implements FabricGameTest {
         BlockPos floor = h.absolutePos(new BlockPos(2, 1, 2));
         player.moveTo(Vec3.atBottomCenterOf(floor));
         ItemStack pack = new ItemStack(ModItems.EMERGENCY_SHELTER_PACK);
-        ShelterPackItem.setOxygen(pack, 3000);
+        ShelterPackItem.setOxygen(pack, 450);
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pack);
         pack.use(h.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
         check(h.getLevel().getBlockState(floor.offset(2, 1, 0)).is(ModBlocks.SHELTER_WALL), "membrane wall");
         check(h.getLevel().getBlockState(floor.offset(0, 4, 0)).is(ModBlocks.SHELTER_WALL), "membrane roof");
         var core = (ShelterCoreBlockEntity) h.getLevel().getBlockEntity(floor.offset(1, 0, 1));
-        check(core != null && core.oxygen() == 3000, "core holds the pack's oxygen");
+        check(core != null && core.oxygen() == 450, "core holds the pack's oxygen: " + (core == null ? -1 : core.oxygen()));
         check(ShelterCoreBlockEntity.shelters(h.getLevel(), player), "standing inside counts as sheltered");
         core.pack(h.getLevel(), player);
         check(!h.getLevel().getBlockState(floor.offset(2, 1, 0)).is(ModBlocks.SHELTER_WALL), "membrane gone when packed");

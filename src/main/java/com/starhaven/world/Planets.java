@@ -5,11 +5,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
-/** The places of the inner solar system (Earth, the Moon, Mars and their orbits), their environments, and the fuel and
- * time every journey costs. */
+/** The places of the solar system (Earth and the Moon, Mars, Mercury, Venus, the asteroid belt, Jupiter and Europa,
+ * Saturn, Titan and Enceladus), their environments, and the fuel and time every journey costs. */
 public final class Planets {
 
     public static final ResourceKey<Level> MOON_KEY = key("moon");
@@ -20,16 +21,52 @@ public final class Planets {
     /** Where the walkable interiors of large vessels live (one cell per vessel). Not a destination. */
     public static final ResourceKey<Level> INTERIORS_KEY = key("vessel_interiors");
 
-    public static final Planet EARTH = new Planet("earth", "earth", false, Level.OVERWORLD, true, 1.0, 100, 0x3D7FD1);
-    public static final Planet EARTH_ORBIT = new Planet("earth_orbit", "earth", true, EARTH_ORBIT_KEY, false, 0.0, 140, 0x7FC4F0);
-    public static final Planet MOON = new Planet("moon", "moon", false, MOON_KEY, false, 0.165, 150, 0xB8BDC4);
-    public static final Planet LUNAR_ORBIT = new Planet("lunar_orbit", "moon", true, LUNAR_ORBIT_KEY, false, 0.0, 150, 0xD9DCE0);
+    // Stage 4
+    public static final ResourceKey<Level> MERCURY_KEY = key("mercury");
+    public static final ResourceKey<Level> VENUS_KEY = key("venus");
+    public static final ResourceKey<Level> ASTEROID_BELT_KEY = key("asteroid_belt");
+    public static final ResourceKey<Level> JUPITER_ORBIT_KEY = key("jupiter_orbit");
+    public static final ResourceKey<Level> EUROPA_KEY = key("europa");
+    public static final ResourceKey<Level> SATURN_ORBIT_KEY = key("saturn_orbit");
+    public static final ResourceKey<Level> TITAN_KEY = key("titan");
+    public static final ResourceKey<Level> ENCELADUS_KEY = key("enceladus");
+
+    public static final Planet EARTH = new Planet("earth", "earth", false, Level.OVERWORLD, true, 1.0, 100, 0x3D7FD1, "earth", 1.0);
+    public static final Planet EARTH_ORBIT = new Planet("earth_orbit", "earth", true, EARTH_ORBIT_KEY, false, 0.0, 140, 0x7FC4F0, "earth", 1.0);
+    public static final Planet MOON = new Planet("moon", "moon", false, MOON_KEY, false, 0.165, 150, 0xB8BDC4, "earth", 1.0);
+    public static final Planet LUNAR_ORBIT = new Planet("lunar_orbit", "moon", true, LUNAR_ORBIT_KEY, false, 0.0, 150, 0xD9DCE0, "earth", 1.0);
 
     /** Mars: 0.38 g, a thin unbreathable CO2 atmosphere, weaker sunlight (43 % of Earth's) and dust storms. */
-    public static final Planet MARS = new Planet("mars", "mars", false, MARS_KEY, false, 0.38, 65, 0xC1663B);
-    public static final Planet MARS_ORBIT = new Planet("mars_orbit", "mars", true, MARS_ORBIT_KEY, false, 0.0, 90, 0xE09A6E);
+    public static final Planet MARS = new Planet("mars", "mars", false, MARS_KEY, false, 0.38, 65, 0xC1663B, "mars", 1.52);
+    public static final Planet MARS_ORBIT = new Planet("mars_orbit", "mars", true, MARS_ORBIT_KEY, false, 0.0, 90, 0xE09A6E, "mars", 1.52);
 
-    public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT);
+    /** Mercury: airless, cratered, a Sun three times wider than Earth's; scorching by day, frozen in shadowed valleys. */
+    public static final Planet MERCURY = new Planet("mercury", "mercury", false, MERCURY_KEY, false, 0.38, 450, 0x9C8F86, "mercury", 0.39,
+        EnumSet.of(Planet.Hazard.HEAT, Planet.Hazard.RADIATION));
+    /** Venus: crushing, scorching, acidic air under a permanent amber overcast. Only reachable in a pressure hull. */
+    public static final Planet VENUS = new Planet("venus", "venus", false, VENUS_KEY, false, 0.9, 30, 0xE3B96A, "venus", 0.72,
+        EnumSet.of(Planet.Hazard.HEAT, Planet.Hazard.PRESSURE, Planet.Hazard.CORROSION, Planet.Hazard.DARK));
+    /** The asteroid belt: drifting rock, ice and metal in near-zero gravity; ships moor beside a large asteroid. */
+    public static final Planet ASTEROID_BELT = new Planet("asteroid_belt", "asteroid_belt", false, ASTEROID_BELT_KEY, false, 0.04, 14, 0x8D8378,
+        "belt", 2.7, EnumSet.noneOf(Planet.Hazard.class));
+    /** Jupiter orbit: no surface; stations, observation and radiation research above the cloud bands. */
+    public static final Planet JUPITER_ORBIT = new Planet("jupiter_orbit", "jupiter", true, JUPITER_ORBIT_KEY, false, 0.0, 4, 0xD8A877, "jupiter", 5.2,
+        EnumSet.of(Planet.Hazard.RADIATION));
+    /** Europa: an ice shell over a dark ocean, Jupiter filling the sky. */
+    public static final Planet EUROPA = new Planet("europa", "europa", false, EUROPA_KEY, false, 0.13, 4, 0xD9CFC0, "jupiter", 5.2,
+        EnumSet.of(Planet.Hazard.COLD, Planet.Hazard.RADIATION));
+    /** Saturn orbit: the rings below, the staging point of the outer system. */
+    public static final Planet SATURN_ORBIT = new Planet("saturn_orbit", "saturn", true, SATURN_ORBIT_KEY, false, 0.0, 2, 0xE5CD94, "saturn", 9.5);
+    /** Titan: amber haze over dark dunes and methane lakes; a thick, cold, unbreathable nitrogen atmosphere. */
+    public static final Planet TITAN = new Planet("titan", "titan", false, TITAN_KEY, false, 0.14, 1, 0xD49A4A, "saturn", 9.5,
+        EnumSet.of(Planet.Hazard.COLD, Planet.Hazard.DARK));
+    /** Enceladus: blinding white ice, blue fissures and geysers; almost no gravity. */
+    public static final Planet ENCELADUS = new Planet("enceladus", "enceladus", false, ENCELADUS_KEY, false, 0.05, 2, 0xF2F6F8, "saturn", 9.5,
+        EnumSet.of(Planet.Hazard.COLD));
+
+    /** Order matters: the first six index the Stage 1–3 fuel and distance tables. */
+    public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT,
+        MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS);
 
     private Planets() {}
 
@@ -75,14 +112,28 @@ public final class Planets {
         return ALL.indexOf(p);
     }
 
-    /** The surface below an orbit (or the place itself for a surface). */
+    /** The surface below an orbit (or the place itself for a surface). Gas giants have none: their largest
+     *  landable moon stands in (a ship that cannot dock in Jupiter orbit comes down on Europa). */
     public static Planet surfaceOf(Planet p) {
+        if (p == JUPITER_ORBIT) return EUROPA;
+        if (p == SATURN_ORBIT) return TITAN;
         return ALL.stream().filter(q -> !q.orbit() && q.body().equals(p.body())).findFirst().orElse(EARTH);
     }
 
-    /** The orbit around a body. */
+    /** The orbit around a body (moons of a gas giant use the giant's orbit, the system's staging point). */
     public static Planet orbitOf(Planet p) {
-        return ALL.stream().filter(q -> q.orbit() && q.body().equals(p.body())).findFirst().orElse(EARTH_ORBIT);
+        Optional<Planet> own = ALL.stream().filter(q -> q.orbit() && q.body().equals(p.body())).findFirst();
+        if (own.isPresent()) return own.get();
+        return ALL.stream().filter(q -> q.orbit() && q.system().equals(p.system())).findFirst().orElse(EARTH_ORBIT);
+    }
+
+    /** The places of the same planetary system. */
+    public static List<Planet> inSystem(String system) {
+        return ALL.stream().filter(p -> p.system().equals(system)).toList();
+    }
+
+    public static boolean has(Level level, Planet.Hazard hazard) {
+        return of(level.dimension()).map(p -> p.has(hazard)).orElse(false);
     }
 
     public static boolean isMars(Level level) {
@@ -116,16 +167,84 @@ public final class Planets {
     };
 
     public static int fuelCost(Planet from, Planet to) {
-        return FUEL[index(from)][index(to)];
+        int a = index(from), b = index(to);
+        if (a < FUEL.length && b < FUEL.length) return FUEL[a][b];
+        if (a == b) return -1;
+        return climb(from) + transfer(from, to) + descent(to);
+    }
+
+    /** Leaving a surface for open space (an orbit costs nothing to leave). Thick or heavy worlds cost more. */
+    static int climb(Planet p) {
+        if (p.orbit()) return 0;
+        return switch (p.id()) {
+            case "earth" -> 400;
+            case "moon" -> 120;
+            case "mars" -> 450;
+            case "mercury" -> 300;
+            case "venus" -> 1600;      // thick atmosphere, nearly Earth's gravity
+            case "asteroid_belt" -> 20;
+            case "europa" -> 110;
+            case "titan" -> 260;       // thick air, low gravity
+            case "enceladus" -> 30;
+            default -> 200;
+        };
+    }
+
+    /** Coming down onto a surface (aerobraking makes atmospheric worlds cheap — with a Heat Shield). */
+    static int descent(Planet p) {
+        if (p.orbit()) return 0;
+        return switch (p.id()) {
+            case "earth" -> 120;
+            case "moon" -> 80;
+            case "mars" -> 250;
+            case "mercury" -> 220;
+            case "venus" -> 180;
+            case "asteroid_belt" -> 20;
+            case "europa" -> 90;
+            case "titan" -> 70;
+            case "enceladus" -> 30;
+            default -> 150;
+        };
+    }
+
+    /**
+     * Between systems: the farther apart two orbits are around the Sun, the more the transfer costs (a gentle curve,
+     * so the outer planets are reachable with staging rather than impossible). Inside one system: a short hop.
+     */
+    static int transfer(Planet from, Planet to) {
+        if (from.system().equals(to.system())) return 160;
+        double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
+        return (int) Math.round(700 + 1900 * d);
     }
 
     public static long distanceKm(Planet from, Planet to) {
-        return DISTANCE_KM[index(from)][index(to)];
+        int a = index(from), b = index(to);
+        if (a < DISTANCE_KM.length && b < DISTANCE_KM.length) return DISTANCE_KM[a][b];
+        if (from.system().equals(to.system())) {
+            return from.body().equals(to.body()) ? 300 : moonDistanceKm(from.body()) + moonDistanceKm(to.body());
+        }
+        return Math.round(Math.abs(to.au() - from.au()) * 149_600_000L);
     }
 
-    /** Ticks spent in the transit sequence (between departure and arrival): short hops within one body's system. */
+    /** Distance of a moon from its planet (0 for the planet itself). */
+    private static long moonDistanceKm(String body) {
+        return switch (body) {
+            case "moon" -> 384_400;
+            case "europa" -> 671_000;
+            case "titan" -> 1_222_000;
+            case "enceladus" -> 238_000;
+            default -> 0;
+        };
+    }
+
+    /** Ticks spent in the transit sequence (between departure and arrival): short hops within one system, longer
+     *  crossings the farther the systems are apart — but never more than half a minute. */
     public static int transitTicks(Planet from, Planet to) {
         if (from.body().equals(to.body())) return 80;
-        return from.body().equals("mars") || to.body().equals("mars") ? 400 : 160;
+        if (from.system().equals(to.system())) return 160;
+        int a = index(from), b = index(to);
+        if (a < FUEL.length && b < FUEL.length) return from.body().equals("mars") || to.body().equals("mars") ? 400 : 160;
+        double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
+        return (int) Math.min(600, Math.round(300 + 180 * d));
     }
 }

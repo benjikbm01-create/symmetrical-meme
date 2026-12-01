@@ -79,6 +79,20 @@ public final class FabricatorRecipes {
         add("oxygen_generator", Category.ELECTRONICS, ModItems.OXYGEN_GENERATOR, 1, null,
             p(Items.IRON_INGOT, 4), p(Items.COPPER_INGOT, 2), p(Items.GLASS, 1), p(ModItems.CIRCUIT_BOARD, 1));
 
+        // Stage 4: oxygen infrastructure (early game: every part is made from Earth materials)
+        add("oxygen_pipe", Category.ELECTRONICS, ModItems.OXYGEN_PIPE, 8, null,
+            p(Items.COPPER_INGOT, 3), p(Items.IRON_INGOT, 1));
+        add("oxygen_storage_tank", Category.ELECTRONICS, ModItems.OXYGEN_STORAGE_TANK, 1, null,
+            p(Items.IRON_INGOT, 8), p(Items.COPPER_INGOT, 2), p(Items.GLASS, 1));
+        add("large_oxygen_storage_tank", Category.ELECTRONICS, ModItems.LARGE_OXYGEN_STORAGE_TANK, 1, "ilmenite",
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.OXYGEN_STORAGE_TANK, 1), p(Items.COPPER_INGOT, 2));
+        add("oxygen_distributor", Category.ELECTRONICS, ModItems.OXYGEN_DISTRIBUTOR, 1, null,
+            p(Items.IRON_INGOT, 4), p(Items.COPPER_INGOT, 2), p(Items.REDSTONE, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        add("oxygen_refill_station", Category.ELECTRONICS, ModItems.OXYGEN_REFILL_STATION, 1, null,
+            p(Items.IRON_INGOT, 4), p(Items.COPPER_INGOT, 3), p(Items.GLASS_PANE, 1), p(ModItems.CIRCUIT_BOARD, 1));
+        add("oxygen_candle", Category.SURVIVAL, ModItems.OXYGEN_CANDLE, 2, null,
+            p(Items.IRON_INGOT, 1), p(Items.GUNPOWDER, 1), p(Items.REDSTONE, 2));
+
         // Habitat
         add("structural_panel", Category.HABITAT, ModItems.STRUCTURAL_PANEL, 2, null,
             p(Items.IRON_INGOT, 3));
@@ -138,6 +152,10 @@ public final class FabricatorRecipes {
         // Equipment: suit modules
         add("suit_oxygen_reserve", Category.EQUIPMENT, ModItems.SUIT_OXYGEN_RESERVE, 1, life,
             p(ModItems.TITANIUM_INGOT, 4), p(Items.COPPER_INGOT, 2), p(ModItems.OXYGEN_TANK, 1));
+        add("suit_life_support", Category.EQUIPMENT, ModItems.SUIT_LIFE_SUPPORT, 1, deep,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.PHOTONIC_CRYSTAL, 2), p(ModItems.HIGH_CAPACITY_OXYGEN_TANK, 1), p(ModItems.CIRCUIT_BOARD, 2));
+        add("upgrade_oxygen_tanks", Category.SPACECRAFT, ModItems.UPGRADE_OXYGEN_TANKS, 1, life,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.OXYGEN_TANK, 2), p(Items.COPPER_INGOT, 4));
         add("suit_thermal_lining", Category.EQUIPMENT, ModItems.SUIT_THERMAL_LINING, 1, geology,
             Part.tag(ItemTags.WOOL, 6, Component.translatable("fabricator.starhaven.any_wool")), p(ModItems.TITANIUM_INGOT, 2), p(Items.COPPER_INGOT, 2));
         add("suit_radiation_shielding", Category.EQUIPMENT, ModItems.SUIT_RADIATION_SHIELDING, 1, "observation_earth",

@@ -40,6 +40,11 @@
     "starhaven:garage_console",
     "starhaven:survey_beacon",
     "starhaven:lab_bench",
-    "starhaven:equipment_rack"
+    "starhaven:equipment_rack",
+    "starhaven:oxygen_pipe",
+    "starhaven:oxygen_storage_tank",
+    "starhaven:large_oxygen_storage_tank",
+    "starhaven:oxygen_distributor",
+    "starhaven:oxygen_refill_station"
   ]
 }

@@ -25,6 +25,9 @@ public final class ClientState {
     /** Environment flags from the server (see SurvivalTicker.FLAG_*) and the radiation dose. */
     public static int envFlags;
     public static int radiation;
+    /** O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter) and its capacity; -1 if none. */
+    public static int supply = -1;
+    public static int supplyCapacity;
     /** Status of the vessel the player is aboard (null when not aboard). */
     public static net.minecraft.nbt.CompoundTag vessel;
     public static long vesselSeen;

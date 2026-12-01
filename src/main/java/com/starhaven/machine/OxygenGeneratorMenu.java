@@ -11,21 +11,29 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 public class OxygenGeneratorMenu extends AbstractContainerMenu {
 
+    public static final int BUTTON_TOGGLE = 0;
+
     private final Container container;
     private final ContainerData data;
+    @Nullable private final OxygenGeneratorBlockEntity generator;
 
     public OxygenGeneratorMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(1), new SimpleContainerData(5));
+        this(id, inventory, new SimpleContainer(2), new SimpleContainerData(15), null);
     }
 
-    public OxygenGeneratorMenu(int id, Inventory inventory, Container container, ContainerData data) {
+    public OxygenGeneratorMenu(int id, Inventory inventory, Container container, ContainerData data, @Nullable OxygenGeneratorBlockEntity generator) {
         super(ModMenus.OXYGEN_GENERATOR, id);
         this.container = container;
         this.data = data;
-        addSlot(new Slot(container, 0, 26, 48) {
+        this.generator = generator;
+        addSlot(new Slot(container, OxygenGeneratorBlockEntity.SLOT_WATER, 17, 30) {
+            @Override public boolean mayPlace(ItemStack stack) { return OxygenGeneratorBlockEntity.acceptsWater(stack); }
+        });
+        addSlot(new Slot(container, OxygenGeneratorBlockEntity.SLOT_TANK, 17, 74) {
             @Override public boolean mayPlace(ItemStack stack) { return Oxygen.capacity(stack) > 0; }
             @Override public int getMaxStackSize() { return 1; }
         });
@@ -37,13 +45,28 @@ public class OxygenGeneratorMenu extends AbstractContainerMenu {
         return data.get(i);
     }
 
+    /** A value the block entity split into two 15-bit data slots. */
+    public int wide(int low) {
+        return data.get(low) | (data.get(low + 1) << 15);
+    }
+
     public ItemStack tank() {
-        return slots.get(0).getItem();
+        return slots.get(1).getItem();
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id == BUTTON_TOGGLE && generator != null) {
+            generator.toggle();
+            return true;
+        }
+        return false;
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return MenuSlots.quickMove(this, this::moveItemStackTo, index, 1, s -> Oxygen.capacity(s) > 0 ? 0 : -1);
+        return MenuSlots.quickMove(this, this::moveItemStackTo, index, 2,
+            s -> OxygenGeneratorBlockEntity.acceptsWater(s) ? 0 : Oxygen.capacity(s) > 0 ? 1 : -1);
     }
 
     @Override

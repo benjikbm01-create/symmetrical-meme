@@ -49,7 +49,7 @@ import java.util.Set;
  * drain, charging, cargo, upgrades — happens on the server. One entity, one authoritative copy: packing a vehicle into
  * a transport crate removes the entity and the crate carries its full state.
  */
-public abstract class VehicleEntity extends Entity implements CockpitVehicle, HasCustomInventoryScreen, MenuProvider {
+public abstract class VehicleEntity extends Entity implements CockpitVehicle, HasCustomInventoryScreen, MenuProvider, com.starhaven.oxygen.OxygenReservoir {
 
     public static final int MAX_CARGO = 27;
     public static final int UPGRADE_SLOTS = 3;
@@ -58,6 +58,8 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
     private static final EntityDataAccessor<Integer> UPGRADES = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LIGHTS = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> CHARGING = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
+    /** Cab air (O₂ units): filled at a charging pad on an oxygen network or from a poured tank, never by itself. */
+    private static final EntityDataAccessor<Integer> OXYGEN = SynchedEntityData.defineId(VehicleEntity.class, EntityDataSerializers.INT);
 
     protected final SimpleContainer cargo = new SimpleContainer(MAX_CARGO) {
         @Override
@@ -114,6 +116,36 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         builder.define(UPGRADES, 0);
         builder.define(LIGHTS, true);
         builder.define(CHARGING, 0);
+        builder.define(OXYGEN, 0);
+    }
+
+    /** Cab air capacity: rover 30 min, exosuit 20 min (server config). */
+    public int baseOxygen() {
+        return kind() == 0 ? com.starhaven.config.StarhavenConfig.ROVER.get() : com.starhaven.config.StarhavenConfig.EXOSUIT.get();
+    }
+
+    @Override
+    public int oxygen() {
+        return entityData.get(OXYGEN);
+    }
+
+    @Override
+    public int oxygenCapacity() {
+        return baseOxygen();
+    }
+
+    @Override
+    public int takeOxygen(int amount) {
+        int t = Math.max(0, Math.min(amount, oxygen()));
+        if (t > 0) entityData.set(OXYGEN, oxygen() - t);
+        return t;
+    }
+
+    @Override
+    public int putOxygen(int amount) {
+        int a = Math.max(0, Math.min(amount, oxygenCapacity() - oxygen()));
+        if (a > 0) entityData.set(OXYGEN, oxygen() + a);
+        return a;
     }
 
     public int energy() {
@@ -191,9 +223,9 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         return add;
     }
 
-    /** The cab holds air while anyone is inside and the battery has charge. */
+    /** The cab holds air while the battery runs the fans and the reservoir has oxygen. */
     public boolean lifeSupport() {
-        return energy() > 0;
+        return energy() > 0 && oxygen() > 0;
     }
 
     @Nullable
@@ -207,6 +239,13 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
+        if (com.starhaven.survival.Oxygen.capacity(held) > 0 && !hasPassenger(player)) {
+            int moved = com.starhaven.oxygen.OxygenTransfers.pour(held, this);
+            if (moved > 0) com.starhaven.registry.ModSounds.play(level(), blockPosition(), com.starhaven.registry.ModSounds.OXYGEN_REFILL, 0.6f, 1.2f);
+            player.displayClientMessage(Component.translatable(moved > 0 ? "message.starhaven.poured_vehicle" : "message.starhaven.poured_none",
+                moved, String.format("%,d", oxygen()), String.format("%,d", oxygenCapacity())).withStyle(moved > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
+            return InteractionResult.CONSUME;
+        }
         if (held.is(ModItems.PORTABLE_POWER_CELL)) {
             int added = charge(PowerCellItem.ENERGY, false);
             if (added > 0 && !player.getAbilities().instabuild) held.shrink(1);
@@ -427,6 +466,12 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         refreshUpgrades();
         setEnergy(tag.getInt("Energy"));
         if (tag.contains("Lights")) entityData.set(LIGHTS, tag.getBoolean("Lights"));
+        if (com.starhaven.data.DataVersions.read(tag) < com.starhaven.data.DataVersions.FINITE_OXYGEN) {
+            entityData.set(OXYGEN, oxygenCapacity() / 2);   // cabs had endless air before Stage 4: half full, once
+            com.starhaven.data.DataVersions.log("vehicle " + getUUID(), 0, "cab reservoir initialised to " + oxygen() + " O2");
+        } else {
+            entityData.set(OXYGEN, Math.max(0, tag.getInt("Oxygen")));
+        }
     }
 
     @Override
@@ -435,6 +480,8 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         tag.put("Upgrades", writeSlots(upgrades));
         tag.putInt("Energy", energy());
         tag.putBoolean("Lights", headlights());
+        tag.putInt("Oxygen", oxygen());
+        com.starhaven.data.DataVersions.write(tag);
     }
 
     private ListTag writeSlots(SimpleContainer c) {

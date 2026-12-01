@@ -58,7 +58,7 @@ import java.util.Map;
  * State lives on this entity only (fuel, cargo, upgrades, hull, landing sites), so it can never be duplicated; when it
  * travels to another dimension the old entity is removed and a single copy continues there.
  */
-public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicle {
+public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicle, com.starhaven.oxygen.OxygenReservoir {
 
     /** Stage 1 constant kept for compatibility: the Skylark's base fuel capacity. */
     public static final int FUEL_CAPACITY = 1_000;
@@ -76,6 +76,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private static final EntityDataAccessor<Integer> FUEL = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> DESTINATION = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Integer> CONDITION = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
+    /** Breathing air in the cabin (O₂ units). Never refills by itself: docks, refill networks and poured tanks fill it. */
+    private static final EntityDataAccessor<Integer> OXYGEN = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
 
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
@@ -107,6 +109,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         builder.define(FUEL, 0);
         builder.define(DESTINATION, "");
         builder.define(CONDITION, 100);
+        builder.define(OXYGEN, 0);
     }
 
     // ------------------------------------------------------------------ accessors
@@ -139,6 +142,32 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     public int condition() {
         return entityData.get(CONDITION);
+    }
+
+    // ------------------------------------------------------------------ cabin air
+
+    @Override
+    public int oxygen() {
+        return entityData.get(OXYGEN);
+    }
+
+    @Override
+    public int oxygenCapacity() {
+        return stats().oxygenCapacity();
+    }
+
+    @Override
+    public int takeOxygen(int amount) {
+        int t = Math.max(0, Math.min(amount, oxygen()));
+        if (t > 0) entityData.set(OXYGEN, oxygen() - t);
+        return t;
+    }
+
+    @Override
+    public int putOxygen(int amount) {
+        int a = Math.max(0, Math.min(amount, oxygenCapacity() - oxygen()));
+        if (a > 0) entityData.set(OXYGEN, oxygen() + a);
+        return a;
     }
 
     public void setCondition(int value) {
@@ -192,6 +221,13 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
         ItemStack held = player.getItemInHand(hand);
+        if (com.starhaven.survival.Oxygen.capacity(held) > 0 && !hasPassenger(player)) {
+            int moved = com.starhaven.oxygen.OxygenTransfers.pour(held, this);
+            if (moved > 0) ModSounds.play(level(), blockPosition(), ModSounds.OXYGEN_REFILL, 0.6f, 1.2f);
+            player.displayClientMessage(Component.translatable(moved > 0 ? "message.starhaven.poured_ship" : "message.starhaven.poured_none",
+                moved, String.format("%,d", oxygen()), String.format("%,d", oxygenCapacity())).withStyle(moved > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD), true);
+            return InteractionResult.CONSUME;
+        }
         if (held.is(ModItems.REPAIR_KIT) && state() == State.LANDED) {
             if (condition() >= 100) {
                 player.displayClientMessage(Component.translatable("message.starhaven.hull_full").withStyle(ChatFormatting.GREEN), true);
@@ -541,6 +577,13 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         readSlots(tag.getList("Cargo", 10), cargo);
         readSlots(tag.getList("Upgrades", 10), upgrades);
         setFuel(tag.getInt("Fuel")); // after the upgrades (capacity)
+        if (com.starhaven.data.DataVersions.read(tag) < com.starhaven.data.DataVersions.FINITE_OXYGEN) {
+            // Ships from before Stage 4 had no reservoir: start them half full, once (no fatal surprise mid-trip).
+            entityData.set(OXYGEN, oxygenCapacity() / 2);
+            com.starhaven.data.DataVersions.log("ship " + getUUID(), 0, "cabin reservoir initialised to " + oxygen() + " O2");
+        } else {
+            entityData.set(OXYGEN, Math.max(0, tag.getInt("Oxygen")));
+        }
         groundPos = new Vec3(tag.getDouble("GroundX"), tag.getDouble("GroundY"), tag.getDouble("GroundZ"));
         transitTicks = tag.getInt("TransitTicks");
         dockedAt = tag.contains("DockedAt") ? tag.getInt("DockedAt") : -1;
@@ -581,6 +624,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Fuel", fuel());
+        tag.putInt("Oxygen", oxygen());
+        com.starhaven.data.DataVersions.write(tag);
         tag.putString("Destination", entityData.get(DESTINATION));
         tag.putInt("Condition", condition());
         CompoundTag sites = new CompoundTag();

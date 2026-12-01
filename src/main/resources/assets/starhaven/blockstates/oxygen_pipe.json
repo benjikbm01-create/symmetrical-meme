@@ -1,0 +1,75 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 0,
+        "y": 0,
+        "uvlock": false
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 0,
+        "y": 90,
+        "uvlock": false
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 0,
+        "y": 180,
+        "uvlock": false
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 0,
+        "y": 270,
+        "uvlock": false
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 270,
+        "y": 0,
+        "uvlock": false
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "starhaven:block/oxygen_pipe_arm",
+        "x": 90,
+        "y": 0,
+        "uvlock": false
+      }
+    }
+  ]
+}

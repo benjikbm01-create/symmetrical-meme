@@ -52,6 +52,15 @@ public final class ModBlockEntities {
     public static final BlockEntityType<com.starhaven.explore.ShelterCoreBlockEntity> SHELTER_CORE = type("shelter_core",
         com.starhaven.explore.ShelterCoreBlockEntity::new, ModBlocks.SHELTER_CORE);
 
+    // Stage 4: oxygen
+    public static final BlockEntityType<com.starhaven.oxygen.OxygenStorageBlockEntity> OXYGEN_STORAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+        Starhaven.id("oxygen_storage_tank"), BlockEntityType.Builder.of(com.starhaven.oxygen.OxygenStorageBlockEntity::new,
+            ModBlocks.OXYGEN_STORAGE_TANK, ModBlocks.LARGE_OXYGEN_STORAGE_TANK).build(null));
+    public static final BlockEntityType<com.starhaven.oxygen.OxygenDistributorBlockEntity> OXYGEN_DISTRIBUTOR = type("oxygen_distributor",
+        com.starhaven.oxygen.OxygenDistributorBlockEntity::new, ModBlocks.OXYGEN_DISTRIBUTOR);
+    public static final BlockEntityType<com.starhaven.oxygen.OxygenRefillStationBlockEntity> OXYGEN_REFILL_STATION = type("oxygen_refill_station",
+        com.starhaven.oxygen.OxygenRefillStationBlockEntity::new, ModBlocks.OXYGEN_REFILL_STATION);
+
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> type(String name,
             BlockEntityType.BlockEntitySupplier<T> factory, net.minecraft.world.level.block.Block block) {
         return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id(name), BlockEntityType.Builder.of(factory, block).build(null));

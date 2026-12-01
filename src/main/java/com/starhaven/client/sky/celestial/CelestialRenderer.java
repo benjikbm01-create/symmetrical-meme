@@ -629,11 +629,12 @@ public final class CelestialRenderer {
         if (md != null) BufferUploader.drawWithShader(md);
     }
 
-    /** First use of a sky texture: smooth (linear) filtering and wrapping, so big planets are not pixel mosaics. */
+    /** First use of a sky texture: smooth (linear) filtering and wrapping, so big planets are not pixel mosaics —
+     *  except the stylized pixel-art textures (file names starting {@code px_}), which keep crisp pixels. */
     static void prepare(ResourceLocation id) {
         if (PREPARED.contains(id)) return;
         AbstractTexture t = Minecraft.getInstance().getTextureManager().getTexture(id);
-        t.setFilter(true, false);
+        t.setFilter(!id.getPath().contains("/px_"), false);
         RenderSystem.bindTexture(t.getId());
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL11.GL_REPEAT);
         GlStateManager._texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T,

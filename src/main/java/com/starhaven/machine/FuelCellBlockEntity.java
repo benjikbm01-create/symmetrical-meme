@@ -56,7 +56,7 @@ public class FuelCellBlockEntity extends ProcessMachine {
             status = "working";
         } else if (needed && accepts(items.get(0))) {
             items.get(0).shrink(1);
-            burning = TICKS;
+            burning = TICKS - 1;    // this tick plus 199 more: exactly TICKS ticks of output (6,000 E)
             output = OUTPUT;
             status = "working";
         } else {

@@ -61,8 +61,8 @@ public final class Stage3Events {
         });
     }
 
-    /** Called each second from the survival tick for players in breathable air. */
+    /** Called each second from the survival tick for players in breathable air. (Stage 4: shelter packs no longer
+     *  refill by themselves; they are charged at a Suit Refill Station.) */
     public static void breathable(ServerPlayer player) {
-        ShelterPackItem.refill(player);
     }
 }

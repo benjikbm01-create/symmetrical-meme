@@ -110,7 +110,7 @@ public final class Travel {
 
     private static Option option(Ship ship, Destination dest, Kind kind, Component name, Planet p, int depot, @Nullable Component problem) {
         int cost = fuelCost(ship.stats(), ship.here(), p);
-        if (problem == null) problem = marsProblem(ship, p, kind, cost);
+        if (problem == null) problem = routeProblem(ship, p, kind, cost);
         if (problem == null) problem = shipProblem(ship, cost);
         if (problem == null && kind == Kind.NEW_STATION && ship.stats().ship() == ShipClass.WAYFARER) {
             problem = Component.translatable("nav.starhaven.found_with_shuttle");
@@ -119,18 +119,40 @@ public final class Travel {
     }
 
     /**
-     * What a Mars journey needs beyond fuel: the course (Deep-Space Navigation research), a ship that can carry the
-     * fuel at all, and a Heat Shield to come down through Mars' atmosphere. Explained in the navigation computer.
+     * What a journey needs beyond fuel, explained in the navigation computer:
+     * <ul>
+     *   <li>leaving the Earth–Moon system: the course (Deep-Space Navigation research);</li>
+     *   <li>Mercury and Venus, close to the Sun: Thermal Shielding;</li>
+     *   <li>the Jupiter system's radiation belts: Radiation Shielding; Jupiter and Saturn: the Deep-Space Drive;</li>
+     *   <li>landing through an atmosphere (Mars, Titan, Venus): a Heat Shield; Venus' surface: a Pressure Hull;</li>
+     *   <li>a ship that can carry the fuel at all (else: a Fuel Pod, a bigger ship, or staging through an orbit).</li>
+     * </ul>
      */
     @Nullable
-    private static Component marsProblem(Ship ship, Planet p, Kind kind, int cost) {
-        boolean toMars = p.body().equals("mars") && !ship.here().body().equals("mars");
-        if (toMars && !ship.deepSpace()) return Component.translatable("nav.starhaven.mars_needs_research");
-        if (toMars && cost > ship.stats().fuelCapacity()) {
-            return Component.translatable("nav.starhaven.mars_out_of_range", cost, ship.stats().fuelCapacity());
+    private static Component routeProblem(Ship ship, Planet p, Kind kind, int cost) {
+        boolean leaving = !p.system().equals(ship.here().system());
+        boolean deepSpace = leaving && !(p.system().equals("earth") && ship.here().system().equals("earth"));
+        if (deepSpace && !ship.deepSpace()) {
+            return Component.translatable(p.body().equals("mars") ? "nav.starhaven.mars_needs_research" : "nav.starhaven.needs_research", p.displayName());
         }
-        if (p == Planets.MARS && kind == Kind.SURFACE && !ship.stats().has(Upgrade.HEAT_SHIELD)) {
-            return Component.translatable("nav.starhaven.mars_needs_heat_shield");
+        if (leaving && (p.system().equals("mercury") || p.system().equals("venus")) && !ship.stats().has(Upgrade.THERMAL_SHIELDING)) {
+            return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.THERMAL_SHIELDING.item().getDescription());
+        }
+        if (leaving && (p.system().equals("jupiter") || p.system().equals("saturn")) && !ship.stats().has(Upgrade.DEEP_SPACE_DRIVE)) {
+            return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.DEEP_SPACE_DRIVE.item().getDescription());
+        }
+        if (leaving && p.system().equals("jupiter") && !ship.stats().has(Upgrade.RADIATION_SHIELDING)) {
+            return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.RADIATION_SHIELDING.item().getDescription());
+        }
+        if (cost > ship.stats().fuelCapacity()) {
+            return Component.translatable(p.body().equals("mars") ? "nav.starhaven.mars_out_of_range" : "nav.starhaven.out_of_range",
+                cost, ship.stats().fuelCapacity());
+        }
+        if (kind == Kind.SURFACE && (p == Planets.MARS || p == Planets.TITAN || p == Planets.VENUS) && !ship.stats().has(Upgrade.HEAT_SHIELD)) {
+            return Component.translatable(p == Planets.MARS ? "nav.starhaven.mars_needs_heat_shield" : "nav.starhaven.needs_heat_shield", p.displayName());
+        }
+        if (kind == Kind.SURFACE && p == Planets.VENUS && !ship.stats().has(Upgrade.PRESSURE_HULL)) {
+            return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.PRESSURE_HULL.item().getDescription());
         }
         return null;
     }

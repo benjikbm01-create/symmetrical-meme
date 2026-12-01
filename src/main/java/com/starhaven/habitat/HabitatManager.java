@@ -29,8 +29,10 @@ import java.util.Set;
 
 /**
  * Every habitat module of one dimension, saved with the world. A habitat is a set of modules joined through their
- * ports. It is breathable when no module is breached, no airlock is open on both sides, and it holds oxygen (supplied
- * by Oxygen Generators). Ticks once a second, and only modules in loaded chunks take part.
+ * ports. It is breathable when no module is breached, no airlock is open on both sides, and its air holds oxygen. Air
+ * (O₂ units, one per second per person) only gets in through an Oxygen Distributor on an oxygen network; a new module
+ * is a vacuum. Each module's air capacity follows its volume; people breathing, airlock cycles, open airlocks and
+ * breaches use or lose it. Ticks once a second, and only modules in loaded chunks take part (no flood fills).
  */
 public final class HabitatManager extends SavedData {
 
@@ -153,8 +155,13 @@ public final class HabitatManager extends SavedData {
     public int addOxygen(BlockPos pos, int amount) {
         HabitatModule start = interiorAt(pos);
         if (start == null) return 0;
+        return addOxygen(habitat(start), amount);
+    }
+
+    /** Adds oxygen to a habitat's modules (fullest first is irrelevant: modules share one air); returns what was accepted. */
+    public int addOxygen(List<HabitatModule> habitat, int amount) {
         int left = amount;
-        for (HabitatModule m : habitat(start)) {
+        for (HabitatModule m : habitat) {
             int add = Math.min(left, m.type.airCapacity - m.oxygen);
             if (add > 0) {
                 m.oxygen += add;
@@ -256,6 +263,11 @@ public final class HabitatManager extends SavedData {
         if (!breathing.isEmpty()) takeOxygen(habitat, breathing.size() * BREATH_PER_SECOND);
     }
 
+    /** People breathing a habitat's air right now. */
+    public int occupants(ServerLevel level, List<HabitatModule> habitat) {
+        return playersIn(level, habitat).size();
+    }
+
     private List<ServerPlayer> playersIn(ServerLevel level, List<HabitatModule> habitat) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer p : level.players()) {
@@ -306,16 +318,26 @@ public final class HabitatManager extends SavedData {
         for (HabitatModule m : modules.values()) list.add(m.save());
         tag.put("Modules", list);
         tag.putInt("NextId", nextId);
+        com.starhaven.data.DataVersions.write(tag);
         return tag;
     }
 
     private static HabitatManager load(CompoundTag tag, HolderLookup.Provider registries) {
         HabitatManager manager = new HabitatManager();
         manager.nextId = Math.max(1, tag.getInt("NextId"));
+        int version = com.starhaven.data.DataVersions.read(tag);
+        int air = 0;
         for (Tag t : tag.getList("Modules", Tag.TAG_COMPOUND)) {
             HabitatModule m = HabitatModule.load((CompoundTag) t);
             manager.modules.put(m.id, m);
             manager.nextId = Math.max(manager.nextId, m.id + 1);
+            air += m.oxygen;
+        }
+        if (version < com.starhaven.data.DataVersions.FINITE_OXYGEN && !manager.modules.isEmpty()) {
+            // Habitat air was already counted in O₂ units: it is kept as it is (a pressurised base stays pressurised).
+            com.starhaven.data.DataVersions.log("habitats", version, manager.modules.size() + " modules, " + air + " O2 of air kept;"
+                + " from now on air only comes through Oxygen Distributors");
+            manager.setDirty();
         }
         return manager;
     }

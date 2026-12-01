@@ -179,6 +179,16 @@ public final class ModBlocks {
         HABITAT_GLASS, AIRLOCK_DOOR, DECK_PLATING, HABITAT_HULL_EDGE, HABITAT_RIB, HABITAT_WALL_PANEL, HABITAT_COLLAR,
         HABITAT_HAZARD_FRAME, HABITAT_BASE, HABITAT_FLOOR_TRIM, HABITAT_ROOF, HABITAT_CEILING_LIGHT, HABITAT_WINDOW, HABITAT_DOME_GLASS);
 
+    // Stage 4: oxygen infrastructure
+    public static final Block OXYGEN_PIPE = register("oxygen_pipe", new com.starhaven.oxygen.OxygenPipeBlock(BlockBehaviour.Properties.of()
+        .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final Block OXYGEN_STORAGE_TANK = register("oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine()));
+    public static final Block LARGE_OXYGEN_STORAGE_TANK = register("large_oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine()));
+    public static final Block OXYGEN_DISTRIBUTOR = register("oxygen_distributor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.oxygen.OxygenDistributorBlockEntity::new, () -> ModBlockEntities.OXYGEN_DISTRIBUTOR));
+    public static final Block OXYGEN_REFILL_STATION = register("oxygen_refill_station", new com.starhaven.oxygen.OxygenRefillStationBlock(
+        machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2)));
+
     private ModBlocks() {}
 
     /** A block of a habitat module: Stage 1 hull family or one of its Stage 3.5 variants. */

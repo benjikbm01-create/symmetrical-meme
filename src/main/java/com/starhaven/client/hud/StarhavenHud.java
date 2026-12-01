@@ -73,7 +73,19 @@ public final class StarhavenHud {
                 labelColor = UiTheme.ORANGE;
             }
         }
+        // the air supply you are breathing from (habitat, ship, vehicle, vessel, shelter): how much is left
+        boolean hasSupply = ClientState.supply >= 0 && ClientState.supplyCapacity > 0 && air != Breathing.Air.ATMOSPHERE;
+        if (hasSupply) {
+            double sf = ClientState.supply / (double) ClientState.supplyCapacity;
+            String amount = air == Breathing.Air.HABITAT ? Math.round(sf * 100) + "%" : Oxygen.time(ClientState.supply);
+            label = label.copy().append(Component.literal(" · " + amount).withStyle(s -> s.withColor(sf < 0.1 ? UiTheme.ORANGE : UiTheme.CYAN)));
+        }
         g.drawString(font, label, x, y - 11, labelColor, true);
+        if (hasSupply) {
+            double sf = ClientState.supply / (double) ClientState.supplyCapacity;
+            g.fill(x, y - 3, x + w, y - 1, 0x80081420);
+            g.fill(x, y - 3, x + (int) Math.round(w * Math.min(1, sf)), y - 1, sf < 0.1 ? UiTheme.ORANGE : 0xFF2FC4B6);
+        }
 
         if (!suit && air == Breathing.Air.VACUUM) {
             boolean blink = (time / 10) % 2 == 0;
@@ -82,11 +94,10 @@ public final class StarhavenHud {
             return;
         }
         double fill = capacity == 0 ? 0 : total / (double) capacity;
-        int seconds = (total + 19) / 20;
-        int color = seconds > 30 ? 0xFF5BC8F5 : seconds > 10 ? UiTheme.ORANGE : ((time / 6) % 2 == 0 ? UiTheme.NO_GO : 0xFF7A1C14);
-        g.fill(x - 2, y - 2, x + w + 2, y + 11, 0xA0081420);
+        int color = total > 60 ? 0xFF5BC8F5 : total > 20 ? UiTheme.ORANGE : ((time / 6) % 2 == 0 ? UiTheme.NO_GO : 0xFF7A1C14);
+        g.fill(x - 2, y - 1, x + w + 2, y + 11, 0xA0081420);
         UiTheme.bar(g, x, y, w, 9, fill, color);
-        Component text = Component.translatable("hud.starhaven.oxygen", seconds);
+        Component text = Component.translatable("hud.starhaven.oxygen", Oxygen.time(total));
         g.drawString(font, text, x + (w - font.width(text)) / 2, y + 1, 0xFFFFFFFF, true);
     }
 

@@ -9,8 +9,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 
 public final class ModDataComponents {
 
-    /** Oxygen stored in a tank, in ticks of breathing. */
+    /** Pre-Stage-4 oxygen in a tank or shelter pack, in ticks of breathing. Only read to convert old items (kept registered
+     *  so old saves load); never written any more. */
     public static final DataComponentType<Integer> OXYGEN = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Starhaven.id("oxygen"),
+        DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** O₂ units (1 unit = 1 s of breathing) in a portable tank, shelter pack or a broken oxygen storage tank. */
+    public static final DataComponentType<Integer> O2 = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Starhaven.id("o2"),
         DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build());
     /** Energy kept in a broken battery. */
     public static final DataComponentType<Long> ENERGY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Starhaven.id("energy"),

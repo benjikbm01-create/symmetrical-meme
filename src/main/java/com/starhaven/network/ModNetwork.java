@@ -89,11 +89,25 @@ public final class ModNetwork {
         @Override public Type<OpenBeacon> type() { return TYPE; }
     }
 
-    public record Environment(int air, int flags, int radiation) implements CustomPacketPayload {
+    /** @param supply O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter), -1 if none */
+    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
         public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
-            ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation, Environment::new);
+            ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation,
+            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity, Environment::new);
         @Override public Type<Environment> type() { return TYPE; }
+    }
+
+    /** The server's balance settings (oxygen capacities), sent on join. */
+    public record Balance(java.util.Map<String, Integer> values) implements CustomPacketPayload {
+        public static final Type<Balance> TYPE = new Type<>(Starhaven.id("balance"));
+        public static final StreamCodec<ByteBuf, Balance> CODEC = ByteBufCodecs.map(java.util.HashMap::new, ByteBufCodecs.STRING_UTF8,
+            ByteBufCodecs.VAR_INT).map(Balance::new, b -> new java.util.HashMap<>(b.values()));
+        @Override public Type<Balance> type() { return TYPE; }
+    }
+
+    public static void sendBalance(ServerPlayer player) {
+        ServerPlayNetworking.send(player, new Balance(com.starhaven.config.StarhavenConfig.values()));
     }
 
     public record Hint(String id) implements CustomPacketPayload {
@@ -200,6 +214,7 @@ public final class ModNetwork {
 
     public static void init() {
         PayloadTypeRegistry.playS2C().register(Environment.TYPE, Environment.CODEC);
+        PayloadTypeRegistry.playS2C().register(Balance.TYPE, Balance.CODEC);
         PayloadTypeRegistry.playS2C().register(Weather.TYPE, Weather.CODEC);
         PayloadTypeRegistry.playS2C().register(Detection.TYPE, Detection.CODEC);
         PayloadTypeRegistry.playS2C().register(Waypoints.TYPE, Waypoints.CODEC);
@@ -290,8 +305,8 @@ public final class ModNetwork {
             at == null ? 0 : at.getZ(), range));
     }
 
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation));
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity) {
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity));
     }
 
     public static void sendHint(ServerPlayer player, String id) {

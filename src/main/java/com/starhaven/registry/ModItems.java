@@ -184,13 +184,35 @@ public final class ModItems {
         new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
     public static final Item JETPACK = suitModule("jetpack");
 
+    // Stage 4: finite oxygen
+    public static final Item OXYGEN_PIPE = block(ModBlocks.OXYGEN_PIPE);
+    public static final Item OXYGEN_STORAGE_TANK = block(ModBlocks.OXYGEN_STORAGE_TANK);
+    public static final Item LARGE_OXYGEN_STORAGE_TANK = block(ModBlocks.LARGE_OXYGEN_STORAGE_TANK);
+    public static final Item OXYGEN_DISTRIBUTOR = block(ModBlocks.OXYGEN_DISTRIBUTOR);
+    public static final Item OXYGEN_REFILL_STATION = block(ModBlocks.OXYGEN_REFILL_STATION);
+    public static final Item SUIT_LIFE_SUPPORT = suitModule("suit_life_support");
+    public static final Item UPGRADE_OXYGEN_TANKS = upgrade("upgrade_oxygen_tanks");
+    public static final Item UPGRADE_THERMAL_SHIELDING = upgrade("upgrade_thermal_shielding");
+    public static final Item UPGRADE_RADIATION_SHIELDING = upgrade("upgrade_radiation_shielding");
+    public static final Item UPGRADE_PRESSURE_HULL = upgrade("upgrade_pressure_hull");
+    public static final Item UPGRADE_DEEP_SPACE_DRIVE = upgrade("upgrade_deep_space_drive");
+    public static final Item OXYGEN_CANDLE = register("oxygen_candle", new com.starhaven.item.OxygenCandleItem(new Item.Properties().stacksTo(8)));
+
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("main"),
         FabricItemGroup.builder()
             .title(Component.translatable("itemGroup.starhaven.main"))
             .icon(() -> new ItemStack(SKYLARK_KIT))
             .displayItems((params, output) -> TAB_ORDER.forEach(item -> {
                 ItemStack stack = new ItemStack(item);
-                if (com.starhaven.survival.Oxygen.capacity(stack) > 0) com.starhaven.survival.Oxygen.setStored(stack, com.starhaven.survival.Oxygen.capacity(stack));
+                // Creative only: a full tank and shelter pack next to the empty ones survival crafting makes.
+                if (com.starhaven.survival.Oxygen.capacity(stack) > 0) {
+                    com.starhaven.survival.Oxygen.setStored(stack, 0);
+                    output.accept(stack);
+                    stack = stack.copy();
+                    com.starhaven.survival.Oxygen.setStored(stack, com.starhaven.survival.Oxygen.capacity(stack));
+                } else if (item instanceof com.starhaven.explore.ShelterPackItem) {
+                    com.starhaven.explore.ShelterPackItem.setOxygen(stack, com.starhaven.explore.ShelterPackItem.capacity());
+                }
                 output.accept(stack);
             }))
             .build());

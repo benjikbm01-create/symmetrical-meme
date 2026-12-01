@@ -53,6 +53,12 @@ public final class VesselRecord {
 
     public int fuel;
     public int energy;
+    /** Breathing air aboard (O₂ units). Filled at docks on an oxygen network, or made aboard from water and energy. */
+    public int oxygen;
+    /** Water loaded for the onboard electrolyser (units, as in a Water Canister). */
+    public int water;
+    /** O₂ still to be split from the water unit already taken (not saved: at most one unit of water is lost). */
+    public int waterLeft;
     public int condition = 100;
     public final SimpleContainer upgrades;
     /** UUID of the shell entity that currently represents the vessel; any other shell is stale and removes itself. */
@@ -77,8 +83,34 @@ public final class VesselRecord {
         return Planets.of(dimension).orElse(Planets.EARTH);
     }
 
+    public static final int WATER_TANK = 64;
+
+    /** Air is breathable aboard while the fans have power and there is oxygen left. */
     public boolean lifeSupportOnline() {
-        return energy > 0;
+        return energy > 0 && oxygen > 0;
+    }
+
+    public int oxygenCapacity() {
+        return stats().oxygenCapacity();
+    }
+
+    /** The vessel as an oxygen reservoir (docks fill it, the crew breathes from it). */
+    public com.starhaven.oxygen.OxygenReservoir reservoir() {
+        VesselRecord v = this;
+        return new com.starhaven.oxygen.OxygenReservoir() {
+            @Override public int oxygen() { return v.oxygen; }
+            @Override public int oxygenCapacity() { return v.oxygenCapacity(); }
+            @Override public int takeOxygen(int amount) {
+                int t = Math.max(0, Math.min(amount, v.oxygen));
+                v.oxygen -= t;
+                return t;
+            }
+            @Override public int putOxygen(int amount) {
+                int a = Math.max(0, Math.min(amount, v.oxygenCapacity() - v.oxygen));
+                v.oxygen += a;
+                return a;
+            }
+        };
     }
 
     /** Where you stand after boarding through the hatch. */
@@ -115,6 +147,9 @@ public final class VesselRecord {
         t.putInt("DockedAt", dockedAt);
         t.putInt("Fuel", fuel);
         t.putInt("Energy", energy);
+        t.putInt("Oxygen", oxygen);
+        t.putInt("Water", water);
+        com.starhaven.data.DataVersions.write(t);
         t.putInt("Condition", condition);
         ListTag ups = new ListTag();
         for (int i = 0; i < upgrades.getContainerSize(); i++) {
@@ -156,6 +191,13 @@ public final class VesselRecord {
         CompoundTag sites = t.getCompound("LandingSites");
         for (String k : sites.getAllKeys()) NbtUtils.readBlockPos(sites, k).ifPresent(p -> v.landingSites.put(k, p));
         v.interiorBuilt = t.getBoolean("InteriorBuilt");
+        v.water = Math.max(0, Math.min(WATER_TANK, t.getInt("Water")));
+        if (com.starhaven.data.DataVersions.read(t) < com.starhaven.data.DataVersions.FINITE_OXYGEN) {
+            v.oxygen = v.oxygenCapacity() / 2;   // vessels had endless air before Stage 4: start half full, once
+            com.starhaven.data.DataVersions.log("vessel " + v.name, 0, "air reservoir initialised to " + v.oxygen + " O2");
+        } else {
+            v.oxygen = Math.max(0, t.getInt("Oxygen"));
+        }
         return v;
     }
 }

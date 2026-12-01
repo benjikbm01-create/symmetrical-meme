@@ -51,18 +51,21 @@ public final class StarhavenGameTests implements FabricGameTest {
         Player p = h.makeMockPlayer(GameType.SURVIVAL);
         check(Oxygen.total(p) == 0, "no suit, no tanks: no oxygen");
         suitUp(p);
-        check(Oxygen.total(p) == Oxygen.SUIT_CAPACITY, "suit holds 45 s: " + Oxygen.total(p));
+        int suitCap = Oxygen.suitCapacity(p), tankCap = Oxygen.capacity(new ItemStack(ModItems.OXYGEN_TANK));
+        check(suitCap == 300 && tankCap == 300, "basic suit 5 min, tank 5 min: " + suitCap + "/" + tankCap);
+        check(Oxygen.total(p) == suitCap, "a new astronaut's suit leaves the factory charged: " + Oxygen.total(p));
         ItemStack tank = new ItemStack(ModItems.OXYGEN_TANK);
-        Oxygen.setStored(tank, Oxygen.TANK_CAPACITY);
+        Oxygen.setStored(tank, tankCap);
         p.getInventory().add(tank);
-        check(Oxygen.total(p) == Oxygen.SUIT_CAPACITY + Oxygen.TANK_CAPACITY, "tank adds 90 s");
-        int missing = Oxygen.consume(p, Oxygen.SUIT_CAPACITY + 200);
+        check(Oxygen.total(p) == suitCap + tankCap, "tank adds 5 min");
+        int missing = Oxygen.consume(p, suitCap + 200);
         check(missing == 0 && Oxygen.suit(p) == 0, "suit drained first");
         ItemStack held = p.getInventory().items.stream().filter(s -> s.is(ModItems.OXYGEN_TANK)).findFirst().orElseThrow();
-        check(Oxygen.stored(held) == Oxygen.TANK_CAPACITY - 200, "then the tank: " + Oxygen.stored(held));
+        check(Oxygen.stored(held) == tankCap - 200, "then the tank: " + Oxygen.stored(held));
         check(Oxygen.consume(p, 1_000_000) > 0, "running out reports what is missing");
-        Oxygen.refill(p, Oxygen.SUIT_CAPACITY + 100);
-        check(Oxygen.suit(p) == Oxygen.SUIT_CAPACITY && Oxygen.stored(held) == 100, "refill: suit first, then tanks");
+        int accepted = Oxygen.fill(p, suitCap + 100);
+        check(accepted == suitCap + 100 && Oxygen.suit(p) == suitCap && Oxygen.stored(held) == 100, "fill: suit first, then tanks");
+        check(Oxygen.fill(p, 1_000_000) == tankCap - 100, "fill accepts only the room there is (the rest stays in the source)");
         h.succeed();
     }
 
@@ -80,7 +83,7 @@ public final class StarhavenGameTests implements FabricGameTest {
         check(p.getInventory().countItem(ModItems.OXYGEN_TANK) == 1, "tank crafted");
         check(p.getInventory().countItem(Items.IRON_INGOT) == 0 && p.getInventory().countItem(Items.COPPER_INGOT) == 0, "materials used");
         ItemStack tank = p.getInventory().items.stream().filter(s -> s.is(ModItems.OXYGEN_TANK)).findFirst().orElseThrow();
-        check(Oxygen.stored(tank) == Oxygen.TANK_CAPACITY, "crafted tanks come filled");
+        check(Oxygen.stored(tank) == 0, "crafted tanks come empty (Stage 4: no oxygen from crafting)");
         Fabrication.craft(p, h.absolutePos(fab), "oxygen_tank");
         check(p.getInventory().countItem(ModItems.OXYGEN_TANK) == 1, "no materials, no craft");
         p.getInventory().add(new ItemStack(Items.IRON_INGOT, 30));
@@ -169,12 +172,17 @@ public final class StarhavenGameTests implements FabricGameTest {
         // No oxygen yet.
         BlockPos inside = room.min.offset(ModuleLayout.sizeX(room.type, room.rotation) / 2, 2, ModuleLayout.sizeZ(room.type, room.rotation) / 2);
         check(manager.status(level, room) == HabitatManager.Status.NO_OXYGEN, "empty habitat has no air");
-        // Battery + oxygen generator inside the room.
+        // Battery + oxygen generator inside the room: a generator alone does not make the room breathable.
         level.setBlockAndUpdate(inside.below(), ModBlocks.BATTERY.defaultBlockState());
         level.setBlockAndUpdate(inside.below().east(), ModBlocks.OXYGEN_GENERATOR.defaultBlockState());
         ((BatteryBlockEntity) level.getBlockEntity(inside.below())).setStored(40_000);
-        h.runAfterDelay(100, () -> {
-            check(manager.oxygen(manager.habitat(room)) > 0, "generator filled the habitat: " + manager.oxygen(manager.habitat(room)));
+        h.runAfterDelay(60, () -> {
+            check(manager.oxygen(manager.habitat(room)) == 0, "a sealed room with a generator but no distributor stays a vacuum");
+            // the distributor touching the generator lets the air in
+            level.setBlockAndUpdate(inside.below().east(2), ModBlocks.OXYGEN_DISTRIBUTOR.defaultBlockState());
+        });
+        h.runAfterDelay(140, () -> {
+            check(manager.oxygen(manager.habitat(room)) > 0, "distributor filled the habitat: " + manager.oxygen(manager.habitat(room)));
             check(manager.isBreathable(level, inside), "room breathable");
             // Open both airlock doors: the habitat vents.
             BlockPos outer = ModuleLayout.toWorld(airlock.type, airlock.rotation, airlock.min, 2, 1, 4);

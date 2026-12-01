@@ -45,7 +45,9 @@ public final class Fabrication {
             }
         }
         ItemStack result = new ItemStack(recipe.result(), recipe.count());
-        if (Oxygen.capacity(result) > 0) Oxygen.setStored(result, Oxygen.capacity(result)); // tanks come filled
+        // Stage 4: tanks and shelter packs are made empty; oxygen only comes from generators (via refill stations etc.)
+        if (Oxygen.capacity(result) > 0) Oxygen.setStored(result, 0);
+        if (result.getItem() instanceof com.starhaven.explore.ShelterPackItem) com.starhaven.explore.ShelterPackItem.setOxygen(result, 0);
         player.getInventory().placeItemBackInInventory(result);
         player.level().playSound(null, fabricator, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1, 1.2f);
         player.level().playSound(null, fabricator, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.4f, 1.8f);

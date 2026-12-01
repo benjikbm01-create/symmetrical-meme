@@ -54,12 +54,31 @@ public final class PowerGrid {
             surplus -= node.charge(surplus);
         }
         long generated = 0;
-        for (PowerNode node : all) generated += node.generate();
+        PowerGrids grids = PowerGrids.of(level);
+        for (BlockPos pos : nodes) {
+            if (!level.isLoaded(pos) || grids.alreadyGenerated(pos, gameTime)) continue;
+            BlockEntity be = level.getBlockEntity(pos);
+            if (be instanceof PowerNode node && !be.isRemoved()) generated += node.generate();
+        }
         lastGenerated = generated;
         lastUsed = used;
         pool = generated;
         used = 0;
         stamp = gameTime;
+    }
+
+    boolean stampedAt(long gameTime) {
+        return stamp == gameTime;
+    }
+
+    /** Charges the batteries with whatever is left in the pool (before this grid is replaced by a rebuilt one). */
+    void flush() {
+        long surplus = pool;
+        for (PowerNode node : loaded()) {
+            if (surplus <= 0) break;
+            surplus -= node.charge(surplus);
+        }
+        pool = 0;
     }
 
     /** Draws up to {@code amount}: from this tick's generation, then from batteries. */
