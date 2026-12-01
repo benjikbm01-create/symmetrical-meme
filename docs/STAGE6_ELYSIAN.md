@@ -191,23 +191,32 @@ Music/ambience: borrowed existing pools per dimension (`MusicDirector`, `Ambienc
   worlds in `OreGameTests`). Logged: crossing 28 min / 3,497 fuel; terrain cost 5.4 ms per chunk (half the blocks
   sampled, three shapes averaged); Zephyria 113/400 sample columns with a landmass above y 100; Aurora surface
   55..97; Pelagia deep/shallow/land 230/126/44 of 400.
-- `./gradlew runElysianCheck` (dev dedicated server, fresh world, 11×11 chunks per world): **ALL PASSED**, 252.6 s.
-  - Zephyria: surface y 33..165, no empty column; aerolith 67,164; zephyr turf 43,449; clouds 14,898; plume trees
-    (cloudwood 522 / leaves 9,040); plants zephyr grass 1,416, cliffbell 875, skyblossom 459, gossamer puff 262,
-    gossamer 67; windglass 17; **coal 118.5 / copper 63.2 per chunk**; biomes high meadows 747, cascade vales 574 +
-    1,228 (at y 60), cloudveil 615 + 708. Site cache 147 blocks out. 6.1 s to generate.
-  - Aurora: surface y 57..108; glowwood 4,049, glowwood leaves 15,033, duskbloom 9,946; prism grass 785, lumen fern
-    676, glowcap 138, lily 133, vitalis 27, sweetglow 19, mistreed 10; water 51,517; cave air 8,730 (sampled);
-    **emerald 1.8 / lapis 19.2 per chunk**; biomes glowwood 1,185, mistvales 637, prism meadows 114. Site 118 blocks out.
-  - Pelagia: surface y 63..96; water 773,683; sand 43,866, coralstone 1,990, sunreef 304; spiral palms 101; sunfrond
-    104, brightkelp 101, seagrass 91, tidebloom 88, seagrape 17; **copper 75.4 / gold 21.1 per chunk**; biomes deep
-    1,185, shallows 490, isles 261. Site 147 blocks out.
-  - Elysian orbit: empty; relay 232 blocks out with its cache.
+- `./gradlew runElysianCheck` (dev dedicated server, fresh world, 11×11 chunks per world): **ALL PASSED** (145 checks),
+  259.1 s — the final of three runs (each a fresh world with its own seed):
+  - Zephyria: surface y 33..150, no empty column; aerolith 100,847; zephyr turf 42,401; water 18,936 (canyon lakes and
+    the rim springs of the waterfalls); clouds 9,912; plume trees (cloudwood 346 / leaves 5,354); plants zephyr grass
+    1,402, cliffbell 1,155, skyblossom 499, gossamer puff 291, gossamer 70; windglass 90; **coal 112.9 / copper 57.5
+    per chunk**; biomes (every 4th column) high meadows 1,013, cascade vales 673 + 1,453 at y 60, cloudveil 250 + 483
+    at y 60. Pathfinder site 132 blocks out. 8.6 s to generate 121 chunks.
+  - Aurora: surface y 61..124; glowwood 1,505, glowwood leaves 4,251, duskbloom 8,147; prism grass 1,726, **glowcap
+    716** (cave colonies), lumen fern 549, lily 411, vitalis 65, sweetglow 34; water 22,864; **emerald 2.3 / lapis
+    19.7 per chunk**; biomes prism meadows 1,074, glowwood 858, mistvales 4 (this seed's origin is upland; the earlier
+    runs had 637 and 38). Site 104 blocks out.
+  - Pelagia: surface y 63..86; water 954,283; sand 32,945, coralstone 2,538, sunreef 253; spiral palms 78; brightkelp 71,
+    seagrass 80, tidebloom 66, sunfrond 63, seagrape 19; **copper 72.3 / gold 21.2 per chunk**; biomes deep 1,343,
+    shallows 415, isles 178. Site 126 blocks out.
+  - Elysian orbit: empty; relay 233 blocks out with its cache.
   - Natural spawning (60 s watches from each origin, creative watcher, nothing spawned by the harness): Zephyria
-    windray 5, puffkin 15, plumehorn 2 (3.9 ms/tick); Aurora day shimmerhorn 3, glimmerkit 6, thornmaw 2 (2.8 ms/tick);
-    Aurora night shimmerhorn 6, glimmerkit 5, **nightwisp 18**, thornmaw 2; Pelagia pearlback 6, sunskipper 21,
-    shore strider 17 (3.3 ms/tick). Walkers on their own ground 2/2, 10/10, 10/10, 16/16; 0 fliers lost.
-- Real client screenshots: see below.
+    windray 5, puffkin 16, plumehorn 4 (4.3 ms/tick); Aurora day shimmerhorn 3, glimmerkit 5, thornmaw 2 (3.2 ms/tick);
+    Aurora night shimmerhorn 3, glimmerkit 7, **nightwisp 16**, thornmaw 2 (2.5 ms/tick); Pelagia pearlback 5,
+    sunskipper 23, shore strider 14 (2.8 ms/tick). Walkers on their own ground 4/4, 8/8, 11/11, 13/13; 0 fliers lost.
+- Real client screenshots (`./gradlew runElysianShots` under Xvfb, the final check world): 27 in
+  `docs/screenshots/stage6_elysian/` — `elysian_zephyria_*` (meadow, rim and waterfalls, the valley under a landmass,
+  sunset, night, wildlife (posed), aerostat site, updraft turbine), `elysian_aurora_*` (forest, vale, night aurora,
+  night forest, glowcap cave, wildlife (posed), nightwisps (posed), greenhouse site), `elysian_pelagia_*` (island,
+  lagoon from above, reef under water, sunset, night moon, shore striders (posed), reef platform, wave generator),
+  `elysian_orbit_*` (Aurora below, nebulae, relay). Looked at and fixed (TESTING.md lists what). Posed = placed and
+  frozen in front of the camera for the picture.
 
 ## Not done / honest gaps 🛠
 - No new music or sounds (borrowed pools; the audio pass comes later). No Elysian saplings: tree wood is finite
@@ -215,6 +224,9 @@ Music/ambience: borrowed existing pools per dimension (`MusicDirector`, `Ambienc
 - The route research `research_route_elysian` is not learnable yet (6D); nothing here grants it.
 - Waterfalls are placed as rim springs at generation and flow when their chunk first ticks; the dev-server check
   generates without ticking those chunks, so it counts 0 flowing water above y 90 — the screenshots show them.
+- Under water the far view fades to the bright horizon colour of the Haze effect (a turquoise wall in the reef
+  screenshot); acceptable for clear tropical water but not tuned. The nebulae show strongly from orbit and only
+  faintly from the surfaces.
 - Not tested: a production dedicated server with the built JAR, a migration copy, the full Stage 5 self-test chain,
   Sodium/Iris, multiplayer (lead's integration pass). No migration is needed: only new chunks of new dimensions get
   content; no saved data changed (`DataVersions.CURRENT` unchanged).

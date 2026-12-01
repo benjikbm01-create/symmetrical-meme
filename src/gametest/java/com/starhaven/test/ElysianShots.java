@@ -45,6 +45,18 @@ public final class ElysianShots implements ClientModInitializer {
     /** Where a scene's camera goes: position and view, found on the server. */
     private record View(double x, double y, double z, float yaw, float pitch) {}
 
+    /** Scene prefixes to shoot (the marker file's words, e.g. "pelagia orbit"); empty = all. Lets a run be split. */
+    private static final java.util.List<String> ONLY = readOnly();
+
+    private static java.util.List<String> readOnly() {
+        try {
+            return java.util.Arrays.stream(java.nio.file.Files.readString(java.nio.file.Path.of("elysian-shots")).trim().split("[\\s,]+"))
+                .filter(w -> !w.isEmpty()).toList();
+        } catch (java.io.IOException e) {
+            return java.util.List.of();
+        }
+    }
+
     private final Deque<Step> steps = new ArrayDeque<>();
     private int wait, total, stuck;
     private static volatile int[] target;
@@ -220,6 +232,18 @@ public final class ElysianShots implements ClientModInitializer {
         return null;
     }
 
+    /** Pelagia: the first sandy shore south of the origin; the camera stands inland looking out to sea. */
+    private static View beach(ServerLevel l) {
+        for (int z = 4; z < 120; z++) {
+            int g = ground(l, 0, z);
+            if (g >= 64 && g <= 68 && l.getBlockState(new BlockPos(0, g - 1, z)).is(ElysianBlocks.PELAGIA_SAND)
+                && l.getBlockState(new BlockPos(0, 63, z + 4)).is(Blocks.WATER)) {
+                return new View(0.5, g + 3, z + 7.5, 180, 15);       // out over the shallows, looking back at the beach
+            }
+        }
+        return null;
+    }
+
     /** Sunreef coral at least four blocks under the surface. */
     private static BlockPos reef(ServerLevel l) {
         return find(l, 160, s -> s.is(ElysianBlocks.SUNREEF_CORAL), false) == null ? null : findDeep(l);
@@ -269,7 +293,7 @@ public final class ElysianShots implements ClientModInitializer {
     private static View site(ServerLevel l, ElysianSites.World w) {
         var s = ElysianSites.siteOf(l.getSeed(), w, 0, 0);
         int y = top(l, s.x(), s.z());
-        if (w == ElysianSites.World.ORBIT) y = 100;
+        if (w == ElysianSites.World.ORBIT) y = 96 + Math.floorMod(s.x() * 7 + s.z() * 3, 40);     // as ElysianSites builds it
         return new View(s.x() + 0.5 - 10, y + 6, s.z() + 0.5 - 10, -45, 22);
     }
 
@@ -286,6 +310,7 @@ public final class ElysianShots implements ClientModInitializer {
 
     private void scene(String name, ResourceKey<Level> dim, long time, Function<ServerLevel, View> where,
                        java.util.function.BiConsumer<ServerLevel, View> setup) {
+        if (!ONLY.isEmpty() && ONLY.stream().noneMatch(name::startsWith)) return;
         BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().getSingleplayerServer() != null;
         float[] look = new float[2];
         View[] at = new View[1];
@@ -389,9 +414,12 @@ public final class ElysianShots implements ClientModInitializer {
             });
         scene("pelagia_4_sunset", P, 12400, l -> origin(l, -90, -2, 4), null);
         scene("pelagia_5_night_moon", P, 18000, l -> origin(l, 90, -30, 4), null);
-        scene("pelagia_6_shore_posed", P, 5000, l -> stage(l, s -> s.is(ElysianBlocks.PELAGIA_SAND) || s.is(ElysianBlocks.PELAGIA_SOIL), 200), (l, v) -> {
+        scene("pelagia_6_shore_posed", P, 5000, ElysianShots::beach, (l, v) -> {
             double gy = v.y() - 2.2;
-            for (int k = 0; k < 3; k++) spawn(l, ElysianCreatures.SHORE_STRIDER, v.x() - 2 + k * 2, gy, v.z() + 5 + k, 160 + k * 20);
+            for (int k = 0; k < 3; k++) {
+                int x = (int) Math.floor(v.x()) - 2 + k * 2, z = (int) Math.floor(v.z()) - 6 - k;
+                spawn(l, ElysianCreatures.SHORE_STRIDER, x + 0.5, ground(l, x, z), z + 0.5, 160 + k * 20);
+            }
         });
         scene("pelagia_7_pathfinder_platform", P, 5000, l -> site(l, ElysianSites.World.PELAGIA), null);
         scene("pelagia_8_wave_generator", P, 5000, l -> {
@@ -403,7 +431,7 @@ public final class ElysianShots implements ClientModInitializer {
                     l.setBlock(s.above(), ElysianBlocks.WAVE_GENERATOR.defaultBlockState()
                         .setValue(com.starhaven.block.MachineBlock.FACING, Direction.NORTH), 3);
                     Starhaven.LOG.info("[elysianshot] wave generator at {}", s.above());
-                    return new View(-3.5, 68, z - 5.5, -30, 30);
+                    return new View(-5.5, 66.5, z + 0.5, -90, 12);
                 }
             }
             return null;
