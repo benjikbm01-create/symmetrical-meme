@@ -72,6 +72,11 @@ were building in parallel (load average 8–16 on 4 cores: 18.6–24.9 ms); on a
   the galactic band (`docs/screenshots/stage5/production_iris_sodium_shaders_moon.jpg`). The pack's own tests (17 dimensions, 3 presets, 0 compile errors)
   ran on the 0.4.0 JAR — `docs/SHADERS.md`.
 
+- **Bug reported by the user after release, fixed**: you floated alone during a journey — the ship renderer still
+  skipped ships in the transit state (left over from Stage 1's loading-overlay transit). Ships are now drawn while
+  crossing the lane (gear up, engines lit, lit by the stars); local flight shows gear up too. Real-client screenshots of
+  a Skylark en route to the Moon: `docs/screenshots/stage5/s5_transit_first_person.jpg`, `s5_transit_third_person.jpg`.
+
 ### Not tested (honestly)
 - Nothing was **heard**: the sandbox has no sound device.
 - Shaders on macOS, Windows or a real GPU; the Overworld sky and the Halcyon worlds **with** the shader pack (the

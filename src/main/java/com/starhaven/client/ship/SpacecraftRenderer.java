@@ -69,7 +69,7 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
             descent = 1;
         }
         SkylarkEntity.State state = SkylarkEntity.State.values()[stateIndex];
-        if (state == SkylarkEntity.State.TRANSIT) return;
+        // (Stage 5: the ship is drawn while it crosses the transit lane — you ride in it, so it must be there)
         float t = stateTicks + partialTick;
         float thrust;
         float deployed;
@@ -78,6 +78,18 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
             thrust = ramp(t, 0, 8);
             deployed = 1 - ramp(t, 20, 40);
             pitch = SkylarkEntity.flightPitch(state, t, style.flightPitch()); // the pilot's seat uses the same pitch
+        } else if (state == SkylarkEntity.State.TRANSIT) {
+            thrust = 0.7f;          // cruising between worlds: gear up, engines lit
+            deployed = 0;
+            pitch = 0;
+        } else if (state == SkylarkEntity.State.FLYING) {
+            thrust = 0.6f;          // local flight: gear up
+            deployed = 0;
+            pitch = 0;
+        } else if (state == SkylarkEntity.State.DESCENDING) {
+            thrust = 0.45f;         // setting down: gear out
+            deployed = 1;
+            pitch = 0;
         } else if (state == SkylarkEntity.State.ARRIVING) {
             float end = descent;
             thrust = 1 - ramp(t, end - 6, end);
@@ -103,6 +115,8 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
         }
 
         int overlay = OverlayTexture.NO_OVERLAY;
+        // the transit lane is unlit empty space: light the hull by the stars rather than leaving it black
+        if (state == SkylarkEntity.State.TRANSIT) packedLight = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
         model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(style.texture())), packedLight,
             overlay, -1);
         // Cockpit glass: translucent with back-face culling, so from inside and outside you look through one pane.

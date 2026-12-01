@@ -78,6 +78,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("transit-shots"))) planTransitShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
@@ -1479,6 +1480,49 @@ public final class ClientShots implements ClientModInitializer {
         then(30, inWorld, () -> shot("s5_nav_array_screen"));
         then(5, inWorld, () -> Minecraft.getInstance().player.closeContainer());
         then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Stage 5: riding a Skylark through the transit lane (the ship must be visible around you). */
+    private void planTransitShots() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        SkylarkEntity[] ship = new SkylarkEntity[1];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            int x = 4000, z = 4000;
+            l.getChunk(x >> 4, z >> 4);
+            int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + 1;
+            p.setGameMode(GameType.SURVIVAL);
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            SkylarkEntity s = com.starhaven.registry.ModEntities.SKYLARK.create(l);
+            s.moveTo(x + 0.5, y, z + 0.5, 0, 0);
+            l.addFreshEntity(s);
+            s.setFuel(1000);
+            s.putOxygen(s.oxygenCapacity());
+            ship[0] = s;
+            target = new int[]{x, z};
+            targetDim = Level.OVERWORLD;
+            p.teleportTo(l, x + 3.5, y, z + 0.5, 90, 0);
+        }));
+        then(60, () -> arrived() && chunksAround(), () -> onServer(p -> {
+            p.startRiding(ship[0], true);
+            net.minecraft.nbt.CompoundTag ref = new net.minecraft.nbt.CompoundTag();
+            ref.putInt("ship", ship[0].getId());
+            com.starhaven.space.Panels.act(p, com.starhaven.space.Panels.NAV, ref, "launch", com.starhaven.space.Destination.surface(Planets.MOON).encode());
+        }));
+        then(20, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.TRANSIT && chunksAround(), () -> {
+            Minecraft.getInstance().setScreen(null);
+            gui(true);
+            camera(net.minecraft.client.CameraType.FIRST_PERSON);
+        });
+        then(30, inWorld, () -> shot("s5_transit_first_person"));
+        then(5, inWorld, () -> camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        then(30, inWorld, () -> shot("s5_transit_third_person"));
+        then(5, inWorld, () -> Minecraft.getInstance().stop());
     }
 
     /** Stage 5D: the Halcyon worlds in a real client (day and night, looking around and up). */
