@@ -248,7 +248,7 @@
   "discovery.starhaven.volcanic_rock": "Volcanic Rock",
   "discovery.starhaven.volcanic_rock.text": "Basalt and cinder from Mars' great volcanoes. The ground stays warm here.",
   "discovery.starhaven.wreckage": "Wreckage",
-  "discovery.starhaven.wreckage.text": "Hull panels scoured by decades of micrometeorites. Someone was here before you. Break debris for salvaged components, and look nearby for a terminal.",
+  "discovery.starhaven.wreckage.text": "Hull panels scoured by decades of micrometeorites. Someone was here before you. Break debris for salvaged components (the Fabricator turns them into circuit boards or iron), and look nearby for a terminal.",
   "dock.starhaven.charging": "Charging the docked vessel",
   "dock.starhaven.depot": "Fuel depot",
   "dock.starhaven.docked": "Docked: %s (%s)",
@@ -1213,7 +1213,7 @@
   "tooltip.starhaven.rocket_engine": "Spacecraft part (Skylark).",
   "tooltip.starhaven.rover_drive_unit": "An abandoned rover's drive electronics. Analyse it at a Research Station.",
   "tooltip.starhaven.rover_upgrade": "Pathfinder Rover upgrade — install at a Garage Console.",
-  "tooltip.starhaven.salvaged_components": "Parts recovered from wreckage.",
+  "tooltip.starhaven.salvaged_components": "Parts recovered from wreckage. Fabricator: 3 make two circuit boards, 2 recycle into three iron ingots (scan wreckage first).",
   "tooltip.starhaven.sample_canister": "Right-click outdoors on Mars to take an atmospheric sample.",
   "tooltip.starhaven.scanner": "Hold right-click on rocks, ores and ice to scan them into your PDA.",
   "tooltip.starhaven.shelter": "Right-click: inflate a shelter around you, with the air the pack holds. Charge it at a Suit Refill Station.",
@@ -1973,5 +1973,7 @@
   "block.starhaven.vulkar_gold_ore": "Vulkar Gold Ore",
   "tooltip.starhaven.vulkar_gold_ore": "Gold ore in Vulkar Basalt: drops Raw Gold, just like the ore at home. Needs an iron pickaxe or better.",
   "block.starhaven.vulkar_redstone_ore": "Vulkar Redstone Ore",
-  "tooltip.starhaven.vulkar_redstone_ore": "Redstone ore in Vulkar Basalt: drops 4-5 Redstone Dust, just like the ore at home. Needs an iron pickaxe or better."
+  "tooltip.starhaven.vulkar_redstone_ore": "Redstone ore in Vulkar Basalt: drops 4-5 Redstone Dust, just like the ore at home. Needs an iron pickaxe or better.",
+  "fabricator.starhaven.desc.circuit_board_from_salvage": "Makes two from salvaged wreck electronics.",
+  "fabricator.starhaven.desc.salvage_recycling": "Strips salvaged components into three iron ingots."
 }
