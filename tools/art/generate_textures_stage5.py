@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Starhaven Stage 5 art (checkpoint 5A: planetary power and industry): the four environment-powered generators,
-the four industry machines and the five new materials - 16x16 textures and a review contact sheet.
+"""Starhaven Stage 5 art. Checkpoint 5A (planetary power and industry): the four environment-powered generators,
+the four industry machines and the five new materials. Checkpoint 5B: the landing-pad blocks (deck plate, approach
+marking, landing light), the orbital survey scanner and the ion drive ship upgrade. 16x16 textures and a review
+contact sheet (the Condor dropship model lives in generate_ship_textures.py).
 
 Run:  python3 tools/art/generate_textures_stage5.py      (the one entry point for this art)
 
@@ -36,7 +38,7 @@ from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from pixelkit import (Canvas, hexc, blend, grid, COPPER, VIOLET, CRYO, ICE, PV,  # noqa: E402
+from pixelkit import (Canvas, hexc, blend, grid, COPPER, VIOLET, CRYO, ICE, PV, GOLD,  # noqa: E402
                       SH_WHITE, SH_GRAPH, SH_TEAL, SH_ORANGE, SH_NAVY, SH_CYAN, SH_GREEN, SH_RED, SH_TITAN,
                       SH_REGO, SH_ROCK)
 import generate_textures as g1  # noqa: E402
@@ -971,20 +973,224 @@ def energy_cell():
     return c
 
 
+# ============================================================================================ 5B: landing pads, scanner
+
+DECK = ramp('101215', '181b20', '22262c', '2e333a', '3c424a')   # darker graphite deck plate (landing pads)
+DECK_TEAL = blend(T[1], DECK[2], 0.55)                           # thin, muted teal edge line
+LENS = ramp('1d6e75', '4fc9c8', '9ff0ea', 'd9fffb', 'ffffff')    # teal-white landing lamp lens
+
+
+def _deck():
+    """Landing-pad deck plate (tiles seamlessly): a dark seam on the top and left edges, a thin muted teal line just
+    inside it, and an anti-slip tread of short raised dashes in a 4-pixel grid, alternating / and \\ (each dash lit
+    at its upper end, a shadow pixel under its lower end). Seams only on two edges, so a field shows one line per
+    block joint."""
+    c = Canvas(fill=DECK[2])
+    c.hline(0, 15, 0, DECK[0]); c.vline(0, 0, 15, DECK[0])
+    c.hline(1, 15, 1, DECK_TEAL); c.vline(1, 1, 15, DECK_TEAL)
+    for gy in range(4):
+        for gx in range(4):
+            x0, y0 = 2 + gx * 4, 2 + gy * 4
+            if (gx + gy) % 2 == 0:            # '/'
+                c.px(x0 + 1, y0, DECK[4]); c.px(x0, y0 + 1, DECK[3]); c.px(x0 + 1, y0 + 1, DECK[1])
+            else:                             # '\'
+                c.px(x0, y0, DECK[4]); c.px(x0 + 1, y0 + 1, DECK[3]); c.px(x0, y0 + 1, DECK[1])
+    return c
+
+
+def landing_pad():
+    return _deck()
+
+
+def landing_pad_marking():
+    """Landing-pad marking: the deck plate carrying one bold chevron that points north (up): a white band with a teal
+    core stripe and a dark keyline on both edges, its arms running out to the block's sides so a column of these
+    blocks draws an approach arrow."""
+    c = _deck()
+    for y in range(16):
+        for x in range(16):
+            o = y - (1.0 + abs(x - 7.5) * 0.95)
+            if -1.0 <= o < 0 or 5.0 <= o < 6.0:
+                c.px(x, y, DECK[0])
+            elif 0 <= o < 1.6:
+                c.px(x, y, W[4])
+            elif 1.6 <= o < 3.0:
+                c.px(x, y, T[2] if o < 2.4 else T[1])
+            elif 3.0 <= o < 5.0:
+                c.px(x, y, W[3] if o < 4.2 else W[2])
+    return c
+
+
+def landing_light():
+    """Landing light: a graphite frame round a recessed well (shadowed on its upper-left inner edge, lit on the
+    lower-right), four corner bolts and a round teal-white lens glowing white at its centre, a bright glint top left.
+    Always lit."""
+    c = casing(Canvas(), G)
+    c.rect(2, 2, 13, 13, G[1])
+    c.hline(2, 13, 2, G[0]); c.vline(2, 2, 13, G[0]); c.hline(3, 13, 13, G[3]); c.vline(13, 3, 13, G[3])
+    circle(c, 7.5, 7.5, 4.6, 5.3, lit3(G[0], G[1], G[3]))              # lens seat (recessed)
+
+    def lens(x, y, d, s):
+        return LENS[4] if d < 1.6 else (LENS[3] if d < 2.8 else (LENS[2] if d < 3.8 else LENS[1]))
+    circle(c, 7.5, 7.5, -1, 4.6, lens)
+    c.px(5, 5, LENS[4]); c.px(6, 4, LENS[3])
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        c.px(x, y, G[4])
+    return c
+
+
+def _scanner_front(on):
+    """Orbital survey scanner front: white enamel with a raised white rim round a graphite bezel and a deep navy
+    telescope aperture; a cyan reticle (ring and broken crosshair) floats in the lens and a small readout sits below.
+    Running: the reticle and readout light bright cyan, a scan line crosses the lens and a green lamp glows."""
+    c = Canvas(fill=W[3])
+    _panel(c)
+    cx, cy = 7.5, 6.5
+    circle(c, cx, cy, 5.0, 6.0, lit3(W[4], W[3], W[1]))
+    circle(c, cx, cy, 4.0, 5.0, lit3(G[3], G[2], G[0]))
+    circle(c, cx, cy, -1, 4.0, lambda x, y, d, s: N[2] if d < 2.2 and on else (N[1] if d < 3.2 else N[0]))
+    ret = (CY[3], CY[4]) if on else (CY[1], CY[2])
+    circle(c, cx, cy, 2.2, 2.9, lambda x, y, d, s: ret[0])
+    for x in (4, 11):                                                    # crosshair arms outside the ring
+        c.px(x, 6, ret[0]); c.px(x, 7, ret[0])
+    for y in (3, 10):
+        c.px(7, y, ret[0]); c.px(8, y, ret[0])
+    for x, y in ((7, 6), (8, 6), (7, 7), (8, 7)):                         # centre dot
+        c.px(x, y, ret[1] if (x + y) % 2 else ret[0])
+    if on:
+        for x in range(4, 12):                                           # scan line across the lens
+            if (x - cx) ** 2 + (4 - cy) ** 2 <= 16:
+                c.px(x, 4, CY[4] if 5 <= x <= 10 else CY[3])
+    else:
+        c.px(5, 4, N[3])                                                 # cold lens glint
+    grid(c, ['33333333',
+             '3......1',
+             '11111111'], {'3': G[3], '1': G[1]}, 3, 12)
+    for x, h in zip(range(4, 10), (2, 1, 3, 2, 1, 2)):
+        c.px(x, 13, (CY[4] if h == 3 else CY[3] if h == 2 else CY[2]) if on else hexc('07131d'))
+    if not on:
+        c.px(4, 13, CY[1])
+    c.px(12, 13, SH_GREEN[3] if on else G[2]); c.px(13, 13, SH_GREEN[1] if on else G[1])
+    return c
+
+
+def survey_scanner_front():
+    return _scanner_front(False)
+
+
+def survey_scanner_front_on():
+    return _scanner_front(True)
+
+
+def survey_scanner_side():
+    """Side: white enamel with a recessed bank of graphite cooling fins (lit fin edges over dark gaps) and, below, a
+    data port - a graphite socket with gold contacts - from which a navy data cable runs out of the bottom edge."""
+    c = Canvas(fill=W[3])
+    _panel(c)
+    c.hline(2, 13, 2, W[1]); c.vline(2, 2, 10, W[1])
+    for y in range(3, 10):
+        for x in range(3, 13):
+            if y % 2:
+                c.px(x, y, G[4] if x < 5 else (G[3] if x < 10 else G[2]))
+            else:
+                c.px(x, y, G[0])
+    c.hline(3, 13, 10, W[4]); c.vline(13, 3, 10, W[4])
+    grid(c, ['33333',
+             '3gGg1',
+             '11111'], {'3': G[3], '1': G[1], 'g': GOLD[3], 'G': GOLD[2]}, 8, 11)
+    for y in (14, 15):
+        c.px(10, y, N[3]); c.px(11, y, N[2])
+    c.hline(2, 5, 12, T[2]); c.hline(2, 4, 13, T[1])
+    return c
+
+
+def survey_scanner_top():
+    """Top: a phased-array antenna - a navy panel in the white frame tiled with 4 x 4 small radiating elements (lit
+    upper-left edge, dark gaps), each carrying a node; the nodes on two diagonals glow cyan, the rest dim."""
+    c = Canvas(fill=W[3])
+    _panel(c)
+    c.rect(2, 2, 13, 13, N[0])
+    c.hline(2, 13, 2, W[1]); c.vline(2, 2, 13, W[1])
+    for gy in range(4):
+        for gx in range(4):
+            x0, y0 = 3 + gx * 3, 3 + gy * 3
+            c.px(x0, y0, N[4]); c.px(x0 + 1, y0, N[3]); c.px(x0, y0 + 1, N[3]); c.px(x0 + 1, y0 + 1, N[2])
+            lit = gx == gy or gx + gy == 3
+            c.px(x0 + 1, y0 + 1, CY[3] if lit else CY[1])
+    return c
+
+
+def upgrade_ion_drive():
+    """Ion drive (ship upgrade): a compact ion engine seen three-quarter from the front - a thick graphite ring nozzle
+    (lit upper-left, dark lower-right) round a violet-blue ion grid glowing white at its centre, the engine body
+    running back to the right wrapped in bright silver superconductor coils, a graphite end cap."""
+    c = Canvas()
+    for x in range(6, 14):
+        for y in range(3, 14):
+            t = (y - 3) / 10
+            col = G[3] if t < 0.25 else (G[2] if t < 0.7 else G[1])
+            if x in (7, 8, 10, 11):                                      # coil bands
+                col = SILVER[4] if t < 0.2 else (SILVER[3] if t < 0.55 else (SILVER[2] if t < 0.85 else SILVER[1]))
+            c.px(x, y, col)
+    for y in range(4, 13):
+        c.px(14, y, G[1] if y > 5 else G[2])
+    cx, cy, rx, ry = 5.0, 8.0, 4.6, 6.4
+    for y in range(16):
+        for x in range(16):
+            e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if e > 1.0:
+                continue
+            if e > 0.55:
+                s = -(x - cx) / rx - (y - cy) / ry
+                col = G[4] if s > 0.7 else (G[3] if s > -0.2 else (G[2] if s > -0.8 else G[1]))
+            elif e < 0.1:
+                col = ARC
+            elif e < 0.25:
+                col = VIOLET[4]
+            elif e < 0.42:
+                col = VIOLET[3] if (x + y) % 2 else hexc('8fa4f0')
+            else:
+                col = hexc('4a62c8') if (x + y) % 2 else VIOLET[2]
+            c.px(x, y, col)
+    c.outline(OUT_LIT, OUT_SHADOW)
+    return c
+
+
+def pad_field(images, n=9, scale=3):
+    """A 9 x 9 landing pad as seen from above: deck plates, an approach arrow of markings up the middle column and
+    landing lights at the corners and edge centres."""
+    deck, mark, light = images['landing_pad'], images['landing_pad_marking'], images['landing_light']
+    out = Image.new('RGBA', (16 * n, 16 * n))
+    for by in range(n):
+        for bx in range(n):
+            im = deck
+            if bx == n // 2 and 1 <= by <= n - 3:
+                im = mark
+            if bx in (0, n // 2, n - 1) and by in (0, n // 2, n - 1) and (bx, by) != (n // 2, n // 2):
+                im = light if not (bx == n // 2 and by < n - 1) else im
+            out.alpha_composite(im, (bx * 16, by * 16))
+    return out.resize((16 * n * scale, 16 * n * scale), Image.NEAREST)
+
+
 # ============================================================================================ registry
 
 MACHINES = ('vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_tap',
             'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser')
 FACES = ('front', 'front_on', 'side', 'top')
-BLOCK_TEX = [(f'{m}_{f}', globals()[f'{m}_{f}']) for m in MACHINES for f in FACES]
+MACHINES_5B = ('survey_scanner',)
+ALL_MACHINES = MACHINES + MACHINES_5B
+PAD_BLOCKS = ('landing_pad', 'landing_pad_marking', 'landing_light')     # one texture each, all faces
+BLOCK_TEX = [(f'{m}_{f}', globals()[f'{m}_{f}']) for m in ALL_MACHINES for f in FACES] + \
+            [(n, globals()[n]) for n in PAD_BLOCKS]
 ITEM_TEX = [(n, globals()[n]) for n in ('conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer',
-                                        'superconductor', 'energy_cell')]
+                                        'superconductor', 'energy_cell', 'upgrade_ion_drive')]
 
 FAMILY = [  # (existing item, new item) pairs lined up for the family check
     ('iridium_ingot', 'conductive_alloy'), ('titanium_ingot', 'conductive_alloy'),
     ('circuit_board', 'photovoltaic_wafer'), ('thermal_plating', 'advanced_polymer'),
     ('power_cable', 'superconductor'), ('lunar_ice_crystal', 'superconductor'),
     ('portable_power_cell', 'energy_cell'), ('rover_battery_cell', 'energy_cell'),
+    ('upgrade_deep_space_drive', 'upgrade_ion_drive'), ('upgrade_efficient_engine', 'upgrade_ion_drive'),
 ]
 NEIGHBOURS = [('asteroid drill', 'asteroid_drill'), ('methane harvester', 'methane_harvester_on'),
               ('fuel cell on', 'fuel_cell_generator_on'), ('water extractor', 'water_extractor_on')]
@@ -1006,11 +1212,11 @@ def machine_band(images):
     font = g4._font()
     row_h = 172
     W_ = 10 + 4 * 140 + 2 * 120 + 40
-    band = Image.new('RGBA', (W_, 30 + len(MACHINES) * row_h), g1.BG)
+    band = Image.new('RGBA', (W_, 30 + len(ALL_MACHINES) * row_h), g1.BG)
     d = ImageDraw.Draw(band)
     d.rectangle([0, 0, W_ - 1, 2], fill=(70, 80, 92, 255))
     d.text((10, 10), 'MACHINES - front, front_on, side, top at 8x; model renders off / on', fill=g1.INK, font=font)
-    for r, m in enumerate(MACHINES):
+    for r, m in enumerate(ALL_MACHINES):
         y = 30 + r * row_h
         for k, f in enumerate(FACES):
             n = f'{m}_{f}'
@@ -1031,28 +1237,29 @@ def machine_band(images):
 def lineup_band(images):
     """All eight machines (off row, on row) at in-game-like scale next to the Stage 3 / Stage 4 machines."""
     font = g4._font()
-    renders = [render_model(orientable(m, False), images, scale=3) for m in MACHINES]
-    renders_on = [render_model(orientable(m, True), images, scale=3) for m in MACHINES]
+    renders = [render_model(orientable(m, False), images, scale=3) for m in ALL_MACHINES]
+    renders_on = [render_model(orientable(m, True), images, scale=3) for m in ALL_MACHINES]
     neigh = []
     for lbl, name in NEIGHBOURS:
         mdl, imgs = g4.load_existing_model(name)
         neigh.append((lbl, render_model(mdl, imgs, scale=3)))
     step = renders[0].width + 8
-    W_ = 10 + (len(MACHINES) + len(neigh)) * step + 30
+    W_ = 10 + (len(ALL_MACHINES) + len(neigh)) * step + 30
     H_ = 30 + 2 * (renders[0].height + 22) + 30
     band = Image.new('RGBA', (W_, H_), g1.BG)
     d = ImageDraw.Draw(band)
     d.rectangle([0, 0, W_ - 1, 2], fill=(70, 80, 92, 255))
-    d.text((10, 10), 'LINE-UP - Stage 5 machines off (top) and on (bottom), then Stage 4 / Stage 3 machines for '
+    d.text((10, 10), 'LINE-UP - Stage 5 machines (5A + survey scanner) off (top) and on (bottom), then Stage 4 / 3 '
+                     'machines for '
                      'comparison', fill=g1.INK, font=font)
     for row, rs in enumerate((renders, renders_on)):
         y = 30 + row * (renders[0].height + 22)
-        for k, (m, im) in enumerate(zip(MACHINES, rs)):
+        for k, (m, im) in enumerate(zip(ALL_MACHINES, rs)):
             band.alpha_composite(im, (10 + k * step, y))
             if row == 1:
                 d.multiline_text((10 + k * step, y + im.height + 2), m.replace('_', '\n'), fill=g1.INK_DIM,
                                  font=font, spacing=1)
-    x = 10 + len(MACHINES) * step + 30
+    x = 10 + len(ALL_MACHINES) * step + 30
     for lbl, im in neigh:
         band.alpha_composite(im, (x, 30))
         d.text((x, 34 + im.height), lbl, fill=g1.INK_DIM, font=font)
@@ -1062,7 +1269,7 @@ def lineup_band(images):
 
 def item_band(items, existing_items):
     font = g4._font()
-    cols, cell_w, cell_h = 5, 236, 156
+    cols, cell_w, cell_h = len(items), 236, 156
     fam_h = 64 + 60
     W_ = 10 + cols * cell_w
     band = Image.new('RGBA', (W_, 40 + cell_h + fam_h), g1.BG)
@@ -1087,7 +1294,7 @@ def item_band(items, existing_items):
            fill=g1.INK, font=font)
     imgs = dict(items)
     for k, (old, new) in enumerate(FAMILY):
-        x = 10 + k * 146
+        x = 10 + k * 140
         for j, im in enumerate((existing_items[old], imgs[new])):
             bg = Image.new('RGBA', (64, 64), (139, 139, 139, 255))
             bg.alpha_composite(im.resize((64, 64), Image.NEAREST))
@@ -1095,15 +1302,35 @@ def item_band(items, existing_items):
     return band
 
 
+def pad_band(images):
+    """Landing-pad blocks at 8x, cube renders, and a 9 x 9 pad (deck, approach arrow, lights) seen from above at 3x."""
+    font = g4._font()
+    field = pad_field(images)
+    W_ = 10 + 3 * 140 + 20 + field.width + 20
+    band = Image.new('RGBA', (W_, 40 + field.height + 10), g1.BG)
+    d = ImageDraw.Draw(band)
+    d.rectangle([0, 0, W_ - 1, 2], fill=(70, 80, 92, 255))
+    d.text((10, 10), 'LANDING PAD (5B) - deck, marking, light at 8x with cube renders; a 9x9 pad from above at 3x '
+                     '(seamless tiling check)', fill=g1.INK, font=font)
+    for k, n in enumerate(PAD_BLOCKS):
+        x, y = 10 + k * 140, 30
+        d.text((x, y), n, fill=BLUE, font=font)
+        band.alpha_composite(images[n].resize((128, 128), Image.NEAREST), (x, y + 14))
+        mdl = {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'starhaven:block/{n}'}}
+        band.alpha_composite(render_model(mdl, images, scale=4), (x, y + 160))
+    band.alpha_composite(field, (10 + 3 * 140 + 20, 30))
+    return band
+
+
 def contact_sheet(images, items, existing_items):
     font = g4._font()
-    bands = [machine_band(images), lineup_band(images), item_band(items, existing_items)]
+    bands = [machine_band(images), lineup_band(images), pad_band(images), item_band(items, existing_items)]
     W_ = max(b.width for b in bands) + 10
     H_ = 40 + sum(b.height + 8 for b in bands)
     sheet = Image.new('RGBA', (W_, H_), g1.BG)
     d = ImageDraw.Draw(sheet)
-    d.text((12, 12), 'Starhaven Stage 5 contact sheet (checkpoint 5A: planetary power and industry) - generators, '
-                     'industry machines and materials', fill=g1.INK, font=font)
+    d.text((12, 12), 'Starhaven Stage 5 contact sheet (5A: planetary power and industry; 5B: landing pads, survey '
+                     'scanner, ion drive) - machines, pad blocks and items', fill=g1.INK, font=font)
     y = 40
     for b in bands:
         sheet.alpha_composite(b, (5, y))
