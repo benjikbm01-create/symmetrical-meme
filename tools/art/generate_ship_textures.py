@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Exterior models of the spacecraft (Skylark, Kestrel, Wayfarer): one geometry per ship, four outputs each.
+"""Exterior models of the spacecraft (Skylark, Kestrel, Wayfarer, Condor): one geometry per ship, four outputs
+each.
 
 Run:  python3 tools/art/generate_ship_textures.py
 
@@ -579,12 +580,13 @@ HEAD = (8, 8, 8)            # player head box (texels), centred over the seat, b
 
 
 def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash, windshield_top_z, roof_front,
-                  aft_fairing=None, console=True):
+                  aft_fairing=None, console=True, door=None):
     """A hollow cockpit the pilot really sits in (shared by every crewed vehicle; see check_cockpit).
 
     Opaque: floor slab, walls below the sill, the lower front wall, a rear bulkhead, the roof, the seat and the
     dashboard. Glass (translucent 'glass' group): the sloped windshield and the side windows from the sill to the roof.
-    ``seat`` is the seat surface under the pilot's hips (ship space); the eye ends up EYE_ABOVE_SEAT above it."""
+    ``seat`` is the seat surface under the pilot's hips (ship space); the eye ends up EYE_ABOVE_SEAT above it.
+    ``door`` = (half width, height) opens a doorway in the rear bulkhead (a cabin behind the cockpit)."""
     H = 'hull'
     f0, f1 = floor
     r0, r1 = roof
@@ -598,7 +600,14 @@ def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash,
         s.box(H, 'cabin_wall', (inner if side > 0 else -half, f1, z_front), (wall, sill - f1, z_back - z_front),
               'cabin', ext='hull')
     s.box(H, 'cabin_front', (-inner, f1, z_front), (2 * inner, sill - f1, 2), 'cabin', ext='nose')
-    s.box(H, 'bulkhead', (-inner, f1, z_back - 1), (2 * inner, r0 - f1, 1), 'cabin', ext='hull')
+    if door is None:
+        s.box(H, 'bulkhead', (-inner, f1, z_back - 1), (2 * inner, r0 - f1, 1), 'cabin', ext='hull')
+    else:
+        dw, dh = door
+        for side in (1, -1):
+            s.box(H, 'bulkhead', (dw if side > 0 else -inner, f1, z_back - 1), (inner - dw, r0 - f1, 1), 'cabin',
+                  ext='hull')
+        s.box(H, 'bulkhead', (-dw, f1 + dh, z_back - 1), (2 * dw, r0 - f1 - dh, 1), 'cabin', ext='hull')
     s.box(H, 'cabin_roof', (-half, r0, roof_front), (2 * half, r1 - r0, z_back - roof_front), 'cabin', ext='hull')
     if aft_fairing:
         y0, z1, w = aft_fairing
@@ -646,7 +655,12 @@ def cabin_face(c):
         return False
     (x0, x1), (y0, y1), (z0, z1) = cp['cabin']
     q = (c.p[0] + c.n[0] * 0.6, c.p[1] + c.n[1] * 0.6, c.p[2] + c.n[2] * 0.6)
-    return x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 and z0 - 2.01 <= q[2] <= z1 + 1.01
+    if x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 and z0 - 2.01 <= q[2] <= z1 + 1.01:
+        return True
+    for (x0, x1), (y0, y1), (z0, z1) in cp.get('rooms', ()):       # passenger cabins behind the cockpit
+        if x0 - 0.01 <= q[0] <= x1 + 0.01 and y0 - 0.01 <= q[1] <= y1 + 0.01 and z0 - 0.01 <= q[2] <= z1 + 0.01:
+            return True
+    return False
 
 
 CABIN = [hexc('4a5560'), hexc('8a96a1'), hexc('b5bec6'), hexc('d3d9de'), hexc('eef1f3')]   # interior panels
@@ -1425,6 +1439,340 @@ def build_wayfarer():
     return s
 
 
+# ------------------------------------------------------------------------------------------ Condor
+
+CONDOR_SEAMS = (-60, -37, -30, -8, 16, 38)
+CONDOR_DUCTS = ((41, 7), (-41, 7))              # ducted lift fans (x, z of the duct centre), axis vertical
+CONDOR_WINDOWS = ((-28, -12), (-4, 12), (20, 34))   # cabin window spans (z), both sides, centred on the seat rows
+CONDOR_SILL, CONDOR_HEAD = 27, 40               # cabin window band (y)
+CONDOR_FLOOR, CONDOR_SEAT_Y, CONDOR_ROOF = 15, 19, 46
+CONDOR_PASSENGERS = ((-10, -20), (10, -20), (-13, 4), (0, 4), (13, 4))   # (x, z): two forward-facing rows, 2 + 3
+CONDOR_REG = 'CN-04'
+
+
+def paint_condor(c):
+    m, x, y, z = c.mat, c.x, c.y, c.z
+    em = {}
+    g = generic_parts(c, em)
+    if g is not None:
+        return g
+    side_x = c.side and abs(c.n[0]) > 0.7
+
+    if m in ('hull', 'nose'):
+        col = metal(c, HULL, 3 if not c.bottom else 2)
+        zi = hl(z)
+        if (c.side and abs(c.n[2]) < 0.7) or c.top:
+            if zi in CONDOR_SEAMS:
+                col = HULL[1]
+            elif zi - 1 in CONDOR_SEAMS and c.side:
+                col = HULL[4]
+        if side_x:
+            if hl(y) == 15:
+                col = NAVY[2]                          # boot-top line over the belly tiles
+            if 24 <= y < 27:
+                col = TEAL[3] if hl(y) == 26 else TEAL[2]   # cheat line under the windows
+            if 23 <= y < 24:
+                col = ORANGE[2]                        # pinstripe
+            if hl(y) == CONDOR_HEAD:
+                col = HULL[2]                          # window head seam
+            if m == 'hull' and abs(x) >= 22 and registration(c, CONDOR_REG, -26 if c.n[0] > 0 else 7, 21):
+                col = NAVY[2]
+        if c.side and abs(c.n[2]) > 0.7 and CONDOR_SILL <= y < CONDOR_HEAD and abs(x) >= 20:
+            col = STEEL_DARK[2] if hl(y) % 4 else STEEL_DARK[3]   # window reveals: dark gasket
+        if c.facing(2, -1) and 24 <= y < 27:
+            col = TEAL[3] if hl(y) == 26 else TEAL[2]
+        if c.top and m == 'hull' and abs(x) < 8 and hl(abs(x)) == 7 and z > -36:
+            col = HULL[2]                              # walkway edge on the roof
+        return col, em
+
+    if m == 'tiles':
+        return tile_belly(c, em, ())
+
+    if m == 'wing':
+        col = metal(c, HULL, 3)
+        if c.face == 'north':
+            col = STEEL_DARK[2] if c.j else STEEL_DARK[3]   # leading-edge boot
+        if c.top and hl(z) in (-3, 16):
+            col = TEAL[2]
+        if c.bottom:
+            col = metal(c, TILE, 3, bevel=False)
+        return col, em
+
+    if m == 'duct':
+        cx, cz = CONDOR_DUCTS[0 if x > 0 else 1]
+        r = max(abs(x - cx), abs(z - cz))
+        inward = c.side and (c.n[0] * (cx - x) + c.n[2] * (cz - z)) > 0.5
+        if inward:                                     # inside the duct: dark walls, a lit thruster ring at the exit
+            col = STEEL_DARK[1] if hl(y) % 3 else STEEL_DARK[2]
+            if y < 20:
+                em['lights'] = (40, 150, 170, 255) if hl(y) != 18 else (90, 210, 230, 255)
+                em['thrust'] = (255, 170, 80, 255)
+                col = SH_CYAN[3] if hl(y) == 18 else SH_CYAN[2]
+            return col, em
+        if c.bottom:
+            col = STEEL_DARK[2]
+            if r < 8:                                  # glowing inner lip seen from below
+                em['lights'] = (60, 180, 200, 255)
+                em['thrust'] = (255, 190, 110, 255)
+                col = SH_CYAN[3]
+            return col, em
+        if c.top:
+            return (STEEL_DARK[3] if r < 8 else STEEL_DARK[2]), em
+        col = metal(c, HULL, 3)
+        if 27 <= y < 29:
+            col = ORANGE[2] if hl(y) == 28 else ORANGE[1]
+        if hl(y) == 19:
+            col = HULL[1]
+        if hl(y) == 22 and c.side:
+            col = TEAL[2]
+        return col, em
+
+    if m == 'fan':
+        if c.top:
+            return (TEAL[2] if c.tags.get('hub') else STEEL_DARK[3]), em
+        return metal(c, STEEL_DARK, 2), em
+
+    if m == 'ramp':
+        col = metal(c, HULL, 3)
+        if c.facing(2, 1):
+            if c.i < 2 or c.i >= c.fw - 2 or c.j < 2:
+                col = hazard(c, width=2)               # hazard border round the ramp
+            elif c.j >= c.fh - 2:
+                col = STEEL_DARK[2] if c.j == c.fh - 1 else STEEL_DARK[3]   # hinge
+            elif (c.i - 2) % 6 == 5:
+                col = HULL[1]                          # stiffening ribs
+            if 10 <= c.j < 12 and abs(c.i - c.fw / 2 + 0.5) < 2:
+                col = ORANGE[2]                        # release handle
+        return col, em
+
+    if m == 'fin':
+        col = metal(c, HULL, 3)
+        if c.side and abs(c.n[0]) > 0.4 and c.j in (2, 3):
+            col = TEAL[2] if c.j == 2 else ORANGE[2]
+        if c.face == 'north':
+            col = STEEL_DARK[2]
+        return col, em
+
+    raise KeyError(m)
+
+
+def build_condor():
+    """Multiplayer dropship (about 9 x 6 x 4 blocks): a wide, stubby troop carrier. A broad wrap-around glass
+    cockpit at the nose seats the pilot front-centre; through a doorway in the bulkhead lies a cabin with five
+    forward-facing passenger seats in two rows (2 + 3) beside real side windows. Chunky sponsons along the lower hull
+    carry two short wings with big ducted lift fans (lit thruster rings) and four sturdy landing legs; a closed rear
+    ramp sits under a tail overhang with twin swept fins. Registration CN-04."""
+    s = Ship('condor', 'Condor dropship')
+    H = 'hull'
+    f0, f1, sy, r0, r1 = 12, CONDOR_FLOOR, CONDOR_SEAT_Y, CONDOR_ROOF, 48
+    # --- cockpit (see build_cockpit): seat y 19 puts the pilot's eye at 35.3, nine texels over the sill; the seat
+    #     sits far enough aft that the side view at 55 degrees passes behind the windshield posts
+    build_cockpit(s, floor=(f0, f1), sill=26, roof=(r0, r1), half=22, wall=2, z_front=-72, z_back=-36,
+                  seat=(0, sy, -44), dash=(-70, -63, 19), windshield_top_z=-64, roof_front=-66, door=(6, 24))
+    # --- passenger cabin: floor, walls with a window band (pillars + glass), roof and the aft wall
+    zc0, zc1 = -36, 40
+    s.cockpit['rooms'] = [((-20, 20), (f1, r0), (zc0, zc1))]
+    s.box(H, 'cabin_floor', (-23, f0, zc0), (46, f1 - f0, zc1 - zc0), 'cabin', ext='tiles')
+    s.box(H, 'cabin_roof', (-23, r0, zc0), (46, r1 - r0, zc1 - zc0), 'cabin', ext='hull')
+    pillars = [(zc0, CONDOR_WINDOWS[0][0])] + [(CONDOR_WINDOWS[k][1], CONDOR_WINDOWS[k + 1][0])
+                                               for k in range(len(CONDOR_WINDOWS) - 1)] + [(CONDOR_WINDOWS[-1][1], zc1)]
+    for side in (1, -1):
+        x0 = 20 if side > 0 else -23
+        s.box(H, 'cabin_wall', (x0, f1, zc0), (3, CONDOR_SILL - f1, zc1 - zc0), 'cabin', ext='hull')
+        s.box(H, 'cabin_wall_top', (x0, CONDOR_HEAD, zc0), (3, r0 - CONDOR_HEAD, zc1 - zc0), 'cabin', ext='hull')
+        for za, zb in pillars:
+            s.box(H, 'cabin_pillar', (x0, CONDOR_SILL, za), (3, CONDOR_HEAD - CONDOR_SILL, zb - za), 'cabin', ext='hull')
+        for za, zb in CONDOR_WINDOWS:
+            s.box('glass', 'cabin_window', (21 if side > 0 else -22, CONDOR_SILL, za),
+                  (1, CONDOR_HEAD - CONDOR_SILL, zb - za), 'glass')
+    s.box(H, 'aft_wall', (-23, f0, zc1), (46, r1 - f0, 4), 'cabin', ext='hull')
+    s.box(H, 'crown', (-17, r1, -66), (34, 2, 110), 'hull')            # narrower crown: bevelled roof edges
+    r1 += 2
+    # --- passenger seats (same seat as the pilot's: cushion, backrest, headrest), facing the nose
+    s.passengers = []
+    for px, pz in CONDOR_PASSENGERS:
+        s.box(H, 'pax_seat', (px - 4, f1, pz - 3), (8, sy - f1, 6), 'seat')
+        s.box(H, 'pax_seat_back', (px - 4, sy, pz + 2), (8, 14, 2), 'seat')
+        s.box(H, 'pax_headrest', (px - 3, sy + 15, pz + 4), (6, 6, 1), 'seat')
+        s.passengers.append((px, sy, pz))
+    # --- belly tiles, nose below the sightline, chin floodlight
+    s.box(H, 'belly', (-19, 9, -76), (38, 3, 120), 'tiles')
+    s.box(H, 'nose_1', (-20, 10, -78), (40, 16, 6), 'nose')
+    s.box(H, 'nose_2', (-16, 11, -83), (32, 13, 5), 'nose')
+    s.box(H, 'nose_3', (-10, 12, -86), (20, 9, 3), 'nose')
+    s.box(H, 'chin_light', (-3, 14, -87), (6, 2, 1), 'flood')
+    # --- rear: closed ramp under a tail overhang, twin canted fins with strobes
+    s.box(H, 'ramp', (-15, 11, 44), (30, 28, 2), 'ramp')
+    s.box(H, 'tail_boom', (-20, 39, 44), (40, 9, 8), 'hull')
+    for side in (1, -1):
+        s.box(H, 'ramp_ram', (16 if side > 0 else -18, 14, 44), (2, 22, 2), 'piston')
+        fx = 15 * side - 1
+        s.box(H, 'tail_fin', (fx, r1, 20), (2, 4, 30), 'fin')
+        s.box(H, 'tail_fin_b', (fx, r1 + 4, 30), (2, 3, 20), 'fin')
+        s.box(H, 'tail_fin_c', (fx, r1 + 7, 39), (2, 2, 11), 'fin')
+        s.box(H, 'fin_strobe', (fx, r1 + 9, 44), (2, 1, 4), 'beacon')
+    # --- roof: sensor dome over the cockpit, spine and antenna over the cabin
+    s.box(H, 'sensor_dome', (-3, r1, -58), (6, 2, 6), 'dome')
+    s.box(H, 'spine', (-6, r1, -30), (12, 2, 56), 'hull')
+    s.box(H, 'antenna', (3, r1 + 2, -12), (1, 6, 1), 'antenna')
+    # --- RCS quads on the nose and the tail
+    for side in (1, -1):
+        s.box(H, 'rcs', (20 if side > 0 else -22, 18, -77), (2, 3, 3), 'rcs')
+        s.box(H, 'rcs', (23 if side > 0 else -25, 41, 36), (2, 3, 3), 'rcs')
+    # --- sponsons: chunky equipment fairings along the lower hull that carry the wings and the landing legs
+    for side in (1, -1):
+        s.box(H, 'sponson', (22 if side > 0 else -27, 11, -60), (5, 12, 96), 'hull')
+    # --- short wings carrying the ducted lift fans (axis vertical): four duct walls, a hub on four stator vanes
+    for side in (1, -1):
+        cx, cz = CONDOR_DUCTS[0 if side > 0 else 1]
+        s.box(H, 'wing', (27 if side > 0 else -32, 18, -6), (5, 5, 26), 'wing')
+        x0 = cx - 9
+        s.box(H, 'duct', (x0, 17, cz - 9), (18, 14, 2), 'duct')
+        s.box(H, 'duct', (x0, 17, cz + 7), (18, 14, 2), 'duct')
+        s.box(H, 'duct', (x0, 17, cz - 7), (2, 14, 14), 'duct')
+        s.box(H, 'duct', (x0 + 16, 17, cz - 7), (2, 14, 14), 'duct')
+        s.box(H, 'fan_hub', (cx - 2, 22, cz - 2), (4, 3, 4), 'fan', hub=True)
+        s.box(H, 'fan_vane', (x0 + 2, 23, cz - 1), (5, 1, 2), 'fan')
+        s.box(H, 'fan_vane', (cx + 2, 23, cz - 1), (5, 1, 2), 'fan')
+        s.box(H, 'fan_vane', (cx - 1, 23, cz - 7), (2, 1, 5), 'fan')
+        s.box(H, 'fan_vane', (cx - 1, 23, cz + 2), (2, 1, 5), 'fan')
+        s.box(H, 'nav_light', (x0 + 18 if side > 0 else x0 - 1, 23, cz - 2), (1, 3, 4),
+              'nav_red' if side > 0 else 'nav_green')
+    # --- four sturdy landing legs (gear group), mounts under the sponsons
+    gamma, length, piston = 15.0, 6, 3
+    pivot_y = 1 + (length + piston) * math.cos(math.radians(gamma))
+    for side in (1, -1):
+        for zc in (-50, 26):
+            cx = 24 * side
+            s.box(H, 'leg_mount', (cx - 3, 8, zc - 3), (6, 3, 6), 'mount')
+            strut = s.box('gear', 'leg_strut', (-1.5, -length, -1.5), (3, length, 3), 'strut',
+                          pivot=(cx, pivot_y, zc), rot=(0, 0, gamma * side))
+            s.box(strut, 'leg_piston', (-1, -piston, -1), (2, piston, 2), 'piston', pivot=(0, -length, 0))
+            foot = s.frame(strut, 'leg_ankle', pivot=(0, -length - piston, 0), rot=(0, 0, -gamma * side))
+            s.box(foot, 'leg_foot', (-3, -1, -3), (6, 1, 6), 'foot')
+            s.box(foot, 'leg_foot_cap', (-2, 0, -2), (4, 1, 4), 'foot')
+    # --- plumes: one downward jet from each ducted fan
+    for cx, cz in CONDOR_DUCTS:
+        s.box('plume', 'plume_core', (-2, -12, -2), (4, 12, 4), 'plume_core', pivot=(cx, 17, cz))
+        s.box('plume', 'plume', (-5, -20, -5), (10, 20, 10), 'plume', pivot=(cx, 17, cz))
+    s.paint = cockpit_aware(paint_condor)
+    s.preview_scale = 3
+    return s
+
+
+def render_fp(ship, tex, emiss, eye, yaw, pitch, size=(288, 162), fov=70.0):
+    """Perspective view from a seated occupant's eye (Minecraft's default 70 degree vertical FOV): opaque boxes,
+    translucent glass blended on top, a pale sky and a landing-pad ground with a block grid at y = 0."""
+    import generate_vehicle_models as gvm      # imported here: that module imports this one
+    W, H = size
+    eye = np.array(eye, float)
+    f = _dir(yaw, pitch)
+    right = np.cross(np.array([0.0, 1.0, 0.0]), f)
+    right /= np.linalg.norm(right)
+    cam_up = np.cross(f, right)
+    th = math.tan(math.radians(fov) / 2)
+    uu, vv = np.meshgrid(((np.arange(W) + 0.5) / W * 2 - 1) * th * W / H, (1 - (np.arange(H) + 0.5) / H * 2) * th)
+    dirs = f[None, :] + uu.reshape(-1, 1) * right[None, :] + vv.reshape(-1, 1) * cam_up[None, :]
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    n = len(dirs)
+    o_m, d_m = FLIP @ eye, dirs @ FLIP
+    tex_arr = np.asarray(tex).astype(np.float32)
+    glow_arr = np.asarray(emiss['lights']).astype(np.float32)[..., :3] * 0.3
+    best = np.full(n, np.inf)
+    col = np.zeros((n, 3))
+    panes = []
+    for cube in ship.cubes():
+        if cube.part.group() == 'plume':
+            continue
+        t0, t1, axis, d, o = gvm._cube_hits(cube, o_m, d_m)
+        hit = (t0 <= t1) & (t0 > 1e-6)
+        is_glass = cube.part.group() == 'glass'
+        sel = hit if is_glass else hit & (t0 < best)
+        if not sel.any():
+            continue
+        rgb, a, glow, nrm = gvm._sample(cube, tex_arr, glow_arr, axis, d, o, t0, sel)
+        light = np.array([gvm._shade(nn, False) for nn in nrm])
+        cc = np.clip(rgb * light[:, None] + glow, 0, 255)
+        if is_glass:
+            g = np.full(n, np.inf)
+            g[sel] = t0[sel]
+            c3 = np.zeros((n, 3))
+            c3[sel] = cc
+            aa = np.zeros(n)
+            aa[sel] = a / 255
+            panes.append((g, c3, aa))
+        else:
+            best[sel] = t0[sel]
+            col[sel] = cc
+    up_k = np.clip(dirs[:, 1], 0, 1)[:, None]
+    sky = np.array([190, 210, 225]) * (1 - up_k) + np.array([95, 140, 190]) * up_k
+    tf = np.where(dirs[:, 1] < -1e-6, -eye[1] / np.where(dirs[:, 1] < -1e-6, dirs[:, 1], -1), np.inf)
+    fp = eye[None, :] + dirs * np.where(np.isfinite(tf), tf, 0)[:, None]
+    line = (np.abs((fp[:, 0] + 8) % 16 - 8) < 0.5) | (np.abs((fp[:, 2] + 8) % 16 - 8) < 0.5)
+    ground = np.where(line[:, None], [70, 76, 84], [104, 110, 118])
+    fog = 1 - np.exp(-np.where(np.isfinite(tf), tf, 1e4) / 900)[:, None]
+    bg = np.where(np.isfinite(tf)[:, None], ground * (1 - fog) + sky * fog, sky)
+    img = np.where(np.isfinite(best)[:, None], col, bg)
+    if panes:
+        g = np.stack([p_[0] for p_ in panes])
+        cc = np.stack([p_[1] for p_ in panes])
+        aa = np.stack([p_[2] for p_ in panes])
+        order = np.argsort(-g, axis=0)
+        for k in range(len(panes)):
+            idx = order[k]
+            gk = g[idx, np.arange(n)]
+            ak = np.where(gk < best, aa[idx, np.arange(n)], 0)[:, None]
+            img = img * (1 - ak) + cc[idx, np.arange(n)] * ak
+    return Image.fromarray(np.clip(img, 0, 255).reshape(H, W, 3).astype(np.uint8), 'RGB')
+
+
+def passenger_eyes(ship):
+    return [(x, y + EYE_ABOVE_SEAT, z) for x, y, z in getattr(ship, 'passengers', ())]
+
+
+def check_passengers(ship):
+    """Every passenger's eye must be clear of the hull; reports how much of the sideways view (yaw 60..120 each side,
+    pitch 0..10) escapes through the cabin windows. Fails if a passenger sees out of neither side."""
+    eyes = passenger_eyes(ship)
+    if not eyes:
+        return None
+    boxes = _opaque_boxes(ship)
+    out, problems = [], []
+    for k, eye in enumerate(eyes):
+        eye = np.array(eye, float)
+        dist, near = _distance_to_box(boxes, eye)
+        if dist < EYE_CLEARANCE:
+            problems.append(f'passenger {k}: eye {dist:.2f} texels from {near}')
+        total = clear = 0
+        for sgn in (1, -1):
+            for yaw in range(60, 121, 6):
+                for pitch in (0, 5, 10):
+                    total += 1
+                    clear += _ray_hit(boxes, eye, _dir(sgn * yaw, pitch), 400) is None
+        if clear == 0:
+            problems.append(f'passenger {k}: no view out of the side windows')
+        out.append(f'{100 * clear // total}%')
+    if problems:
+        raise SystemExit(f'{ship.key}: passenger check failed:\n  ' + '\n  '.join(problems))
+    return 'passengers OK: side view through the windows ' + ', '.join(out)
+
+
+FP_VIEWS = (('pilot ahead', 0, 0), ('pilot left', 70, 0), ('pilot right', -70, 0), ('pilot down', 0, -30))
+PAX_VIEWS = (('pax 1 left', 0, 90, 5), ('pax 2 ahead', 1, 0, 0), ('pax 3 left', 2, 90, 5),
+             ('pax 4 right', 3, -90, 5), ('pax 5 right', 4, -90, 5))
+
+
+def fp_rows(ship, tex, emiss):
+    """Two rows of first-person views: the pilot (ahead, left, right, down) and each passenger out of a window."""
+    eye = ship.cockpit['eye']
+    pilot = [label(render_fp(ship, tex, emiss, eye, yaw, pitch), name, (240, 244, 246))
+             for name, yaw, pitch in FP_VIEWS]
+    eyes = passenger_eyes(ship)
+    pax = [label(render_fp(ship, tex, emiss, eyes[k], yaw, pitch, size=(230, 130)), name, (240, 244, 246))
+           for name, k, yaw, pitch in PAX_VIEWS]
+    return [pilot, pax]
+
+
 # ============================================================================================ texture generation
 
 def face_samples(cube):
@@ -1525,8 +1873,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * Exterior geometry of the spacecraft: {{@link #skylark()}} (lander shuttle), {{@link #kestrel()}} (exploration shuttle)
- * and {{@link #wayfarer()}} (deep-space vessel).
+ * Exterior geometry of the spacecraft: {{@link #skylark()}} (lander shuttle), {{@link #kestrel()}} (exploration shuttle),
+ * {{@link #wayfarer()}} (deep-space vessel) and {{@link #condor()}} (multiplayer dropship: a pilot and five passengers).
  *
  * <p><b>GENERATED by {{@code tools/art/generate_ship_textures.py}} — do not edit by hand.</b> The same script paints
  * the matching UV atlases and emissive layers ({{@code textures/entity/<ship>{{,_lights,_strobe,_thrust}}.png}}), so
@@ -1658,7 +2006,7 @@ def label(img, text, colour=(40, 46, 54)):
     return img
 
 
-def preview(ship, tex, emiss):
+def preview(ship, tex, emiss, extra_rows=None):
     k = ship.preview_scale
     views = [
         ('front', (0, 0, 1), k),
@@ -1691,6 +2039,8 @@ def preview(ship, tex, emiss):
     em_big = em_sum.resize((tex.width * zoom, tex.height * zoom), Image.NEAREST).convert('RGB')
 
     rows = [day[:3], day[3:] + night, [checker.convert('RGB'), em_big]]
+    if extra_rows:
+        rows[2:2] = extra_rows
     pad = 10
     row_imgs = []
     for row in rows:
@@ -1873,6 +2223,15 @@ def write_seats(ships):
         lines.append(f'    /** {ship.title}: seat surface {sy / 16:.4f} blocks above the pad, {-sz / 16:.4f} forward of the centre. */')
         lines.append(f'    public static final double {k}_UP = {sy / 16!r};')
         lines.append(f'    public static final double {k}_FORWARD = {-sz / 16!r};')
+        pax = getattr(ship, 'passengers', None)
+        if pax:
+            lines.append(f'    /** {ship.title}: passenger seats, each {{up, forward, side}} in blocks: seat surface above '
+                         f'the pad,')
+            lines.append('     *  forward of the centre, and to the side (+ = starboard, the pilot\'s right). */')
+            lines.append(f'    public static final double[][] {k}_SEATS = {{')
+            for px, py, pz in pax:
+                lines.append(f'        {{{py / 16!r}, {-pz / 16!r}, {-px / 16!r}}},')
+            lines.append('    };')
     src = """package com.starhaven.ship;
 
 /**
@@ -1895,17 +2254,20 @@ def main():
     os.makedirs(TEX_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(JAVA_OUT), exist_ok=True)
     os.makedirs(DOC_DIR, exist_ok=True)
-    built = [(build_skylark(), 'skylark'), (build_kestrel(), 'kestrel'), (build_wayfarer(), 'wayfarer')]
+    built = [(build_skylark(), 'skylark'), (build_kestrel(), 'kestrel'), (build_wayfarer(), 'wayfarer'),
+             (build_condor(), 'condor')]
     for ship, _ in built:
         tex, emiss = generate(ship)
         tex.save(os.path.join(TEX_DIR, f'{ship.key}.png'))
         for k, img in emiss.items():
             img.save(os.path.join(TEX_DIR, f'{ship.key}_{k}.png'))
-        out = preview(ship, tex, emiss)
-        warn = coplanar_warnings(ship)
         summary = check_cockpit(ship)
-        if summary:
-            print(f'  {summary}')
+        pax = check_passengers(ship)
+        out = preview(ship, tex, emiss, fp_rows(ship, tex, emiss) if pax else None)
+        warn = coplanar_warnings(ship)
+        for line in (summary, pax):
+            if line:
+                print(f'  {line}')
         print(f'{ship.key}: {len(ship.cubes())} boxes, atlas {ship.tex_w}x{ship.tex_h}, preview {os.path.relpath(out, ROOT)}')
         for w in warn:
             print(f'  z-fight: {w}')
