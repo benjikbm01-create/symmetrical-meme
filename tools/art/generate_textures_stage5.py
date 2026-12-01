@@ -2,7 +2,8 @@
 """Starhaven Stage 5 art. Checkpoint 5A (planetary power and industry): the four environment-powered generators,
 the four industry machines and the five new materials. Checkpoint 5B: the landing-pad blocks (deck plate, approach
 marking, landing light), the orbital survey scanner and the ion drive ship upgrade. Capstones (5C): the deep-space
-relay, the interstellar navigation array and the interstellar drive upgrade. 16x16 textures and a review
+relay, the interstellar navigation array and the interstellar drive upgrade. Also the habitat elevator pad and the
+space ration. 16x16 textures and a review
 contact sheet (the Condor dropship model lives in generate_ship_textures.py).
 
 Run:  python3 tools/art/generate_textures_stage5.py      (the one entry point for this art)
@@ -1376,6 +1377,109 @@ def upgrade_interstellar_drive():
     return c
 
 
+# ============================================================================================ habitat elevator, ration
+
+def habitat_elevator_top():
+    """Elevator pad top: a white enamel deck (habitat panel edges, four corner screws) with a recessed circular lift
+    ring - a dark graphite groove round a teal-lit ring - around a slightly sunken white lift plate carrying a cyan
+    up chevron and an orange down chevron."""
+    c = Canvas(fill=W[3])
+    _panel(c)
+    cx = cy = 7.5
+    circle(c, cx, cy, 5.6, 6.6, lit3(G[1], G[2], G[3]))                  # groove (recessed: dark on the lit side)
+    circle(c, cx, cy, 4.7, 5.6, lambda x, y, d, s: T[4] if s > 1.5 else (T[3] if s > -1.5 else T[2]))
+    circle(c, cx, cy, -1, 4.7, lambda x, y, d, s: W[2] if s > 2.5 else W[3])
+    grid(c, ['..aa..',
+             '.aAAa.',
+             'aA..Aa'], {'a': CY[3], 'A': CY[2]}, 5, 4)
+    grid(c, ['oO..Oo',
+             '.oOOo.',
+             '..oo..'], {'o': O[2], 'O': O[1]}, 5, 9)
+    c.hline(5, 10, 7, W[1]); c.hline(5, 10, 8, W[4])                    # plate seam between the halves
+    for x, y in ((1, 1), (14, 1), (1, 14), (14, 14)):
+        c.px(x, y, W[1])
+    return c
+
+
+def habitat_elevator_side():
+    """Elevator pad side: a white habitat panel (same edges as the hull) with a thin teal light strip on the rows
+    where the hull carries its stripe, over a graphite base band with a lit top edge and two vent slots."""
+    c = Canvas(fill=W[3])
+    _panel(c)
+    c.hline(0, 15, 10, T[3]); c.hline(0, 15, 11, T[2])
+    c.px(0, 10, T[4]); c.px(0, 11, T[3])
+    c.hline(0, 15, 12, G[3])
+    c.rect(0, 13, 15, 15, G[2])
+    c.hline(0, 15, 15, G[0])
+    for x0 in (3, 10):
+        c.hline(x0, x0 + 2, 14, G[0])
+    return c
+
+
+def space_ration():
+    """Space ration: a sealed foil food pouch - crimped silver seals top and bottom (a tear notch at the top right),
+    a pillowed body lit from the left with a white highlight streak, and a teal label band carrying a white fork and
+    spoon."""
+    c = rows16([
+        '................',
+        '....abababa.....',
+        '....ssssssss....',
+        '...4H3333332s...',
+        '..4H333333332s..',
+        '..uuuuuuuuuuuu..',
+        '..TTTTTTTTTTTt..',
+        '..TTTTTTTTTTTt..',
+        '..TTTTTTTTTTTt..',
+        '..TTTTTTTTTTTt..',
+        '..TTTTTTTTTTTt..',
+        '..tttttttttttt..',
+        '...4H3333332s...',
+        '....abababab....',
+        '................',
+        '................',
+    ], {'a': SILVER[4], 'b': SILVER[2], 's': SILVER[2], '4': SILVER[3], 'H': hexc('ffffff'), '3': SILVER[3],
+        '2': SILVER[2], 'u': T[3], 'T': T[2], 't': T[1]})
+    ink = {'w': hexc('ffffff')}
+    grid(c, ['w.w', 'w.w', 'www', '.w.', '.w.'], ink, 4, 6)        # fork
+    grid(c, ['.w.', 'www', 'www', '.w.', '.w.'], ink, 9, 6)        # spoon
+    c.outline(OUT_LIT, OUT_SHADOW)
+    return c
+
+
+def habitat_band(images):
+    """The elevator pad at 8x, its cube render, and in context: its side between habitat hull panels, its top set
+    into a habitat floor."""
+    font = g4._font()
+    hull = Image.open(os.path.join(TEX, 'block', 'habitat_hull.png')).convert('RGBA')
+    floor = Image.open(os.path.join(TEX, 'block', 'habitat_floor.png')).convert('RGBA')
+    side, top = images['habitat_elevator_side'], images['habitat_elevator_top']
+    wall = Image.new('RGBA', (48, 32))
+    for k, im in enumerate((hull, side, hull)):
+        wall.alpha_composite(im, (16 * k, 0)); wall.alpha_composite(hull, (16 * k, 16))
+    deck = Image.new('RGBA', (48, 48))
+    for by in range(3):
+        for bx in range(3):
+            deck.alpha_composite(top if (bx, by) == (1, 1) else floor, (16 * bx, 16 * by))
+    wall, deck = wall.resize((192, 128), Image.NEAREST), deck.resize((192, 192), Image.NEAREST)
+    W_ = 10 + 2 * 140 + 130 + 2 * 210
+    band = Image.new('RGBA', (W_, 40 + 200), g1.BG)
+    d = ImageDraw.Draw(band)
+    d.rectangle([0, 0, W_ - 1, 2], fill=(70, 80, 92, 255))
+    d.text((10, 10), 'HABITAT ELEVATOR PAD - top, side at 8x, cube render; side between hull panels, top in a '
+                     'habitat floor (4x)', fill=g1.INK, font=font)
+    for k, n in enumerate(('habitat_elevator_top', 'habitat_elevator_side')):
+        x = 10 + k * 140
+        d.text((x, 30), n, fill=BLUE, font=font)
+        band.alpha_composite(images[n].resize((128, 128), Image.NEAREST), (x, 44))
+    mdl = {'parent': 'minecraft:block/cube_bottom_top',
+           'textures': {'top': 'starhaven:block/habitat_elevator_top', 'side': 'starhaven:block/habitat_elevator_side',
+                        'bottom': 'starhaven:block/habitat_elevator_side'}}
+    band.alpha_composite(render_model(mdl, images, scale=4), (10 + 2 * 140, 44))
+    band.alpha_composite(wall, (10 + 2 * 140 + 130, 40))
+    band.alpha_composite(deck, (10 + 2 * 140 + 130 + 210, 40))
+    return band
+
+
 # ============================================================================================ registry
 
 MACHINES = ('vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_tap',
@@ -1385,11 +1489,12 @@ MACHINES_5B = ('survey_scanner',)
 MACHINES_5C = ('deep_space_relay', 'interstellar_nav_array')
 ALL_MACHINES = MACHINES + MACHINES_5B + MACHINES_5C
 PAD_BLOCKS = ('landing_pad', 'landing_pad_marking', 'landing_light')     # one texture each, all faces
+HABITAT_TEX = ('habitat_elevator_top', 'habitat_elevator_side')
 BLOCK_TEX = [(f'{m}_{f}', globals()[f'{m}_{f}']) for m in ALL_MACHINES for f in FACES] + \
-            [(n, globals()[n]) for n in PAD_BLOCKS]
+            [(n, globals()[n]) for n in PAD_BLOCKS + HABITAT_TEX]
 ITEM_TEX = [(n, globals()[n]) for n in ('conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer',
                                         'superconductor', 'energy_cell', 'upgrade_ion_drive',
-                                        'upgrade_interstellar_drive')]
+                                        'upgrade_interstellar_drive', 'space_ration')]
 
 FAMILY = [  # (existing item, new item) pairs lined up for the family check
     ('iridium_ingot', 'conductive_alloy'), ('titanium_ingot', 'conductive_alloy'),
@@ -1398,6 +1503,7 @@ FAMILY = [  # (existing item, new item) pairs lined up for the family check
     ('portable_power_cell', 'energy_cell'), ('rover_battery_cell', 'energy_cell'),
     ('upgrade_deep_space_drive', 'upgrade_ion_drive'), ('upgrade_efficient_engine', 'upgrade_ion_drive'),
     ('upgrade_deep_space_drive', 'upgrade_interstellar_drive'), ('upgrade_ion_drive', 'upgrade_interstellar_drive'),
+    ('sample_canister', 'space_ration'),
 ]
 NEIGHBOURS = [('asteroid drill', 'asteroid_drill'), ('methane harvester', 'methane_harvester_on'),
               ('fuel cell on', 'fuel_cell_generator_on'), ('water extractor', 'water_extractor_on')]
@@ -1531,7 +1637,8 @@ def pad_band(images):
 
 def contact_sheet(images, items, existing_items):
     font = g4._font()
-    bands = [machine_band(images), lineup_band(images), pad_band(images), item_band(items, existing_items)]
+    bands = [machine_band(images), lineup_band(images), pad_band(images), habitat_band(images),
+             item_band(items, existing_items)]
     W_ = max(b.width for b in bands) + 10
     H_ = 40 + sum(b.height + 8 for b in bands)
     sheet = Image.new('RGBA', (W_, H_), g1.BG)
