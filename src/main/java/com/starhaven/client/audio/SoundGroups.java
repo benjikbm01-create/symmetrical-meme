@@ -33,6 +33,11 @@ public final class SoundGroups {
             || p.equals("oxygen.escape") || p.equals("oxygen.hiss_leak") || p.equals("ship.fuel_warning")
             || p.equals("storm.warning")) return AudioSettings.Group.WARNINGS;
         if (p.startsWith("creature.")) return AudioSettings.Group.CREATURES;
+        // Stage 6: the Odyssey's machines vs. its room tones; the interstellar drive is the vessel's
+        if (p.equals("odyssey.engine_deep") || p.equals("odyssey.ventilation") || p.equals("odyssey.room_tone")
+            || p.equals("odyssey.bridge") || p.equals("odyssey.hangar_field")) return AudioSettings.Group.AMBIENCE;
+        if (p.startsWith("odyssey.")) return AudioSettings.Group.MACHINERY;
+        if (p.startsWith("drive.")) return AudioSettings.Group.VEHICLES;
         if (p.startsWith("ambient.") || p.equals("storm.wind") || p.equals("venus.wind") || p.equals("europa.ice_creak")
             || p.equals("geyser.burst")) return AudioSettings.Group.AMBIENCE;
         if (p.startsWith("ship.") || p.equals("rover.motor") || p.equals("rover.start") || p.equals("rover.wheels")

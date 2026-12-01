@@ -66,7 +66,33 @@ public final class MusicDirector {
         PLACES.put("starhaven:vulkar", List.of("vulkar_forge", "sulphur_veil"));
     }
 
+    /** Stage 6: by planet id (when the dimension id has no entry) and by star (any other place around that star). */
+    public static final Map<String, List<String>> PLANETS = new HashMap<>();
+    public static final Map<String, List<String>> STARS = new HashMap<>();
+
+    static {
+        PLANETS.put("zephyria", List.of("zephyr_isles", "aurora_veil"));
+        PLANETS.put("aurora", List.of("aurora_veil", "zephyr_isles"));
+        PLANETS.put("pelagia", List.of("zephyr_isles", "abyssal", "aurora_veil"));
+        PLANETS.put("ferrus", List.of("black_glass", "rust_and_stars"));
+        PLANETS.put("tempest", List.of("black_glass", "dust_front"));
+        PLANETS.put("infernum", List.of("black_glass", "vulkar_forge"));
+        PLANETS.put("noctis", List.of("nyx_nocturne", "aurora_veil"));
+        PLANETS.put("glacius", List.of("nyx_nocturne", "snowlight"));
+        PLANETS.put("umbra", List.of("nyx_nocturne", "deep_field"));
+        STARS.put("halcyon", List.of("first_signal", "canopy", "prism_choir", "low_orbit"));
+        STARS.put("elysian", List.of("zephyr_isles", "aurora_veil", "first_signal"));
+        STARS.put("obsidian", List.of("black_glass", "vulkar_forge", "sulphur_veil"));
+        STARS.put("nyx", List.of("nyx_nocturne", "deep_field", "tranquility"));
+    }
+
     private static final List<String> UNKNOWN_PLACE = List.of("tranquility", "low_orbit");
+    private static final List<String> INTERSTELLAR = List.of("light_years", "long_haul", "deep_field");
+    private static final List<String> ODYSSEY = List.of("hearth_of_stars", "homeward", "safe_harbour", "station_lights");
+    private static final List<String> ODYSSEY_DEPARTURE = List.of("odyssey");
+    private static final List<String> DERELICT = List.of("ghost_ship", "deep_field");
+    private static final List<String> OBSERVATION = List.of("deep_field", "light_years", "tranquility");
+    private static final int RETURN_AFTER = 3 * 60 * 20;
     private static final List<String> HABITAT = List.of("safe_harbour", "hearthlight", "station_lights");
     private static final List<String> MARS_HABITAT = List.of("hearthlight", "safe_harbour");
     private static final List<String> VESSEL = List.of("wayfarer", "safe_harbour", "station_lights");
@@ -87,6 +113,8 @@ public final class MusicDirector {
     private static long now, lastCue = -CUE_COOLDOWN, dangerUntil;
     private static String lastDim = "";
     private static boolean wasActive;
+    private static boolean wasAboardOdyssey;
+    private static long leftOdysseyAt = -1;
 
     private MusicDirector() {}
 
@@ -154,6 +182,12 @@ public final class MusicDirector {
         String dim = Places.id(mc.level);
         boolean newWorld = !dim.equals(lastDim);
         if (newWorld) lastDim = dim;
+        boolean aboard = AudioHooks.aboardOdyssey();
+        if (aboard != wasAboardOdyssey) {
+            if (!aboard) leftOdysseyAt = now;
+            else if (leftOdysseyAt >= 0 && now - leftOdysseyAt >= RETURN_AFTER) cue("homeward", "returning to the flagship");
+            wasAboardOdyssey = aboard;
+        }
         Context want = decide(mc, p, dim);
         if (context == null || !want.key().equals(context.key())) {
             if (!want.key().equals(pendingKey)) {
@@ -182,7 +216,8 @@ public final class MusicDirector {
 
     private static Context decide(Minecraft mc, LocalPlayer p, String dim) {
         if (ClientState.inTransit(mc.level.getGameTime())) {
-            return new Context("travel", TRAVEL, Set.of("ignition"), true, 20);
+            if (AudioHooks.interstellar()) return new Context("interstellar", INTERSTELLAR, Set.of("ignition", "odyssey"), true, 20);
+            return new Context("travel", TRAVEL, Set.of("ignition", "odyssey"), true, 20);
         }
         boolean storm = dim.equals("starhaven:mars") && (ClientWeatherView.phase() == 2 || ClientWeatherView.intensity() > 0.5f);
         boolean gasping = ClientState.air == Breathing.Air.VACUUM && Oxygen.wearsFullSuit(p) && Oxygen.total(p) <= SurvivalTicker.WARN_CRITICAL;
@@ -193,7 +228,18 @@ public final class MusicDirector {
         if (gasping || dangerUntil > now && context != null && context.key().equals("danger")) {
             return new Context("danger", DANGER, Set.of("dust_front"), true, 20);
         }
-        List<String> place = PLACES.getOrDefault(dim, UNKNOWN_PLACE);
+        List<String> place = placeList(dim);
+        String site = AudioHooks.site(dim, p.blockPosition());
+        if (site != null) return siteContext(site);
+        if (AudioHooks.aboardOdyssey()) {
+            if (AudioHooks.vesselState().equals("LAUNCHING")) {
+                return new Context("odyssey_departure", ODYSSEY_DEPARTURE, Set.copyOf(ODYSSEY), false, 20);
+            }
+            var v = AudioHooks.vessel();
+            String parked = v == null ? null : AudioHooks.site("starhaven:" + v.getString("planet"), null);
+            if (parked != null) return siteContext(parked);              // the Odyssey at a deep-space site
+            return new Context("odyssey", ODYSSEY, Set.of("odyssey", "homeward"), false, 160);
+        }
         if (ClientState.air == Breathing.Air.VESSEL || dim.equals("starhaven:vessel_interiors")) {
             return new Context("vessel", VESSEL, Set.of(), false, 160);
         }
@@ -206,10 +252,27 @@ public final class MusicDirector {
         return new Context("place:" + dim, place, Set.of(), false, 160);
     }
 
+    /** A place's playlist: by dimension id, else by planet id, else by the planet's star, else a quiet default. */
+    private static List<String> placeList(String dim) {
+        List<String> l = PLACES.get(dim);
+        if (l != null) return l;
+        String planet = AudioHooks.planetId(dim);
+        l = PLANETS.get(planet);
+        if (l != null) return l;
+        return STARS.getOrDefault(AudioHooks.starOf(planet), UNKNOWN_PLACE);
+    }
+
+    private static Context siteContext(String site) {
+        boolean wreck = site.equals("derelict") || site.equals("station");
+        return new Context((wreck ? "derelict:" : "deep_space_observation:") + site, wreck ? DERELICT : OBSERVATION,
+            Set.of(), false, 160);
+    }
+
     private static void enter(Context want, boolean newWorld) {
         AudioLog.log("music context {} -> {}{}", context == null ? "(none)" : context.key(), want.key(),
             want.urgent() ? " (urgent)" : newWorld ? " (new world)" : "");
-        boolean arrival = context != null && context.key().equals("travel") && !want.urgent();
+        boolean arrival = context != null && (context.key().equals("travel") || context.key().equals("interstellar"))
+            && !want.urgent();
         context = want;
         pendingTicks = 0;
         if (arrival && want.key().equals("place:minecraft:overworld")) {   // the journey ends at home
@@ -286,6 +349,11 @@ public final class MusicDirector {
         if (active()) cue("first_signal", "discovery");
     }
 
+    /** The Odyssey starts a journey with the player aboard: its theme. */
+    public static void onOdysseyDeparture() {
+        if (active()) cue("odyssey", "odyssey departure");
+    }
+
     /** Fade out what plays (leaving the director's places) or cut it (leaving the world). */
     public static void stop(int fadeTicks) {
         if (current != null) {
@@ -304,6 +372,8 @@ public final class MusicDirector {
         stop(1);
         lastDim = "";
         wasActive = false;
+        wasAboardOdyssey = false;
+        leftOdysseyAt = -1;
         recent.clear();
     }
 }
