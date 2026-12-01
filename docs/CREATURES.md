@@ -86,10 +86,10 @@ chime/resonate for signals). Registering an event with the same id replaces the 
 
 Results (2026-12-01, dev GameTest server): the first three runs failed `ribbonjawWarnsBeforeItBites` because the
 test's player was the GameTest helper's creative mock player, which wildlife rightly ignores (no damage); with a
-survival player the six creature tests passed in every run since (3 runs). The pre-existing
-`marsRegionsAndTerrain` timing check (< 15 ms per chunk, wall clock) failed in some runs while the 4-core machine was
-shared with other agents' clients/servers (load average 8–11: 22.8 and 33.7 ms); it passed in the others. Nothing in
-5C touches Mars terrain.
+survival player the six creature tests passed in every run since (4 runs); the final run passed **45/45**. The
+pre-existing `marsRegionsAndTerrain` timing check (< 15 ms per chunk, wall clock) failed in 2 of 7 runs while the
+4-core machine was shared with other agents' clients/servers (load average 8–11: 22.8 and 33.7 ms; 10.2 ms in the
+final run). Nothing in 5C touches Mars terrain.
 
 ### Real natural spawning on a dev dedicated server ✅ (selftest phase 7, fresh world, real player)
 `Stage4Loop` re-boards the Selkie under Europa's ice after its own checks and waits 30 s; nothing is spawned by the

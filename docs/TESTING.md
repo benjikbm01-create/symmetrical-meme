@@ -4,8 +4,8 @@
 Real runs on 2026-12-01, same sandbox (shared with other agents: load average 8–11).
 - **GameTests:** 6 new in `CreatureGameTests` (registration and biome spawners, habitat spawn rules incl. no spawns
   under open sky or in air, density caps and the giant's rarity, scanning an animal, Ribbonjaw warns ≥ 3 s before one
-  nip of 2 HP, Frostglint flees). All 6 pass; 45/45 overall except the pre-existing wall-clock `marsRegionsAndTerrain`
-  check, which failed in 2 of 6 runs under load (22.8 / 33.7 ms per chunk vs < 15).
+  nip of 2 HP, Frostglint flees). Final run **45/45 passed**. The pre-existing wall-clock `marsRegionsAndTerrain`
+  check failed in 2 of 7 runs under load (22.8 / 33.7 ms per chunk vs < 15; 10.2 ms in the final run).
 - **`runSelftest7`** (fresh world, dev dedicated server, real joined player): new step waits 30 s in the Selkie under
   Europa's ice with natural spawning only — run 3: 26 Frostglints, 3 Ventshells, 5 Lantern Bells, 5 Ribbonjaws,
   0 Veilwhales (1 in each of the two earlier runs), 39 loaded in all, every one under the ice; 10.9 ms/tick. Phase 7
