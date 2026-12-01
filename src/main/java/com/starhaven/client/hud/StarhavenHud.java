@@ -192,7 +192,7 @@ public final class StarhavenHud {
         int w = 80;
         UiTheme.bar(g, cx - w / 2, cy + 12, w, 6, progress, known ? UiTheme.TEAL_DIM : UiTheme.CYAN);
         Component c = known ? Component.translatable("hud.starhaven.scan_known", d.title())
-            : Component.translatable("hud.starhaven.scanning", d.title(), (int) (progress * 100));
+            : Component.translatable("hud.starhaven.scanning", d.scanTitle(false), (int) (progress * 100));
         g.drawString(font, c, cx - font.width(c) / 2, cy + 22, known ? UiTheme.TEXT_DIM : UiTheme.CYAN, true);
     }
 

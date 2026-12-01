@@ -13,7 +13,8 @@
       "com.starhaven.test.Stage4WorldGameTests",
       "com.starhaven.test.Stage5GameTests",
       "com.starhaven.test.HabitatLookGameTests",
-      "com.starhaven.test.HalcyonGameTests"
+      "com.starhaven.test.HalcyonGameTests",
+      "com.starhaven.test.CreatureGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

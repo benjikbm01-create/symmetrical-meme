@@ -104,6 +104,7 @@ public class PdaScreen extends Screen {
             case DATABASE -> {
                 for (Discovery d : Discoveries.ALL) {
                     boolean known = data.hasDiscovered(d.id());
+                    if (d.isCreature() && !known) continue;     // lifeforms are only listed once scanned
                     out.add(known ? new Entry(d.title(), d.text(), new ItemStack(d.icon()), true)
                         : new Entry(Component.translatable("pda.starhaven.unknown", Component.translatable("planet.starhaven." + d.where())),
                         Component.translatable("pda.starhaven.unknown.text"), new ItemStack(Items.BARRIER), false));
