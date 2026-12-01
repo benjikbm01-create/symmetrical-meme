@@ -185,3 +185,45 @@ samples the final density block by block, and `cache_2d` remembers only the last
 cache of 1,024 recent columns per worker thread (`WorldShapes.ColumnCache`). The height is a pure function of
 (x, z), so the terrain is bit-for-bit the same and old Mars chunks meet new ones without seams. Layout salts come
 from one world constant instead of a noise per crater cell. Result: 10–57 ms per chunk everywhere (vanilla ≈ 50).
+
+## 45. Journeys take time and pass through a lane, not a loading screen (Stage 5)
+Travel stays destination-based (no manual interplanetary piloting), but it now takes time that follows distance:
+20 s to orbit, 1 min to the Moon, about 3 min to Mars, 8–12 min to the outer planets, 20 min to Halcyon. During the
+crossing the ship and everyone aboard are moved to a far corner of `vessel_interiors` (the transit lane), so a shuttle
+is a real place you sit in and a Wayfarer is a real interior you walk around in. The journey advances only while
+someone aboard is online (no unloaded travel), it is saved, and arrival sites are searched near the departure
+coordinates, never near the lane. Better engines shorten it (Ion Drive −45 %). The server's `travel.time_percent`
+scales everything (self-tests use 20 %).
+
+## 46. Local flight is arcade and stays inside one dimension
+The brief allowed manual flight within a dimension: lift off (G), fly with the mouse and WASD, land (L) — or auto-land
+on a free pad you are allowed to use within 48 blocks. It is client-driven like boats (smooth for the pilot) with fuel
+charged on the server, and no flight is saved: a ship found flying at load settles where it is. Climbing out of the
+world is capped, so it can never become a way to leave a planet.
+
+## 47. Pads have owners, crews are a small explicit group
+Pads record who placed them and an access level (public / crew / private). Crews are created and joined from the PDA,
+share research and survey finds, and nothing else: no ranks, no shared inventories, no remote control. Pads placed
+before Stage 5 have no owner and stay public until someone claims them by changing their access.
+
+## 48. Capstones gate the first other star; the jump needs a vessel, a drive and knowledge
+Halcyon is reached through two capstone projects (a Deep-Space Relay aligned in Saturn orbit, then an Interstellar
+Navigation Array charting the route) and a Wayfarer with an Interstellar Drive. The relay is a server-wide fact (set
+once, never undone); the route is per-player knowledge, shared with the crew like research. Both projects are
+machines that only work while loaded and powered — no unloaded progress. `capstone.time_percent` scales them for tests.
+
+## 49. The Recovery Beacon is retired by conversion, not removal
+The beacon teleported you home, which undercut oxygen, fuel and distance. Its id stays registered; it is hidden from
+the creative tab and has no recipe, and using one salvages it into its parts (4 iron, 2 redstone, 1 ender pearl).
+Nothing in a player's inventory disappears.
+
+## 50. A habitat is breathable from 30 % air, and says so honestly
+A freshly sealed room is no longer breathable at a few percent. The HUD names the state — no oxygen, pressurising,
+thin air, breach, venting, airlock open — and a habitat counts as breathable from 30 % (`oxygen.habitat.breathable_percent`).
+A guided first-habitat chain of hints and advancements walks new players through power → water → generator →
+storage → distributor → refill → reserve.
+
+## 51. Ship hangars are not in Stage 5
+A pressurised hangar a ship can fly into needs a large open-fronted module, a door that seals, and a reliable
+auto-landing path into an enclosed space; none of that is solid enough yet. Vehicles keep the Garage Console; ships
+land on pads (now with "bring it onto the pad"). Recorded as remaining work in NEXT_STEPS.
