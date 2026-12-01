@@ -94,6 +94,7 @@ public class ResearchStationBlockEntity extends PoweredBlockEntity implements Wo
                 progress = 0;
                 items.get(0).shrink(r.samples);
                 Discoveries.unlock(player, r.id());
+                com.starhaven.crew.Crews.researchCompleted(player, r.id());   // Stage 5: shared with the crew
                 ModSounds.play(level, pos, ModSounds.RESEARCH_COMPLETE, 1f, 1f);
                 player.displayClientMessage(Component.translatable("message.starhaven.research_done", r.title())
                     .withStyle(ChatFormatting.AQUA), false);

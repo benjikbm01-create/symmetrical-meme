@@ -175,15 +175,16 @@ public final class Vessels {
     }
 
     private static void tick(MinecraftServer server, SpaceData data, VesselRecord v) {
-        v.stateTicks++;
         List<ServerPlayer> crew = server.getTickCount() % 20 == 0 || v.state != VesselRecord.State.LANDED ? aboard(server, v) : List.of();
+        // a journey only advances while someone is aboard and online (no offline travel)
+        if (v.state != VesselRecord.State.TRANSIT || !crew.isEmpty()) v.stateTicks++;
         switch (v.state) {
             case LANDED -> { }
             case LAUNCHING -> {
                 if (v.stateTicks % 40 == 1) for (ServerPlayer p : crew) p.playNotifySound(ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 0.8f, 0.8f);
                 Planet to = v.destination == null ? v.planet() : v.destination.planetOrEarth();
                 if (v.stateTicks == VesselRecord.ASCENT_TICKS - 40) {
-                    for (ServerPlayer p : crew) ModNetwork.sendTransit(p, to, Travel.ticks(v.planet(), to) + 60);
+                    for (ServerPlayer p : crew) ModNetwork.sendTransit(p, to, Travel.ticks(v.planet(), to, v.stats()) + 60);
                 }
                 if (v.stateTicks >= VesselRecord.ASCENT_TICKS) depart(server, data, v);
             }
@@ -236,7 +237,7 @@ public final class Vessels {
         v.ground = arrival.ground();
         v.yaw = arrival.yaw();
         v.dockedAt = arrival.dock();
-        v.transitTicks = Travel.ticks(from, Planets.of(v.dimension).orElse(to));
+        v.transitTicks = Travel.ticks(from, Planets.of(v.dimension).orElse(to), v.stats());
         v.state = VesselRecord.State.TRANSIT;
         v.stateTicks = 0;
         spawnShell(arrival.level(), v);

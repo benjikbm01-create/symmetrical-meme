@@ -145,7 +145,8 @@ public final class Stage4WorldGameTests implements FabricGameTest {
         check(jup.problem() == null, "with drive, shielding and a fuel pod, Jupiter is in reach from the belt: " + jup.problem() + " (" + jup.fuel() + ")");
         int toSaturnDirect = far.fuelCost(Planets.EARTH_ORBIT, Planets.SATURN_ORBIT), staged = far.fuelCost(Planets.JUPITER_ORBIT, Planets.SATURN_ORBIT);
         check(staged < toSaturnDirect, "staging through Jupiter is cheaper than going direct: " + staged + " < " + toSaturnDirect);
-        check(Travel.ticks(Planets.EARTH_ORBIT, Planets.SATURN_ORBIT) <= 600, "even Saturn is under 30 s of transit");
+        int saturn = Travel.ticks(Planets.EARTH_ORBIT, Planets.SATURN_ORBIT);
+        check(saturn >= 8 * 60 * 20 && saturn <= 12 * 60 * 20, "Saturn is a long journey (8–12 min at standard engines): " + saturn);
         // moons are short hops from their giant's orbit
         check(far.fuelCost(Planets.SATURN_ORBIT, Planets.TITAN) < 600 && far.fuelCost(Planets.JUPITER_ORBIT, Planets.EUROPA) < 600, "moon hops are cheap");
         for (Planet p : Planets.ALL) check(Planets.orbitOf(p).orbit(), p.id() + " has an orbit to stage through");

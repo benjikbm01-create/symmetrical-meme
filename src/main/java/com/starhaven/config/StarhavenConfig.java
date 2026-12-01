@@ -29,6 +29,8 @@ public final class StarhavenConfig {
     public static final Entry TANK_LARGE = entry("oxygen.tank.portable_large", 600, "High-Capacity Oxygen Tank.");
     public static final Entry SHELTER = entry("oxygen.shelter_pack", 600, "Emergency Shelter Pack reserve (shared by everyone inside).");
     public static final Entry CANDLE = entry("oxygen.candle", 90, "Oxygen released by one Oxygen Candle.");
+    public static final Entry TRAVEL_TIME_PERCENT = entry("travel.time_percent", 100,
+        "Journey durations in percent of the standard (Earth to Mars 3 min, to Jupiter 8 min); 50 halves every trip.");
     public static final Entry HABITAT_BREATHABLE_PERCENT = entry("oxygen.habitat.breathable_percent", 30,
         "A habitat is breathable once it holds this percentage of its air capacity (below it: pressurising / thin air).");
     // --- vehicles and spacecraft

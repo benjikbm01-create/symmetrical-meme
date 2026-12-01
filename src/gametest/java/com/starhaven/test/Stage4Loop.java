@@ -305,10 +305,18 @@ final class Stage4Loop {
             Panels.act(t.pilot, Panels.NAV, ref, "launch", dest.encode());
             check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching: " + ship.state());
         });
+        t.await("  ... crossing deep space in the transit lane (the ship and pilot together)", () ->
+            com.starhaven.world.Planets.isInterior(t.pilot.level()) && t.pilot.getVehicle() instanceof SkylarkEntity s
+                && s.state() == SkylarkEntity.State.TRANSIT, 600, () -> {
+            SkylarkEntity s = (SkylarkEntity) t.pilot.getVehicle();
+            t.note("in the lane at " + s.blockPosition() + ", journey " + s.transitTicks() / 20 + " s (test config: travel.time_percent)");
+        });
         t.await("  ... arrival: " + to.id(), () -> t.pilot.level().dimension().equals(to.dimension())
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 2400, () -> {
             ship = (SkylarkEntity) t.pilot.getVehicle();
             ground = ship.blockPosition();
+            check(Math.abs(ground.getX()) < 200_000 && Math.abs(ground.getZ()) < 200_000,
+                "landed near the departure coordinates, not near the transit lane: " + ground);
             var cp = new net.minecraft.world.level.ChunkPos(ground);
             ((ServerLevel) t.pilot.level()).getChunkSource().addRegionTicket(SITE_TICKET, cp, 6, cp);
             t.note("arrived at " + ground + (ship.dockedAt() >= 0 ? " (docked)" : ""));

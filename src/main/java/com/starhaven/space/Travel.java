@@ -53,9 +53,13 @@ public final class Travel {
      * knows Deep-Space Navigation (needed to plot a course to Mars).
      */
     public record Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt,
-                       boolean deepSpace) {
+                       boolean deepSpace, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+        public Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt, boolean deepSpace) {
+            this(stats, here, fuel, condition, hasStationKit, dockedAt, deepSpace, null);
+        }
+
         public Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt) {
-            this(stats, here, fuel, condition, hasStationKit, dockedAt, true);
+            this(stats, here, fuel, condition, hasStationKit, dockedAt, true, null);
         }
     }
 
@@ -68,8 +72,27 @@ public final class Travel {
         return stats.fuelCost(from, to);
     }
 
+    /** "3 min 10 s", "45 s" — a journey's length in words. */
+    public static Component duration(int ticks) {
+        int s = Math.round(ticks / 20f);
+        return s >= 60 ? Component.translatable("nav.starhaven.duration_min", s / 60, s % 60)
+            : Component.translatable("nav.starhaven.duration_s", s);
+    }
+
+    /** Journey time with standard engines (see {@link Planets#transitTicks}) and the server's time scale. */
     public static int ticks(Planet from, Planet to) {
-        return from.equals(to) ? 60 : Planets.transitTicks(from, to);
+        if (from.equals(to)) return 60;
+        return (int) Math.max(60, Math.round(Planets.transitTicks(from, to) * com.starhaven.config.StarhavenConfig.TRAVEL_TIME_PERCENT.get() / 100.0));
+    }
+
+    /** Journey time for this ship: the Ion Drive cuts it by 45 %, the Deep-Space Drive by 25 % between planets. */
+    public static int ticks(Planet from, Planet to, ShipStats stats) {
+        int base = ticks(from, to);
+        if (stats == null || from.equals(to)) return base;
+        double factor = 1.0;
+        if (stats.has(Upgrade.ION_DRIVE)) factor = 0.55;
+        else if (stats.has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor = 0.75;
+        return (int) Math.max(60, Math.round(base * factor));
     }
 
     public static List<Option> options(MinecraftServer server, Ship ship) {
@@ -82,6 +105,8 @@ public final class Travel {
         }
         for (Dock d : data.docks()) {
             if (d.id == ship.dockedAt()) continue;
+            // Stage 5: private pads stay private (not even listed for others); crew pads show for the crew
+            if (ship.pilot() != null && !d.allows(ship.pilot())) continue;
             Planet p = Planets.of(d.dimension).orElse(null);
             if (p == null) continue;
             Station s = d.station >= 0 ? data.station(d.station) : null;
@@ -101,7 +126,7 @@ public final class Travel {
             } else if (data.stations().stream().noneMatch(s -> s.orbit.equals(p.id()))) {
                 Component why = ship.stats().ship() == ShipClass.WAYFARER ? Component.translatable("nav.starhaven.found_with_shuttle")
                     : Component.translatable("nav.starhaven.needs_kit");
-                out.add(new Option(Destination.surface(p), Kind.NO_STATION, p.displayName(), p.id(), -1, ticks(ship.here(), p),
+                out.add(new Option(Destination.surface(p), Kind.NO_STATION, p.displayName(), p.id(), -1, ticks(ship.here(), p, ship.stats()),
                     Planets.distanceKm(ship.here(), p), -1, why));
             }
         }
@@ -115,7 +140,7 @@ public final class Travel {
         if (problem == null && kind == Kind.NEW_STATION && ship.stats().ship() == ShipClass.WAYFARER) {
             problem = Component.translatable("nav.starhaven.found_with_shuttle");
         }
-        return new Option(dest, kind, name, p.id(), cost, ticks(ship.here(), p), Planets.distanceKm(ship.here(), p), depot, problem);
+        return new Option(dest, kind, name, p.id(), cost, ticks(ship.here(), p, ship.stats()), Planets.distanceKm(ship.here(), p), depot, problem);
     }
 
     /**
@@ -200,6 +225,15 @@ public final class Travel {
                 ServerLevel dl = server.getLevel(dock.dimension);
                 if (dl != null && Docks.padClear(dl, dock, ship, self)) {
                     return new Arrival(dl, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), dock.id, null);
+                }
+            }
+            // Stage 5: a busy pad on a planet's surface: set down on clear ground beside it (never on a structure)
+            if (dock != null && !planet.orbit()) {
+                ServerLevel dl = server.getLevel(dock.dimension);
+                if (dl != null) {
+                    BlockPos site = LandingSites.find(dl, null, dock.pos.relative(dock.facing, 12));
+                    return new Arrival(dl, Vec3.atBottomCenterOf(site), yaw, -1,
+                        Component.translatable("message.starhaven.pad_busy_beside", dock.name));
                 }
             }
             // Dock gone or blocked: another free dock of the same orbit, else open ground.

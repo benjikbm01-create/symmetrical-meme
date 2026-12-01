@@ -173,6 +173,14 @@ public final class ModNetwork {
     }
 
     /** The cockpit's Navigation button. */
+    /** Stage 5: a pilot's flight key ("takeoff", "land") for the ship they sit in; the server validates it. */
+    public record ShipCommand(int ship, String command) implements CustomPacketPayload {
+        public static final Type<ShipCommand> TYPE = new Type<>(Starhaven.id("ship_command"));
+        public static final StreamCodec<ByteBuf, ShipCommand> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ShipCommand::ship,
+            ByteBufCodecs.STRING_UTF8, ShipCommand::command, ShipCommand::new);
+        @Override public Type<ShipCommand> type() { return TYPE; }
+    }
+
     public record OpenNavigation() implements CustomPacketPayload {
         public static final Type<OpenNavigation> TYPE = new Type<>(Starhaven.id("open_navigation"));
         public static final StreamCodec<ByteBuf, OpenNavigation> CODEC = StreamCodec.unit(new OpenNavigation());
@@ -241,6 +249,10 @@ public final class ModNetwork {
         PayloadTypeRegistry.playS2C().register(VesselStatus.TYPE, VesselStatus.CODEC);
         PayloadTypeRegistry.playC2S().register(PanelAction.TYPE, PanelAction.CODEC);
         PayloadTypeRegistry.playC2S().register(OpenNavigation.TYPE, OpenNavigation.CODEC);
+        PayloadTypeRegistry.playC2S().register(ShipCommand.TYPE, ShipCommand.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ShipCommand.TYPE, (p, ctx) -> {
+            if (ctx.player().level().getEntity(p.ship()) instanceof com.starhaven.ship.SkylarkEntity ship) ship.command(ctx.player(), p.command());
+        });
         PayloadTypeRegistry.playC2S().register(RotateModule.TYPE, RotateModule.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PanelAction.TYPE, (p, ctx) ->
             com.starhaven.space.Panels.act(ctx.player(), p.kind(), p.ref(), p.action(), p.arg()));

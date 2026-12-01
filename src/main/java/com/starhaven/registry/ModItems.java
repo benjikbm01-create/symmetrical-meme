@@ -210,6 +210,7 @@ public final class ModItems {
     public static final Item UPGRADE_RADIATION_SHIELDING = upgrade("upgrade_radiation_shielding");
     public static final Item UPGRADE_PRESSURE_HULL = upgrade("upgrade_pressure_hull");
     public static final Item UPGRADE_DEEP_SPACE_DRIVE = upgrade("upgrade_deep_space_drive");
+    public static final Item UPGRADE_ION_DRIVE = upgrade("upgrade_ion_drive");
     // Stage 4: destinations
     public static final Item MERCURY_REGOLITH = block(ModBlocks.MERCURY_REGOLITH);
     public static final Item MERCURY_ROCK = block(ModBlocks.MERCURY_ROCK);

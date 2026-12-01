@@ -57,6 +57,10 @@ public final class Starhaven implements ModInitializer {
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ModNetwork.sendBalance(handler.player);
             com.starhaven.data.Migrations.player(handler.player);
+            // Stage 5: crew members catch up on research shared while they were away
+            var crews = com.starhaven.crew.Crews.get(server);
+            var crew = crews.crewOf(handler.player.getUUID());
+            if (crew != null) server.execute(() -> crews.shareResearch(server, crew));
         });
         LOG.info("Starhaven ready");
     }

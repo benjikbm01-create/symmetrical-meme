@@ -23,7 +23,7 @@ public final class Hints {
         "mars_prep", "mars_arrival", "mars_cold", "dust_storm", "hematite", "mars_ice", "detector", "beacon", "shelter",
         "rover_kit", "rover", "charging", "garage", "vehicle_transport", "exosuit",
         // Stage 5: the first-habitat guide (step 7 is the refill station's own hint)
-        "ls_sealed", "ls_power", "ls_water", "ls_generator", "ls_storage", "ls_distributor", "refill_station", "ls_reserve");
+        "ls_sealed", "ls_power", "ls_water", "ls_generator", "ls_storage", "ls_distributor", "refill_station", "ls_reserve", "local_flight");
 
     private Hints() {}
 

@@ -51,6 +51,11 @@ public class PdaScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
+        // Stage 5: crews (shared research, crew pads and ships) are managed on the server: open that panel
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("pda.starhaven.crew_button"),
+                b -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.PanelAction(
+                    com.starhaven.space.Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")))
+            .bounds(left + W - 66, top + 4, 60, 14).build());
     }
 
     private List<Entry> entries() {

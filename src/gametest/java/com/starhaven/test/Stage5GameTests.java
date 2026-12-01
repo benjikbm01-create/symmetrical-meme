@@ -210,4 +210,106 @@ public final class Stage5GameTests implements FabricGameTest {
             && com.starhaven.fabricator.FabricatorRecipes.byId("emergency_beacon_lunar").isEmpty(), "no recipes");
         h.succeed();
     }
+
+    // ------------------------------------------------------------------ 5B: journeys, flight, crews, pads
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void journeyTimesFollowTheDistanceModel(GameTestHelper h) {
+        var P = com.starhaven.world.Planets.class;
+        int moon = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.EARTH, com.starhaven.world.Planets.MOON);
+        int mars = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.EARTH_ORBIT, com.starhaven.world.Planets.MARS);
+        int jupiter = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.EARTH_ORBIT, com.starhaven.world.Planets.JUPITER_ORBIT);
+        int up = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.EARTH, com.starhaven.world.Planets.EARTH_ORBIT);
+        int europa = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.JUPITER_ORBIT, com.starhaven.world.Planets.EUROPA);
+        check(up == 400, "surface to orbit 20 s: " + up);
+        check(moon == 1200, "Earth to Moon 1 min: " + moon);
+        check(Math.abs(mars - 3600) < 120, "Earth to Mars about 3 min: " + mars);
+        check(jupiter > 9000 && jupiter < 10200, "Earth to Jupiter about 8 min: " + jupiter);
+        check(europa == 900, "giant to moon 45 s: " + europa);
+        ItemStack ion = new ItemStack(ModItems.UPGRADE_ION_DRIVE);
+        var stats = new com.starhaven.space.ShipStats(com.starhaven.space.ShipClass.KESTREL, java.util.Set.of(com.starhaven.space.Upgrade.ION_DRIVE));
+        int fast = com.starhaven.space.Travel.ticks(com.starhaven.world.Planets.EARTH_ORBIT, com.starhaven.world.Planets.MARS, stats);
+        check(Math.abs(fast - Math.round(mars * 0.55)) <= 1, "the Ion Drive cuts 45 %: " + fast + " vs " + mars);
+        check(ion.getItem() == com.starhaven.space.Upgrade.ION_DRIVE.item(), "upgrade item wired");
+        h.succeed();
+    }
+
+    /** Local flight: take off, hover burns fuel on the server, L lands (server-driven descent) and the ship settles. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    public void localFlightBurnsFuelAndLands(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos floor = h.absolutePos(new BlockPos(2, 1, 2));
+        var ship = com.starhaven.registry.ModEntities.SKYLARK.create(level);
+        ship.moveTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, 0, 0);
+        ship.setFuel(500);
+        level.addFreshEntity(ship);
+        var pilot = h.makeMockServerPlayerInLevel();
+        pilot.moveTo(ship.getX(), ship.getY(), ship.getZ());
+        check(pilot.startRiding(ship, true), "seated");
+        h.runAfterDelay(5, () -> {
+            ship.command(pilot, "takeoff");
+            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.FLYING, "flying: " + ship.state());
+            check(ship.getControllingPassenger() == pilot, "the pilot controls the ship in flight");
+        });
+        h.runAfterDelay(205, () -> {
+            int burned = 500 - ship.fuel();
+            check(burned >= 2 && burned <= 8, "10 s of hovering burns a few fuel units: " + burned);
+            ship.command(pilot, "land");
+            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.DESCENDING, "descending: " + ship.state());
+        });
+        h.runAfterDelay(300, () -> {
+            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.LANDED, "landed again: " + ship.state());
+            check(pilot.getVehicle() == ship, "the pilot stayed aboard");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void crewSharesResearch(GameTestHelper h) {
+        var a = h.makeMockServerPlayerInLevel();
+        var b = h.makeMockServerPlayerInLevel();
+        var crews = com.starhaven.crew.Crews.get(h.getLevel().getServer());
+        crews.leave(a);
+        crews.leave(b);
+        com.starhaven.discovery.Discoveries.unlock(a, "research_lunar_geology");
+        check(!com.starhaven.discovery.Discoveries.knows(b, "research_lunar_geology"), "b does not know it yet");
+        crews.create(a, "Test Crew");
+        var crew = crews.crewOf(a.getUUID());
+        check(crew != null, "crew founded");
+        crews.invite(a, b);
+        check(crews.invitesFor(b.getUUID()).contains(crew), "invited");
+        crews.accept(b, crew.id);
+        check(crews.sameCrew(a.getUUID(), b.getUUID()), "same crew");
+        check(com.starhaven.discovery.Discoveries.knows(b, "research_lunar_geology"), "research pooled on joining");
+        com.starhaven.discovery.Discoveries.unlock(b, "research_rover_systems");
+        com.starhaven.crew.Crews.researchCompleted(b, "research_rover_systems");
+        check(com.starhaven.discovery.Discoveries.knows(a, "research_rover_systems"), "a finished study reaches the crew");
+        crews.leave(a);
+        crews.leave(b);
+        check(com.starhaven.discovery.Discoveries.knows(a, "research_rover_systems"), "leaving keeps what you learned");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void privatePadsStayPrivate(GameTestHelper h) {
+        var owner = h.makeMockServerPlayerInLevel();
+        var other = h.makeMockServerPlayerInLevel();
+        var crews = com.starhaven.crew.Crews.get(h.getLevel().getServer());
+        crews.leave(owner);
+        crews.leave(other);
+        var d = new com.starhaven.space.Dock(9999, "Home Base", h.getLevel().dimension(), h.absolutePos(BlockPos.ZERO), Direction.NORTH, -1);
+        check(d.allows(other), "an ownerless (old) pad is public");
+        d.owner = owner.getUUID();
+        d.access = com.starhaven.space.Dock.Access.PRIVATE;
+        check(d.allows(owner) && !d.allows(other), "private: owner only");
+        d.access = com.starhaven.space.Dock.Access.CREW;
+        check(!d.allows(other), "crew: not for strangers");
+        crews.create(owner, "Pad Crew");
+        crews.invite(owner, other);
+        crews.accept(other, crews.crewOf(owner.getUUID()).id);
+        check(d.allows(other), "crew: yes for the crew");
+        crews.leave(owner);
+        crews.leave(other);
+        h.succeed();
+    }
 }

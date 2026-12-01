@@ -38,6 +38,9 @@ public final class StarhavenClient implements ClientModInitializer {
     private static boolean jumpWasDown;
     /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
     public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
+    /** Stage 5 local flight: take off from the ground (G) and land / auto-land on a nearby pad (L). */
+    public static final KeyMapping TAKEOFF = new KeyMapping("key.starhaven.takeoff", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.starhaven");
+    public static final KeyMapping LAND = new KeyMapping("key.starhaven.land", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.starhaven");
 
     @Override
     public void onInitializeClient() {
@@ -91,6 +94,14 @@ public final class StarhavenClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
             net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyBindingHelper.registerKeyBinding(ROTATE);
+        KeyBindingHelper.registerKeyBinding(TAKEOFF);
+        KeyBindingHelper.registerKeyBinding(LAND);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            boolean takeoff = TAKEOFF.consumeClick(), land = LAND.consumeClick();
+            if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
+                ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
+            }
+        });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {
             com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
@@ -162,6 +173,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.NAV -> new com.starhaven.client.screen.NavigationScreen(p.data());
                 case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
                 case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
+                case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

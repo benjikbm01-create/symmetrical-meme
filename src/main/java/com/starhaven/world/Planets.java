@@ -239,12 +239,16 @@ public final class Planets {
 
     /** Ticks spent in the transit sequence (between departure and arrival): short hops within one system, longer
      *  crossings the farther the systems are apart — but never more than half a minute. */
+    /**
+     * Stage 5 journey time at standard engines, in ticks (gameplay-balanced, not astronomical):
+     * same body (surface ↔ its orbit) 20 s; within a planet's system (Earth ↔ Moon 60 s, a giant ↔ its moons, moon to
+     * moon 45 s); between planets by log distance (Earth → Mars ≈ 3 min, → Jupiter ≈ 8 min, → Saturn ≈ 10.5 min).
+     * Engines and the server's {@code travel.time_scale} adjust it in {@code Travel.ticks}.
+     */
     public static int transitTicks(Planet from, Planet to) {
-        if (from.body().equals(to.body())) return 80;
-        if (from.system().equals(to.system())) return 160;
-        int a = index(from), b = index(to);
-        if (a < FUEL.length && b < FUEL.length) return from.body().equals("mars") || to.body().equals("mars") ? 400 : 160;
+        if (from.body().equals(to.body())) return 20 * 20;
+        if (from.system().equals(to.system())) return from.system().equals("earth") ? 60 * 20 : 45 * 20;
         double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
-        return (int) Math.min(600, Math.round(300 + 180 * d));
+        return (int) Math.round((78 + 243.7 * d) * 20);
     }
 }

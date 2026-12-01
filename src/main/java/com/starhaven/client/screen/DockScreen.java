@@ -37,6 +37,13 @@ public class DockScreen extends PanelScreen {
             addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.rename"), b -> act("rename_station", stationName.getValue()))
                 .bounds(left + 226, top + 39, 86, 16).build());
         }
+        // Stage 5 landing pads: who may land here (owner only), shown next to the name
+        Button access = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.access_button",
+                Component.translatable("dock.starhaven.access." + data.getString("access"))), b -> act("access", ""))
+            .bounds(left + W - 94, top + 4, 88, 14).build());
+        access.active = data.getBoolean("manageable");
+        access.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dock.starhaven.access_help",
+            data.getString("owner").isEmpty() ? "—" : data.getString("owner"))));
         boolean ship = data.contains("ship");
         Button refuel = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.refuel"), b -> act("refuel", ""))
             .bounds(left + 8, top + H - 26, 148, 18).build());
