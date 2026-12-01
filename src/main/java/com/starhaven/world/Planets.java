@@ -247,7 +247,7 @@ public final class Planets {
      * so the outer planets are reachable with staging rather than impossible). Inside one system: a short hop.
      */
     static int transfer(Planet from, Planet to) {
-        if (interstellar(from, to)) return INTERSTELLAR_FUEL;
+        if (interstellar(from, to)) return interstellarFuel(from, to);
         if (from.system().equals(to.system())) return 160;
         double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
         return (int) Math.round(700 + 1900 * d);
@@ -256,7 +256,7 @@ public final class Planets {
     public static long distanceKm(Planet from, Planet to) {
         int a = index(from), b = index(to);
         if (a < DISTANCE_KM.length && b < DISTANCE_KM.length) return DISTANCE_KM[a][b];
-        if (interstellar(from, to)) return INTERSTELLAR_KM;
+        if (interstellar(from, to)) return interstellarKm(from, to);
         if (from.system().equals(to.system())) {
             return from.body().equals(to.body()) ? 300 : moonDistanceKm(from.body()) + moonDistanceKm(to.body());
         }
@@ -289,17 +289,76 @@ public final class Planets {
      */
     /** Stage 5: the first other star. Its planets carry this system id; everything else is the Sun's. */
     public static final String HALCYON = "halcyon";
-    /** The jump to Halcyon: 20 minutes with a standard drive, 2,400 base fuel, 40 light years. */
+    /** The jump to Halcyon: 20 minutes with a standard drive, 2,400 base fuel, 40 light years. Every other crossing
+     *  scales from this one by its distance in light years (see {@link #interstellarTicks}). */
     public static final int INTERSTELLAR_TICKS = 20 * 60 * 20, INTERSTELLAR_FUEL = 2400;
     public static final long INTERSTELLAR_KM = 40L * 9_460_730_472_580L;
+    public static final double HALCYON_LY = 40.0;
+    private static final long KM_PER_LY = 9_460_730_472_580L;
 
-    /** Whether a journey crosses between the Sun and Halcyon. */
+    /**
+     * Stage 6: a star system on the galaxy map. Planets name their star through {@link Planet#system()}: a planet whose
+     * system is a star id belongs to that star, everything else (earth, mars, jupiter...) to the Sun.
+     *
+     * @param x,y position on the galactic plane in light years, the Sun at the origin
+     */
+    public record Star(String id, double x, double y, int colour) {
+        public double lightYearsTo(Star o) {
+            return Math.hypot(x - o.x, y - o.y);
+        }
+
+        public net.minecraft.network.chat.Component displayName() {
+            return net.minecraft.network.chat.Component.translatable("star.starhaven." + id);
+        }
+    }
+
+    public static final Star SOL = new Star("sol", 0, 0, 0xFFF1C8);
+    /** 40 ly from the Sun (unchanged from Stage 5). */
+    public static final Star HALCYON_STAR = new Star(HALCYON, 34.64, 20.0, 0xF6C98A);
+    public static final Star ELYSIAN_STAR = new Star("elysian", 58.0, 62.0, 0x9FE3FF);
+    public static final Star OBSIDIAN_STAR = new Star("obsidian", 86.0, -14.0, 0xFF8A4A);
+    public static final Star NYX_STAR = new Star("nyx", -32.0, 108.0, 0xB8A8FF);
+    public static final List<Star> STARS = List.of(SOL, HALCYON_STAR, ELYSIAN_STAR, OBSIDIAN_STAR, NYX_STAR);
+
+    public static Optional<Star> starById(String id) {
+        return STARS.stream().filter(s -> s.id().equals(id)).findFirst();
+    }
+
+    /** The star a place belongs to. */
+    public static Star star(Planet p) {
+        return starById(p.system()).orElse(SOL);
+    }
+
+    /** The places around a star. */
+    public static List<Planet> aroundStar(Star s) {
+        return ALL.stream().filter(p -> star(p).equals(s)).toList();
+    }
+
+    /** Whether a journey crosses between two stars. */
     public static boolean interstellar(Planet from, Planet to) {
-        return from.system().equals(HALCYON) != to.system().equals(HALCYON);
+        return !star(from).equals(star(to));
+    }
+
+    public static double lightYears(Planet from, Planet to) {
+        return star(from).lightYearsTo(star(to));
+    }
+
+    /** Standard-drive crossing time: 20 min for Halcyon's 40 ly, growing gently with distance (~28 min at 85 ly). */
+    public static int interstellarTicks(Planet from, Planet to) {
+        return (int) Math.round(INTERSTELLAR_TICKS * Math.pow(lightYears(from, to) / HALCYON_LY, 0.45));
+    }
+
+    /** Base crossing fuel: 2,400 for Halcyon, growing with the square root of the distance. */
+    public static int interstellarFuel(Planet from, Planet to) {
+        return (int) Math.round(INTERSTELLAR_FUEL * Math.sqrt(lightYears(from, to) / HALCYON_LY));
+    }
+
+    public static long interstellarKm(Planet from, Planet to) {
+        return Math.round(lightYears(from, to) * KM_PER_LY);
     }
 
     public static int transitTicks(Planet from, Planet to) {
-        if (interstellar(from, to)) return INTERSTELLAR_TICKS;
+        if (interstellar(from, to)) return interstellarTicks(from, to);
         if (from.body().equals(to.body())) return 20 * 20;
         if (from.system().equals(to.system())) return from.system().equals("earth") ? 60 * 20 : 45 * 20;
         double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));

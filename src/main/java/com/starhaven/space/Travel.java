@@ -96,6 +96,19 @@ public final class Travel {
         return (int) Math.max(60, Math.round(base * factor));
     }
 
+    /**
+     * The charted route a pilot must know for a crossing between stars: the destination star's route, or, going home to
+     * the Sun, the route of the star being left (you came that way). Halcyon keeps its Stage 5 research id.
+     */
+    public static String routeResearch(Planet from, Planet to) {
+        Planets.Star target = Planets.star(to).equals(Planets.SOL) ? Planets.star(from) : Planets.star(to);
+        return routeResearch(target);
+    }
+
+    public static String routeResearch(Planets.Star star) {
+        return star.id().equals(Planets.HALCYON) ? com.starhaven.capstone.InterstellarNavArray.ROUTE : "research_route_" + star.id();
+    }
+
     public static List<Option> options(MinecraftServer server, Ship ship) {
         SpaceData data = SpaceData.get(server);
         List<Option> out = new ArrayList<>();
@@ -163,11 +176,11 @@ public final class Travel {
         }
         if (Planets.interstellar(ship.here(), p)) {
             // the jump to another star: a Wayfarer with an Interstellar Drive, and a pilot who knows the charted route
-            if (ship.stats().ship() != ShipClass.WAYFARER) return Component.translatable("nav.starhaven.interstellar_vessel", p.displayName());
+            if (!ship.stats().ship().interstellarCapable()) return Component.translatable("nav.starhaven.interstellar_vessel", p.displayName());
             if (!ship.stats().has(Upgrade.INTERSTELLAR_DRIVE)) {
                 return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.INTERSTELLAR_DRIVE.item().getDescription());
             }
-            if (ship.pilot() == null || !com.starhaven.discovery.Discoveries.knows(ship.pilot(), com.starhaven.capstone.InterstellarNavArray.ROUTE)) {
+            if (ship.pilot() == null || !com.starhaven.discovery.Discoveries.knows(ship.pilot(), routeResearch(ship.here(), p))) {
                 return Component.translatable("nav.starhaven.needs_route", p.displayName());
             }
         }

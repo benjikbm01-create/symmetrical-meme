@@ -76,6 +76,11 @@ public enum ShipClass {
         return this != WAYFARER;
     }
 
+    /** Can carry an Interstellar Drive and cross between stars. */
+    public boolean interstellarCapable() {
+        return this == WAYFARER;
+    }
+
     public static ShipClass byId(String id) {
         for (ShipClass c : values()) if (c.id().equals(id)) return c;
         return SKYLARK;

@@ -1973,5 +1973,10 @@
   "block.starhaven.vulkar_gold_ore": "Vulkar Gold Ore",
   "tooltip.starhaven.vulkar_gold_ore": "Gold ore in Vulkar Basalt: drops Raw Gold, just like the ore at home. Needs an iron pickaxe or better.",
   "block.starhaven.vulkar_redstone_ore": "Vulkar Redstone Ore",
-  "tooltip.starhaven.vulkar_redstone_ore": "Redstone ore in Vulkar Basalt: drops 4-5 Redstone Dust, just like the ore at home. Needs an iron pickaxe or better."
+  "tooltip.starhaven.vulkar_redstone_ore": "Redstone ore in Vulkar Basalt: drops 4-5 Redstone Dust, just like the ore at home. Needs an iron pickaxe or better.",
+  "star.starhaven.sol": "Sol",
+  "star.starhaven.halcyon": "Halcyon",
+  "star.starhaven.elysian": "Elysian",
+  "star.starhaven.obsidian": "Obsidian",
+  "star.starhaven.nyx": "Nyx"
 }
