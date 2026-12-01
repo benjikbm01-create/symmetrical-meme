@@ -55,9 +55,9 @@ public final class CreatureSpecies {
         .feedsOn("bacterial mats on vent rock")
         .size(1.0f, 0.55f, 0.6f)
         .body(14, 0, 0.035, 5, 30)
-        .spawns(MobCategory.WATER_CREATURE, 8, 1, 2)
+        .spawns(MobCategory.AXOLOTLS, 8, 1, 2)          // its own small cap (floor dwellers; no axolotls on Europa)
         .density(3, 24)
-        .band(4, 96, 0, 2)
+        .band(4, 96, 0, 8)                              // snapped to the floor when it spawns
         .swim(0.35f, 0.04f)
         .sounds(sound("ventshell", "ambient", "minecraft:block.bubble_column.bubble_pop", 0.4f, 0.6f),
             sound("ventshell", "hurt", "minecraft:entity.turtle.hurt", 0.7f, 0.8f),
@@ -91,7 +91,7 @@ public final class CreatureSpecies {
         .size(1.0f, 0.6f, 1.6f)
         .body(16, 2, 0.075, 9, 40)
         .spawns(MobCategory.WATER_CREATURE, 4, 1, 1)
-        .density(1, 48)
+        .density(1, 64)
         .band(8, 96, 1, 10)
         .swim(0.5f, 0.12f)
         .sounds(sound("ribbonjaw", "ambient", "minecraft:entity.axolotl.idle_water", 0.4f, 0.6f),

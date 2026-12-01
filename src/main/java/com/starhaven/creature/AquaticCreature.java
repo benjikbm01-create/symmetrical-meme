@@ -192,7 +192,15 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data) {
+        if (species.has(Trait.BOTTOM_DWELLER)) {
+            // floor dwellers start on the floor below where the spawner put them
+            BlockPos p = blockPosition();
+            int k = 0;
+            while (k++ < 12 && CreatureSpawning.isWater(level, p.below())) p = p.below();
+            moveTo(getX(), p.getY(), getZ(), getYRot(), getXRot());
+        }
         home = blockPosition();
+        if (reason == MobSpawnType.NATURAL && species.has(Trait.RARE)) CreatureSpawning.noteRareSpawn(species, level.getLevel());
         return super.finalizeSpawn(level, difficulty, reason, data);
     }
 

@@ -156,7 +156,8 @@ public final class CreatureGameTests implements FabricGameTest {
         check(!CreatureSpawning.habitatAllows(CreatureSpecies.VENTSHELL, l, bottom), "ventshell: needs a vent");
         l.setBlock(o.offset(1, 0, 1), ModBlocks.HYDROTHERMAL_VENT.defaultBlockState(), 2);
         check(CreatureSpawning.habitatAllows(CreatureSpecies.VENTSHELL, l, bottom), "ventshell: on the floor beside a vent");
-        check(!CreatureSpawning.habitatAllows(CreatureSpecies.VENTSHELL, l, mid), "ventshell: not in mid-water");
+        check(CreatureSpawning.habitatAllows(CreatureSpecies.VENTSHELL, l, mid), "ventshell: a few blocks over a vent field (snapped to the floor on spawn)");
+        check(!CreatureSpawning.habitatAllows(CreatureSpecies.VENTSHELL, l, nearTop), "ventshell: not high above the floor");
         // the natural-spawn predicate also requires the species' own world (this is the overworld)
         check(!CreatureSpawning.canSpawn(CreatureSpecies.FROSTGLINT, l, MobSpawnType.NATURAL, top, l.getRandom()), "only on Europa");
         // open the ceiling: the same water is now "surface" and nothing may spawn there
@@ -187,6 +188,13 @@ public final class CreatureGameTests implements FabricGameTest {
         made.add(spawn(l, ModEntities.VEILWHALE, at.getX() + 0.5, o.getY() + 2, at.getZ() + 0.5, false));
         check(!CreatureSpawning.densityAllows(vw, l, at.offset(40, 0, 0)), "one Veilwhale keeps others out of a wide area");
         check(vw.densityCap() == 1 && vw.densityRadius() >= 160 && vw.rarity() >= 4, "the giant is rare and alone");
+        int rare = 0;
+        for (int rx = 0; rx < 30; rx++) for (int rz = 0; rz < 30; rz++) {
+            if (CreatureSpawning.rareRegion(l.getSeed(), new BlockPos(rx * 512 + 100, 0, rz * 512 + 100))) rare++;
+        }
+        check(rare > 900 / 4 && rare < 900 * 42 / 100, "about a third of the 512-block regions hold the giant: " + rare + "/900");
+        CreatureSpawning.noteRareSpawn(vw, l);
+        check(CreatureSpawning.rareCoolingDown(vw, l), "after a natural spawn the next waits 10 minutes");
         made.forEach(AquaticCreature::discard);
         h.succeed();
     }

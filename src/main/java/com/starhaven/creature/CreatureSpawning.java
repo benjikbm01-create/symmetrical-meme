@@ -82,9 +82,30 @@ public final class CreatureSpawning {
         if (!habitatAllows(sp, level, pos)) return false;
         if (sp.has(Trait.RARE)) {
             if (!rareRegion(level.getLevel().getSeed(), pos)) return false;
+            if (rareCoolingDown(sp, level.getLevel())) return false;
             if (sp.rarity() > 1 && random.nextInt(sp.rarity()) != 0) return false;
         }
         return densityAllows(sp, level, pos);
+    }
+
+    /** Ticks between two natural spawns of a rare species in one world (10 minutes). */
+    public static final long RARE_COOLDOWN = 12_000;
+    /** Last natural spawn of each rare species per world (memory only: a restart forgets it, nothing is saved). */
+    private static final java.util.Map<String, Long> RARE_LAST = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static String rareKey(Species sp, net.minecraft.world.level.Level level) {
+        return level.dimension().location() + "|" + sp.id();
+    }
+
+    public static boolean rareCoolingDown(Species sp, net.minecraft.world.level.Level level) {
+        Long last = RARE_LAST.get(rareKey(sp, level));
+        long now = level.getGameTime();
+        return last != null && now >= last && now - last < RARE_COOLDOWN;
+    }
+
+    /** Called when a rare animal really spawned naturally: starts the cooldown. */
+    public static void noteRareSpawn(Species sp, net.minecraft.world.level.Level level) {
+        RARE_LAST.put(rareKey(sp, level), level.getGameTime());
     }
 
     /**
@@ -108,7 +129,7 @@ public final class CreatureSpawning {
         return switch (sp.habitat()) {
             case UNDER_ICE, MID_WATER -> true;
             case ICE_CAVE_WATER -> enclosure(level, pos, 6) >= 2 && level.getBrightness(LightLayer.BLOCK, pos) <= 6;
-            case VENT_FIELD -> nearVent(level, pos, 8, 4);
+            case VENT_FIELD -> nearVent(level, pos.below(Math.max(0, col.floor())), 8, 3);
             case DEEP_OPEN_WATER -> openAround(level, pos, 10) && openAround(level, pos.above(2), 10);
         };
     }
@@ -151,23 +172,44 @@ public final class CreatureSpawning {
         return true;
     }
 
-    /** A hydrothermal vent within {@code h} blocks horizontally and {@code v} vertically (bounded box scan). */
-    public static BlockPos nearestVent(BlockGetter level, BlockPos pos, int h, int v) {
+    /**
+     * The nearest hydrothermal vent within {@code h} blocks horizontally and {@code v} vertically. Chunk sections whose
+     * block palette cannot hold a vent are skipped without reading a block, so on most of the sea floor this costs a
+     * handful of palette checks.
+     */
+    public static BlockPos nearestVent(LevelReader level, BlockPos pos, int h, int v) {
         BlockPos best = null;
         double bestD = Double.MAX_VALUE;
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-h, -v, -h), pos.offset(h, v, h))) {
-            if (level.getBlockState(p).is(ModBlocks.HYDROTHERMAL_VENT)) {
-                double d = p.distSqr(pos);
-                if (d < bestD) {
-                    bestD = d;
-                    best = p.immutable();
+        BlockPos lo = pos.offset(-h, -v, -h), hi = pos.offset(h, v, h);
+        for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
+            for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
+                var chunk = level.getChunk(cx, cz, net.minecraft.world.level.chunk.status.ChunkStatus.FULL, false);
+                if (chunk == null) continue;
+                for (int sy = lo.getY() >> 4; sy <= hi.getY() >> 4; sy++) {
+                    int index = chunk.getSectionIndexFromSectionY(sy);
+                    if (index < 0 || index >= chunk.getSectionsCount()) continue;
+                    var section = chunk.getSection(index);
+                    if (section.hasOnlyAir() || !section.maybeHas(s -> s.is(ModBlocks.HYDROTHERMAL_VENT))) continue;
+                    int x0 = Math.max(lo.getX(), cx << 4), x1 = Math.min(hi.getX(), (cx << 4) + 15);
+                    int z0 = Math.max(lo.getZ(), cz << 4), z1 = Math.min(hi.getZ(), (cz << 4) + 15);
+                    int y0 = Math.max(lo.getY(), sy << 4), y1 = Math.min(hi.getY(), (sy << 4) + 15);
+                    for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+                        if (section.getBlockState(x & 15, y & 15, z & 15).is(ModBlocks.HYDROTHERMAL_VENT)) {
+                            BlockPos p = new BlockPos(x, y, z);
+                            double d = p.distSqr(pos);
+                            if (d < bestD) {
+                                bestD = d;
+                                best = p;
+                            }
+                        }
+                    }
                 }
             }
         }
         return best;
     }
 
-    static boolean nearVent(BlockGetter level, BlockPos pos, int h, int v) {
+    static boolean nearVent(LevelReader level, BlockPos pos, int h, int v) {
         return nearestVent(level, pos, h, v) != null;
     }
 }
