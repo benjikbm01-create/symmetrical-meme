@@ -34,6 +34,8 @@ public class InterstellarNavArray extends ProcessMachine {
     public static final int POWER = 200, TICKS = 24_000, NOTIFY_RANGE = 32, VISIT_RANGE = 12;
     public static final String[] STATUSES = {"idle", "working", "no_power", "wrong_place", "no_relay", "charted"};
 
+    private int visitClock;
+
     public InterstellarNavArray(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INTERSTELLAR_NAV_ARRAY, pos, state, 1);
     }
@@ -66,7 +68,7 @@ public class InterstellarNavArray extends ProcessMachine {
             status = "wrong_place";
         } else if (progress >= ticks()) {
             status = "charted";
-            if (level.getGameTime() % 100 == 0) {
+            if (++visitClock % 20 == 0) {   // its own clock: once a second, whoever stands near learns the route
                 for (ServerPlayer p : Capstones.near(level, pos, VISIT_RANGE)) teach(p);
             }
         } else if (!SpaceData.get(level.getServer()).relayAligned()) {
@@ -92,6 +94,7 @@ public class InterstellarNavArray extends ProcessMachine {
     /** The route is knowledge: a player learns it once, with a message and the advancement. */
     public static void teach(ServerPlayer p) {
         if (!Discoveries.unlock(p, ROUTE)) return;
+        com.starhaven.Starhaven.LOG.info("[capstone] {} learned the route to Halcyon", p.getGameProfile().getName());
         p.displayClientMessage(Component.translatable("message.starhaven.route_charted").withStyle(ChatFormatting.LIGHT_PURPLE), false);
         com.starhaven.advancement.Milestones.award(p, "interstellar_route");
         com.starhaven.guide.Hints.show(p, "interstellar_route");

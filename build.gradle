@@ -89,6 +89,14 @@ loom {
             runDir 'build/selftest7'
             source sourceSets.gametest
         }
+        // Stage 5: only the road to Halcyon (relay, route, Wayfarer jump to Viridia and home) on a fresh world
+        selftest7h {
+            server()
+            name 'SelfTest phase 7h (road to Halcyon only, fresh world)'
+            vmArg '-Dstarhaven.selftest=phase7h'
+            runDir 'build/selftest7h'
+            source sourceSets.gametest
+        }
         // Stage 5D: generate the Halcyon worlds for real on a dedicated server and count what came out (fresh world)
         halcyonCheck {
             server()

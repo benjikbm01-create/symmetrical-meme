@@ -59,6 +59,19 @@ final class Stage5Loop {
         return t.level(Planets.SATURN_ORBIT_KEY);
     }
 
+    /** Phase 7h: just this leg on a fresh world (a pilot in a spacesuit with full tanks joins first). */
+    void planHalcyonOnly() {
+        t.run("!harness: a pilot in a spacesuit", () -> {
+            ServerLevel earth = t.level(Level.OVERWORLD);
+            t.pilot = t.joinPilot(earth);
+            t.pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            t.pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            t.pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            t.pilot.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+        });
+        planHalcyon();
+    }
+
     void planHalcyon() {
         t.run("!Saturn orbit: a Deep-Space Relay and an Interstellar Navigation Array on a powered deck", () -> {
             ServerLevel o = saturn();
@@ -73,6 +86,11 @@ final class Stage5Loop {
                 o.setBlockAndUpdate(b, ModBlocks.BATTERY_BANK.defaultBlockState());
                 ((BatteryBlockEntity) o.getBlockEntity(b)).setStored(BatteryBlockEntity.BANK_CAPACITY);
             }
+            // the pilot's shuttle parked on the deck: in play you fly here, and the ship anchors the spacewalk tether
+            // (more than 160 blocks from a station and 96 from a ship, a spacewalker is reeled back)
+            var anchor = com.starhaven.registry.ModEntities.SKYLARK.create(o);
+            anchor.moveTo(YARD.getX() + 6.5, YARD.getY(), YARD.getZ() - 6.5, 0, 0);
+            o.addFreshEntity(anchor);
             t.note("relay " + relay + ", array " + array + "; harness: 4 charged battery banks (480,000 E); capstones at "
                 + com.starhaven.config.StarhavenConfig.CAPSTONE_TIME_PERCENT.get() + " % length: relay " + DeepSpaceRelay.ticks()
                 + " ticks, route " + InterstellarNavArray.ticks() + " ticks");
@@ -87,6 +105,11 @@ final class Stage5Loop {
             if (t.pilot.getVehicle() != null) t.pilot.stopRiding();
             check(!Discoveries.knows(t.pilot, InterstellarNavArray.ROUTE), "route unknown before the visit");
             t.moveTo(t.pilot, saturn(), YARD.getX() - 5.5, YARD.getY(), YARD.getZ() - 3.5, 90);
+            BlockPos array = YARD.offset(-8, 0, -5);
+            t.note("pilot now in " + t.pilot.level().dimension().location() + " at " + t.pilot.blockPosition() + ", "
+                + String.format("%.1f", Math.sqrt(t.pilot.distanceToSqr(array.getCenter()))) + " blocks from the array; in its player list: "
+                + saturn().players().contains(t.pilot) + "; array " + ((InterstellarNavArray) saturn().getBlockEntity(array)).statusKey()
+                + "; near it: " + com.starhaven.capstone.Capstones.near(saturn(), array, InterstellarNavArray.VISIT_RANGE).size());
         });
         t.await("  ... the route is learned", () -> Discoveries.knows(t.pilot, InterstellarNavArray.ROUTE), 300, () -> {});
 

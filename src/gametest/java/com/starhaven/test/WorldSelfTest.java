@@ -130,6 +130,7 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase3")) stage2.planPhase3();
             else if (phase.equals("phase5")) stage3.planPhase5();
             else if (phase.equals("phase6")) stage3.planPhase6();
+            else if (phase.equals("phase7h")) stage5.planHalcyonOnly();
             else if (phase.equals("phase7")) {
                 stage4.planPhase7();
                 stage5.planHalcyon();   // Stage 5: the road to Halcyon after the solar-system tour
