@@ -122,6 +122,33 @@ over a 16-day cycle (the Moon's sky uses this for occasional eclipses of the Sun
 | `client.destination` | `DestinationSkies` (registers every Stage 4 sky from its profile; haze effects for Venus/Titan), `DestinationEffects` (geyser plumes, injected into the common block through a hook). |
 | `client.audio` (Stage 5) | Client-only audio (see `docs/AUDIO.md`): `StarhavenAudio` (one tick in a fixed order, stops on dimension change/death/disconnect, PDA "Audio" button), `AudioSettings` + `AudioSettingsScreen` (group volumes, vacuum filter, music options in `config/starhaven-client.properties`), `AudioMixer` (group volumes, vacuum muffling with an OpenAL EFX low-pass, warning rate limits; via `mixin.client.SoundEngineMixin` and accessors), `BreathingSounds`, `OxygenCues`, `VehicleSounds`, `Ambience`, `MusicDirector` (replaces the music manager in Starhaven places via `MusicManagerMixin`), `LoopSound` (steered loops), `Sfx` (no-repeat takes), `MusicTracks` (generated). Reads only synced state (`ClientState`, entity data); nothing on the server. |
 
+## Stage 5 packages
+| Package | Contents |
+|---|---|
+| `industry` | `EnvironmentGenerator` (one block entity, kinds VENT / GEOTHERMAL / WIND / GEYSER / TIDAL: output from the surroundings, status line says why), `IndustryMachine` (Arc Furnace, Regolith Processor → O₂ producer, Atmospheric Collector, Cryo Condenser on the `ProcessMachine` base), `SurveyScanner` (orbit → the world below's sites as `survey_<dim>_<x>_<z>` discoveries). |
+| `capstone` | `DeepSpaceRelay` (Saturn orbit; sets `SpaceData.relayAligned`), `InterstellarNavArray` (teaches `research_interstellar_route`), `Capstones` (nearby players from the level's own player list + their crew). Lengths scale with `capstone.time_percent`. |
+| `crew` | `Crews` (SavedData `starhaven_crews`: crews, invitations, founder; pools `research_*`/`survey_*` discoveries on join, completion and login). |
+| `survival.Hazards` | Jovian storms (deterministic cycle from game time), Venus pressure by altitude, Enceladus geyser eruptions. |
+| `habitat.Elevators` | Elevator Pads: client asks (`ElevatorRide` payload on a jump/sneak edge), the server finds the next pad and checks standing room. |
+| `creature`, `client.creature` | Data-driven wildlife (`Species`, `Wildlife`, `AquaticCreature`, `CreatureGoals`, `CreatureSpawning`); see `CREATURES.md`. |
+| `halcyon`, `client.halcyon` | The Halcyon system: `HalcyonContent` registration, terrain density functions (`halcyon_height`, `aetheris_islands`), features, plants and crops, `HalcyonSites` (survey-probe wrecks), sky registration. |
+| `mixin.PlayerRidingMixin` | Shift does not dismount while a ship is flying or descending under local flight. |
+
+### Journeys (Stage 5)
+`Planets.transitTicks` gives the standard journey length (same body 20 s, Earth system 1 min, other systems 45 s,
+between planets a log-distance curve, Sun↔Halcyon 20 min); `Travel.ticks(from, to, stats)` applies the Ion Drive and
+the server's `travel.time_percent`. After the ascent a shuttle and everyone aboard move to the transit lane in
+`vessel_interiors` (a far corner per ship, `SkylarkEntity.lanePosition`), state `TRANSIT`; the journey counts only while
+someone aboard is online and is saved (`StateTicks`, `TransitFrom`, `Departure`). Arrival searches near the departure
+coordinates. Vessels (Wayfarer) pause the same way. Interstellar routes additionally need a Wayfarer with the
+Interstellar Drive and a pilot who knows the route (`Travel.routeProblem`).
+
+### Local flight (Stage 5)
+`SkylarkEntity` states `FLYING`/`DESCENDING` (appended). While flying, `getControllingPassenger()` is the pilot, so the
+pilot's client moves the ship (`flyClient`, like a boat) and the server charges fuel (`flyServer`); `ShipCommand`
+payloads carry take-off/land (keys G/L); `descendServer` lands straight down or onto a pad. Nothing about flight is
+saved: a ship loaded mid-flight settles as landed.
+
 ### Oxygen flow
 Sources: `OxygenGeneratorBlockEntity` (water + power, Earth: air + power → its buffer), the Wayfarer's electrolyser
 (`Vessels.electrolyse`), Oxygen Candles. Each second an `OxygenGrid` moves generator buffers into storage tanks;
