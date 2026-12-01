@@ -110,7 +110,7 @@ sides, a soft terminator, phases and eclipses for free; night lights, a faster c
 ## 34. Sky quality is a client setting, not a requirement
 `config/starhaven-client.properties` → `sky_quality=high|medium|low` trades star count, sphere detail, clouds,
 nebulae, meteors and auroras. Stars live in a static GPU buffer; per-frame geometry reuses scratch objects. No shader
-pack is needed; Sodium works (tested); Iris could not be tested in the development environment (see TESTING.md).
+pack is needed; Sodium works (tested); Iris works in a production client without a shader pack (tested; see TESTING.md).
 ## 35. Habitat looks are hull variants chosen by position, not by neighbours
 Stage 3.5 makes modules look like homes (rounded edges, ribs, collars, framed windows, a real dome) without new
 items or gameplay rules. The builder still places one cell type per position; `ModuleLayout.style` picks a variant block

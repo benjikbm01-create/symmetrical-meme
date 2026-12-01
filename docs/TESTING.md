@@ -31,6 +31,41 @@ Found and fixed during these runs:
 - the hint card under advancement toasts;
 - the storm warning in chat covering the vehicle panel at large GUI scales.
 
+### Final screenshot runs on the Stage 3.5 regression world (`docs/screenshots/stage3_5/*.jpg`, 54 images)
+- **Skies:** Moon by day, at the horizon, at night and in eclipse. Mars at sunrise, midday, sunset and night, on a
+  meteor-shower night and an aurora night. Earth orbit by day, at the horizon and at night. Lunar orbit (Earth above,
+  Moon below). Mars orbit (Mars below, ringed giant).
+- **Observation domes**, built with the Habitat Builder's own code, seen from inside: in Earth orbit, on the Moon
+  (day and night, Earth through the glass) and on Mars at sunset.
+- **Mars regions:**
+  - The fresh terrain far from the base was still generating when it was photographed. The test client uses software
+    OpenGL, which starves the integrated server, so the six region views stopped at the 75 s limit and show the
+    near ground with the sky.
+  - The terrain shapes are verified by the GameTest region sampling and by the dedicated-server phase-5 loop instead.
+- **Stage 3 plan with the new looks:**
+  - the dust storm with its HUD; the new habitat interior; machines; the rover and exosuit from outside, in first
+    person and in third person; the Mars-orbit station; navigation.
+  - Some base-relative camera spots now fall inside the new canyon walls (a script limitation).
+- **Cockpits:** Skylark and Kestrel in every direction and through a full flight, with Earth through the windows.
+- **Compatibility:** `compat_iris_sodium_production_moon.jpg` shows the Moon sky rendered by Starhaven in a
+  production client with **Iris 1.8.14 + Sodium 0.8.13**. The world opened straight in (no experimental-settings
+  screen).
+- **Before and after:** `compare_before_after.jpg` puts the Stage 3 and Stage 3.5 views side by side.
+
+### Final regression (Stage 3.5 code)
+- GameTests **28/28**.
+- `runSelftest1` **37/37**, `runSelftest2` **8/8**, `runSelftest3` **41/41** and `runSelftest4` **8/8**, on a fresh
+  world.
+- `runSelftest5` **43/43** and `runSelftest6` **5/5**, on the Stage 3 post-phase-4 world (an old-style Earth
+  habitat, new Mars terrain generated during the run).
+
+Harness fixes needed by the new terrain:
+- the terminal search only reads fully loaded chunks (a synchronous load tripped the watchdog);
+- ice is chosen away from the habitat (the harness had dug its shaft through the room, and the game correctly
+  reported a breach);
+- the processor's column is cleared for open sky;
+- phase 6 waits for entities after their chunks.
+
 ### Performance
 - Mars column heights with all new layers (craters, giant basins, mesas, spires, shield volcanoes): **6.62 ms per
   chunk** (GameTest `marsRegionsAndTerrain`, guarded at < 15 ms).
@@ -43,7 +78,8 @@ Found and fixed during these runs:
 - **Sodium 0.8.13** (dev client): the full sky screenshot plan runs, and the skies render identically.
 - **Iris 1.8.14** cannot run in the development environment (its mixin refmap fails there, as for any mod in dev). In a
   **production client** (`./gradlew prodClientCompat`: the remapped Starhaven JAR, Fabric API 0.116.18, Sodium 0.8.13,
-  Iris 1.8.14), all 60 mods load and the sky profiles load. Not tested with an Iris shader pack.
+  Iris 1.8.14), all 60 mods load and the world renders with Starhaven's Moon sky (screenshot of the X display). Not
+  tested with an Iris shader pack.
 - Vanilla's "Worlds using Experimental Settings" screen used to appear every time a Starhaven world was opened (its
   dimensions are datapack worldgen). A client mixin now skips it when the only experimental content is Starhaven's.
 

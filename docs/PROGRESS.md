@@ -128,7 +128,7 @@ sneak-right-click to pick the target).
 | Vehicles: rover suspension (body follows the ground) and bounce, exosuit torso sway, headlight beams, continuous motor sound for the driver | ✅ |
 | Habitats: rounded hull edges, ribs, wall-panel rhythm, light strips, port collars, framed windows, glass dome, airlock hazard frames (see STAGE3_CONTENT) | ✅ |
 | No "experimental settings" warning for worlds whose only experimental content is Starhaven's dimensions | ✅ |
-| Sodium compatible (tested); Iris loads in a production client (in-world test, see TESTING.md) | ✅ |
+| Sodium compatible (tested); Iris renders the skies in a production client without a shader pack (tested) | ✅ |
 
 ## Known limitations
 - Sounds in vacuum are not muffled.
