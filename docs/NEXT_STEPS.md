@@ -46,6 +46,17 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
     - a **gradient** beyond it: the further you look left or right, the faster it turns, e.g. turn rate rising
       from 0 at the deadzone edge to the maximum at about 60–90° off the nose.
   - Check the pitch (up/down thrust along the view) and the rover/exosuit for the same behaviour.
+- **Selkie buoyancy:**
+  - **Now:** a constant `vy -= 0.002` with drag 0.86 makes the sub sink at about 0.3 blocks/s whenever nothing
+    pushes it, piloted or parked. A parked sub with the Pressure Hull drifts to the sea floor; without it, it bobs
+    at the rated depth.
+  - **Wanted:**
+    - **Piloted, no input:** hold depth exactly (true neutral buoyancy).
+    - **Parked with power:** hold depth.
+    - **Parked with an empty battery:** slowly float up to the surface (under the ice: up to the ice), so a sub is
+      never lost on the bottom.
+    - Keep the rated-depth floor working.
+  - Test: a parked sub at mid-depth is still at the same y after a few minutes; one with an empty battery has risen.
 - **Same audit for every screen:**
   - every translation key used in code must exist in `en_us.json` (an automated check, e.g. a GameTest);
   - no list may grow past its panel (scroll or paginate);
