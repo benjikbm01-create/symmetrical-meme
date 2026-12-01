@@ -340,4 +340,44 @@ public final class Stage5GameTests implements FabricGameTest {
         check(com.starhaven.survival.Hazards.venusPressure(p, true) == 2, "deep rift: even the layer strains");
         h.succeed();
     }
+
+    /** Steering feel: nothing inside the deadzone, a gentle turn just outside it, the full rate far off the nose. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void vehicleSteeringHasADeadzoneAndAGradient(GameTestHelper h) {
+        float d = com.starhaven.vehicle.SubmersibleEntity.STEER_DEADZONE, f = com.starhaven.vehicle.SubmersibleEntity.STEER_FULL;
+        check(com.starhaven.vehicle.VehicleEntity.steerToward(0f, d - 1, d, f, 4.5f) == 0f, "inside the deadzone: no turn");
+        float near = com.starhaven.vehicle.VehicleEntity.steerToward(0f, d + 5, d, f, 4.5f);
+        float far = com.starhaven.vehicle.VehicleEntity.steerToward(0f, 120f, d, f, 4.5f);
+        check(near > 0 && near < 1f, "just outside: a gentle turn " + near);
+        check(Math.abs(far - 4.5f) < 1e-3, "far off the nose: full rate " + far);
+        check(com.starhaven.vehicle.VehicleEntity.steerToward(0f, -120f, d, f, 4.5f) < 0, "turns the other way too");
+        check(com.starhaven.vehicle.VehicleEntity.pitchWithDeadzone(5f, 8f, 70f) == 0f, "near level: no climb");
+        check(Math.abs(com.starhaven.vehicle.VehicleEntity.pitchWithDeadzone(70f, 8f, 70f) - 70f) < 1e-3, "full dive still reachable");
+        h.succeed();
+    }
+
+    /** Buoyancy: a powered sub holds its depth when nobody drives; one with a dead battery floats up. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void submersibleHoldsDepthAndFloatsUpWhenDead(GameTestHelper h) {
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) for (int y = 1; y < 12; y++) {
+            h.setBlock(x, y, z, net.minecraft.world.level.block.Blocks.WATER);
+        }
+        var powered = com.starhaven.registry.ModEntities.SUBMERSIBLE.create(h.getLevel());
+        var dead = com.starhaven.registry.ModEntities.SUBMERSIBLE.create(h.getLevel());
+        net.minecraft.world.phys.Vec3 a = h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 4, 1.5));
+        net.minecraft.world.phys.Vec3 b = h.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 4, 3.5));
+        powered.moveTo(a.x, a.y, a.z, 0, 0);
+        dead.moveTo(b.x, b.y, b.z, 0, 0);
+        powered.setEnergy(powered.capacity());
+        dead.setEnergy(0);
+        h.getLevel().addFreshEntity(powered);
+        h.getLevel().addFreshEntity(dead);
+        h.runAfterDelay(120, () -> {
+            check(Math.abs(powered.getY() - a.y) < 0.15, "powered sub held its depth: " + (powered.getY() - a.y));
+            check(dead.getY() > b.y + 1.5, "dead sub floated up: " + (dead.getY() - b.y));
+            powered.discard();
+            dead.discard();
+            h.succeed();
+        });
+    }
 }

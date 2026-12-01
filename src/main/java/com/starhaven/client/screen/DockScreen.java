@@ -49,6 +49,15 @@ public class DockScreen extends PanelScreen {
             .bounds(left + 8, top + H - 26, 148, 18).build());
         Button unload = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.unload"), b -> act("unload", ""))
             .bounds(left + 164, top + H - 26, 148, 18).build());
+        if (!ship && data.contains("nearby")) {
+            CompoundTag n = data.getCompound("nearby");
+            Button taxi = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.taxi"), b -> act("taxi", ""))
+                .bounds(left + W - 150, top + 150, 140, 16).build());
+            taxi.active = n.getBoolean("fits") && n.getBoolean("allowed") && n.getInt("fuel") >= 5;
+            taxi.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
+                !n.getBoolean("allowed") ? "dock.starhaven.taxi_tip_private" : !n.getBoolean("fits") ? "dock.starhaven.taxi_tip_blocked"
+                    : n.getInt("fuel") < 5 ? "dock.starhaven.taxi_tip_fuel" : "dock.starhaven.taxi_tip")));
+        }
         refuel.active = ship && data.getInt("tankFuel") > 0;
         unload.active = ship && data.getCompound("ship").getInt("fuel") > 0 && data.getInt("room") > 0;
     }
@@ -89,6 +98,13 @@ public class DockScreen extends PanelScreen {
         y += 68;
         UiTheme.display(g, left + 6, y, W - 12, H - 30 - (y - top) - 4);
         if (!data.contains("ship")) {
+            if (data.contains("nearby")) {
+                // a ship landed beside the pad instead of on it: say so, and offer the hop across
+                CompoundTag n = data.getCompound("nearby");
+                UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.ship_nearby", n.getString("name"), n.getInt("dist")),
+                    left + 10, y + 4, W - 20, UiTheme.ORANGE);
+                return;
+            }
             UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.empty_help"), left + 10, y + 4, W - 20, UiTheme.TEXT_DIM);
             return;
         }

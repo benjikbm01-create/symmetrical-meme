@@ -38,6 +38,10 @@ public class SubmersibleEntity extends VehicleEntity {
     /** Propeller angle for the renderer (client). */
     public float propeller, propellerO;
     private int sonarCooldown;
+    /** Steering feel (degrees): no turn inside the deadzone; full turn rate this far off the nose. */
+    public static final float STEER_DEADZONE = 12f, STEER_FULL = 75f, PITCH_DEADZONE = 8f;
+    /** Rise speed (blocks/tick) of a sub with an empty battery. */
+    public static final double FLOAT_UP = 0.05;
 
     public SubmersibleEntity(EntityType<? extends SubmersibleEntity> type, Level level) {
         super(type, level);
@@ -68,11 +72,12 @@ public class SubmersibleEntity extends VehicleEntity {
             setDeltaMovement(v.x * 0.8, Math.max(v.y - gravity(), -2.0), v.z * 0.8);
             return;
         }
-        if (pilot != null) setYRot(Mth.approachDegrees(getYRot(), pilot.getYRot(), 4f));
+        // steering: a ±12° deadzone, then a turn rate growing to 4.5°/tick at 75° off the nose
+        if (pilot != null) setYRot(steerToward(getYRot(), pilot.getYRot(), STEER_DEADZONE, STEER_FULL, 4.5f));
         double speed = SPEED * (has(VehicleUpgrade.SUB_EFFICIENT_THRUSTERS) ? 1.15 : 1.0);
         Vec3 thrust = Vec3.ZERO;
         if (power && pilot != null) {
-            float pitch = Mth.clamp(pilot.getXRot(), -70f, 70f) * Mth.DEG_TO_RAD;
+            float pitch = pitchWithDeadzone(pilot.getXRot(), PITCH_DEADZONE, 70f) * Mth.DEG_TO_RAD;
             float yaw = getYRot() * Mth.DEG_TO_RAD;
             Vec3 look = new Vec3(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
             Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
@@ -82,9 +87,10 @@ public class SubmersibleEntity extends VehicleEntity {
             thrust = thrust.scale(speed);
         }
         double drag = 0.86;
-        double vy = v.y * drag + thrust.y * (1 - drag) * 1.0;
-        // neutral buoyancy: a slow settle, never a fall
-        vy -= 0.002;
+        double vy = v.y * drag + thrust.y * (1 - drag);
+        // buoyancy (Stage 5): with power the trim tanks hold depth exactly, piloted or parked; with a dead battery the
+        // sub floats slowly up to the surface (or the ice), so it is never lost on the sea floor
+        if (!power) vy = Math.min(vy + 0.004, FLOAT_UP);
         // rated depth: the hull refuses to go deeper and warns
         if (depthLimited() && getY() < RATED_FLOOR + 1 && vy < 0) {
             vy = Math.max(vy, 0.02);

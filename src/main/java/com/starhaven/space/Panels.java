@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -276,6 +277,18 @@ public final class Panels {
         Object ship = Docks.vesselAt(level, d);
         if (ship == null) ship = Docks.shuttleAt(level, d);
         if (ship != null) t.put("ship", shipTag(player, ship));
+        else {
+            SkylarkEntity near = Docks.shuttleNear(level, d, 32);
+            if (near != null) {
+                CompoundTag n = new CompoundTag();
+                n.putString("name", near.getDisplayName().getString());
+                n.putInt("dist", (int) Math.round(Math.sqrt(near.distanceToSqr(Vec3.atCenterOf(d.pos)))));
+                n.putBoolean("fits", Docks.padClear(level, d, near.shipClass(), near));
+                n.putBoolean("allowed", d.allows(player));
+                n.putInt("fuel", near.fuel());
+                t.put("nearby", n);
+            }
+        }
         t.putInt("room", room);
         return t;
     }
@@ -450,9 +463,24 @@ public final class Panels {
                 data.renameStation(st, arg.trim().substring(0, Math.min(32, arg.trim().length())));
                 return Component.translatable("message.starhaven.station_renamed", st.name).withStyle(ChatFormatting.GREEN);
             }
+            case "taxi" -> {
+                if (!d.allows(player)) return Component.translatable("dock.starhaven.taxi_private", d.ownerName).withStyle(ChatFormatting.GOLD);
+                SkylarkEntity near = Docks.shuttleNear(level, d, 32);
+                if (near == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
+                if (!Docks.padClear(level, d, near.shipClass(), near)) {
+                    return Component.translatable("dock.starhaven.taxi_blocked", near.shipClass().displayName()).withStyle(ChatFormatting.GOLD);
+                }
+                Component why = near.taxiTo(d);
+                if (why != null) return why.copy().withStyle(ChatFormatting.GOLD);
+                player.closeContainer();
+                return Component.translatable("dock.starhaven.taxi_started", near.getDisplayName()).withStyle(ChatFormatting.AQUA);
+            }
             case "refuel", "unload" -> {
                 Object ship = Docks.vesselAt(level, d);
                 if (ship == null) ship = Docks.shuttleAt(level, d);
+                if (ship == null && Docks.shuttleNear(level, d, 32) != null) {
+                    return Component.translatable("dock.starhaven.ship_beside").withStyle(ChatFormatting.GOLD);
+                }
                 if (ship == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
                 List<FuelTankBlockEntity> tanks = Docks.tanks(level, pos);
                 int fuel = Shipyard.fuelOf(ship), cap = Shipyard.statsOf(ship).fuelCapacity();

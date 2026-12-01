@@ -91,6 +91,23 @@ public final class Docks {
         return null;
     }
 
+    /** The nearest landed shuttle within {@code radius} blocks of the pad that is not standing on it, or null. */
+    @org.jetbrains.annotations.Nullable
+    public static SkylarkEntity shuttleNear(ServerLevel level, Dock dock, int radius) {
+        SkylarkEntity onPad = shuttleAt(level, dock), best = null;
+        double bestD = Double.MAX_VALUE;
+        Vec3 c = Vec3.atCenterOf(dock.pos);
+        for (SkylarkEntity s : level.getEntitiesOfClass(SkylarkEntity.class, new AABB(c, c).inflate(radius, 12, radius))) {
+            if (s == onPad || s.state() != SkylarkEntity.State.LANDED) continue;
+            double dd = s.distanceToSqr(c);
+            if (dd < bestD) {
+                bestD = dd;
+                best = s;
+            }
+        }
+        return best;
+    }
+
     public static VesselRecord vesselAt(ServerLevel level, Dock dock) {
         for (VesselRecord v : SpaceData.get(level.getServer()).vessels()) {
             if (v.dockedAt == dock.id && v.state == VesselRecord.State.LANDED) return v;

@@ -57,7 +57,7 @@ public class ExosuitEntity extends VehicleEntity {
         Entity pilot = getControllingPassenger();
         boolean power = energy() > 0;
         // The suit turns to where its pilot looks.
-        if (pilot != null) setYRot(Mth.approachDegrees(getYRot(), pilot.getYRot(), 8f));
+        if (pilot != null) setYRot(steerToward(getYRot(), pilot.getYRot(), 6f, 60f, 8f));
         Vec3 move = new Vec3(input.strafe(), 0, input.forward());
         if (move.lengthSqr() > 1) move = move.normalize();
         Vec3 world = power ? move.scale(WALK_SPEED).yRot(-getYRot() * Mth.DEG_TO_RAD) : Vec3.ZERO;

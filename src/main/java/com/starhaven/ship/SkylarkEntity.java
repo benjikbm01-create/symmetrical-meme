@@ -518,7 +518,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Player pilot = getFirstPassenger() instanceof Player p ? p : null;
         if (pilot == null) return;
         com.starhaven.vehicle.VehicleControls.Input in = com.starhaven.vehicle.VehicleControls.input();
-        setYRot(Mth.approachDegrees(getYRot(), pilot.getYRot(), 5f));
+        setYRot(com.starhaven.vehicle.VehicleEntity.steerToward(getYRot(), pilot.getYRot(), 8f, 70f, 5f));
         float yaw = getYRot() * Mth.DEG_TO_RAD;
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
         Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
@@ -612,6 +612,27 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     }
 
     /** A pilot's command from the keyboard ("takeoff" = G, "land" = L). Validated here, on the server. */
+    /** Fuel the short autopilot hop from beside a pad onto it costs. */
+    public static final int TAXI_FUEL = 5;
+
+    /**
+     * Stage 5: a ship that landed beside a pad hops onto it (asked from the pad's Docking Port). It lifts off, lines up
+     * above the pad and settles onto it, like an assisted landing. Costs {@link #TAXI_FUEL} fuel.
+     */
+    @Nullable
+    public Component taxiTo(com.starhaven.space.Dock dock) {
+        if (state() != State.LANDED) return Component.translatable("dock.starhaven.taxi_not_landed");
+        if (fuel() < TAXI_FUEL) return Component.translatable("dock.starhaven.taxi_no_fuel", TAXI_FUEL);
+        setFuel(fuel() - TAXI_FUEL);
+        dockedAt = -1;
+        stillTicks = 0;
+        autoLandDock = dock.id;
+        setPos(getX(), getY() + 0.6, getZ());
+        setState(State.DESCENDING);
+        level().playSound(null, blockPosition(), ModSounds.LAUNCH_IGNITION, SoundSource.NEUTRAL, 0.8f, 1.5f);
+        return null;
+    }
+
     public void command(ServerPlayer player, String cmd) {
         if (getFirstPassenger() != player || !(level() instanceof ServerLevel level)) return;
         switch (cmd) {

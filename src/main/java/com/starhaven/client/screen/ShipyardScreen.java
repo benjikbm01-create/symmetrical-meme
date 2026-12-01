@@ -2,6 +2,7 @@ package com.starhaven.client.screen;
 
 import com.starhaven.client.UiTheme;
 import com.starhaven.space.Panels;
+import com.starhaven.space.ShipClass;
 import com.starhaven.space.Upgrade;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -25,6 +26,9 @@ public class ShipyardScreen extends PanelScreen {
     private static boolean shipTab;
     private int selected;
     private EditBox name;
+    /** First visible row of the "modules you carry" list (it scrolls with the mouse wheel when it is too long). */
+    private int moduleScroll;
+    private static final int MOD_Y = 74, MOD_ROW = 18;
 
     public ShipyardScreen(CompoundTag data) {
         super(Component.translatable("block.starhaven.shipyard_console"), Panels.SHIPYARD, data, W, H);
@@ -65,10 +69,12 @@ public class ShipyardScreen extends PanelScreen {
                 b.active = !id.isEmpty();
             }
             ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
-            for (int i = 0; i < avail.size(); i++) {
-                CompoundTag u = avail.getCompound(i);
+            int rows = moduleRows(s);
+            moduleScroll = Math.max(0, Math.min(moduleScroll, avail.size() - rows));
+            for (int i = 0; i < Math.min(rows, avail.size() - moduleScroll); i++) {
+                CompoundTag u = avail.getCompound(i + moduleScroll);
                 Button b = addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.install"),
-                    x -> act("install", u.getString("id"))).bounds(left + W - 66, top + 74 + i * 20, 58, 16).build());
+                    x -> act("install", u.getString("id"))).bounds(left + W - 66, top + MOD_Y + i * MOD_ROW, 58, 16).build());
                 b.active = u.getInt("have") > 0 && !installed.contains(net.minecraft.nbt.StringTag.valueOf(u.getString("id")));
             }
             Button overhaul = addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.overhaul"), b -> act("overhaul", ""))
@@ -154,9 +160,10 @@ public class ShipyardScreen extends PanelScreen {
         UiTheme.display(g, ax, y, aw, H - 74);
         g.drawString(font, Component.translatable("shipyard.starhaven.modules"), ax + 4, y + 4, UiTheme.CYAN, false);
         ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
-        for (int i = 0; i < avail.size(); i++) {
-            CompoundTag u = avail.getCompound(i);
-            int ry = top + 74 + i * 20;
+        int rows = moduleRows(s);
+        for (int i = 0; i < Math.min(rows, avail.size() - moduleScroll); i++) {
+            CompoundTag u = avail.getCompound(i + moduleScroll);
+            int ry = top + MOD_Y + i * MOD_ROW;
             Upgrade up = Upgrade.valueOf(u.getString("id").toUpperCase());
             // How many you carry is the count on the icon; the text stops before the Install button.
             ItemStack icon = new ItemStack(up.item(), Math.max(1, u.getInt("have")));
@@ -165,12 +172,74 @@ public class ShipyardScreen extends PanelScreen {
             int textW = left + W - 66 - 4 - (ax + 22);
             g.drawString(font, UiTheme.fit(font, up.effect().getString(), textW), ax + 22, ry + 4, u.getInt("have") > 0 ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
         }
+        if (avail.size() > rows) {
+            // scroll hint: "▲▼ 3–6 of 11" under the list
+            String more = (moduleScroll + 1) + "–" + Math.min(avail.size(), moduleScroll + rows) + " / " + avail.size() + "  ▲▼";
+            g.drawString(font, more, ax + aw - 4 - font.width(more), top + MOD_Y + rows * MOD_ROW, UiTheme.TEXT_DIM, false);
+        }
         ListTag cost = s.getList("overhaul", Tag.TAG_COMPOUND);
         // Overhaul cost at the bottom of the column, each row fully inside the panel.
-        int cy = y + H - 74 - 14 - 14 * (cost.size() - 1);
+        int cy = costTop(s) + 12;
         if (!cost.isEmpty()) {
             g.drawString(font, Component.translatable("shipyard.starhaven.overhaul_cost"), ax + 4, cy - 12, UiTheme.TEXT_DIM, false);
             for (Tag t : cost) cy = partRow(g, (CompoundTag) t, ax + 4, cy, aw - 8) - 2;
+        }
+    }
+
+    /** Top of the overhaul-cost block (its label) in the right column. */
+    private int costTop(CompoundTag s) {
+        int n = s.getList("overhaul", Tag.TAG_COMPOUND).size();
+        return n == 0 ? top + H - 32 : top + 42 + H - 74 - 14 - 14 * (n - 1) - 12;
+    }
+
+    /** How many module rows fit above the overhaul cost (one line kept for the scroll hint). */
+    private int moduleRows(CompoundTag s) {
+        int space = costTop(s) - 4 - (top + MOD_Y);
+        int rows = Math.max(1, space / MOD_ROW);
+        if (s.getList("available", Tag.TAG_COMPOUND).size() > rows) rows = Math.max(1, (space - 10) / MOD_ROW);
+        return rows;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (shipTab && data.contains("ship")) {
+            moduleScroll = Math.max(0, moduleScroll - (int) Math.signum(dy));
+            rebuildWidgets();
+            return true;
+        }
+        return super.mouseScrolled(mx, my, dx, dy);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        if (!shipTab || !data.contains("ship")) return;
+        // Full name and effect of any upgrade under the mouse (the rows shorten long text).
+        CompoundTag s = data.getCompound("ship");
+        Upgrade hover = null;
+        ListTag installed = s.getList("upgrades", Tag.TAG_STRING);
+        for (int i = 0; i < installed.size(); i++) {
+            int ry = top + SLOT_Y + i * 22;
+            if (!installed.getString(i).isEmpty() && mouseX >= left + 12 && mouseX < left + 146 && mouseY >= ry && mouseY < ry + 18) {
+                hover = Upgrade.valueOf(installed.getString(i).toUpperCase());
+            }
+        }
+        ListTag avail = s.getList("available", Tag.TAG_COMPOUND);
+        int ax = left + 214, rows = moduleRows(s);
+        for (int i = 0; i < Math.min(rows, avail.size() - moduleScroll); i++) {
+            int ry = top + MOD_Y + i * MOD_ROW;
+            if (mouseX >= ax && mouseX < left + W - 66 && mouseY >= ry && mouseY < ry + MOD_ROW) {
+                hover = Upgrade.valueOf(avail.getCompound(i + moduleScroll).getString("id").toUpperCase());
+            }
+        }
+        if (hover != null) {
+            java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(new ItemStack(hover.item()).getHoverName().copy().withStyle(net.minecraft.ChatFormatting.AQUA));
+            lines.add(hover.effect());
+            if (!hover.fits(ShipClass.valueOf(s.getString("class").toUpperCase()))) {
+                lines.add(Component.translatable("shipyard.starhaven.does_not_fit").withStyle(net.minecraft.ChatFormatting.GOLD));
+            }
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 

@@ -100,6 +100,49 @@ public class NavigationScreen extends PanelScreen {
     // ------------------------------------------------------------------ map geometry
 
     private int mapX() { return left + 8; }
+
+    /** Shortened texts drawn this frame, with their full wording for a tooltip: {x, y, w} → text. */
+    private final java.util.List<Object[]> clipped = new java.util.ArrayList<>();
+    /** Extra lines for the place under the mouse on the map (gas giants, station rules). */
+    private java.util.List<Component> mapTip = java.util.List.of();
+
+    /** Draws text shortened to the width; when it had to shorten it, hovering shows the whole line. */
+    private void fitTip(GuiGraphics g, String text, int x, int y, int width, int color) {
+        String shown = UiTheme.fit(font, text, width);
+        g.drawString(font, shown, x, y, color, false);
+        if (!shown.equals(text)) clipped.add(new Object[]{x, y, width, text});
+    }
+
+    /** Lines describing a place on the map before you click it: its name, and why you can or cannot go. */
+    private java.util.List<Component> placeTip(String place) {
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        lines.add(Component.translatable("planet.starhaven." + place).withStyle(net.minecraft.ChatFormatting.AQUA));
+        if (place.equals("jupiter_orbit")) lines.add(Component.translatable("nav.starhaven.gas_giant_jupiter").withStyle(net.minecraft.ChatFormatting.GOLD));
+        if (place.equals("saturn_orbit")) lines.add(Component.translatable("nav.starhaven.gas_giant_saturn").withStyle(net.minecraft.ChatFormatting.GOLD));
+        boolean orbit = Planets.byId(place).map(Planet::orbit).orElse(false);
+        boolean station = data.getList("stations", Tag.TAG_COMPOUND).stream().anyMatch(t -> ((CompoundTag) t).getString("orbit").equals(place));
+        if (orbit && !station && !place.equals("earth_orbit")) {
+            lines.add(Component.translatable(data.getString("class").equals("wayfarer") ? "nav.starhaven.no_station_wayfarer" : "nav.starhaven.no_station_kit")
+                .withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+        return lines;
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        if (!mapTip.isEmpty()) {
+            g.renderComponentTooltip(font, mapTip, mouseX, mouseY);
+            return;
+        }
+        for (Object[] c : clipped) {
+            int x = (int) c[0], y = (int) c[1], w = (int) c[2];
+            if (mouseX >= x && mouseX < x + w && mouseY >= y - 1 && mouseY < y + 9) {
+                g.renderTooltip(font, font.split(Component.literal((String) c[3]), 220), mouseX, mouseY);
+                return;
+            }
+        }
+    }
     private int mapY() { return top + 22; }
 
     private int[] bodyCentre(String body) {
@@ -219,17 +262,27 @@ public class NavigationScreen extends PanelScreen {
             g.fill(px - 2 - pulse, py - 2 - pulse, px + 3 + pulse, py + 3 + pulse, 0x55F2922E);
             g.fill(px - 2, py - 2, px + 3, py + 3, UiTheme.ORANGE);
         }
-        if (hovered != null && !hovered.equals(focus)) {
-            g.drawString(font, Component.translatable("planet.starhaven." + hovered), ox + 4, oy + 16, UiTheme.TEXT, false);
+        if (hovered != null) {
+            if (!hovered.equals(focus)) {
+                g.drawString(font, UiTheme.fit(font, Component.translatable("planet.starhaven." + hovered).getString(), MAP - 8), ox + 4, oy + 16, UiTheme.TEXT, false);
+            }
+            mapTip = placeTip(hovered);
         }
-        // legend
-        int ly = oy + MAP - 18;
-        g.fill(ox + 4, ly + 2, ox + 7, ly + 5, UiTheme.GO);
-        g.drawString(font, Component.translatable("nav.starhaven.legend_open"), ox + 10, ly, UiTheme.TEXT_DIM, false);
-        g.fill(ox + 60, ly + 2, ox + 63, ly + 5, UiTheme.ORANGE);
-        g.drawString(font, Component.translatable("nav.starhaven.legend_needs"), ox + 66, ly, UiTheme.TEXT_DIM, false);
-        g.fill(ox + 118, ly + 2, ox + 121, ly + 5, UiTheme.CYAN);
-        g.drawString(font, Component.translatable("nav.starhaven.legend_visited"), ox + 124, ly, UiTheme.TEXT_DIM, false);
+        // legend: entries laid out by their real widths, wrapping to a second line when they do not fit
+        int lx = ox + 4, ly = oy + MAP - 18;
+        String[] keys = {"nav.starhaven.legend_open", "nav.starhaven.legend_needs", "nav.starhaven.legend_visited"};
+        int[] colours = {UiTheme.GO, UiTheme.ORANGE, UiTheme.CYAN};
+        for (int i = 0; i < keys.length; i++) {
+            String label = Component.translatable(keys[i]).getString();
+            int w = 6 + font.width(label) + 8;
+            if (lx + w > ox + MAP - 2 && lx > ox + 4) {
+                lx = ox + 4;
+                ly += 10;
+            }
+            g.fill(lx, ly + 2, lx + 3, ly + 5, colours[i]);
+            g.drawString(font, label, lx + 6, ly, UiTheme.TEXT_DIM, false);
+            lx += w;
+        }
     }
 
     private int bodyRadius(String body) {
@@ -243,6 +296,8 @@ public class NavigationScreen extends PanelScreen {
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
+        clipped.clear();
+        mapTip = java.util.List.of();
         long time = minecraft.level.getGameTime();
         // ---- map
         UiTheme.display(g, mapX(), mapY(), MAP, MAP + 26);
@@ -260,6 +315,9 @@ public class NavigationScreen extends PanelScreen {
             int[] c = bodyCentre(body);
             String orbit = orbitId(body);
             String surface = surfaceId(body);
+            double md = Math.hypot(mouseX - c[0], mouseY - c[1]);
+            if (md <= bodyRadius(body) + 3) mapTip = placeTip(surface);
+            else if (Math.abs(md - orbitRadius(body)) <= 6) mapTip = placeTip(orbit);
             boolean orbitFocus = focus.equals(orbit), surfaceFocus = focus.equals(surface);
             ring(g, c[0], c[1], orbitRadius(body), orbitFocus ? UiTheme.TEAL : 0xFF35556B);
             UiTheme.disc(g, c[0], c[1], bodyRadius(body) + (surfaceFocus ? 2 : 0), surfaceFocus ? UiTheme.TEAL : 0xFF0A141E);
@@ -292,8 +350,8 @@ public class NavigationScreen extends PanelScreen {
             g.fill(px - 2 - pulse, py - 2 - pulse, px + 3 + pulse, py + 3 + pulse, 0x55F2922E);
             g.fill(px - 2, py - 2, px + 3, py + 3, UiTheme.ORANGE);
         });
-        g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.you_are_here",
-            Component.translatable("planet.starhaven." + here)).getString(), MAP - 8), mapX() + 4, mapY() + 170, UiTheme.ORANGE, false);
+        fitTip(g, Component.translatable("nav.starhaven.you_are_here",
+            Component.translatable("planet.starhaven." + here)).getString(), mapX() + 4, mapY() + 170, MAP - 8, UiTheme.ORANGE);
         g.drawString(font, Component.translatable("nav.starhaven.click_map"), mapX() + 4, mapY() + 4, UiTheme.TEXT_DIM, false);
 
         // ---- destinations of the focused place
@@ -314,7 +372,7 @@ public class NavigationScreen extends PanelScreen {
             String kind = o.getString("kind");
             int iconColor = switch (kind) { case "DOCK" -> UiTheme.CYAN; case "NEW_STATION" -> UiTheme.TEAL; case "NO_STATION" -> 0xFF5C6B78; default -> UiTheme.GO; };
             g.fill(lx + 4, y + 2, lx + 8, y + 6, iconColor);
-            g.drawString(font, UiTheme.fit(font, text(o.getString("name")).getString(), lw - 60), lx + 12, y, ok ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
+            fitTip(g, text(o.getString("name")).getString(), lx + 12, y, lw - 60, ok ? UiTheme.TEXT : UiTheme.TEXT_DIM);
             String fuel = kind.equals("NO_STATION") ? "—" : o.getInt("fuel") + "";
             g.drawString(font, fuel, lx + lw - 6 - font.width(fuel), y, ok ? UiTheme.TEXT : UiTheme.NO_GO, false);
         }
@@ -324,22 +382,25 @@ public class NavigationScreen extends PanelScreen {
         CompoundTag o = chosenOption();
         int fuelNow = data.getInt("fuel"), cap = Math.max(1, data.getInt("capacity"));
         if (o == null) {
-            UiTheme.paragraph(g, font, Component.translatable("nav.starhaven.pick"), lx + 4, dy + 4, lw - 8, UiTheme.TEXT_DIM);
+            int ty = UiTheme.paragraph(g, font, Component.translatable("nav.starhaven.pick"), lx + 4, dy + 4, lw - 8, UiTheme.TEXT_DIM);
+            // before any click: what this place is for, in a line (gas giants, stations)
+            List<Component> tip = placeTip(focus);
+            for (int i = 1; i < tip.size(); i++) ty = UiTheme.paragraph(g, font, tip.get(i), lx + 4, ty + 3, lw - 8, UiTheme.ORANGE);
         } else {
             int cost = o.getInt("fuel");
             int ty = dy + 4;
-            g.drawString(font, UiTheme.fit(font, text(o.getString("name")).getString(), lw - 8), lx + 4, ty, UiTheme.CYAN, false);
+            fitTip(g, text(o.getString("name")).getString(), lx + 4, ty, lw - 8, UiTheme.CYAN);
             ty += 11;
-            g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.kind." + o.getString("kind").toLowerCase()).getString(), lw - 8),
-                lx + 4, ty, UiTheme.TEXT_DIM, false);
+            fitTip(g, Component.translatable("nav.starhaven.kind." + o.getString("kind").toLowerCase()).getString(), lx + 4, ty, lw - 8, UiTheme.TEXT_DIM);
             ty += 11;
             long km = o.getLong("km");
             String dist = km >= 1000 ? String.format("%,d km", km) : km + " km";
-            g.drawString(font, Component.translatable("nav.starhaven.distance_time", dist, Math.max(1, (o.getInt("ticks") + 250) / 20)), lx + 4, ty, UiTheme.TEXT, false);
+            fitTip(g, Component.translatable("nav.starhaven.distance_time", dist, com.starhaven.space.Travel.duration(o.getInt("ticks") + 250)).getString(),
+                lx + 4, ty, lw - 8, UiTheme.TEXT);
             ty += 11;
             Planet p = Planets.byId(o.getString("planet")).orElse(Planets.EARTH);
-            g.drawString(font, Component.translatable(p.breathable() ? "nav.starhaven.env_air" : "nav.starhaven.env_vacuum",
-                String.format("%.2f", p.gravity())), lx + 4, ty, p.breathable() ? UiTheme.GO : UiTheme.ORANGE, false);
+            fitTip(g, Component.translatable(p.breathable() ? "nav.starhaven.env_air" : "nav.starhaven.env_vacuum",
+                String.format("%.2f", p.gravity())).getString(), lx + 4, ty, lw - 8, p.breathable() ? UiTheme.GO : UiTheme.ORANGE);
             ty += 11;
             if (o.getInt("depot") > 0) {
                 g.drawString(font, Component.translatable("nav.starhaven.depot", o.getInt("depot")), lx + 4, ty, UiTheme.CYAN, false);
@@ -353,8 +414,8 @@ public class NavigationScreen extends PanelScreen {
                 int x1 = bx + 1 + (int) ((bw - 2) * (after / (double) cap)), x2 = bx + 1 + (int) ((bw - 2) * Mth.clamp(fuelNow / (double) cap, 0, 1));
                 g.fill(x1, by + 1, Math.max(x1, x2), by + 5, cost > fuelNow ? UiTheme.NO_GO : 0xFFFFD27A);
                 ty += 11;
-                g.drawString(font, Component.translatable("nav.starhaven.fuel_line", fuelNow, cost, fuelNow - cost), lx + 4, ty,
-                    cost > fuelNow ? UiTheme.NO_GO : UiTheme.TEXT, false);
+                fitTip(g, Component.translatable("nav.starhaven.fuel_line", fuelNow, cost, fuelNow - cost).getString(), lx + 4, ty, lw - 8,
+                    cost > fuelNow ? UiTheme.NO_GO : UiTheme.TEXT);
                 ty += 11;
             }
             if (o.contains("problem")) ty = UiTheme.paragraph(g, font, text(o.getString("problem")), lx + 4, ty, lw - 8, UiTheme.NO_GO);
@@ -362,8 +423,8 @@ public class NavigationScreen extends PanelScreen {
         }
         // Ship line at the bottom
         // Ship line and seat reminder under the map (inside its panel, below the Earth's orbit ring)
-        g.drawString(font, UiTheme.fit(font, Component.translatable("nav.starhaven.ship_line", Component.translatable("ship.starhaven." + data.getString("class")),
-            fuelNow, cap, data.getInt("condition")).getString(), MAP - 8), mapX() + 4, mapY() + 181, UiTheme.TEXT_DIM, false);
+        fitTip(g, Component.translatable("nav.starhaven.ship_line", Component.translatable("ship.starhaven." + data.getString("class")),
+            fuelNow, cap, data.getInt("condition")).getString(), mapX() + 4, mapY() + 181, MAP - 8, UiTheme.TEXT_DIM);
         if (!data.getBoolean("seated")) {
             g.drawString(font, UiTheme.fit(font, Component.translatable("cockpit.starhaven.sit_first").getString(), MAP - 8),
                 mapX() + 4, mapY() + 192, UiTheme.ORANGE, false);
