@@ -68,6 +68,11 @@ public final class FabricatorRecipes {
         // Electronics
         add("circuit_board", Category.ELECTRONICS, ModItems.CIRCUIT_BOARD, 2, null,
             p(Items.COPPER_INGOT, 2), p(Items.REDSTONE, 2), p(Items.GOLD_NUGGET, 1));
+        // Stage 6: salvage from wrecks is worth carrying home (unlocked by scanning wreckage)
+        add("circuit_board_from_salvage", Category.ELECTRONICS, ModItems.CIRCUIT_BOARD, 2, "wreckage",
+            p(ModItems.SALVAGED_COMPONENTS, 3));
+        add("salvage_recycling", Category.ELECTRONICS, Items.IRON_INGOT, 3, "wreckage",
+            p(ModItems.SALVAGED_COMPONENTS, 2));
         add("solar_panel", Category.ELECTRONICS, ModItems.SOLAR_PANEL, 1, null,
             p(Items.GLASS, 3), p(Items.COPPER_INGOT, 2), p(Items.IRON_INGOT, 1), p(ModItems.CIRCUIT_BOARD, 1));
         add("battery", Category.ELECTRONICS, ModItems.BATTERY, 1, null,
