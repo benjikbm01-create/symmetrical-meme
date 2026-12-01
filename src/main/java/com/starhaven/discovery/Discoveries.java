@@ -48,8 +48,20 @@ public final class Discoveries {
     public static final Discovery FERRIC_CLAY = new Discovery("ferric_clay", "mars", ModItems.FERRIC_CLAY, s -> s.is(ModBlocks.FERRIC_CLAY));
 
     /** Stage 5: one discovery per creature species ({@code creature_<species>}), filed under its planet. */
-    public static final List<Discovery> CREATURES = com.starhaven.creature.CreatureSpecies.ALL.stream()
-        .map(sp -> new Discovery(sp.discoveryId(), sp.planet(), ModItems.OCEAN_SAMPLES, s -> false, sp.id())).toList();
+    public static final List<Discovery> CREATURES = com.starhaven.creature.CreatureSpecies.ALL_WORLDS.stream()
+        .map(sp -> new Discovery(sp.discoveryId(), sp.planet(), creatureIcon(sp), s -> false, sp.id())).toList();
+
+    /** The PDA icon of a species: an ocean sample for swimmers, its world's signature plant or crystal otherwise. */
+    private static net.minecraft.world.item.Item creatureIcon(com.starhaven.creature.Species sp) {
+        if (sp.medium() == com.starhaven.creature.Species.Medium.WATER) return ModItems.OCEAN_SAMPLES;
+        return switch (sp.planet()) {
+            case "viridia" -> com.starhaven.halcyon.HalcyonItems.GLOWFROND;
+            case "neridia" -> com.starhaven.halcyon.HalcyonItems.BRINEBLOOM;
+            case "aetheris" -> com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL;
+            case "vulkar" -> com.starhaven.halcyon.HalcyonItems.EMBERBLOOM;
+            default -> ModItems.OCEAN_SAMPLES;
+        };
+    }
 
     public static final List<Discovery> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(IRON, COPPER, COAL,
         REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE, WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE,

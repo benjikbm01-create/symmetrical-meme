@@ -49,6 +49,32 @@ public final class ModEntities {
     public static final EntityType<com.starhaven.creature.AquaticCreature> VEILWHALE =
         com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.VEILWHALE);
 
+    // Stage 5E: the Halcyon system's wildlife (see com.starhaven.creature.HalcyonSpecies)
+    public static final EntityType<com.starhaven.creature.LandCreature> MOSSBACK =
+        com.starhaven.creature.Creatures.registerLand(com.starhaven.creature.HalcyonSpecies.MOSSBACK);
+    public static final EntityType<com.starhaven.creature.LandCreature> SPORE_CRAWLER =
+        com.starhaven.creature.Creatures.registerLand(com.starhaven.creature.HalcyonSpecies.SPORE_CRAWLER);
+    public static final EntityType<com.starhaven.creature.FlyingCreature> PARASOL_GLIDER =
+        com.starhaven.creature.Creatures.registerFlying(com.starhaven.creature.HalcyonSpecies.PARASOL_GLIDER);
+    public static final EntityType<com.starhaven.creature.FlyingCreature> GLOWMOTH =
+        com.starhaven.creature.Creatures.registerFlying(com.starhaven.creature.HalcyonSpecies.GLOWMOTH);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> REEFDART =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.HalcyonSpecies.REEFDART);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> LANTERN_SLUG =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.HalcyonSpecies.LANTERN_SLUG);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> DEEPWING =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.HalcyonSpecies.DEEPWING);
+    public static final EntityType<com.starhaven.creature.LandCreature> SEEP_CRAB =
+        com.starhaven.creature.Creatures.registerLand(com.starhaven.creature.HalcyonSpecies.SEEP_CRAB);
+    public static final EntityType<com.starhaven.creature.FlyingCreature> CLOUDBELL =
+        com.starhaven.creature.Creatures.registerFlying(com.starhaven.creature.HalcyonSpecies.CLOUDBELL);
+    public static final EntityType<com.starhaven.creature.FlyingCreature> SHARDWING =
+        com.starhaven.creature.Creatures.registerFlying(com.starhaven.creature.HalcyonSpecies.SHARDWING);
+    public static final EntityType<com.starhaven.creature.LandCreature> CINDER_SKINK =
+        com.starhaven.creature.Creatures.registerLand(com.starhaven.creature.HalcyonSpecies.CINDER_SKINK);
+    public static final EntityType<com.starhaven.creature.LandCreature> ASH_DELVER =
+        com.starhaven.creature.Creatures.registerLand(com.starhaven.creature.HalcyonSpecies.ASH_DELVER);
+
     private ModEntities() {}
 
     public static void init() {}

@@ -7,21 +7,29 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Everything that makes one species what it is, as data: where it lives, how big it is, how it behaves, how it
- * spawns and how many may live together, what it sounds like. {@link WildCreature} and the goals in
- * {@link CreatureGoals} read only this, so a new species is a new definition (plus a model), not new AI code.
+ * spawns and how many may live together, what it sounds like. The bases ({@link AquaticCreature},
+ * {@link LandCreature}, {@link FlyingCreature}) and the goals in {@link CreatureGoals} read only this, so a new species
+ * is a new definition (plus a model), not new AI code.
  *
- * <p>Built with {@link #builder(String)}; the Europa species are in {@link CreatureSpecies}.
+ * <p>Built with {@link #builder(String)}; the Europa species are in {@link CreatureSpecies}, the Halcyon ones in
+ * {@link HalcyonSpecies}.
  */
 public final class Species {
 
-    /** What the animal moves through. Only {@link #WATER} is implemented (Stage 5C); the others are reserved. */
+    /**
+     * What the animal moves through: {@link #WATER} ({@link AquaticCreature}), {@link #LAND} ({@link LandCreature}:
+     * walks with vanilla path finding) or {@link #AIR} ({@link FlyingCreature}: flies or floats, never falls).
+     */
     public enum Medium { WATER, LAND, AIR }
 
     /** Where in the world a species is found (decides the spawn predicate, see {@link CreatureSpawning}). */
@@ -35,7 +43,25 @@ public final class Species {
         /** Mid-water over the sea floor, under a deep ceiling. */
         MID_WATER,
         /** Deep, wide open water far from both the ice and the floor. */
-        DEEP_OPEN_WATER
+        DEEP_OPEN_WATER,
+        /**
+         * Any water column, open to the sky or not (Neridia's seas): the band is the depth below the surface and the
+         * height above the floor; big species need open water around them; {@code feeds(..., required)} adds "near".
+         */
+        OPEN_WATER,
+        /** On the ground: a block the species accepts ({@code ground}) under its feet, free air at its height, never
+         *  in a fluid (so never in lava). */
+        GROUND,
+        /**
+         * In the air near terrain: the floor (ground below) within the floor band, or an overhang (an island's
+         * underside, a canopy) within {@code ceilingMax} above. Nothing spawns over an empty void.
+         */
+        AIRSPACE;
+
+        /** The Europa habitats live under a solid ceiling (the ice) and never on the open surface. */
+        public boolean underCeiling() {
+            return ordinal() <= DEEP_OPEN_WATER.ordinal();
+        }
     }
 
     /** Behaviour flags; each one switches on a goal or changes one (see {@link CreatureGoals}). */
@@ -65,7 +91,19 @@ public final class Species {
         /** Moves in slow pulses rather than steady swimming. */
         DRIFTER,
         /** Very rare: an extra spawn roll and a wide exclusion radius. */
-        RARE
+        RARE,
+        /** Rests on or hangs from a perch block ({@code perch}) between flights. */
+        PERCHER,
+        /** Glides rather than flies: climbs slowly, sinks gently while it cruises. */
+        GLIDER,
+        /** Hides from a close player or vehicle (curls up; with BURROWER: sinks into its ground) instead of running. */
+        HIDES,
+        /** Lives in loose ground: surfaces for a while, then sinks back in (only into its own {@code ground}). */
+        BURROWER,
+        /** Breathes in water too (shore animals). */
+        AMPHIBIOUS,
+        /** Unhurt by heat and fire (lava-field animals). Never walks into lava all the same. */
+        HEAT_PROOF
     }
 
     /**
@@ -98,6 +136,10 @@ public final class Species {
     private final float beat, idleBeat;
     private final Sound ambient, hurt, death, signal, bite;
     private final int ambientInterval;
+    @Nullable private final Predicate<BlockState> feed, ground, perch;
+    private final int feedH, feedV;
+    private final boolean feedRequired, perchHang;
+    private final int roam;
 
     private Species(Builder b) {
         this.id = b.id;
@@ -135,6 +177,14 @@ public final class Species {
         this.signal = b.signal;
         this.bite = b.bite;
         this.ambientInterval = b.ambientInterval;
+        this.feed = b.feed;
+        this.feedH = b.feedH;
+        this.feedV = b.feedV;
+        this.feedRequired = b.feedRequired;
+        this.ground = b.ground;
+        this.perch = b.perch;
+        this.perchHang = b.perchHang;
+        this.roam = b.roam;
     }
 
     public static Builder builder(String id) {
@@ -156,7 +206,7 @@ public final class Species {
     public float height() { return height; }
     public double health() { return health; }
     public double attack() { return attack; }
-    /** Cruising speed in blocks per tick. */
+    /** Cruising speed in blocks per tick (LAND: the movement-speed attribute, ~1.5 x speed² blocks per tick). */
     public double speed() { return speed; }
     /** Degrees per tick it can turn. */
     public float turnRate() { return turnRate; }
@@ -189,13 +239,29 @@ public final class Species {
     public Sound signal() { return signal; }
     public Sound bite() { return bite; }
     public int ambientInterval() { return ambientInterval; }
+    /** What it grazes beside (vents, kelp, crystals, lava...); null = nothing. The feed goal walks/swims/flies to it. */
+    @Nullable public Predicate<BlockState> feed() { return feed; }
+    /** How far (blocks, horizontally / vertically) it looks for its feed. */
+    public int feedH() { return feedH; }
+    public int feedV() { return feedV; }
+    /** Whether it only spawns within {@link #feedH()}/{@link #feedV()} of its feed. */
+    public boolean feedRequired() { return feedRequired; }
+    /** LAND: the blocks it spawns and walks on; null = any sturdy ground. */
+    @Nullable public Predicate<BlockState> ground() { return ground; }
+    /** PERCHER: the block it hangs under ({@link #perchHang()}) or sits on. */
+    @Nullable public Predicate<BlockState> perch() { return perch; }
+    public boolean perchHang() { return perchHang; }
+    /** LAND / AIR: how far (blocks) it strays from home before it heads back; 0 = no leash. */
+    public int roam() { return roam; }
     /** The scanner discovery id for this species. */
     public String discoveryId() { return "creature_" + id; }
 
     public AttributeSupplier.Builder attributes() {
         return Monster.createMonsterAttributes()
             .add(Attributes.MAX_HEALTH, health)
-            .add(Attributes.MOVEMENT_SPEED, 1.0)
+            // land animals walk with vanilla movement: their speed IS the movement attribute; swimmers and fliers
+            // steer themselves and read speed() directly
+            .add(Attributes.MOVEMENT_SPEED, medium == Medium.LAND ? speed : 1.0)
             .add(Attributes.FOLLOW_RANGE, 16)
             .add(Attributes.ATTACK_DAMAGE, attack)
             .add(Attributes.KNOCKBACK_RESISTANCE, width > 2 ? 1.0 : 0.0);
@@ -228,6 +294,10 @@ public final class Species {
         private float beat = 0.6f, idleBeat = 0.12f;
         private Sound ambient = Sound.NONE, hurt = Sound.NONE, death = Sound.NONE, signal = Sound.NONE, bite = Sound.NONE;
         private int ambientInterval = 240;
+        private Predicate<BlockState> feed, ground, perch;
+        private int feedH = 10, feedV = 5;
+        private boolean feedRequired, perchHang;
+        private int roam;
 
         private Builder(String id) {
             this.id = id;
@@ -316,6 +386,31 @@ public final class Species {
         public Builder signal(Sound signal, Sound bite) {
             this.signal = signal;
             this.bite = bite;
+            return this;
+        }
+
+        /** Grazes beside blocks matching {@code what} within h/v blocks; {@code required}: spawns only near them. */
+        public Builder feeds(Predicate<BlockState> what, int h, int v, boolean required) {
+            this.feed = what;
+            this.feedH = h;
+            this.feedV = v;
+            this.feedRequired = required;
+            return this;
+        }
+
+        public Builder ground(Predicate<BlockState> blocks) {
+            this.ground = blocks;
+            return this;
+        }
+
+        public Builder perch(Predicate<BlockState> block, boolean hang) {
+            this.perch = block;
+            this.perchHang = hang;
+            return this;
+        }
+
+        public Builder roam(int blocks) {
+            this.roam = blocks;
             return this;
         }
 

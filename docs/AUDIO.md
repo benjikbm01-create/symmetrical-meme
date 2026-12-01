@@ -108,6 +108,8 @@ In a cockpit or cab the place's bed plays at 30 %. Beds are exact 6–8 s loops.
 ## Creature kit ✅ (events for the creature system)
 Generic original calls, positional (mono), registered in `ModSounds` (`CREATURE_*`). Use `level.playSound(...)` with
 `SoundSource.NEUTRAL` (or `HOSTILE` for predators); takes are picked by Minecraft at random.
+Wired to all 17 species (Stage 5E; the table of which species uses which event is in `docs/CREATURES.md`, "Sounds"):
+each species' definition names the kit event and keeps a vanilla fallback.
 | Event | Takes | Range | Character |
 |---|---|---|---|
 | `creature.small_fish.chirp` | 3 | 12 | quick squeaky FM chirps |

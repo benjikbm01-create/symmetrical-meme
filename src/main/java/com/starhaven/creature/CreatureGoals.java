@@ -28,8 +28,8 @@ import java.util.List;
  * which goals an animal gets, and all neighbour queries are bounded boxes around the animal (a few blocks, a handful
  * of entities), run every few ticks, never a world-wide search.
  *
- * <p>Priorities (lower runs first): territory warning 0, flee 1, back to habitat band 2, hunt 3, lights / vents 4,
- * school 5, wander 6.
+ * <p>Priorities (lower runs first): territory warning 0, hide / flee 1, back to habitat band 2, hunt 3, lights / feed
+ * spots 4, school / herd / flock and perch 5, wander 6.
  */
 public final class CreatureGoals {
 
@@ -37,13 +37,16 @@ public final class CreatureGoals {
 
     public static void addTo(Wildlife w, net.minecraft.world.entity.ai.goal.GoalSelector goals) {
         Species sp = w.species();
+        if (sp.medium() == Species.Medium.LAND) goals.addGoal(0, new LeaveFluidGoal(w));
         if (sp.has(Trait.TERRITORIAL)) goals.addGoal(0, new TerritoryGoal(w));
+        if (sp.has(Trait.HIDES)) goals.addGoal(1, new HideGoal(w));      // before flee: same priority, checked first
         goals.addGoal(1, new FleeGoal(w));
         goals.addGoal(2, new BandGoal(w));
         if (sp.has(Trait.HUNTER)) goals.addGoal(3, new HuntGoal(w));
         if (sp.has(Trait.CURIOUS) || sp.has(Trait.LIGHT_ATTRACTED)) goals.addGoal(4, new LightGoal(w));
-        if (sp.has(Trait.VENT_DWELLER)) goals.addGoal(4, new VentGoal(w));
+        if (sp.feed() != null) goals.addGoal(4, new FeedGoal(w));
         if (sp.has(Trait.SCHOOLING)) goals.addGoal(5, new SchoolGoal(w));
+        if (sp.perch() != null && (sp.has(Trait.PERCHER) || sp.has(Trait.NOCTURNAL))) goals.addGoal(5, new PerchGoal(w));
         goals.addGoal(6, new WanderGoal(w));
     }
 
@@ -98,6 +101,20 @@ public final class CreatureGoals {
         return w.randomSpot((int) dist, 3, pos.add(dir.scale(dist * 0.6)));
     }
 
+    /** The school/herd/flock member it follows: the one with the lowest id within 8 blocks (≤ 12 looked at), or null. */
+    @Nullable
+    static Mob schoolLeader(Mob mob, Species sp) {
+        List<Mob> mates = mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(8),
+            m -> m != mob && m instanceof Wildlife o && o.species() == sp && m.isAlive());
+        Mob best = null;
+        int n = 0;
+        for (Mob m : mates) {
+            if (++n > 12) break;
+            if (m.getId() < mob.getId() && (best == null || m.getId() < best.getId())) best = m;
+        }
+        return best;
+    }
+
     // ------------------------------------------------------------------ goals
 
     abstract static class Base extends Goal {
@@ -144,6 +161,9 @@ public final class CreatureGoals {
             if (attacker != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < 80) return attacker;
             if (sp.has(Trait.SKITTISH)) {
                 double r = sp.width() < 0.8 ? 5 : 7;
+                if (w.restState() == 2) return null;          // buried: it stays put
+                if (sp.has(Trait.BURROWER) && (!mob.onGround() || sp.ground() == null
+                    || sp.ground().test(mob.level().getBlockState(mob.blockPosition().below())))) return null;   // it digs in instead
                 Player p = nearest(mob, Player.class, r, CreatureGoals::watchablePlayer);
                 if (p != null && p.getVehicle() == null) return p;
                 VehicleEntity v = nearest(mob, VehicleEntity.class, r + 2, e -> e.getDeltaMovement().lengthSqr() > 0.002);
@@ -201,7 +221,7 @@ public final class CreatureGoals {
         public boolean canUse() {
             if (--check > 0) return false;
             check = 40 + mob.getRandom().nextInt(20);
-            if (!mob.isInWater()) return false;
+            if (!w.inMedium() || w.restState() != 0) return false;
             Vec3 fix = null;
             if (sp.has(Trait.TERRITORIAL) && mob.blockPosition().distSqr(w.home()) > 16 * 16) fix = Vec3.atCenterOf(w.home());
             else if (!w.inBand()) fix = w.bandFix();
@@ -399,7 +419,7 @@ public final class CreatureGoals {
         public void tick() {
             time--;
             if (mob.tickCount % 10 != 0) return;
-            Vec3 c = light.position().add(0, light.getBbHeight() * 0.5, 0);
+            Vec3 c = light.position().add(0, light.getBbHeight() * (sp.medium() == Species.Medium.AIR ? 0.9 : 0.5), 0);
             Vec3 dir = mob.position().subtract(c);
             if (dir.lengthSqr() < 1e-3) dir = new Vec3(1, 0, 0);
             // circle slowly around the light at the keeping distance
@@ -415,24 +435,113 @@ public final class CreatureGoals {
         }
     }
 
-    /** Vent dwellers walk to a vent, graze beside it for a while, then wander to another spot on the vent field. */
-    static final class VentGoal extends Base {
-        @Nullable private BlockPos vent;
-        private int time, check, graze;
+    /**
+     * Walkers never stay in lava (or, unless amphibious, in water): one that ends up there — shouldered off the edge by
+     * its group, caught by a lava flow, knocked in — heads for the nearest standing spot on its own ground at once
+     * (heat-proof species survive the moment; spawning and path finding never put them there).
+     */
+    static final class LeaveFluidGoal extends Base {
+        private int time, repick;
 
-        VentGoal(Wildlife w) {
+        LeaveFluidGoal(Wildlife w) {
+            super(w);                                  // MOVE only: vanilla's float goal keeps the JUMP flag and lifts it
+        }
+
+        private boolean stuck() {
+            return mob.isInLava() || (mob.isInWater() && !sp.has(Trait.AMPHIBIOUS));
+        }
+
+        @Override
+        public boolean canUse() {
+            return stuck();
+        }
+
+        @Override
+        public void start() {
+            time = 200;
+            repick = 0;
+            w.setRestState(0);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return stuck() && --time > 0;
+        }
+
+        @Nullable private Vec3 out;
+
+        @Override
+        public void tick() {
+            if (--repick <= 0 || out == null) {
+                repick = 20;
+                out = nearestShore();
+            }
+            Vec3 to = out != null ? out : Vec3.atBottomCenterOf(w.home());
+            mob.getMoveControl().setWantedPosition(to.x, to.y, to.z, 1.8);
+            // scramble: fluids slow walking to a crawl, so it paddles hard toward the shore (the float goal lifts it)
+            Vec3 d = new Vec3(to.x - mob.getX(), 0, to.z - mob.getZ());
+            if (d.lengthSqr() > 1e-3) mob.setDeltaMovement(mob.getDeltaMovement().add(d.normalize().scale(0.03)));
+        }
+
+        /** The nearest standing spot (own ground, nothing fluid) in rings up to 4 blocks out. */
+        @Nullable
+        private Vec3 nearestShore() {
+            if (!(mob instanceof LandCreature land)) return w.randomSpot(4, 2, null);
+            BlockPos at = mob.blockPosition();
+            for (int r = 1; r <= 4; r++) {
+                Vec3 best = null;
+                double bd = Double.MAX_VALUE;
+                for (int dx = -r; dx <= r; dx++) {
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos p = land.stand(at.getX() + dx, at.getY() + 2, at.getZ() + dz, 5);
+                        if (p == null) continue;
+                        Vec3 c = Vec3.atBottomCenterOf(p);
+                        double dd = c.distanceToSqr(mob.position());
+                        if (dd < bd) {
+                            bd = dd;
+                            best = c;
+                        }
+                    }
+                }
+                if (best != null) return best;
+            }
+            return null;
+        }
+
+        @Override
+        public void stop() {
+            w.stopSteering();
+            out = null;
+        }
+    }
+
+    /**
+     * Grazers go to their feed (vents, lantern kelp, seeps, lava edges, crystals, glowfronds, moss), browse beside it
+     * for a while at a few spots, then move on. The feed is found with a bounded, palette-first block search every
+     * 3–6 seconds; while browsing the display value shows it (head down, gape) for species that use it.
+     */
+    static final class FeedGoal extends Base {
+        @Nullable private BlockPos feed;
+        private int time, check, graze;
+        private final boolean shows;
+
+        FeedGoal(Wildlife w) {
             super(w);
+            this.shows = !sp.has(Trait.TERRITORIAL) && !sp.has(Trait.FILTER_FEEDER);
         }
 
         @Override
         public boolean canUse() {
             if (--check > 0) return false;
             check = 60 + mob.getRandom().nextInt(60);
-            if (vent == null || !mob.level().getBlockState(vent).is(com.starhaven.registry.ModBlocks.HYDROTHERMAL_VENT)
-                || vent.distSqr(mob.blockPosition()) > 20 * 20) {
-                vent = CreatureSpawning.nearestVent(mob.level(), mob.blockPosition(), 10, 5);
+            if (!w.inMedium() || w.restState() != 0) return false;
+            if (sp.has(Trait.NOCTURNAL) && sp.medium() != Species.Medium.WATER && mob.level().isDay()) return false;
+            if (sp.has(Trait.SCHOOLING) && schoolLeader(mob, sp) != null) return false;    // the leader leads them to it
+            if (feed == null || !sp.feed().test(mob.level().getBlockState(feed)) || feed.distSqr(mob.blockPosition()) > 20 * 20) {
+                feed = CreatureSpawning.nearestBlock(mob.level(), mob.blockPosition(), sp.feedH(), sp.feedV(), sp.feed());
             }
-            return vent != null;
+            return feed != null;
         }
 
         @Override
@@ -443,23 +552,236 @@ public final class CreatureGoals {
         }
 
         private void pickSpot() {
-            Vec3 spot = w.randomSpot(3, 2, Vec3.atCenterOf(vent));
+            Vec3 spot = w.randomSpot(3, 2, Vec3.atCenterOf(feed));
             if (spot != null) w.steer(spot, 0.8);
         }
 
         @Override
         public boolean canContinueToUse() {
-            return vent != null && --time > 0;
+            return feed != null && --time > 0 && w.restState() == 0;
         }
 
         @Override
         public void tick() {
             if (w.arrived()) {
+                if (shows) w.setDisplay(100);
                 if (graze++ > 60 + mob.getRandom().nextInt(80)) {
                     graze = 0;
+                    if (shows) w.setDisplay(0);
                     pickSpot();
                 }
             }
+        }
+
+        @Override
+        public void stop() {
+            if (shows) w.setDisplay(0);
+        }
+    }
+
+    /**
+     * Perching: a percher (the Parasol Glider) now and then flies to a spot under its perch block and hangs there for
+     * 10–25 s; a nocturnal flier (the Glowmoth) settles on its perch for the whole day. The perch is found by probing at
+     * most a dozen short columns around it; anything that threatens it (flee, priority 1) ends the rest.
+     */
+    static final class PerchGoal extends Base {
+        @Nullable private Vec3 spot;
+        private int time, check, cooldown, approach;
+        private boolean settled;
+
+        PerchGoal(Wildlife w) {
+            super(w);
+        }
+
+        private boolean nocturnal() {
+            return sp.has(Trait.NOCTURNAL);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            if (--check > 0) return false;
+            check = 40;
+            if (nocturnal() ? !mob.level().isDay() : mob.getRandom().nextInt(3) != 0) return false;
+            spot = findPerch();
+            return spot != null;
+        }
+
+        @Nullable
+        private Vec3 findPerch() {
+            var r = mob.getRandom();
+            var level = mob.level();
+            BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+            for (int i = 0; i < 12; i++) {
+                int x = mob.getBlockX() + r.nextInt(17) - 8, z = mob.getBlockZ() + r.nextInt(17) - 8;
+                int y0 = mob.getBlockY() + r.nextInt(7) - 3;
+                if (sp.perchHang()) {
+                    for (int k = 0; k <= 8; k++) {
+                        m.set(x, y0 + k, z);
+                        if (!level.isLoaded(m)) break;
+                        var s = level.getBlockState(m);
+                        if (s.isAir()) continue;
+                        if (sp.perch().test(s)) {
+                            Vec3 t = new Vec3(x + 0.5, m.getY() - sp.height() - 0.02, z + 0.5);
+                            if (w.canGo(t)) return t;
+                        }
+                        break;
+                    }
+                } else {
+                    for (int k = 0; k <= 8; k++) {
+                        m.set(x, y0 + 3 - k, z);
+                        if (!level.isLoaded(m)) break;
+                        var s = level.getBlockState(m);
+                        if (s.isAir()) continue;
+                        if (sp.perch().test(s) && level.getBlockState(m.above()).isAir()) {
+                            Vec3 t = new Vec3(x + 0.5, m.getY() + 1.02, z + 0.5);
+                            if (w.canGo(t)) return t;
+                        }
+                        break;
+                    }
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public void start() {
+            time = nocturnal() ? 1200 + mob.getRandom().nextInt(1200) : 200 + mob.getRandom().nextInt(300);
+            approach = 200;
+            settled = false;
+            w.steer(spot, 0.8);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (spot == null || time <= 0 || approach <= 0) return false;
+            if (nocturnal() && !mob.level().isDay()) return false;
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (!settled) {
+                approach--;
+                if (mob.position().distanceToSqr(spot) < 0.6 * 0.6) {
+                    settled = true;
+                    w.stopSteering();
+                    w.setRestState(1);
+                } else if (w.arrived()) {
+                    w.steer(spot, 0.6);
+                }
+                return;
+            }
+            time--;
+            if (mob.tickCount % 20 == 0) {
+                // the perch is gone (broken): fly off
+                BlockPos at = BlockPos.containing(spot.x, sp.perchHang() ? spot.y + sp.height() + 0.5 : spot.y - 0.5, spot.z);
+                if (!sp.perch().test(mob.level().getBlockState(at))) time = 0;
+            }
+        }
+
+        @Override
+        public void stop() {
+            w.setRestState(0);
+            if (settled) CreatureSounds.play(mob, sp.signal());     // taking off (the glider's whistle)
+            spot = null;
+            cooldown = 200 + mob.getRandom().nextInt(400);
+        }
+    }
+
+    /**
+     * Hiding instead of running: a hider (the Spore Crawler) curls up and puffs spores when a player or a moving
+     * vehicle comes close, and uncurls a few seconds after it is gone; a burrower (the Ash Delver) sinks into its own
+     * ground the same way, and also rests buried now and then on its own (it surfaces again after 15–40 s). Something
+     * that hurts it ends the hiding (then it flees).
+     */
+    static final class HideGoal extends Base {
+        private int time, check, surfaced;
+        private boolean threatened;
+
+        HideGoal(Wildlife w) {
+            super(w);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP, Flag.LOOK));
+        }
+
+        private boolean burrower() {
+            return sp.has(Trait.BURROWER);
+        }
+
+        private boolean recentlyHurt() {
+            return mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < 80;
+        }
+
+        @Nullable
+        private Entity threat() {
+            double r = sp.width() < 0.8 ? 4.5 : 6;
+            Player p = nearest(mob, Player.class, r, CreatureGoals::watchablePlayer);
+            if (p != null) return p;
+            return nearest(mob, VehicleEntity.class, r + 2, e -> e.getDeltaMovement().lengthSqr() > 0.002);
+        }
+
+        /** A burrower only digs into its own ground (the ash), standing on it. */
+        private boolean onOwnGround() {
+            if (!mob.onGround()) return false;
+            return sp.ground() == null || sp.ground().test(mob.level().getBlockState(mob.blockPosition().below()));
+        }
+
+        @Override
+        public boolean canUse() {
+            surfaced++;
+            if (--check > 0) return false;
+            check = 10;
+            if (recentlyHurt() || !w.inMedium()) return false;
+            if (burrower() && !onOwnGround()) return false;
+            threatened = threat() != null;
+            if (threatened) return true;
+            return burrower() && surfaced > 400 && mob.getRandom().nextInt(6) == 0;
+        }
+
+        @Override
+        public void start() {
+            w.stopSteering();
+            w.setDisplay(0);
+            w.setRestState(burrower() ? 2 : 1);
+            time = threatened ? 60 + mob.getRandom().nextInt(60) : 300 + mob.getRandom().nextInt(500);
+            effects();
+            CreatureSounds.play(mob, sp.signal());
+        }
+
+        private void effects() {
+            if (!(mob.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+            if (burrower()) {
+                var ground = level.getBlockState(mob.blockPosition().below());
+                level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK, ground),
+                    mob.getX(), mob.getY() + 0.2, mob.getZ(), 24, sp.width() * 0.4, 0.15, sp.width() * 0.4, 0.05);
+            } else {
+                level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR, mob.getX(), mob.getY() + sp.height() * 0.8,
+                    mob.getZ(), 14, 0.35, 0.25, 0.35, 0.01);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return time > 0 && !recentlyHurt();
+        }
+
+        @Override
+        public void tick() {
+            time--;
+            mob.getNavigation().stop();
+            mob.setDeltaMovement(mob.getDeltaMovement().multiply(0, 1, 0));
+            if (mob.tickCount % 10 == 0 && threat() != null) time = Math.max(time, 40);
+        }
+
+        @Override
+        public void stop() {
+            w.setRestState(0);
+            surfaced = 0;
+            effects();
+            if (burrower()) CreatureSounds.play(mob, sp.ambient());
         }
     }
 
@@ -485,15 +807,7 @@ public final class CreatureGoals {
 
         @Nullable
         private Mob findLeader() {
-            List<Mob> mates = mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(8),
-                m -> m != mob && m instanceof Wildlife o && o.species() == sp && m.isAlive());
-            Mob best = null;
-            int n = 0;
-            for (Mob m : mates) {
-                if (++n > 12) break;
-                if (m.getId() < mob.getId() && (best == null || m.getId() < best.getId())) best = m;
-            }
-            return best;
+            return schoolLeader(mob, sp);
         }
 
         @Override
@@ -508,20 +822,25 @@ public final class CreatureGoals {
             double side = (slot % 2 == 0 ? 1 : -1) * (0.8 + (slot / 2) * 0.7);
             double back = 1.2 + (slot / 2) * 0.6;
             double up = ((slot * 13) % 5 - 2) * 0.25;
+            double spread = Math.max(1, sp.width() * 1.6);        // herds of big animals keep more room
             Vec3 fwd = Vec3.directionFromRotation(0, leader.getYRot());
             Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
-            Vec3 t = leader.position().add(fwd.scale(-back)).add(right.scale(side)).add(0, up, 0);
+            Vec3 t = leader.position().add(fwd.scale(-back * spread)).add(right.scale(side * spread))
+                .add(0, sp.medium() == Species.Medium.LAND ? 0 : up, 0);
             double d = mob.position().distanceTo(t);
-            w.steer(t, d > 3 ? 1.6 : 1.0);
+            if (sp.medium() != Species.Medium.LAND || d > 1.0) w.steer(t, d > 3 ? 1.6 : 1.0);
+            // a herd grazes together: followers in their place drop their heads when the leader does
+            if (sp.feed() != null && leader instanceof Wildlife lw) w.setDisplay(d < 1.8 && lw.display() > 50 ? 100 : 0);
         }
 
         @Override
         public void stop() {
             leader = null;
+            if (sp.feed() != null) w.setDisplay(0);
         }
     }
 
-    /** Swims (or walks, for bottom dwellers) to random reachable spots in its band, pausing in between. */
+    /** Swims, walks or flies to random reachable spots in its band, pausing in between. */
     static final class WanderGoal extends Base {
         private int pause, time;
 
@@ -533,9 +852,22 @@ public final class CreatureGoals {
         public boolean canUse() {
             if (--pause > 0) return false;
             pause = pauseTicks();
-            if (!mob.isInWater()) return false;
-            int h = sp.width() > 2 ? 24 : sp.has(Trait.BOTTOM_DWELLER) ? 6 : 8;
-            int v = sp.width() > 2 ? 4 : sp.has(Trait.BOTTOM_DWELLER) ? 2 : 4;
+            if (!w.inMedium() || w.restState() != 0) return false;
+            int h, v;
+            switch (sp.medium()) {
+                case LAND -> {
+                    h = sp.width() > 1 ? 10 : 6;
+                    v = 3;
+                }
+                case AIR -> {
+                    h = sp.width() > 1 ? 12 : 8;
+                    v = sp.has(Trait.DRIFTER) ? 3 : 4;
+                }
+                default -> {
+                    h = sp.width() > 2 ? 24 : sp.has(Trait.BOTTOM_DWELLER) ? 6 : 8;
+                    v = sp.width() > 2 ? 4 : sp.has(Trait.BOTTOM_DWELLER) ? 2 : 4;
+                }
+            }
             Vec3 around = sp.has(Trait.TERRITORIAL) ? Vec3.atCenterOf(w.home()) : null;
             Vec3 t = w.randomSpot(h, v, around);
             if (t == null) return false;
@@ -550,6 +882,7 @@ public final class CreatureGoals {
             if (sp.has(Trait.DRIFTER)) return 60 + r.nextInt(100);
             if (sp.has(Trait.BOTTOM_DWELLER)) return 80 + r.nextInt(160);
             if (sp.has(Trait.NOCTURNAL) && mob.level().isDay()) return 200 + r.nextInt(200);
+            if (sp.medium() == Species.Medium.LAND) return 60 + r.nextInt(120);
             return 15 + r.nextInt(50);
         }
 

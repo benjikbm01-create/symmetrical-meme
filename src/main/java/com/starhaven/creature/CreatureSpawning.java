@@ -23,10 +23,13 @@ import net.minecraft.world.phys.AABB;
  * 24-block minimum distance from players and the despawn distances all apply as for fish. On top of that each species
  * has a placement predicate ({@link #canSpawn}) that checks, with bounded block probes:
  * <ul>
- *   <li>the right world (natural spawns only happen in the species' dimension; biome spawners only list Europa's);</li>
- *   <li>a solid ceiling over the water: nothing spawns on the open surface or in a lead open to the sky;</li>
- *   <li>its habitat band: water depth under the ceiling and above the floor, near a vent, enclosed cave water, open
- *       deep water, a dark spot for cave drifters;</li>
+ *   <li>the right world (natural spawns only happen in the species' dimension; biome spawners only list its biomes);
+ *       night-time for nocturnal land and air animals;</li>
+ *   <li>Europa: a solid ceiling over the water: nothing spawns on the open surface or in a lead open to the sky;</li>
+ *   <li>its habitat band: water depth under the ceiling (or the surface) and above the floor, near a vent, enclosed
+ *       cave water, open deep water, a dark spot for cave drifters; on land its own ground with free air above and no
+ *       fluid at its feet (never in lava); in the air ground or an overhang close by (never over an empty void);</li>
+ *   <li>near its feed for species that need it (reef blocks, lantern kelp, seeps, lava, crystals, glowfronds);</li>
  *   <li>a density cap: at most N of the species within R blocks (e.g. one Veilwhale in 192 blocks);</li>
  *   <li>for rare species, one success in {@code rarity} otherwise-valid attempts.</li>
  * </ul>
@@ -40,7 +43,7 @@ public final class CreatureSpawning {
 
     /** Adds every species to its biomes' spawner lists (Fabric biome modification: no world data is changed). */
     public static void init() {
-        for (Species sp : CreatureSpecies.ALL) {
+        for (Species sp : Creatures.all()) {
             EntityType<?> type = Creatures.type(sp);
             BiomeModifications.addSpawn(BiomeSelectors.includeByKey(sp.biomes()), sp.category(), type, sp.weight(),
                 sp.groupMin(), sp.groupMax());
@@ -77,8 +80,9 @@ public final class CreatureSpawning {
 
     /** The placement predicate registered for each species' entity type. */
     public static boolean canSpawn(Species sp, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {
-        if ((reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION)
-            && !level.getLevel().dimension().equals(sp.dimension())) return false;
+        boolean natural = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
+        if (natural && !level.getLevel().dimension().equals(sp.dimension())) return false;
+        if (natural && !timeAllows(sp, level.getLevel())) return false;
         if (!habitatAllows(sp, level, pos)) return false;
         if (sp.has(Trait.RARE)) {
             if (!rareRegion(level.getLevel().getSeed(), pos)) return false;
@@ -117,8 +121,81 @@ public final class CreatureSpawning {
         return Math.floorMod(h ^ (h >>> 17), 3) == 0;
     }
 
-    /** Habitat rules alone (no dimension, rarity or density): used by the predicate and by the GameTests. */
+    /** Nocturnal land and air animals only come out at night (water species ignore the sky). */
+    public static boolean timeAllows(Species sp, net.minecraft.world.level.Level level) {
+        return !sp.has(Trait.NOCTURNAL) || sp.medium() == Species.Medium.WATER || !level.isDay();
+    }
+
+    /** Habitat rules alone (no dimension, time, rarity or density): used by the predicate and by the GameTests. */
     public static boolean habitatAllows(Species sp, LevelReader level, BlockPos pos) {
+        return switch (sp.medium()) {
+            case LAND -> LandCreature.standable(level, pos, sp) && feedNear(sp, level, pos);
+            case AIR -> airAllows(sp, level, pos);
+            case WATER -> sp.habitat().underCeiling() ? underCeilingAllows(sp, level, pos) : openWaterAllows(sp, level, pos);
+        };
+    }
+
+    /** A spot in the air with ground or an overhang in the band, near its feed if it needs it. */
+    static boolean airAllows(Species sp, LevelReader level, BlockPos pos) {
+        if (!level.getBlockState(pos).isAir()) return false;
+        if (sp.height() > 1.0f && !level.getBlockState(pos.above()).isAir()) return false;
+        Column col = probeAir(level, pos, Math.max(sp.ceilingMax(), 0) + 1, sp.floorMax() + 1);
+        return airBandOk(sp, col, 0) && feedNear(sp, level, pos);
+    }
+
+    /** Neridia's seas: water depth below the surface and height above the floor in the band; big ones need room. */
+    static boolean openWaterAllows(Species sp, LevelReader level, BlockPos pos) {
+        if (!isWater(level, pos)) return false;
+        Column col = probe(level, pos, sp.ceilingMax() + 1, Math.min(96, sp.floorMax() + 1));
+        if (col.ceiling() < 0 || col.ceiling() < sp.ceilingMin() || col.ceiling() > sp.ceilingMax()) return false;
+        if (col.floor() < 0 ? sp.floorMax() < 64 : col.floor() < sp.floorMin() || col.floor() > sp.floorMax()) return false;
+        if (sp.width() >= 2 && !(openAround(level, pos, 6) && openAround(level, pos.above(), 6))) return false;
+        return feedNear(sp, level, sp.has(Trait.BOTTOM_DWELLER) ? pos.below(Math.max(0, col.floor())) : pos);
+    }
+
+    /** Whether a species that needs its feed nearby has it (bounded, palette-first search). */
+    static boolean feedNear(Species sp, LevelReader level, BlockPos pos) {
+        if (!sp.feedRequired() || sp.feed() == null) return true;
+        return nearestBlock(level, pos, sp.feedH(), sp.feedV(), sp.feed()) != null;
+    }
+
+    /**
+     * The air column through {@code pos}: blocks of air above it to the first non-air block (an overhang) and below it
+     * to the first non-air block (ground, plants, water); -1 = none within the probe.
+     */
+    public static Column probeAir(BlockGetter level, BlockPos pos, int up, int down) {
+        int ceiling = -1, floor = -1;
+        boolean solid = false;
+        BlockPos.MutableBlockPos m = pos.mutable();
+        for (int i = 1; i <= up; i++) {
+            m.setY(pos.getY() + i);
+            BlockState s = level.getBlockState(m);
+            if (!s.isAir()) {
+                ceiling = i - 1;
+                solid = s.isSolid();
+                break;
+            }
+        }
+        for (int i = 1; i <= down; i++) {
+            m.setY(pos.getY() - i);
+            if (!level.getBlockState(m).isAir()) {
+                floor = i - 1;
+                break;
+            }
+        }
+        return new Column(ceiling, solid, floor);
+    }
+
+    /** In the air band: ground in the floor band below, or an overhang within the ceiling band above. */
+    public static boolean airBandOk(Species sp, Column col, int slack) {
+        boolean floorOk = col.floor() >= 0 && col.floor() >= sp.floorMin() - slack && col.floor() <= sp.floorMax() + slack;
+        boolean ceilingOk = sp.ceilingMax() > 0 && col.ceiling() >= 0 && col.ceiling() >= sp.ceilingMin() - slack
+            && col.ceiling() <= sp.ceilingMax() + slack;
+        return floorOk || ceilingOk;
+    }
+
+    /** Europa: water under a solid ceiling (the ice), in the band, with the habitat's specifics. */
+    static boolean underCeilingAllows(Species sp, LevelReader level, BlockPos pos) {
         if (!isWater(level, pos)) return false;
         Column col = probe(level, pos, Math.max(sp.ceilingMax(), 24) + 1, Math.min(96, sp.floorMax() + 1));
         // always under a solid ceiling (the ice): never on the open surface
@@ -131,6 +208,7 @@ public final class CreatureSpawning {
             case ICE_CAVE_WATER -> enclosure(level, pos, 6) >= 2 && level.getBrightness(LightLayer.BLOCK, pos) <= 6;
             case VENT_FIELD -> nearVent(level, pos.below(Math.max(0, col.floor())), 8, 3);
             case DEEP_OPEN_WATER -> openAround(level, pos, 10) && openAround(level, pos.above(2), 10);
+            default -> true;
         };
     }
 
@@ -172,12 +250,17 @@ public final class CreatureSpawning {
         return true;
     }
 
-    /**
-     * The nearest hydrothermal vent within {@code h} blocks horizontally and {@code v} vertically. Chunk sections whose
-     * block palette cannot hold a vent are skipped without reading a block, so on most of the sea floor this costs a
-     * handful of palette checks.
-     */
+    /** The nearest hydrothermal vent within {@code h} blocks horizontally and {@code v} vertically. */
     public static BlockPos nearestVent(LevelReader level, BlockPos pos, int h, int v) {
+        return nearestBlock(level, pos, h, v, s -> s.is(ModBlocks.HYDROTHERMAL_VENT));
+    }
+
+    /**
+     * The nearest block matching {@code what} within {@code h} blocks horizontally and {@code v} vertically. Chunk
+     * sections whose block palette cannot hold such a block are skipped without reading a block, so where there is
+     * none this costs a handful of palette checks; unloaded chunks are skipped.
+     */
+    public static BlockPos nearestBlock(LevelReader level, BlockPos pos, int h, int v, java.util.function.Predicate<BlockState> what) {
         BlockPos best = null;
         double bestD = Double.MAX_VALUE;
         BlockPos lo = pos.offset(-h, -v, -h), hi = pos.offset(h, v, h);
@@ -189,12 +272,12 @@ public final class CreatureSpawning {
                     int index = chunk.getSectionIndexFromSectionY(sy);
                     if (index < 0 || index >= chunk.getSectionsCount()) continue;
                     var section = chunk.getSection(index);
-                    if (section.hasOnlyAir() || !section.maybeHas(s -> s.is(ModBlocks.HYDROTHERMAL_VENT))) continue;
+                    if (section.hasOnlyAir() || !section.maybeHas(what)) continue;
                     int x0 = Math.max(lo.getX(), cx << 4), x1 = Math.min(hi.getX(), (cx << 4) + 15);
                     int z0 = Math.max(lo.getZ(), cz << 4), z1 = Math.min(hi.getZ(), (cz << 4) + 15);
                     int y0 = Math.max(lo.getY(), sy << 4), y1 = Math.min(hi.getY(), (sy << 4) + 15);
                     for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
-                        if (section.getBlockState(x & 15, y & 15, z & 15).is(ModBlocks.HYDROTHERMAL_VENT)) {
+                        if (what.test(section.getBlockState(x & 15, y & 15, z & 15))) {
                             BlockPos p = new BlockPos(x, y, z);
                             double d = p.distSqr(pos);
                             if (d < bestD) {

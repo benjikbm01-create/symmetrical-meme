@@ -105,6 +105,14 @@ loom {
             runDir 'build/halcyoncheck'
             source sourceSets.gametest
         }
+        // Stage 5E: real natural spawning of the Halcyon wildlife on a dedicated server (fresh world, port 25633)
+        creatureCheck {
+            server()
+            name 'Halcyon wildlife check (fresh world in build/creaturecheck)'
+            vmArg '-Dstarhaven.creaturecheck=true'
+            runDir 'build/creaturecheck'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()
