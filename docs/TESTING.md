@@ -1,5 +1,31 @@
 # Testing
 
+## Stage 5D (checkpoint, not a release) — the Halcyon system, 2026-12-01
+- `./gradlew build runGametest` → **68/68 GameTests passed** (all older tests and the 10 new `HalcyonGameTests`):
+  the five dimensions decode against the live registries (own dimension types, noise generators, own biomes; Vulkar
+  ultrawarm); environments (Viridia breathable 0.9 g; Neridia 1.1 g; Aetheris 0.3 g cold; Vulkar hot); terrain sampled
+  with a seed — Viridia 59..77 with 14/144 columns under its rivers and seas, Neridia 26..70 with 99/144 under the sea
+  and 31/1600 trench columns below y 0, Vulkar 50..81 with 18/144 under lava, origins dry; Aetheris islands over 89/256
+  columns, nothing below y 8, an island within 64 blocks of 30/30 random landing points (Neridia: land within 64 for
+  30/30); density cost 0.06–0.48 ms per sampled chunk (Mars in the same run: 7.93 ms); one global feature order over
+  all Starhaven biomes; every Halcyon resource used by a Fabricator blueprint or a crafting/smelting recipe; a Methane
+  Harvester beside two methane seeps fills a Fuel Canister from battery power (real block entities, 240 ticks); the
+  Tidal Generator refuses dry land and makes power in a glass basin of water on Earth (≤ a third of Neridia's);
+  sunpods and spirecane grow on Hydroponic Trays; a Vulkar probe wreck built in the test level has a barrel whose
+  loot unpacks with the survey log and ≥ 3 stacks. One earlier run failed only `marsRegionsAndTerrain` (24.9 ms per
+  chunk against a 15 ms limit) while the machine's load average was 12–15 from other builds; the reruns gave 12.1 and
+  7.9 ms and passed.
+- Real dedicated server (dev run, `./gradlew runHalcyonCheck`, fresh world, seed 20261201): all five dimensions load
+  and generate 81 chunks each around the origin in 26 s; report `build/halcyoncheck/halcyon-report.txt` — Viridia's
+  surface 63 % teal soil, 28 % parasol canopy, glowfronds, sporebells and wild crops; Neridia 60 % sea with 201
+  methane seeps within 6 chunks of the origin, abyssal nodules, reefs and a trench vent; Aetheris 53 % empty columns
+  between islands and nothing below y 0; Vulkar basalt with 7 % lava surface, obsidian shores and rhenium ore; the
+  probe wreck nearest the origin found with its loot table in every dimension. This run found that the origin cell's
+  wreck was never generated when it lay at negative x/z (fixed; Stage 4's `DestinationSites` has the same pattern).
+- Not tested: the production JAR on a separate Fabric server, a real client (no screenshots of the new skies or
+  blocks yet — the sky contact sheet uses the Python mock of the renderer), travel to Halcyon (the interstellar route
+  is the lead's work), music (each biome borrows an existing Starhaven track).
+
 ## Stage 5 audio (folded-in Stage 4.5) — 2026-12-01, this sandbox
 - **Assets** (`python3 tools/audio/generate_audio_stage5.py --verify`): every one of the 157 effect files and 31
   tracks decodes as Vorbis, effects are mono, no peak above −1 dBFS, no effect starts later than 50 ms, every track is
