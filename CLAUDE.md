@@ -23,6 +23,9 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
 ./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
 ./gradlew runOreCheck           # vanilla-resource ores generated on every world, counted (fresh world, build/orecheck)
+./gradlew runElysianCheck       # Stage 6E: Elysian worlds generated + wildlife spawned, counted (fresh world, build/elysiancheck)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runElysianShots  # Elysian screenshots (copy build/elysiancheck/world to
+                                # build/elysianshots/saves/elysian, marker file build/elysianshots/elysian-shots)
 xvfb-run -a ./gradlew prodClientJoin -PjoinName=Pilot1             # production client joins a server on localhost:25599
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
@@ -57,6 +60,11 @@ python3 tools/audio/generate_audio_stage5.py                        # Stage 5 ef
 python3 tools/shaders/package_shaderpack.py                         # Starhaven Shaders: check + zip (release/StarhavenShaders-*.zip)
 python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
 python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png
+python3 tools/data/generate_stage6_elysian_worlds.py                 # Stage 6E Elysian dimensions, terrain, biomes, loot, tags
+python3 tools/data/generate_stage6_elysian_data.py                   # Stage 6E Elysian text, advancements, PDA chapters
+python3 tools/art/generate_textures_stage6_elysian.py               # Stage 6E blocks/items + contact_sheet_stage6_elysian.png
+python3 tools/art/generate_sky_textures_stage6_elysian.py           # Stage 6E sky bodies + nebulae + contact_sheet_sky_stage6_elysian.png
+python3 tools/art/generate_creatures_elysian.py                     # Stage 6E wildlife models + ElysianCreatureGeometry.java
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.

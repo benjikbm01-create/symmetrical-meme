@@ -180,7 +180,7 @@ def build_puffkin():
     s.box(crest, 'crest_fin', (0, 0, -2), (0, 2, 4), 'crest')
     for k, (fx, fz) in enumerate(((-1.5, -1.5), (1.5, -1.5), (-1.5, 1.5), (1.5, 1.5))):
         f = s.frame(body, f'feeler_{k}', pivot=(fx, -2.5, fz))
-        s.box(f, 'feeler', (-0.5, -4, 0), (1, 4, 0), 'feeler')
+        s.box(f, 'strand', (-0.5, -4, 0), (1, 4, 0), 'feeler')
     s.paint = paint_puffkin
     s.preview_scale = 18
     s.pose_view = (1.0, 0.5, 0.8)

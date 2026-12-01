@@ -10,7 +10,7 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 | 6B | Odyssey interior and exterior art (two decks, handcrafted rooms, deck-map data, model) | workstream **O-art** |
 | 6B/6C | Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests | workstream **O-sys** |
 | 6D | Galaxy map, star discovery (observatory), propulsion tiers, multi-stop plans | after O-sys merges |
-| 6E | Elysian: Zephyria, Aurora, Pelagia | workstream **Elysian** |
+| 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
 | 6F / 6G | Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) | after Elysian sets the pattern |
 | 6H | Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies | later |
 | 6I / 6J | Infrastructure, audio, music, shader profiles, PDA, full testing, production packages | lead |

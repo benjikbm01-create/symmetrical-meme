@@ -63,13 +63,13 @@ public final class ElysianCreatureGeometry {
         PartDefinition p2 = body.addOrReplaceChild("crest", CubeListBuilder.create(), PartPose.offset(0.0F, -4.5F, 0.0F));
         p2.addOrReplaceChild("crest_fin", CubeListBuilder.create().texOffs(24, 0).addBox(0.0F, -2.0F, -2.0F, 0.0F, 2.0F, 4.0F), PartPose.ZERO);
         PartDefinition p3 = body.addOrReplaceChild("feeler_0", CubeListBuilder.create(), PartPose.offset(-1.5F, 2.5F, -1.5F));
-        p3.addOrReplaceChild("feeler", CubeListBuilder.create().texOffs(48, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
+        p3.addOrReplaceChild("strand", CubeListBuilder.create().texOffs(48, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
         PartDefinition p4 = body.addOrReplaceChild("feeler_1", CubeListBuilder.create(), PartPose.offset(1.5F, 2.5F, -1.5F));
-        p4.addOrReplaceChild("feeler_2", CubeListBuilder.create().texOffs(50, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
-        PartDefinition p5 = body.addOrReplaceChild("feeler_2_2", CubeListBuilder.create(), PartPose.offset(-1.5F, 2.5F, 1.5F));
-        p5.addOrReplaceChild("feeler_3", CubeListBuilder.create().texOffs(52, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
-        PartDefinition p6 = body.addOrReplaceChild("feeler_3_2", CubeListBuilder.create(), PartPose.offset(1.5F, 2.5F, 1.5F));
-        p6.addOrReplaceChild("feeler_4", CubeListBuilder.create().texOffs(54, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
+        p4.addOrReplaceChild("strand_2", CubeListBuilder.create().texOffs(50, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
+        PartDefinition p5 = body.addOrReplaceChild("feeler_2", CubeListBuilder.create(), PartPose.offset(-1.5F, 2.5F, 1.5F));
+        p5.addOrReplaceChild("strand_3", CubeListBuilder.create().texOffs(52, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
+        PartDefinition p6 = body.addOrReplaceChild("feeler_3", CubeListBuilder.create(), PartPose.offset(1.5F, 2.5F, 1.5F));
+        p6.addOrReplaceChild("strand_4", CubeListBuilder.create().texOffs(54, 0).addBox(-0.5F, 0.0F, 0.0F, 1.0F, 4.0F, 0.0F), PartPose.ZERO);
         return LayerDefinition.create(mesh, 128, 16);
     }
 

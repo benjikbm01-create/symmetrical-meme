@@ -129,6 +129,15 @@ loom {
             runDir 'build/elysiancheck'
             source sourceSets.gametest
         }
+        // Stage 6E: real-client screenshots of the Elysian system (a copy of the elysiancheck world in build/elysianshots/saves/elysian)
+        elysianShots {
+            client()
+            name 'Elysian client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'elysian', '--width', '1280', '--height', '720'
+            runDir 'build/elysianshots'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

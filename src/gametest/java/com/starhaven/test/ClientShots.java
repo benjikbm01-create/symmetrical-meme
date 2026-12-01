@@ -73,6 +73,7 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("elysian-shots"))) return;     // ElysianShots drives this run
         if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();

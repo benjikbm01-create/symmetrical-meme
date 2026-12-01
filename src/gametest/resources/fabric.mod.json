@@ -27,7 +27,8 @@
       "com.starhaven.test.ElysianWorldCheck"
     ],
     "client": [
-      "com.starhaven.test.ClientShots"
+      "com.starhaven.test.ClientShots",
+      "com.starhaven.test.ElysianShots"
     ]
   },
   "depends": {
