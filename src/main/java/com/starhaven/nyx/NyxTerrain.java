@@ -122,7 +122,7 @@ public final class NyxTerrain {
         double mount = smooth((b - 0.05) / 0.5);
         double ridge = Math.pow(Math.max(0, 1 - Math.abs(c) * 1.3), 1.5);
         h += mount * (30 + 125 * ridge + 6 * detail);
-        double vale = smooth((-a - 0.5) / 0.2);
+        double vale = smooth((-a - 0.22) / 0.2);
         h = Mth.lerp(vale, h, 63 + detail * 2);
         return home(h, x, z, GLACIUS_BASE, 48);
     }

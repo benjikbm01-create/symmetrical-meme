@@ -27,7 +27,8 @@
       "com.starhaven.test.NyxWorldCheck"
     ],
     "client": [
-      "com.starhaven.test.ClientShots"
+      "com.starhaven.test.ClientShots",
+      "com.starhaven.test.NyxShots"
     ]
   },
   "depends": {

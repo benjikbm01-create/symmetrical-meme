@@ -138,7 +138,7 @@ public final class NyxSpecies {
 
     /** Shaggy four-legged herd grazer of the snowfields: crystal spines along its back, scrapes the snow for lichen. */
     public static final Species RIMEBACK = Species.builder("rimeback")
-        .world("glacius", Planets.GLACIUS_KEY, List.of(GLACIUS_FROZEN_PLAINS, GLACIUS_GEOTHERMAL_VALE))
+        .world("glacius", Planets.GLACIUS_KEY, List.of(GLACIUS_FROZEN_PLAINS, GLACIUS_ICE_PEAKS, GLACIUS_GEOTHERMAL_VALE))
         .habitat(Medium.LAND, Habitat.GROUND)
         .ground(s -> s.is(NyxBlocks.RIME_SNOW) || s.is(NyxBlocks.GLACIAL_ICE) || s.is(NyxBlocks.GEOTHERMAL_ROCK))
         .traits(Trait.SCHOOLING)

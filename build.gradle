@@ -127,6 +127,7 @@ loom {
             server()
             name 'Nyx world check (fresh world in build/nyxcheck)'
             vmArg '-Dstarhaven.nyxcheck=true'
+            vmArg '-Xmx1600M'
             runDir 'build/nyxcheck'
             source sourceSets.gametest
         }

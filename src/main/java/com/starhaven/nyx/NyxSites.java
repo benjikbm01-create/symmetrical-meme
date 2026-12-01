@@ -263,6 +263,9 @@ public final class NyxSites {
         b.fill(-4, 1, 3, -1, 1, 3, BARS);
         b.set(0, 0, -4, DEBRIS);
         b.set(4, 0, 3, NyxBlocks.FROSTBLOOM.defaultBlockState());
+        // the warm pool that powered the station: a geothermal vent tapped beside the derrick (still steaming)
+        BlockPos pool = b.at(9, 0, 0);
+        NyxFeatures.lavaPool(b.level, NyxFeatures.top(b.level, pool.getX(), pool.getZ()).below(), b.random);
         return cache;
     }
 

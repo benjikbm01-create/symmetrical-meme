@@ -23,6 +23,8 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
 ./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
 ./gradlew runOreCheck           # vanilla-resource ores generated on every world, counted (fresh world, build/orecheck)
+./gradlew runNyxCheck           # Stage 6G Nyx: worlds, ores, plants, stations, wildlife, a gravity well (fresh world, build/nyxcheck)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runNyxClientshots  # Nyx screenshots (copy build/nyxcheck/world to build/nyxclient/saves/nyx, marker nyx-shots)
 xvfb-run -a ./gradlew prodClientJoin -PjoinName=Pilot1             # production client joins a server on localhost:25599
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
@@ -58,6 +60,11 @@ python3 tools/shaders/package_shaderpack.py                         # Starhaven 
 python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
 python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
+python3 tools/data/generate_stage6_nyx_worlds.py                     # Stage 6G Nyx: dimensions, terrain wiring, biomes, ores, loot, tags
+python3 tools/data/generate_stage6_nyx_data.py                       # Stage 6G Nyx: all text, advancements, PDA chapters (then generate_ore_data.py)
+python3 tools/art/generate_textures_stage6_nyx.py                   # Nyx blocks/items/machines + contact_sheet_stage6_nyx.png (then generate_textures_ores.py)
+python3 tools/art/generate_creatures_nyx.py                         # Nyx creature models + NyxCreatureGeometry.java + contact_sheet_creatures_nyx.png
+python3 tools/art/generate_sky_textures_nyx.py                      # Nyx sky bodies, the Veil nebula + contact_sheet_sky_nyx.png
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 

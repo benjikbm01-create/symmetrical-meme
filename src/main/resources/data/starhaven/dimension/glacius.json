@@ -18,7 +18,7 @@
               2.0
             ],
             "continentalness": [
-              0.3,
+              0.35,
               2.0
             ],
             "erosion": [
@@ -45,11 +45,11 @@
             ],
             "humidity": [
               -2.0,
-              -0.5
+              -0.27
             ],
             "continentalness": [
               -2.0,
-              0.3
+              0.35
             ],
             "erosion": [
               -2.0,
@@ -74,12 +74,12 @@
               2.0
             ],
             "humidity": [
-              -0.5,
+              -0.27,
               2.0
             ],
             "continentalness": [
               -2.0,
-              0.3
+              0.35
             ],
             "erosion": [
               -2.0,

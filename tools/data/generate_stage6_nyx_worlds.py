@@ -233,9 +233,9 @@ def worlds():
     write('worldgen/biome/glacius_geothermal_vale.json', biome('glacius', gf, temp=-0.2, **ice))
     write('dimension_type/glacius.json', dim_type('glacius', ambient=0.02))
     dimension('glacius', R + 'glacius', {'type': 'minecraft:multi_noise', 'biomes': [
-        {'biome': R + 'glacius_ice_peaks', 'parameters': params(continents=(0.3, 2.0))},
-        {'biome': R + 'glacius_geothermal_vale', 'parameters': params(continents=(-2.0, 0.3), humidity=(-2.0, -0.5))},
-        {'biome': R + 'glacius_frozen_plains', 'parameters': params(continents=(-2.0, 0.3), humidity=(-0.5, 2.0))}]})
+        {'biome': R + 'glacius_ice_peaks', 'parameters': params(continents=(0.35, 2.0))},
+        {'biome': R + 'glacius_geothermal_vale', 'parameters': params(continents=(-2.0, 0.35), humidity=(-2.0, -0.27))},
+        {'biome': R + 'glacius_frozen_plains', 'parameters': params(continents=(-2.0, 0.35), humidity=(-0.27, 2.0))}]})
 
     # ---------------------------------------------------------------- Umbra
     umbra_rule = seq(
