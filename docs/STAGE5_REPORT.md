@@ -53,7 +53,7 @@ production client.
 |---|---|
 | GameTests | 83/83 |
 | Survival self-tests, fresh world, phases 1–6 | 149/149 |
-| Grand tour plus the road to Halcyon | the final run is recorded in `TESTING.md` |
+| Grand tour plus the road to Halcyon, fresh world | 105/105 |
 | Halcyon round trip on its own (relay → route → jump → Viridia → home) | all passed |
 | Migration of a Stage 4 world copy | dev 5/5; production server 0 errors; a production client joined |
 | Production client | Sodium + Iris + shader pack loads on the 0.5 JAR |

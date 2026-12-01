@@ -27,7 +27,10 @@ were building in parallel (load average 8–16 on 4 cores: 18.6–24.9 ms); on a
   held the port (the runner now waits for a free port).
 - **Phase 7, the grand tour** (`runSelftest7`, fresh world in `build/selftest7`): every Stage 4 destination through
   the transit lane (Europa's wildlife spawns naturally around the sub: 26 Frostglints, 3 Ventshells, 5 Lantern Bells,
-  5 Ribbonjaws within 128 blocks in an earlier run), then **the road to Halcyon** — see the final-round numbers below.
+  5 Ribbonjaws within 128 blocks in an earlier run), then **the road to Halcyon**.
+- **Final round on the release code** (fresh worlds, after every merge and fix): phases 1–6 **149/149** (41, 8, 43, 8,
+  44, 5) and the grand tour **105/105** — every solar-system destination, then relay → route → Wayfarer jump Saturn
+  orbit → Viridia (1,607 fuel of 9,000, 240 s at 20 %), out on `viridia_highlands`, home to Earth with 5,537 fuel left.
 - **Phase 7h, the road to Halcyon alone** (`runSelftest7h`, `capstone.time_percent=5`): **all passed** — the relay
   aligned in 600 ticks on four battery banks (389,800 of 480,000 E left), the array charted the route in 1,199 ticks,
   the pilot learned it in 17 ticks, a Wayfarer with the Interstellar Drive jumped Saturn orbit → Viridia (1,607 fuel of
