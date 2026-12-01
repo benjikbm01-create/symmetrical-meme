@@ -77,7 +77,7 @@ ship's life support is online; otherwise you wake at the world spawn. Sneak-clic
   aboard now.
 - Air capacity 86,400 O₂ (eight people for three hours). The ship starts with none.
 - **Load water** at the Life-Support Core (water buckets give 4 units, Water Canisters 1 per fill; tank 1,024). The
-  electrolyser splits each unit into 240 O₂, up to 20 O₂ a second at 40 E each.
+  electrolyser splits each unit into 240 O₂, up to 20 O₂ a second at 40 E each; it pauses while the battery is below a tenth (that power is kept for life support).
 - **Ship Oxygen Tap**: oxygen generators on its network push their output into the ship's air; refill stations,
   distributors and docking ports on it draw from the ship's air; sneak-click it to also fill the network's storage
   tanks. Up to 200 O₂ a second each way.

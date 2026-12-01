@@ -187,7 +187,7 @@ which replace O-sys's stubs at the merge (same API).
   hull, no other parked Odyssey, alternate points in rings of 160 blocks) → LANDED. Fuel charged once in `launch`.
   `check` builds the departure policy; `bayOperation` blocks departure while a shuttle moves in the hangar.
 - **Life support and reactor** once a second while anyone is aboard: reactor (2 fuel → 400 E), base 60 E + 20 E per
-  person, electrolysis (water + 40 E → 1 O₂, 20/s), 1 O₂ per person. Breathing aboard is `Breathing.Air.VESSEL` as
+  person, electrolysis (water + 40 E → 1 O₂, 20/s, never below a tenth of the battery), 1 O₂ per person. Breathing aboard is `Breathing.Air.VESSEL` as
   for the Wayfarer.
 - **Taps** (`PowerTapBlockEntity`, `OxygenTapBlockEntity`): the record as a battery node / storage node on the interior
   networks (decision 53). Vehicle charging pads in the cell fall back to the record directly.

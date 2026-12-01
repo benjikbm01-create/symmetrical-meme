@@ -560,11 +560,16 @@ public final class Odysseys {
         return burn;
     }
 
-    /** The onboard electrolyser: water + energy into air (keeps 4 units' worth of energy for the fans). */
+    /** The electrolyser stops while the battery is below a tenth of its capacity: that power is kept for the fans. */
+    public static int electrolysisReserve(VesselRecord v) {
+        return Math.max(ELECTROLYSIS_ENERGY * 4, v.stats().energyCapacity() / 10);
+    }
+
+    /** The onboard electrolyser: water + energy into air (keeps a tenth of the battery for the fans). */
     public static int electrolyse(VesselRecord v) {
         int perWater = com.starhaven.config.StarhavenConfig.WATER_TO_OXYGEN.get(), made = 0;
         for (int i = 0; i < ELECTROLYSIS_RATE; i++) {
-            if (v.oxygen >= v.oxygenCapacity() || v.energy < ELECTROLYSIS_ENERGY * 4) break;
+            if (v.oxygen >= v.oxygenCapacity() || v.energy < electrolysisReserve(v)) break;
             if (v.waterLeft <= 0) {
                 if (v.water <= 0) break;
                 v.water--;

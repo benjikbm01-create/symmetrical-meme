@@ -647,13 +647,16 @@ final class Stage6Loop {
             check(in.getBlockState(anchor(OdysseyLayout.HELM)).is(ModBlocks.HELM_CONSOLE) && in.getBlockState(anchor(OdysseyLayout.REACTOR)).is(OdysseyBlocks.REACTOR), "systems in place");
             check(in.getBlockState(BlockPos.of(Long.parseLong(expect.getProperty("wool")))).is(Blocks.WHITE_WOOL), "the crew's own block is still there");
             check(in.getBlockState(BlockPos.of(Long.parseLong(expect.getProperty("gen")))).is(ModBlocks.OXYGEN_GENERATOR), "the generator aboard is still there");
-            Dock bay = SpaceData.get(t.server).dock(Integer.parseInt(expect.getProperty("bay1")));
-            in.getChunk(bay.pos);
-            SkylarkEntity s = Docks.shuttleAt(in, bay);
-            check(s != null && s.getUUID().toString().equals(expect.getProperty("kestrel")), "Scout is in bay 1");
-            bay1 = bay;
-            kestrelId = s.getUUID();
+            bay1 = SpaceData.get(t.server).dock(Integer.parseInt(expect.getProperty("bay1")));
+            kestrelId = UUID.fromString(expect.getProperty("kestrel"));
             stateAtDisconnect = ship.stateTicks;
+        });
+        // entities load a moment after their chunk: wait for the hangar's
+        t.await("  ... Scout is in bay 1", () -> Docks.shuttleAt(interiors(), bay1) != null, 200, () -> {
+            SkylarkEntity s = Docks.shuttleAt(interiors(), bay1);
+            check(s.getUUID().equals(kestrelId), "the same Scout: " + s.getUUID());
+            t.note("Scout in bay 1 with " + s.fuel() + " fuel; journey at tick " + ship.stateTicks + " of " + ship.transitTicks
+                + " (saved at " + expect.getProperty("stateTicks") + ")");
         });
         t.await("  ... the journey resumes with them aboard and arrives in Earth orbit", () -> ship.state == VesselRecord.State.LANDED, 3_000, () -> {
             check(ship.dimension.equals(Planets.EARTH_ORBIT_KEY), "home orbit");
@@ -666,6 +669,7 @@ final class Stage6Loop {
             SkylarkEntity s = Docks.shuttleAt(interiors(), bay1);
             check(s != null && s.getUUID().equals(kestrelId), "Scout came home in bay 1");
             check(aboard(a) && aboard(b), "both still aboard");
+            check(ship.lifeSupportOnline(), "life support still online (the electrolyser keeps a tenth of the battery for the fans): " + ship.energy + " E");
             t.note("arrived home at " + BlockPos.containing(ship.ground) + " with " + ship.fuel + " fuel, " + ship.oxygen + " O2, " + ship.energy + " E");
         });
     }
