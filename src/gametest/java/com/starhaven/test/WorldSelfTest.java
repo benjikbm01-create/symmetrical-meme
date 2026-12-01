@@ -302,16 +302,22 @@ public final class WorldSelfTest implements ModInitializer {
             // plain vanilla stack (raw materials the harness hands out again when a later step needs them) instead
             if (p.getInventory().getSlotWithRemainingSpace(stack) < 0 && p.getInventory().getFreeSlot() < 0) stow(p, item);
             p.getInventory().placeItemBackInInventory(stack);
+            RECENT.remove(item);
+            RECENT.addFirst(item);
+            while (RECENT.size() > 12) RECENT.removeLast();
             count -= n;
         }
     }
 
-    /** Frees one inventory slot by taking out the last plain vanilla stack that is not {@code keep}. */
+    /** Items handed out most recently (they are about to be used: never stowed). */
+    private static final java.util.Deque<Item> RECENT = new java.util.ArrayDeque<>();
+
+    /** Frees one inventory slot by taking out the last plain vanilla stack that is not {@code keep} or recently given. */
     static void stow(ServerPlayer p, Item keep) {
         var inv = p.getInventory();
         for (int i = inv.items.size() - 1; i >= 9; i--) {
             ItemStack s = inv.items.get(i);
-            if (s.isEmpty() || s.is(keep)) continue;
+            if (s.isEmpty() || s.is(keep) || RECENT.contains(s.getItem())) continue;
             if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("minecraft")) continue;
             com.starhaven.Starhaven.LOG.info("[selftest] inventory full: stowed {} x{} to make room", s.getItem(), s.getCount());
             inv.items.set(i, ItemStack.EMPTY);

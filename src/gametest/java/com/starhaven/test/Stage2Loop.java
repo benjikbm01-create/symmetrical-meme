@@ -36,6 +36,7 @@ import com.starhaven.survival.Breathing;
 import com.starhaven.survival.Oxygen;
 import com.starhaven.world.Planets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -322,7 +323,9 @@ final class Stage2Loop {
                 give(t.pilot, Items.GOLD_NUGGET, 1);
                 Fabrication.craft(t.pilot, fab, "circuit_board");
             }
-            t.note("inventory slots in use: " + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).count() + " / 36");
+            t.note("inventory slots in use: " + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).count() + " / 36: "
+                + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).map(x -> x.getCount() + " " + BuiltInRegistries.ITEM.getKey(x.getItem()).getPath())
+                    .collect(java.util.stream.Collectors.joining(", ")));
             check(count(t.pilot, ModItems.STATION_KIT) == 1, "station kit");
         });
 
