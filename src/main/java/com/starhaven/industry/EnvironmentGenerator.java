@@ -33,11 +33,18 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li><b>Tidal Generator</b> (Stage 5D) — in the sea: at least 12 water source blocks around it. Output follows the
  *     tide (two highs a day) and the world: Neridia's two close moons raise the strongest tides (up to 48 E/t), Earth's
  *     Moon a third of that; other seas have no tide worth having.</li>
+ * <li><b>Updraft Turbine</b> (Stage 6E) — over a deep drop (open air at least 16 blocks straight down) with open sky
+ *     above: the thermals that rise off sunlit valley floors and up cliff faces turn it. Zephyria's deep valleys and
+ *     floating landmasses make the strongest (up to 60 E/t by day, a third of that at night); elsewhere with an
+ *     atmosphere a fraction of that.</li>
+ * <li><b>Wave Generator</b> (Stage 6E) — on the sea surface (water below, sky above) with a long open fetch: open sea
+ *     in at least two directions for 24 blocks lets the wind build swell. Pelagia's steady trade winds raise the best
+ *     waves (about 40 E/t, rising and falling with the sets); other windy seas less.</li>
  * </ul>
  */
 public class EnvironmentGenerator extends PoweredBlockEntity {
 
-    public enum Kind { VENT, GEOTHERMAL, WIND, GEYSER, TIDAL }
+    public enum Kind { VENT, GEOTHERMAL, WIND, GEYSER, TIDAL, UPDRAFT, WAVE }
 
     private final Kind kind;
     private long output;
@@ -72,6 +79,14 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         return new EnvironmentGenerator(com.starhaven.halcyon.HalcyonContent.TIDAL_GENERATOR_BE, pos, state, Kind.TIDAL);
     }
 
+    public static EnvironmentGenerator updraft(BlockPos pos, BlockState state) {
+        return new EnvironmentGenerator(com.starhaven.elysian.ElysianContent.UPDRAFT_TURBINE_BE, pos, state, Kind.UPDRAFT);
+    }
+
+    public static EnvironmentGenerator wave(BlockPos pos, BlockState state) {
+        return new EnvironmentGenerator(com.starhaven.elysian.ElysianContent.WAVE_GENERATOR_BE, pos, state, Kind.WAVE);
+    }
+
     public Kind kind() {
         return kind;
     }
@@ -94,6 +109,8 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
                 case GEOTHERMAL -> geothermal(level, pos);
                 case WIND -> wind(level, pos);
                 case TIDAL -> tidal(level, pos);
+                case UPDRAFT -> updraft(level, pos);
+                case WAVE -> wave(level, pos);
                 default -> { }
             }
         }
@@ -154,6 +171,10 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         if (k == Planets.NERIDIA_KEY) return 1.2;
         if (k == Planets.VIRIDIA_KEY) return 0.9;
         if (k == Planets.VULKAR_KEY) return 0.8;
+        // Stage 6E: Elysian
+        if (k == Planets.ZEPHYRIA_KEY) return 1.3;
+        if (k == Planets.AURORA_KEY) return 0.9;
+        if (k == Planets.PELAGIA_KEY) return 1.4;
         return 0;
     }
 
@@ -214,6 +235,104 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         long out = Math.round(48 * strength * (0.4 + 0.6 * flow) * Math.min(1.0, water / 30.0));
         // the current is fastest between high and low water and slack at the turn
         set(out, t > 0.5 ? "tidal_flood" : "tidal_ebb", (int) Math.round(t * 100));
+    }
+
+    /** Thermal strength (Zephyria = 1): how strongly sunlit ground drives air up its cliffs. 0 without air. */
+    public static double thermals(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> k) {
+        if (k == Planets.ZEPHYRIA_KEY) return 1.0;
+        return 0.2 * Math.min(1.5, windDensity(k));
+    }
+
+    /** Swell (Pelagia = 1): how steadily the wind raises waves on this world's seas. 0 where there is no wind. */
+    public static double swell(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> k) {
+        if (k == Planets.PELAGIA_KEY) return 1.0;
+        if (k == Planets.NERIDIA_KEY) return 0.5;
+        if (k == net.minecraft.world.level.Level.OVERWORLD) return 0.35;
+        return 0.15 * Math.min(1.5, windDensity(k));
+    }
+
+    /** Open air straight below (up to 64 blocks): the drop an updraft turbine sits over. */
+    public static int dropBelow(ServerLevel level, BlockPos pos) {
+        int n = 0;
+        BlockPos.MutableBlockPos m = pos.mutable();
+        for (int i = 1; i <= 64; i++) {
+            m.setY(pos.getY() - i);
+            if (m.getY() < level.getMinBuildHeight() || !level.getBlockState(m).isAir()) break;
+            n++;
+        }
+        return n;
+    }
+
+    private void updraft(ServerLevel level, BlockPos pos) {
+        double strength = thermals(level.dimension());
+        if (strength <= 0) {
+            set(0, "updraft_vacuum", 0);
+            return;
+        }
+        if (!level.canSeeSky(pos.above())) {
+            set(0, "updraft_sheltered", 0);
+            return;
+        }
+        int drop = dropBelow(level, pos);
+        if (drop < 16) {
+            set(0, "updraft_no_drop", drop);
+            return;
+        }
+        // deeper drops catch more of the rising column; the sun drives it (a third at night)
+        double depth = Math.min(1.0, 0.35 + drop / 64.0 * 0.65);
+        double sun = level.isDay() ? 1.0 : 0.33;
+        double t = level.getGameTime() / 300.0 + pos.getX() * 0.011 + pos.getZ() * 0.007;
+        double pulse = 0.85 + 0.15 * Math.sin(t);
+        long out = Math.round(60 * strength * depth * sun * pulse);
+        set(out, level.isDay() ? "updraft_on" : "updraft_night", drop);
+        if (out > 0) award(level, pos, "elysian_updraft");
+    }
+
+    /** Open water surface in a direction: sampled every 4 blocks over 24. */
+    private static boolean fetch(ServerLevel level, BlockPos pos, net.minecraft.core.Direction d) {
+        for (int i = 4; i <= 24; i += 4) {
+            BlockPos p = pos.relative(d, i);
+            if (!level.isLoaded(p)) return false;
+            if (!level.getFluidState(p.below()).is(FluidTags.WATER) || !level.getBlockState(p).isAir()) return false;
+        }
+        return true;
+    }
+
+    private void wave(ServerLevel level, BlockPos pos) {
+        if (!level.getFluidState(pos.below()).is(FluidTags.WATER)) {
+            set(0, "wave_dry", 0);
+            return;
+        }
+        if (!level.canSeeSky(pos.above())) {
+            set(0, "wave_sheltered", 0);
+            return;
+        }
+        double strength = swell(level.dimension());
+        if (strength <= 0) {
+            set(0, "wave_calm", 0);
+            return;
+        }
+        int open = 0;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) if (fetch(level, pos, d)) open++;
+        if (open < 2) {
+            set(0, "wave_no_fetch", open);
+            return;
+        }
+        // waves come in sets: a slow swell under quicker crests
+        double t = level.getGameTime() / 160.0 + pos.getX() * 0.02;
+        double swellSet = 0.75 + 0.25 * Math.sin(t) * Math.sin(t * 0.31 + 0.7);
+        long out = Math.round(40 * strength * swellSet * (open >= 3 ? 1.0 : 0.8));
+        set(out, "wave_on", open);
+        if (out > 0) award(level, pos, "elysian_wave");
+    }
+
+    /** The advancement for running one of the Elysian generators, for players nearby (checked every 5 s). */
+    private static void award(ServerLevel level, BlockPos pos, String id) {
+        if ((level.getGameTime() + pos.asLong()) % 100 >= 20) return;
+        for (net.minecraft.server.level.ServerPlayer p : level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(16))) {
+            com.starhaven.advancement.Milestones.award(p, id);
+        }
     }
 
     private void geyserTick(ServerLevel level, BlockPos pos) {

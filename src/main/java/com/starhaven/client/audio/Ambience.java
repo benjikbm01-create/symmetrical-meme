@@ -62,6 +62,12 @@ public final class Ambience {
             new Detail(ModSounds.CREATURE_GLIDER_WHISTLE, 0.35f, 700, 2000, true))));
         PLACES.put("starhaven:aetheris", new Scape(ModSounds.AMBIENT_AETHERIS, 0.5f, List.of(
             new Detail(ModSounds.CREATURE_CRYSTAL_CHIME, 0.45f, 300, 1000, true))));
+        // Stage 6E: Elysian (existing beds until the audio pass)
+        PLACES.put("starhaven:zephyria", new Scape(ModSounds.AMBIENT_AETHERIS, 0.4f, List.of(
+            new Detail(ModSounds.CREATURE_GLIDER_WHISTLE, 0.35f, 600, 1800, true))));
+        PLACES.put("starhaven:aurora", new Scape(ModSounds.AMBIENT_VIRIDIA, 0.5f, List.of(
+            new Detail(ModSounds.CREATURE_FOREST_CRITTER_CHIRP, 0.45f, 160, 600, true))));
+        PLACES.put("starhaven:pelagia", new Scape(ModSounds.AMBIENT_SURF, 0.55f, List.of()));
         PLACES.put("starhaven:vulkar", new Scape(ModSounds.AMBIENT_VULKAR, 0.55f, List.of(
             new Detail(ModSounds.AMBIENT_ERUPTION, 0.8f, 900, 2400, true),
             new Detail(ModSounds.CREATURE_LAVA_BEAST_RUMBLE, 0.4f, 1500, 4000, true))));

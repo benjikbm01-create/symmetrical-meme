@@ -45,6 +45,12 @@ WORLDS = {
     'neridia': ('neridia', 'Neridia', 'neridia_basalt', [('lapis', 7, 3, -60, 32), ('copper', 10, 12, -60, 60)]),
     'aetheris': ('aetheris', 'Aetheris', 'skystone', [('diamond', 5, 10, 40, 170)]),
     'vulkar': ('vulkar', 'Vulkar', 'vulkar_basalt', [('gold', 9, 3, -60, 40), ('redstone', 8, 5, -60, 24)]),
+    # Stage 6E: Elysian. Zephyria's veins run through the ground and the floating landmasses alike (most attempts
+    # land in the open air between the levels, hence the many); Aurora's lapis lies deep, its emeralds in the hills;
+    # Pelagia's copper and gold are in the volcanic tuff under the reefs and inside the islands.
+    'zephyria': ('zephyria', 'Zephyria', 'zephyr_stone', [('coal', 17, 14, -20, 170), ('copper', 10, 16, -40, 160)]),
+    'aurora': ('aurora', 'Aurora', 'aurora_stone', [('emerald', 3, 8, -16, 140), ('lapis', 7, 4, -60, 48)]),
+    'pelagia': ('pelagia', 'Pelagia', 'pelagia_tuff', [('copper', 10, 12, -60, 70), ('gold', 9, 4, -60, 60)]),
 }
 # The belt's two ores sit in different rock: diamonds in the dark carbonaceous asteroid rock, gold in the
 # nickel-iron of the metallic asteroids (sparse, hence the many attempts: most land in rock or empty space).
@@ -55,6 +61,8 @@ HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side'}
 
 # Halcyon worlds (their ores go into the Halcyon creative tab)
 HALCYON = {'viridia', 'neridia', 'aetheris', 'vulkar'}
+# Elysian worlds (their ores go into the Elysian creative tab)
+ELYSIAN = {'zephyria', 'aurora', 'pelagia'}
 
 MINERAL_NAMES = {'iron': 'Iron', 'copper': 'Copper', 'gold': 'Gold', 'redstone': 'Redstone', 'lapis': 'Lapis',
                  'coal': 'Coal', 'diamond': 'Diamond', 'emerald': 'Emerald'}

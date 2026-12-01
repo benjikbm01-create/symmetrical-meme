@@ -64,6 +64,11 @@ public final class MusicDirector {
         PLACES.put("starhaven:neridia", List.of("abyssal", "under_the_ice"));
         PLACES.put("starhaven:aetheris", List.of("prism_choir", "first_signal"));
         PLACES.put("starhaven:vulkar", List.of("vulkar_forge", "sulphur_veil"));
+        // Stage 6E: Elysian borrows existing tracks until its own music exists (the audio pass)
+        PLACES.put("starhaven:elysian_orbit", List.of("low_orbit", "station_lights", "first_signal"));
+        PLACES.put("starhaven:zephyria", List.of("prism_choir", "first_signal"));
+        PLACES.put("starhaven:aurora", List.of("canopy", "tranquility"));
+        PLACES.put("starhaven:pelagia", List.of("abyssal", "tranquility"));
     }
 
     private static final List<String> UNKNOWN_PLACE = List.of("tranquility", "low_orbit");

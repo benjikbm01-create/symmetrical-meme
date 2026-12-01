@@ -53,6 +53,13 @@
     "place_neridia",
     "place_aetheris",
     "place_vulkar",
-    "halcyon_survey"
+    "halcyon_survey",
+    "elysian_system",
+    "place_elysian_orbit",
+    "place_zephyria",
+    "place_aurora",
+    "place_pelagia",
+    "elysian_power",
+    "elysian_biotech"
   ]
 }

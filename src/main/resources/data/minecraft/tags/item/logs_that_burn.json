@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "starhaven:sporewood"
+    "starhaven:sporewood",
+    "starhaven:cloudwood",
+    "starhaven:glowwood",
+    "starhaven:spiralpalm"
   ]
 }

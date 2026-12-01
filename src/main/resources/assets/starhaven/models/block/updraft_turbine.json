@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/updraft_turbine_front",
+    "side": "starhaven:block/updraft_turbine_side",
+    "top": "starhaven:block/updraft_turbine_top"
+  }
+}

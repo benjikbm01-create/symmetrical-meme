@@ -1,0 +1,46 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.85,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 0,
+    "fog_color": 0,
+    "water_color": 4178096,
+    "water_fog_color": 735798,
+    "music": {
+      "sound": "starhaven:music.mars_habitat",
+      "min_delay": 300,
+      "max_delay": 1200,
+      "replace_current_music": true
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": [
+      "starhaven:aurora_cave"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "starhaven:aurora_emerald_ore",
+      "starhaven:aurora_lapis_ore"
+    ],
+    [
+      "starhaven:aurora_cave_life"
+    ],
+    [],
+    [
+      "starhaven:aurora_growth"
+    ],
+    [
+      "starhaven:elysian_site"
+    ]
+  ]
+}

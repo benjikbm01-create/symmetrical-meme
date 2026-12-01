@@ -114,6 +114,22 @@
     "starhaven:neridia_copper_ore",
     "starhaven:aetheris_diamond_ore",
     "starhaven:vulkar_gold_ore",
-    "starhaven:vulkar_redstone_ore"
+    "starhaven:vulkar_redstone_ore",
+    "starhaven:zephyr_stone",
+    "starhaven:aerolith",
+    "starhaven:windglass",
+    "starhaven:aurora_stone",
+    "starhaven:pelagia_tuff",
+    "starhaven:coralstone",
+    "starhaven:coralstone_bricks",
+    "starhaven:sunreef_coral",
+    "starhaven:updraft_turbine",
+    "starhaven:wave_generator",
+    "starhaven:zephyria_coal_ore",
+    "starhaven:zephyria_copper_ore",
+    "starhaven:aurora_emerald_ore",
+    "starhaven:aurora_lapis_ore",
+    "starhaven:pelagia_copper_ore",
+    "starhaven:pelagia_gold_ore"
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:plume_leaves",
+    "starhaven:glowwood_leaves",
+    "starhaven:duskbloom_leaves",
+    "starhaven:spiralpalm_fronds"
+  ]
+}
