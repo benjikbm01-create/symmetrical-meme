@@ -208,12 +208,36 @@ public final class ClientShots implements ClientModInitializer {
             go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
         }));
         then(500, playing, () -> onServer(p -> {
-            Starhaven.LOG.info("[audiowalk] 3 into the habitat");
-            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 6.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 6.5, 135, 12);
+            // the largest habitat module on the Moon (or Mars) in this world, whatever stage built it
+            ServerLevel where = p.server.getLevel(Planets.MOON_KEY);
+            var habitats = com.starhaven.habitat.HabitatManager.get(where);
+            if (habitats.modules().isEmpty()) {
+                where = p.server.getLevel(Planets.MARS_KEY);
+                habitats = com.starhaven.habitat.HabitatManager.get(where);
+            }
+            var room = habitats.modules().stream().max(java.util.Comparator.comparingDouble(m -> m.box().getSize())).orElse(null);
+            if (room == null) {                                // harness: this world has no habitat: build a room
+                where = p.server.getLevel(Planets.MOON_KEY);
+                habitats = com.starhaven.habitat.HabitatManager.get(where);
+                int x = p.getBlockX() + 12, z = p.getBlockZ() + 12;
+                int y = where.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                room = com.starhaven.habitat.HabitatBuilder.buildFree(where, ModuleType.ROOM, 0, new BlockPos(x, y, z));
+                Starhaven.LOG.info("[audiowalk] 3a built a room at {}", room.box());
+            }
+            if (room != null) {
+                var c = room.box().getCenter();
+                p.teleportTo(where, c.x, room.box().minY + 1, c.z, 135, 12);
+            }
+            // harness: make sure the room has air (the copied world's habitat may have been breathed empty)
+            BlockPos eye = BlockPos.containing(p.getEyePosition());
+            var module = habitats.interiorAt(eye);
+            int added = module == null ? 0 : habitats.addOxygen(habitats.habitat(module), 3000);
+            Starhaven.LOG.info("[audiowalk] 3 into the habitat: module {}, +{} O2 (harness), breathable {}",
+                module == null ? "none" : module.box(), added, habitats.isBreathable(where, eye));
         }));
         then(1500, playing, () -> onServer(p -> {
-            Starhaven.LOG.info("[audiowalk] 4 back out into vacuum");
-            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
+            Starhaven.LOG.info("[audiowalk] 4 back out into vacuum (24 blocks from the habitat)");
+            p.teleportTo(p.serverLevel(), p.getX() + 24, p.getY() + 3, p.getZ() + 24, 210, 15);
         }));
         then(300, playing, () -> {
             Starhaven.LOG.info("[audiowalk] 5 PDA and audio settings");
@@ -234,7 +258,12 @@ public final class ClientShots implements ClientModInitializer {
         }));
         then(100, playing, () -> onServer(p -> {
             SkylarkEntity s = ship(p);
-            Starhaven.LOG.info("[audiowalk] 6b seat in ship {}", s == null ? "(none found)" : s.getId());
+            if (s == null) {                                   // harness: the copied world has no shuttle here
+                s = com.starhaven.registry.ModEntities.SKYLARK.create(p.serverLevel());
+                s.moveTo(p.getX() + 4, p.getY(), p.getZ() + 4, 0, 0);
+                p.serverLevel().addFreshEntity(s);
+            }
+            Starhaven.LOG.info("[audiowalk] 6b seat in ship {}", s.getId());
             if (s != null) p.startRiding(s, true);
         }));
         then(200, inWorld, () -> onServer(p -> {

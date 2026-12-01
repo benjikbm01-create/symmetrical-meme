@@ -1,5 +1,42 @@
 # Testing
 
+## Stage 5 audio (folded-in Stage 4.5) — 2026-12-01, this sandbox
+- **Assets** (`python3 tools/audio/generate_audio_stage5.py --verify`): every one of the 157 effect files and 31
+  tracks decodes as Vorbis, effects are mono, no peak above −1 dBFS, no effect starts later than 50 ms, every track is
+  150–240 s, all 16 Stage 5 loops pass the seam check (`submarine_water` first failed on spectral distance 1.62 —
+  an encoder artefact on an empty top octave — and passes at 0.96 with a faint hull hiss), `sounds.json` references
+  only existing files and every file is referenced, every Stage 5 event is registered in `ModSounds` and every
+  subtitle is in the lang file. Music: 31 tracks, 5,270 s (87.8 min); sounds folder 47 MB. → STAGE 5 VERIFY OK.
+- **Build and GameTests**: `./gradlew build` OK; `./gradlew runGametest` → All 39 required tests passed.
+- **Real client walk** (`xvfb-run … runClientshots` with an `audio-walk` marker in `build/clientrun`, a copy of the
+  stage 4 shots world; `[audio]` log lines). OpenAL could not open a device ("Failed to open OpenAL device"), so the
+  sound engine never loaded: the log shows the managers' decisions (what they start, release and switch), **not
+  playback**. Nothing was listened to; the OpenAL EFX low-pass path never ran (it falls back to volume-only muffling
+  if EFX is missing at run time). Harness shortcuts (in the log): the copied world had no habitat, so the walk built a
+  Room with `HabitatBuilder.buildFree` and added 2,000 O₂; it spawned a Skylark on Earth for the seat test. Final run
+  (5th), in order, all as intended:
+  | Step | Logged result |
+  |---|---|
+  | kit on Earth | level change → Earth: world sounds stopped; music crossfade (5 s) to an Earth track; `ambient.earth` bed |
+  | out on the Moon | level change; music context → Moon (Earthrise fits both, so it kept playing); once the server reports vacuum: vacuum filter rises, breathing starts, `oxygen.suit_pressurise`, bed `ambient.suit` |
+  | into the habitat | breathing stops; filter switches from "everything" to "outside only" (0.79/0.06 → 0.00/0.85); bed crossfade suit → `ambient.habitat`; music context → habitat after the 8 s hold (the playing track fits, so no cut) |
+  | back out | breathing starts, pressurise cue, filter back to "everything" (0.85), bed → suit; music context back after 8 s; track ended at 136 s, 9 s silence |
+  | PDA → Audio | screenshots `a5_pda_audio_button`, `a5_audio_settings`; settings saved on close |
+  | Earth, Skylark seat | `ship.engine_start`, idle loop, `ship.fuel_warning` (empty tank), hover/thrust while the spawned shuttle settled; climbing out: `ship.shutdown`, loops released 1–3 s later (no restarts) |
+  | to Mars | level change: world sounds stopped; music crossfade to Rust and Stars; `ambient.mars_wind` + suit bed, breathing |
+  | death | "death: world sounds stopped"; respawn on Earth: level change, music crossfade, Earth bed |
+  | leaving | "left the world: all Starhaven sounds stopped", music stopped |
+- Bugs found by the walk and fixed: (1) the debug log read `getVolume()` of a sound the engine had not resolved (no
+  device) → client crash with `-Dstarhaven.audiolog=true`; it now logs the event id only. (2) A place's playlist accepted
+  the Earth "coming home" track, so Earth music kept playing on the Moon. (3) A ship's thrust loop flapped (released and
+  restarted every few ticks) while its speed hovered at the threshold → speed smoothed, engines need a pilot, loops are
+  released only after 3 s of silence. (4) Right after a world change the old world's air state was used for up to a
+  second (breathing started on Earth) → breathing, oxygen cues, ambience and music wait 1.5 s after a world change.
+  (5) Habitat machinery details were placed outside the walls (and muffled) → now heard inside.
+- Not tested: audible playback, mixing balance and loudness by ear, OpenAL EFX on real drivers, Sodium/Iris and the
+  production client/dedicated-server runs with this branch (the GameTest server ran the common code), rover, exosuit
+  and submersible loops in a live session (code paths only compiled), multiplayer.
+
 ## Stage 4 (0.4.0-stage4) — finite oxygen and the solar system
 All results below are real runs on 2026-12-01 in this sandbox (4 cores, 15 GB RAM, no GPU: clients use software
 OpenGL under Xvfb). "Harness" lines in the reports are shortcuts the test takes (moving the pilot, handing over vanilla

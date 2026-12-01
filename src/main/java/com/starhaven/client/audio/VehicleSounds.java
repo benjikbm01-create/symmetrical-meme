@@ -54,7 +54,7 @@ public final class VehicleSounds {
         int lastState = -1;
         boolean gearPlayed;
         long fuelWarnedAt = -10_000;
-        double lastVy;
+        double lastVy, speed;
         float lastYaw;
         boolean moving;
         int jointCooldown, bumpCooldown;
@@ -64,15 +64,25 @@ public final class VehicleSounds {
             this.lastYaw = e.getYRot();
         }
 
+        /** Ticks each loop has wanted silence; a loop is released only after 3 s of it (no restart on brief dips). */
+        final Map<String, int[]> quiet = new HashMap<>();
+
         LoopSound loop(Minecraft mc, String name, net.minecraft.sounds.SoundEvent ev, float vol, float pitch, boolean relative) {
             LoopSound s = loops.get(name);
             if (vol <= 0.005f) {
                 if (s != null) {
-                    s.release();
-                    loops.remove(name);
+                    s.target(0f, pitch);
+                    int[] q = quiet.computeIfAbsent(name, k -> new int[1]);
+                    if (++q[0] > 60) {
+                        s.release();
+                        loops.remove(name);
+                        quiet.remove(name);
+                    }
                 }
                 return null;
             }
+            int[] q = quiet.get(name);
+            if (q != null) q[0] = 0;
             if (s == null) {
                 s = new LoopSound(name + " #" + e.getId(), ev, SoundSource.NEUTRAL, relative ? null : e, relative, 12);
                 loops.put(name, s);
@@ -138,7 +148,8 @@ public final class VehicleSounds {
         boolean crewed = pilot != null;
         boolean mine = pilot == p;
         SkylarkEntity.State st = ship.state();
-        double v = speed(ship);
+        c.speed += (speed(ship) - c.speed) * 0.2;                           // smoothed: no flapping on jitter
+        double v = c.speed;
         double vy = ship.getY() - ship.yo;
         boolean onGround = ship.onGround() || st == SkylarkEntity.State.LANDED && Math.abs(vy) < 0.01;
         boolean auto = st == SkylarkEntity.State.LAUNCHING || st == SkylarkEntity.State.ARRIVING;
@@ -155,7 +166,7 @@ public final class VehicleSounds {
             c.lastState = st.ordinal();
         }
         // throttle: the automatic sequence runs at full power; otherwise speed sets it (manual flight)
-        float throttle = auto ? 1f : (float) Mth.clamp((v - 0.15) / 1.2, 0, 1);
+        float throttle = auto ? 1f : crewed && !onGround ? (float) Mth.clamp((v - 0.15) / 1.2, 0, 1) : 0f;   // engines need a pilot
         if (st == SkylarkEntity.State.ARRIVING) throttle = 0.75f;
         boolean hovering = !auto && !onGround && v < 0.3 && crewed;
         float idle = crewed && !auto ? 0.45f : 0f;
@@ -221,7 +232,7 @@ public final class VehicleSounds {
     public static boolean thrustLoopNear(double x, double y, double z) {
         for (Craft c : crafts.values()) {
             LoopSound s = c.loops.get("thrust");
-            if (s != null && !s.releasing() && c.e.distanceToSqr(x, y, z) < 16 * 16) return true;
+            if (s != null && !s.releasing() && s.targetVolume() > 0 && c.e.distanceToSqr(x, y, z) < 16 * 16) return true;
         }
         return false;
     }

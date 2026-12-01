@@ -20,8 +20,15 @@ public final class StarhavenAudio {
 
     private static ClientLevel lastLevel;
     private static boolean wasDead;
+    /** Ticks after a world change during which the synced air state may still describe the old world. */
+    private static int settle;
 
     private StarhavenAudio() {}
+
+    /** True for a moment after a world change, until the server has described the new surroundings. */
+    public static boolean settling() {
+        return settle > 0;
+    }
 
     public static void init() {
         AudioSettings.load();
@@ -54,7 +61,9 @@ public final class StarhavenAudio {
             }
             stopWorldSounds();
             lastLevel = mc.level;
+            settle = 30;                     // the server's Environment update comes once a second
         }
+        if (settle > 0) settle--;
         AudioMixer.tick(mc);
         if (mc.player == null || mc.level == null) return;
         boolean dead = !mc.player.isAlive();
@@ -64,10 +73,12 @@ public final class StarhavenAudio {
             wasDead = dead;
         }
         if (!dead) {
-            BreathingSounds.tick(mc);
-            OxygenCues.tick(mc);
+            if (settle == 0) {
+                BreathingSounds.tick(mc);
+                OxygenCues.tick(mc);
+                Ambience.tick(mc);
+            }
             VehicleSounds.tick(mc);
-            Ambience.tick(mc);
         }
         MusicDirector.tick(mc);
     }

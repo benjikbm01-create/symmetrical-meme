@@ -38,8 +38,8 @@ public final class Sfx {
 
     public static void play(SoundInstance s) {
         Minecraft.getInstance().getSoundManager().play(s);
-        if (AudioLog.ON) AudioLog.log("play {} vol {} pitch {}", s.getLocation(), String.format("%.2f", s.getVolume()),
-            String.format("%.2f", s.getPitch()));
+        // (getVolume()/getPitch() need the resolved sound, which an engine without a device never resolves)
+        AudioLog.log("play {}", s.getLocation());
     }
 
     /** A random source that makes the event pick a take other than the last one. */

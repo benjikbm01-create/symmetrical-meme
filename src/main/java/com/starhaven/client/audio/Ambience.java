@@ -37,7 +37,7 @@ public final class Ambience {
     private static final Scape SUIT = new Scape(ModSounds.AMBIENT_SUIT, 0.5f,
         List.of(new Detail(ModSounds.AMBIENT_SUIT_DETAIL, 0.5f, 500, 1400, false)));
     private static final Scape HABITAT = new Scape(ModSounds.AMBIENT_HABITAT, 0.55f,
-        List.of(new Detail(ModSounds.AMBIENT_HABITAT_DETAIL, 0.6f, 400, 1200, true)));
+        List.of(new Detail(ModSounds.AMBIENT_HABITAT_DETAIL, 0.5f, 400, 1200, false)));   // inside the walls with you
     private static final Scape UNDERWATER = new Scape(ModSounds.AMBIENT_UNDERWATER, 0.6f,
         List.of(new Detail(ModSounds.CREATURE_LEVIATHAN_CALL, 0.5f, 3000, 7000, true),
             new Detail(ModSounds.CREATURE_SMALL_FISH_BUBBLES, 0.5f, 300, 900, true)));

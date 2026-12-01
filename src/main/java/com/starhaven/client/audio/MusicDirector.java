@@ -84,7 +84,7 @@ public final class MusicDirector {
     private static int pendingTicks;
     private static int gap;
     private static String cue;
-    private static long now, lastCue = -CUE_COOLDOWN, dangerUntil, lastTransitAt = -100_000;
+    private static long now, lastCue = -CUE_COOLDOWN, dangerUntil;
     private static String lastDim = "";
     private static boolean wasActive;
 
@@ -148,7 +148,7 @@ public final class MusicDirector {
             wasActive = act;
             if (!act) stop(60);
         }
-        if (!act || mc.isPaused()) return;
+        if (!act || mc.isPaused() || StarhavenAudio.settling()) return;
         now++;
         LocalPlayer p = mc.player;
         String dim = Places.id(mc.level);
@@ -182,7 +182,6 @@ public final class MusicDirector {
 
     private static Context decide(Minecraft mc, LocalPlayer p, String dim) {
         if (ClientState.inTransit(mc.level.getGameTime())) {
-            lastTransitAt = now;
             return new Context("travel", TRAVEL, Set.of("ignition"), true, 20);
         }
         boolean storm = dim.equals("starhaven:mars") && (ClientWeatherView.phase() == 2 || ClientWeatherView.intensity() > 0.5f);
@@ -204,7 +203,7 @@ public final class MusicDirector {
         if (p.isEyeInFluid(FluidTags.WATER) && dim.equals("starhaven:europa")) {
             return new Context("underwater:" + dim, List.of("under_the_ice"), Set.copyOf(place), false, 160);
         }
-        return new Context("place:" + dim, place, Set.of("first_signal", "ignition", "home_ground"), false, 160);
+        return new Context("place:" + dim, place, Set.of(), false, 160);
     }
 
     private static void enter(Context want, boolean newWorld) {

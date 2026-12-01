@@ -125,7 +125,7 @@ Generic original calls, positional (mono), registered in `ModSounds` (`CREATURE_
 | `creature.small.death` / `creature.large.death` | 1 / 1 | 16 | generic death calls |
 
 ## Music ✅ (`MusicDirector`)
-Starhaven chooses the music in its places (and on Earth unless "Starhaven music on Earth" is off); Minecraft's music
+Starhaven chooses the music in its places (and on Earth unless "Music on Earth" is off); Minecraft's music
 manager is paused there (`MusicManagerMixin`). With the director off, biome music plays as in Stage 4 (the `music`
 fields of the biomes and the Mars storm/habitat mixin).
 - **Near-continuous** by default: 3–11 s between tracks; with "Silences between tracks" on, 1–3 min (vanilla-like).
