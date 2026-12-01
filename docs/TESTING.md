@@ -936,3 +936,15 @@ The screenshots found five problems, all fixed and re-shot:
 - Rendering is checked only by screenshots from a software-rendered client; frame rate on real hardware is unknown.
 - Client input was not exercised: the screenshot driver opens screens and sends the same packets the buttons send.
 - Multiplayer was not tested (singleplayer-first design; the server logic is multiplayer-safe by construction).
+
+## Post-release: Overworld sun with Starhaven Shaders (2026-12-01)
+Player report: a large hard-edged grey disc and long rays around the Overworld sun with the pack on. Cause and fix in
+`SHADERS.md` ("Fix: Overworld sun"): the pack boosted near-white sky texels and did not clamp sky colours like the
+game's 8-bit buffer, so the mod's wide, faint sun-glow quad showed as a pale disc. Re-tested with
+`prodClientShaders` (Iris, software renderer, no GPU): the sun now matches the shaders-off look in Low/Balanced/Ultra;
+no shader errors in Overworld, Moon, Mars, Venus, Europa, Earth orbit, Halcyon orbit. Screenshots
+`docs/screenshots/stage5_shaders/overworld_sun_compare.jpg` and the other `*_compare.jpg`. Not tested: the reporter's
+GPU, any real GPU, Windows/macOS, rain/storms; Viridia with Balanced/Ultra (the client fell behind generating terrain).
+
+## Stage 6A (2026-12-01)
+GameTests on the 6A foundation (star table, distance-scaled crossings, route research per star): 97/97 pass.
