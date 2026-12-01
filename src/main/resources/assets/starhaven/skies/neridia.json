@@ -1,0 +1,20 @@
+{
+  "_comment": "Neridia: a warm, humid sky (pale blue-green, washed white at the horizon by the CO2-heavy air), long bright cloud bands, a soft orange-white Halcyon. Two cratered moons, Ione (large, slow) and Thessa (small, quick), raise the strongest tides in the system; at night teal Viridia is the evening star.",
+  "gradient": {
+    "day_zenith": "#4f93b8", "day_horizon": "#e2f0ea", "night_zenith": "#030914", "night_horizon": "#0c1a2a",
+    "sunset_glow": "#ffc07a", "sunset_size": 46, "sunset_horizon": "#f0b890", "haze_height": 34,
+    "clouds": {"texture": "mars_cirrus", "alpha": 0.5, "tint": "#ffffff", "speed": 0.0003, "scale": 1.4}
+  },
+  "stars": {"count": 7000, "brightness": 0.9, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.35, "seed": 721},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.6, "width": 24, "arc": 220, "tilt": 50, "yaw": 160},
+  "nebulae": [{"texture": "nebula_teal", "azimuth": 120, "elevation": 40, "size": 36, "roll": 10, "alpha": 0.3}],
+  "sun": {"size": 5.2, "color": "#ffd9a8", "glow": 40, "glow_alpha": 0.65},
+  "bodies": [
+    {"name": "moon_ione", "texture": "px_halcyon_moon", "anchor": "orbit", "azimuth": 160, "period": 48000, "phase": 0.55,
+     "path_tilt": 18, "size": 7.5, "spin_period": 48000, "tint": "#e8e2f2", "ambient": 0.04},
+    {"name": "moon_thessa", "texture": "px_halcyon_moon", "anchor": "orbit", "azimuth": 60, "period": 14000, "phase": 0.15,
+     "path_tilt": -12, "size": 3.0, "spin_period": 14000, "tint": "#f2d8c0", "ambient": 0.04},
+    {"name": "viridia", "texture": "px_viridia", "anchor": "sky", "azimuth": 300, "elevation": 25, "size": 2.4,
+     "atmosphere": "#8ef0d8", "atmosphere_strength": 0.6, "ambient": 0.06}
+  ]
+}

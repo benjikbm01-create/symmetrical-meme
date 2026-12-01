@@ -332,5 +332,20 @@ public final class FabricatorRecipes {
             p(ModItems.ADVANCED_POLYMER, 2), p(ModItems.TITANIUM_INGOT, 2));
         add("battery_bank_cells", Category.ELECTRONICS, ModItems.BATTERY_BANK, 1, extreme,
             p(ModItems.ENERGY_CELL, 2), p(ModItems.STRUCTURAL_PANEL, 2), p(Items.COPPER_INGOT, 4));
+
+        // ---- Stage 5D: the Halcyon system (research: Halcyon Survey, from any survey-probe wreck there) ----
+        String halcyon = "research_halcyon_survey";
+        add("tidal_generator", Category.ELECTRONICS, com.starhaven.halcyon.HalcyonItems.TIDAL_GENERATOR, 1, halcyon,
+            p(ModItems.TITANIUM_INGOT, 4), p(com.starhaven.halcyon.HalcyonItems.ABYSSAL_NODULE, 3), p(Items.COPPER_INGOT, 6), p(ModItems.CIRCUIT_BOARD, 2));
+        add("advanced_solar_panel_aether", Category.ELECTRONICS, ModItems.ADVANCED_SOLAR_PANEL, 3, halcyon,
+            p(com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL, 2), p(Items.GLASS, 3), p(ModItems.TITANIUM_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        add("energy_cell_aether", Category.ELECTRONICS, ModItems.ENERGY_CELL, 2, halcyon,
+            p(com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL, 1), p(com.starhaven.halcyon.HalcyonItems.ABYSSAL_NODULE, 2), p(ModItems.BATTERY, 1));
+        add("upgrade_thermal_shielding_rhenium", Category.SPACECRAFT, ModItems.UPGRADE_THERMAL_SHIELDING, 1, halcyon,
+            p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 3), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.TITANIUM_INGOT, 2));
+        add("rocket_engine_rhenium", Category.SPACECRAFT, ModItems.ROCKET_ENGINE, 2, halcyon,
+            p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 2), p(Items.IRON_INGOT, 4), p(Items.FURNACE, 1), p(ModItems.CIRCUIT_BOARD, 1));
+        add("habitat_insulation_fibre", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, null,
+            p(com.starhaven.halcyon.HalcyonItems.THREADLEAF_FIBRE, 6), p(ModItems.STRUCTURAL_PANEL, 2));
     }
 }

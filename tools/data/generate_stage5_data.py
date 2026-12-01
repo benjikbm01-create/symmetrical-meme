@@ -30,7 +30,7 @@ LANG = {
     'block.starhaven.geothermal_generator': 'Geothermal Generator',
     'fabricator.starhaven.desc.geothermal_generator': 'Power from lava 1–4 blocks below it (Venus\'s fissures and lava plains). 25 E/t per lava block up to 3; ×1.4 on hot worlds.',
     'block.starhaven.wind_turbine': 'Wind Turbine',
-    'fabricator.starhaven.desc.wind_turbine': 'Power from wind: open sky and an atmosphere (Earth, Mars, Titan, Venus). Higher above the ground is better; storms help.',
+    'fabricator.starhaven.desc.wind_turbine': 'Power from wind: open sky and an atmosphere (Earth, Mars, Titan, Venus; Halcyon\'s worlds, best of all Aetheris). Higher above the ground is better; storms help.',
     'block.starhaven.geyser_tap': 'Geyser Tap',
     'fabricator.starhaven.desc.geyser_tap': 'Place it on or beside an Enceladus geyser vent: it captures each eruption and releases the power evenly (about 30 E/t per vent).',
     'status.starhaven.env_gen.starting': 'Checking its surroundings…',

@@ -154,7 +154,7 @@ FAB = {
     'habitat_radiation_lining': 'Shields one habitat module from radiation belts.',
     'habitat_pressure_plating': 'Pressure-proofs one habitat module (Venus, underwater).',
     'asteroid_drill': 'Drills raw iridium (or iron) from metallic asteroids. 30 E/t.',
-    'methane_harvester': 'Turns Titan\'s methane lakes into Fuel Canisters. 15 E/t.',
+    'methane_harvester': 'Turns Titan\'s methane lakes, or Neridia\'s methane seeps, into Fuel Canisters. 15 E/t.',
     'large_oxygen_storage_tank_iridium': 'Two Large Oxygen Storage Tanks, iridium-wound.',
 }
 for r, d in FAB.items():
@@ -212,7 +212,7 @@ T['nav.starhaven.return_cost'] = 'The way home from %2$s costs %1$s fuel: bring 
 for key, statuses in {
     'asteroid_drill': {'idle': 'Idle.', 'working': 'Drilling: %s iridium ore in reach.', 'no_ore': 'No metal here: place it on a metallic asteroid (4 around, 6 down).',
                        'no_power': 'No power (needs 30 E/t).', 'full': 'Output full: take the ore out.'},
-    'methane_harvester': {'idle': 'Idle.', 'working': 'Pumping methane: %s canisters ready.', 'no_methane': 'No liquid methane within 3 blocks: build it on a lake shore.',
+    'methane_harvester': {'idle': 'Idle.', 'working': 'Pumping methane: %s canisters ready.', 'no_methane': 'No liquid methane or methane seep within 3 blocks: build it on a Titan lake shore or beside a Neridia seep.',
                           'no_power': 'No power (needs 15 E/t).', 'full': 'Output full: take the canisters out.'},
 }.items():
     for st, text in statuses.items():

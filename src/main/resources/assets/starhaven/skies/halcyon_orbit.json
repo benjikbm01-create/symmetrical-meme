@@ -1,0 +1,20 @@
+{
+  "_comment": "Halcyon orbit: Viridia's teal-and-gold globe fills the sky below with white cloud streets and a soft mint limb; Neridia is a blue disc with its island chains, Vulkar a small ember-red world close to the star (its lava rifts glow on the night side), Aetheris a pale lavender ball drifting past; Halcyon itself is a warm orange-white sun. Dense stars, a bright galactic band, violet and rose nebulae.",
+  "stars": {"count": 12000, "brightness": 1.0, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.03, "seed": 701},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.95, "width": 30, "arc": 240, "tilt": 40, "yaw": 200},
+  "nebulae": [
+    {"texture": "nebula_violet", "azimuth": 60, "elevation": 40, "size": 56, "roll": 20, "alpha": 0.55},
+    {"texture": "nebula_rose", "azimuth": 230, "elevation": 25, "size": 46, "roll": -30, "alpha": 0.45}
+  ],
+  "sun": {"size": 3.4, "color": "#ffd9a8", "glow": 26, "glow_alpha": 0.75},
+  "bodies": [
+    {"name": "viridia", "texture": "px_viridia", "anchor": "below", "azimuth": 0, "elevation": -24, "size": 58,
+     "spin_period": 36000, "axial_tilt": 12, "atmosphere": "#8ef0d8", "atmosphere_strength": 0.7, "ambient": 0.02},
+    {"name": "neridia", "texture": "px_neridia", "anchor": "local", "azimuth": 120, "elevation": 18, "size": 5.0,
+     "spin_period": 30000, "atmosphere": "#9cc8ff", "atmosphere_strength": 0.6, "ambient": 0.03},
+    {"name": "vulkar", "texture": "px_vulkar", "night": "px_vulkar_night", "anchor": "local", "azimuth": 150, "elevation": 32,
+     "size": 2.6, "atmosphere": "#ff7a3a", "atmosphere_strength": 0.6, "ambient": 0.03},
+    {"name": "aetheris", "texture": "px_aetheris", "anchor": "orbit", "azimuth": 300, "period": 60000, "phase": 0.2,
+     "path_tilt": 25, "size": 3.2, "atmosphere": "#d8d0ff", "atmosphere_strength": 0.5, "ambient": 0.03}
+  ]
+}

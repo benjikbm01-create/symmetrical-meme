@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=1": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=2": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=3": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=4": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=5": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=6": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=7": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=8": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=9": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=10": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=11": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=12": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=13": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=14": {
+      "model": "starhaven:block/spirecane"
+    },
+    "age=15": {
+      "model": "starhaven:block/spirecane"
+    }
+  }
+}

@@ -30,11 +30,14 @@ import net.minecraft.world.level.levelgen.Heightmap;
  *     (thick air) and Venus (dense, slow winds). Output rises with height above the ground and with gusts.</li>
  * <li><b>Geyser Tap</b> — directly above or beside a geyser vent (Enceladus): each eruption spins it hard; it stores
  *     the surge and releases it evenly between eruptions (about 30 E/t on average per vent).</li>
+ * <li><b>Tidal Generator</b> (Stage 5D) — in the sea: at least 12 water source blocks around it. Output follows the
+ *     tide (two highs a day) and the world: Neridia's two close moons raise the strongest tides (up to 48 E/t), Earth's
+ *     Moon a third of that; other seas have no tide worth having.</li>
  * </ul>
  */
 public class EnvironmentGenerator extends PoweredBlockEntity {
 
-    public enum Kind { VENT, GEOTHERMAL, WIND, GEYSER }
+    public enum Kind { VENT, GEOTHERMAL, WIND, GEYSER, TIDAL }
 
     private final Kind kind;
     private long output;
@@ -65,6 +68,10 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         return new EnvironmentGenerator(ModBlockEntities.GEYSER_TAP, pos, state, Kind.GEYSER);
     }
 
+    public static EnvironmentGenerator tidal(BlockPos pos, BlockState state) {
+        return new EnvironmentGenerator(com.starhaven.halcyon.HalcyonContent.TIDAL_GENERATOR_BE, pos, state, Kind.TIDAL);
+    }
+
     public Kind kind() {
         return kind;
     }
@@ -86,6 +93,7 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
                 case VENT -> vent(level, pos);
                 case GEOTHERMAL -> geothermal(level, pos);
                 case WIND -> wind(level, pos);
+                case TIDAL -> tidal(level, pos);
                 default -> { }
             }
         }
@@ -133,11 +141,19 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
 
     /** Air density for wind (Earth = 1), 0 where there is no atmosphere. */
     public static double windDensity(ServerLevel level) {
-        var k = level.dimension();
+        return windDensity(level.dimension());
+    }
+
+    public static double windDensity(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> k) {
         if (k == net.minecraft.world.level.Level.OVERWORLD) return 1.0;
         if (k == Planets.MARS_KEY) return 0.35;
         if (k == Planets.TITAN_KEY) return 1.5;
         if (k == Planets.VENUS_KEY) return 1.1;
+        // Stage 5D: Halcyon. Aetheris' jet-stream winds blow without pause around its islands: the best wind world.
+        if (k == Planets.AETHERIS_KEY) return 2.2;
+        if (k == Planets.NERIDIA_KEY) return 1.2;
+        if (k == Planets.VIRIDIA_KEY) return 0.9;
+        if (k == Planets.VULKAR_KEY) return 0.8;
         return 0;
     }
 
@@ -163,6 +179,41 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         else if (level.isRaining() && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) storm = Math.max(storm, 1.3);
         long out = Math.round(14 * density * height * gust * storm);
         set(out, storm > 1.2 ? "wind_storm" : height < 1 ? "wind_low" : "wind_on", (int) Math.round(height * 100));
+    }
+
+    /** Tide strength of a world (Earth = its Moon's tides), 0 where the sea has no tide worth having. */
+    public static double tideStrength(ServerLevel level) {
+        var k = level.dimension();
+        if (k == Planets.NERIDIA_KEY) return 1.0;
+        if (k == net.minecraft.world.level.Level.OVERWORLD) return 0.35;
+        return 0;
+    }
+
+    /** Height of the tide, 0 (low water) .. 1 (high water): two tides a day. */
+    public static double tide(long dayTime) {
+        return 0.5 + 0.5 * Math.sin(dayTime / 12000.0 * 2 * Math.PI);
+    }
+
+    private void tidal(ServerLevel level, BlockPos pos) {
+        int water = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) {
+            var f = level.getFluidState(p);
+            if (f.is(FluidTags.WATER) && f.isSource()) water++;
+        }
+        if (water < 12) {
+            set(0, "tidal_dry", water);
+            return;
+        }
+        double strength = tideStrength(level);
+        if (strength <= 0) {
+            set(0, "tidal_none", 0);
+            return;
+        }
+        double t = tide(level.getDayTime());
+        double flow = Math.abs(Math.cos(level.getDayTime() / 12000.0 * 2 * Math.PI));
+        long out = Math.round(48 * strength * (0.4 + 0.6 * flow) * Math.min(1.0, water / 30.0));
+        // the current is fastest between high and low water and slack at the turn
+        set(out, t > 0.5 ? "tidal_flood" : "tidal_ebb", (int) Math.round(t * 100));
     }
 
     private void geyserTick(ServerLevel level, BlockPos pos) {

@@ -31,6 +31,13 @@ public final class Planets {
     public static final ResourceKey<Level> TITAN_KEY = key("titan");
     public static final ResourceKey<Level> ENCELADUS_KEY = key("enceladus");
 
+    // Stage 5D: the Halcyon system (an orange-white star ~40 light years away)
+    public static final ResourceKey<Level> HALCYON_ORBIT_KEY = key("halcyon_orbit");
+    public static final ResourceKey<Level> VIRIDIA_KEY = key("viridia");
+    public static final ResourceKey<Level> NERIDIA_KEY = key("neridia");
+    public static final ResourceKey<Level> AETHERIS_KEY = key("aetheris");
+    public static final ResourceKey<Level> VULKAR_KEY = key("vulkar");
+
     public static final Planet EARTH = new Planet("earth", "earth", false, Level.OVERWORLD, true, 1.0, 100, 0x3D7FD1, "earth", 1.0);
     public static final Planet EARTH_ORBIT = new Planet("earth_orbit", "earth", true, EARTH_ORBIT_KEY, false, 0.0, 140, 0x7FC4F0, "earth", 1.0);
     public static final Planet MOON = new Planet("moon", "moon", false, MOON_KEY, false, 0.165, 150, 0xB8BDC4, "earth", 1.0);
@@ -64,9 +71,28 @@ public final class Planets {
     public static final Planet ENCELADUS = new Planet("enceladus", "enceladus", false, ENCELADUS_KEY, false, 0.05, 2, 0xF2F6F8, "saturn", 9.5,
         EnumSet.of(Planet.Hazard.COLD));
 
+    // ---- Stage 5D: Halcyon. "au" is each world's distance from Halcyon itself (the interstellar crossing is a special
+    // case in transfer/distanceKm/transitTicks, see interstellar()).
+    /** Halcyon orbit: the system's staging point (stations, the way home), Viridia's green crescent below. */
+    public static final Planet HALCYON_ORBIT = new Planet("halcyon_orbit", "halcyon", true, HALCYON_ORBIT_KEY, false, 0.0, 130, 0xF6C98A,
+        Planets.HALCYON, 1.0);
+    /** Viridia: breathable air, 0.9 g, an alien jungle of giant fungi and glowing undergrowth. Food, fibre and wood. */
+    public static final Planet VIRIDIA = new Planet("viridia", "viridia", false, VIRIDIA_KEY, true, 0.9, 95, 0x3FB8A0, Planets.HALCYON, 1.0,
+        EnumSet.noneOf(Planet.Hazard.class));
+    /** Neridia: a warm ocean world of archipelagos and trenches under CO2-rich air; tides, deep minerals, methane seeps. */
+    public static final Planet NERIDIA = new Planet("neridia", "neridia", false, NERIDIA_KEY, false, 1.1, 85, 0x2F78C8, Planets.HALCYON, 1.3,
+        EnumSet.noneOf(Planet.Hazard.class));
+    /** Aetheris: 0.3 g, floating islands over a luminous cloud sea with nothing beneath; constant strong winds. */
+    public static final Planet AETHERIS = new Planet("aetheris", "aetheris", false, AETHERIS_KEY, false, 0.3, 125, 0xB9A6E8, Planets.HALCYON, 2.1,
+        EnumSet.of(Planet.Hazard.COLD));
+    /** Vulkar: a hot volcanic world of basalt plains and lava rivers under an ember haze; geothermal power, rhenium. */
+    public static final Planet VULKAR = new Planet("vulkar", "vulkar", false, VULKAR_KEY, false, 0.75, 70, 0xC8462A, Planets.HALCYON, 0.45,
+        EnumSet.of(Planet.Hazard.HEAT));
+
     /** Order matters: the first six index the Stage 1–3 fuel and distance tables. */
     public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT,
-        MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS);
+        MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS,
+        HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR);
 
     private Planets() {}
 
@@ -117,6 +143,7 @@ public final class Planets {
     public static Planet surfaceOf(Planet p) {
         if (p == JUPITER_ORBIT) return EUROPA;
         if (p == SATURN_ORBIT) return TITAN;
+        if (p == HALCYON_ORBIT) return VIRIDIA;
         return ALL.stream().filter(q -> !q.orbit() && q.body().equals(p.body())).findFirst().orElse(EARTH);
     }
 
@@ -186,6 +213,10 @@ public final class Planets {
             case "europa" -> 110;
             case "titan" -> 260;       // thick air, low gravity
             case "enceladus" -> 30;
+            case "viridia" -> 380;     // nearly Earth's gravity, thick air
+            case "neridia" -> 440;
+            case "aetheris" -> 90;     // low gravity, launch from an island edge
+            case "vulkar" -> 300;
             default -> 200;
         };
     }
@@ -203,6 +234,10 @@ public final class Planets {
             case "europa" -> 90;
             case "titan" -> 70;
             case "enceladus" -> 30;
+            case "viridia" -> 110;
+            case "neridia" -> 120;
+            case "aetheris" -> 60;
+            case "vulkar" -> 170;
             default -> 150;
         };
     }
@@ -235,6 +270,11 @@ public final class Planets {
             case "europa" -> 671_000;
             case "titan" -> 1_222_000;
             case "enceladus" -> 238_000;
+            // Halcyon's worlds from their star (sister planets: the sum is the far-side distance, an upper bound)
+            case "vulkar" -> 67_000_000;
+            case "viridia" -> 150_000_000;
+            case "neridia" -> 195_000_000;
+            case "aetheris" -> 314_000_000;
             default -> 0;
         };
     }

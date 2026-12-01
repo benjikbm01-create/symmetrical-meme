@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:viridia_soil",
+    "starhaven:viridia_loam",
+    "starhaven:neridia_sand",
+    "starhaven:aether_turf",
+    "starhaven:vulkar_ash",
+    "starhaven:vulkar_basalt",
+    "#minecraft:dirt",
+    "#minecraft:sand"
+  ]
+}

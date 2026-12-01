@@ -89,6 +89,14 @@ loom {
             runDir 'build/selftest7'
             source sourceSets.gametest
         }
+        // Stage 5D: generate the Halcyon worlds for real on a dedicated server and count what came out (fresh world)
+        halcyonCheck {
+            server()
+            name 'Halcyon world check (fresh world in build/halcyoncheck)'
+            vmArg '-Dstarhaven.halcyoncheck=true'
+            runDir 'build/halcyoncheck'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

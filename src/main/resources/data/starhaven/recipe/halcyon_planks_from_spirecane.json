@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:spirecane"
+    },
+    {
+      "item": "starhaven:spirecane"
+    },
+    {
+      "item": "starhaven:spirecane"
+    }
+  ],
+  "result": {
+    "id": "starhaven:halcyon_planks",
+    "count": 2
+  }
+}

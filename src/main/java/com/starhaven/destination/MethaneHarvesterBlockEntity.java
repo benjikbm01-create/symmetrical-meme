@@ -15,7 +15,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Methane Harvester: on the shore of a Titan methane lake (liquid methane within 3 blocks around or below), it pumps
- * and liquefies methane into rocket fuel — Titan is the fuel stop of the outer solar system. Needs 15 E/t; one Fuel
+ * and liquefies methane into rocket fuel — Titan is the fuel stop of the outer solar system. Beside a methane seep on
+ * Neridia's shores (Stage 5D) it does the same: the fuel stop of the Halcyon system. Needs 15 E/t; one Fuel
  * Canister every 12 s, waiting in its slot. The lake is never used up.
  */
 public class MethaneHarvesterBlockEntity extends ProcessMachine {
@@ -44,7 +45,9 @@ public class MethaneHarvesterBlockEntity extends ProcessMachine {
         if (methane < 0 || (level.getGameTime() + pos.asLong()) % 200 == 0) {
             methane = 0;
             for (BlockPos p : BlockPos.betweenClosed(pos.offset(-3, -3, -3), pos.offset(3, 0, 3))) {
-                if (level.getBlockState(p).is(ModBlocks.LIQUID_METHANE)) methane++;
+                BlockState s = level.getBlockState(p);
+                // Titan's lakes, and (Stage 5D) Neridia's methane seeps: the fuel stop of the Halcyon system
+                if (s.is(ModBlocks.LIQUID_METHANE) || s.is(com.starhaven.halcyon.HalcyonBlocks.METHANE_SEEP)) methane++;
             }
         }
         ItemStack out = items.get(0);

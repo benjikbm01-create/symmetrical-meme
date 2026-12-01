@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:sporewood"
+    }
+  ],
+  "result": {
+    "id": "starhaven:halcyon_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:threadleaf_fibre"
+    },
+    {
+      "item": "starhaven:threadleaf_fibre"
+    },
+    {
+      "item": "starhaven:threadleaf_fibre"
+    },
+    {
+      "item": "starhaven:threadleaf_fibre"
+    }
+  ],
+  "result": {
+    "id": "minecraft:white_wool",
+    "count": 1
+  }
+}
