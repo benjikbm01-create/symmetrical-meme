@@ -37,7 +37,7 @@ void main() {
     float isSky = step(1.0, texture(depthtex0, texcoord).r);
     float w = smoothstep(2.2, 6.0, l) * 0.35          // anything far over white
             + emission * smoothstep(0.15, 0.8, l) * 0.9 // glowing blocks
-            + isSky * smoothstep(1.4, 3.5, l) * 0.6;    // sun cores, bright planets
+            + isSky * smoothstep(1.6, 4.0, l) * 0.5;    // sun cores, bright planets
     outBright = vec4(c * min(w, 1.0), 1.0);
 #else
     outBright = vec4(0.0, 0.0, 0.0, 1.0);
@@ -60,10 +60,10 @@ void main() {
     vec3 sum = vec3(0.0);
     float total = 0.0;
     // each mip level is read with a 3x3 tent of bilinear taps, which hides the texel grid of the small levels
-    for (int lod = 1; lod <= 6; lod++) {
+    for (int lod = 1; lod <= 5; lod++) {
         float scale = exp2(float(lod));
         float w = 1.0 / (1.0 + float(lod - 1) * 0.6);
-        vec2 o = px * scale;
+        vec2 o = px * scale * 1.5;
         vec3 s = vec3(0.0);
         for (int y = -1; y <= 1; y++) {
             for (int x = -1; x <= 1; x++) {

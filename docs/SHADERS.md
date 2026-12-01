@@ -1,0 +1,224 @@
+# Starhaven Shaders
+
+An **optional** shader pack for [Iris](https://irisshaders.dev) made for Starhaven: stylized, warm lighting with a
+look per world (amber haze on Venus, dusty butterscotch on Mars, crisp black vacuum on the Moon, deep blue under
+Europa's ice). Starhaven does not need it: every world looks right without shaders, and nothing in the mod depends on
+the pack.
+
+All GLSL, properties and language files were written for Starhaven from scratch; no code from other shader packs was
+used (see `shaderpacks/StarhavenShaders/LICENSE`).
+
+Status: ✅ implemented and tested on Linux with software OpenGL (see *Testing*). 🛠 Not tested on a real GPU, on
+Windows or on macOS.
+
+## Install
+1. Install Fabric for Minecraft 1.21.1 with Fabric API, Starhaven, **Sodium** (tested 0.8.13) and **Iris** (tested
+   1.8.14-beta.1).
+2. Copy `release/StarhavenShaders-<version>.zip` (for this release `StarhavenShaders-0.4.0-stage4.zip`) into
+   `.minecraft/shaderpacks/`. Do not unzip it.
+3. In game: *Options → Video Settings → Shader Packs*, select **StarhavenShaders**, *Apply*.
+4. Pick a preset with the **Shader Pack Settings** button (Low / Balanced / Ultra), or tune each setting.
+
+Toggle shaders with **K**, reload the pack with **R** (Iris defaults). Dedicated servers need nothing: the pack is
+purely client-side.
+
+Building the zip from source: `python3 tools/shaders/package_shaderpack.py` (writes the per-dimension folders,
+lints the pack, writes the zip and re-checks its structure). `--install DIR` also copies it into a `shaderpacks`
+folder.
+
+## Presets
+| Setting | Low | Balanced (default) | Ultra |
+|---|---|---|---|
+| Shadow Quality (map resolution) | 1024 | 2048 | 4096 |
+| Shadow Distance | 80 | 112 | 160 |
+| Shadow Filter | Low (4 samples) | Medium (8) | High (16) |
+| Shadow Softness | 1.0 | 1.0 | 1.5 |
+| Light Shafts | Off | On (8 steps) | Fine (16 steps) |
+| Reflections | Sky | Sky | Sky + Screen |
+| Bloom Strength | 0.75 | 1.0 | 1.0 |
+| Water waves, atmospheric fog, celestial glow, dynamic lights, AO 0.8 | on | on | on |
+
+## Settings (what each really does)
+**Shadows**
+- *Shadows* — sun/moon shadow map on or off (off also skips the shadow pass). Without it, direct light follows the
+  vanilla sky-light level.
+- *Shadow Quality* — shadow map resolution (1024–4096). The map is bent towards the player so near shadows are sharp.
+- *Shadow Distance* — how far shadows reach; beyond it shading fades smoothly to the sky-light fallback.
+- *Shadow Filter* — 1/4/8/16 depth-compare samples on a rotated spiral for the soft edge.
+- *Shadow Softness* — penumbra width (0 = crisp pixel-art shadows, 1 ≈ 0.09 blocks).
+
+**Lighting**
+- *Ambient Occlusion* — strength of vanilla's smooth-lighting corners (the pack takes vanilla AO separately and scales it).
+- *Emissive Strength* — glow of light-emitting blocks. Every block that gives off light glows, modded or not; only
+  its bright, coloured texels glow (screens, flames, vents, indicator strips), so white hull panels do not. Lamps
+  (habitat lights, ceiling lights, vessel lights, wall lamps, glowstone, sea lanterns…) glow on their whole light face;
+  lava glows everywhere.
+- *Dynamic Lights* / *Held Light Range* — a light source held in either hand lights its surroundings (uses Iris'
+  `heldBlockLightValue`). Purely visual: the game's light level, mob spawning and Starhaven's habitat checks are
+  unaffected.
+- *Minimum Light* — a small floor of light everywhere so caves, nights and deep shadows stay readable; it also
+  follows the game's Brightness slider and Night Vision.
+- *Block Light* — brightness of torch/lamp light. Its colour comes from the world profile (warm on Earth, cooler
+  habitat white in space).
+
+**Atmosphere**
+- *Atmospheric Fog* — per-world distance haze, thinner with altitude; airless worlds have none. The game's own fog
+  is always kept on top (edge of the view distance, Mars dust storms, Venus/Titan haze, lava, blindness).
+- *Scattering* — sun glow in the haze and the tint of low sunlight (warm on Earth, blue at a Martian sunset).
+- *Fog Density* — multiplies the pack's haze only.
+- *Light Shafts* — sunbeams through haze (and under water): ray-marched through the shadow map in the composite
+  pass, 8 or 16 steps, dithered. Needs shadows; only in worlds with air.
+- *Light Shaft Strength* — brightness of the shafts.
+
+**Water & Glass**
+- *Reflections* — Sky: water reflects a stylized sky and a sun glint; Sky + Screen: also screen-space reflections of
+  the world. Glass, habitat windows, dome glass, vessel windows and ship cockpit glass keep their own colour and
+  transparency (only a faint edge sheen), so they stay clear to look through.
+- *Water Waves* — animated ripples on the water surface normal (no geometry changes).
+- *Water Clarity* — how far you see under and through water.
+
+**Sky**
+- *Celestial Glow* / *Strength* — lets the brightest sky points (sun cores, lit planet limbs) bloom softly. Starhaven
+  draws every sky itself; the pack passes that geometry through and shows it as the mod draws it.
+
+**Camera**
+- *Exposure* — overall brightness multiplier.
+- *Eye Adaptation* — brightens the view in caves, habitats and at night from the light level around the eyes.
+- *Saturation*, *Vibrance*, *Contrast* — final colour grade on top of each world's own grade.
+- *Bloom* / *Bloom Strength* — glow around emissive blocks and very bright points. Sunlit white panels only bloom when
+  they are far above white.
+- *Vignette* — slightly darker corners.
+
+## Dimension profiles
+`shaders/dimension.properties` sends every dimension to a folder; each folder only picks a profile number and
+includes the shared programs in `shaders/program/`. The look itself is one entry per world in
+`shaders/lib/profiles.glsl`: sun colour/intensity, night light (moon, earthshine, planet shine), ambient day/night,
+shadow strength, fog colour/density/height, share of the game's fog colour, scattering colour/strength, light-shaft
+density, exposure, underwater colour/density, colour grade, saturation, block-light colour.
+
+| Dimension | Look |
+|---|---|
+| `minecraft:overworld` (and any unknown dimension) | warm sun, blue sky light, light haze, smooth sky gradient |
+| `minecraft:the_nether`, `minecraft:the_end` | no sun; red / violet ambient and fog |
+| `starhaven:moon` | crisp vacuum: hard white sun, deep shadows, earthshine at night, no haze |
+| `starhaven:mars` | dusty butterscotch haze, soft shadows, blue-tinted sunsets |
+| `starhaven:earth_orbit` / `lunar_orbit` / `mars_orbit` | vacuum with blue / grey / red bounce light from the planet below |
+| `starhaven:mercury` | harsh white sun, almost no fill light, lower exposure |
+| `starhaven:venus` | amber haze: diffuse light, faint shadows, thick golden fog |
+| `starhaven:asteroid_belt` | neutral vacuum |
+| `starhaven:jupiter_orbit` / `saturn_orbit` | dimmer sun, tan / golden planet shine |
+| `starhaven:europa` | icy surface under Jupiter; deep, readable blue under the ice |
+| `starhaven:titan` | dim orange haze |
+| `starhaven:enceladus` | bright ice, faint geyser sparkle haze, clear blue water |
+| `starhaven:vessel_interiors` | lamp-lit rooms, hard sunlight through windows |
+| `starhaven:viridia`, `neridia`, `aetheris`, `vulkar` | provisional looks for planned worlds (lush teal, sea blue, pastel violet, ember) |
+
+**Adding a destination:** add a `#define PROFILE_<NAME> <n>` and a `#elif DIM_PROFILE == PROFILE_<NAME>` entry in
+`lib/profiles.glsl`, add one line to `DIMENSIONS` in `tools/shaders/package_shaderpack.py`, run the script. The lint
+fails if a Starhaven dimension in `src/main/resources/data/starhaven/dimension/` has no profile.
+
+## How it works (short)
+- `gbuffers_*`: lit programs (terrain, block entities, entities, hand, particles) compute sun + shadow, sky light,
+  block light, held light, a readability floor and emission in linear light; translucent programs (water, ice, glass)
+  add waves and reflections; sky programs pass Starhaven's celestial geometry through; unlit programs handle lines,
+  clouds, weather, beams, glint and cracks.
+- `colortex0` holds HDR light **gamma-encoded**, so alpha and additive blending (Starhaven's layered skies, glass,
+  water) behave as without shaders.
+- `composite`: screen-space water reflections, atmospheric fog and scattering, the game's fog, underwater fog,
+  light shafts. `composite1/2`: bloom bright pass and a soft mip-level gather. `final`: exposure, tone curve (linear
+  up to a knee, then a smooth shoulder), world grade, saturation/vibrance/contrast, vignette, dithering.
+- Programs are OpenGL 3.3 (`#version 330 compatibility`), no compute shaders, no SSBOs, no image load/store, no
+  geometry shaders, no GLSL extensions (`package_shaderpack.py` refuses them).
+
+## Known limitations
+- **Vanilla overworld clouds do not render** with the pack in the tested setup (Iris 1.8.14 + Sodium 0.8.13): the
+  `gbuffers_clouds` program is created (Iris logs that the cloud shader has no `ModelViewMat`/`ProjMat` uniform) but
+  draws nothing, with either a compatibility or a core-style vertex shader. Starhaven's own high clouds on other worlds
+  are part of its sky and are unaffected. Not solved in this release.
+- **Overworld horizon band:** below roughly 20° of elevation the overworld sky shows a pale, fog-coloured band with a
+  visible upper edge, and very distant fully fogged hills show as pale silhouettes against it. Filling it from the
+  composite pass did not change it; cause not found.
+- Translucent surfaces do not get the pack's atmospheric haze separately from what lies behind them.
+- Screen-space reflections only reflect what is on screen (edges fade out); the sky reflection is stylized, not the
+  real sky texture.
+- Light shafts need shadows and only appear in worlds with air (Mars, Venus, Titan, overworld, Enceladus' faint
+  haze, under water). In the test screenshots they are subtle.
+- Dynamic lights are visual only (no change to real light levels).
+- The Venus haze (the game's own fog plus the pack's) hides distant terrain more than without shaders.
+- Performance was only measured under software rendering (Mesa llvmpipe), where every pack is slow; frame rates
+  there mean nothing for real GPUs.
+- Glass keeps vanilla-like transparency; there is no refraction.
+
+## macOS
+Apple's OpenGL stops at **4.1 core**. The pack is written for that limit:
+- every program is `#version 330 compatibility` (Iris translates it to a core profile), no `#version` above 410;
+- no compute shaders, shader storage buffers, image load/store, geometry shaders, `textureGather` or extensions;
+- render targets are RGBA8/RGBA16F; mipmapped bloom uses standard `textureLod`;
+- no per-buffer blend overrides (which Iris reports as unsupported on some drivers);
+- the sky programs turn Iris' alpha test off (`alphaTest.* = off`), a plain properties setting.
+
+**It has not been run on a Mac** (no Mac is available to us). Please treat macOS support as unverified until someone
+runs this procedure:
+
+1. macOS 12+ on Apple silicon or Intel; Java 21; Fabric 1.21.1 with Fabric API, Starhaven, Sodium 0.8.x, Iris 1.8.x.
+2. Install the zip as above, start Minecraft, select StarhavenShaders. Note the Iris version and the GPU line in
+   `logs/latest.log` (`OpenGL Version: 4.1 ...`).
+3. Open a world. Check `logs/latest.log` for `Failed to compile`, `Failed to link`, `error:` lines from Iris: there
+   must be none.
+4. Apply each preset (Low, Balanced, Ultra) and reload with **R** each time; check the log again after each.
+5. Visit the overworld by day and night, the Moon (Earth in the sky), Mars, Venus, Europa (surface and under the
+   ice) and an orbit station: the sky must show Starhaven's planets and stars (never black), nothing may be too dark
+   to play, glass and cockpit windows must stay clear.
+6. Report the log, a screenshot per place and the FPS shown by F3 for each preset.
+
+## Testing (this release)
+Recorded here because this pack is a separate deliverable; *TODO for the integrator:* add a short *Stage 5 —
+Starhaven Shaders* entry to `docs/TESTING.md` pointing at this section.
+
+### What ran for real (2026-12-01)
+Environment: Linux sandbox, **no GPU**: Xvfb + Mesa **llvmpipe** (LLVM 20.1.2), which reports *OpenGL 4.5 (Core
+Profile) Mesa 25.2.8*. Production client (`./gradlew prodClientShaders`, Fabric Loader 0.19.2, Fabric API
+0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1, the built Starhaven 0.4.0-stage4 JAR) on a copy of the `compat` test
+world (creative, commands on; the original world was not touched). Places were reached with `/execute in … run tp`,
+presets were switched by writing Iris' option file and reloading the pack (R), *shaders off* by setting
+`enableShaders=false` in `iris.properties` and reloading.
+
+- **Shader compile/link errors: 0** in every preset (Low, Balanced, Ultra) in every dimension that was opened:
+  overworld, the Nether, the End, Moon, Mars, Venus, Europa, Earth orbit, lunar orbit, Mars orbit, Mercury, asteroid
+  belt, Jupiter orbit, Saturn orbit, Titan, Enceladus, vessel interiors (Iris compiles a dimension's programs when its
+  pipeline is created; 62 pipeline creations in the last session, no error line). Iris recognises the presets
+  (`Profile: LOW/BALANCED/ULTRA`).
+- The **release ZIP** itself was installed (`shaderPack=StarhavenShaders.zip`) and loaded in the overworld (all three
+  presets) and on Mars (Ultra) without errors.
+- `package_shaderpack.py` lint: every include resolves, every folder has all 23 programs, all 14 Starhaven
+  dimensions are mapped, no GLSL feature above macOS' 4.1 limit.
+- Starhaven's celestial renderer is passed through correctly: stars, galactic band, nebulae, Earth and its night
+  lights, Phobos, ringed/planet bodies and sun glare are visible in every space shot; no black or missing sky. Two
+  bugs found and fixed on the way: sky layers were blown out (per-channel inverse tone mapping of pale texels) and the
+  galactic band was cut ragged by Iris' default alpha test on sky programs.
+
+### Screenshots (`docs/screenshots/stage5_shaders/`)
+Comparable shots, same position and time, shaders off / Low / Balanced / Ultra, 1280×720:
+`<scene>_compare.jpg` (2×2 grid) and `<scene>_off|low|balanced|ultra.jpg` for
+- `overworld` (morning, savanna and river),
+- `moon` (Earth in the sky over the regolith),
+- `mars` (dusty butterscotch morning, Phobos),
+- `venus` (amber haze),
+- `europa` (ice surface, galactic band and nebula),
+- `europa_underwater` (under the ice shell),
+- `orbit` (Earth-orbit station),
+- `habitat_night` (Moon at night: habitat light, status display, helm console, hydrothermal vent, glowstone,
+  oxygen generator, lantern, torch and habitat glass on hull panels — emissives and bloom),
+
+plus `other_dimensions_ultra.jpg` (one Ultra frame from each other dimension visited for the compile check).
+
+### What was not tested
+- **No real GPU, no Windows, no macOS** (see the macOS procedure above). Everything ran on software OpenGL.
+- Frame rates (meaningless on llvmpipe).
+- The shader settings screen was not opened by hand (no input device in the sandbox); options were changed through
+  Iris' option file. The option names come from `lang/en_us.lang` (linted for every option on the screen).
+- Dust storms on Mars, rain/snow, thunder, blindness and lava fog were not staged.
+- Cockpit glass of the ships (Skylark/Kestrel/Wayfarer) and the Selkie submersible were not looked through with the
+  pack; habitat glass was (it stays clear).
+- Dedicated servers are unaffected by design (the pack is client-only); not separately tested.
+- The planned worlds (viridia, neridia, aetheris, vulkar) do not exist yet; their profiles are mapped but unseen.

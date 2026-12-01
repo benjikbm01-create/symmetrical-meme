@@ -22,26 +22,12 @@ out vec2 texcoord;
 out vec4 glcolor;
 out vec2 lmcoord;
 
-#if PROGRAM_KIND == KIND_CLOUDS
-// Clouds arrive in Iris' own cloud vertex format (position, colour, normal), read through the core-profile names.
-in vec3 vaPosition;
-in vec4 vaColor;
-uniform mat4 modelViewMatrix;
-uniform mat4 projectionMatrix;
-void main() {
-    texcoord = vec2(0.0);
-    lmcoord = vec2(0.0);
-    glcolor = vaColor;
-    gl_Position = projectionMatrix * (modelViewMatrix * vec4(vaPosition, 1.0));
-}
-#else
 void main() {
     texcoord = (gl_TextureMatrix[0] * gl_MultiTexCoord0).xy;
     lmcoord = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
     glcolor = gl_Color;
     gl_Position = ftransform();
 }
-#endif
 
 #endif
 

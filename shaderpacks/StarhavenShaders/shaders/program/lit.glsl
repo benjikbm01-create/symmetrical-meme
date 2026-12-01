@@ -83,7 +83,7 @@ float glowMask(vec3 c, bool lamp) {
     float lo = min(c.r, min(c.g, c.b));
     float saturation = (hi - lo) / max(hi, 0.001);
     float bright = smoothstep(0.45, 0.85, hi);
-    if (lamp) return mix(0.12, 1.0, bright * smoothstep(0.04, 0.14, saturation));
+    if (lamp) return mix(0.25, 1.0, bright * smoothstep(0.04, 0.14, saturation));
     return bright * smoothstep(0.25, 0.55, saturation);
 }
 

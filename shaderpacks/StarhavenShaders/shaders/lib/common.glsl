@@ -17,6 +17,8 @@ uniform float screenBrightness;
 uniform float frameTimeCounter;
 uniform int frameCounter;
 uniform int isEyeInWater;
+uniform vec3 fogColor;
+uniform vec3 skyColor;
 
 const float PI = 3.14159265;
 
@@ -74,7 +76,7 @@ float sceneExposure() {
 
 // Tone curve: identity up to TONE_KNEE (so everything dim or mid-bright keeps its value, and sky colours pass through
 // untouched), then a smooth shoulder that approaches 1.
-const float TONE_KNEE = 0.4;
+const float TONE_KNEE = 0.6;
 vec3 toneCurve(vec3 x) {
     vec3 d = max(x - TONE_KNEE, 0.0);
     return min(x, vec3(TONE_KNEE)) + (1.0 - TONE_KNEE) * d / (d + (1.0 - TONE_KNEE));
@@ -92,15 +94,13 @@ vec3 encodeScene(vec3 lin) { return pow(max(lin, 0.0), vec3(1.0 / 2.2)); }
 vec3 decodeScene(vec3 enc) { return pow(max(enc, 0.0), vec3(2.2)); }
 
 // Finished display colours (Starhaven's celestial renderer, the vanilla sky, outlines and overlays) -> encoded scene
-// value that the final pass turns back into (almost) the same display colour. The tone curve is undone on the
-// brightness only and the colour is scaled as a whole: sky layers are drawn with alpha and additive blending, and a
-// per-channel inverse would turn pale texels (one channel at 1.0) into wildly saturated HDR values. Below the knee this
-// is a plain scale, so blending of sky layers stays exact. CELESTIAL_GLOW lets the brightest points feed the bloom.
+// value that the final pass turns back into the same display colour. Below the knee (display 0.79) this is a plain
+// scale, so blending of sky layers stays exact; above it the tone curve is undone per channel but limited, because sky
+// layers are drawn with alpha and additive blending and a full inverse would turn pale texels (one channel at 1.0)
+// into wildly saturated HDR values. CELESTIAL_GLOW lets the brightest points feed the bloom.
 vec3 displayToScene(vec3 display) {
     vec3 lin = toLinear(display);
-    float l = luma(lin);
-    float scale = l > TONE_KNEE ? min(inverseToneCurve(vec3(l)).x / l, 1.6) : 1.0;
-    return encodeScene(lin * scale / sceneExposure());
+    return encodeScene(min(inverseToneCurve(lin), vec3(1.3)) / sceneExposure());
 }
 vec3 skyToScene(vec3 display) {
     vec3 enc = displayToScene(display);
@@ -109,6 +109,22 @@ vec3 skyToScene(vec3 display) {
     enc *= 1.0 + hot * 0.25 * CELESTIAL_GLOW;
 #endif
     return enc;
+}
+
+// --- the vanilla overworld sky, redrawn as a smooth gradient (display colours) ------------------------------------
+// Used by the sky pass and as the colour distant overworld terrain fades into, so far hills melt into the sky.
+vec3 overworldSky(vec3 viewDir) {
+    float h = dot(viewDir, normalize(upPosition));
+    vec3 zenith = skyColor * vec3(0.86, 0.94, 1.1);
+    vec3 sky = mix(fogColor, zenith, 1.0 - exp(-max(h, 0.0) * 7.0));
+#if CELESTIAL_EFFECTS == 1
+    // a soft halo around the sun, warm when it is low
+    float toSun = sat01(dot(viewDir, normalize(sunPosition)));
+    vec3 halo = mix(vec3(1.0, 0.95, 0.85), PF.scatterColor, twilightFactor());
+    sky += halo * pow(toSun, 12.0) * 0.18 * dayFactor() * SCATTERING_STRENGTH;
+    sky += PF.scatterColor * twilightFactor() * pow(toSun, 3.0) * 0.12 * (1.0 - smoothstep(0.0, 0.4, h)) * SCATTERING_STRENGTH;
+#endif
+    return sky;
 }
 
 // --- octahedral normal packing (for the water/reflection buffer) ----------------------------------------------------

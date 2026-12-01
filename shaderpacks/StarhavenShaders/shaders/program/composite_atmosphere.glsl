@@ -39,7 +39,6 @@ uniform mat4 gbufferModelViewInverse;
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 uniform vec3 cameraPosition;
-uniform vec3 fogColor;
 uniform float far;
 uniform float blindness;
 uniform float darknessFactor;
@@ -166,7 +165,7 @@ void main() {
         // ------------------------------------------------------ under water: deep, tinted, but readable
         // the game's water fog colour (biome water, already dimmed with depth and time) blended with the profile's
         vec3 gameWater = decodeScene(displayToScene(fogColor));
-        vec3 waterFog = mix(PF.waterColor * (0.3 + 0.7 * day), gameWater, 0.7);
+        vec3 waterFog = mix(PF.waterColor * (0.3 + 0.7 * day), gameWater * 0.75, 0.5);
         waterFog = max(waterFog, PF.waterColor * 0.25 + 0.003 * MIN_LIGHT);
         float density = PF.waterDensity / WATER_CLARITY;
         float d = isSky ? 400.0 : dist;
@@ -176,7 +175,7 @@ void main() {
         color += lightShafts(playerDir, min(d, 40.0), jitter, density * 0.6, PF.waterColor * 2.5) * VOLUMETRIC_STRENGTH * day;
 #endif
     } else {
-        vec3 gameFog = decodeScene(displayToScene(fogColor));
+        vec3 gameFog = decodeScene(displayToScene(PF.overworldSky > 0.5 ? overworldSky(viewDir) : fogColor));
         // ------------------------------------------------------ atmospheric fog and scattering
 #if ATMOSPHERE == 1
         if (PF.fogDensity > 0.0 && isSurface) {

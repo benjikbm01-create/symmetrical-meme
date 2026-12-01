@@ -55,8 +55,8 @@ void main() {
 
 uniform sampler2D gtexture;
 uniform vec3 cameraPosition;
-uniform vec3 fogColor;
-uniform vec3 skyColor;
+uniform float fogStart;
+uniform float fogEnd;
 
 in vec2 texcoord;
 in vec2 lmcoord;
@@ -65,9 +65,10 @@ in vec3 viewPos;
 in vec3 viewNormal;
 flat in int blockId;
 
-/* RENDERTARGETS: 0,4 */
+/* RENDERTARGETS: 0,4,1 */
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out vec4 outWater;
+layout(location = 2) out vec4 outData;
 
 // Height-field slope of a few crossing swells (world xz, blocks). Returns d(height)/dx, d(height)/dz.
 vec2 waveSlope(vec2 p, float t) {
@@ -92,7 +93,8 @@ vec3 reflectedSky(vec3 R, float skyAccess) {
     vec3 up = normalize(upPosition);
     float h = dot(R, up);
     vec3 zenith = PF.overworldSky > 0.5 ? skyColor : mix(fogColor, skyColor, 0.5) * 0.6;
-    vec3 sky = mix(fogColor, zenith, smoothstep(0.0, 0.55, h));
+    // stylized: even grazing reflections lean towards the zenith colour, so far water stays blue, not white
+    vec3 sky = mix(fogColor, zenith, smoothstep(-0.15, 0.3, h));
     vec3 scene = decodeScene(displayToScene(sky));
     return scene * skyAccess;
 }
@@ -164,7 +166,7 @@ void main() {
         vec3 R = reflect(V, n);
         float cosV = sat01(dot(-V, n));
         float fresnel = 0.03 + 0.97 * pow(1.0 - cosV, 5.0);
-        fresnel *= reflectivity;
+        fresnel = min(fresnel, 0.6) * reflectivity;
         vec3 refl = reflectedSky(R, light.y * light.y);
         // a sharp, stylized glint of the sun / moon on the surface
         float glint = pow(sat01(dot(R, normalize(shadowLightPosition))), isWater ? 320.0 : 90.0);
@@ -178,6 +180,14 @@ void main() {
     outColor = vec4(encodeScene(color), alpha);
     // reflection buffer: normal, "water" mask for screen-space reflections, opaque so it replaces what was behind
     outWater = vec4(encodeNormal(n), isWater ? 1.0 : 0.0, 1.0);
+    // surface data for the composite pass (the game's fog at this point), replacing what lies behind
+    vec3 fogPos = mat3(gbufferModelViewInverse) * viewPos;
+    float fogDist = max(length(fogPos.xz), abs(fogPos.y));
+    float gameFog = fogEnd > fogStart ? smoothstep(fogStart, fogEnd, fogDist) : 0.0;
+#if PROGRAM_KIND == KIND_HAND_WATER
+    gameFog = 0.0;
+#endif
+    outData = vec4(gameFog, light.y, 0.0, 1.0);
 }
 
 #endif

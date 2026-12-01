@@ -31,8 +31,6 @@ void main() {
 
 uniform sampler2D gtexture;
 uniform int renderStage;
-uniform vec3 fogColor;
-uniform vec3 skyColor;
 uniform mat4 gbufferProjectionInverse;
 uniform float viewWidth;
 uniform float viewHeight;
@@ -55,17 +53,7 @@ void main() {
         vec4 ndc = vec4(gl_FragCoord.xy / vec2(viewWidth, viewHeight) * 2.0 - 1.0, 1.0, 1.0);
         vec4 vp = gbufferProjectionInverse * ndc;
         vec3 dir = normalize(vp.xyz / vp.w);
-        float h = dot(dir, normalize(upPosition));
-        vec3 zenith = skyColor * vec3(0.88, 0.94, 1.08);
-        vec3 horizon = fogColor;
-        vec3 sky = mix(horizon, zenith, pow(smoothstep(-0.05, 0.5, h), 0.6));
-#if CELESTIAL_EFFECTS == 1
-        // a soft halo around the sun, warm when it is low
-        float toSun = sat01(dot(dir, normalize(sunPosition)));
-        vec3 halo = mix(vec3(1.0, 0.95, 0.85), PF.scatterColor, twilightFactor());
-        sky += halo * pow(toSun, 12.0) * 0.18 * dayFactor() * SCATTERING_STRENGTH;
-        sky += PF.scatterColor * twilightFactor() * pow(toSun, 3.0) * 0.12 * (1.0 - smoothstep(0.0, 0.4, h)) * SCATTERING_STRENGTH;
-#endif
+        vec3 sky = overworldSky(dir);
         c.rgb = sky;
         c.a = 1.0;
     }

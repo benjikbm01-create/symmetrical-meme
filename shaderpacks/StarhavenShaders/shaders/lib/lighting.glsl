@@ -66,7 +66,7 @@ vec3 shade(Surface s, float shadow) {
     vec3 base = vec3(floorLight) * mix(vec3(0.85, 0.9, 1.0), vec3(1.0), sky) * aoA;
 
     vec3 color = s.albedo * (direct + ambient + block + base);
-    color += s.albedo * s.emission * 2.0 * EMISSIVE_STRENGTH;
+    color += s.albedo * s.emission * 2.4 * EMISSIVE_STRENGTH;
     return color;
 }
 
