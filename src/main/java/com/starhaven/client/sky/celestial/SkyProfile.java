@@ -27,7 +27,8 @@ public record SkyProfile(
     @Nullable Meteors meteors,
     @Nullable Aurora aurora,
     float seasonTilt,
-    @Nullable float[] stormColor
+    @Nullable float[] stormColor,
+    @Nullable Lightning lightning
 ) {
 
     /** Sky colours: zenith and horizon by day and by night, and the glow around a low sun. */
@@ -62,6 +63,15 @@ public record SkyProfile(
     public record Meteors(float perMinute, int showerEvery, float showerFactor, float[] color) {}
 
     public record Aurora(float chance, float alpha, float azimuth, float spread, float height, float[] tint, int period) {}
+
+    /**
+     * Stage 6F: lightning inside a storm deck (Tempest). While the renderer's storm condition is above zero, flashes come
+     * {@code perMinute} times a minute at full storm (deterministic from the game time, so every player sees the same
+     * flash): the cloud deck lights up around the flash's azimuth ({@code flash} = brightness of the dome glow), the
+     * high clouds brighten by {@code cloudLight}, and {@code bolts} forked bolts (0..3) are drawn from the cloud base
+     * to the horizon. {@code keepClouds}: how much of the cloud layer a storm leaves visible (0 = hides it, as dust).
+     */
+    public record Lightning(float perMinute, float[] color, float flash, float cloudLight, int bolts, float keepClouds) {}
 
     // ------------------------------------------------------------------ parsing
 
@@ -104,8 +114,14 @@ public record SkyProfile(
             aurora = new Aurora(f(a, "chance", 0.3f), f(a, "alpha", 0.6f), f(a, "azimuth", 0), f(a, "spread", 140), f(a, "height", 30),
                 col(a, "tint", "#ffffff"), i(a, "period_days", 3));
         }
+        Lightning lightning = null;
+        if (o.has("lightning")) {
+            JsonObject l = o.getAsJsonObject("lightning");
+            lightning = new Lightning(f(l, "per_minute", 10), col(l, "color", "#d8e4ff"), f(l, "flash", 0.5f), f(l, "cloud_light", 0.8f),
+                i(l, "bolts", 1), f(l, "keep_clouds", 0.8f));
+        }
         return new SkyProfile(name, gradient, stars, band, nebulae, sun, bodies, meteors, aurora, f(o, "season_tilt", 0),
-            o.has("storm_color") ? hex(o.get("storm_color").getAsString()) : null);
+            o.has("storm_color") ? hex(o.get("storm_color").getAsString()) : null, lightning);
     }
 
     private static Clouds clouds(JsonObject c) {

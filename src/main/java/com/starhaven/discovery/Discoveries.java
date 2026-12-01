@@ -59,13 +59,17 @@ public final class Discoveries {
             case "neridia" -> com.starhaven.halcyon.HalcyonItems.BRINEBLOOM;
             case "aetheris" -> com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL;
             case "vulkar" -> com.starhaven.halcyon.HalcyonItems.EMBERBLOOM;
+            // Stage 6F: Obsidian
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianScience.creatureIcon(sp.planet());
             default -> ModItems.OCEAN_SAMPLES;
         };
     }
 
     public static final List<Discovery> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(IRON, COPPER, COAL,
         REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE, WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE,
-        MARS_ICE, FERRIC_CLAY), CREATURES.stream()).toList();
+        MARS_ICE, FERRIC_CLAY), java.util.stream.Stream.concat(CREATURES.stream(),
+        // Stage 6F: Obsidian scan targets
+        com.starhaven.obsidian.ObsidianScience.DISCOVERIES.stream())).toList();
 
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {

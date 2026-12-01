@@ -352,5 +352,8 @@ public final class FabricatorRecipes {
             p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 2), p(Items.IRON_INGOT, 4), p(Items.FURNACE, 1), p(ModItems.CIRCUIT_BOARD, 1));
         add("habitat_insulation_fibre", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, null,
             p(com.starhaven.halcyon.HalcyonItems.THREADLEAF_FIBRE, 6), p(ModItems.STRUCTURAL_PANEL, 2));
+
+        // ---- Stage 6F: the Obsidian system (com.starhaven.obsidian.ObsidianScience) ----
+        com.starhaven.obsidian.ObsidianScience.recipes(ALL);
     }
 }

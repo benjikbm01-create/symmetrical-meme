@@ -154,6 +154,10 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         if (k == Planets.NERIDIA_KEY) return 1.2;
         if (k == Planets.VIRIDIA_KEY) return 0.9;
         if (k == Planets.VULKAR_KEY) return 0.8;
+        // Stage 6F: Obsidian. Tempest's gales are second only to Aetheris (and its storms add more).
+        if (k == com.starhaven.obsidian.ObsidianPlanets.TEMPEST_KEY) return 1.8;
+        if (k == com.starhaven.obsidian.ObsidianPlanets.FERRUS_KEY) return 0.4;
+        if (k == com.starhaven.obsidian.ObsidianPlanets.INFERNUM_KEY) return 1.0;
         return 0;
     }
 
@@ -176,6 +180,9 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         double gust = 0.65 + 0.35 * Math.sin(t) * Math.sin(t * 0.37 + 1.3);
         double storm = 1 + 2.5 * com.starhaven.mars.MarsWeather.intensity(level);
         if (level.isThundering()) storm = Math.max(storm, 1.8);
+        if (level.dimension() == com.starhaven.obsidian.ObsidianPlanets.TEMPEST_KEY) {
+            storm = Math.max(storm, 1 + 1.2 * com.starhaven.obsidian.TempestStorms.intensity(level.getGameTime()));
+        }
         else if (level.isRaining() && level.dimension() == net.minecraft.world.level.Level.OVERWORLD) storm = Math.max(storm, 1.3);
         long out = Math.round(14 * density * height * gust * storm);
         set(out, storm > 1.2 ? "wind_storm" : height < 1 ? "wind_low" : "wind_on", (int) Math.round(height * 100));

@@ -18,28 +18,28 @@ public final class CreatureAnimations {
 
     private CreatureAnimations() {}
 
-    static float phase(Mob e, float partial) {
+    public static float phase(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.swimPhaseO, a.swimPhase);
     }
 
-    static float amount(Mob e, float partial) {
+    public static float amount(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.swimAmountO, a.swimAmount);
     }
 
-    static float bend(Mob e, float partial) {
+    public static float bend(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.bendO, a.bend);
     }
 
-    static float display(Mob e, float partial) {
+    public static float display(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.glowO, a.glow);
     }
 
     /** How far into its rest pose (perched, curled, buried) it is: 0..1. */
-    static float rest(Mob e, float partial) {
+    public static float rest(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.restO, a.rest);
     }
@@ -70,6 +70,9 @@ public final class CreatureAnimations {
         if (sp == HalcyonSpecies.SHARDWING) return 0.65f + 0.35f * Mth.sin(age * 0.15f + id);
         if (sp == HalcyonSpecies.CINDER_SKINK) return 0.65f + 0.15f * Mth.sin(age * 0.07f + id) + 0.3f * display(e, partial);
         if (sp == HalcyonSpecies.ASH_DELVER) return (0.6f + 0.2f * Mth.sin(age * 0.05f + id)) * (1 - 0.7f * rest(e, partial));
+        // Stage 6F: Obsidian species (client.obsidian.ObsidianAnimations)
+        Float obsidian = com.starhaven.client.obsidian.ObsidianAnimations.glow(sp, e, partial, age);
+        if (obsidian != null) return obsidian;
         return 1;
     }
 

@@ -92,7 +92,10 @@ public final class Planets {
     /** Order matters: the first six index the Stage 1–3 fuel and distance tables. */
     public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT,
         MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS,
-        HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR);
+        HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR,
+        // ---- Stage 6F: the Obsidian system (com.starhaven.obsidian.ObsidianPlanets) ----
+        com.starhaven.obsidian.ObsidianPlanets.OBSIDIAN_ORBIT, com.starhaven.obsidian.ObsidianPlanets.FERRUS,
+        com.starhaven.obsidian.ObsidianPlanets.TEMPEST, com.starhaven.obsidian.ObsidianPlanets.INFERNUM);
 
     private Planets() {}
 
@@ -217,6 +220,8 @@ public final class Planets {
             case "neridia" -> 440;
             case "aetheris" -> 90;     // low gravity, launch from an island edge
             case "vulkar" -> 300;
+            // Stage 6F: Obsidian (ObsidianPlanets.climb)
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.climb(p.id());
             default -> 200;
         };
     }
@@ -238,6 +243,8 @@ public final class Planets {
             case "neridia" -> 120;
             case "aetheris" -> 60;
             case "vulkar" -> 170;
+            // Stage 6F: Obsidian (ObsidianPlanets.descent)
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.descent(p.id());
             default -> 150;
         };
     }
@@ -275,6 +282,8 @@ public final class Planets {
             case "viridia" -> 150_000_000;
             case "neridia" -> 195_000_000;
             case "aetheris" -> 314_000_000;
+            // Stage 6F: Obsidian's worlds from their star
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.starDistanceKm(body);
             default -> 0;
         };
     }

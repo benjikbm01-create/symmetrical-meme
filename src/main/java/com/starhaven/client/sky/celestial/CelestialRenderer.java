@@ -125,7 +125,13 @@ public final class CelestialRenderer {
             skyFade = p.gradient() != null && !b.anchor().equals("below") ? daylight : 0f;
             if (alpha > 0.01f) drawBody(b, ticks, alpha, q);
         }
-        if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) drawClouds(p.gradient(), ticks, daylight, storm);
+        float flash = p.lightning() != null && storm > 0 ? Lightning.flash(p.lightning(), ticks, storm) : 0;
+        if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) {
+            float cloudStorm = p.lightning() != null ? storm * (1 - p.lightning().keepClouds()) : storm;
+            drawClouds(p.gradient(), ticks, daylight, cloudStorm, flash * (p.lightning() != null ? p.lightning().cloudLight() : 0),
+                p.lightning() != null ? p.lightning().color() : null);
+        }
+        if (flash > 0.01f) Lightning.draw(p.lightning(), ticks, flash, view);
         if (p.aurora() != null && q.effects) drawAurora(p.aurora(), day, ticks, (1 - daylight) * clear);
         if (p.meteors() != null && q.effects) Meteors.draw(p.meteors(), ticks, day, (1 - daylight) * clear, view);
 
@@ -529,9 +535,9 @@ public final class CelestialRenderer {
 
     // ================================================================== high clouds
 
-    private static void drawClouds(SkyProfile.Gradient g, double ticks, float daylight, float storm) {
+    private static void drawClouds(SkyProfile.Gradient g, double ticks, float daylight, float storm, float lit, float[] litColor) {
         SkyProfile.Clouds c = g.clouds();
-        float alpha = c.alpha() * (0.25f + 0.75f * daylight) * (1 - storm);
+        float alpha = c.alpha() * (0.25f + 0.75f * daylight) * (1 - storm) + (litColor != null ? lit * 0.35f : 0);
         if (alpha < 0.01f) return;
         prepare(c.texture());
         RenderSystem.defaultBlendFunc();
@@ -540,6 +546,10 @@ public final class CelestialRenderer {
         float set = sunsetFactor(sun.y);
         float lightLevel = 0.3f + 0.7f * daylight;
         float[] tint = mix(c.tint(), g.sunsetGlow(), set * 0.35f);
+        if (litColor != null && lit > 0) {                      // Stage 6F: a lightning flash lights the deck from inside
+            tint = mix(tint, litColor, Mth.clamp(lit, 0, 1));
+            lightLevel = Math.min(1.6f, lightLevel + lit);
+        }
         float scroll = (float) (ticks * c.speed());
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         float[] el = {5, 10, 18, 30, 45, 65, 90};

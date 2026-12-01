@@ -2109,6 +2109,11 @@ BUILDERS = [build_frostglint, build_ventshell, build_lantern_bell, build_ribbonj
             build_cloudbell, build_shardwing, build_cinder_skink, build_ash_delver]
 
 
+# ---- Stage 6F: the Obsidian system's species (tools/art/creatures_obsidian.py) ----
+import creatures_obsidian  # noqa: E402
+creatures_obsidian.extend(sys.modules[__name__])
+
+
 def main(only=None):
     os.makedirs(TEX_DIR, exist_ok=True)
     built = []

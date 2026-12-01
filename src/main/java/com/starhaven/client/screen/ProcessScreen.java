@@ -86,7 +86,15 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(3), menu.data(4)), x + 12, y + 86, UiTheme.TEXT_DIM, false);
     }
 
+    /**
+     * Stage 6: process machines of the star-system packages register their text key and status list here from their
+     * client entrypoint (e.g. the Deep Drill), instead of another branch below.
+     */
+    public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String> KEYS = new java.util.HashMap<>();
+    public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String[]> STATUS_LISTS = new java.util.HashMap<>();
+
     private String stage3Key() {
+        if (KEYS.containsKey(menu.getType())) return KEYS.get(menu.getType());
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return "water_extractor";
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return "atmospheric_processor";
         if (menu.getType() == ModMenus.FUEL_CELL) return "fuel_cell_generator";
@@ -103,6 +111,7 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
     }
 
     private String[] stage3Statuses() {
+        if (STATUS_LISTS.containsKey(menu.getType())) return STATUS_LISTS.get(menu.getType());
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return com.starhaven.machine.WaterExtractorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return com.starhaven.machine.AtmosphericProcessorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ASTEROID_DRILL) return com.starhaven.destination.AsteroidDrillBlockEntity.STATUSES;

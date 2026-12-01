@@ -90,6 +90,15 @@ public final class WorldOres {
         ore("aetheris", "aetheris", Mineral.DIAMOND, HalcyonBlocks.SKYSTONE);
         ore("vulkar", "vulkar", Mineral.GOLD, HalcyonBlocks.VULKAR_BASALT);
         ore("vulkar", "vulkar", Mineral.REDSTONE, HalcyonBlocks.VULKAR_BASALT);
+        // ---- Stage 6F: the Obsidian system (tab "starhaven:obsidian") ----
+        ore("ferrus", "ferrus", Mineral.IRON, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("ferrus", "ferrus", Mineral.COPPER, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("ferrus", "ferrus", Mineral.GOLD, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("tempest", "tempest", Mineral.REDSTONE, com.starhaven.obsidian.ObsidianBlocks.TEMPEST_STONE);
+        ore("tempest", "tempest", Mineral.COPPER, com.starhaven.obsidian.ObsidianBlocks.TEMPEST_STONE);
+        ore("infernum", "infernum", Mineral.GOLD, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
+        ore("infernum", "infernum", Mineral.DIAMOND, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
+        ore("infernum", "infernum", Mineral.REDSTONE, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
     }
 
     private WorldOres() {}
@@ -108,14 +117,27 @@ public final class WorldOres {
         ALL.add(new Ore(world, id, mineral, host, block, item, halcyon));
     }
 
-    /** Registers the creative tab entries (each ore beside its host stone). Called once, after the Halcyon content. */
+    /**
+     * The creative tab of an ore: the tab named after its star system when that system has one (Halcyon; Stage 6:
+     * Obsidian...), otherwise the main tab.
+     */
+    public static String tab(Ore ore) {
+        if (ore.halcyon()) return "halcyon";
+        String system = Planets.byId(ore.world()).map(Planet::system).orElse("");
+        return OWN_TABS.contains(system) ? system : "main";
+    }
+
+    /** Star systems with their own creative tab (each registers it as {@code starhaven:<system>}). */
+    private static final java.util.Set<String> OWN_TABS = java.util.Set.of("halcyon", "obsidian");
+
+    /** Registers the creative tab entries (each ore beside its host stone). Called once, after the systems' content. */
     public static void init() {
-        for (boolean halcyon : new boolean[] {false, true}) {
-            ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Starhaven.id(halcyon ? "halcyon" : "main"));
+        for (String name : java.util.stream.Stream.concat(java.util.stream.Stream.of("main"), OWN_TABS.stream()).toList()) {
+            ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Starhaven.id(name));
             ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
                 for (int i = ORES.size() - 1; i >= 0; i--) {      // backwards: each world's ores stay in table order
                     Ore ore = ORES.get(i);
-                    if (ore.halcyon() == halcyon) entries.addAfter(ore.host().asItem(), ore.item());
+                    if (tab(ore).equals(name)) entries.addAfter(ore.host().asItem(), ore.item());
                 }
             });
         }

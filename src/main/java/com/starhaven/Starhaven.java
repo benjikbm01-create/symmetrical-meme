@@ -47,6 +47,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.destination.DestinationSites.init();
         com.starhaven.destination.DestinationFeatures.init();
         com.starhaven.halcyon.HalcyonContent.init();
+        com.starhaven.obsidian.ObsidianContent.init();   // Stage 6F
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();
