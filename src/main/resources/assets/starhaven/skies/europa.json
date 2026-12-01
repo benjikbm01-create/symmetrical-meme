@@ -1,0 +1,27 @@
+{
+  "_comment": "Europa: a black airless sky with crisp stars and a faint cold glow along the icy horizon. Jupiter hangs huge and motionless high overhead, waxing and waning through its phases every day; Io races past and disappears behind it, Ganymede drifts slowly.",
+  "gradient": {
+    "day_zenith": "#020309",
+    "day_horizon": "#0c1220",
+    "night_zenith": "#010104",
+    "night_horizon": "#060912",
+    "sunset_glow": "#18202e",
+    "sunset_size": 22,
+    "sunset_horizon": "#0e1522",
+    "haze_height": 10
+  },
+  "stars": {"count": 10000, "brightness": 1.0, "day_visibility": 0.9, "size": 1.0, "twinkle": 0.02, "seed": 331},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.9, "width": 26, "arc": 230, "tilt": 55, "yaw": 20},
+  "nebulae": [
+    {"texture": "nebula_teal", "azimuth": 40, "elevation": 30, "size": 40, "roll": 15, "alpha": 0.4}
+  ],
+  "sun": {"size": 3.0, "color": "#fff4e6", "glow": 24, "glow_alpha": 0.75},
+  "bodies": [
+    {"name": "jupiter", "texture": "px_jupiter", "anchor": "local", "azimuth": 200, "elevation": 58, "size": 38,
+     "spin_period": 30000, "axial_tilt": -55, "atmosphere": "#f2dcb4", "atmosphere_strength": 0.5, "ambient": 0.02},
+    {"name": "io", "texture": "px_io", "anchor": "orbit", "azimuth": 200, "period": 9000, "phase": 0.3,
+     "path_tilt": 30, "size": 2.4, "spin_period": 9000, "ambient": 0.03},
+    {"name": "ganymede", "texture": "px_ganymede", "anchor": "orbit", "azimuth": 260, "period": 40000, "phase": 0.7,
+     "path_tilt": -15, "size": 1.8, "spin_period": 40000, "ambient": 0.03}
+  ]
+}

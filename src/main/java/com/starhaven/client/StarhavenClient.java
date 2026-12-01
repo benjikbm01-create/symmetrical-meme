@@ -57,6 +57,7 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.METHANE_HARVESTER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.LIQUID_METHANE, RenderType.translucent());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.LAB_BENCH, ModBlocks.EQUIPMENT_RACK, ModBlocks.SURVEY_BEACON,
             ModBlocks.VEHICLE_CHARGING_PAD, ModBlocks.SHELTER_CORE, ModBlocks.GARAGE_CONSOLE);
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register((state, level, pos, tint) ->

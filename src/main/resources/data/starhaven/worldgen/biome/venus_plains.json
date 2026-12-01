@@ -12,7 +12,8 @@
       "min_delay": 200,
       "max_delay": 900,
       "replace_current_music": true
-    }
+    },
+    "ambient_sound": "starhaven:venus.wind"
   },
   "spawners": {},
   "spawn_costs": {},

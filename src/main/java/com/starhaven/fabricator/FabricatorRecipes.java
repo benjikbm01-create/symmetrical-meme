@@ -270,5 +270,22 @@ public final class FabricatorRecipes {
             p(ModItems.TITANIUM_INGOT, 4), p(ModItems.FUEL_TANK, 1), p(ModItems.CIRCUIT_BOARD, 2), p(Items.BUCKET, 1));
         add("large_oxygen_storage_tank_iridium", Category.ELECTRONICS, ModItems.LARGE_OXYGEN_STORAGE_TANK, 2, rings,
             p(ModItems.IRIDIUM_INGOT, 2), p(ModItems.OXYGEN_STORAGE_TANK, 2), p(ModItems.RING_ICE, 4));
+        // the Selkie Submersible and its upgrades
+        add("selkie_submersible_kit", Category.VEHICLES, ModItems.SELKIE_SUBMERSIBLE_KIT, 1, pressure,
+            p(ModItems.TITANIUM_INGOT, 12), p(ModItems.PRESSURE_CERAMIC, 4), p(Items.GLASS, 6), p(ModItems.CIRCUIT_BOARD, 4), p(ModItems.BATTERY, 1));
+        add("sub_pressure_hull", Category.VEHICLES, ModItems.SUB_PRESSURE_HULL, 1, pressure,
+            p(ModItems.PRESSURE_CERAMIC, 6), p(ModItems.IRIDIUM_INGOT, 2));
+        add("sub_battery_cell", Category.VEHICLES, ModItems.SUB_BATTERY_CELL, 1, ocean,
+            p(ModItems.BATTERY, 2), p(ModItems.TITANIUM_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        add("sub_oxygen_tank", Category.VEHICLES, ModItems.SUB_OXYGEN_TANK, 1, ocean,
+            p(ModItems.HIGH_CAPACITY_OXYGEN_TANK, 1), p(ModItems.TITANIUM_INGOT, 2));
+        add("sub_cargo_pod", Category.VEHICLES, ModItems.SUB_CARGO_POD, 1, ocean,
+            p(ModItems.TITANIUM_INGOT, 4), p(net.minecraft.world.item.Items.CHEST, 2));
+        add("sub_floodlights", Category.VEHICLES, ModItems.SUB_FLOODLIGHTS, 1, ocean,
+            p(Items.GLOWSTONE_DUST, 4), p(Items.GLASS, 2), p(ModItems.TITANIUM_INGOT, 1));
+        add("sub_sonar", Category.VEHICLES, ModItems.SUB_SONAR, 1, ocean,
+            p(ModItems.VENT_MINERALS, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 4));
+        add("sub_efficient_thrusters", Category.VEHICLES, ModItems.SUB_EFFICIENT_THRUSTERS, 1, ocean,
+            p(ModItems.IRIDIUM_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 2));
     }
 }

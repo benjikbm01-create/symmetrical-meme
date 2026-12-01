@@ -254,5 +254,125 @@
         "stream": true
       }
     ]
+  },
+  "oxygen.refill": {
+    "subtitle": "subtitles.starhaven.oxygen.refill",
+    "sounds": [
+      "starhaven:sfx/oxygen_refill"
+    ]
+  },
+  "oxygen.hiss_leak": {
+    "subtitle": "subtitles.starhaven.oxygen.hiss_leak",
+    "sounds": [
+      "starhaven:sfx/oxygen_hiss_leak"
+    ]
+  },
+  "geyser.burst": {
+    "subtitle": "subtitles.starhaven.geyser.burst",
+    "sounds": [
+      "starhaven:sfx/geyser_burst"
+    ]
+  },
+  "drill.asteroid": {
+    "subtitle": "subtitles.starhaven.drill.asteroid",
+    "sounds": [
+      "starhaven:sfx/drill_asteroid"
+    ]
+  },
+  "submarine.motor": {
+    "subtitle": "subtitles.starhaven.submarine.motor",
+    "sounds": [
+      "starhaven:sfx/submarine_motor"
+    ]
+  },
+  "submarine.sonar": {
+    "subtitle": "subtitles.starhaven.submarine.sonar",
+    "sounds": [
+      "starhaven:sfx/submarine_sonar"
+    ]
+  },
+  "venus.wind": {
+    "subtitle": "subtitles.starhaven.venus.wind",
+    "sounds": [
+      "starhaven:sfx/venus_wind"
+    ]
+  },
+  "europa.ice_creak": {
+    "subtitle": "subtitles.starhaven.europa.ice_creak",
+    "sounds": [
+      "starhaven:sfx/europa_ice_creak"
+    ]
+  },
+  "music.mercury": {
+    "sounds": [
+      {
+        "name": "starhaven:music/quicksilver",
+        "stream": true
+      }
+    ]
+  },
+  "music.venus": {
+    "sounds": [
+      {
+        "name": "starhaven:music/sulphur_veil",
+        "stream": true
+      }
+    ]
+  },
+  "music.asteroid_belt": {
+    "sounds": [
+      {
+        "name": "starhaven:music/drift_field",
+        "stream": true
+      }
+    ]
+  },
+  "music.jupiter": {
+    "sounds": [
+      {
+        "name": "starhaven:music/banded_giant",
+        "stream": true
+      }
+    ]
+  },
+  "music.europa": {
+    "sounds": [
+      {
+        "name": "starhaven:music/glass_shell",
+        "stream": true
+      }
+    ]
+  },
+  "music.europa_ocean": {
+    "sounds": [
+      {
+        "name": "starhaven:music/under_the_ice",
+        "stream": true
+      }
+    ]
+  },
+  "music.saturn": {
+    "sounds": [
+      {
+        "name": "starhaven:music/ringlight",
+        "stream": true
+      }
+    ]
+  },
+  "music.titan": {
+    "sounds": [
+      {
+        "name": "starhaven:music/amber_haze",
+        "stream": true
+      }
+    ]
+  },
+  "music.enceladus": {
+    "sounds": [
+      {
+        "name": "starhaven:music/snowlight",
+        "stream": true
+      }
+    ]
   }
 }

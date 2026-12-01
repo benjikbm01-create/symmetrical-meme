@@ -12,6 +12,10 @@
       "min_delay": 200,
       "max_delay": 900,
       "replace_current_music": true
+    },
+    "additions_sound": {
+      "sound": "starhaven:europa.ice_creak",
+      "tick_chance": 0.0008
     }
   },
   "spawners": {},

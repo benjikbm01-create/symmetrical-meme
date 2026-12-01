@@ -1,13 +1,11 @@
 {
   "type": "starhaven:saturn_orbit",
   "generator": {
-    "type": "minecraft:flat",
-    "settings": {
-      "biome": "starhaven:saturn_orbit",
-      "layers": [],
-      "lakes": false,
-      "features": true,
-      "structure_overrides": []
+    "type": "minecraft:noise",
+    "settings": "starhaven:orbit_void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:saturn_orbit"
     }
   }
 }

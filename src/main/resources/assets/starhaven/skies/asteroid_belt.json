@@ -1,0 +1,26 @@
+{
+  "_comment": "Asteroid belt: deep black space with the densest starfield, the full galactic band and three nebulae; a small distant Sun; Jupiter a tiny banded disc; and rocks of every size (dark carbon chunks and glinting metal ones) drifting slowly across the sky, tumbling as they go.",
+  "stars": {"count": 15000, "brightness": 1.0, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.03, "seed": 211},
+  "galaxy": {"texture": "galaxy_band", "alpha": 1.0, "width": 30, "arc": 260, "tilt": 35, "yaw": 140},
+  "sun": {"size": 2.6, "color": "#fff4e4", "glow": 22, "glow_alpha": 0.7},
+  "nebulae": [
+    {"texture": "nebula_teal", "azimuth": 20, "elevation": 40, "size": 50, "roll": 20, "alpha": 0.6},
+    {"texture": "nebula_violet", "azimuth": 150, "elevation": 25, "size": 56, "roll": -30, "alpha": 0.55},
+    {"texture": "nebula_rose", "azimuth": 270, "elevation": 55, "size": 40, "roll": 60, "alpha": 0.45}
+  ],
+  "bodies": [
+    {"name": "jupiter", "texture": "px_jupiter", "anchor": "local", "azimuth": 125, "elevation": 22, "size": 2.0, "spin_period": 8000, "axial_tilt": 3, "ambient": 0.04},
+    {"name": "boulder", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 30, "period": 220000, "phase": 0.08, "path_tilt": 48, "size": 14, "spin_period": 9000, "axial_tilt": 55, "tint": "#e6dccd", "ambient": 0.16},
+    {"name": "rock_a", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 70, "period": 90000, "phase": 0.03, "path_tilt": 12, "size": 5.5, "spin_period": 3000, "axial_tilt": 40, "tint": "#d8ccbc", "ambient": 0.16},
+    {"name": "rock_b", "texture": "px_asteroid_metal", "anchor": "orbit", "azimuth": 200, "period": 52000, "phase": 0.42, "path_tilt": -20, "size": 3.2, "spin_period": 1800, "axial_tilt": 70, "ambient": 0.12},
+    {"name": "rock_c", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 100, "period": -40000, "phase": 0.72, "path_tilt": 35, "size": 2.2, "spin_period": 1200, "axial_tilt": 20, "tint": "#b8b0a6", "ambient": 0.12},
+    {"name": "rock_d", "texture": "px_asteroid_metal", "anchor": "orbit", "azimuth": 330, "period": 30000, "phase": 0.2, "path_tilt": -40, "size": 1.4, "spin_period": 900, "axial_tilt": 10, "ambient": 0.12},
+    {"name": "rock_e", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 250, "period": -26000, "phase": 0.55, "path_tilt": 8, "size": 1.0, "spin_period": 700, "axial_tilt": 60, "tint": "#c9b8a8", "ambient": 0.12},
+    {"name": "rock_f", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 160, "period": 64000, "phase": 0.9, "path_tilt": -60, "size": 1.7, "spin_period": 2200, "axial_tilt": 35, "tint": "#a89f98", "ambient": 0.12},
+    {"name": "rock_g", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 300, "period": 150000, "phase": 0.35, "path_tilt": 25, "size": 9.0, "spin_period": 6000, "axial_tilt": 15, "tint": "#cfc4b6", "ambient": 0.16},
+    {"name": "rock_h", "texture": "px_asteroid_metal", "anchor": "orbit", "azimuth": 15, "period": -70000, "phase": 0.62, "path_tilt": -28, "size": 2.6, "spin_period": 2600, "axial_tilt": 50, "tint": "#e8eef4", "ambient": 0.12},
+    {"name": "rock_i", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 120, "period": 36000, "phase": 0.15, "path_tilt": 62, "size": 1.2, "spin_period": 800, "axial_tilt": 75, "tint": "#bfb3a4", "ambient": 0.12},
+    {"name": "rock_j", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 220, "period": 110000, "phase": 0.8, "path_tilt": -12, "size": 3.8, "spin_period": 4200, "axial_tilt": 30, "tint": "#d2c6b8", "ambient": 0.12},
+    {"name": "rock_k", "texture": "px_asteroid", "anchor": "orbit", "azimuth": 80, "period": -48000, "phase": 0.33, "path_tilt": -50, "size": 0.8, "spin_period": 500, "axial_tilt": 5, "tint": "#b0a69c", "ambient": 0.12}
+  ]
+}

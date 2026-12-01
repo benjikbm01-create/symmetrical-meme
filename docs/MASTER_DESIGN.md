@@ -22,7 +22,7 @@ oxygen generator** → breathe inside, refill tanks → refuel (lunar ice → fu
 ### Systems
 | System | Design (Stage 1) |
 |---|---|
-| Oxygen | Spacesuit (4 pieces) has a 45 s built-in supply; Oxygen Tanks in your inventory add 90 s each (High-Capacity 180 s). Breathable places (Earth, a pressurised habitat, the shuttle cockpit) refill them. HUD bar with seconds; warnings at 30 s and 10 s; vacuum without a suit or with empty tanks damages you, with a message saying why. |
+| Oxygen | *(Superseded in Stage 4 by finite oxygen, see below.)* Spacesuit (4 pieces) has a 45 s built-in supply; Oxygen Tanks in your inventory add 90 s each (High-Capacity 180 s). Breathable places (Earth, a pressurised habitat, the shuttle cockpit) refill them. HUD bar with seconds; warnings at 30 s and 10 s; vacuum without a suit or with empty tanks damages you, with a message saying why. |
 | Fabricator | One block, categories (Tools, Equipment, Electronics, Habitat, Survival, Spacecraft). Lists every recipe with ingredients you have/miss, a description and unlock conditions; crafts straight from your inventory. |
 | Scanner & PDA | Hold right-click on a block/creature for ~1.5 s to scan. Discoveries fill the PDA (also: survival guide, blueprints, planets, navigation). A few discoveries unlock optional better recipes. |
 | Power | Solar panels (sunlight × planet factor), batteries, consumers. Everything that touches forms one grid (habitat hulls and power cables conduct). Every power block shows generation / use / storage. |
@@ -79,5 +79,20 @@ optional.
 Future planets add a profile: gradient, clouds, stars, galaxy, nebulae, sun colour, any number of planets/moons with
 rings, clouds, atmospheres and night lights, meteors, auroras and a storm tint.
 
+## Stage 4 — the solar system (✅ implemented, see PROGRESS.md; 4G deferred)
+Finite oxygen everywhere, then eight new places reached with long-range upgrades and research, each with its own
+terrain, hazard, resource, abandoned site and sky.
+| System | Design |
+|---|---|
+| Oxygen | Counted in O₂ units (1 unit = 1 second of breathing) and only ever moved: suits (5/10/20 min with Oxygen Reserve / Advanced Life Support), tanks, ship cabins (Skylark/Kestrel 60 min, Wayfarer 180 min), rover 30, exosuit 20, submersible 40. Made only by an Oxygen Generator (water + power; on Earth it compresses air) or a vessel's electrolyser (water + energy). Oxygen networks (hull, pipes, tanks, docks, charging pads) carry it; an Oxygen Distributor fills a habitat; a Suit Refill Station fills suits. Server-authoritative, configurable per server, synced to clients. |
+| Data | Every saved store carries a data version; old worlds convert once, with `[migrate]` log lines (players keep their fraction of air, at least half; old craft get half a reservoir). |
+| Destinations | Mercury (heat, ice in shadowed valleys), Venus (pressure, acid, lava fissures), the asteroid belt (floating rocks, iridium), Jupiter orbit (radiation belts), Europa (ice shell over a global ocean with vents), Saturn orbit (rings), Titan (methane lakes, haze, methane fuel), Enceladus (geysers). Each has an abandoned site with a research sample. |
+| Routes | Fuel by log-distance between orbits; Thermal Shielding (inner planets), Deep-Space Drive (Jupiter, Saturn), Radiation Shielding (Jupiter system), Pressure Hull + Heat Shield (Venus surface). Staging through the belt or a giant's orbit. Navigation has a solar-system map. |
+| Habitats | Plating per module: Insulation (hot/cold worlds), Radiation Lining (Jupiter system), Pressure Plating (Venus, under water). Airlocks pump out water. |
+| Vehicles | Selkie Submersible: 3-D movement through water, battery, air, cargo, headlights, seven upgrades (battery, air, pressure hull, cargo, floodlights, sonar, efficient thrusters), rated depth. |
+| Machines | Asteroid Drill (iridium), Methane Harvester (Titan fuel). |
+| Skies | Pixel-art profiles for every new place (huge Sun on Mercury, Jupiter over Europa, the rings, Saturn over Titan's haze). |
+
 ## Later stages (🛠, not started)
-New planets and systems, food needs, more habitat modules (lab, vehicle bay), alien flora.
+4G: Uranus, Neptune, Triton, Pluto. Stage 4.5 (audio) and 4.6 (shaders) only when the user starts them. Food needs,
+more habitat modules (lab, vehicle bay), alien flora.

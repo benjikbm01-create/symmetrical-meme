@@ -75,6 +75,20 @@ loom {
             runDir 'build/selftest'
             source sourceSets.gametest
         }
+        selftestMigr {
+            server()
+            name 'Migration check: phase 6 checks on a copy of an older world (build/selftest-migr)'
+            vmArg '-Dstarhaven.selftest=phase6'
+            runDir 'build/selftest-migr'
+            source sourceSets.gametest
+        }
+        selftest7 {
+            server()
+            name 'SelfTest phase 7 (Stage 4 grand tour, fresh world)'
+            vmArg '-Dstarhaven.selftest=phase7'
+            runDir 'build/selftest7'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()
@@ -124,4 +138,13 @@ tasks.register('prodClientCompat', net.fabricmc.loom.task.prod.ClientProductionR
     mods.from(remapJar)
     mods.from(fileTree('build/compat') { include '*.jar' })
     programArgs.addAll('--quickPlaySingleplayer', 'compat', '--width', '1280', '--height', '720')
+}
+
+// Joins a dedicated server on localhost:25599 with the production JAR (migration and multiplayer tests).
+// -PjoinName=Pilot1 picks the offline player name.
+tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(fileTree('build/compat') { include 'fabric-api.jar' })
+    programArgs.addAll('--quickPlayMultiplayer', 'localhost:25599', '--username', project.findProperty('joinName') ?: 'Pilot1',
+        '--width', '1280', '--height', '720')
 }

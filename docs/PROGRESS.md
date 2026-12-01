@@ -1,6 +1,6 @@
 # Progress
 
-Version **0.3.5-stage3.5** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3). ✅ = implemented and exercised by a test in `TESTING.md`;
+Version **0.4.0-stage4** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3, Stage 3.5: 0.3.5-stage3.5). ✅ = implemented and exercised by a test in `TESTING.md`;
 🛠 = planned, not in the game.
 
 ## Checkpoints
@@ -130,13 +130,70 @@ sneak-right-click to pick the target).
 | No "experimental settings" warning for worlds whose only experimental content is Starhaven's dimensions | ✅ |
 | Sodium compatible (tested); Iris renders the skies in a production client without a shader pack (tested) | ✅ |
 
+## Stage 4 (0.4.0-stage4) — the solar system
+| | Checkpoint | State |
+|---|---|---|
+| 4A | Audit; client/server separation checked (no client class in common code); data versions on every store, one-time migrations, world version record and downgrade warning; server config synced to clients; power-grid rebuild energy fix; fuel-cell off-by-one fix | ✅ |
+| 4B | Finite oxygen: O₂ units; generator (water + power, Earth air intake), storage tanks, distributor, refill station, pipes; ship/vessel/vehicle reservoirs; suit tiers 5/10/20 min; oxygen candle; migration of old saves; HUD supply line | ✅ |
+| 4C | Mercury (craters, scarps, shadowed valleys with ice, hollows, heat, a huge Sun) and Venus (overcast, tessera, shield volcanoes, lava fissures, sulfur, pressure, acid, heat, ambient wind) | ✅ |
+| 4D | Asteroid belt: floating carbon/metal/ice asteroids, near-zero gravity, iridium, Asteroid Drill, prospector camps | ✅ |
+| 4E | Jupiter orbit (stations, radiation belts, derelict station); Europa (ice plains, double ridges, chaos, cracks, ice caves, ocean, sea floor, vents, flooded lab); Selkie Submersible; underwater habitats | ✅ / see TESTING for what ran in a real client |
+| 4F | Saturn orbit (rings, ring ice, buoy); Titan (haze, dunes, methane lakes, Methane Harvester → fuel); Enceladus (ice, tiger stripes, geysers, observatory) | ✅ |
+| 4G | Uranus, Neptune, Triton, Pluto | 🛠 deferred (quality first; see NEXT_STEPS) |
+| 4H | Ship upgrades (thermal, radiation, pressure hull, deep-space drive, oxygen tanks), route requirements, staging, habitat plating (insulation, radiation, pressure), 9 research topics, solar-system navigation map, 11 advancements, music for every place | ✅ |
+| 4I | GameTests, real-server grand tour, migration of a Stage 3.5 world, production dedicated server, screenshots | see TESTING.md |
+
+**New blocks**: Oxygen Pipe · Oxygen Storage Tank · Large Oxygen Storage Tank · Oxygen Distributor · Suit Refill
+Station · Asteroid Drill · Methane Harvester · Mercurian Regolith/Rock · Hollows Crust · Impact Glass · Venusian
+Regolith/Basalt · Sulfur Crust · Tessera Rock · Carbonaceous Rock · Nickel-Iron · Iridium Ore · Asteroid Ice · Europan
+Ice/Frost · Chaos Ice · Ocean Silt · Vent Rock · Hydrothermal Vent · Vent Sulfide Ore · Ring Ice · Tholin Sand · Titan
+Bedrock Ice · Ice Pebbles · Liquid Methane (no item) · Enceladus Snow/Ice · Tiger-Stripe Ice · Geyser Vent.
+
+**New items**: Oxygen Candle · Suit Modules: Advanced Life Support, Pressure Layer · Ship Upgrades: Oxygen Tanks,
+Thermal Shielding, Radiation Shielding, Pressure Hull, Deep-Space Drive · Raw Iridium · Iridium Ingot · Sulfur ·
+Pressure Ceramic · Vent Minerals · eight research samples (Thermal Survey Data, Probe Telemetry, Mining Survey Log,
+Magnetosphere Data, Ocean Samples, Ring Particle Data, Hydrocarbon Samples, Plume Crystal) · Habitat Insulation /
+Radiation Lining / Pressure Plating · Selkie Submersible Kit · Packed Selkie Submersible · seven submersible upgrades.
+
+**New places**: Mercury, Venus, the asteroid belt, Jupiter orbit, Europa (+ its ocean), Saturn orbit, Titan, Enceladus.
+
+**Research** (sample → unlocks): Extreme Environments (Thermal Survey Data → Pressure Layer, Pressure Hull, Insulation) ·
+Pressure Engineering (Probe Telemetry → Pressure Ceramic, Pressure Plating, Submersible) · Asteroid Mining (Mining
+Survey Log → Asteroid Drill) · Deep-Space Propulsion (2 Raw Iridium → Deep-Space Drive, Radiation Shielding) · Jovian
+Radiation (Magnetosphere Data → Radiation Lining) · Oceanography (Ocean Samples → submersible upgrades) · Ring Dynamics
+(Ring Particle Data → iridium-wound storage tanks) · Hydrocarbon Chemistry (Hydrocarbon Samples → Methane Harvester) ·
+Cryogenics (Plume Crystal → Advanced Life Support).
+
+**Progression**: Mars → Thermal Shielding (Martian ceramics) → Mercury → Extreme Environments → Pressure Hull (needs
+iridium from the belt) → Venus → Pressure Engineering → the Submersible. Mars orbit → asteroid belt (Kestrel range) →
+iridium → Deep-Space Drive + Radiation Shielding → Jupiter orbit → Europa and its ocean; → Saturn orbit → Titan (fuel)
+and Enceladus (Cryogenics → the 20-minute suit).
+
+### Resource audit (every Stage 4 item obtainable in Survival)
+| Item | Source |
+|---|---|
+| Raw Iridium | Iridium Ore in metallic asteroids (pickaxe, iron tier), or an Asteroid Drill |
+| Sulfur | Sulfur Crust on Venus (surface patches and in basalt) |
+| Pressure Ceramic | Fabricator (ceramic composite from Mars clay + sulfur + Venus basalt) |
+| Vent Minerals | Vent Sulfide Ore around Europa's hydrothermal vents |
+| Research samples | Terminal of each destination's abandoned site (one per 320-block cell, always one near the origin) |
+| Ice Crystals | Asteroid Ice, Ring Ice, Polar Ice in Mercury's valleys (plus the Moon and Mars) |
+| Fuel Canisters | Methane Harvester on Titan (as well as the Stage 1–3 refineries and the Atmospheric Processor) |
+| Oxygen | Oxygen Generators (water + power; Earth: air + power), Wayfarer electrolyser, Oxygen Candles (crafted) |
+| Upgrades, modules, machines, kits | Fabricator blueprints (research-gated as listed above) |
+
 ## Known limitations
 - Sounds in vacuum are not muffled.
 - Moon craters follow a fixed layout, identical in every world (not seeded).
 - No camera shake or countdown on launch.
 - The Moon shares Earth's day/night cycle (solar panels stop at night; batteries carry you through); orbits are
   always sunlit.
-- Destinations: Earth, Earth orbit, Moon, lunar orbit, Mars, Mars orbit.
+- Destinations: Earth, Earth orbit, Moon, lunar orbit, Mars, Mars orbit, Mercury, Venus, the asteroid belt, Jupiter
+  orbit, Europa, Saturn orbit, Titan, Enceladus. Uranus, Neptune, Triton and Pluto are not in the game.
+- Europa and the outer moons get almost no sunlight: bases there run on Fuel Cell Generators (fuel from Titan's
+  Methane Harvester or carried in); there is no thermal/vent generator.
+- Asteroids are generated as rounded rocks; ships "land" on the top of the nearest one (no zero-g docking to rocks).
+- Liquid methane is a still block, not a flowing fluid; you wade, you do not swim.
 - No Vehicle Bay habitat module (dropped, see DECISIONS 31): the garage is a Garage Console plus Charging Pads.
 - Vehicles are driven by the client (like boats); a lagging client can briefly see a vehicle stutter.
 - Martian days have the same length as Earth days.

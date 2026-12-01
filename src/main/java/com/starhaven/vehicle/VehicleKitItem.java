@@ -41,7 +41,7 @@ public class VehicleKitItem extends Item {
         }
         vehicle.setEnergy(vehicle.capacity() / 2);          // delivered half charged
         if (context.getPlayer() instanceof ServerPlayer sp) {
-            Hints.show(sp, vehicle.kind() == 0 ? "rover_kit" : "exosuit");
+            Hints.show(sp, vehicle.kind() == 0 ? "rover_kit" : vehicle.kind() == 2 ? "submersible_kit" : "exosuit");
             if (!sp.getAbilities().instabuild) stack.shrink(1);
         }
         return InteractionResult.CONSUME;

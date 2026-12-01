@@ -72,7 +72,7 @@ public class VehicleMenu extends AbstractContainerMenu {
             addSlot(new Slot(upgrades, i, UPGRADE_X + i * 20, UPGRADE_Y) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     VehicleUpgrade u = VehicleUpgrade.of(stack);
-                    if (!garage() || u == null || u.rover != (kind() == 0)) return false;
+                    if (!garage() || u == null || u.kind != kind()) return false;
                     for (int k = 0; k < VehicleEntity.UPGRADE_SLOTS; k++) {
                         if (k != getContainerSlot() && VehicleUpgrade.of(upgrades.getItem(k)) == u) return false;
                     }
@@ -119,7 +119,7 @@ public class VehicleMenu extends AbstractContainerMenu {
                     sp.displayClientMessage(Component.translatable("message.starhaven.pack_occupied").withStyle(ChatFormatting.GOLD), true);
                     return false;
                 }
-                ItemStack crate = PackedVehicleItem.pack(vehicle, vehicle.kind() == 0 ? ModItems.PACKED_ROVER : ModItems.PACKED_EXOSUIT);
+                ItemStack crate = PackedVehicleItem.pack(vehicle, vehicle.kind() == 0 ? ModItems.PACKED_ROVER : vehicle.kind() == 2 ? ModItems.PACKED_SUBMERSIBLE : ModItems.PACKED_EXOSUIT);
                 vehicle.discard();
                 if (!sp.getInventory().add(crate)) sp.drop(crate, false);
                 sp.displayClientMessage(Component.translatable("message.starhaven.vehicle_packed").withStyle(ChatFormatting.GREEN), false);

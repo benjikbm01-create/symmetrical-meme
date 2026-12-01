@@ -112,6 +112,38 @@ through glass only, head clearance). Glass is a separate model group drawn with 
 The celestial sphere turns once a day around the east–west axis; `season_tilt` swings the sun's path north and south
 over a 16-day cycle (the Moon's sky uses this for occasional eclipses of the Sun by the Earth).
 
+## Stage 4 packages
+| Package | Contents |
+|---|---|
+| `config` | `StarhavenConfig`: `config/starhaven.properties` (server balance, written with defaults, missing keys appended), synced to clients on join (`ModNetwork.Balance`). |
+| `data` | `DataVersions` (the `StarhavenDataVersion` field every store writes), `Migrations` (one-time player upgrade), `WorldInfo` (which versions opened the world; downgrade warning). |
+| `oxygen` | `OxygenNode` (blocks on a network), `OxygenGrid`/`OxygenGrids` (cached networks over the `oxygen_conductors` tag, like power), `OxygenReservoir` (ships, vehicles, vessels), `OxygenTransfers` (every conserving move), storage tank, distributor, refill station, pipe. |
+| `destination` | `WorldShapes` (density functions `world_height`, `europa_shell`, `asteroid_field`), `DestinationSites` (one site kind per place), `DestinationFeatures` (vent fields, geysers, ring debris), vent/geyser/liquid-methane blocks, asteroid drill, methane harvester. |
+| `client.destination` | `DestinationSkies` (registers every Stage 4 sky from its profile; haze effects for Venus/Titan), `DestinationEffects` (geyser plumes, injected into the common block through a hook). |
+
+### Oxygen flow
+Sources: `OxygenGeneratorBlockEntity` (water + power, Earth: air + power → its buffer), the Wayfarer's electrolyser
+(`Vessels.electrolyse`), Oxygen Candles. Each second an `OxygenGrid` moves generator buffers into storage tanks;
+consumers draw on demand (buffers first, then tanks): `OxygenDistributorBlockEntity` → `HabitatManager.addOxygen`
+(the only way into habitat air), `OxygenRefillStationBlockEntity` → suit/tanks/shelter packs, `DockingPortBlockEntity`
+→ docked ship or vessel, `ChargingPadBlockEntity` → parked vehicle. Breathing (`SurvivalTicker.breathe`, once a second):
+habitat air is drawn by `HabitatManager.tick`, vessel air by `Vessels.tick`, cockpit/cab air by the ticker from the
+craft (`Breathing.craft`), which also tops the suit up from it; in vacuum the suit and tanks are used. The HUD gets the
+current supply in the `Environment` packet.
+
+### Destinations
+`Planet` records carry `system`, `au` and `hazards`; `Planets.fuelCost/transitTicks/distanceKm` keep the Stage 1–3
+tables for the first six places and compute the rest (climb + log-distance transfer + descent). `Travel.routeProblem`
+explains what a route still needs (research, upgrades, range, heat shield). Hazards act in `SurvivalTicker`
+(`extremeTemperature`, `destinationHazards`, radiation belts) and `HabitatManager` (insulation doubles breathing on
+hot/cold worlds, unplated modules are crushed on Venus and under Europa's ocean). The navigation screen has a second,
+solar-system map with reachability and visited markers.
+
+### Vehicles
+`SubmersibleEntity` (kind 2) extends `VehicleEntity`: 3D thrust along the pilot's look in water, a rated depth on
+Europa, night vision from its lights, sonar pings, air kept for the pilot under water. `VehicleUpgrade.kind` selects
+which vehicle an upgrade fits.
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the

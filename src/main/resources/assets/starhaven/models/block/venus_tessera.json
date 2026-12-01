@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/venus_tessera_top",
+    "side": "starhaven:block/venus_tessera_side",
+    "bottom": "starhaven:block/venus_tessera_top"
+  }
+}

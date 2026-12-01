@@ -68,8 +68,10 @@ public final class StarhavenHud {
             case VEHICLE -> { label = Component.translatable("hud.starhaven.air.vehicle"); labelColor = UiTheme.GO; }
             case SHELTER -> { label = Component.translatable("hud.starhaven.air.shelter"); labelColor = UiTheme.GO; }
             default -> {
+                var dim = player.level().dimension();
                 label = Component.translatable(com.starhaven.world.Planets.isMars(player.level()) && !com.starhaven.world.Planets.isOrbit(player.level())
-                    ? "hud.starhaven.air.mars" : "hud.starhaven.air.vacuum");
+                    ? "hud.starhaven.air.mars" : dim.equals(com.starhaven.world.Planets.VENUS_KEY) ? "hud.starhaven.air.venus"
+                    : dim.equals(com.starhaven.world.Planets.TITAN_KEY) ? "hud.starhaven.air.titan" : "hud.starhaven.air.vacuum");
                 labelColor = UiTheme.ORANGE;
             }
         }

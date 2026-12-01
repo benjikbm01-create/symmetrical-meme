@@ -1,0 +1,22 @@
+{
+  "_comment": "Titan: a thick amber-orange haze dome with no stars; slow orange haze layers drift overhead, the Sun is only a faint warm smudge, and Saturn is a pale ghost with its rings hanging motionless in the haze. Methane storms tint everything a deeper amber.",
+  "gradient": {
+    "day_zenith": "#a65c1c",
+    "day_horizon": "#e2a250",
+    "night_zenith": "#0d0603",
+    "night_horizon": "#24150a",
+    "sunset_glow": "#c47432",
+    "sunset_size": 42,
+    "sunset_horizon": "#a05820",
+    "haze_height": 45,
+    "clouds": {"texture": "px_venus_cirrus", "alpha": 0.22, "tint": "#ffbf70", "speed": 0.00008, "scale": 2.6}
+  },
+  "stars": {"count": 200, "brightness": 0.0, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.0, "seed": 409},
+  "sun": {"size": 6, "color": "#6a4620", "glow": 50, "glow_alpha": 0.3},
+  "bodies": [
+    {"name": "saturn", "texture": "px_saturn_haze", "anchor": "local", "azimuth": 160, "elevation": 40, "size": 13,
+     "axial_tilt": 18, "tint": "#ffe0b0", "ambient": 0.55,
+     "rings": {"texture": "px_saturn_rings", "inner": 1.24, "outer": 2.33, "tilt": 0, "tint": "#ffd8a0", "alpha": 0.2}}
+  ],
+  "storm_color": "#b87428"
+}

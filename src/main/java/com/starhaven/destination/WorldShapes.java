@@ -183,8 +183,9 @@ public final class WorldShapes {
         double dunefield = smooth((a + 0.15) / 0.25) * smooth((0.55 - c) / 0.2);
         double d = Math.sin((x * 0.92 + z * 0.39) / 8.5 + b * 5);
         h += dunefield * 6 * Math.max(0, d) * Math.max(0, d);
-        double lake = smooth((-a - 0.3) / 0.15);
-        h -= lake * 10;
+        // lowlands hold the methane lakes (below the methane level, 62)
+        double lake = smooth((-a - 0.08) / 0.18);
+        h -= lake * 11;
         return h;
     }
 

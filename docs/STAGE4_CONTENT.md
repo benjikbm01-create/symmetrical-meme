@@ -102,7 +102,6 @@ Polar/shadowed-crater ice reuses `polar_ice`.
 | sulfur | Sulfur | bright yellow crystal shards |
 | pressure_ceramic | Pressure Ceramic | thick dark-cream ceramic disc with a black rim |
 | vent_minerals | Vent Minerals | gold/copper sulfide chimney fragment |
-| methane_canister | Methane Canister | white canister with an amber band and a flame icon (liquid methane from Titan) |
 | thermal_survey_data | Thermal Survey Data | data slate, white-hot chart (Mercury site) |
 | probe_telemetry | Probe Telemetry | scorched probe data cassette, amber (Venus site) |
 | mining_survey_log | Mining Survey Log | grey data slate with a pickaxe/asteroid icon (belt site) |

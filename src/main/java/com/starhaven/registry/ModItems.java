@@ -164,6 +164,18 @@ public final class ModItems {
     public static final Item PACKED_EXOSUIT = register("packed_exosuit", new com.starhaven.vehicle.PackedVehicleItem(
         () -> ModEntities.EXOSUIT, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item ROVER_BATTERY_CELL = vehicleUpgrade("rover_battery_cell");
+    // Stage 4: the Selkie Submersible
+    public static final Item SELKIE_SUBMERSIBLE_KIT = register("selkie_submersible_kit", new com.starhaven.vehicle.VehicleKitItem(
+        () -> ModEntities.SUBMERSIBLE, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final Item PACKED_SUBMERSIBLE = register("packed_submersible", new com.starhaven.vehicle.PackedVehicleItem(
+        () -> ModEntities.SUBMERSIBLE, new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
+    public static final Item SUB_BATTERY_CELL = vehicleUpgrade("sub_battery_cell");
+    public static final Item SUB_OXYGEN_TANK = vehicleUpgrade("sub_oxygen_tank");
+    public static final Item SUB_PRESSURE_HULL = vehicleUpgrade("sub_pressure_hull");
+    public static final Item SUB_CARGO_POD = vehicleUpgrade("sub_cargo_pod");
+    public static final Item SUB_FLOODLIGHTS = vehicleUpgrade("sub_floodlights");
+    public static final Item SUB_SONAR = vehicleUpgrade("sub_sonar");
+    public static final Item SUB_EFFICIENT_THRUSTERS = vehicleUpgrade("sub_efficient_thrusters");
     public static final Item ROVER_CARGO_RACK = vehicleUpgrade("rover_cargo_rack");
     public static final Item TORQUE_MOTORS = vehicleUpgrade("torque_motors");
     public static final Item ROVER_FLOODLIGHTS = vehicleUpgrade("rover_floodlights");

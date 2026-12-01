@@ -154,7 +154,7 @@ FAB = {
     'habitat_radiation_lining': 'Shields one habitat module from radiation belts.',
     'habitat_pressure_plating': 'Pressure-proofs one habitat module (Venus, underwater).',
     'asteroid_drill': 'Drills raw iridium (or iron) from metallic asteroids. 30 E/t.',
-    'methane_harvester': 'Turns Titan\'s methane lakes into Fuel Canisters. 25 E/t.',
+    'methane_harvester': 'Turns Titan\'s methane lakes into Fuel Canisters. 15 E/t.',
     'large_oxygen_storage_tank_iridium': 'Two Large Oxygen Storage Tanks, iridium-wound.',
 }
 for r, d in FAB.items():
@@ -213,7 +213,7 @@ for key, statuses in {
     'asteroid_drill': {'idle': 'Idle.', 'working': 'Drilling: %s iridium ore in reach.', 'no_ore': 'No metal here: place it on a metallic asteroid (4 around, 6 down).',
                        'no_power': 'No power (needs 30 E/t).', 'full': 'Output full: take the ore out.'},
     'methane_harvester': {'idle': 'Idle.', 'working': 'Pumping methane: %s canisters ready.', 'no_methane': 'No liquid methane within 3 blocks: build it on a lake shore.',
-                          'no_power': 'No power (needs 25 E/t).', 'full': 'Output full: take the canisters out.'},
+                          'no_power': 'No power (needs 15 E/t).', 'full': 'Output full: take the canisters out.'},
 }.items():
     for st, text in statuses.items():
         T[f'status.starhaven.{key}.{st}'] = text
@@ -258,6 +258,38 @@ for h, (title, text) in HINTS.items():
 # HUD air labels for the new worlds (vacuum label is reused; thick atmospheres get their own)
 T['hud.starhaven.air.venus'] = 'Crushing CO₂ — unbreathable'
 T['hud.starhaven.air.titan'] = 'Cold nitrogen haze — unbreathable'
+
+# the Selkie Submersible
+T['entity.starhaven.selkie_submersible'] = 'Selkie Submersible'
+T['item.starhaven.selkie_submersible_kit'] = 'Selkie Submersible Kit'
+T['item.starhaven.packed_submersible'] = 'Packed Selkie Submersible'
+SUB = {
+    'sub_battery_cell': ('Sub Battery Cell', '+50% battery'),
+    'sub_oxygen_tank': ('Sub Oxygen Tank', '+50% cabin air'),
+    'sub_pressure_hull': ('Sub Pressure Hull', 'Dives to any depth'),
+    'sub_cargo_pod': ('Sub Cargo Pod', '+9 cargo slots'),
+    'sub_floodlights': ('Sub Floodlights', 'Clear sight in the dark ocean'),
+    'sub_sonar': ('Sub Sonar', 'Pings vents, sites and ore'),
+    'sub_efficient_thrusters': ('Efficient Thrusters', 'A third less power, a little faster'),
+}
+for sid, (name, effect) in SUB.items():
+    T[f'item.starhaven.{sid}'] = name
+    T[f'vehicle_upgrade.starhaven.{sid}'] = effect
+    T[f'fabricator.starhaven.desc.{sid}'] = 'Submersible upgrade: ' + effect.lower() + '.'
+T['fabricator.starhaven.desc.selkie_submersible_kit'] = 'A one-person submersible for Europa\'s ocean. Place it in water.'
+T['tooltip.starhaven.submersible_upgrade'] = 'Fit at a Garage Console to a Selkie Submersible.'
+T['hud.starhaven.submersible_keys'] = 'W/S where you look · A/D slide · Space up · E screen · Shift leave'
+T['message.starhaven.sub_depth_limit'] = 'Hull at its rated depth: fit the Sub Pressure Hull to go deeper.'
+T['message.starhaven.sonar_nothing'] = 'Sonar: nothing within 48 m.'
+T['message.starhaven.sonar_vent'] = 'Sonar: hydrothermal vent %s m (%s)'
+T['message.starhaven.sonar_terminal'] = 'Sonar: an abandoned site %s m (%s)'
+T['message.starhaven.sonar_ore'] = 'Sonar: sulfide ore %s m (%s)'
+HINTS['submersible_kit'] = ('Selkie Submersible', 'Put it in water deep enough to float. Right-click to climb in.')
+HINTS['submersible'] = ('Diving', 'W/S go where you look (up and down too), A/D slide sideways, Space rises. E: the sub\'s screen (lights, battery, air, cargo). Sneak to climb out. The plain hull stops 30 blocks below Europa\'s ocean surface.')
+HINTS['submersible_out_of_water'] = ('Out of water', 'The Selkie only moves in water. Pack it at a Garage Console to move it over land.')
+for h, (title, text) in list(HINTS.items())[-3:]:
+    T[f'hint.starhaven.{h}.title'] = title
+    T[f'hint.starhaven.{h}.text'] = text
 
 # subtitles from the audio script
 if os.path.exists(SUBTITLES):

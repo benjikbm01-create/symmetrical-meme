@@ -46,7 +46,8 @@ public final class WorldInfo extends SavedData {
             return; // never lower the recorded version
         }
         if (info.fresh && info.dataVersion == DataVersions.LEGACY) {
-            Starhaven.LOG.info("[migrate] world opened by Starhaven {} (data version {}); older data is upgraded as it loads", modVersion, DataVersions.CURRENT);
+            Starhaven.LOG.info("[data] world now records Starhaven {} (data version {}); any older Starhaven data upgrades once as it loads",
+                modVersion, DataVersions.CURRENT);
         }
         String entry = modVersion + " (data " + DataVersions.CURRENT + ")";
         if (info.history.isEmpty() || !info.history.getString(info.history.size() - 1).equals(entry)) {

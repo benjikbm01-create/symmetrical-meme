@@ -139,10 +139,26 @@ public final class DestinationSites {
             if (orbit(kind)) {
                 y = 96 + Math.floorMod(site.x() * 7 + site.z() * 3, 40);
             } else if (kind == SiteKind.ABYSSAL) {
-                y = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, site.x(), site.z());
+                // the sea floor under the ice: down through the ice shell to the water, then through the water
+                BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos(site.x(), WorldShapes.EUROPA_SEA - 1, site.z());
+                while (p.getY() > level.getMinBuildHeight() + 4 && level.getFluidState(p).isEmpty()) p.move(0, -1, 0);
+                while (p.getY() > level.getMinBuildHeight() + 4 && !level.getFluidState(p).isEmpty()) p.move(0, -1, 0);
+                if (p.getY() <= level.getMinBuildHeight() + 4) return false;
+                y = p.getY() + 1;
             } else {
                 y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, site.x(), site.z());
-                if (y <= level.getMinBuildHeight() + 2) return false;   // the belt: no asteroid under this spot
+                if (y <= level.getMinBuildHeight() + 2) {
+                    if (kind != SiteKind.PROSPECTOR) return false;
+                    // no asteroid under this spot: the prospectors anchored their camp to a small rock of their own
+                    y = 110;
+                    BlockState rock = ModBlocks.ASTEROID_ROCK.defaultBlockState(), metal = ModBlocks.METALLIC_ASTEROID.defaultBlockState();
+                    for (int dx = -7; dx <= 7; dx++) for (int dy = -7; dy <= 0; dy++) for (int dz = -7; dz <= 7; dz++) {
+                        if (dx * dx + dy * dy * 1.6 + dz * dz <= 49) {
+                            level.setBlock(new BlockPos(site.x() + dx, y - 1 + dy, site.z() + dz),
+                                (dx + dz + dy) % 4 == 0 ? metal : rock, 2);
+                        }
+                    }
+                }
             }
             B b = new B(level, new BlockPos(site.x(), y, site.z()), site.facing(), context.random());
             switch (kind) {
@@ -156,7 +172,7 @@ public final class DestinationSites {
                 case PLUME -> plume(b);
                 default -> { return false; }
             }
-            Starhaven.LOG.debug("[sites] {} at {}", kind, b.o);
+            Starhaven.LOG.info("[sites] {} placed at {}", kind, b.o);
             return true;
         }
     }

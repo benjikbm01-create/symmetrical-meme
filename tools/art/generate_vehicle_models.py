@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Box models of the surface vehicles: Pathfinder Rover and Strider Exosuit (one geometry each, four outputs each).
+"""Box models of the vehicles you sit in: Pathfinder Rover, Strider Exosuit and Selkie Submersible (one geometry each,
+four outputs each).
 
 Run:  python3 tools/art/generate_vehicle_models.py
 
 Same pipeline as the spacecraft (imported from generate_ship_textures.py, which stays untouched): every vehicle is a
 tree of boxes in *ship space* (texels; x = port/left (+), y = up from the ground contact plane, z = aft (+) / nose (-)).
 From it this script packs the box-UV atlas, paints every texel by rule (no noise), paints the emissive layer, writes
-src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (LayerDefinitions rover() and exosuit()) and
-src/main/java/com/starhaven/vehicle/VehicleSeats.java, and renders previews into docs/art/vehicle_preview_<id>.png.
-Outputs: textures/entity/rover.png, rover_lights.png, exosuit.png, exosuit_lights.png (lights = emissive pass for
-RenderType.eyes, transparent elsewhere). Both cockpits are built with build_cockpit and must pass check_cockpit.
+src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (LayerDefinitions rover(), exosuit() and submarine())
+and src/main/java/com/starhaven/vehicle/VehicleSeats.java, and renders previews into docs/art/vehicle_preview_<id>.png
+(the submarine's sheet adds six perspective views from the pilot's eye, render_fp).
+Outputs: textures/entity/rover.png, rover_lights.png, exosuit.png, exosuit_lights.png, submarine.png,
+submarine_lights.png (lights = emissive pass for RenderType.eyes, transparent elsewhere). The rover and exosuit
+cockpits are built with build_cockpit, the submarine's glass bubble with build_bubble; all must pass check_cockpit.
 
 PART HIERARCHY AND ANIMATION AXES (Java model space: x = left, -y = up, -z = forward; angles are ModelPart radians;
 the renderer should call resetPose() on every part each frame and ADD its animation to the generated rest pose)
@@ -59,9 +62,26 @@ Exosuit (`VehicleGeometry.exosuit()`), top-level children of root:
                  arm_r (drill): drill_bit, pivot (0, 0, -11) in forearm_r, PartPose.ZERO; its axis is its local Z
                                (pointing forward along the forearm): spin with drill_bit.zRot += speed.
 
+Submarine (`VehicleGeometry.submarine()`), top-level children of root:
+  body       PartPose.ZERO. Chin with sonar window, cabin floor/walls/bulkhead, seat, dashboard and displays, side
+             console, O2 bottles, collar ring, hull, deck hatch, keel, sonar dome, tail and fin, pylons, thruster pods
+             and their ducts. Child sample_arm (pivot (-11.5, -5.5, -33)): folded sample arm on the starboard cheek,
+             fixed (may be swung with xRot). The eyes() pass of body lights the displays, console keys, sonar window
+             and dome, and the bulkhead status lamp.
+  glass      PartPose.ZERO. The chamfered bubble (front, brow, top, cheeks, shoulders, sides, corner facets):
+             translucent pass. Inner faces are nearly clear (alpha 26); outer faces are tinted with reflection bands.
+  propeller_left   pivot (15.5, -13, 16) = left (+x, port) duct centre; propeller_right pivot (-15.5, -13, 16).
+             Four pitched blades + hub inside the duct; spin with zRot (the thrust axis is Z). Blades reach 2.6
+             texels, the duct opening is 3, so any angle is clear.
+  lights     PartPose.ZERO. Two headlights in the chin (lens faces -z, centres (+-7, 6, -38) ship space), a red
+             port lamp and a green starboard lamp on the pod noses, a white stern light (faces +z).
+  Model extent: x +-19.5, y 0..31.2, z -41..31 texels (2.44 x 1.95 x 4.5 blocks); keel and sonar dome touch y = 0.
+
 Seats (VehicleSeats.java, blocks above the entity position / forward along its yaw = -ship z / 16):
   ROVER_UP 0.625, ROVER_FORWARD 0.875 (eye 1.645 above ground); EXOSUIT_UP 1.125, EXOSUIT_FORWARD 0.0625
-  (eye 2.145 above ground). Both pass check_cockpit (3.1 texels eye clearance).
+  (eye 2.145 above ground). Both pass check_cockpit (3.1 texels eye clearance). SUBMARINE_UP 0.375,
+  SUBMARINE_FORWARD 1.25 (eye 1.395 above the keel, 16 texels behind the bubble front): 3.9 texels clearance,
+  70% of the sphere around the eye clear (forward, both sides, down past the chin, up through the roof).
 """
 import math
 import os
@@ -889,6 +909,415 @@ def build_exosuit():
     return s
 
 
+# ============================================================================================ submarine
+
+# Glass bubble: a rounded box (outer surface) x +-SUB_X, sill..top, front..back, every edge chamfered by SUB_BEVEL.
+SUB_X, SUB_SILL, SUB_TOP, SUB_FRONT, SUB_BACK, SUB_BEVEL = 11, 9, 30, -36, -14, 5
+BUBBLE_C = np.array([0.0, 19.5, -25.0])    # inside the bubble: glass faces pointing away from it are the outside
+SUB_SEAT = (0, 6, -20)                     # seat surface under the pilot's hips (eye 22.32, 16 texels behind the glass)
+PROP_C = (15.5, 13.0, 16.0)                # left propeller hub (ship space); the right one mirrors x
+PROP_DUCT = 3.0                            # half the duct opening; blades reach 2.6
+SUB_CABIN = dict(sill=SUB_SILL, hatch_top=24, lamp_y=19)
+ICE_BLUE = [hexc('0f2c3a'), hexc('2b6f86'), hexc('5fb3c9'), hexc('a6e3ef'), hexc('e3fbff')]   # pale-blue accent
+
+
+def _euler_model(Rm):
+    """ModelPart angles (model radians, Rz * Ry * Rx) of a rotation matrix."""
+    ry = math.asin(max(-1.0, min(1.0, -Rm[2, 0])))
+    if abs(Rm[2, 0]) > 1 - 1e-9:                # gimbal lock (yaw +-90): put the whole remaining turn into x
+        rx, rz = math.atan2(-Rm[1, 2], Rm[1, 1]), 0.0
+    else:
+        rx = math.atan2(Rm[2, 1], Rm[2, 2])
+        rz = math.atan2(Rm[1, 0], Rm[0, 0])
+    assert np.allclose(gst.rot_matrix(rx, ry, rz), Rm, atol=1e-9), Rm
+    return rx, ry, rz
+
+
+def pane(s, parent, name, origin, e1, e2, size, mat, inward, thick=1, **tags):
+    """A box whose W x H face is the parallelogram origin + a*e1 + b*e2 (ship space, e1/e2 orthogonal unit vectors
+    after normalising), ``thick`` texels deep toward ``inward``. Used for the chamfered bubble and its collar."""
+    e1 = np.asarray(e1, float) / np.linalg.norm(e1)
+    e2 = np.asarray(e2, float) / np.linalg.norm(e2)
+    w, h = size
+    o = np.asarray(origin, float)
+    e3 = -np.cross(e1, e2)                     # box depth axis; det[e1 e2 e3] = -1 (ship space is model y-flipped)
+    if e3 @ np.asarray(inward, float) < 0:
+        o, e1, e3 = o + e1 * w, -e1, -e3
+    rx, ry, rz = _euler_model(FLIP @ np.stack([e1, e2, e3], 1))
+    rot = (-math.degrees(rx), math.degrees(ry), -math.degrees(rz))
+    return s.box(parent, name, (0, -h, 0), (w, h, thick), mat, pivot=tuple(float(v) for v in o), rot=rot, **tags)
+
+
+def build_bubble(s):
+    """The pilot's glass bubble (translucent 'glass' group) and the white collar ring where it meets the hull."""
+    X, sill, top, zf, zb, r = SUB_X, SUB_SILL, SUB_TOP, SUB_FRONT, SUB_BACK, SUB_BEVEL
+    yt, zt, xf = top - r, zf + r, X - r          # top of the upright faces, start of the side/top faces, front half-width
+    lb = int(math.floor(math.hypot(r, r)))      # chamfer pane width (7 of 7.07: a hairline gap, never an overlap)
+    G = 'glass'
+    pane(s, G, 'bubble_front', (-xf, sill, zf), (1, 0, 0), (0, 1, 0), (2 * xf, yt - sill), 'bubble', (0, 0, 1))
+    pane(s, G, 'bubble_top', (-xf, top, zt), (1, 0, 0), (0, 0, 1), (2 * xf, zb - zt), 'bubble', (0, -1, 0))
+    pane(s, G, 'bubble_brow', (-xf, yt, zf), (1, 0, 0), (0, 1, 1), (2 * xf, lb), 'bubble', (0, -1, 1))
+    for side in (1, -1):
+        pane(s, G, 'bubble_side', (side * X, sill, zt), (0, 0, 1), (0, 1, 0), (zb - zt, yt - sill), 'bubble', (-side, 0, 0))
+        pane(s, G, 'bubble_cheek', (side * xf, sill, zf), (side, 0, 1), (0, 1, 0), (lb, yt - sill), 'bubble',
+             (-side, 0, 1))
+        pane(s, G, 'bubble_shoulder', (side * xf, top, zt), (side, -1, 0), (0, 0, 1), (lb, zb - zt), 'bubble',
+             (-side, -1, 0))
+        # corner facet: the triangle between brow, cheek and shoulder, filled with strips parallel to its top edge
+        b = np.array([side * xf, top, zt], float)
+        cpt = np.array([side * X, yt, zt], float)
+        a = np.array([side * xf, yt, zf], float)
+        e_bc = (cpt - b) / np.linalg.norm(cpt - b)
+        mid = (b + cpt) / 2
+        h_dir = (a - mid) / np.linalg.norm(a - mid)
+        height, half = np.linalg.norm(a - mid), np.linalg.norm(cpt - b) / 2
+        for k in range(int(height)):
+            w = int(round(2 * half * (1 - (k + 0.6) / height)))
+            if w < 1:
+                break
+            pane(s, G, 'bubble_corner', mid + h_dir * k - e_bc * (w / 2), e_bc, h_dir, (w, 1), 'bubble',
+                 (-side, -1, 1))
+    # collar: a 2-texel white ring from the glass's inner surface to one texel outside it, at the back of the bubble
+    H = 'body'
+    s.box(H, 'collar', (-xf, top - 1, zb), (2 * xf, 2, 2), 'collar')
+    for side in (1, -1):
+        s.box(H, 'collar', (X - 2 if side > 0 else -X - 1, 2, zb), (3, yt - 2, 2), 'collar')
+        out = np.array([side, 1, 0]) / math.sqrt(2)
+        pane(s, H, 'collar', np.array([side * (xf - 0.5), top + 0.5, zb]) + out, (side, -1, 0), (0, 0, 1), (lb + 1, 2),
+             'collar', (-side, -1, 0), thick=2)
+
+
+def build_submarine():
+    """Selkie Submersible: a compact one-person submarine. A big chamfered glass bubble at the front (the pilot sits
+    low in it and sees ahead, to the sides, down past the chin and up through the roof), a white hull with a pale
+    ice-blue stripe, a white collar ring where bubble and hull meet, a dark ballast keel with a sonar dome under the
+    nose, two thruster pods on pylons with ducted propellers, two headlights in the chin, a folded sample arm on the
+    starboard cheek, a tail fin and stern light. Registration SL-06."""
+    s = Vehicle('submarine', 'Selkie Submersible')
+    body = s.top('body')
+    s.top('glass')
+    s.groups['hull'] = body
+    B = 'body'
+    sx, sy, sz = SUB_SEAT
+    f1 = 4                                       # cabin floor (top of the floor slab)
+    s.cockpit = {'seat': SUB_SEAT, 'eye': (sx, sy + gst.EYE_ABOVE_SEAT, sz),
+                 'cabin': ((-10, 10), (f1, SUB_TOP - 1), (SUB_FRONT + 1, SUB_BACK - 1))}
+    COCKPITS[s.key] = s.cockpit
+    CABINS['submarine'] = SUB_CABIN
+    build_bubble(s)
+    # --- cabin shell under the bubble: floor slab, low side walls up to the sill, chin, rear bulkhead
+    s.box(B, 'cabin_floor', (-SUB_X, 2, -31), (2 * SUB_X, f1 - 2, 17), 'cabin', ext='belly')
+    for side in (1, -1):
+        s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -31), (2, SUB_SILL - f1, 16), 'cabin', ext='hull')
+    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 6), 'cabin', ext='nose')
+    s.box(B, 'bulkhead', (-SUB_X, f1, SUB_BACK - 1), (2 * SUB_X, SUB_SILL - f1, 1), 'cabin', ext='hull')
+    s.box(B, 'bulkhead', (-10, SUB_SILL, SUB_BACK - 1), (20, 16, 1), 'cabin', ext='hull')
+    s.box(B, 'bulkhead', (-7.5, 25, SUB_BACK - 1), (15, 2, 1), 'cabin', ext='hull')
+    s.box(B, 'bulkhead', (-5.5, 27, SUB_BACK - 1), (11, 2, 1), 'cabin', ext='hull')
+    # --- cockpit furniture: seat, low dashboard on the chin with tilted displays, side consoles
+    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat')
+    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat')
+    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat')
+    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 4), 'dash')
+    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -31), rot=(35, 0, 0))
+    s.box(B, 'side_console', (-9, f1, sz - 8), (3, 5, 8), 'console')
+    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 6, 5), 'o2rack')
+    # --- hull: a white teardrop behind the collar (narrower than the ring), stepped down toward the tail
+    s.box(B, 'hull', (-10, 5, -13), (20, 19, 27), 'hull')
+    s.box(B, 'hull_low', (-9, 2, SUB_BACK), (18, 3, 28), 'belly')
+    s.box(B, 'hull_shoulder', (-8, 24, -13), (16, 2, 25), 'hull')
+    s.box(B, 'hull_deck', (-5, 26, -13), (10, 1, 21), 'hull')
+    s.box(B, 'hatch_handle', (-2, 27, -5), (4, 1, 1), 'handle')
+    s.box(B, 'antenna', (3, 27, 4), (1, 4, 1), 'antenna')
+    s.box(B, 'keel', (-4, 0, -14), (8, 2, 22), 'keel')
+    # --- tail: tapering stern, fin, stern cap
+    s.box(B, 'hull_aft', (-9, 6, 14), (18, 17, 6), 'hull')
+    s.box(B, 'tail', (-7, 8, 20), (14, 13, 5), 'hull')
+    s.box(B, 'tail_end', (-5, 10, 25), (10, 9, 3), 'hull')
+    s.box(B, 'stern_cap', (-3, 12, 28), (6, 5, 2), 'stern')
+    s.box(B, 'tail_fin', (-1, 23, 14), (2, 3, 12), 'fin')
+    s.box(B, 'tail_fin_low', (-1, 21, 20), (2, 2, 5), 'fin')
+    s.box(B, 'tail_fin_top', (-1, 26, 17), (2, 2, 8), 'fin')
+    # --- sonar dome under the nose
+    s.box(B, 'sonar_base', (-4, 1, -33), (8, 1, 6), 'sonar')
+    s.box(B, 'sonar_dome', (-3, 0, -32), (6, 1, 4), 'sonar')
+    # --- sample arm folded on the starboard cheek (fixed): shoulder drum, upper arm, forearm, two-finger claw
+    arm = s.frame(body, 'sample_arm', pivot=(-11.5, 5.5, -33), rot=(0, 0, 0))
+    s.box(arm, 'arm_shoulder', (-1, -1.5, -1.5), (2, 3, 3), 'joint')
+    s.box(arm, 'arm_upper', (-1.5, -1, -6), (2, 2, 5), 'armor')
+    s.box(arm, 'arm_elbow', (-2, -2.5, -7.5), (3, 3, 2), 'joint')
+    s.box(arm, 'arm_fore', (-1, -4.5, -7), (1, 3, 1), 'rod')
+    s.box(arm, 'arm_claw', (-1.5, -5.5, -8), (2, 1, 3), 'claw')
+    # --- thruster pods on pylons, open ducts at the back
+    px, py, pz = PROP_C
+    for side in (1, -1):
+        cx = side * px
+        s.box(B, 'pylon', (10 if side > 0 else -13, py - 1.5, 2), (3, 3, 8), 'pylon')
+        s.box(B, 'pod', (cx - 3, py - 3, 0), (6, 6, int(pz) - 4), 'pod')
+        s.box(B, 'pod_nose', (cx - 2, py - 2, -2), (4, 4, 2), 'pod_nose')
+        s.box(B, 'pod_tip', (cx - 1, py - 1, -3), (2, 2, 1), 'pod_nose')
+        for lo, size in (((-4, 3), (8, 1)), ((-4, -4), (8, 1)), ((-4, -3), (1, 6)), ((3, -3), (1, 6))):
+            s.box(B, 'duct', (cx + lo[0], py + lo[1], pz - 4), (size[0], size[1], 7), 'duct')
+    for side, tag in ((1, 'left'), (-1, 'right')):
+        prop = s.top(f'propeller_{tag}', pivot=(side * px, py, pz))
+        s.box(prop, 'prop_hub', (-1, -1, -1.5), (2, 2, 3), 'prop_hub')
+        s.box(prop, 'prop_cap', (-0.5, -0.5, 1.5), (1, 1, 1), 'prop_hub')
+        for k, (ang, size, lo) in enumerate(((25, (1, 5, 1), (-0.5, -2.5, -0.5)), (25, (5, 1, 1), (-2.5, -0.5, -0.5)))):
+            rot = (0, side * ang, 0) if k == 0 else (side * ang, 0, 0)       # pitched blades
+            s.box(prop, 'prop_blade', lo, size, 'blade', rot=rot)
+    # --- lights: headlights in the chin, port/starboard navigation lamps on the pod noses, white stern light
+    L = s.top('lights')
+    for side in (1, -1):
+        s.box(L, 'headlight', (5 if side > 0 else -9, 4, -38), (4, 4, 1), 'headlight')
+        s.box(L, 'nav_lamp', (side * px + (2 if side > 0 else -3), py - 0.5, -1), (1, 1, 1),
+              'nav_red' if side > 0 else 'nav_green')
+    s.box(L, 'stern_light', (-1, 13.5, 30), (2, 2, 1), 'stern_light')
+    s.paint = submarine_aware(paint_submarine)
+    s.preview_scale = 5
+    return s
+
+
+def sub_cabin_face(c):
+    """True when this texel's face looks into the bubble cabin (painted as the interior)."""
+    q = (c.p[0] + c.n[0] * 0.6, c.p[1] + c.n[1] * 0.6, c.p[2] + c.n[2] * 0.6)
+    ax = abs(q[0])
+    if not (ax < 10 and 4 - 0.01 <= q[1] < SUB_TOP - 1 and SUB_FRONT + 1 - 0.01 <= q[2] <= SUB_BACK - 1 + 0.01):
+        return False
+    return (ax - (SUB_X - SUB_BEVEL)) - (q[2] - SUB_FRONT) < -1.0      # inside the cheek chamfer
+
+
+def paint_bubble(c):
+    """Bubble glass: the inner faces (seen from the seat) are nearly clear; the outer faces carry a pale ice-blue tint
+    and two soft reflection bands across the upper front, so the bubble reads from outside."""
+    d = np.array(c.p) - BUBBLE_C
+    outer = float(np.dot(c.n, d)) > 0
+    if not outer:
+        return (130, 205, 225, 26), {}
+    x, y, z = c.p
+    k = y - z * 0.55 + x * 0.35                 # diagonal reflection bands (world space, continuous over panes)
+    if 41.5 <= k < 44 or 46 <= k < 47:
+        return (225, 250, 255, 150), {}
+    if c.n[1] > 0.7 or (c.n[1] > 0.3 and c.n[2] < -0.3):
+        return (175, 230, 245, 90), {}
+    return (140, 210, 232, 70), {}
+
+
+def submarine_aware(painter):
+    def paint(c):
+        if c.mat == 'bubble':
+            return paint_bubble(c)
+        r = paint_cockpit_part(c)
+        if r is not None:
+            return r
+        if sub_cabin_face(c):
+            em = {}
+            return paint_cabin_v(c, em), em
+        if c.mat == 'cabin':
+            saved = c.mat
+            c.mat = c.tags.get('ext', 'hull')
+            try:
+                return painter(c)
+            finally:
+                c.mat = saved
+        return painter(c)
+    return paint
+
+
+def paint_submarine(c):
+    m, x, y, z = c.mat, c.x, c.y, c.z
+    em = {}
+    side_x = c.side and abs(c.n[0]) > 0.7
+    outward = side_x and c.n[0] * x > 0
+
+    if m == 'hull':
+        col = metal(c, HULL, 3 if not c.bottom else 2)
+        if (c.side and abs(c.n[2]) < 0.7 or c.top) and hl(z) == 7:
+            col = HULL[2]                                   # panel seam
+        if outward:
+            if 17 <= y < 19:
+                col = ICE_BLUE[3] if hl(y) == 18 else ICE_BLUE[2]
+            elif hl(y) == 16:
+                col = TEAL[2]
+            elif hl(y) == 6:
+                col = HULL[2]
+            for zc in (-6.5, 1.5):                          # two portholes: dark rim, blue glass with a glint
+                r = math.hypot(y - 21.5, z - zc)
+                if r < 1.6:
+                    col = GLASS[3] if (y - 21.5) > 0.4 and (z - zc) < -0.4 else GLASS[1]
+                elif r < 2.5:
+                    col = STEEL_DARK[2]
+        if c.top:
+            if y > 26.5 and abs(x) < 5:                     # deck: entry hatch ring and a pale-blue walkway edge
+                r = math.hypot(x, z + 4)
+                if 3.0 <= r < 4.0:
+                    col = STEEL_DARK[2]
+                elif r < 3.0:
+                    col = HULL[2] if (hl(x) + hl(z)) % 2 else HULL[3]
+                elif hl(abs(x)) == 4:
+                    col = ICE_BLUE[2]
+            elif 24 < y < 26.5 and hl(abs(x)) == 7:
+                col = TEAL[2]
+        if c.facing(2, 1) and z > 19 and hl(y) == 9:        # stern faces: hazard band
+            col = hazard(c, a=hl(x), b=0, width=2)
+        return col, em
+
+    if m == 'belly':                                        # lower hull band: grey-white sides, graphite underside
+        if c.bottom:
+            return (TILE[0] if hl(x) % 5 == 0 or hl(z) % 5 == 0 else TILE[2]), em
+        col = metal(c, HULL, 2, bevel=False)
+        if hl(y) == 2:
+            col = HULL[1]
+        return col, em
+
+    if m == 'nose':                                         # the chin: headlight bezels, sonar window, stripe
+        col = metal(c, HULL, 3)
+        if c.facing(2, -1):
+            ax = abs(x)
+            if 4 <= ax < 10 and 3 <= y < 9:
+                col = STEEL_DARK[2] if (3 <= y < 4 or 8 <= y) or ax < 5 or ax >= 9 else STEEL_DARK[1]
+            elif ax < 3 and 4 <= y < 7:                     # forward sonar window
+                col = NAVY[2] if hl(y) != 5 else NAVY[3]
+                if hl(y) == 5 and abs(x) < 1:
+                    col = (90, 210, 235, 255)
+                    em['lights'] = (25, 80, 95, 255)
+            elif hl(y) == 2:
+                col = hazard(c, a=hl(x), b=0, width=2)
+            elif hl(y) == 8:
+                col = ICE_BLUE[2]
+        if c.top:
+            col = HULL[3] if hl(z) != -37 else HULL[4]
+        if outward:
+            if hl(y) == 8:
+                col = ICE_BLUE[2]
+            if hl(y) == 7:
+                col = TEAL[2]
+        return col, em
+
+    if m == 'tiles':                                        # underside: graphite plating
+        if c.bottom:
+            return (TILE[0] if hl(x) % 5 == 0 or hl(z) % 5 == 0 else TILE[2]), em
+        return (STEEL_DARK[1] if hl(z) % 4 == 0 else STEEL_DARK[2]), em
+
+    if m == 'keel':                                         # ballast keel: graphite with orange weight marks
+        col = metal(c, STEEL_DARK, 2)
+        if c.side and abs(c.n[0]) > 0.7 and hl(z) % 6 == 0:
+            col = ORANGE[2]
+        if c.bottom:
+            col = STEEL_DARK[1]
+        return col, em
+
+    if m == 'collar':
+        col = metal(c, HULL, 3, bevel=False)
+        if c.facing(2, -1):
+            col = HULL[4]
+        if c.facing(2, 1) or (c.side and abs(c.n[2]) < 0.7 and hl(z) == SUB_BACK + 1):
+            col = TEAL[2]
+        return col, em
+
+    if m == 'pod':
+        col = metal(c, HULL, 3 if not c.bottom else 2)
+        if c.side or c.top:
+            if hl(z) in (0, 1):
+                col = ICE_BLUE[3] if hl(z) == 0 else ICE_BLUE[2]
+            elif hl(z) == 2:
+                col = TEAL[2]
+        if outward and registration(c, '06', 3 if c.n[0] > 0 else -10, PROP_C[1] + 2):
+            col = NAVY[2]
+        if c.facing(2, 1):
+            col = STEEL_DARK[1]
+        return col, em
+    if m == 'pod_nose':
+        col = metal(c, STEEL_DARK, 3, bevel=False)
+        if c.facing(2, -1):
+            col = STEEL_DARK[1] if (c.i + c.j) % 2 == 0 else STEEL_DARK[2]   # intake grille
+        return col, em
+    if m == 'duct':
+        lip = hl(z) >= PROP_C[2] + 2
+        cxv = PROP_C[0] * (1 if x > 0 else -1)
+        facing_in = (c.side and ((abs(c.n[0]) > 0.7 and c.n[0] * (cxv - x) > 0) or
+                                 (abs(c.n[1]) > 0.7 and c.n[1] * (PROP_C[1] - y) > 0))) or \
+                    (c.top and y < PROP_C[1]) or (c.bottom and y > PROP_C[1])
+        if facing_in:
+            return (STEEL_DARK[1] if hl(z) % 2 else STEEL_DARK[2]), em
+        if c.facing(2, 1) or c.facing(2, -1):
+            return (ORANGE[2] if c.facing(2, 1) else STEEL_DARK[2]), em
+        col = metal(c, HULL, 3, bevel=False)
+        if lip:
+            col = ORANGE[2]
+        elif hl(z) == PROP_C[2] - 4:
+            col = HULL[2]
+        return col, em
+    if m == 'pylon':
+        return metal(c, STEEL_DARK, 2), em
+    if m == 'prop_hub':
+        if c.facing(2, 1):
+            return ORANGE[3], em
+        return (STEEL_DARK[3] if c.top else STEEL_DARK[2]), em
+    if m == 'blade':
+        tip = c.i in (0, c.fw - 1) if c.fw > 1 else c.j in (0, c.fh - 1)
+        if tip and max(c.fw, c.fh) > 2:
+            return ORANGE[3], em
+        return (STEEL[4] if (c.i + c.j) % 2 == 0 else STEEL[3]), em
+
+    if m == 'stern':
+        col = metal(c, STEEL_DARK, 3, bevel=False)
+        if c.facing(2, 1) and c.j in (0, c.fh - 1):
+            col = STEEL_DARK[1]
+        return col, em
+    if m == 'fin':
+        col = metal(c, HULL, 3, bevel=False)
+        if c.side and y >= 27:
+            col = ICE_BLUE[2]
+        if c.top or (c.facing(2, -1) and y < 27):
+            col = ORANGE[2] if c.top and y > 28 else HULL[4]
+        return col, em
+    if m == 'handle':
+        return (ORANGE[3] if c.top else ORANGE[2]), em
+    if m == 'antenna':
+        return (ORANGE[2] if c.j == 0 else STEEL[3]), em
+
+    if m == 'sonar':
+        col = NAVY[2] if not c.bottom else NAVY[1]
+        if c.bottom and c.fw <= 6 and 1 <= c.i < c.fw - 1 and 1 <= c.j < c.fh - 1:
+            col = (70, 190, 215, 255) if (c.i + c.j) % 2 == 0 else NAVY[3]
+            em['lights'] = (20, 70, 80, 255)
+        if c.side and c.fw > 6:
+            col = ICE_BLUE[1]
+        return col, em
+
+    if m == 'o2rack':                                       # oxygen bottles beside the seat (light blue O2 code)
+        col = STEEL_DARK[2]
+        if c.side and not c.facing(0, 1) and c.j not in (0,):
+            col = (116, 184, 244, 255) if c.i % 2 == 0 else (51, 132, 218, 255)
+        if c.top:
+            col = STEEL[3] if (c.i + c.j) % 2 == 0 else STEEL_DARK[3]
+        return col, em
+
+    if m == 'joint':
+        return joint(c, em), em
+    if m == 'armor':
+        col = metal(c, HULL, 3)
+        if c.side and c.j == c.fh - 1:
+            col = STEEL_DARK[2]
+        if c.side and abs(c.n[0]) > 0.7 and c.j == 0:
+            col = ORANGE[2]
+        return col, em
+    if m == 'rod':
+        return piston_rod(c), em
+    if m == 'claw':
+        return (STEEL[3] if c.top else (STEEL[2] if c.j % 2 else STEEL_DARK[3])), em
+
+    # lights group
+    if m == 'headlight':
+        return lens(c, em, WARM, GLOW_WARM, (2, -1)), em
+    if m in ('nav_red', 'nav_green'):
+        em['lights'] = gst.GLOW_RED if m == 'nav_red' else gst.GLOW_GREEN
+        return (SH_RED[3] if m == 'nav_red' else (107, 214, 107, 255)), em
+    if m == 'stern_light':
+        return lens(c, em, WARM, GLOW_WARM, (2, 1)), em
+    raise KeyError(m)
+
+
 # ============================================================================================ checks
 
 def ship_point(part, local_ship):
@@ -932,6 +1361,19 @@ def with_rot(part, d):
 # bounding box reaches back to z -9, but at the shoulder's height (y 25..32) the pillar itself lies in front of z -12.9
 # while the shoulder housing starts at z -12.
 gst.HIDDEN_COPLANAR.update({('pillar', 'shoulder'), ('pillar_2', 'shoulder_2')})
+# Submarine: the collar ring is five overlapping white boxes of one colour (top bar, side bars, chamfer bars), so their
+# shared front/back planes cannot show; the bulkhead's top corners and the bubble's chamfer panes meet at z -14, where
+# both faces look into the collar; the dashboard and the cheek panes both stand on the chin (bottom faces hidden).
+gst.HIDDEN_COPLANAR.update({(a, b) for a in ('collar', 'collar_2', 'collar_4') for b in ('collar_3', 'collar_5')} |
+                           {(a, b) for a in ('bulkhead_2', 'bulkhead_3', 'bulkhead_4')
+                            for b in ('bubble_shoulder', 'bubble_shoulder_2')} |
+                           {('dashboard', 'bubble_cheek'), ('dashboard', 'bubble_cheek_2')})
+
+
+def visible_warnings(v):
+    """coplanar_warnings without glass/glass pairs (the bubble panes' 1-texel edge faces meet at the chamfers; both
+    sides are the same translucent glass, so a tie cannot be seen)."""
+    return [w for w in coplanar_warnings(v) if not (w.startswith('bubble_') and ' / bubble_' in w)]
 
 
 def part_table(v):
@@ -982,6 +1424,46 @@ def check_animation(rover, exo):
     return out
 
 
+def _corners(v, names):
+    out = []
+    for cube in v.cubes():
+        if not any(anc.name in names for anc in _ancestors(cube.part)):
+            continue
+        M = cube.part.world_matrix()
+        o = np.array(cube.origin)
+        for dx in (0, cube.size[0]):
+            for dy in (0, cube.size[1]):
+                for dz in (0, cube.size[2]):
+                    w = M[:3, :3] @ (o + [dx, dy, dz]) + M[:3, 3]
+                    out.append((w[0], -w[1], w[2]))
+    return np.array(out)
+
+
+def check_submarine(sub):
+    """Propellers spin about their own Z axis inside the duct opening at every angle; the keel rests on y = 0."""
+    out = []
+    for tag, side in (('left', 1), ('right', -1)):
+        prop = sub.part(f'propeller_{tag}')
+        cx, cy, cz = side * PROP_C[0], PROP_C[1], PROP_C[2]
+        reach = 0.0
+        for deg in range(0, 360, 5):
+            old = with_rot(prop, (0, 0, math.radians(deg)))
+            pts = _corners(sub, (prop.name,))
+            prop.rot = old
+            reach = max(reach, float(np.max(np.maximum(np.abs(pts[:, 0] - cx), np.abs(pts[:, 1] - cy)))))
+            assert np.all(np.abs(pts[:, 2] - cz) < 3.0), 'propeller leaves its plane'
+        assert reach < PROP_DUCT - 0.2, f'propeller_{tag} reaches {reach:.2f}, duct opening {PROP_DUCT}'
+        out.append(f'submarine: propeller_{tag} hub ({cx}, {cy}, {cz}) spins with zRot, blade reach {reach:.2f} '
+                   f'< duct {PROP_DUCT}')
+    pts = _corners(sub, ('body', 'glass', 'lights', 'propeller_left', 'propeller_right'))
+    lo, hi = pts.min(0), pts.max(0)
+    assert abs(lo[1]) < 1e-6, lo
+    out.append(f'submarine: extent x {lo[0]:.1f}..{hi[0]:.1f}, y {lo[1]:.1f}..{hi[1]:.1f}, z {lo[2]:.1f}..{hi[2]:.1f} '
+               f'texels = {(hi[0] - lo[0]) / 16:.2f} wide, {(hi[1] - lo[1]) / 16:.2f} tall, '
+               f'{(hi[2] - lo[2]) / 16:.2f} long (blocks)')
+    return out
+
+
 # ============================================================================================ java output
 
 def write_java(vehicles):
@@ -995,7 +1477,8 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
- * Geometry of the surface vehicles: {{@link #rover()}} (Pathfinder Rover) and {{@link #exosuit()}} (Strider Exosuit).
+ * Geometry of the vehicles you sit in: {{@link #rover()}} (Pathfinder Rover), {{@link #exosuit()}} (Strider Exosuit) and
+ * {{@link #submarine()}} (Selkie Submersible).
  *
  * <p><b>GENERATED by {{@code tools/art/generate_vehicle_models.py}} — do not edit by hand.</b> The same script paints
  * the matching atlases ({{@code textures/entity/<id>.png}}) and emissive layers ({{@code <id>_lights.png}}), so change
@@ -1008,7 +1491,12 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  * <p>Exosuit groups: {{@code torso}}, {{@code glass}}, {{@code lights}}, {{@code leg_l}}/{{@code leg_r}} (hip →
  * {{@code knee_*}} → {{@code foot_*}}, all xRot; positive swings back), {{@code arm_l}} (→ {{@code forearm_l}} →
  * {{@code claw_top}}/{{@code claw_bottom}}) and {{@code arm_r}} (→ {{@code forearm_r}} → {{@code drill_bit}}, spun with
- * zRot). Coordinates are model space: x = left, -y = up (the contact plane is y = 0), -z = forward.
+ * zRot).
+ *
+ * <p>Submarine groups: {{@code body}} (hull, cockpit, pods; child {{@code sample_arm}}), {{@code glass}} (the bubble,
+ * translucent pass), {{@code propeller_left}}/{{@code propeller_right}} (spin with zRot about the thrust axis) and
+ * {{@code lights}} (headlights, navigation lamps, stern light). Coordinates are model space: x = left, -y = up (the
+ * contact plane is y = 0), -z = forward.
  */
 public final class VehicleGeometry {{
 
@@ -1217,6 +1705,130 @@ def unpose(saved):
         p.rot = r
 
 
+_FACE_N = {face: np.array(spec[5], float) for face, spec in gst.FACES.items()}
+
+
+def _cube_hits(cube, o_m, d_m):
+    """Slab test of every ray against one cube: (t_enter, t_exit, entry face name per ray, local entry points)."""
+    M = cube.part.world_matrix()
+    R, t = M[:3, :3], M[:3, 3]
+    o = R.T @ (o_m - t)
+    d = d_m @ R                                  # rows: R^T d
+    lo = np.array(cube.origin, float)
+    hi = lo + np.array(cube.size, float)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        inv = 1.0 / np.where(np.abs(d) < 1e-12, 1e-12, d)
+        a, b = (lo - o) * inv, (hi - o) * inv
+    tmin, tmax = np.minimum(a, b), np.maximum(a, b)
+    t0, t1 = tmin.max(1), tmax.min(1)
+    axis = tmin.argmax(1)
+    return t0, t1, axis, d, o
+
+
+def _sample(cube, tex_arr, glow_arr, axis, d, o, t, sel):
+    """Texel colour, alpha, glow and ship-space normal where the selected rays enter ``cube``."""
+    names = {(0, -1): 'west', (0, 1): 'east', (1, -1): 'down', (1, 1): 'up', (2, -1): 'north', (2, 1): 'south'}
+    p = o[None, :] + d[sel] * t[sel, None]
+    ax = axis[sel]
+    sign = np.where(d[sel, :][np.arange(sel.sum()), ax] > 0, -1, 1)
+    rgb = np.zeros((sel.sum(), 3))
+    alpha = np.zeros(sel.sum())
+    glow = np.zeros((sel.sum(), 3))
+    nrm = np.zeros((sel.sum(), 3))
+    R = cube.part.world_matrix()[:3, :3]
+    samples = {f: (fw, fh, A, U, V, pu, pv) for f, fw, fh, A, U, V, N, (pu, pv) in face_samples(cube)}
+    for (a_, s_), name in names.items():
+        k = (ax == a_) & (sign == s_)
+        if not k.any() or name not in samples:
+            continue
+        fw, fh, A, U, V, pu, pv = samples[name]
+        rel = p[k] - A
+        i = np.clip(np.floor(rel @ U).astype(int), 0, fw - 1)
+        j = np.clip(np.floor(rel @ V).astype(int), 0, fh - 1)
+        tx = tex_arr[pv + j, pu + i]
+        rgb[k], alpha[k] = tx[:, :3], tx[:, 3]
+        glow[k] = glow_arr[pv + j, pu + i]
+        nrm[k] = FLIP @ (R @ _FACE_N[name])
+    return rgb, alpha, glow, nrm
+
+
+def render_fp(v, tex, emiss, yaw, pitch, size=(288, 162), fov=70.0):
+    """Perspective view from the seated pilot's eye (Minecraft's default 70 degree vertical FOV) through the glass, in
+    open water: depth fog, a silt floor 1.5 blocks below the keel with a block grid, ice glow above."""
+    W, H = size
+    eye = np.array(v.cockpit['eye'], float)
+    f = gst._dir(yaw, pitch)
+    up = np.array([0.0, 1.0, 0.0])
+    right = np.cross(up, f)
+    if np.linalg.norm(right) < 1e-6:
+        right = np.array([-1.0, 0.0, 0.0])
+    right /= np.linalg.norm(right)
+    cam_up = np.cross(f, right)
+    th = math.tan(math.radians(fov) / 2)
+    u = (np.arange(W) + 0.5) / W * 2 - 1
+    w_ = 1 - (np.arange(H) + 0.5) / H * 2
+    uu, vv = np.meshgrid(u * th * W / H, w_ * th)
+    dirs = f[None, :] + uu.reshape(-1, 1) * right[None, :] + vv.reshape(-1, 1) * cam_up[None, :]
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    n = len(dirs)
+    o_m, d_m = FLIP @ eye, dirs @ FLIP
+    tex_arr = np.asarray(tex).astype(np.float32)
+    glow_arr = np.asarray(emiss['lights']).astype(np.float32)[..., :3] * 0.3
+    best = np.full(n, np.inf)
+    col = np.zeros((n, 3))
+    glass = []
+    for cube in v.cubes():
+        t0, t1, axis, d, o = _cube_hits(cube, o_m, d_m)
+        hit = (t0 <= t1) & (t0 > 1e-6)
+        is_glass = cube.part.group() == 'glass'
+        sel = hit & (t0 < best) if not is_glass else hit
+        if not sel.any():
+            continue
+        rgb, a, glow, nrm = _sample(cube, tex_arr, glow_arr, axis, d, o, t0, sel)
+        light = np.array([_shade(nn, False) for nn in nrm])
+        c = np.clip(rgb * light[:, None] + glow, 0, 255)
+        if is_glass:
+            g = np.full(n, np.inf)
+            g[sel] = t0[sel]
+            cc = np.zeros((n, 3))
+            cc[sel] = c
+            aa = np.zeros(n)
+            aa[sel] = a / 255
+            glass.append((g, cc, aa))
+        else:
+            best[sel] = t0[sel]
+            col[sel] = c
+    # water: silt floor 24 texels under the keel, fog toward a deep teal, brighter overhead (light through the ice)
+    sky = np.clip(dirs[:, 1], -1, 1)[:, None]
+    water = np.array([18, 62, 78]) * (1 - sky) / 2 + np.array([70, 150, 165]) * (1 + sky) / 2
+    floor_y = -24.0
+    tf = np.where(dirs[:, 1] < -1e-6, (floor_y - eye[1]) / np.where(dirs[:, 1] < -1e-6, dirs[:, 1], -1), np.inf)
+    fp = eye[None, :] + dirs * np.where(np.isfinite(tf), tf, 0)[:, None]
+    gridline = (np.abs((fp[:, 0] + 8) % 16 - 8) < 0.5) | (np.abs(fp[:, 2] % 16 - 8) < 0.5)
+    silt = np.where(gridline[:, None], [92, 96, 104], [128, 134, 140])
+    bg = np.where(np.isfinite(tf)[:, None], silt, water)
+    bt = np.where(np.isfinite(tf), tf, 1e4)
+    fog = 1 - np.exp(-bt / 260)[:, None]
+    bg = bg * (1 - fog) + water * fog
+    img = np.where(np.isfinite(best)[:, None], col, bg)
+    if glass:
+        g = np.stack([x[0] for x in glass])
+        cc = np.stack([x[1] for x in glass])
+        aa = np.stack([x[2] for x in glass])
+        order = np.argsort(-g, axis=0)                  # far panes first
+        for k in range(len(glass)):
+            idx = order[k]
+            gk = g[idx, np.arange(n)]
+            ak = np.where(gk < best, aa[idx, np.arange(n)], 0)[:, None]
+            img = img * (1 - ak) + cc[idx, np.arange(n)] * ak
+    img = np.clip(img, 0, 255).reshape(H, W, 3).astype(np.uint8)
+    return Image.fromarray(img, 'RGB')
+
+
+FP_VIEWS = (('pilot ahead', 0, 0), ('pilot left', 90, 0), ('pilot right', -90, 0), ('pilot down', 0, -55),
+            ('pilot up', 0, 80), ('pilot ahead low', 25, -25))
+
+
 def preview(v, tex, emiss, posed):
     k = v.preview_scale
     day = [label(render(v, tex, emiss, t, k), n) for n, t in (
@@ -1238,6 +1850,9 @@ def preview(v, tex, emiss, posed):
                   label(render(v, tex, emiss, (1.0, 0.45, 1.2), 3, extra=pilot + standing_player(xmax + 12, 8)),
                         'pilot')]
     rows = [day, day2, pose_img + scale_imgs, atlas_tiles(tex, emiss)]
+    if v.key == 'submarine':                    # first-person views from the seat, two rows of three
+        fp = [label(render_fp(v, tex, emiss, yaw, pitch), name, (220, 230, 235)) for name, yaw, pitch in FP_VIEWS]
+        rows[3:3] = [fp[:3], fp[3:]]
     return sheet(rows, os.path.join(DOC_DIR, f'vehicle_preview_{v.key}.png'))
 
 
@@ -1251,12 +1866,14 @@ POSES = {
                               'leg_r': (20, 0, 0), 'foot_r': (-20, 0, 0), 'arm_l': (-30, 0, 0),
                               'arm_r': (15, 0, 0), 'claw_top': (-15, 0, 0), 'claw_bottom': (15, 0, 0)},
                 (1.0, 0.25, 0.6)),
+    'submarine': ('propellers turned', {'propeller_left': (0, 0, 30), 'propeller_right': (0, 0, -30)},
+                  (-0.9, 0.45, -1.3)),
 }
 
 
 def main():
     os.makedirs(TEX_DIR, exist_ok=True)
-    built = [(build_rover(), 'rover'), (build_exosuit(), 'exosuit')]
+    built = [(build_rover(), 'rover'), (build_exosuit(), 'exosuit'), (build_submarine(), 'submarine')]
     for v, _ in built:
         tex, emiss = generate(v)
         tex.save(os.path.join(TEX_DIR, f'{v.key}.png'))
@@ -1264,13 +1881,15 @@ def main():
         out = preview(v, tex, emiss, POSES[v.key])
         print(f'{v.key}: {len(v.cubes())} boxes, atlas {v.tex_w}x{v.tex_h}, preview {os.path.relpath(out, ROOT)}')
         print(f'  {check_cockpit(v)}')
-        for w in coplanar_warnings(v):
+        for w in visible_warnings(v):
             print(f'  z-fight: {w}')
     for v, _ in built:
         print(f'  {v.key} frames (model space):')
         for row in part_table(v):
             print('  ' + row)
     for line in check_animation(built[0][0], built[1][0]):
+        print('  ' + line)
+    for line in check_submarine(built[2][0]):
         print('  ' + line)
     write_java(built)
     write_seats(built)

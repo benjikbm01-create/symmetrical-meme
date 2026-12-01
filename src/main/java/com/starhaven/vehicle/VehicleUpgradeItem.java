@@ -20,7 +20,7 @@ public class VehicleUpgradeItem extends Item {
         VehicleUpgrade u = VehicleUpgrade.of(stack);
         if (u == null) return;
         tooltip.add(u.effect().copy().withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable(u.rover ? "tooltip.starhaven.rover_upgrade" : "tooltip.starhaven.exosuit_upgrade")
+        tooltip.add(Component.translatable(u.kind == 0 ? "tooltip.starhaven.rover_upgrade" : u.kind == 2 ? "tooltip.starhaven.submersible_upgrade" : "tooltip.starhaven.exosuit_upgrade")
             .withStyle(ChatFormatting.GRAY));
     }
 }

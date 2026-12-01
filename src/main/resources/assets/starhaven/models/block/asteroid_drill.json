@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/asteroid_drill_front",
+    "side": "starhaven:block/asteroid_drill_side",
+    "top": "starhaven:block/asteroid_drill_top"
+  }
+}

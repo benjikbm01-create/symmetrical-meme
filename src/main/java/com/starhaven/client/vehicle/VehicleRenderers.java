@@ -26,6 +26,7 @@ public final class VehicleRenderers {
 
     public static final ModelLayerLocation ROVER = new ModelLayerLocation(Starhaven.id("rover"), "main");
     public static final ModelLayerLocation EXOSUIT = new ModelLayerLocation(Starhaven.id("exosuit"), "main");
+    public static final ModelLayerLocation SUBMARINE = new ModelLayerLocation(Starhaven.id("submarine"), "main");
 
     private VehicleRenderers() {}
 
@@ -34,6 +35,8 @@ public final class VehicleRenderers {
         EntityModelLayerRegistry.registerModelLayer(EXOSUIT, VehicleGeometry::exosuit);
         EntityRendererRegistry.register(ModEntities.ROVER, ctx -> new Renderer<>(ctx, ROVER, "rover", 1.4f));
         EntityRendererRegistry.register(ModEntities.EXOSUIT, ctx -> new Renderer<>(ctx, EXOSUIT, "exosuit", 0.9f));
+        EntityModelLayerRegistry.registerModelLayer(SUBMARINE, VehicleGeometry::submarine);
+        EntityRendererRegistry.register(ModEntities.SUBMERSIBLE, ctx -> new Renderer<>(ctx, SUBMARINE, "submarine", 1.2f));
     }
 
     static final class Renderer<T extends VehicleEntity> extends EntityRenderer<T> {
@@ -58,6 +61,11 @@ public final class VehicleRenderers {
             root.getAllParts().forEach(ModelPart::resetPose);
             if (entity instanceof RoverEntity rover) poseRover(rover, partial);
             else if (entity instanceof ExosuitEntity exo) poseExosuit(exo, partial);
+            else if (entity instanceof com.starhaven.vehicle.SubmersibleEntity sub) {
+                float spin = Mth.lerp(partial, sub.propellerO, sub.propeller);
+                root.getChild("propeller_left").zRot += spin;
+                root.getChild("propeller_right").zRot -= spin;
+            }
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, entity.yRotO, entity.getYRot())));
             if (entity instanceof RoverEntity rover) {
@@ -79,7 +87,7 @@ public final class VehicleRenderers {
             root.getChild("glass").render(pose, buffers.getBuffer(RenderType.entityTranslucentCull(texture)), light, overlay);
             // glowing displays and lamps; headlights only while switched on
             var eyes = buffers.getBuffer(RenderType.eyes(lights));
-            root.getChild(entity instanceof RoverEntity ? "body" : "torso").render(pose, eyes, LightTexture.FULL_BRIGHT, overlay);
+            root.getChild(entity instanceof ExosuitEntity ? "torso" : "body").render(pose, eyes, LightTexture.FULL_BRIGHT, overlay);
             if (entity.headlights() && entity.energy() > 0) root.getChild("lights").render(pose, eyes, LightTexture.FULL_BRIGHT, overlay);
             pose.popPose();
             super.render(entity, yaw, partial, pose, buffers, light);
@@ -90,8 +98,8 @@ public final class VehicleRenderers {
          * Lamp positions match the models (rover headlights at the front bumper, exosuit shoulder lamps).
          */
         private static void beams(VehicleEntity e, PoseStack pose, MultiBufferSource buffers) {
-            boolean rover = e instanceof RoverEntity;
-            float y = rover ? 0.78f : 1.84f, z = rover ? -2.2f : -0.85f, xOff = rover ? 0.44f : 0.75f;
+            boolean rover = e instanceof RoverEntity, sub = e instanceof com.starhaven.vehicle.SubmersibleEntity;
+            float y = sub ? 0.375f : rover ? 0.78f : 1.84f, z = sub ? -2.375f : rover ? -2.2f : -0.85f, xOff = sub ? 0.4375f : rover ? 0.44f : 0.75f;
             var buf = buffers.getBuffer(RenderType.lightning());
             var m = pose.last().pose();
             int seg = 10;
@@ -110,6 +118,7 @@ public final class VehicleRenderers {
         }
 
         private static String[] solids(VehicleEntity e) {
+            if (e instanceof com.starhaven.vehicle.SubmersibleEntity) return new String[]{"body", "propeller_left", "propeller_right", "lights"};
             return e instanceof RoverEntity ? new String[]{"body", "steer_fl", "steer_fr", "wheel_rl", "wheel_rr", "lights"}
                 : new String[]{"torso", "leg_l", "leg_r", "arm_l", "arm_r", "lights"};
         }

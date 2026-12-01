@@ -253,6 +253,7 @@ public final class HabitatManager extends SavedData {
                 m.cycle = Math.max(0, m.cycle - 20);
                 if (m.cycle == 0) {
                     takeOxygen(habitat, CYCLE_OXYGEN);
+                    drain(level, m);   // underwater: the cycle pumps the flood water out before letting air in
                     BlockPos door = ModuleLayout.toWorld(m.type, m.rotation, m.min, 2, 1, 2);
                     level.playSound(null, door, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 0.6f);
                     for (ServerPlayer p : playersIn(level, List.of(m))) {
@@ -281,6 +282,18 @@ public final class HabitatManager extends SavedData {
             boolean extreme = planet != null && (planet.has(com.starhaven.world.Planet.Hazard.HEAT) || planet.has(com.starhaven.world.Planet.Hazard.COLD));
             int factor = extreme && !allHave(habitat, HabitatModule.Plating.INSULATION) ? 2 : 1;
             takeOxygen(habitat, breathing.size() * BREATH_PER_SECOND * factor);
+        }
+    }
+
+    /** Pumps any water out of a module's interior (an airlock that was opened under the ocean). */
+    private void drain(ServerLevel level, HabitatModule m) {
+        BlockPos lo = m.min, hi = m.max();
+        for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
+            if (!m.interior(p)) continue;
+            BlockState s = level.getBlockState(p);
+            if (!s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
         }
     }
 

@@ -105,6 +105,7 @@ public final class WorldSelfTest implements ModInitializer {
     private String phase = "";
     private final Stage2Loop stage2 = new Stage2Loop(this);
     private final Stage3Loop stage3 = new Stage3Loop(this);
+    private final Stage4Loop stage4 = new Stage4Loop(this);
     MinecraftServer server;
     int waited, failures;
     boolean loopComplete;
@@ -128,6 +129,7 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase3")) stage2.planPhase3();
             else if (phase.equals("phase5")) stage3.planPhase5();
             else if (phase.equals("phase6")) stage3.planPhase6();
+            else if (phase.equals("phase7")) stage4.planPhase7();
             else stage2.planPhase4();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -212,9 +214,33 @@ public final class WorldSelfTest implements ModInitializer {
         release(level(Level.OVERWORLD), forcedEarth);
         if (server.getLevel(Planets.MOON_KEY) != null) release(server.getLevel(Planets.MOON_KEY), forcedMoon);
         if (server.getLevel(Planets.EARTH_ORBIT_KEY) != null) release(server.getLevel(Planets.EARTH_ORBIT_KEY), forcedOrbit);
+        // ... in every dimension (the Stage 3/4 loops force Mars, orbits and destinations too): forced chunks left in a
+        // world keep tickets alive through shutdown, and the server could spin in its final unload loop without saving
+        for (ServerLevel l : server.getAllLevels()) {
+            for (long c : l.getForcedChunks().toLongArray()) l.setChunkForced(ChunkPos.getX(c), ChunkPos.getZ(c), false);
+        }
         int code = failures == 0 ? 0 : 3;
         Thread watchdog = new Thread(() -> {
-            try { Thread.sleep(120_000); } catch (InterruptedException ignored) {}
+            try { Thread.sleep(15_000); } catch (InterruptedException ignored) {}
+            // still here after 15 s: report what the shutdown's unload loop is waiting for (diagnostic only)
+            for (ServerLevel l : server.getAllLevels()) {
+                try {
+                    var cm = l.getChunkSource().chunkMap;
+                    var f = net.minecraft.server.level.ChunkMap.class.getDeclaredField("pendingUnloads");
+                    f.setAccessible(true);
+                    var pending = (it.unimi.dsi.fastutil.longs.Long2ObjectMap<?>) f.get(cm);
+                    if (pending.isEmpty()) continue;
+                    StringBuilder b = new StringBuilder();
+                    for (long k : pending.keySet()) {
+                        var h = (net.minecraft.server.level.ChunkHolder) pending.get(k);
+                        b.append(new ChunkPos(k)).append(" status=").append(h.getLatestStatus()).append(" level=").append(h.getTicketLevel()).append("; ");
+                    }
+                    Starhaven.LOG.error("[selftest] shutdown stuck in {}: {} pending unloads: {}", l.dimension().location(), pending.size(), b);
+                } catch (Throwable t) {
+                    Starhaven.LOG.error("[selftest] shutdown diagnostics failed", t);
+                }
+            }
+            try { Thread.sleep(105_000); } catch (InterruptedException ignored) {}
             Runtime.getRuntime().halt(code);
         }, "selftest-watchdog");
         watchdog.setDaemon(true);

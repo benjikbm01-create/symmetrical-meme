@@ -73,7 +73,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage2.properties"))) planStage2();
@@ -877,6 +878,69 @@ public final class ClientShots implements ClientModInitializer {
         then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_FRONT));
         then(20, inWorld, () -> shot("m_v_" + n + "_9_third_front"));
         then(5, inWorld, () -> camera(CameraType.FIRST_PERSON));
+    }
+
+    // ------------------------------------------------------------------ Stage 4: the destinations
+
+    /** A view placed relative to a destination's abandoned site (dx, dz from the site; up = above the ground there). */
+    private record SiteView(String name, net.minecraft.resources.ResourceKey<Level> dim, com.starhaven.block.InteractiveBlocks.SiteKind site,
+                            int dx, int dz, int up, long time, float yaw, float pitch, boolean seabed) {}
+
+    private void planStage4() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        List<SiteView> views = List.of(
+            new SiteView("s4_mercury_day", Planets.MERCURY_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.HELIOS, 40, 40, 3, 2000, 225, -6, false),
+            new SiteView("s4_mercury_sun", Planets.MERCURY_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.HELIOS, 40, 40, 3, 1000, -90, -18, false),
+            new SiteView("s4_mercury_site", Planets.MERCURY_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.HELIOS, 10, 14, 4, 3000, 150, 18, false),
+            new SiteView("s4_mercury_night", Planets.MERCURY_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.HELIOS, 40, 40, 3, 17000, 30, -35, false),
+            new SiteView("s4_venus_day", Planets.VENUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.VENERA, 30, -30, 4, 4000, 315, -4, false),
+            new SiteView("s4_venus_site", Planets.VENUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.VENERA, 9, 9, 4, 6000, 135, 15, false),
+            new SiteView("s4_venus_dusk", Planets.VENUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.VENERA, 30, -30, 4, 12400, 270, -6, false),
+            new SiteView("s4_venus_night", Planets.VENUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.VENERA, 30, -30, 4, 18000, 0, -10, false),
+            new SiteView("s4_belt_field", Planets.ASTEROID_BELT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.PROSPECTOR, 20, 20, 3, 4000, 225, -8, false),
+            new SiteView("s4_belt_site", Planets.ASTEROID_BELT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.PROSPECTOR, 8, 10, 4, 4000, 150, 18, false),
+            new SiteView("s4_jupiter_orbit_down", Planets.JUPITER_ORBIT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.MAGNETOSPHERE, 0, 30, 0, 4000, 180, 20, false),
+            new SiteView("s4_jupiter_orbit_horizon", Planets.JUPITER_ORBIT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.MAGNETOSPHERE, 0, 30, 0, 4000, 180, 4, false),
+            new SiteView("s4_europa_jupiter", Planets.EUROPA_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.ABYSSAL, 30, 30, 3, 18000, 0, -40, false),
+            new SiteView("s4_europa_plains", Planets.EUROPA_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.ABYSSAL, 30, 30, 3, 15000, 225, -4, false),
+            new SiteView("s4_europa_ocean_lab", Planets.EUROPA_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.ABYSSAL, 12, 12, 5, 6000, 135, 12, true),
+            new SiteView("s4_europa_vents", Planets.EUROPA_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.ABYSSAL, 0, 0, 4, 6000, 270, 20, true),
+            new SiteView("s4_saturn_orbit_rings", Planets.SATURN_ORBIT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.RING_BUOY, 0, 30, 0, 4000, 180, 18, false),
+            new SiteView("s4_saturn_orbit_buoy", Planets.SATURN_ORBIT_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.RING_BUOY, 8, 8, 0, 4000, 135, 5, false),
+            new SiteView("s4_titan_dunes", Planets.TITAN_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.METHANE_RIG, 40, 40, 4, 5000, 225, -4, false),
+            new SiteView("s4_titan_site", Planets.TITAN_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.METHANE_RIG, 10, 12, 5, 5000, 140, 18, false),
+            new SiteView("s4_enceladus_saturn", Planets.ENCELADUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.PLUME, 20, 20, 3, 17000, 0, -35, false),
+            new SiteView("s4_enceladus_site", Planets.ENCELADUS_KEY, com.starhaven.block.InteractiveBlocks.SiteKind.PLUME, 8, -14, 4, 4000, 210, 10, false));
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        for (SiteView v : views) {
+            then(5, inWorld, () -> onServer(p -> {
+                ServerLevel l = p.server.getLevel(v.dim());
+                var site = com.starhaven.destination.DestinationSites.siteOf(l.getSeed(), v.site(), 0, 0);
+                int x = site.x() + v.dx(), z = site.z() + v.dz();
+                target = new int[]{x, z};
+                targetDim = v.dim();
+                p.server.overworld().setDayTime(v.time());
+                for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) l.getChunk((x >> 4) + cx, (z >> 4) + cz);
+                int y;
+                if (Planets.isOrbit(l)) y = 116 + v.up();
+                else if (v.seabed()) y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) + v.up();
+                else y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + v.up();
+                p.teleportTo(l, x + 0.5, y, z + 0.5, v.yaw(), v.pitch());
+                Starhaven.LOG.info("[clientshot] {} at {},{},{} (site {},{})", v.name(), x, y, z, site.x(), site.z());
+            }));
+            then(80, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot(v.yaw());
+                pl.setXRot(v.pitch());
+            });
+            then(10, inWorld, () -> shot(v.name()));
+        }
+        then(40, inWorld, () -> Minecraft.getInstance().stop());
     }
 
     // ------------------------------------------------------------------ Stage 3.5: skies

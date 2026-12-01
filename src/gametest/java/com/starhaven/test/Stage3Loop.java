@@ -84,7 +84,7 @@ final class Stage3Loop {
     private Station station;
     private Dock d2;
     private SkylarkEntity kestrel;
-    private BlockPos ground, fab, base, extractorPos, processorPos, beaconPos, padPos;
+    private BlockPos ground, fab, base, extractorPos, processorPos, beaconPos, padPos, refillPos;
     private HabitatModule room;
     private RoverEntity rover;
     private ExosuitEntity exo;
@@ -195,7 +195,7 @@ final class Stage3Loop {
             give(t.pilot, ModItems.LUNAR_BASALT, 4);
             String[][] kit = {{"upgrade_heat_shield", "1"}, {"station_kit", "1"}, {"pathfinder_rover_kit", "1"},
                 {"vehicle_charging_pad", "1"}, {"garage_console", "1"}, {"resource_detector", "1"}, {"sample_canister", "2"},
-                {"survey_beacon", "2"}, {"research_station", "1"}, {"solar_panel", "8"}, {"battery", "2"}, {"oxygen_generator", "1"},
+                {"survey_beacon", "2"}, {"research_station", "1"}, {"solar_panel", "8"}, {"battery", "2"}, {"oxygen_generator", "1"}, {"oxygen_distributor", "1"}, {"oxygen_refill_station", "1"},
                 {"structural_panel", "14"}, {"fuel_storage_tank", "1"}};
             give(t.pilot, ModItems.TITANIUM_INGOT, 60);
             give(t.pilot, ModItems.STRUCTURAL_PANEL, 16);
@@ -221,13 +221,14 @@ final class Stage3Loop {
         t.run("!navigation: Mars routes, their cost and the warning about the way home", () -> {
             ServerLevel o = orbit();
             t.moveTo(t.pilot, o, kestrel.getX() + 4, kestrel.getY(), kestrel.getZ(), 90);
+            emptyHand();
             check(kestrel.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarded the Kestrel");
             t.pilot.closeContainer();
             // the expedition cargo goes into the hold
             int slot = 0;
             for (Item item : new Item[]{ModItems.PATHFINDER_ROVER_KIT, ModItems.STATION_KIT, ModItems.FABRICATOR, ModItems.RESEARCH_STATION,
                 ModItems.SOLAR_PANEL, ModItems.BATTERY, ModItems.OXYGEN_GENERATOR, ModItems.VEHICLE_CHARGING_PAD, ModItems.GARAGE_CONSOLE,
-                ModItems.FUEL_STORAGE_TANK}) {
+                ModItems.FUEL_STORAGE_TANK, ModItems.OXYGEN_DISTRIBUTOR, ModItems.OXYGEN_REFILL_STATION}) {
                 ItemStack s = takeAll(t.pilot, item);
                 if (!s.isEmpty()) kestrel.cargo().setItem(slot++, s);
             }
@@ -349,7 +350,7 @@ final class Stage3Loop {
             ServerLevel m = mars();
             t.moveTo(t.pilot, m, ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, 0);
             for (Item item : new Item[]{ModItems.FABRICATOR, ModItems.RESEARCH_STATION, ModItems.SOLAR_PANEL, ModItems.BATTERY,
-                ModItems.OXYGEN_GENERATOR, ModItems.FUEL_STORAGE_TANK}) unload(item);
+                ModItems.OXYGEN_GENERATOR, ModItems.FUEL_STORAGE_TANK, ModItems.OXYGEN_DISTRIBUTOR, ModItems.OXYGEN_REFILL_STATION}) unload(item);
             t.note("pilot inventory: " + freeSlots() + " free slots after unloading the base supplies");
             base = ground.offset(8, 0, 0);
             // level a 12x12 pad for the base (harness shortcut for digging)
@@ -396,12 +397,47 @@ final class Stage3Loop {
             placeOn(t.pilot, ModItems.OXYGEN_GENERATOR, gen.below(), ModBlocks.OXYGEN_GENERATOR);
             BlockPos bat2 = ModuleLayout.toWorld(room.type, room.rotation, room.min, 2, 1, 3);
             placeOn(t.pilot, ModItems.BATTERY, bat2.below(), ModBlocks.BATTERY);
-            ((BatteryBlockEntity) m.getBlockEntity(bat2)).setStored(30_000);
+            ((BatteryBlockEntity) m.getBlockEntity(bat2)).setStored(BatteryBlockEntity.CAPACITY);
+            // the habitat's own power: the last two solar panels on its roof (the hull carries power to the battery)
+            for (int dx : new int[]{3, 5}) {
+                BlockPos roof = ModuleLayout.toWorld(room.type, room.rotation, room.min, dx, room.type.height, 4);
+                m.setBlock(roof, ModBlocks.SOLAR_PANEL.defaultBlockState(), 3);
+                takeOne(ModItems.SOLAR_PANEL);
+            }
+            t.note("harness: two solar panels set on the habitat roof (the Stage 1 test places panels by hand); battery charged");
+            // Stage 4: Mars air cannot be breathed, so the generator splits water; the distributor lets the air in
+            BlockPos dist = ModuleLayout.toWorld(room.type, room.rotation, room.min, 3, 1, 2);
+            refillPos = ModuleLayout.toWorld(room.type, room.rotation, room.min, 3, 1, 3);
+            placeOn(t.pilot, ModItems.OXYGEN_DISTRIBUTOR, dist.below(), ModBlocks.OXYGEN_DISTRIBUTOR);
+            placeOn(t.pilot, ModItems.OXYGEN_REFILL_STATION, refillPos.below(), ModBlocks.OXYGEN_REFILL_STATION);
+            give(t.pilot, Items.BLUE_ICE, 3);
+            ((com.starhaven.machine.OxygenGeneratorBlockEntity) m.getBlockEntity(gen))
+                .setItem(com.starhaven.machine.OxygenGeneratorBlockEntity.SLOT_WATER, takeAll(t.pilot, Items.BLUE_ICE));
+            t.note("harness: 3 blue ice (vanilla, 16 water units each) put in the generator's water slot (the extractor comes later)");
         });
         t.await("  ... the habitat pressurises; inside, habitat air", () -> HabitatManager.get(mars()).status(mars(), room) == HabitatManager.Status.PRESSURISED, 600, () -> {
             BlockPos inside = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 4);
             t.moveTo(t.pilot, mars(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, 0);
             check(Breathing.air(t.pilot) == Breathing.Air.HABITAT, "habitat air on Mars");
+        });
+        t.await("  ... the suit refill station tops up suit and tanks from the base network", () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(mars()).gridAt(mars(), refillPos);
+            if (t.waited % 400 == 0) {
+                var g = (com.starhaven.machine.OxygenGeneratorBlockEntity) mars().getBlockEntity(
+                    ModuleLayout.toWorld(room.type, room.rotation, room.min, 2, 1, 2));
+                HabitatManager hm = HabitatManager.get(mars());
+                t.note("t+" + t.waited + ": network " + grid.stored() + " O2 in " + grid.nodes().size() + " nodes, generator "
+                    + (g == null ? "missing" : g.statusLine().getString()) + ", habitat air " + hm.oxygen(hm.habitat(room)) + " / "
+                    + hm.airCapacity(hm.habitat(room)) + ", pilot room " + Oxygen.room(t.pilot));
+            }
+            return grid.stored() >= Math.min(Oxygen.room(t.pilot), 800);
+        }, 6000, () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(mars()).gridAt(mars(), refillPos);
+            int before = Oxygen.total(t.pilot), net = grid.stored();
+            t.note(((com.starhaven.oxygen.OxygenRefillStationBlockEntity) mars().getBlockEntity(refillPos)).refill(mars(), t.pilot).getString());
+            int gained = Oxygen.total(t.pilot) - before, spent = net - com.starhaven.oxygen.OxygenGrids.of(mars()).gridAt(mars(), refillPos).stored();
+            check(gained == spent && gained > 0, "conserved: +" + gained + " carried, -" + spent + " network");
+            check(gained > 0, "suit topped up: " + Oxygen.total(t.pilot) + " / " + Oxygen.totalCapacity(t.pilot) + " O2 carried");
         });
 
         t.run("!water from the ice, fuel from the air", () -> {
@@ -467,6 +503,9 @@ final class Stage3Loop {
             check(r.consumesAction(), "rover assembled");
             rover = m.getEntitiesOfClass(RoverEntity.class, new AABB(at).inflate(6)).stream().findFirst().orElseThrow();
             check(rover.energy() == rover.capacity() / 2, "arrives half charged");
+            hold(t.pilot, ModItems.HIGH_CAPACITY_OXYGEN_TANK);
+            check(rover.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && rover.oxygen() > 0, "a tank poured into the cab: " + rover.oxygen() + " O2");
+            emptyHand();
             check(rover.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && t.pilot.getVehicle() == rover, "boarded");
             check(Breathing.air(t.pilot) == Breathing.Air.VEHICLE, "cab air");
             t.note("harness: the driver has no client, so the rover is moved along the ground as the driver's input would");
@@ -532,6 +571,9 @@ final class Stage3Loop {
             exo = m.getEntitiesOfClass(ExosuitEntity.class, new AABB(at).inflate(6)).stream().findFirst().orElseThrow();
             exo.upgrades().setItem(0, takeAll(t.pilot, ModItems.DRILL_ARM));
             t.note("harness: drill arm put straight into the exosuit's upgrade slot (the garage screen path is tested with the rover)");
+            hold(t.pilot, ModItems.HIGH_CAPACITY_OXYGEN_TANK);
+            check(exo.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && exo.oxygen() > 0, "a tank poured into the pod: " + exo.oxygen() + " O2");
+            emptyHand();
             check(exo.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && t.pilot.getVehicle() == exo, "piloting the exosuit");
         });
         t.await("  ... mining bonuses apply while seated", () -> t.pilot.getAttributeValue(Attributes.BLOCK_BREAK_SPEED) > 5, 40, () -> {
@@ -608,6 +650,7 @@ final class Stage3Loop {
                 net.minecraft.world.item.component.CustomData.EMPTY).copyTag().getList("Cargo", Tag.TAG_COMPOUND));
             check(m.getEntitiesOfClass(RoverEntity.class, new AABB(padPos).inflate(30)).isEmpty(), "no rover left behind");
             t.moveTo(t.pilot, m, kestrel.getX() + 4, kestrel.getY(), kestrel.getZ(), 90);
+            emptyHand();
             check(kestrel.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction(), "back in the Kestrel");
             int free = slotOf(ItemStack.EMPTY.getItem());
             check(kestrel.cargo().getItem(free).isEmpty(), "a free cargo slot");
@@ -658,6 +701,7 @@ final class Stage3Loop {
         t.run("!refuel with Mars fuel and fly home to Earth orbit", () -> {
             ServerLevel mo = t.level(Planets.MARS_ORBIT_KEY);
             t.moveTo(t.pilot, mo, kestrel.getX() + 4, kestrel.getY(), kestrel.getZ(), 90);
+            emptyHand();
             check(kestrel.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction(), "boarded");
             int need = kestrel.stats().fuelCost(Planets.MARS_ORBIT, Planets.EARTH_ORBIT);
             int missing = Math.max(0, (need - kestrel.fuel() + 99) / 100);
@@ -706,6 +750,22 @@ final class Stage3Loop {
             for (int dy = 0; dy <= h; dy++) m.setBlock(pos.offset(dx, dy, dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             m.setBlock(pos.offset(dx, -1, dz), ModBlocks.MARS_ROCK.defaultBlockState(), 3);
         }
+    }
+
+    private void takeOne(Item item) {
+        for (ItemStack st : t.pilot.getInventory().items) if (st.is(item)) { st.shrink(1); return; }
+        check(false, "the pilot has a " + item);
+    }
+
+    /** Selects an empty hotbar slot (a held oxygen tank would pour into a craft instead of boarding it). */
+    private void emptyHand() {
+        var inv = t.pilot.getInventory();
+        for (int i = 0; i < 9; i++) if (inv.items.get(i).isEmpty()) { inv.selected = i; return; }
+        int free = inv.getFreeSlot();
+        check(free >= 0, "a free inventory slot");
+        inv.items.set(free, inv.items.get(8));
+        inv.items.set(8, ItemStack.EMPTY);
+        inv.selected = 8;
     }
 
     /** Takes every stack of an item out of the Kestrel's hold into the pilot's inventory (checked: nothing dropped). */

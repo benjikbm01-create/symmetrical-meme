@@ -15,12 +15,12 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Methane Harvester: on the shore of a Titan methane lake (liquid methane within 3 blocks around or below), it pumps
- * and liquefies methane into rocket fuel — Titan is the fuel stop of the outer solar system. Needs 25 E/t; one Fuel
+ * and liquefies methane into rocket fuel — Titan is the fuel stop of the outer solar system. Needs 15 E/t; one Fuel
  * Canister every 12 s, waiting in its slot. The lake is never used up.
  */
 public class MethaneHarvesterBlockEntity extends ProcessMachine {
 
-    public static final int POWER_PER_TICK = 25;
+    public static final int POWER_PER_TICK = 15;   // 3,600 E per canister; a fuel cell gets 6,000 E back out of it
     public static final int TICKS = 240;
     public static final String[] STATUSES = {"idle", "working", "no_methane", "no_power", "full"};
 

@@ -119,14 +119,19 @@ def dim_type(name, ambient=0.0):
             'effects': f'starhaven:{name}'}
 
 
-def biome(music, features, sky=0, fog=0, water=0x3F76E4, water_fog=0x050533, temp=0.2, delay=(200, 900)):
+def biome(music, features, sky=0, fog=0, water=0x3F76E4, water_fog=0x050533, temp=0.2, delay=(200, 900), ambient=None, additions=None):
     feats = [[] for _ in range(11)]
     for step, ids in features.items():
         feats[step] = [f'starhaven:{i}' for i in ids]
+    effects = {'sky_color': sky, 'fog_color': fog, 'water_color': water, 'water_fog_color': water_fog,
+               'music': {'sound': f'starhaven:{music}', 'min_delay': delay[0], 'max_delay': delay[1],
+                         'replace_current_music': True}}
+    if ambient:
+        effects['ambient_sound'] = f'starhaven:{ambient}'
+    if additions:
+        effects['additions_sound'] = {'sound': f'starhaven:{additions[0]}', 'tick_chance': additions[1]}
     return {'has_precipitation': False, 'temperature': temp, 'downfall': 0.0,
-            'effects': {'sky_color': sky, 'fog_color': fog, 'water_color': water, 'water_fog_color': water_fog,
-                        'music': {'sound': f'starhaven:{music}', 'min_delay': delay[0], 'max_delay': delay[1],
-                                  'replace_current_music': True}},
+            'effects': effects,
             'spawners': {}, 'spawn_costs': {}, 'carvers': {}, 'features': feats}
 
 
@@ -157,9 +162,9 @@ def fixed(b):
 
 
 def orbit_dim(name, biome_name):
-    write(f'dimension/{name}.json', {'type': f'starhaven:{name}', 'generator': {
-        'type': 'minecraft:flat', 'settings': {'biome': f'starhaven:{biome_name}', 'layers': [], 'lakes': False,
-                                               'features': True, 'structure_overrides': []}}})
+    """Empty space. A noise generator with no solid anywhere (not the flat generator, which would skip the biome's
+    features: the orbit's derelict site and ring debris are features)."""
+    surface_dim(name, 'orbit_void', fixed(biome_name))
 
 
 def main():
@@ -199,8 +204,8 @@ def main():
                                                          sea_level=58, fluid='minecraft:lava', continents=noise('venus_a')))
     ore('sulfur_ore', 10, [(R + 'venus_basalt', R + 'sulfur_crust'), (R + 'venus_tessera', R + 'sulfur_crust')], 8, 20, 100)
     venus_feats = {6: ['sulfur_ore'], 10: ['destination_site']}
-    write('worldgen/biome/venus_plains.json', biome('music.venus', venus_feats, temp=2.0))
-    write('worldgen/biome/venus_tessera.json', biome('music.venus', venus_feats, temp=2.0))
+    write('worldgen/biome/venus_plains.json', biome('music.venus', venus_feats, temp=2.0, ambient='venus.wind'))
+    write('worldgen/biome/venus_tessera.json', biome('music.venus', venus_feats, temp=2.0, ambient='venus.wind'))
     surface_dim('venus', 'venus', {'type': 'minecraft:multi_noise', 'biomes': [
         {'biome': 'starhaven:venus_plains', 'parameters': params(continents=(-2.0, 0.3))},
         {'biome': 'starhaven:venus_tessera', 'parameters': params(continents=(0.3, 2.0))}]})
@@ -237,7 +242,8 @@ def main():
     ore('vent_sulfide_ore', 8, [(R + 'vent_rock', R + 'vent_sulfide_ore')], 10, -40, 24)
     simple_feature('vent_field')
     europa_feats = {6: ['vent_sulfide_ore'], 9: ['vent_field'], 10: ['destination_site']}
-    write('worldgen/biome/europa_surface.json', biome('music.europa', europa_feats, water=0x1A3A5C, water_fog=0x020812))
+    write('worldgen/biome/europa_surface.json', biome('music.europa', europa_feats, water=0x1A3A5C, water_fog=0x020812,
+                                                      additions=('europa.ice_creak', 0.0008)))
     write('worldgen/biome/europa_ocean.json', biome('music.europa_ocean', europa_feats, water=0x1A3A5C, water_fog=0x020812,
                                                     delay=(100, 500)))
     surface_dim('europa', 'europa', {'type': 'minecraft:multi_noise', 'biomes': [
@@ -285,6 +291,7 @@ def main():
     write('dimension_type/jupiter_orbit.json', dim_type('jupiter_orbit'))
     write('dimension_type/saturn_orbit.json', dim_type('saturn_orbit'))
 
+    write('worldgen/noise_settings/orbit_void.json', settings(-1.0, 'minecraft:stone', seq()))
     simple_feature('destination_site')
     print('Stage 4 worlds written')
 

@@ -121,7 +121,11 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
 
     /** Cab air capacity: rover 30 min, exosuit 20 min (server config). */
     public int baseOxygen() {
-        return kind() == 0 ? com.starhaven.config.StarhavenConfig.ROVER.get() : com.starhaven.config.StarhavenConfig.EXOSUIT.get();
+        return switch (kind()) {
+            case 0 -> com.starhaven.config.StarhavenConfig.ROVER.get();
+            case 2 -> com.starhaven.config.StarhavenConfig.SUBMARINE.get() * (has(VehicleUpgrade.SUB_OXYGEN_TANK) ? 3 : 2) / 2;
+            default -> com.starhaven.config.StarhavenConfig.EXOSUIT.get();
+        };
     }
 
     @Override
@@ -157,12 +161,12 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
     }
 
     public int capacity() {
-        boolean bigger = has(VehicleUpgrade.ROVER_BATTERY_CELL) || has(VehicleUpgrade.EXOSUIT_BATTERY);
+        boolean bigger = has(VehicleUpgrade.ROVER_BATTERY_CELL) || has(VehicleUpgrade.EXOSUIT_BATTERY) || has(VehicleUpgrade.SUB_BATTERY_CELL);
         return bigger ? baseCapacity() * 3 / 2 : baseCapacity();
     }
 
     public int cargoSlots() {
-        return Math.min(MAX_CARGO, baseCargo() + (has(VehicleUpgrade.ROVER_CARGO_RACK) || has(VehicleUpgrade.STORAGE_PODS) ? 9 : 0));
+        return Math.min(MAX_CARGO, baseCargo() + (has(VehicleUpgrade.ROVER_CARGO_RACK) || has(VehicleUpgrade.STORAGE_PODS) || has(VehicleUpgrade.SUB_CARGO_POD) ? 9 : 0));
     }
 
     public boolean has(VehicleUpgrade u) {
@@ -260,7 +264,7 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         if (getPassengers().isEmpty()) {
             player.startRiding(this);
             if (player instanceof ServerPlayer sp) {
-                Hints.show(sp, kind() == 0 ? "rover" : "exosuit");
+                Hints.show(sp, kind() == 0 ? "rover" : kind() == 2 ? "submersible" : "exosuit");
                 boarded(sp);
             }
             return InteractionResult.CONSUME;

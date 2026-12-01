@@ -17,4 +17,7 @@ public final class VehicleSeats {
     /** Strider Exosuit: seat surface 1.1250 blocks above the ground, 0.0625 forward of the centre. */
     public static final double EXOSUIT_UP = 1.125;
     public static final double EXOSUIT_FORWARD = 0.0625;
+    /** Selkie Submersible: seat surface 0.3750 blocks above the ground, 1.2500 forward of the centre. */
+    public static final double SUBMARINE_UP = 0.375;
+    public static final double SUBMARINE_FORWARD = 1.25;
 }

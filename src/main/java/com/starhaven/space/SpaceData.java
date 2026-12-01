@@ -168,13 +168,20 @@ public final class SpaceData extends SavedData {
         SpaceData data = new SpaceData();
         for (Tag t : tag.getList("Stations", Tag.TAG_COMPOUND)) { Station x = Station.load((CompoundTag) t); data.stations.put(x.id, x); }
         for (Tag t : tag.getList("Docks", Tag.TAG_COMPOUND)) { Dock x = Dock.load((CompoundTag) t); data.docks.put(x.id, x); }
-        for (Tag t : tag.getList("Vessels", Tag.TAG_COMPOUND)) { VesselRecord x = VesselRecord.load((CompoundTag) t, registries); data.vessels.put(x.id, x); }
+        boolean upgraded = false;
+        for (Tag t : tag.getList("Vessels", Tag.TAG_COMPOUND)) {
+            // an older record converts once as it loads; the store must then be saved, or it would convert again
+            upgraded |= com.starhaven.data.DataVersions.read((CompoundTag) t) < com.starhaven.data.DataVersions.CURRENT;
+            VesselRecord x = VesselRecord.load((CompoundTag) t, registries);
+            data.vessels.put(x.id, x);
+        }
         data.nextStation = Math.max(1, tag.getInt("NextStation"));
         data.nextDock = Math.max(1, tag.getInt("NextDock"));
         data.nextVessel = Math.max(1, tag.getInt("NextVessel"));
         data.nextCell = tag.getInt("NextCell");
         CompoundTag slots = tag.getCompound("StationSlots");
         for (String k : slots.getAllKeys()) data.stationSlots.put(k, slots.getInt(k));
+        if (upgraded) data.setDirty();
         return data;
     }
 }

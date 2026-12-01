@@ -175,6 +175,8 @@ public final class SurvivalTicker {
             // Breathable air comes from a finite supply (except a planet's own atmosphere). Ships, vehicles and vessels
             // also top the suit and tanks up — moving oxygen out of their reservoir, never creating it.
             com.starhaven.oxygen.OxygenReservoir craft = Breathing.craft(player, air);
+            // a sealed cabin with air: the occupant never drowns, even under water
+            if (craft != null) player.setAirSupply(player.getMaxAirSupply());
             if (craft != null && !creative) {
                 if (air != Breathing.Air.VESSEL) craft.takeOxygen(1);   // vessels count their crew in Vessels.tick
                 com.starhaven.oxygen.OxygenTransfers.toPlayer(craft, player, com.starhaven.oxygen.OxygenTransfers.refillRate());
@@ -311,7 +313,7 @@ public final class SurvivalTicker {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
             int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
             if (belts && air == Breathing.Air.HABITAT) period = 40;
-            if (player.server.getTickCount() % period < 20) next = dose + 1;
+            if (player.server.getTickCount() % period < 20) next = dose + (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);

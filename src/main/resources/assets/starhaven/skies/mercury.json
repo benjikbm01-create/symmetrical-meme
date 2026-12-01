@@ -1,0 +1,15 @@
+{
+  "_comment": "Mercury: an airless black sky under a huge white-hot Sun (three times its size from Mars) with a wide corona; the stars stay faintly visible even by day, and Venus (cream) and Earth (blue) shine as the two brightest 'stars'.",
+  "stars": {"count": 9000, "brightness": 1.0, "day_visibility": 0.35, "size": 1.0, "twinkle": 0.02, "seed": 101},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.7, "width": 24, "arc": 230, "tilt": 48, "yaw": 75},
+  "nebulae": [
+    {"texture": "nebula_rose", "azimuth": 210, "elevation": 35, "size": 30, "roll": 25, "alpha": 0.25}
+  ],
+  "sun": {"size": 14, "color": "#fffdf6", "glow": 92, "glow_alpha": 0.95},
+  "bodies": [
+    {"name": "venus", "texture": "px_venus", "anchor": "sky", "azimuth": 60, "elevation": -28, "size": 1.3,
+     "atmosphere": "#fff0c4", "atmosphere_strength": 2.4, "ambient": 0.75},
+    {"name": "earth", "texture": "earth_surface", "anchor": "sky", "azimuth": 115, "elevation": -14, "size": 0.8,
+     "atmosphere": "#7fc0ff", "atmosphere_strength": 2.4, "ambient": 0.6}
+  ]
+}

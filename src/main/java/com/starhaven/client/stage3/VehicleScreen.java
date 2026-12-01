@@ -45,7 +45,7 @@ public class VehicleScreen extends AbstractContainerScreen<VehicleMenu> {
         pack.active = (menu.flags() & VehicleMenu.FLAG_PACKABLE) != 0;
         pack.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
             !garage ? "vehicle.starhaven.pack_garage" : pack.active ? "vehicle.starhaven.pack_help" : "vehicle.starhaven.pack_research")));
-        lights.visible = menu.kind() == 0;
+        lights.visible = menu.kind() == 0 || menu.kind() == 2;
         lights.setMessage(Component.translatable((menu.flags() & VehicleMenu.FLAG_LIGHTS) != 0 ? "vehicle.starhaven.lights_on" : "vehicle.starhaven.lights_off"));
     }
 

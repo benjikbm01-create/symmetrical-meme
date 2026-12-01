@@ -81,7 +81,7 @@ final class Stage2Loop {
     private Station station;
     private Dock d1, d2, d3;
     private HabitatModule room, airlock, deckB;
-    private BlockPos researchPos, crystallizerPos, telescopePos, trayInside, trayOutside, lockerPos, decoration;
+    private BlockPos researchPos, crystallizerPos, telescopePos, trayInside, trayOutside, lockerPos, decoration, stationDistributor, stationRefill;
     private VesselRecord vessel;
     private BlockPos probe, rover, outpost, outcrop;
     private int energyMark;
@@ -281,7 +281,7 @@ final class Stage2Loop {
             t.note("harness: hands over exactly each blueprint's vanilla/titanium parts, then fabricates it at the Stage 1 Fabricator");
             String[][] crafts = {{"structural_panel", "22"}, {"docking_port", "3"}, {"station_kit", "1"},
                 {"fuel_storage_tank", "3"}, {"shipyard_console", "2"}, {"telescope", "1"}, {"orbital_crystallizer", "1"},
-                {"research_station", "1"}, {"solar_panel", "8"}, {"battery", "1"}, {"oxygen_generator", "1"}, {"hydroponic_tray", "2"},
+                {"research_station", "1"}, {"solar_panel", "8"}, {"battery", "1"}, {"oxygen_generator", "3"}, {"oxygen_distributor", "1"}, {"oxygen_refill_station", "1"}, {"hydroponic_tray", "2"},
                 {"rocket_engine", "6"}, {"fuel_tank", "4"}, {"cockpit_module", "2"}, {"landing_gear", "6"},
                 {"upgrade_fuel_pod", "1"}, {"upgrade_efficient_engine", "1"}, {"repair_kit", "1"}, {"locker", "1"}};
             for (String[] c : crafts) {
@@ -387,6 +387,24 @@ final class Stage2Loop {
             BlockPos gen = ModuleLayout.toWorld(room.type, room.rotation, room.min, 2, 1, 1);
             placeOn(t.pilot, ModItems.BATTERY, bat.below(), ModBlocks.BATTERY);
             placeOn(t.pilot, ModItems.OXYGEN_GENERATOR, gen.below(), ModBlocks.OXYGEN_GENERATOR);
+            // Stage 4: the generator needs water in orbit, a distributor lets the air into the room, a refill station
+            // fills suits from the same network (the station deck carries the oxygen to the docks as well).
+            stationDistributor = ModuleLayout.toWorld(room.type, room.rotation, room.min, 5, 1, 1);
+            stationRefill = ModuleLayout.toWorld(room.type, room.rotation, room.min, 6, 1, 1);
+            placeOn(t.pilot, ModItems.OXYGEN_DISTRIBUTOR, stationDistributor.below(), ModBlocks.OXYGEN_DISTRIBUTOR);
+            placeOn(t.pilot, ModItems.OXYGEN_REFILL_STATION, stationRefill.below(), ModBlocks.OXYGEN_REFILL_STATION);
+            // three generators: a station that fills docked ships and suits needs more than one (20 O2/s each)
+            BlockPos gen2 = ModuleLayout.toWorld(room.type, room.rotation, room.min, 1, 1, 2);
+            BlockPos gen3 = ModuleLayout.toWorld(room.type, room.rotation, room.min, 1, 1, 3);
+            placeOn(t.pilot, ModItems.OXYGEN_GENERATOR, gen2.below(), ModBlocks.OXYGEN_GENERATOR);
+            placeOn(t.pilot, ModItems.OXYGEN_GENERATOR, gen3.below(), ModBlocks.OXYGEN_GENERATOR);
+            give(t.pilot, Items.BLUE_ICE, 6);
+            ItemStack ice = takeAll(t.pilot, Items.BLUE_ICE);
+            for (BlockPos g : new BlockPos[]{gen, gen2, gen3}) {
+                ((com.starhaven.machine.OxygenGeneratorBlockEntity) o.getBlockEntity(g))
+                    .setItem(com.starhaven.machine.OxygenGeneratorBlockEntity.SLOT_WATER, ice.split(2));
+            }
+            t.note("harness: 6 blue ice (vanilla, 16 water units each) handed over, 2 in each generator's water slot");
         });
         t.await("  ... the station room pressurises on orbital solar power", () ->
             HabitatManager.get(orbit()).status(orbit(), room) == HabitatManager.Status.PRESSURISED, 200, () -> {});
@@ -396,6 +414,24 @@ final class Stage2Loop {
         t.await("  ... inside: gravity plating, habitat air, no thrusters", () -> !t.pilot.getAbilities().flying
             && Breathing.air(t.pilot) == Breathing.Air.HABITAT, 60, () -> {
             check(t.pilot.getAttributeValue(Attributes.GRAVITY) > 0.07, "normal gravity inside: " + t.pilot.getAttributeValue(Attributes.GRAVITY));
+        });
+        t.await("  ... the station's refill station tops the suit up from the network (finite oxygen)", () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(orbit()).gridAt(orbit(), stationRefill);
+            if (t.waited % 400 == 0) {
+                var g = (com.starhaven.machine.OxygenGeneratorBlockEntity) orbit().getBlockEntity(
+                    ModuleLayout.toWorld(room.type, room.rotation, room.min, 2, 1, 1));
+                t.note("t+" + t.waited + ": network " + (grid == null ? "none" : grid.stored() + " O2 in " + grid.nodes().size() + " nodes")
+                    + ", generator " + (g == null ? "missing" : g.statusLine().getString()) + ", room "
+                    + HabitatManager.get(orbit()).status(orbit(), room) + ", Skylark air " + (skylark == null ? "-" : skylark.oxygen()));
+            }
+            return grid != null && grid.stored() >= Math.min(Oxygen.room(t.pilot), 800);
+        }, 9000, () -> {
+            var grid = com.starhaven.oxygen.OxygenGrids.of(orbit()).gridAt(orbit(), stationRefill);
+            int before = Oxygen.total(t.pilot), net = grid.stored();
+            t.note(((com.starhaven.oxygen.OxygenRefillStationBlockEntity) orbit().getBlockEntity(stationRefill)).refill(orbit(), t.pilot).getString());
+            int gained = Oxygen.total(t.pilot) - before, spent = net - com.starhaven.oxygen.OxygenGrids.of(orbit()).gridAt(orbit(), stationRefill).stored();
+            check(gained == spent && gained > 0, "conserved: +" + gained + " suit, -" + spent + " network");
+            check(gained > 0, "suit topped up: " + Oxygen.total(t.pilot) + " / " + Oxygen.totalCapacity(t.pilot) + " O2 carried");
         });
 
         t.run("station science: research station, orbital crystallizer, telescope", () -> {
@@ -519,6 +555,8 @@ final class Stage2Loop {
             Panels.act(t.pilot, Panels.DOCK, ref(d3.pos), "refuel", "");
             check(vessel.fuel >= 1500, "Wayfarer refuelled from the depot: " + vessel.fuel);
         });
+        t.await("  ... the dock fills the new Wayfarer's air from the station's oxygen network", () -> vessel.oxygen >= 300, 6000, () ->
+            t.note("Wayfarer air " + vessel.oxygen + " / " + vessel.oxygenCapacity() + " O2 (a new ship's air reservoir starts empty)"));
 
         t.run("!board the Wayfarer: walkable interior, vessel air, store and decorate", () -> {
             ServerLevel o = orbit();

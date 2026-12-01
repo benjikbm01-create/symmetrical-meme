@@ -17,6 +17,7 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest4          # Stage 2 after a restart
 ./gradlew runSelftest5          # Stage 3 loop: Mars journey, base, vehicles, storm, Mars orbit, home (world left by phase 4)
 ./gradlew runSelftest6          # Stage 3 after a restart
+./gradlew runSelftest7          # Stage 4 grand tour on a FRESH world (runDir build/selftest7): every destination
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
 xvfb-run -a ./gradlew prodClientCompat                             # production client: built JAR + build/compat/*.jar (Sodium, Iris)
@@ -25,13 +26,20 @@ python3 tools/art/generate_textures_stage2.py                       # Stage 2 te
 python3 tools/art/generate_habitat_hull.py                          # Stage 3.5 hull variants + contact_sheet_habitat.png
 python3 tools/art/render_habitat_preview.py                         # docs/art/habitat_preview.png (after runGametest)
 python3 tools/art/generate_ship_textures.py                         # ship models (Skylark, Kestrel, Wayfarer) + ShipGeometry.java
-python3 tools/art/generate_vehicle_models.py                        # rover + exosuit models, VehicleGeometry/VehicleSeats.java
+python3 tools/art/generate_vehicle_models.py                        # rover, exosuit + submersible models, VehicleGeometry/VehicleSeats.java
 python3 tools/art/generate_textures_stage3.py                       # Stage 3 textures/models + contact_sheet_stage3.png
 python3 tools/art/generate_sky_textures.py                          # planets, clouds, nebulae, galaxy, rings (sky/) + contact_sheet_sky.png
 python3 tools/data/generate_mars_data.py                            # Mars dimension, terrain, biomes, ores (datapack JSON)
 python3 tools/data/generate_stage3_data.py                          # Stage 3 loot, tags, smelting, advancements, lang
 python3 tools/audio/generate_audio.py                               # sound effects + music (ffmpeg/libvorbis)
 python3 tools/audio/generate_audio_stage3.py                        # Stage 3 effects + Mars music
+python3 tools/data/generate_stage4_worlds.py                         # Stage 4 dimensions, terrain wiring, biomes, ores, features
+python3 tools/data/generate_stage4_data.py                           # Stage 4 tags, smelting, advancements, all Stage 4 text
+python3 tools/art/generate_textures_stage4.py                       # Stage 4 oxygen blocks/items + contact_sheet_stage4.png
+python3 tools/art/generate_textures_stage4_worlds.py                # Stage 4 destination blocks/items/machines
+python3 tools/art/generate_sky_textures_stage4.py                   # Stage 4 pixel-art sky bodies (px_*) + profile validation
+python3 tools/art/generate_submarine_items.py                       # Selkie Submersible kit/crate/upgrade items (model: generate_vehicle_models.py)
+python3 tools/audio/generate_audio_stage4.py                        # Stage 4 effects + destination music
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 
@@ -57,6 +65,37 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
 - Commit locally; **do not push** unless the user asks.
 - **Always commit the built JAR** to `release/starhaven-<version>.jar` (copy it from `build/libs/` after `./gradlew build`).
 
+## Permanent policies (Stage 4 onward)
+- **Dedicated servers are first-class.** Common code never touches client classes (`net.minecraft.client`, anything in
+  `com.starhaven.client`); client behaviour is injected through hooks set by the client entrypoint. Every release is
+  started on a real Fabric dedicated server with the production JAR before it is called done.
+- **Backwards compatibility.** Never rename or remove a registry id (blocks, items, entities, block entities, data
+  components, menus, sounds, dimensions); retire things by keeping the id registered and converting old data.
+- **Versioned data, tested migrations.** Every store Starhaven writes carries `StarhavenDataVersion`
+  (`data/DataVersions`). A change to saved meaning bumps the version and adds a one-time, non-repeatable, non-fatal
+  migration, tested on a copy of a world from the previous stage (never on the only copy).
+- **Finite resources.** Oxygen (and fuel and power) is only ever moved, never created, except by a machine that consumes
+  something (water + power, methane + power). No free refills, no "breathable room = full suit".
+- **No unloaded production, no permanent planet loading** (machines and vessels pause when nobody is there; no chunk
+  is force-loaded beyond short arrival tickets), **no automated interplanetary transport, no remote management, no
+  manual piloting, no mandatory story, no unnecessary complexity.**
+- **Optional shaders.** Everything must look right without shaders; shader packs (Iris) are a compatibility target,
+  never a requirement. Stage 4.5 (audio) and 4.6 (shaders) are separate, not started without the user.
+- **Original assets only**; **actual testing** (GameTests, real-server self-tests, real-client screenshots); **honest
+  reporting** — say what was simulated, what ran for real, and what was not tested.
+
+## Compatibility testing workflow (every release)
+1. `./gradlew build runGametest` → all GameTests pass.
+2. Self-tests on a fresh world: `runSelftest1` … `runSelftest6` in order (they chain through `build/selftest`), and
+   `runSelftest7` (fresh, `build/selftest7`).
+3. Migration: copy a world from the previous release (`docs/SERVER_GUIDE.md` lists where the test copies live), open
+   it with the new production JAR on a dedicated server, read the `[migrate]` log lines, then run phase 2/4/6 checks.
+4. Production dedicated server: the built JAR + Fabric API in `mods/`, `nogui`, join with a real client if available;
+   otherwise say so in `docs/TESTING.md`.
+5. `xvfb-run -a ./gradlew prodClientCompat` (Sodium, Iris) and the client screenshot sets.
+Record every result in `docs/TESTING.md` (real numbers, date, what was skipped and why).
+
 ## Docs
-`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`, and the id
-contracts `STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`.
+`docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`,
+`SERVER_GUIDE.md` (dedicated servers, backups, updates, rollback), the Creative test guides, and the id contracts
+`STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`, `STAGE4_CONTENT.md`.

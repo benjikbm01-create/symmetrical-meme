@@ -1,0 +1,22 @@
+{
+  "_comment": "Jupiter orbit: the giant fills the sky below - cream zones, brown belts, blue-grey festoons and the great red storm rolling past as it spins - with a warm haze at the limb; Io (sulfur yellow) and Europa (cracked cream) sweep across, sometimes in front of the clouds; Ganymede and Callisto hang further out, before violet and teal nebulae.",
+  "stars": {"count": 11000, "brightness": 1.0, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.03, "seed": 307},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.95, "width": 28, "arc": 240, "tilt": 60, "yaw": 250},
+  "nebulae": [
+    {"texture": "nebula_violet", "azimuth": 60, "elevation": 45, "size": 58, "roll": 10, "alpha": 0.6},
+    {"texture": "nebula_teal", "azimuth": 250, "elevation": 35, "size": 46, "roll": -35, "alpha": 0.5}
+  ],
+  "sun": {"size": 3.2, "color": "#fff2e0", "glow": 26, "glow_alpha": 0.75},
+  "bodies": [
+    {"name": "jupiter", "texture": "px_jupiter_close", "anchor": "below", "azimuth": 0, "elevation": -45, "size": 110,
+     "spin_period": 48000, "axial_tilt": 84, "atmosphere": "#f2dcb4", "atmosphere_strength": 0.6, "ambient": 0.012},
+    {"name": "io", "texture": "px_io", "anchor": "orbit", "azimuth": 40, "period": 14000, "phase": 0.12,
+     "path_tilt": 18, "size": 4.2, "spin_period": 14000, "ambient": 0.03},
+    {"name": "europa", "texture": "px_europa", "anchor": "orbit", "azimuth": 300, "period": 28000, "phase": 0.55,
+     "path_tilt": -12, "size": 3.2, "spin_period": 28000, "ambient": 0.03},
+    {"name": "ganymede", "texture": "px_ganymede", "anchor": "local", "azimuth": 170, "elevation": 34, "size": 2.6,
+     "ambient": 0.03},
+    {"name": "callisto", "texture": "px_ganymede", "anchor": "local", "azimuth": 245, "elevation": 58, "size": 1.6,
+     "tint": "#9a9088", "ambient": 0.03}
+  ]
+}

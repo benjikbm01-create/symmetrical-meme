@@ -1,0 +1,18 @@
+{
+  "_comment": "Venus: no stars, ever. A thick amber-yellow overcast that brightens towards the horizon, fast streaky cloud decks racing overhead (the super-rotating atmosphere), a dim diffuse Sun that is barely a brighter smudge, deep orange dusks, and nights lit only by the dull red-brown glow of the hot ground. Haze storms swallow it all in ochre.",
+  "gradient": {
+    "day_zenith": "#c98a3c",
+    "day_horizon": "#f0c272",
+    "night_zenith": "#170905",
+    "night_horizon": "#4f1e0e",
+    "sunset_glow": "#ff8a3a",
+    "sunset_size": 48,
+    "sunset_horizon": "#c0582a",
+    "haze_height": 40,
+    "clouds": {"texture": "px_venus_cirrus", "alpha": 0.6, "tint": "#ffdca6", "speed": 0.0007, "scale": 1.6}
+  },
+  "stars": {"count": 200, "brightness": 0.0, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.0, "seed": 103},
+  "sun": {"size": 9, "color": "#6e5030", "glow": 70, "glow_alpha": 0.35},
+  "bodies": [],
+  "storm_color": "#a8702c"
+}

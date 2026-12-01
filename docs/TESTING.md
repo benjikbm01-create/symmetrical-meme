@@ -1,5 +1,116 @@
 # Testing
 
+## Stage 4 (0.4.0-stage4) — finite oxygen and the solar system
+All results below are real runs on 2026-12-01 in this sandbox (4 cores, 15 GB RAM, no GPU: clients use software
+OpenGL under Xvfb). "Harness" lines in the reports are shortcuts the test takes (moving the pilot, handing over vanilla
+materials), each written into the report; everything else is the mod's own code running on a server.
+
+### GameTests — 39/39 passed (`./gradlew runGametest`)
+9 Stage 1 + 9 Stage 2 + 7 Stage 3 + 3 habitat looks + **6 Stage 4** (`Stage4GameTests`: suit tiers match the balance
+targets, the generator stops for each reason (no water / no power / full / switched off), the distributor fills a
+room and respects breaches, the refill station conserves oxygen exactly, a ship's reservoir is finite, legacy data
+migrates once and only once) + **5 Stage 4 worlds** (`Stage4WorldGameTests`: surfaces have sane, varied heights,
+Europa has an ocean under the ice, the belt has rocks and a home asteroid, every destination has a site near the
+origin, routes need the right upgrades).
+
+### Grand tour on a fresh world — `runSelftest7` → 80/80 passed (dedicated server, dev environment)
+One pilot, a Kestrel and research, flown Earth → Mercury → Venus → asteroid belt → Jupiter orbit (new station) →
+Europa → Saturn orbit (new station) → Titan → Enceladus, landing, checking ground and biome, the hazard of each place
+and recovering every abandoned site's research sample. Real numbers from the report:
+| Leg | Fuel (of tank) | Transit | Check at the destination |
+|---|---|---|---|
+| Earth → Mercury | 1,866 of 3,600 | 23 s | sunlight ×4.5; oxygen use doubled without Thermal Lining (10 O₂ in 5 s); Helios bunker 16 blocks from the landing |
+| Mercury → Venus | 1,876 of 2,400 | 20 s | pressure hurts without the Pressure Layer, holds with it; crashed lander 192 blocks away |
+| Venus → belt | 2,319 of 3,600 | 26 s | gravity 0.003; Asteroid Drill output in 399 ticks; prospector camp |
+| belt → Jupiter orbit | 1,179 of 3,600 | 20 s | new station; radiation +10 in 5 s of spacewalk (twice other orbits); derelict station |
+| Jupiter orbit → Europa | 200 | 8 s | 1,137 water and 388 sea-floor blocks under the landing; flooded lab at y −13 next to vents; Selkie Submersible: cabin air 1 O₂/s keeps the pilot breathing under water |
+| Europa → Saturn orbit | 939 | 20 s | second new station; survey buoy |
+| Saturn orbit → Titan | 148 | 8 s | methane lake; Methane Harvester fills a Fuel Canister in 239 ticks; methane rig |
+| Titan → Enceladus | 288 | 8 s | plume observatory with a geyser vent beside it |
+Upgrades were fitted by the harness per leg (Thermal Shielding, Deep-Space Drive, Pressure Hull, Heat Shield,
+Radiation Shielding, Fuel Pod) — the route checks themselves are the real navigation code.
+
+Bugs found by this tour and fixed: orbit dimensions skipped features (sites never generated) → orbits now use a
+void noise generator; the Europa site was built on the ice instead of the sea floor; belt camps without an asteroid
+under them; Titan lakes too rare; the sub's pilot could drown (air supply now kept full in any sealed craft); the
+harness's own chunk waits (async tickets, `getChunkNow`), which had made the server watchdog fire.
+
+### Stage 1–3 loops under finite oxygen — fresh world, in order
+| Phase | Result | Time |
+|---|---|---|
+| `runSelftest1` Stage 1 loop (Earth → Moon, habitat, finite oxygen) | **41/41** | 260 s |
+| `runSelftest2` after a restart | **8/8** | 17 s |
+| `runSelftest3` Stage 2 loop (station, docks, Kestrel, Wayfarer) | **43/43** | 430 s |
+| `runSelftest4` after a restart | **8/8** | 16 s |
+| `runSelftest5` Stage 3 loop (Mars, base, rover, exosuit, storm, home) | **44/44** | 503 s |
+| `runSelftest6` after a restart | **5/5** | see below |
+Phase 1–2 ran on a fresh world; phases 3 and 5 needed harness changes for finite oxygen and were rerun from saved
+copies of the world left by the previous phase (`after2`, `after4`), so the chain is one unbroken world lineage.
+What the loops now do, as a player would:
+- **Phase 1:** an Earth generator fills the first tank from the air; the tank is poured into the Skylark; on the Moon
+  the generator splits ice water and the distributor lets the air in; a refill station check confirms that exactly
+  what reaches the suit leaves the network.
+- **Phase 3:** the orbital station gets three generators (fed with vanilla blue ice by the harness), a distributor
+  and a refill station. Measured: the docked Skylark's 3,600 O₂ cabin fills first (one generator alone needed
+  ~6,000 ticks before any air was left for suits). The dock then fills the new Wayfarer.
+- **Phase 5:** the Mars habitat needs a distributor and water. A tank is poured into the rover and one into the
+  exosuit before boarding (new vehicles start with empty cabs). Measured: one battery (30,000 E) ran out at 1,761 of
+  2,000 O₂ in the room; the generator then showed "No power!" — the harness now adds two roof solar panels.
+
+Bugs found by these loops:
+- **Habitat status:** a habitat counts as pressurised with 1 O₂ of 2,000. Kept: the HUD shows the percentage and the
+  distributor explains it, but the word is generous.
+- **Dock order:** docks fill craft before suits can draw. Documented in the Creative test guide; a station that
+  fills ships needs more than one generator.
+
+### Migration of older worlds (production JAR on a production Fabric dedicated server)
+A copy of the finished **Stage 3.5 regression world** (never the only copy; the original stays in the test archive)
+was opened by `release/starhaven-0.4.0-stage4.jar` + Fabric API 0.116.18 on a plain Fabric 1.21.1 dedicated server
+(`nogui`, offline mode). Ready in 3.2 s. The log:
+```
+[data] world now records Starhaven 0.4.0-stage4 (data version 4); any older Starhaven data upgrades once as it loads
+[migrate] vessel Nautilus v0 -> v4: air reservoir initialised to 5400 O2
+[migrate] habitats v0 -> v4: 1 modules, 2000 O2 of air kept; from now on air only comes through Oxygen Distributors
+[migrate] habitats v0 -> v4: 1 modules, 0 O2 of air kept; ...      (one line per dimension with habitats)
+[migrate] habitats v0 -> v4: 2 modules, 2400 O2 of air kept; ...
+[migrate] habitats v0 -> v4: 4 modules, 2400 O2 of air kept; ...
+[migrate] vehicle 412b1eb5-… v0 -> v4: cab reservoir initialised to 600 O2      (exosuit: half of 20 min)
+[migrate] vehicle 6ebd8b47-… v0 -> v4: cab reservoir initialised to 900 O2      (rover: half of 30 min)
+[migrate] player Pilot1 v0 -> v4: suit 880 ticks -> 293 O2, 2 tank(s) converted
+```
+- A **real production client** (Minecraft 1.21.1 + the same JAR + Fabric API, launched by Loom's production runner,
+  `./gradlew prodClientJoin`) joined as `Pilot1`, carrying a copy of the self-test pilot's Stage 3.5 player data. It
+  spawned in the Mars habitat with the HUD reading "Habitat: air · 93 %" and "O₂ 24:53" (suit 293 + two converted
+  High-Capacity tanks) — `docs/screenshots/stage4/migration_pilot1_mars_habitat.png`.
+- Saved data afterwards (read with nbtlib): the joined player has `data_version 4` and 293 O₂; the original pilot
+  file that never joined still holds the old `880` ticks without a version — it converts on its next load, as
+  designed; `starhaven_world.dat` lists `0.4.0-stage4 (data 4)`. Nothing converted twice (no second `[migrate]`
+  line after the restart of the chain below).
+- ⟨MIGRCHECK⟩
+
+### Multiplayer
+On the migrated world above, **two real production clients at the same time** (`Pilot1`, `Pilot2`, separate Xvfb
+displays, offline mode) on the production dedicated server. `list` → "2 of a max of 20 players online". Pilot2, a new
+player, was moved into Pilot1's Mars habitat; both breathed the same habitat's air (the HUD's habitat percentage fell
+from 85 % to 83 % while both were inside) — `docs/screenshots/stage4/multiplayer_pilot2_mars_habitat.png`. No errors
+on either side; the server stopped cleanly and saved.
+- My own console teleport put Pilot1 inside a wall ("Pilot1 suffocated in a wall"); that is an operator mistake, not
+  a mod issue, and the death screen could not be clicked away (no input tool on the test display).
+- Not tested with real people: latency between distant machines, two players in one vehicle, shared building on a
+  station. Multiplayer here means two real clients on one machine.
+
+### Performance (production dedicated server)
+⟨PERF⟩
+
+### Real client — screenshots of every destination
+⟨SHOTS⟩
+
+### Compatibility
+⟨COMPAT⟩
+
+### Not tested
+⟨NOTTESTED⟩
+
 ## Stage 3.5 — skies, terrain, HUD, vehicles, compatibility
 
 ### Real client — skies (`runClientshots` with `build/clientrun/sky-shots`; `docs/screenshots/stage3_5/`)

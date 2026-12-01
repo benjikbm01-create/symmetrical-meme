@@ -26,6 +26,9 @@ public final class ModEntities {
     public static final EntityType<com.starhaven.vehicle.RoverEntity> ROVER = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("rover"),
         EntityType.Builder.<com.starhaven.vehicle.RoverEntity>of(com.starhaven.vehicle.RoverEntity::new, MobCategory.MISC).sized(2.6f, 2.2f)
             .clientTrackingRange(10).updateInterval(1).build("rover"));
+    public static final EntityType<com.starhaven.vehicle.SubmersibleEntity> SUBMERSIBLE = Registry.register(BuiltInRegistries.ENTITY_TYPE,
+        Starhaven.id("selkie_submersible"), EntityType.Builder.<com.starhaven.vehicle.SubmersibleEntity>of(com.starhaven.vehicle.SubmersibleEntity::new,
+            MobCategory.MISC).sized(2.4f, 1.9f).clientTrackingRange(10).updateInterval(1).build("selkie_submersible"));
     public static final EntityType<com.starhaven.vehicle.ExosuitEntity> EXOSUIT = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("exosuit"),
         EntityType.Builder.<com.starhaven.vehicle.ExosuitEntity>of(com.starhaven.vehicle.ExosuitEntity::new, MobCategory.MISC).sized(1.6f, 3.0f)
             .clientTrackingRange(10).updateInterval(1).build("exosuit"));

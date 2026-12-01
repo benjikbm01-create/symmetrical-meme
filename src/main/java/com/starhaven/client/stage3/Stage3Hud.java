@@ -47,7 +47,8 @@ public final class Stage3Hud {
 
     private static void vehiclePanel(GuiGraphics g, Font font, VehicleEntity v, int w, int h) {
         int pw = com.starhaven.client.hud.HudSlots.LEFT_W - 2, x = com.starhaven.client.hud.HudSlots.leftX();
-        Component keys = Component.translatable(v.kind() == 0 ? "hud.starhaven.rover_keys" : v.has(VehicleUpgrade.JUMP_JETS)
+        Component keys = Component.translatable(v.kind() == 0 ? "hud.starhaven.rover_keys" : v.kind() == 2 ? "hud.starhaven.submersible_keys"
+            : v.has(VehicleUpgrade.JUMP_JETS)
             ? "hud.starhaven.exosuit_keys_jets" : "hud.starhaven.exosuit_keys");
         var lines = font.split(keys, pw);
         int y = com.starhaven.client.hud.HudSlots.takeLeft(36 + 2 + lines.size() * 10) + lines.size() * 10 + 2;
