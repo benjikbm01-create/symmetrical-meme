@@ -114,6 +114,24 @@
     "starhaven:neridia_copper_ore",
     "starhaven:aetheris_diamond_ore",
     "starhaven:vulkar_gold_ore",
-    "starhaven:vulkar_redstone_ore"
+    "starhaven:vulkar_redstone_ore",
+    "starhaven:noctis_stone",
+    "starhaven:glacial_ice",
+    "starhaven:deep_ice",
+    "starhaven:glacius_rock",
+    "starhaven:rime_crystal",
+    "starhaven:geothermal_rock",
+    "starhaven:umbra_stone",
+    "starhaven:graviton_crystal",
+    "starhaven:gravity_well_core",
+    "starhaven:deep_cryo_plant",
+    "starhaven:gravimetric_generator",
+    "starhaven:biolume_lamp",
+    "starhaven:noctis_lapis_ore",
+    "starhaven:noctis_coal_ore",
+    "starhaven:glacius_iron_ore",
+    "starhaven:glacius_emerald_ore",
+    "starhaven:umbra_diamond_ore",
+    "starhaven:umbra_redstone_ore"
   ]
 }

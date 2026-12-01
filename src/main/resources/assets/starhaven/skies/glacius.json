@@ -1,0 +1,22 @@
+{
+  "_comment": "Glacius: thin cold air under a dim violet star. By day a pale, washed blue sky over the ice with a small lilac sun; violet sunsets; at night a black sky full of stars, the Veil, faint green-blue auroras and dark Noctis with its glowing valleys.",
+  "gradient": {
+    "day_zenith": "#4f6f9e", "day_horizon": "#c4d6ea", "night_zenith": "#03050e", "night_horizon": "#121a30",
+    "sunset_glow": "#c89aff", "sunset_size": 40, "sunset_horizon": "#b8a6e0", "haze_height": 24
+  },
+  "stars": {"count": 12000, "brightness": 1.0, "day_visibility": 0.15, "size": 1.0, "twinkle": 0.2, "seed": 921},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.8, "width": 28, "arc": 230, "tilt": 40, "yaw": 160, "tint": "#d8ccff"},
+  "nebulae": [
+    {"texture": "nebula_nyx", "azimuth": 40, "elevation": 45, "size": 60, "roll": 20, "alpha": 0.5},
+    {"texture": "nebula_nyx_teal", "azimuth": 80, "elevation": 30, "size": 36, "roll": -30, "alpha": 0.35}
+  ],
+  "sun": {"size": 3.2, "color": "#d8ccff", "glow": 34, "glow_alpha": 0.8},
+  "bodies": [
+    {"name": "noctis", "texture": "px_noctis", "night": "px_noctis_night", "anchor": "sky", "azimuth": 20, "elevation": 40, "size": 4.0,
+     "atmosphere": "#7a6ad8", "atmosphere_strength": 0.5, "ambient": 0.06},
+    {"name": "umbra", "texture": "px_umbra", "anchor": "orbit", "azimuth": 270, "period": 26000, "phase": 0.35,
+     "path_tilt": 12, "size": 1.8, "ambient": 0.06}
+  ],
+  "meteors": {"per_minute": 1.0, "shower_every_days": 9, "shower_factor": 8, "color": "#e0f0ff"},
+  "aurora": {"chance": 0.3, "alpha": 0.35, "azimuth": 180, "spread": 150, "height": 28, "tint": "#80ffb0", "period_days": 3}
+}

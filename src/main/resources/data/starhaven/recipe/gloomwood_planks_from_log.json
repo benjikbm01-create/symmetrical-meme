@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:gloomwood_log"
+    }
+  ],
+  "result": {
+    "id": "starhaven:gloomwood_planks",
+    "count": 4
+  }
+}

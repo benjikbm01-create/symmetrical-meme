@@ -90,6 +90,13 @@ public final class WorldOres {
         ore("aetheris", "aetheris", Mineral.DIAMOND, HalcyonBlocks.SKYSTONE);
         ore("vulkar", "vulkar", Mineral.GOLD, HalcyonBlocks.VULKAR_BASALT);
         ore("vulkar", "vulkar", Mineral.REDSTONE, HalcyonBlocks.VULKAR_BASALT);
+        // Stage 6G: Nyx (creative tab starhaven:nyx, see NyxContent)
+        ore("noctis", "noctis", Mineral.LAPIS, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
+        ore("noctis", "noctis", Mineral.COAL, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
+        ore("glacius", "glacius", Mineral.IRON, com.starhaven.nyx.NyxBlocks.GLACIUS_ROCK);
+        ore("glacius", "glacius", Mineral.EMERALD, com.starhaven.nyx.NyxBlocks.GLACIUS_ROCK);
+        ore("umbra", "umbra", Mineral.DIAMOND, com.starhaven.nyx.NyxBlocks.UMBRA_STONE);
+        ore("umbra", "umbra", Mineral.REDSTONE, com.starhaven.nyx.NyxBlocks.UMBRA_STONE);
     }
 
     private WorldOres() {}
@@ -115,10 +122,15 @@ public final class WorldOres {
             ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
                 for (int i = ORES.size() - 1; i >= 0; i--) {      // backwards: each world's ores stay in table order
                     Ore ore = ORES.get(i);
-                    if (ore.halcyon() == halcyon) entries.addAfter(ore.host().asItem(), ore.item());
+                    if (ore.halcyon() == halcyon && !ownTab(ore)) entries.addAfter(ore.host().asItem(), ore.item());
                 }
             });
         }
+    }
+
+    /** Stage 6: the ores of a Stage 6 star's worlds go into that system's own creative tab (added by its content). */
+    public static boolean ownTab(Ore ore) {
+        return Planets.byId(ore.world()).map(p -> !Planets.star(p).equals(Planets.SOL) && !p.system().equals(Planets.HALCYON)).orElse(false);
     }
 
     public static List<Ore> of(String world) {

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:cryogenic_core"
+    },
+    "title": {
+      "translate": "advancements.starhaven.nyx_deep_cryo.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.nyx_deep_cryo.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:glacius"
+}

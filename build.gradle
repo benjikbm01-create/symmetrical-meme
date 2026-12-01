@@ -121,6 +121,24 @@ loom {
             runDir 'build/orecheck'
             source sourceSets.gametest
         }
+        // Stage 6G: the Nyx system generated for real on a dedicated server (fresh world in build/nyxcheck, port 25740):
+        // biomes, blocks, ores, plants, stations, natural wildlife and a real gravity well, counted
+        nyxCheck {
+            server()
+            name 'Nyx world check (fresh world in build/nyxcheck)'
+            vmArg '-Dstarhaven.nyxcheck=true'
+            runDir 'build/nyxcheck'
+            source sourceSets.gametest
+        }
+        // Stage 6G: real client screenshots of the Nyx worlds (marker nyx-shots; world copied from build/nyxcheck)
+        nyxClientshots {
+            client()
+            name 'Nyx client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'nyx', '--width', '1280', '--height', '720'
+            runDir 'build/nyxclient'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

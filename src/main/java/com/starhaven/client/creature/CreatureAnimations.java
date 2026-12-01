@@ -18,34 +18,43 @@ public final class CreatureAnimations {
 
     private CreatureAnimations() {}
 
-    static float phase(Mob e, float partial) {
+    public static float phase(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.swimPhaseO, a.swimPhase);
     }
 
-    static float amount(Mob e, float partial) {
+    public static float amount(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.swimAmountO, a.swimAmount);
     }
 
-    static float bend(Mob e, float partial) {
+    public static float bend(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.bendO, a.bend);
     }
 
-    static float display(Mob e, float partial) {
+    public static float display(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.glowO, a.glow);
     }
 
     /** How far into its rest pose (perched, curled, buried) it is: 0..1. */
-    static float rest(Mob e, float partial) {
+    public static float rest(Mob e, float partial) {
         CreatureAnim a = CreatureRenderer.anim(e);
         return Mth.lerp(partial, a.restO, a.rest);
     }
 
     /** Brightness (0..1) of the bioluminescent layer this frame. */
+    /** Glow formulas of species added by later content (Stage 6 star systems): species -> (entity, partial, age). */
+    public interface Glow {
+        float glow(Mob e, float partial, float age);
+    }
+
+    public static final java.util.Map<Species, Glow> EXTRA_GLOW = new java.util.HashMap<>();
+
     static float glow(Species sp, Mob e, float partial, float age) {
+        Glow extra = EXTRA_GLOW.get(sp);
+        if (extra != null) return extra.glow(e, partial, age);
         float id = e.getId() * 0.37f;
         if (sp == CreatureSpecies.FROSTGLINT) return 0.72f + 0.28f * Mth.sin(age * 0.08f + id);
         if (sp == CreatureSpecies.VENTSHELL) return 0.8f + 0.2f * Mth.sin(age * 0.05f + id);

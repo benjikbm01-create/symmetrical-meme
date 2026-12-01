@@ -1,0 +1,41 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 0,
+    "fog_color": 0,
+    "water_color": 3135168,
+    "water_fog_color": 405550,
+    "music": {
+      "sound": "starhaven:music.europa",
+      "min_delay": 300,
+      "max_delay": 1200,
+      "replace_current_music": true
+    },
+    "ambient_sound": "starhaven:ambient.viridia"
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "starhaven:noctis_lapis_ore",
+      "starhaven:noctis_coal_ore"
+    ],
+    [],
+    [],
+    [
+      "starhaven:noctis_growth"
+    ],
+    [
+      "starhaven:nyx_site"
+    ]
+  ]
+}

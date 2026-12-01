@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:graviton_crystal"
+    },
+    "title": {
+      "translate": "advancements.starhaven.umbra.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.umbra.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:nyx"
+}

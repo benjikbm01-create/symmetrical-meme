@@ -18,6 +18,10 @@
     "starhaven:viridia_loam",
     "starhaven:neridia_sand",
     "starhaven:aether_turf",
-    "starhaven:vulkar_ash"
+    "starhaven:vulkar_ash",
+    "starhaven:noctis_moss",
+    "starhaven:noctis_soil",
+    "starhaven:rime_snow",
+    "starhaven:umbra_regolith"
   ]
 }

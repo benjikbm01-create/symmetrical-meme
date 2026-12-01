@@ -1,0 +1,23 @@
+{
+  "_comment": "Noctis: tidally locked, its habitable band lies on the terminator in an eternal late dusk. The star Nyx sits just below the horizon, leaving a violet-rose afterglow along one side of the sky; overhead the sky is deep indigo, full of stars, the Veil nebula and a teal-violet aurora that ripples almost every night. Glacius hangs pale and cold; the small moon Vesper drifts past.",
+  "gradient": {
+    "day_zenith": "#1c1846", "day_horizon": "#4a3a7e", "night_zenith": "#070518", "night_horizon": "#2a1e52",
+    "sunset_glow": "#b46ad8", "sunset_size": 70, "sunset_horizon": "#8a5ab4", "haze_height": 22
+  },
+  "stars": {"count": 14000, "brightness": 1.1, "day_visibility": 0.7, "size": 1.0, "twinkle": 0.35, "seed": 911},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.8, "width": 30, "arc": 240, "tilt": 30, "yaw": 150, "tint": "#d8ccff"},
+  "nebulae": [
+    {"texture": "nebula_nyx", "azimuth": 60, "elevation": 55, "size": 80, "roll": 25, "alpha": 0.65},
+    {"texture": "nebula_nyx_teal", "azimuth": 110, "elevation": 35, "size": 48, "roll": -40, "alpha": 0.5}
+  ],
+  "sun": {"size": 3.0, "color": "#c8b8ff", "glow": 40, "glow_alpha": 0.7},
+  "bodies": [
+    {"name": "glacius", "texture": "px_glacius", "anchor": "sky", "azimuth": 200, "elevation": 30, "size": 4.6,
+     "spin_period": 40000, "atmosphere": "#d0e8ff", "atmosphere_strength": 0.5, "ambient": 0.08},
+    {"name": "umbra", "texture": "px_umbra", "anchor": "sky", "azimuth": 330, "elevation": 48, "size": 2.2, "ambient": 0.06},
+    {"name": "vesper", "texture": "px_halcyon_moon", "anchor": "orbit", "azimuth": 20, "period": 30000, "phase": 0.6,
+     "path_tilt": 15, "size": 1.6, "tint": "#c8c0e8", "ambient": 0.08}
+  ],
+  "meteors": {"per_minute": 2.0, "shower_every_days": 5, "shower_factor": 8, "color": "#c8f0ff"},
+  "aurora": {"chance": 0.85, "alpha": 0.55, "azimuth": 0, "spread": 200, "height": 34, "tint": "#60f0d0", "period_days": 1}
+}

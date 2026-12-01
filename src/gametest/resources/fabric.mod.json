@@ -16,13 +16,15 @@
       "com.starhaven.test.HalcyonGameTests",
       "com.starhaven.test.HalcyonCreatureGameTests",
       "com.starhaven.test.CreatureGameTests",
-      "com.starhaven.test.OreGameTests"
+      "com.starhaven.test.OreGameTests",
+      "com.starhaven.test.NyxGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
-      "com.starhaven.test.OreWorldCheck"
+      "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.NyxWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots"

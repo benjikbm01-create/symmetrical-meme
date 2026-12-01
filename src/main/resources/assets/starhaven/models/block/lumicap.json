@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/lumicap_top",
+    "side": "starhaven:block/lumicap_side",
+    "bottom": "starhaven:block/lumicap_bottom"
+  }
+}

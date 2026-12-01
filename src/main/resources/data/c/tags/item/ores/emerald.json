@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "starhaven:enceladus_emerald_ore",
-    "starhaven:viridia_emerald_ore"
+    "starhaven:viridia_emerald_ore",
+    "starhaven:glacius_emerald_ore"
   ]
 }

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "starhaven:europa_lapis_ore",
-    "starhaven:neridia_lapis_ore"
+    "starhaven:neridia_lapis_ore",
+    "starhaven:noctis_lapis_ore"
   ]
 }

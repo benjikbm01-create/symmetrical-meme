@@ -38,6 +38,12 @@ public final class Planets {
     public static final ResourceKey<Level> AETHERIS_KEY = key("aetheris");
     public static final ResourceKey<Level> VULKAR_KEY = key("vulkar");
 
+    // Stage 6G: the Nyx system (a dim violet star; see com.starhaven.nyx)
+    public static final ResourceKey<Level> NYX_ORBIT_KEY = key("nyx_orbit");
+    public static final ResourceKey<Level> NOCTIS_KEY = key("noctis");
+    public static final ResourceKey<Level> GLACIUS_KEY = key("glacius");
+    public static final ResourceKey<Level> UMBRA_KEY = key("umbra");
+
     public static final Planet EARTH = new Planet("earth", "earth", false, Level.OVERWORLD, true, 1.0, 100, 0x3D7FD1, "earth", 1.0);
     public static final Planet EARTH_ORBIT = new Planet("earth_orbit", "earth", true, EARTH_ORBIT_KEY, false, 0.0, 140, 0x7FC4F0, "earth", 1.0);
     public static final Planet MOON = new Planet("moon", "moon", false, MOON_KEY, false, 0.165, 150, 0xB8BDC4, "earth", 1.0);
@@ -89,10 +95,26 @@ public final class Planets {
     public static final Planet VULKAR = new Planet("vulkar", "vulkar", false, VULKAR_KEY, false, 0.75, 70, 0xC8462A, Planets.HALCYON, 0.45,
         EnumSet.of(Planet.Hazard.HEAT));
 
+    // ---- Stage 6G: Nyx, a dim violet star. Little light reaches its worlds: solar panels are weak everywhere here.
+    /** Nyx orbit: the staging point of the Nyx system, above Noctis' dark globe with its glowing valleys. */
+    public static final Planet NYX_ORBIT = new Planet("nyx_orbit", "noctis", true, NYX_ORBIT_KEY, false, 0.0, 40, 0xB8A8FF,
+        "nyx", 1.0);
+    /** Noctis: a dark world of bioluminescent forests, glowing fungi, luminous lakes and deep valleys; 0.85 g. */
+    public static final Planet NOCTIS = new Planet("noctis", "noctis", false, NOCTIS_KEY, false, 0.85, 10, 0x4B3A8C, "nyx", 0.8,
+        EnumSet.of(Planet.Hazard.DARK));
+    /** Glacius: an enormous frozen world of ice mountains, ice caves and rare geothermal vales; 1.05 g, deep cold. */
+    public static final Planet GLACIUS = new Planet("glacius", "glacius", false, GLACIUS_KEY, false, 1.05, 20, 0xCFE6F5, "nyx", 1.6,
+        EnumSet.of(Planet.Hazard.COLD));
+    /** Umbra: an airless dark world of rift valleys, floating rocks and bounded gravity wells; 0.55 g. */
+    public static final Planet UMBRA = new Planet("umbra", "umbra", false, UMBRA_KEY, false, 0.55, 15, 0x3A3346, "nyx", 2.4,
+        EnumSet.of(Planet.Hazard.DARK));
+
     /** Order matters: the first six index the Stage 1–3 fuel and distance tables. */
     public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT,
         MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS,
-        HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR);
+        HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR,
+        // Stage 6G: Nyx
+        NYX_ORBIT, NOCTIS, GLACIUS, UMBRA);
 
     private Planets() {}
 
@@ -217,6 +239,10 @@ public final class Planets {
             case "neridia" -> 440;
             case "aetheris" -> 90;     // low gravity, launch from an island edge
             case "vulkar" -> 300;
+            // Stage 6G: Nyx
+            case "noctis" -> 340;
+            case "glacius" -> 460;     // a heavy world
+            case "umbra" -> 160;       // low gravity, no air
             default -> 200;
         };
     }
@@ -238,6 +264,10 @@ public final class Planets {
             case "neridia" -> 120;
             case "aetheris" -> 60;
             case "vulkar" -> 170;
+            // Stage 6G: Nyx (thin cold air on Glacius gives little braking; Umbra has none)
+            case "noctis" -> 110;
+            case "glacius" -> 160;
+            case "umbra" -> 140;
             default -> 150;
         };
     }
@@ -275,6 +305,10 @@ public final class Planets {
             case "viridia" -> 150_000_000;
             case "neridia" -> 195_000_000;
             case "aetheris" -> 314_000_000;
+            // Stage 6G: Nyx's worlds from their star
+            case "noctis" -> 120_000_000;
+            case "glacius" -> 240_000_000;
+            case "umbra" -> 360_000_000;
             default -> 0;
         };
     }

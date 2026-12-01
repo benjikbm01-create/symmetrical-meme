@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "starhaven:sporewood"
+    "starhaven:sporewood",
+    "starhaven:gloomwood_log"
   ]
 }

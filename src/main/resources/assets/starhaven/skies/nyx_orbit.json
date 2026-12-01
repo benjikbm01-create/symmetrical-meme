@@ -1,0 +1,19 @@
+{
+  "_comment": "Nyx orbit: Noctis fills the sky below, a near-black indigo globe whose valleys and lakes trace glowing teal lines across the night side; Glacius is a pale ice-blue disc, Umbra a dark violet-grey one. Nyx itself is a small, dim violet star with a soft halo. A dense starfield, a bright galactic band and the Veil - a great violet-and-teal nebula - across half the sky.",
+  "stars": {"count": 16000, "brightness": 1.1, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.03, "seed": 901},
+  "galaxy": {"texture": "galaxy_band", "alpha": 1.0, "width": 34, "arc": 260, "tilt": 25, "yaw": 140, "tint": "#d8ccff"},
+  "nebulae": [
+    {"texture": "nebula_nyx", "azimuth": 50, "elevation": 35, "size": 95, "roll": 25, "alpha": 0.8},
+    {"texture": "nebula_nyx_teal", "azimuth": 95, "elevation": 20, "size": 60, "roll": -40, "alpha": 0.6},
+    {"texture": "nebula_rose", "azimuth": 250, "elevation": 40, "size": 40, "roll": 10, "alpha": 0.35, "tint": "#c8a8ff"}
+  ],
+  "sun": {"size": 2.4, "color": "#c8b8ff", "glow": 30, "glow_alpha": 0.7},
+  "bodies": [
+    {"name": "noctis", "texture": "px_noctis", "night": "px_noctis_night", "anchor": "below", "azimuth": 0, "elevation": -24, "size": 58,
+     "spin_period": 0, "axial_tilt": 8, "atmosphere": "#7a6ad8", "atmosphere_strength": 0.6, "ambient": 0.03},
+    {"name": "glacius", "texture": "px_glacius", "anchor": "local", "azimuth": 150, "elevation": 22, "size": 7.0,
+     "spin_period": 40000, "atmosphere": "#d0e8ff", "atmosphere_strength": 0.4, "ambient": 0.05},
+    {"name": "umbra", "texture": "px_umbra", "anchor": "orbit", "azimuth": 300, "period": 70000, "phase": 0.15,
+     "path_tilt": 20, "size": 4.0, "ambient": 0.04}
+  ]
+}

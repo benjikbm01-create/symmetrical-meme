@@ -1,0 +1,16 @@
+{
+  "_comment": "Umbra: airless, so the sky is black by day and night and every star shows. Nyx is a small hard violet point with a faint halo; the Veil spreads across the sky; Noctis is a dark disc traced with glowing valleys, Glacius a bright ice-white one.",
+  "stars": {"count": 16000, "brightness": 1.1, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.02, "seed": 931},
+  "galaxy": {"texture": "galaxy_band", "alpha": 1.0, "width": 32, "arc": 250, "tilt": 30, "yaw": 120, "tint": "#d8ccff"},
+  "nebulae": [
+    {"texture": "nebula_nyx", "azimuth": 30, "elevation": 50, "size": 85, "roll": 15, "alpha": 0.75},
+    {"texture": "nebula_nyx_teal", "azimuth": 70, "elevation": 30, "size": 52, "roll": -35, "alpha": 0.55}
+  ],
+  "sun": {"size": 2.6, "color": "#c8b8ff", "glow": 18, "glow_alpha": 0.6},
+  "bodies": [
+    {"name": "noctis", "texture": "px_noctis", "night": "px_noctis_night", "anchor": "sky", "azimuth": 200, "elevation": 35, "size": 6.0,
+     "atmosphere": "#7a6ad8", "atmosphere_strength": 0.6, "ambient": 0.05},
+    {"name": "glacius", "texture": "px_glacius", "anchor": "sky", "azimuth": 320, "elevation": 25, "size": 3.0,
+     "atmosphere": "#d0e8ff", "atmosphere_strength": 0.4, "ambient": 0.06}
+  ]
+}

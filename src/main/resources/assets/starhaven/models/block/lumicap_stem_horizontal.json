@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "starhaven:block/lumicap_stem_top",
+    "side": "starhaven:block/lumicap_stem"
+  }
+}

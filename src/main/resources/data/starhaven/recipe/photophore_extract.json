@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "starhaven:glimmershroom"
+    },
+    {
+      "item": "starhaven:glimmershroom"
+    },
+    {
+      "item": "starhaven:shadebloom"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    }
+  ],
+  "result": {
+    "id": "starhaven:photophore_extract",
+    "count": 1
+  }
+}

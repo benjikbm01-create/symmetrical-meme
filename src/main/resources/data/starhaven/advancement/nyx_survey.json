@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:biolens"
+    },
+    "title": {
+      "translate": "advancements.starhaven.nyx_survey.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.nyx_survey.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:nyx"
+}

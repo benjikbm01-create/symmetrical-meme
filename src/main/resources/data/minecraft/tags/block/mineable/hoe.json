@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "starhaven:parasol_cap"
+    "starhaven:parasol_cap",
+    "starhaven:gloomwood_canopy",
+    "starhaven:lumicap"
   ]
 }

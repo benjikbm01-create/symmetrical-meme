@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:lumenfern"
+    },
+    "title": {
+      "translate": "advancements.starhaven.noctis.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.noctis.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:nyx"
+}

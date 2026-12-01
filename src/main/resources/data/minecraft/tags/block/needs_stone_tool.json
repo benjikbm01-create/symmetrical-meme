@@ -15,6 +15,8 @@
     "starhaven:europa_lapis_ore",
     "starhaven:europa_copper_ore",
     "starhaven:neridia_lapis_ore",
-    "starhaven:neridia_copper_ore"
+    "starhaven:neridia_copper_ore",
+    "starhaven:noctis_lapis_ore",
+    "starhaven:glacius_iron_ore"
   ]
 }

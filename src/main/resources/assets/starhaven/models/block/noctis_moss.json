@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/noctis_moss_top",
+    "side": "starhaven:block/noctis_moss_side",
+    "bottom": "starhaven:block/noctis_soil"
+  }
+}

@@ -70,7 +70,7 @@ public final class CreatureRenderers {
             CreatureGeometry.ASH_DELVER_CENTER, 0f, 0.08f, 0.5f, false, List.of(), 0, 0, 0.45f), CreatureGeometry::ashDelver);
     }
 
-    private static ModelLayerLocation layer(Species sp) {
+    public static ModelLayerLocation layer(Species sp) {
         return new ModelLayerLocation(Starhaven.id("creature/" + sp.id()), "main");
     }
 
@@ -80,7 +80,8 @@ public final class CreatureRenderers {
         register(new Spec(sp, layer(sp), animator, center, pitchFactor, sizeSpread, shadow, translucent, lanterns, 0, 0, 0), mesh);
     }
 
-    private static void register(Spec spec, Supplier<LayerDefinition> mesh) {
+    /** Public for the Stage 6 star systems, which register their own species' meshes and animators. */
+    public static void register(Spec spec, Supplier<LayerDefinition> mesh) {
         EntityModelLayerRegistry.registerModelLayer(spec.layer(), mesh::get);
         EntityRendererRegistry.register(Creatures.type(spec.species()), ctx -> new CreatureRenderer(ctx, spec));
     }

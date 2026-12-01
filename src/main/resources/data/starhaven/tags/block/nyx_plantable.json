@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:noctis_moss",
+    "starhaven:noctis_soil",
+    "starhaven:rime_snow",
+    "starhaven:glacial_ice",
+    "starhaven:deep_ice",
+    "starhaven:glacius_rock",
+    "starhaven:geothermal_rock",
+    "starhaven:umbra_regolith",
+    "starhaven:umbra_stone",
+    "#minecraft:dirt"
+  ]
+}

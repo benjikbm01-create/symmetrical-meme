@@ -264,6 +264,8 @@ public final class CreatureGoals {
             check = 10;
             if (mob.blockPosition().distSqr(w.home()) > 14 * 14) return false;
             intruder = nearest(mob, Player.class, WATCH, CreatureGoals::watchablePlayer);
+            // Stage 6G: a light-shy territorial animal (the Gloomstalker) does not challenge someone carrying a light
+            if (intruder != null && sp.has(Trait.LIGHT_REPELLED) && isLight(intruder)) intruder = null;
             return intruder != null;
         }
 
@@ -272,7 +274,7 @@ public final class CreatureGoals {
             linger = 0;
             strike = 0;
             if (intruder instanceof ServerPlayer sp && intruder.getVehicle() == null) {
-                sp.displayClientMessage(Component.translatable("message.starhaven.creature.ribbonjaw_warning")
+                sp.displayClientMessage(Component.translatable("message.starhaven.creature." + this.sp.id() + "_warning")
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             }
         }
@@ -286,6 +288,10 @@ public final class CreatureGoals {
         @Override
         public void tick() {
             if (intruder == null) return;
+            if (sp.has(Trait.LIGHT_REPELLED) && isLight(intruder)) {      // a lamp came out: it backs off at once
+                end(COOLDOWN / 2);
+                return;
+            }
             double d = mob.distanceTo(intruder);
             if (strike > 0) {
                 strike--;

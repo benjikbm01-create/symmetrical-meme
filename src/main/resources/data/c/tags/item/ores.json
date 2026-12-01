@@ -21,6 +21,12 @@
     "starhaven:neridia_copper_ore",
     "starhaven:aetheris_diamond_ore",
     "starhaven:vulkar_gold_ore",
-    "starhaven:vulkar_redstone_ore"
+    "starhaven:vulkar_redstone_ore",
+    "starhaven:noctis_lapis_ore",
+    "starhaven:noctis_coal_ore",
+    "starhaven:glacius_iron_ore",
+    "starhaven:glacius_emerald_ore",
+    "starhaven:umbra_diamond_ore",
+    "starhaven:umbra_redstone_ore"
   ]
 }

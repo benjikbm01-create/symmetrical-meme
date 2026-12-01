@@ -45,6 +45,12 @@ WORLDS = {
     'neridia': ('neridia', 'Neridia', 'neridia_basalt', [('lapis', 7, 3, -60, 32), ('copper', 10, 12, -60, 60)]),
     'aetheris': ('aetheris', 'Aetheris', 'skystone', [('diamond', 5, 10, 40, 170)]),
     'vulkar': ('vulkar', 'Vulkar', 'vulkar_basalt', [('gold', 9, 3, -60, 40), ('redstone', 8, 5, -60, 24)]),
+    # ---- Stage 6G: Nyx (generate_stage6_nyx_worlds.py). Noctis: a forest world rich in coal, lapis in the deep rock;
+    # Glacius: iron under the ice (the rock begins below y 30), rare emerald deep down; Umbra: diamonds and redstone in
+    # the dark stone, diamond rarer than in the asteroid belt.
+    'noctis': ('noctis', 'Noctis', 'noctis_stone', [('lapis', 7, 4, -60, 50), ('coal', 17, 12, 0, 128)]),
+    'glacius': ('glacius', 'Glacius', 'glacius_rock', [('iron', 9, 14, -60, 60), ('emerald', 3, 6, -50, 30)]),
+    'umbra': ('umbra', 'Umbra', 'umbra_stone', [('diamond', 5, 8, -60, 30), ('redstone', 8, 7, -60, 40)]),
 }
 # The belt's two ores sit in different rock: diamonds in the dark carbonaceous asteroid rock, gold in the
 # nickel-iron of the metallic asteroids (sparse, hence the many attempts: most land in rock or empty space).
@@ -55,6 +61,8 @@ HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side'}
 
 # Halcyon worlds (their ores go into the Halcyon creative tab)
 HALCYON = {'viridia', 'neridia', 'aetheris', 'vulkar'}
+# Stage 6G: Nyx worlds (their ores go into the Nyx creative tab)
+NYX = {'noctis', 'glacius', 'umbra'}
 
 MINERAL_NAMES = {'iron': 'Iron', 'copper': 'Copper', 'gold': 'Gold', 'redstone': 'Redstone', 'lapis': 'Lapis',
                  'coal': 'Coal', 'diamond': 'Diamond', 'emerald': 'Emerald'}

@@ -130,7 +130,8 @@ public final class CreatureSpecies {
     public static final List<Species> ALL = List.of(FROSTGLINT, VENTSHELL, LANTERN_BELL, RIBBONJAW, VEILWHALE);
 
     /** Every species of every world (Europa, then Halcyon): what the PDA and the scanner know about. */
-    public static final List<Species> ALL_WORLDS = java.util.stream.Stream.concat(ALL.stream(), HalcyonSpecies.ALL.stream()).toList();
+    public static final List<Species> ALL_WORLDS = java.util.stream.Stream.of(ALL, HalcyonSpecies.ALL,
+        com.starhaven.nyx.NyxSpecies.ALL).flatMap(List::stream).toList();   // Stage 6G: + Nyx
 
     private CreatureSpecies() {}
 

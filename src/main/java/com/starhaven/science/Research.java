@@ -40,7 +40,11 @@ public enum Research {
     HYDROCARBON_CHEMISTRY(() -> ModItems.HYDROCARBON_SAMPLES, 1, List.of()),
     CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of()),
     // Stage 5D: Halcyon. Every survey-probe wreck in the system holds a log (one always near where a ship comes in).
-    HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of());
+    HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of()),
+    // Stage 6G: Nyx. Each world's Deep Survey station holds its sample (one always near where a ship comes in).
+    NOCTIS_ECOLOGY(() -> com.starhaven.nyx.NyxItems.NOCTIS_SPECIMEN, 1, List.of()),
+    GLACIAL_CRYOGEOLOGY(() -> com.starhaven.nyx.NyxItems.ICE_CORE_SAMPLE, 1, List.of()),
+    UMBRA_GRAVIMETRY(() -> com.starhaven.nyx.NyxItems.GRAVIMETRIC_LOG, 1, List.of());
 
     private final Supplier<Item> sample;
     public final int samples;

@@ -154,6 +154,9 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         if (k == Planets.NERIDIA_KEY) return 1.2;
         if (k == Planets.VIRIDIA_KEY) return 0.9;
         if (k == Planets.VULKAR_KEY) return 0.8;
+        // Stage 6G: Nyx. Noctis' air flows steadily across the terminator (its power answer); Glacius' air is thin.
+        if (k == Planets.NOCTIS_KEY) return 1.1;
+        if (k == Planets.GLACIUS_KEY) return 0.5;
         return 0;
     }
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/gravity_well_core_top",
+    "side": "starhaven:block/gravity_well_core_side",
+    "bottom": "starhaven:block/umbra_stone"
+  }
+}
