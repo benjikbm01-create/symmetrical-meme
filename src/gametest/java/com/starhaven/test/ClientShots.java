@@ -73,7 +73,11 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
@@ -170,6 +174,123 @@ public final class ClientShots implements ClientModInitializer {
     private static boolean onMoon() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == Planets.MOON_KEY && mc.screen == null;
+    }
+
+    /**
+     * Stage 5 audio walk ({@code audio-walk} marker): suit on Earth, out into the Moon's vacuum, into the habitat and
+     * out again, the PDA's audio settings, a seat in the Skylark, a dimension change to Mars, death and respawn. The
+     * sandbox has no audio device, so this checks the managers' decisions through the audio log ({@code [audio]} lines),
+     * not what is heard.
+     */
+    private void planAudio() {
+        com.starhaven.client.audio.AudioLog.ON = true;
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        BooleanSupplier playing = () -> inWorld.getAsBoolean() && Minecraft.getInstance().screen == null;
+        then(60, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 1 kit out on Earth");
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            for (Item item : List.of(ModItems.OXYGEN_TANK, ModItems.OXYGEN_TANK, ModItems.PDA)) {
+                ItemStack stack = new ItemStack(item);
+                if (Oxygen.capacity(stack) > 0) Oxygen.setStored(stack, Oxygen.capacity(stack));
+                p.getInventory().add(stack);
+            }
+            go(p, ResourceKeyLevel.EARTH, BASE.getX() + 9.5, BASE.getY() + 1, BASE.getZ() + 12.5, 145, 18);
+        }));
+        then(300, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 2 out into the Moon's vacuum");
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
+        }));
+        then(500, playing, () -> onServer(p -> {
+            // the largest habitat module on the Moon (or Mars) in this world, whatever stage built it
+            ServerLevel where = p.server.getLevel(Planets.MOON_KEY);
+            var habitats = com.starhaven.habitat.HabitatManager.get(where);
+            if (habitats.modules().isEmpty()) {
+                where = p.server.getLevel(Planets.MARS_KEY);
+                habitats = com.starhaven.habitat.HabitatManager.get(where);
+            }
+            var room = habitats.modules().stream().max(java.util.Comparator.comparingDouble(m -> m.box().getSize())).orElse(null);
+            if (room == null) {                                // harness: this world has no habitat: build a room
+                where = p.server.getLevel(Planets.MOON_KEY);
+                habitats = com.starhaven.habitat.HabitatManager.get(where);
+                int x = p.getBlockX() + 12, z = p.getBlockZ() + 12;
+                int y = where.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+                room = com.starhaven.habitat.HabitatBuilder.buildFree(where, ModuleType.ROOM, 0, new BlockPos(x, y, z));
+                Starhaven.LOG.info("[audiowalk] 3a built a room at {}", room.box());
+            }
+            if (room != null) {
+                var c = room.box().getCenter();
+                p.teleportTo(where, c.x, room.box().minY + 1, c.z, 135, 12);
+            }
+            // harness: make sure the room has air (the copied world's habitat may have been breathed empty)
+            BlockPos eye = BlockPos.containing(p.getEyePosition());
+            var module = habitats.interiorAt(eye);
+            int added = module == null ? 0 : habitats.addOxygen(habitats.habitat(module), 3000);
+            Starhaven.LOG.info("[audiowalk] 3 into the habitat: module {}, +{} O2 (harness), breathable {}",
+                module == null ? "none" : module.box(), added, habitats.isBreathable(where, eye));
+        }));
+        then(1500, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 4 back out into vacuum (24 blocks from the habitat)");
+            p.teleportTo(p.serverLevel(), p.getX() + 24, p.getY() + 3, p.getZ() + 24, 210, 15);
+        }));
+        then(300, playing, () -> {
+            Starhaven.LOG.info("[audiowalk] 5 PDA and audio settings");
+            gui(true);
+            Minecraft.getInstance().setScreen(new PdaScreen());
+        });
+        then(30, inWorld, () -> shot("a5_pda_audio_button"));
+        then(10, inWorld, () -> {
+            var mc = Minecraft.getInstance();
+            mc.setScreen(new com.starhaven.client.audio.AudioSettingsScreen(mc.screen));
+        });
+        then(30, inWorld, () -> shot("a5_audio_settings"));
+        then(10, inWorld, () -> Minecraft.getInstance().screen.onClose());
+        then(10, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(20, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 6 to the Skylark on Earth (dimension change)");
+            go(p, ResourceKeyLevel.EARTH, PAD.getX() - 5.5, PAD.getY() + 1.5, PAD.getZ() + 5.5, 225, 14);
+        }));
+        then(100, playing, () -> onServer(p -> {
+            SkylarkEntity s = ship(p);
+            if (s == null) {                                   // harness: the copied world has no shuttle here
+                s = com.starhaven.registry.ModEntities.SKYLARK.create(p.serverLevel());
+                s.moveTo(p.getX() + 4, p.getY(), p.getZ() + 4, 0, 0);
+                p.serverLevel().addFreshEntity(s);
+            }
+            Starhaven.LOG.info("[audiowalk] 6b seat in ship {}", s.getId());
+            if (s != null) p.startRiding(s, true);
+        }));
+        then(200, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 6c climb out");
+            p.stopRiding();
+        }));
+        then(100, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 7 to Mars (dimension change)");
+            ServerLevel mars = p.server.getLevel(Planets.MARS_KEY);
+            mars.getChunk(0, 0);
+            int y = mars.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            p.teleportTo(mars, 0.5, y + 1, 0.5, 0, 10);
+        }));
+        then(400, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 8 death");
+            p.getAbilities().invulnerable = false;
+            p.onUpdateAbilities();
+            p.kill();
+        }));
+        then(300, playing, () -> Starhaven.LOG.info("[audiowalk] 9 respawned, waiting"));
+        then(200, inWorld, () -> {
+            Starhaven.LOG.info("[audiowalk] done");
+            Minecraft.getInstance().stop();
+        });
     }
 
     private void plan() {
@@ -965,6 +1086,204 @@ public final class ClientShots implements ClientModInitializer {
         return 110;
     }
 
+    // ------------------------------------------------------------------ Stage 5C: wildlife
+
+    /** A close-up: shot name, species, distance in front of the camera (blocks), its yaw relative to the camera, display. */
+    private record Pose(String name, net.minecraft.world.entity.EntityType<com.starhaven.creature.AquaticCreature> type,
+                        double dist, float turn, int display, float pitch) {}
+
+    private static final List<net.minecraft.world.entity.Entity> staged = new java.util.ArrayList<>();
+    private static volatile net.minecraft.world.phys.Vec3 cameraAt;
+    private static volatile float cameraYaw;
+
+    /**
+     * Europa wildlife (marker file {@code creature-shots}): the camera (a spectator with night vision and conduit
+     * power, as the Selkie's floodlights give) goes to open water over the vent field at the abyssal site. The harness
+     * places each species in front of the camera with its AI off for a close-up (it still animates), then shows a
+     * scene with live AI, a school under the ice, and the PDA after scanning.
+     */
+    private void planCreatures() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        List<Pose> poses = List.of(
+            new Pose("c_1_frostglint", com.starhaven.registry.ModEntities.FROSTGLINT, 1.2, 125, 0, 24),
+            new Pose("c_2_frostglint_side", com.starhaven.registry.ModEntities.FROSTGLINT, 1.1, 90, 0, 24),
+            new Pose("c_3_ventshell", com.starhaven.registry.ModEntities.VENTSHELL, 2.2, 140, 0, 28),
+            new Pose("c_4_lantern_bell", com.starhaven.registry.ModEntities.LANTERN_BELL, 2.8, 20, 0, 12),
+            new Pose("c_5_ribbonjaw", com.starhaven.registry.ModEntities.RIBBONJAW, 3.0, 115, 0, 24),
+            new Pose("c_6_ribbonjaw_warning", com.starhaven.registry.ModEntities.RIBBONJAW, 2.5, 145, 100, 22),
+            new Pose("c_7_veilwhale", com.starhaven.registry.ModEntities.VEILWHALE, 6.5, 115, 0, 16),
+            new Pose("c_8_veilwhale_feeding", com.starhaven.registry.ModEntities.VEILWHALE, 6.0, 150, 100, 14));
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.getLevel(Planets.EUROPA_KEY);
+            var site = com.starhaven.destination.DestinationSites.siteOf(l.getSeed(), com.starhaven.block.InteractiveBlocks.SiteKind.ABYSSAL, 0, 0);
+            for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) l.getChunk((site.x() >> 4) + cx, (site.z() >> 4) + cz);
+            BlockPos best = null;
+            for (int r = 0; r <= 40 && best == null; r += 4) {
+                for (int dx = -r; dx <= r && best == null; dx += 4) for (int dz = -r; dz <= r && best == null; dz += 4) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    int x = site.x() + dx, z = site.z() + dz;
+                    l.getChunk(x >> 4, z >> 4);
+                    BlockPos cam = new BlockPos(x, seaFloor(l, x, z) + 4, z);
+                    if (openWater(l, cam, 7) && com.starhaven.creature.CreatureSpawning.nearestVent(l, cam, 14, 8) != null) best = cam;
+                }
+            }
+            if (best == null) best = new BlockPos(site.x(), seaFloor(l, site.x(), site.z()) + 6, site.z());
+            cameraAt = net.minecraft.world.phys.Vec3.atBottomCenterOf(best);
+            cameraYaw = bestYaw(l, best);
+            target = new int[]{best.getX(), best.getZ()};
+            targetDim = Planets.EUROPA_KEY;
+            p.teleportTo(l, cameraAt.x, cameraAt.y, cameraAt.z, cameraYaw, 0);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 60 * 20, 0, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONDUIT_POWER, 20 * 60 * 20, 0, false, false));
+            Starhaven.LOG.info("[clientshot] creatures: camera at {} yaw {} (abyssal site {},{})", best, cameraYaw, site.x(), site.z());
+        }));
+        then(100, () -> arrived() && chunksAround(), () -> face(cameraYaw, 0));
+        then(20, inWorld, () -> shot("c_0_vent_field"));
+        for (Pose pose : poses) {
+            then(5, inWorld, () -> onServer(p -> {
+                clearStaged();
+                ServerLevel l = (ServerLevel) p.level();
+                var c = pose.type().create(l);
+                // on the camera's view ray, looking a little down so the sea floor is the backdrop
+                var ray = net.minecraft.world.phys.Vec3.directionFromRotation(pose.pitch(), cameraYaw);
+                var at = cameraAt.add(0, p.getEyeHeight(), 0).add(ray.scale(pose.dist()));
+                c.moveTo(at.x, at.y - c.getBbHeight() * 0.5, at.z, cameraYaw + pose.turn(), 0);
+                c.setYHeadRot(cameraYaw + pose.turn());
+                c.setYBodyRot(cameraYaw + pose.turn());
+                c.setNoAi(true);
+                l.addFreshEntity(c);
+                c.setDisplay(pose.display());
+                staged.add(c);
+                Starhaven.LOG.info("[clientshot] {}: {} at {} (in water: {})", pose.name(), c.getType().getDescriptionId(), c.blockPosition(),
+                    com.starhaven.creature.CreatureSpawning.isWater(l, c.blockPosition()));
+            }));
+            then(60, inWorld, () -> face(cameraYaw, pose.pitch()));
+            then(10, inWorld, () -> shot(pose.name()));
+        }
+        // a live scene: a school, grazers at a vent, an eel and a drifter, all with their AI running
+        then(5, inWorld, () -> onServer(p -> {
+            clearStaged();
+            ServerLevel l = (ServerLevel) p.level();
+            var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, cameraYaw);
+            var at = cameraAt.add(fwd.scale(7));
+            for (int i = 0; i < 7; i++) stage(l, com.starhaven.registry.ModEntities.FROSTGLINT, at.add(i % 3 - 1, 1 + i % 2, i / 3 - 1));
+            BlockPos vent = com.starhaven.creature.CreatureSpawning.nearestVent(l, BlockPos.containing(at), 14, 8);
+            if (vent != null) {
+                stage(l, com.starhaven.registry.ModEntities.VENTSHELL, net.minecraft.world.phys.Vec3.atBottomCenterOf(vent.above()).add(1.5, 0, 0));
+                stage(l, com.starhaven.registry.ModEntities.VENTSHELL, net.minecraft.world.phys.Vec3.atBottomCenterOf(vent.above()).add(-1.5, 0, 1));
+            }
+            stage(l, com.starhaven.registry.ModEntities.RIBBONJAW, at.add(3, 0, 2));
+            stage(l, com.starhaven.registry.ModEntities.LANTERN_BELL, at.add(-2, 2, 0));
+        }));
+        then(140, inWorld, () -> face(cameraYaw, 5));
+        then(10, inWorld, () -> shot("c_9_scene"));
+        then(60, inWorld, () -> face(cameraYaw, 5));
+        then(10, inWorld, () -> shot("c_9_scene_later"));
+        // the same water without the floodlight vision (no night vision, no conduit power): only the animals' own light
+        then(5, inWorld, () -> onServer(p -> {
+            p.removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION);
+            p.removeEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER);
+        }));
+        then(40, inWorld, () -> face(cameraYaw, 5));
+        then(10, inWorld, () -> shot("c_9_scene_glow_only"));
+        then(5, inWorld, () -> onServer(p -> {
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 20 * 60 * 20, 0, false, false));
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.CONDUIT_POWER, 20 * 60 * 20, 0, false, false));
+        }));
+        // a school just under the ice
+        then(5, inWorld, () -> onServer(p -> {
+            clearStaged();
+            ServerLevel l = (ServerLevel) p.level();
+            BlockPos ice = BlockPos.containing(cameraAt);
+            while (com.starhaven.creature.CreatureSpawning.isWater(l, ice.above()) && ice.getY() < 90) ice = ice.above();
+            var cam = net.minecraft.world.phys.Vec3.atBottomCenterOf(ice.below(6));
+            var fwd = net.minecraft.world.phys.Vec3.directionFromRotation(0, cameraYaw);
+            for (int i = 0; i < 8; i++) {
+                stage(l, com.starhaven.registry.ModEntities.FROSTGLINT, cam.add(fwd.scale(5)).add(i % 4 - 1.5, 3 + (i % 3) * 0.6, i / 4));
+            }
+            p.teleportTo(l, cam.x, cam.y, cam.z, cameraYaw, -25);
+            Starhaven.LOG.info("[clientshot] under the ice at {} (ice at {})", cam, ice.above());
+        }));
+        then(80, inWorld, () -> face(cameraYaw, -25));
+        then(10, inWorld, () -> shot("c_10_under_the_ice"));
+        // the PDA after scanning every species
+        then(5, inWorld, () -> onServer(p -> {
+            clearStaged();
+            p.setGameMode(GameType.SURVIVAL);
+            for (var d : com.starhaven.discovery.Discoveries.CREATURES) com.starhaven.discovery.Discoveries.discover(p, d);
+        }));
+        then(40, inWorld, () -> {
+            try {
+                var tab = PdaScreen.class.getDeclaredField("lastTab");
+                tab.setAccessible(true);
+                @SuppressWarnings({"unchecked", "rawtypes"})
+                Object database = Enum.valueOf((Class) tab.getType(), "DATABASE");
+                tab.set(null, database);
+                PdaScreen screen = new PdaScreen();
+                Minecraft.getInstance().setScreen(screen);
+                var sel = PdaScreen.class.getDeclaredField("selected");
+                sel.setAccessible(true);
+                var data = Minecraft.getInstance().player.getAttachedOrCreate(com.starhaven.registry.ModAttachments.PLAYER);
+                int index = (int) com.starhaven.discovery.Discoveries.ALL.stream()
+                    .takeWhile(d -> !d.id().equals("creature_ribbonjaw"))
+                    .filter(d -> !d.isCreature() || data.hasDiscovered(d.id())).count();
+                sel.setInt(screen, index);
+                var scroll = PdaScreen.class.getDeclaredField("scroll");
+                scroll.setAccessible(true);
+                scroll.setInt(screen, Math.max(0, index - 5));
+            } catch (ReflectiveOperationException e) {
+                Starhaven.LOG.error("[clientshot] PDA", e);
+            }
+            gui(true);
+        });
+        then(20, () -> Minecraft.getInstance().screen instanceof PdaScreen, () -> shot("c_11_pda_ribbonjaw"));
+        then(40, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    private static void face(float yaw, float pitch) {
+        var pl = Minecraft.getInstance().player;
+        if (pl == null) return;
+        pl.setYRot(yaw);
+        pl.setYHeadRot(yaw);
+        pl.setXRot(pitch);
+        pl.yRotO = yaw;
+        pl.xRotO = pitch;
+    }
+
+    private static void stage(ServerLevel l, net.minecraft.world.entity.EntityType<com.starhaven.creature.AquaticCreature> type,
+                              net.minecraft.world.phys.Vec3 at) {
+        var c = type.create(l);
+        c.moveTo(at.x, at.y, at.z, l.random.nextFloat() * 360, 0);
+        l.addFreshEntity(c);
+        staged.add(c);
+    }
+
+    private static void clearStaged() {
+        staged.forEach(net.minecraft.world.entity.Entity::discard);
+        staged.clear();
+    }
+
+    /** Water all around (a cube of half-size r, sampled every other block). */
+    private static boolean openWater(ServerLevel l, BlockPos c, int r) {
+        for (int dx = -r; dx <= r; dx += 2) for (int dy = -2; dy <= 4; dy += 2) for (int dz = -r; dz <= r; dz += 2) {
+            if (!com.starhaven.creature.CreatureSpawning.isWater(l, c.offset(dx, dy, dz))) return false;
+        }
+        return true;
+    }
+
+    /** The yaw toward the nearest vent within 14 blocks (or north). */
+    private static float bestYaw(ServerLevel l, BlockPos c) {
+        BlockPos vent = com.starhaven.creature.CreatureSpawning.nearestVent(l, c, 14, 8);
+        if (vent != null) return (float) (Math.atan2(-(vent.getX() - c.getX()), vent.getZ() - c.getZ()) * 180 / Math.PI);
+        return 0;
+    }
+
     // ------------------------------------------------------------------ Stage 3.5: skies
 
     private record SkyScene(String name, net.minecraft.resources.ResourceKey<Level> dim, int x, int z, int up, long time, float yaw, float pitch) {}
@@ -979,6 +1298,225 @@ public final class ClientShots implements ClientModInitializer {
     }
 
     /** Every destination's sky at chosen times and directions (fast iteration on the celestial renderer). */
+    // ================================================================== Stage 5 screens
+
+    /** Puts the mouse at a GUI position (scaled coordinates), so hover tooltips show in the screenshot. */
+    private static void mouseAt(double guiX, double guiY) {
+        Minecraft mc = Minecraft.getInstance();
+        double s = mc.getWindow().getGuiScale();
+        try {
+            var xf = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var yf = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            xf.setAccessible(true);
+            yf.setAccessible(true);
+            xf.setDouble(mc.mouseHandler, guiX * s);
+            yf.setDouble(mc.mouseHandler, guiY * s);
+        } catch (ReflectiveOperationException e) {
+            Starhaven.LOG.error("[clientshot] cannot move the mouse", e);
+        }
+    }
+
+    private static void guiScale(int scale) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.guiScale().set(scale);
+        mc.resizeDisplay();
+    }
+
+    /** Screen origin of a centred panel of this size (as PanelScreen lays it out). */
+    private static int[] panelOrigin(int w, int h) {
+        Minecraft mc = Minecraft.getInstance();
+        return new int[]{(mc.getWindow().getGuiScaledWidth() - w) / 2, (mc.getWindow().getGuiScaledHeight() - h) / 2};
+    }
+
+    private static void press(String translationKey) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) return;
+        String label = net.minecraft.network.chat.Component.translatable(translationKey).getString();
+        for (var child : List.copyOf(mc.screen.children())) {
+            if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().startsWith(label)) {
+                b.onPress();
+                return;
+            }
+        }
+        Starhaven.LOG.warn("[clientshot] no button '{}'", label);
+    }
+
+    /**
+     * Stage 5 UI proof: the screens the user reported (Shipyard overflow/tooltips, Navigation overlaps and hints,
+     * Docking Port with a ship beside the pad) plus the new ones (Crew, PDA Manual, capstone machines), at GUI scales
+     * 2 and 3, with a full set of upgrade modules in the inventory.
+     */
+    private void planStage5Screens() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var E = Level.OVERWORLD;
+        int X = 3000, Z = 3000;
+        int[] y0 = new int[1];
+        BlockPos[] port = new BlockPos[2];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.getChunk(X >> 4, Z >> 4);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 2;
+            for (int dx = -12; dx <= 40; dx++) for (int dz = -16; dz <= 16; dz++) {
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+                for (int dy = 0; dy < 12; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getInventory().clearContent();
+            for (com.starhaven.space.Upgrade u : com.starhaven.space.Upgrade.values()) p.getInventory().add(new ItemStack(u.item(), 2));
+            p.setGameMode(GameType.SURVIVAL);
+            port[0] = new BlockPos(X, y0[0], Z);
+            port[1] = new BlockPos(X + 26, y0[0], Z);
+            for (BlockPos bp : port) {
+                l.setBlockAndUpdate(bp, ModBlocks.DOCKING_PORT.defaultBlockState());
+                if (l.getBlockEntity(bp) instanceof com.starhaven.machine.DockingPortBlockEntity d) d.ensureRegistered(bp == port[0] ? "Pad Alpha" : "Pad Beta");
+            }
+            l.setBlockAndUpdate(new BlockPos(X - 3, y0[0], Z + 2), ModBlocks.SHIPYARD_CONSOLE.defaultBlockState());
+            var docks = com.starhaven.space.SpaceData.get(p.server).docks();
+            for (var d : docks) {
+                if (!d.dimension.equals(E) || !(d.pos.equals(port[0]) || d.pos.equals(port[1]))) continue;
+                boolean alpha = d.pos.equals(port[0]);
+                SkylarkEntity s = (alpha ? com.starhaven.registry.ModEntities.KESTREL : com.starhaven.registry.ModEntities.SKYLARK).create(l);
+                var at = com.starhaven.space.Docks.park(d.pos, d.facing, alpha ? com.starhaven.space.ShipClass.KESTREL : com.starhaven.space.ShipClass.SKYLARK);
+                if (!alpha) at = at.add(9, 0, 4);   // landed beside Pad Beta, not on it
+                s.moveTo(at.x, at.y, at.z, com.starhaven.space.Docks.parkYaw(d.facing), 0);
+                s.setFuel(alpha ? 1800 : 40);
+                l.addFreshEntity(s);
+            }
+            target = new int[]{X, Z};
+            targetDim = E;
+            at(p, E, X - 2.5, y0[0], Z + 4.5, 180, 10);
+        }));
+        then(80, () -> arrived() && chunksAround(), () -> gui(true));
+        for (int scale : new int[]{2, 3}) {
+            String sfx = "_gui" + scale;
+            then(10, inWorld, () -> guiScale(scale));
+            // Shipyard: the docked Kestrel, every module in the inventory (the list scrolls), a tooltip on one row
+            then(10, inWorld, () -> onServer(p -> {
+                at(p, Level.OVERWORLD, X - 2.5, y0[0], Z + 4.5, 180, 10);
+                com.starhaven.space.Panels.openShipyard(p, new BlockPos(X - 3, y0[0], Z + 2));
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.ShipyardScreen, () -> press("shipyard.starhaven.tab_ship"));
+            then(20, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 260, o[1] + 74 + 9);
+            });
+            then(10, inWorld, () -> shot("s5_shipyard_modules" + sfx));
+            then(5, inWorld, () -> {
+                var sc = Minecraft.getInstance().screen;
+                if (sc != null) sc.mouseScrolled(0, 0, 0, -3);
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 60, o[1] + 120);
+            });
+            then(10, inWorld, () -> shot("s5_shipyard_scrolled" + sfx));
+            then(5, inWorld, () -> press("shipyard.starhaven.tab_build"));
+            then(10, inWorld, () -> shot("s5_shipyard_build" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+            // Docking Port with a ship beside its pad
+            then(10, inWorld, () -> onServer(p -> {
+                at(p, Level.OVERWORLD, port[1].getX() + 0.5, port[1].getY(), port[1].getZ() + 3.5, 180, 10);
+                com.starhaven.space.Panels.openDock(p, port[1]);
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.DockScreen, () -> shot("s5_dock_ship_beside" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+            // Navigation from the Kestrel: the solar map with a gas giant under the mouse
+            then(10, inWorld, () -> onServer(p -> {
+                SkylarkEntity k = ship(p);
+                for (SkylarkEntity s : p.serverLevel().getEntitiesOfClass(SkylarkEntity.class, new AABB(port[0]).inflate(8))) k = s;
+                if (k != null) p.startRiding(k, true);
+                com.starhaven.space.Panels.openShuttleNav(p);
+            }));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.NavigationScreen, () -> press("nav.starhaven.view_solar"));
+            then(10, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                mouseAt(o[0] + 8 + 133, o[1] + 22 + 84);
+            });
+            then(10, inWorld, () -> shot("s5_nav_jupiter_hover" + sfx));
+            then(5, inWorld, () -> {
+                int[] o = panelOrigin(400, 236);
+                var sc = Minecraft.getInstance().screen;
+                if (sc != null) sc.mouseClicked(o[0] + 8 + 160, o[1] + 22 + 130, 0);
+                mouseAt(o[0] + 300, o[1] + 200);
+            });
+            then(10, inWorld, () -> shot("s5_nav_saturn_selected" + sfx));
+            then(5, inWorld, () -> {
+                Minecraft.getInstance().setScreen(null);
+                onServer(ServerPlayer::stopRiding);
+            });
+            // Crew panel and the PDA Manual
+            then(10, inWorld, () -> onServer(p -> com.starhaven.space.Panels.act(p, com.starhaven.space.Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")));
+            then(30, () -> Minecraft.getInstance().screen instanceof com.starhaven.client.screen.CrewScreen, () -> shot("s5_crew" + sfx));
+            then(5, inWorld, () -> {
+                try {
+                    var f = com.starhaven.client.screen.PdaScreen.class.getDeclaredField("lastTab");
+                    f.setAccessible(true);
+                    @SuppressWarnings({"unchecked", "rawtypes"}) Object tab = Enum.valueOf((Class) f.getType(), "HANDBOOK");
+                    f.set(null, tab);
+                } catch (ReflectiveOperationException e) {
+                    Starhaven.LOG.error("[clientshot] PDA tab", e);
+                }
+                Minecraft.getInstance().setScreen(new PdaScreen());
+            });
+            then(20, inWorld, () -> shot("s5_pda_manual" + sfx));
+            then(5, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        }
+        // capstone machines (power status visible)
+        then(5, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            BlockPos a = new BlockPos(X + 4, y0[0], Z - 6), b = new BlockPos(X + 6, y0[0], Z - 6);
+            l.setBlockAndUpdate(a, ModBlocks.DEEP_SPACE_RELAY.defaultBlockState());
+            l.setBlockAndUpdate(b, ModBlocks.INTERSTELLAR_NAV_ARRAY.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 8, y0[0], Z - 6), ModBlocks.HABITAT_ELEVATOR.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 10, y0[0], Z - 6), ModBlocks.SURVEY_SCANNER.defaultBlockState());
+            l.setBlockAndUpdate(new BlockPos(X + 12, y0[0], Z - 6), ModBlocks.ARC_FURNACE.defaultBlockState());
+            at(p, E, X + 8.5, y0[0], Z - 1.5, 180, 15);
+        }));
+        then(60, inWorld, () -> shot("s5_machines_row"));
+        then(5, inWorld, () -> onServer(p -> {
+            if (p.serverLevel().getBlockEntity(new BlockPos(X + 6, y0[0], Z - 6)) instanceof MenuProvider m) p.openMenu(m);
+        }));
+        then(30, inWorld, () -> shot("s5_nav_array_screen"));
+        then(5, inWorld, () -> Minecraft.getInstance().player.closeContainer());
+        then(20, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Stage 5 Overworld sky: day, sunset, a full and a quarter moon, the Milky Way, and rain. */
+    private void planEarthSky() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var E = Level.OVERWORLD;
+        Object[][] scenes = {
+            {"sky_earth_day", 4000L, 0f, -35f, false}, {"sky_earth_sunset", 12300L, -90f, -6f, false},
+            {"sky_earth_full_moon", 18000L, 90f, -60f, false}, {"sky_earth_quarter_moon", 2 * 24000L + 15500L, 90f, -40f, false},
+            {"sky_earth_milky_way", 3 * 24000L + 18000L, 180f, -50f, false}, {"sky_earth_rain", 6000L, 0f, -30f, true}};
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        for (Object[] sc : scenes) {
+            then(5, inWorld, () -> {
+                target = new int[]{0, 0};
+                targetDim = E;
+                onServer(p -> {
+                    p.server.overworld().setDayTime((long) sc[1]);
+                    if ((boolean) sc[4]) p.server.overworld().setWeatherParameters(0, 6000, true, false);
+                    else p.server.overworld().setWeatherParameters(6000, 0, false, false);
+                    ServerLevel l = p.server.overworld();
+                    int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 4;
+                    p.teleportTo(l, 0.5, y, 0.5, (float) sc[2], (float) sc[3]);
+                });
+            });
+            then(80, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot((float) sc[2]);
+                pl.setXRot((float) sc[3]);
+            });
+            then(10, inWorld, () -> shot((String) sc[0]));
+        }
+        then(5, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
     private void planSky() {
         BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
             && Minecraft.getInstance().getSingleplayerServer() != null;

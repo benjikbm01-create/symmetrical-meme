@@ -46,8 +46,10 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.destination.WorldShapes.init();
         com.starhaven.destination.DestinationSites.init();
         com.starhaven.destination.DestinationFeatures.init();
+        com.starhaven.halcyon.HalcyonContent.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();
+        com.starhaven.creature.CreatureSpawning.init();
         SurvivalTicker.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
@@ -57,6 +59,10 @@ public final class Starhaven implements ModInitializer {
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ModNetwork.sendBalance(handler.player);
             com.starhaven.data.Migrations.player(handler.player);
+            // Stage 5: crew members catch up on research shared while they were away
+            var crews = com.starhaven.crew.Crews.get(server);
+            var crew = crews.crewOf(handler.player.getUUID());
+            if (crew != null) server.execute(() -> crews.shareResearch(server, crew));
         });
         LOG.info("Starhaven ready");
     }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/parasol_cap_top",
+    "side": "starhaven:block/parasol_cap_side",
+    "bottom": "starhaven:block/parasol_cap_bottom"
+  }
+}

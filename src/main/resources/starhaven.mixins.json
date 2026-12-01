@@ -4,13 +4,19 @@
   "package": "com.starhaven.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "CropBlockMixin"
+    "CropBlockMixin",
+    "PlayerRidingMixin"
   ],
   "client": [
     "client.CameraMixin",
     "client.FogRendererMixin",
     "client.MinecraftMusicMixin",
-    "client.WorldOpenFlowsMixin"
+    "client.WorldOpenFlowsMixin",
+    "client.SoundEngineMixin",
+    "client.SoundEngineAccessor",
+    "client.SoundManagerAccessor",
+    "client.ChannelAccessor",
+    "client.MusicManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

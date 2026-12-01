@@ -91,6 +91,10 @@ public final class DestinationSites {
         return new Site(x, z, Direction.from2DDataValue((int) Math.floorMod(h >>> 48, 4)));
     }
 
+    static boolean inChunk(Site site, BlockPos origin) {
+        return Math.floorDiv(site.x(), 16) == Math.floorDiv(origin.getX(), 16) && Math.floorDiv(site.z(), 16) == Math.floorDiv(origin.getZ(), 16);
+    }
+
     /** The site nearest to a position (for the PDA and the telescope), within 3 cells. */
     public static Site nearest(long seed, SiteKind kind, int x, int z) {
         int cell = cell(kind);
@@ -131,9 +135,15 @@ public final class DestinationSites {
             if (kind == null) return false;
             BlockPos origin = context.origin();
             int cell = cell(kind);
-            Site site = siteOf(level.getSeed(), kind, Math.floorDiv(origin.getX(), cell), Math.floorDiv(origin.getZ(), cell));
-            if (Math.floorDiv(site.x(), 16) != Math.floorDiv(origin.getX(), 16) || Math.floorDiv(site.z(), 16) != Math.floorDiv(origin.getZ(), 16)) {
-                return false;
+            // Stage 5 fix: the origin cell's site lies 128 (orbits 230) blocks out in any direction, so at negative x or z
+            // it sits in a neighbouring cell's area and was never built there. Check it explicitly, then this cell's own
+            // (a cell's own site is never moved, so the two cannot coincide). Chunks generated before stay as they are.
+            Site site = siteOf(level.getSeed(), kind, 0, 0);
+            if (!inChunk(site, origin)) {
+                int cx = Math.floorDiv(origin.getX(), cell), cz = Math.floorDiv(origin.getZ(), cell);
+                if (cx == 0 && cz == 0) return false;
+                site = siteOf(level.getSeed(), kind, cx, cz);
+                if (!inChunk(site, origin)) return false;
             }
             int y;
             if (orbit(kind)) {

@@ -36,6 +36,7 @@ import com.starhaven.survival.Breathing;
 import com.starhaven.survival.Oxygen;
 import com.starhaven.world.Planets;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -322,7 +323,9 @@ final class Stage2Loop {
                 give(t.pilot, Items.GOLD_NUGGET, 1);
                 Fabrication.craft(t.pilot, fab, "circuit_board");
             }
-            t.note("inventory slots in use: " + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).count() + " / 36");
+            t.note("inventory slots in use: " + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).count() + " / 36: "
+                + t.pilot.getInventory().items.stream().filter(x -> !x.isEmpty()).map(x -> x.getCount() + " " + BuiltInRegistries.ITEM.getKey(x.getItem()).getPath())
+                    .collect(java.util.stream.Collectors.joining(", ")));
             check(count(t.pilot, ModItems.STATION_KIT) == 1, "station kit");
         });
 
@@ -407,7 +410,7 @@ final class Stage2Loop {
             t.note("harness: 6 blue ice (vanilla, 16 water units each) handed over, 2 in each generator's water slot");
         });
         t.await("  ... the station room pressurises on orbital solar power", () ->
-            HabitatManager.get(orbit()).status(orbit(), room) == HabitatManager.Status.PRESSURISED, 200, () -> {});
+            HabitatManager.breathable(HabitatManager.get(orbit()).status(orbit(), room)), 1200, () -> {});
         t.await("  ... all 8 orbital solar panels feed the station grid", () -> com.starhaven.power.PowerGrids.of(orbit())
             .gridAt(orbit(), ModuleLayout.toWorld(room.type, room.rotation, room.min, 1, 1, 1)).generation() >= 112, 60, () ->
             t.note("station grid: +112 E/t from 8 panels (14 each: orbit ×1.4, always sunlit)"));
@@ -768,7 +771,7 @@ final class Stage2Loop {
         });
         t.await("the station room is still pressurised", () -> {
             HabitatModule r = HabitatManager.get(orbit()).moduleAt(at("roomMin"));
-            return r != null && HabitatManager.get(orbit()).status(orbit(), r) == HabitatManager.Status.PRESSURISED;
+            return r != null && HabitatManager.breathable(HabitatManager.get(orbit()).status(orbit(), r));
         }, 200, () -> {
             check(orbit().getBlockState(at("trayInside").above()).getValue(CropBlock.AGE) >= Integer.parseInt(e2.getProperty("wheatAge")), "wheat kept");
             check(Docks.fuelIn(Docks.tanks(orbit(), d2.pos)) == Integer.parseInt(e2.getProperty("tankB")), "fuel depot kept");

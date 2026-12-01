@@ -32,7 +32,12 @@ public class DockingPortBlock extends MachineBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof DockingPortBlockEntity port) {
-            port.ensureRegistered(stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : null);
+            var dock = port.ensureRegistered(stack.has(DataComponents.CUSTOM_NAME) ? stack.getHoverName().getString() : null);
+            if (placer instanceof ServerPlayer owner && dock.owner == null) {
+                dock.owner = owner.getUUID();
+                dock.ownerName = owner.getGameProfile().getName();
+                com.starhaven.space.SpaceData.get(owner.server).touch();
+            }
             if (placer instanceof ServerPlayer sp) com.starhaven.guide.Hints.show(sp, "docking_port");
         }
     }

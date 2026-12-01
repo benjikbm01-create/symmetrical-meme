@@ -229,6 +229,39 @@ final class Stage4Loop {
             check(sub.depthLimited(), "the plain hull is depth-rated on Europa");
             t.pilot.stopRiding();
         });
+        // Stage 5C: wildlife comes by natural spawning only (vanilla spawner + the species' placement rules)
+        t.run("Europa: back in the sub to watch for wildlife", () ->
+            check(sub.interact(t.pilot, InteractionHand.MAIN_HAND).consumesAction() && t.pilot.getVehicle() == sub, "re-boarded the sub"));
+        t.await("Europa: wildlife appears around the sub by natural spawning (30 s)", () -> t.waited >= 600, 700, () -> {
+            ServerLevel e = (ServerLevel) t.pilot.level();
+            StringBuilder counts = new StringBuilder();
+            int near = 0, whales = 0, loaded = 0;
+            for (var entity : e.getAllEntities()) if (entity instanceof com.starhaven.creature.AquaticCreature) loaded++;
+            for (var sp : com.starhaven.creature.CreatureSpecies.ALL) {
+                var list = e.getEntitiesOfClass(com.starhaven.creature.AquaticCreature.class, t.pilot.getBoundingBox().inflate(128, 96, 128),
+                    c -> c.species() == sp);
+                near += list.size();
+                if (sp == com.starhaven.creature.CreatureSpecies.VEILWHALE) whales = list.size();
+                double nearest = list.stream().mapToDouble(c -> c.distanceTo(t.pilot)).min().orElse(-1);
+                counts.append(sp.id()).append('=').append(list.size());
+                if (nearest >= 0) counts.append(String.format(" (nearest %.0f, y %d..%d)", nearest,
+                    list.stream().mapToInt(c -> c.getBlockY()).min().orElse(0), list.stream().mapToInt(c -> c.getBlockY()).max().orElse(0)));
+                counts.append("; ");
+            }
+            t.note("wildlife within 128 blocks of the sub after 30 s: " + counts + "total " + near + ", " + loaded + " in the loaded level; "
+                + String.format("server %.1f ms/tick (average of the last 100 ticks)", e.getServer().getAverageTickTimeNanos() / 1e6)
+                + "; rare-giant region here: " + com.starhaven.creature.CreatureSpawning.rareRegion(e.getSeed(), t.pilot.blockPosition()));
+            check(near >= 1, "wildlife spawned naturally under the ice");
+            check(whales <= 1, "at most one Veilwhale: " + whales);
+            // per player area: category caps 20 + 5 + 5 + 5, each overshot by at most one spawn group (7, 1, 3, 2)
+            check(loaded <= 48, "the mob caps keep the loaded area's wildlife small: " + loaded);
+            for (var entity : e.getAllEntities()) {
+                if (entity instanceof com.starhaven.creature.AquaticCreature c) {
+                    check(c.getBlockY() < com.starhaven.destination.WorldShapes.EUROPA_SEA, "wildlife only under the ice: " + c + " at " + c.blockPosition());
+                }
+            }
+            t.pilot.stopRiding();
+        });
         board();
 
         leg(Planets.SATURN_ORBIT, true, Upgrade.DEEP_SPACE_DRIVE, Upgrade.FUEL_POD, Upgrade.EFFICIENT_ENGINE);
@@ -305,10 +338,18 @@ final class Stage4Loop {
             Panels.act(t.pilot, Panels.NAV, ref, "launch", dest.encode());
             check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching: " + ship.state());
         });
+        t.await("  ... crossing deep space in the transit lane (the ship and pilot together)", () ->
+            com.starhaven.world.Planets.isInterior(t.pilot.level()) && t.pilot.getVehicle() instanceof SkylarkEntity s
+                && s.state() == SkylarkEntity.State.TRANSIT, 600, () -> {
+            SkylarkEntity s = (SkylarkEntity) t.pilot.getVehicle();
+            t.note("in the lane at " + s.blockPosition() + ", journey " + s.transitTicks() / 20 + " s (test config: travel.time_percent)");
+        });
         t.await("  ... arrival: " + to.id(), () -> t.pilot.level().dimension().equals(to.dimension())
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 2400, () -> {
             ship = (SkylarkEntity) t.pilot.getVehicle();
             ground = ship.blockPosition();
+            check(Math.abs(ground.getX()) < 200_000 && Math.abs(ground.getZ()) < 200_000,
+                "landed near the departure coordinates, not near the transit lane: " + ground);
             var cp = new net.minecraft.world.level.ChunkPos(ground);
             ((ServerLevel) t.pilot.level()).getChunkSource().addRegionTicket(SITE_TICKET, cp, 6, cp);
             t.note("arrived at " + ground + (ship.dockedAt() >= 0 ? " (docked)" : ""));

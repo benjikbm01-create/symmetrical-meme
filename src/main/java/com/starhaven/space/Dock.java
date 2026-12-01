@@ -26,6 +26,26 @@ public final class Dock {
     /** Fuel stored in connected tanks when last seen (shown in navigation as "fuel depot"). */
     public int fuelSeen;
 
+    /** Stage 5 landing pads: who may land here. Docks from before Stage 5 have no owner and are public. */
+    public enum Access { PUBLIC, CREW, PRIVATE }
+
+    @org.jetbrains.annotations.Nullable
+    public java.util.UUID owner;
+    public Access access = Access.PUBLIC;
+    public String ownerName = "";
+
+    /** Whether {@code player} may see this pad in navigation and land on it. */
+    public boolean allows(net.minecraft.server.level.ServerPlayer player) {
+        if (owner == null || access == Access.PUBLIC || owner.equals(player.getUUID())) return true;
+        if (access == Access.CREW) return com.starhaven.crew.Crews.get(player.server).sameCrew(owner, player.getUUID());
+        return false;
+    }
+
+    /** Whether {@code player} may rename the pad or change who can use it (its owner; anyone for ownerless pads). */
+    public boolean manageable(net.minecraft.server.level.ServerPlayer player) {
+        return owner == null || owner.equals(player.getUUID()) || player.hasPermissions(2);
+    }
+
     public Dock(int id, String name, ResourceKey<Level> dimension, BlockPos pos, Direction facing, int station) {
         this.id = id;
         this.name = name;
@@ -44,6 +64,9 @@ public final class Dock {
         t.putString("Facing", facing.getSerializedName());
         t.putInt("Station", station);
         t.putInt("FuelSeen", fuelSeen);
+        if (owner != null) t.putUUID("Owner", owner);
+        t.putString("OwnerName", ownerName);
+        t.putString("Access", access.name());
         return t;
     }
 
@@ -54,6 +77,13 @@ public final class Dock {
             Direction.byName(t.getString("Facing")) == null ? Direction.NORTH : Direction.byName(t.getString("Facing")),
             t.getInt("Station"));
         d.fuelSeen = t.getInt("FuelSeen");
+        if (t.hasUUID("Owner")) d.owner = t.getUUID("Owner");
+        d.ownerName = t.getString("OwnerName");
+        try {
+            d.access = t.contains("Access") ? Access.valueOf(t.getString("Access")) : Access.PUBLIC;
+        } catch (IllegalArgumentException e) {
+            d.access = Access.PUBLIC;
+        }
         return d;
     }
 }

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "starhaven:iridium_ore"
+    "starhaven:iridium_ore",
+    "starhaven:abyssal_nodules",
+    "starhaven:aether_crystal_ore",
+    "starhaven:rhenium_ore"
   ]
 }

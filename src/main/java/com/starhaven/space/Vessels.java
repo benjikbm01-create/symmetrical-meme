@@ -137,19 +137,33 @@ public final class Vessels {
     // ------------------------------------------------------------------ flight
 
     public static Travel.Ship travelInfo(VesselRecord v) {
-        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt);
+        return travelInfo(v, null);
+    }
+
+    /** The vessel's journey context, with the player at the helm (their route knowledge and pad access count). */
+    public static Travel.Ship travelInfo(VesselRecord v, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt, true, pilot);
     }
 
     @Nullable
     public static Component launchProblem(MinecraftServer server, VesselRecord v, Destination to) {
+        return launchProblem(server, v, to, null);
+    }
+
+    @Nullable
+    public static Component launchProblem(MinecraftServer server, VesselRecord v, Destination to, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
         if (v.state != VesselRecord.State.LANDED) return Component.translatable("cockpit.starhaven.in_flight");
-        Travel.Option o = Travel.validate(server, travelInfo(v), to);
+        Travel.Option o = Travel.validate(server, travelInfo(v, pilot), to);
         if (o == null) return Component.translatable("nav.starhaven.unavailable");
         return o.problem();
     }
 
     public static void launch(MinecraftServer server, VesselRecord v, Destination to) {
-        Travel.Option o = Travel.validate(server, travelInfo(v), to);
+        launch(server, v, to, null);
+    }
+
+    public static void launch(MinecraftServer server, VesselRecord v, Destination to, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+        Travel.Option o = Travel.validate(server, travelInfo(v, pilot), to);
         if (o == null) return;
         v.fuel -= o.fuel();
         v.condition = Math.max(0, v.condition - v.stats().wear(v.planet()));
@@ -175,15 +189,16 @@ public final class Vessels {
     }
 
     private static void tick(MinecraftServer server, SpaceData data, VesselRecord v) {
-        v.stateTicks++;
         List<ServerPlayer> crew = server.getTickCount() % 20 == 0 || v.state != VesselRecord.State.LANDED ? aboard(server, v) : List.of();
+        // a journey only advances while someone is aboard and online (no offline travel)
+        if (v.state != VesselRecord.State.TRANSIT || !crew.isEmpty()) v.stateTicks++;
         switch (v.state) {
             case LANDED -> { }
             case LAUNCHING -> {
                 if (v.stateTicks % 40 == 1) for (ServerPlayer p : crew) p.playNotifySound(ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 0.8f, 0.8f);
                 Planet to = v.destination == null ? v.planet() : v.destination.planetOrEarth();
                 if (v.stateTicks == VesselRecord.ASCENT_TICKS - 40) {
-                    for (ServerPlayer p : crew) ModNetwork.sendTransit(p, to, Travel.ticks(v.planet(), to) + 60);
+                    for (ServerPlayer p : crew) ModNetwork.sendTransit(p, to, Travel.ticks(v.planet(), to, v.stats()) + 60);
                 }
                 if (v.stateTicks >= VesselRecord.ASCENT_TICKS) depart(server, data, v);
             }
@@ -236,7 +251,7 @@ public final class Vessels {
         v.ground = arrival.ground();
         v.yaw = arrival.yaw();
         v.dockedAt = arrival.dock();
-        v.transitTicks = Travel.ticks(from, Planets.of(v.dimension).orElse(to));
+        v.transitTicks = Travel.ticks(from, Planets.of(v.dimension).orElse(to), v.stats());
         v.state = VesselRecord.State.TRANSIT;
         v.stateTicks = 0;
         spawnShell(arrival.level(), v);

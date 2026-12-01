@@ -55,6 +55,8 @@ public final class SurvivalTicker {
     public static final int RADIATION_SICK = 300;
     /** Spacewalkers further than this from every station are pulled back by their suit tether. */
     public static final int TETHER_RANGE = 160;
+    /** A spacewalker within this many blocks of a spacecraft is tethered to it (Stage 5). */
+    public static final int SHIP_TETHER_RANGE = 96;
 
     /** Environment flags for the HUD. */
     public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8, FLAG_STORM = 16, FLAG_MARS = 32;
@@ -71,6 +73,23 @@ public final class SurvivalTicker {
         });
     }
 
+    /** First-habitat guide, last step: carrying an emergency reserve (an Oxygen Candle or a full spare tank). */
+    private static void reserveCheck(ServerPlayer player) {
+        boolean reserve = false;
+        for (ItemStack s : player.getInventory().items) {
+            if (s.is(com.starhaven.registry.ModItems.OXYGEN_CANDLE)
+                || (Oxygen.capacity(s) > 0 && Oxygen.stored(s) >= Oxygen.capacity(s))) {
+                reserve = true;
+                break;
+            }
+        }
+        if (!reserve) return;
+        var done = player.server.getAdvancements().get(com.starhaven.Starhaven.id("finite_oxygen"));
+        if (done != null && player.getAdvancements().getOrStartProgress(done).isDone()) {
+            com.starhaven.advancement.Milestones.lifeSupport(player, "ls_reserve");
+        }
+    }
+
     private static void welcome(ServerPlayer player) {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         if (data.welcomed()) return;
@@ -82,11 +101,14 @@ public final class SurvivalTicker {
     private static void tick(MinecraftServer server) {
         boolean second = server.getTickCount() % 20 == 0;
         boolean quick = server.getTickCount() % 5 == 0;
+        if (second) Hazards.stormNotices(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.level().dimension().equals(Planets.ENCELADUS_KEY)) Hazards.geysers(player);
             if (quick) spacewalk(player);
             if (!second) continue;
             applyGravity(player);
             if (player.isSpectator()) continue;
+            if (server.getTickCount() % 100 == 0) reserveCheck(player);
             breathe(player);
         }
     }
@@ -133,6 +155,9 @@ public final class SurvivalTicker {
 
     private static boolean tooFar(ServerPlayer player) {
         if (player.server.getTickCount() % 20 != 0) return false;
+        // Stage 5: your own spacecraft is an anchor too, so a derelict far from any station can be reached by flying
+        // there (local flight) and stepping out: the tether only reels you in when you drift away from both
+        if (!player.serverLevel().getEntitiesOfClass(com.starhaven.ship.SkylarkEntity.class, player.getBoundingBox().inflate(SHIP_TETHER_RANGE)).isEmpty()) return false;
         Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
         return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
     }
@@ -235,7 +260,19 @@ public final class SurvivalTicker {
         if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
         if (helmetLamp(player)) flags |= FLAG_LAMP;
         int[] supply = Breathing.supply(player, air);
-        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1]);
+        int habitatStatus = 0;
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel sl && air != Breathing.Air.COCKPIT && air != Breathing.Air.VEHICLE) {
+            var habitats = com.starhaven.habitat.HabitatManager.get(sl);
+            var module = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
+            if (module != null) {
+                habitatStatus = 1 + habitats.status(sl, module).ordinal();
+                if (supply == null) {
+                    var h = habitats.habitat(module);
+                    supply = new int[]{habitats.oxygen(h), habitats.airCapacity(h)};
+                }
+            }
+        }
+        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus);
     }
 
     /** A craft's reservoir crossing 10 % (and running dry) warns everyone breathing from it. */
@@ -281,11 +318,17 @@ public final class SurvivalTicker {
         if (player.level().dimension().equals(Planets.EUROPA_KEY) && player.isInWater() && player.getY() < 12) {
             com.starhaven.advancement.Milestones.award(player, "europa_ocean");
         }
-        if ((venus || deep) && !shielded) {
+        // Stage 5: Venus's pressure depends on how low you are (the high tessera is survivable, the rifts are not)
+        int crush = venus ? Hazards.venusPressure(player, shielded) : deep && !shielded ? 1 : 0;
+        if (crush == 1) {
             hurt(player, venus ? 2.0f : 1.0f);
-            player.displayClientMessage(Component.translatable(venus ? "message.starhaven.venus_pressure" : "message.starhaven.ocean_pressure")
-                .withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable(venus ? "message.starhaven.venus_pressure_depth" : "message.starhaven.ocean_pressure",
+                Hazards.VENUS_SAFE_BARE).withStyle(ChatFormatting.RED), true);
             Hints.show(player, venus ? "venus_surface" : "ocean_pressure");
+        } else if (crush == 2 && player.server.getTickCount() % 40 < 20) {
+            hurt(player, 1.0f);
+            player.displayClientMessage(Component.translatable("message.starhaven.venus_pressure_deep", Hazards.VENUS_SAFE_LAYER)
+                .withStyle(ChatFormatting.GOLD), true);
         }
         if (venus && suit && !shielded && player.server.getTickCount() % 40 < 20) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -307,13 +350,15 @@ public final class SurvivalTicker {
         boolean belts = Planets.has(player.level(), com.starhaven.world.Planet.Hazard.RADIATION);
         boolean exposed = (orbit || belts || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
         // Jupiter's belts reach into habitats without Radiation Lining (and into an unshielded ship)
-        if (belts && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
+        // (Mercury's radiation is the Sun's: it bites outdoors, but any sealed habitat there is shielding enough)
+        if (belts && Hazards.inJovianSpace(player.serverLevel()) && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
         int next = dose;
         if (exposed) {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
             int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
             if (belts && air == Breathing.Air.HABITAT) period = 40;
-            if (player.server.getTickCount() % period < 20) next = dose + (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
+            int storm = Hazards.stormMultiplier(player, air);   // Stage 5: Jovian radiation storms
+            if (player.server.getTickCount() % period < 20) next = dose + storm * (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);

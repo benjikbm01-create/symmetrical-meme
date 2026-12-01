@@ -16,10 +16,16 @@ import net.minecraft.world.inventory.Slot;
 public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
 
     private final boolean research;
+    /** Machines that take no items (survey scanner, capstones): no input slot, the whole display for text. */
+    private final boolean noInput;
+    /** Texts shortened this frame: {x, y, width, full text}, shown whole in a tooltip on hover. */
+    private final java.util.List<Object[]> clipped = new java.util.ArrayList<>();
 
     public ProcessScreen(ProcessMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.research = menu.getType() == ModMenus.RESEARCH_STATION;
+        this.noInput = menu.getType() == ModMenus.SURVEY_SCANNER || menu.getType() == ModMenus.DEEP_SPACE_RELAY
+            || menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY;
         imageWidth = 176;
         imageHeight = 190;
     }
@@ -30,15 +36,21 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         UiTheme.frame(g, x, y, imageWidth, imageHeight);
         UiTheme.title(g, font, x, y, imageWidth, title);
         UiTheme.display(g, x + 6, y + 20, imageWidth - 12, 80);
-        for (Slot s : menu.slots) UiTheme.slot(g, x + s.x, y + s.y);
+        clipped.clear();
+        for (int i = 0; i < menu.slots.size(); i++) {
+            if (noInput && i == 0) continue;   // the machine's own (unused) slot
+            Slot s = menu.slots.get(i);
+            UiTheme.slot(g, x + s.x, y + s.y);
+        }
         String inKey = research ? "screen.starhaven.research.sample" : stage3Key() != null ? "screen.starhaven." + stage3Key() + ".in" : "screen.starhaven.crystallizer.in";
-        g.drawString(font, UiTheme.fit(font, Component.translatable(inKey).getString(), 90), x + 12, y + 28, UiTheme.TEXT_DIM, false);
+        fitTip(g, Component.translatable(inKey).getString(), x + 12, y + 28, noInput ? imageWidth - 24 : 90, noInput ? UiTheme.CYAN : UiTheme.TEXT_DIM);
         if (!research && menu.slots.size() > 37) {
             String outKey = stage3Key() != null ? "screen.starhaven." + stage3Key() + ".out" : "screen.starhaven.crystallizer.out";
             g.drawString(font, Component.translatable(outKey), x + 108, y + 30, UiTheme.TEXT_DIM, false);
         }
         int progress = menu.data(0), total = Math.max(1, menu.data(1));
-        UiTheme.bar(g, x + 66, y + 48, research ? 96 : 44, 8, progress / (double) total, UiTheme.TEAL);
+        if (noInput) UiTheme.bar(g, x + 12, y + 44, imageWidth - 24, 8, progress / (double) total, UiTheme.TEAL);
+        else UiTheme.bar(g, x + 66, y + 48, research ? 96 : 44, 8, progress / (double) total, UiTheme.TEAL);
         int status = menu.data(2);
         Component text;
         boolean ok;
@@ -64,14 +76,13 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             text = Component.translatable("status.starhaven." + key + "." + st, menu.data(5));
             ok = st.equals("working") || st.equals("standby");
             // below the slots, where it cannot run into the slot labels
-            g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), imageWidth - 24),
-                x + 12, y + 60, UiTheme.CYAN, false);
+            fitTip(g, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), x + 12, y + 60, imageWidth - 24, UiTheme.CYAN);
         } else {
             CrystallizerBlockEntity.Status s = CrystallizerBlockEntity.Status.values()[Math.max(0, Math.min(4, status))];
             text = Component.translatable("status.starhaven.crystallizer." + s.name().toLowerCase());
             ok = s == CrystallizerBlockEntity.Status.WORKING;
         }
-        g.drawString(font, UiTheme.fit(font, text.getString(), imageWidth - 24), x + 12, y + 72, ok ? UiTheme.GO : UiTheme.ORANGE, false);
+        fitTip(g, text.getString(), x + 12, y + 72, imageWidth - 24, ok ? UiTheme.GO : UiTheme.ORANGE);
         g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(3), menu.data(4)), x + 12, y + 86, UiTheme.TEXT_DIM, false);
     }
 
@@ -81,6 +92,13 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         if (menu.getType() == ModMenus.FUEL_CELL) return "fuel_cell_generator";
         if (menu.getType() == ModMenus.ASTEROID_DRILL) return "asteroid_drill";
         if (menu.getType() == ModMenus.METHANE_HARVESTER) return "methane_harvester";
+        if (menu.getType() == ModMenus.ARC_FURNACE) return "arc_furnace";
+        if (menu.getType() == ModMenus.REGOLITH_PROCESSOR) return "regolith_processor";
+        if (menu.getType() == ModMenus.ATMOSPHERIC_COLLECTOR) return "atmospheric_collector";
+        if (menu.getType() == ModMenus.CRYO_CONDENSER) return "cryo_condenser";
+        if (menu.getType() == ModMenus.SURVEY_SCANNER) return "survey_scanner";
+        if (menu.getType() == ModMenus.DEEP_SPACE_RELAY) return "deep_space_relay";
+        if (menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY) return "interstellar_nav_array";
         return null;
     }
 
@@ -89,7 +107,21 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return com.starhaven.machine.AtmosphericProcessorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ASTEROID_DRILL) return com.starhaven.destination.AsteroidDrillBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.METHANE_HARVESTER) return com.starhaven.destination.MethaneHarvesterBlockEntity.STATUSES;
+        if (menu.getType() == ModMenus.ARC_FURNACE || menu.getType() == ModMenus.REGOLITH_PROCESSOR
+            || menu.getType() == ModMenus.ATMOSPHERIC_COLLECTOR || menu.getType() == ModMenus.CRYO_CONDENSER) {
+            return com.starhaven.industry.IndustryMachine.STATUSES;
+        }
+        if (menu.getType() == ModMenus.SURVEY_SCANNER) return com.starhaven.industry.SurveyScanner.STATUSES;
+        if (menu.getType() == ModMenus.DEEP_SPACE_RELAY) return com.starhaven.capstone.DeepSpaceRelay.STATUSES;
+        if (menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY) return com.starhaven.capstone.InterstellarNavArray.STATUSES;
         return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
+    }
+
+    /** Draws text shortened to the width; when shortened, hovering shows all of it. */
+    private void fitTip(GuiGraphics g, String text, int x, int y, int width, int color) {
+        String shown = UiTheme.fit(font, text, width);
+        g.drawString(font, shown, x, y, color, false);
+        if (!shown.equals(text)) clipped.add(new Object[]{x, y, width, text});
     }
 
     @Override
@@ -99,5 +131,12 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
+        for (Object[] c : clipped) {
+            int cx = (int) c[0], cy = (int) c[1], w = (int) c[2];
+            if (mouseX >= cx && mouseX < cx + w && mouseY >= cy - 1 && mouseY < cy + 9) {
+                g.renderTooltip(font, font.split(Component.literal((String) c[3]), 200), mouseX, mouseY);
+                break;
+            }
+        }
     }
 }

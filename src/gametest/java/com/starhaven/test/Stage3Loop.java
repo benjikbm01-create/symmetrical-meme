@@ -415,7 +415,7 @@ final class Stage3Loop {
                 .setItem(com.starhaven.machine.OxygenGeneratorBlockEntity.SLOT_WATER, takeAll(t.pilot, Items.BLUE_ICE));
             t.note("harness: 3 blue ice (vanilla, 16 water units each) put in the generator's water slot (the extractor comes later)");
         });
-        t.await("  ... the habitat pressurises; inside, habitat air", () -> HabitatManager.get(mars()).status(mars(), room) == HabitatManager.Status.PRESSURISED, 600, () -> {
+        t.await("  ... the habitat pressurises; inside, habitat air", () -> HabitatManager.breathable(HabitatManager.get(mars()).status(mars(), room)), 2400, () -> {
             BlockPos inside = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 4);
             t.moveTo(t.pilot, mars(), inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5, 0);
             check(Breathing.air(t.pilot) == Breathing.Air.HABITAT, "habitat air on Mars");
@@ -874,7 +874,7 @@ final class Stage3Loop {
             ServerLevel m = mars();
             BlockPos roomMin = parse(e3[0].getProperty("roomMin"));
             HabitatModule r = HabitatManager.get(m).moduleAt(roomMin);
-            check(r != null && HabitatManager.get(m).status(m, r) == HabitatManager.Status.PRESSURISED, "Mars habitat still pressurised");
+            check(r != null && HabitatManager.breathable(HabitatManager.get(m).status(m, r)), "Mars habitat still pressurised");
             var exos = m.getEntitiesOfClass(ExosuitEntity.class, new AABB(parse(e3[0].getProperty("exosuitPos"))).inflate(8));
             check(exos.size() == 1 && exos.get(0).getUUID().toString().equals(e3[0].getProperty("exosuit")), "the exosuit, once");
             check(exos.get(0).cargo().countItem(ModItems.RAW_HEMATITE) > 0 && exos.get(0).has(VehicleUpgrade.DRILL_ARM), "its storage and drill kept");

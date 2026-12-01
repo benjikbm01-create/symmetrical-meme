@@ -85,6 +85,7 @@ public class OxygenDistributorBlockEntity extends PoweredBlockEntity implements 
             }
         }
         setLit(status == Status.FILLING || status == Status.STABLE);
+        if (status == Status.FILLING || status == Status.STABLE) com.starhaven.advancement.Milestones.lifeSupport(level, pos, "ls_distributor");
     }
 
     public Status status() {

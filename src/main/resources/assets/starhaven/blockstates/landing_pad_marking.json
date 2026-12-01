@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/landing_pad_marking"
+    },
+    "facing=east": {
+      "model": "starhaven:block/landing_pad_marking",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/landing_pad_marking",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/landing_pad_marking",
+      "y": 270
+    }
+  }
+}

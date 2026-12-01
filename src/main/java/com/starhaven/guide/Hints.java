@@ -19,9 +19,11 @@ public final class Hints {
         "vacuum", "low_oxygen", "first_scan", "unlocked_titanium", "unlocked_ice", "builder", "habitat_air",
         "habitat_no_air", "airlock", "landed_moon", "landed_earth", "fuel_warning",
         "anorthosite", "abandoned_site", "research", "docking_port", "navigation", "orbit", "docking", "spacewalk",
-        "radiation", "crater_cold", "shipyard", "kestrel_built", "vessel_built", "vessel_aboard",
+        "radiation", "crater_cold", "shipyard", "kestrel_built", "condor_built", "vessel_built", "vessel_aboard",
         "mars_prep", "mars_arrival", "mars_cold", "dust_storm", "hematite", "mars_ice", "detector", "beacon", "shelter",
-        "rover_kit", "rover", "charging", "garage", "vehicle_transport", "exosuit");
+        "rover_kit", "rover", "charging", "garage", "vehicle_transport", "exosuit",
+        // Stage 5: the first-habitat guide (step 7 is the refill station's own hint)
+        "ls_sealed", "ls_power", "ls_water", "ls_generator", "ls_storage", "ls_distributor", "refill_station", "ls_reserve", "local_flight", "jovian_storm", "geyser_danger", "interstellar_route", "elevator");
 
     private Hints() {}
 

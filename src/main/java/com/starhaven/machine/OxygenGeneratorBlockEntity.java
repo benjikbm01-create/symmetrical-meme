@@ -189,6 +189,11 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Wo
             setChanged();
         }
         rate = status == Status.RUNNING ? perSecond : 0;
+        // first-habitat guide: power reached the generator, it has water (or Earth air), it runs
+        if (status != Status.NO_POWER && status != Status.DISABLED) com.starhaven.advancement.Milestones.lifeSupport(level, pos, "ls_power");
+        if (intake || water > 0 || waterLeft > 0) com.starhaven.advancement.Milestones.lifeSupport(level, pos, "ls_water");
+        if (status == Status.RUNNING) com.starhaven.advancement.Milestones.lifeSupport(level, pos, "ls_generator");
+        if (o2.tanks() > 0 && o2.stored() > 0) com.starhaven.advancement.Milestones.lifeSupport(level, pos, "ls_storage");
         // fill a portable tank in the second slot from the buffer
         ItemStack tank = items.get(SLOT_TANK);
         int room = Oxygen.capacity(tank) - Oxygen.stored(tank);

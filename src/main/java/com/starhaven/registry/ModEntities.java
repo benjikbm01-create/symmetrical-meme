@@ -16,6 +16,10 @@ public final class ModEntities {
     public static final EntityType<SkylarkEntity> KESTREL = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("kestrel"),
         EntityType.Builder.<SkylarkEntity>of(SkylarkEntity::new, MobCategory.MISC).sized(3.5f, 3.0f)
             .clientTrackingRange(12).updateInterval(1).build("kestrel"));
+    /** Stage 5: the Condor dropship (pilot + five passengers). Its hull is ~8.7 long; the hitbox covers the cabin. */
+    public static final EntityType<SkylarkEntity> CONDOR = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("condor"),
+        EntityType.Builder.<SkylarkEntity>of(SkylarkEntity::new, MobCategory.MISC).sized(6.0f, 3.8f)
+            .clientTrackingRange(12).updateInterval(1).build("condor"));
     public static final EntityType<com.starhaven.space.WayfarerEntity> WAYFARER = Registry.register(BuiltInRegistries.ENTITY_TYPE,
         Starhaven.id("wayfarer"), EntityType.Builder.<com.starhaven.space.WayfarerEntity>of(com.starhaven.space.WayfarerEntity::new, MobCategory.MISC)
             .sized(7.0f, 5.0f).clientTrackingRange(16).updateInterval(1).build("wayfarer"));
@@ -32,6 +36,18 @@ public final class ModEntities {
     public static final EntityType<com.starhaven.vehicle.ExosuitEntity> EXOSUIT = Registry.register(BuiltInRegistries.ENTITY_TYPE, Starhaven.id("exosuit"),
         EntityType.Builder.<com.starhaven.vehicle.ExosuitEntity>of(com.starhaven.vehicle.ExosuitEntity::new, MobCategory.MISC).sized(1.6f, 3.0f)
             .clientTrackingRange(10).updateInterval(1).build("exosuit"));
+
+    // Stage 5C: Europa's wildlife (one type per species; see com.starhaven.creature)
+    public static final EntityType<com.starhaven.creature.AquaticCreature> FROSTGLINT =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.FROSTGLINT);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> VENTSHELL =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.VENTSHELL);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> LANTERN_BELL =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.LANTERN_BELL);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> RIBBONJAW =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.RIBBONJAW);
+    public static final EntityType<com.starhaven.creature.AquaticCreature> VEILWHALE =
+        com.starhaven.creature.Creatures.register(com.starhaven.creature.CreatureSpecies.VEILWHALE);
 
     private ModEntities() {}
 

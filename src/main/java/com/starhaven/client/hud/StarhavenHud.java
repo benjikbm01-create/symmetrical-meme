@@ -32,9 +32,10 @@ public final class StarhavenHud {
         if (player == null || mc.options.hideGui) return;
         long time = mc.level.getGameTime();
         if (ClientState.inTransit(time)) {
-            transit(g, mc, time, delta.getGameTimeDeltaPartialTick(true));
-            return;
+            // a long journey only shows a compact panel: the rest of the HUD (air, supply) stays visible
+            if (!transit(g, mc, time, delta.getGameTimeDeltaPartialTick(true))) return;
         }
+        flight(g, mc, player);
         oxygen(g, mc, player, time);
         hazards(g, mc, player, time);
         vessel(g, mc);
@@ -75,11 +76,20 @@ public final class StarhavenHud {
                 labelColor = UiTheme.ORANGE;
             }
         }
+        // inside a habitat that is not breathable (yet): say why, with its air level
+        if (air != Breathing.Air.HABITAT && air != Breathing.Air.ATMOSPHERE && ClientState.habitatStatus > 0) {
+            var st = com.starhaven.habitat.HabitatManager.Status.values()[Math.min(ClientState.habitatStatus - 1,
+                com.starhaven.habitat.HabitatManager.Status.values().length - 1)];
+            label = Component.translatable("hud.starhaven.air.habitat_state",
+                Component.translatable("habitat.starhaven.status." + st.name().toLowerCase(java.util.Locale.ROOT)));
+            labelColor = st == com.starhaven.habitat.HabitatManager.Status.PRESSURISING ? UiTheme.CYAN : UiTheme.ORANGE;
+        }
         // the air supply you are breathing from (habitat, ship, vehicle, vessel, shelter): how much is left
+        boolean habitatAir = air == Breathing.Air.HABITAT || ClientState.habitatStatus > 0;
         boolean hasSupply = ClientState.supply >= 0 && ClientState.supplyCapacity > 0 && air != Breathing.Air.ATMOSPHERE;
         if (hasSupply) {
             double sf = ClientState.supply / (double) ClientState.supplyCapacity;
-            String amount = air == Breathing.Air.HABITAT ? Math.round(sf * 100) + "%" : Oxygen.time(ClientState.supply);
+            String amount = habitatAir ? Math.round(sf * 100) + "%" : Oxygen.time(ClientState.supply);
             label = label.copy().append(Component.literal(" · " + amount).withStyle(s -> s.withColor(sf < 0.1 ? UiTheme.ORANGE : UiTheme.CYAN)));
         }
         g.drawString(font, label, x, y - 11, labelColor, true);
@@ -182,7 +192,7 @@ public final class StarhavenHud {
         int w = 80;
         UiTheme.bar(g, cx - w / 2, cy + 12, w, 6, progress, known ? UiTheme.TEAL_DIM : UiTheme.CYAN);
         Component c = known ? Component.translatable("hud.starhaven.scan_known", d.title())
-            : Component.translatable("hud.starhaven.scanning", d.title(), (int) (progress * 100));
+            : Component.translatable("hud.starhaven.scanning", d.scanTitle(false), (int) (progress * 100));
         g.drawString(font, c, cx - font.width(c) / 2, cy + 22, known ? UiTheme.TEXT_DIM : UiTheme.CYAN, true);
     }
 
@@ -221,14 +231,63 @@ public final class StarhavenHud {
 
     // ------------------------------------------------------------------ transit
 
-    private static void transit(GuiGraphics g, Minecraft mc, long time, float partial) {
+    /** Stage 5 local flight: speed, height above ground, fuel and the keys; "G to take off" when seated on the ground. */
+    private static void flight(GuiGraphics g, Minecraft mc, LocalPlayer player) {
+        if (!(player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) || ship.getFirstPassenger() != player) return;
+        var st = ship.state();
+        Font font = mc.font;
+        int x = 6, y = g.guiHeight() / 2 - 30;
+        if (st == com.starhaven.ship.SkylarkEntity.State.LANDED) {
+            Component line = Component.translatable("hud.starhaven.flight_ready",
+                com.starhaven.client.StarhavenClient.TAKEOFF.getTranslatedKeyMessage());
+            g.fill(x - 2, y - 2, x + font.width(line) + 4, y + 10, 0x90081420);
+            g.drawString(font, line, x, y, UiTheme.CYAN, false);
+            return;
+        }
+        if (st != com.starhaven.ship.SkylarkEntity.State.FLYING && st != com.starhaven.ship.SkylarkEntity.State.DESCENDING) return;
+        double speed = new net.minecraft.world.phys.Vec3(ship.getX() - ship.xo, ship.getY() - ship.yo, ship.getZ() - ship.zo).length() * 20;
+        int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, ship.getBlockX(), ship.getBlockZ());
+        int alt = Math.max(0, ship.getBlockY() - ground);
+        int cap = Math.max(1, ship.stats().fuelCapacity());
+        Component[] lines = {
+            Component.translatable(st == com.starhaven.ship.SkylarkEntity.State.DESCENDING ? "hud.starhaven.flight_descending" : "hud.starhaven.flight_on"),
+            Component.translatable("hud.starhaven.flight_stats", Math.round(speed), alt, ship.fuel(), cap),
+            Component.translatable("hud.starhaven.flight_keys", com.starhaven.client.StarhavenClient.LAND.getTranslatedKeyMessage())};
+        int w = 0;
+        for (Component c : lines) w = Math.max(w, font.width(c));
+        g.fill(x - 2, y - 2, x + w + 4, y + 32, 0x90081420);
+        g.fill(x - 2, y - 2, x, y + 32, UiTheme.TEAL);
+        for (int i = 0; i < lines.length; i++) {
+            int colour = i == 1 && ship.fuel() < cap / 10 ? UiTheme.ORANGE : i == 0 ? UiTheme.CYAN : UiTheme.TEXT;
+            g.drawString(font, lines[i], x + 2, y + i * 11, colour, false);
+        }
+    }
+
+    /** Returns true when only the compact journey panel was drawn (the rest of the HUD may draw too). */
+    private static boolean transit(GuiGraphics g, Minecraft mc, long time, float partial) {
         int w = g.guiWidth(), h = g.guiHeight();
         double t = (time - ClientState.transitStart + partial);
+        if (ClientState.transitTicks > 200 && t > 30) {
+            // Stage 5: a long journey is spent aboard, looking out at space: only a compact panel shows the progress.
+            double progress = Mth.clamp(t / ClientState.transitTicks, 0, 1);
+            int left = (int) Math.max(0, Math.round((ClientState.transitTicks - t) / 20.0));
+            String eta = left >= 60 ? (left / 60) + " min " + (left % 60) + " s" : left + " s";
+            Component dest = Component.translatable("hud.starhaven.transit", Component.translatable("planet.starhaven." + ClientState.transitPlanet));
+            Component line = Component.translatable("hud.starhaven.transit_eta", dest, eta);
+            Font font = mc.font;
+            int pw = Math.max(170, font.width(line) + 16), px = w / 2 - pw / 2, py = 4;
+            g.fill(px, py, px + pw, py + 22, 0xC0081420);
+            g.fill(px, py, px + 2, py + 22, UiTheme.TEAL);
+            g.drawCenteredString(font, line, w / 2, py + 3, 0xFFE9F3F6);
+            g.fill(px + 8, py + 15, px + pw - 8, py + 18, 0xFF2A3A4A);
+            g.fill(px + 8, py + 15, px + 8 + (int) ((pw - 16) * progress), py + 18, 0xFF2FC4B6);
+            return true;
+        }
         double fadeIn = Mth.clamp(t / 20.0, 0, 1);
         double fadeOut = Mth.clamp((ClientState.transitTicks - t) / 20.0, 0, 1);
         int alpha = (int) (255 * Math.min(fadeIn, fadeOut));
         g.fill(0, 0, w, h, (alpha << 24) | 0x02040A);
-        if (alpha < 40) return;
+        if (alpha < 40) return false;
         // Streaking stars.
         for (int i = 0; i < 140; i++) {
             long seed = i * 7919L;
@@ -251,5 +310,6 @@ public final class StarhavenHud {
         g.fill(w / 2 - bw / 2, h / 2 - 2, w / 2 - bw / 2 + (int) (bw * progress), h / 2 + 3, (alpha << 24) | 0x2FC4B6);
         Component sub = Component.translatable("hud.starhaven.transit_sub");
         g.drawCenteredString(font, sub, w / 2, h / 2 + 12, (alpha << 24) | 0x92A9B8);
+        return false;
     }
 }

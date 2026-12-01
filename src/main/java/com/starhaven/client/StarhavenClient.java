@@ -38,6 +38,10 @@ public final class StarhavenClient implements ClientModInitializer {
     private static boolean jumpWasDown;
     /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
     public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
+    /** Stage 5 local flight: take off from the ground (G) and land / auto-land on a nearby pad (L). */
+    private static boolean elevatorJump, elevatorSneak;
+    public static final KeyMapping TAKEOFF = new KeyMapping("key.starhaven.takeoff", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.starhaven");
+    public static final KeyMapping LAND = new KeyMapping("key.starhaven.land", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.starhaven");
 
     @Override
     public void onInitializeClient() {
@@ -54,6 +58,13 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.ATMOSPHERIC_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.FUEL_CELL, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.ASTEROID_DRILL, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ARC_FURNACE, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.REGOLITH_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.ATMOSPHERIC_COLLECTOR, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.CRYO_CONDENSER, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.SURVEY_SCANNER, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.DEEP_SPACE_RELAY, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.INTERSTELLAR_NAV_ARRAY, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.METHANE_HARVESTER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());
@@ -81,12 +92,32 @@ public final class StarhavenClient implements ClientModInitializer {
         MoonSky.init();
         com.starhaven.client.sky.OrbitSky.init();
         com.starhaven.client.sky.MarsSky.init();
+        com.starhaven.client.sky.OverworldSky.init();
         com.starhaven.client.stage3.Stage3Client.init();
         com.starhaven.client.vehicle.VehicleRenderers.init();
+        com.starhaven.client.creature.CreatureRenderers.init();
 
         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.starhaven.registry.ModEntities.SEAT,
             net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyBindingHelper.registerKeyBinding(ROTATE);
+        KeyBindingHelper.registerKeyBinding(TAKEOFF);
+        KeyBindingHelper.registerKeyBinding(LAND);
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            boolean takeoff = TAKEOFF.consumeClick(), land = LAND.consumeClick();
+            if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
+                ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
+            }
+            // Elevator Pads: a fresh jump or sneak while standing on one asks the server for a ride
+            boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
+            if (mc.player != null && mc.screen == null && !mc.player.isPassenger() && mc.level != null
+                && mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.2, mc.player.getZ()))
+                    .is(com.starhaven.registry.ModBlocks.HABITAT_ELEVATOR)) {
+                if (jump && !elevatorJump) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(true));
+                else if (sneak && !elevatorSneak) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(false));
+            }
+            elevatorJump = jump;
+            elevatorSneak = sneak;
+        });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {
             com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
@@ -97,6 +128,8 @@ public final class StarhavenClient implements ClientModInitializer {
 
         com.starhaven.client.destination.DestinationEffects.init();
         com.starhaven.client.destination.DestinationSkies.init();
+        com.starhaven.client.halcyon.HalcyonClient.init();
+        com.starhaven.client.audio.StarhavenAudio.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
             ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];
@@ -104,6 +137,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.radiation = p.radiation();
             ClientState.supply = p.supply();
             ClientState.supplyCapacity = p.supplyCapacity();
+            ClientState.habitatStatus = p.habitat();
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.VesselStatus.TYPE, (p, ctx) -> {
             ClientState.vessel = p.data();
@@ -121,7 +155,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.transitPlanet = p.planet();
             ClientState.transitTicks = p.ticks();
             ClientState.transitStart = ctx.client().level.getGameTime();
-            ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
+            if (!com.starhaven.client.audio.MusicDirector.active()) ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
             ctx.client().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.starhaven.registry.ModSounds.TRANSIT_WHOOSH, 1f, 0.6f));
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Habitats.TYPE, (p, ctx) -> {
@@ -157,6 +191,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.NAV -> new com.starhaven.client.screen.NavigationScreen(p.data());
                 case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
                 case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
+                case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

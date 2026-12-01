@@ -141,7 +141,7 @@ public class FabricatorScreen extends Screen {
             case EQUIPMENT -> ModItems.SPACESUIT_HELMET;
             case ELECTRONICS -> ModItems.SOLAR_PANEL;
             case HABITAT -> ModItems.STRUCTURAL_PANEL;
-            case SURVIVAL -> ModItems.EMERGENCY_BEACON;
+            case SURVIVAL -> ModItems.OXYGEN_CANDLE;
             case SPACECRAFT -> ModItems.SKYLARK_KIT;
             case VEHICLES -> ModItems.PATHFINDER_ROVER_KIT;
         });

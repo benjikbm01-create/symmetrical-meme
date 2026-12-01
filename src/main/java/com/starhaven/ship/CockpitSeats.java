@@ -17,4 +17,16 @@ public final class CockpitSeats {
     /** Kestrel exploration shuttle: seat surface 1.0000 blocks above the pad, 1.6250 forward of the centre. */
     public static final double KESTREL_UP = 1.0;
     public static final double KESTREL_FORWARD = 1.625;
+    /** Condor dropship: seat surface 1.1875 blocks above the pad, 2.7500 forward of the centre. */
+    public static final double CONDOR_UP = 1.1875;
+    public static final double CONDOR_FORWARD = 2.75;
+    /** Condor dropship: passenger seats, each {up, forward, side} in blocks: seat surface above the pad,
+     *  forward of the centre, and to the side (+ = starboard, the pilot's right). */
+    public static final double[][] CONDOR_SEATS = {
+        {1.1875, 1.25, 0.625},
+        {1.1875, 1.25, -0.625},
+        {1.1875, -0.25, 0.8125},
+        {1.1875, -0.25, 0.0},
+        {1.1875, -0.25, -0.8125},
+    };
 }

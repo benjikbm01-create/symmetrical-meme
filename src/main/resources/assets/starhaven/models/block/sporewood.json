@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "starhaven:block/sporewood_top",
+    "side": "starhaven:block/sporewood_side"
+  }
+}

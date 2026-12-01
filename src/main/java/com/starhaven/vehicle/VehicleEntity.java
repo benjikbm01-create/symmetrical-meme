@@ -405,6 +405,29 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         if (!level().isClientSide()) serverTick();
     }
 
+    /**
+     * Turns {@code current} toward {@code target} with a deadzone and a gradient (Stage 5): no turn while the view is
+     * within {@code deadzone} degrees of the nose, then a turn rate rising smoothly to {@code max} degrees a tick when
+     * the view is {@code full} degrees or more off the nose. Looking around the cabin no longer swings the vehicle.
+     */
+    public static float steerToward(float current, float target, float deadzone, float full, float max) {
+        float delta = Mth.wrapDegrees(target - current);
+        float off = Math.abs(delta);
+        if (off <= deadzone) return current;
+        float t = Mth.clamp((off - deadzone) / Math.max(1f, full - deadzone), 0f, 1f);
+        float rate = max * t * t * (3 - 2 * t);           // smoothstep: gentle near the deadzone, full at the edge
+        rate = Math.max(rate, 0.15f);
+        return current + Math.signum(delta) * Math.min(rate, off - deadzone);
+    }
+
+    /** A pitch with a deadzone around level, rescaled so the full range is still reachable. */
+    public static float pitchWithDeadzone(float pitch, float deadzone, float limit) {
+        float p = Mth.clamp(pitch, -limit, limit);
+        float off = Math.abs(p);
+        if (off <= deadzone) return 0f;
+        return Math.signum(p) * (off - deadzone) * limit / (limit - deadzone);
+    }
+
     /** Gravity of the place (vehicles fall slower on Mars and the Moon). */
     protected double gravity() {
         return 0.08 * Planets.gravity(level());

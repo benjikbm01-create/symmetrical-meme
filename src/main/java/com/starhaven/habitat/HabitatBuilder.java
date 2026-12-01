@@ -206,6 +206,9 @@ public final class HabitatBuilder {
         }
         BlockPos center = BlockPos.containing(module.box().getCenter());
         level.playSound(null, center, com.starhaven.registry.ModSounds.BUILD_MODULE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp && !com.starhaven.world.Planets.breathable(level)) {
+            com.starhaven.advancement.Milestones.lifeSupport(sp, "ls_sealed");
+        }
         return module;
     }
 

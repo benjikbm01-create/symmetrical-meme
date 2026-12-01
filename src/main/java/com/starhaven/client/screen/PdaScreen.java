@@ -27,7 +27,7 @@ public class PdaScreen extends Screen {
 
     private static final int W = 340;
     private static final int H = 210;
-    private enum Tab { GUIDE, DATABASE, BLUEPRINTS, PLANETS, MAP, STATUS }
+    private enum Tab { GUIDE, HANDBOOK, DATABASE, BLUEPRINTS, PLANETS, MAP, STATUS }
 
     private record Entry(Component title, Component text, ItemStack icon, boolean enabled) {}
 
@@ -35,6 +35,30 @@ public class PdaScreen extends Screen {
     private Tab tab = lastTab;
     private int selected;
     private int scroll;
+    /** Stage 5: the detail text scrolls (mouse wheel over it) and is clipped to its panel. */
+    private int textScroll, textHeight, textVisible;
+
+    /** Handbook chapter ids (assets/starhaven/handbook.json), read once. */
+    private static List<String> chapters;
+
+    private static List<String> chapters() {
+        if (chapters != null) return chapters;
+        List<String> out = new ArrayList<>();
+        try {
+            var res = net.minecraft.client.Minecraft.getInstance().getResourceManager()
+                .getResource(com.starhaven.Starhaven.id("handbook.json"));
+            if (res.isPresent()) {
+                try (var reader = res.get().openAsReader()) {
+                    var json = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+                    for (var e : json.getAsJsonArray("chapters")) out.add(e.getAsString());
+                }
+            }
+        } catch (Exception e) {
+            com.starhaven.Starhaven.LOG.error("Could not read the handbook chapter list", e);
+        }
+        chapters = out;
+        return out;
+    }
     private int left, top;
 
     public PdaScreen() {
@@ -51,12 +75,23 @@ public class PdaScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
+        // Stage 5: crews (shared research, crew pads and ships) are managed on the server: open that panel
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("pda.starhaven.crew_button"),
+                b -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.PanelAction(
+                    com.starhaven.space.Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")))
+            .bounds(left + W - 66, top + 4, 60, 14).build());
     }
 
     private List<Entry> entries() {
         PlayerData data = minecraft.player.getAttachedOrCreate(ModAttachments.PLAYER);
         List<Entry> out = new ArrayList<>();
         switch (tab) {
+            case HANDBOOK -> {
+                for (String id : chapters()) {
+                    out.add(new Entry(Component.translatable("handbook.starhaven." + id + ".title"),
+                        Component.translatable("handbook.starhaven." + id + ".text"), new ItemStack(ModItems.PDA), true));
+                }
+            }
             case GUIDE -> {
                 out.add(new Entry(Component.translatable("pda.starhaven.basics"), Component.translatable("pda.starhaven.basics.text"),
                     new ItemStack(ModItems.PDA), true));
@@ -69,6 +104,7 @@ public class PdaScreen extends Screen {
             case DATABASE -> {
                 for (Discovery d : Discoveries.ALL) {
                     boolean known = data.hasDiscovered(d.id());
+                    if (d.isCreature() && !known) continue;     // lifeforms are only listed once scanned
                     out.add(known ? new Entry(d.title(), d.text(), new ItemStack(d.icon()), true)
                         : new Entry(Component.translatable("pda.starhaven.unknown", Component.translatable("planet.starhaven." + d.where())),
                         Component.translatable("pda.starhaven.unknown.text"), new ItemStack(Items.BARRIER), false));
@@ -188,8 +224,22 @@ public class PdaScreen extends Screen {
         Entry e = entries.get(selected);
         g.drawString(font, e.title(), dx + 6, ly + 6, UiTheme.CYAN, false);
         g.fill(dx + 6, ly + 17, dx + dw - 6, ly + 18, UiTheme.TEAL_DIM);
-        int textEnd = UiTheme.paragraph(g, font, e.text(), dx + 6, ly + 23, dw - 12, e.enabled() ? UiTheme.TEXT : UiTheme.TEXT_DIM);
-        if (tab == Tab.MAP) drawMap(g, dx + 6, textEnd + 4, dw - 12, ly + lh - 6 - (textEnd + 4));
+        if (tab == Tab.MAP) {
+            int textEnd = UiTheme.paragraph(g, font, e.text(), dx + 6, ly + 23, dw - 12, e.enabled() ? UiTheme.TEXT : UiTheme.TEXT_DIM);
+            drawMap(g, dx + 6, textEnd + 4, dw - 12, ly + lh - 6 - (textEnd + 4));
+            return;
+        }
+        // long text is clipped to the panel and scrolls with the mouse wheel (no more text running off the screen)
+        textVisible = lh - 27;
+        g.enableScissor(dx + 2, ly + 21, dx + dw - 2, ly + lh - 2);
+        int end = UiTheme.paragraph(g, font, e.text(), dx + 6, ly + 23 - textScroll, dw - 12, e.enabled() ? UiTheme.TEXT : UiTheme.TEXT_DIM);
+        g.disableScissor();
+        textHeight = end + textScroll - (ly + 23);
+        if (textHeight > textVisible) {
+            int barH = Math.max(10, textVisible * textVisible / textHeight);
+            int barY = ly + 21 + (textVisible - barH) * textScroll / Math.max(1, textHeight - textVisible);
+            g.fill(dx + dw - 4, barY, dx + dw - 2, barY + barH, UiTheme.TEAL);
+        }
     }
 
     /** A small top-down chart of the known places around you (north up; the scale fits the farthest of them). */
@@ -237,6 +287,7 @@ public class PdaScreen extends Screen {
                 lastTab = t;
                 selected = 0;
                 scroll = 0;
+                textScroll = 0;
                 return true;
             }
             tx += tw + 3;
@@ -246,6 +297,7 @@ public class PdaScreen extends Screen {
             int i = (int) ((my - ly - 3) / 18) + scroll;
             if (i >= 0 && i < entries().size()) {
                 selected = i;
+                textScroll = 0;
                 return true;
             }
         }
@@ -254,6 +306,10 @@ public class PdaScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (mx > left + 6 + 120 + 6) {   // over the text panel: scroll the text
+            textScroll = Math.max(0, Math.min(Math.max(0, textHeight - textVisible), textScroll - (int) (dy * 12)));
+            return true;
+        }
         int max = Math.max(0, entries().size() - (H - 48) / 18);
         scroll = Math.max(0, Math.min(max, scroll - (int) Math.signum(dy)));
         return true;

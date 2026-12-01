@@ -47,8 +47,13 @@ public final class Discoveries {
         s -> s.is(ModBlocks.SUBSURFACE_ICE) || s.is(ModBlocks.POLAR_ICE));
     public static final Discovery FERRIC_CLAY = new Discovery("ferric_clay", "mars", ModItems.FERRIC_CLAY, s -> s.is(ModBlocks.FERRIC_CLAY));
 
-    public static final List<Discovery> ALL = List.of(IRON, COPPER, COAL, REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE,
-        WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE, MARS_ICE, FERRIC_CLAY);
+    /** Stage 5: one discovery per creature species ({@code creature_<species>}), filed under its planet. */
+    public static final List<Discovery> CREATURES = com.starhaven.creature.CreatureSpecies.ALL.stream()
+        .map(sp -> new Discovery(sp.discoveryId(), sp.planet(), ModItems.OCEAN_SAMPLES, s -> false, sp.id())).toList();
+
+    public static final List<Discovery> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(IRON, COPPER, COAL,
+        REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE, WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE,
+        MARS_ICE, FERRIC_CLAY), CREATURES.stream()).toList();
 
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {
@@ -59,6 +64,12 @@ public final class Discoveries {
 
     public static Optional<Discovery> of(BlockState state) {
         return ALL.stream().filter(d -> d.matches().test(state)).findFirst();
+    }
+
+    /** The creature discovery for a scannable animal (any {@link com.starhaven.creature.Wildlife}). */
+    public static Optional<Discovery> of(net.minecraft.world.entity.Entity entity) {
+        if (!(entity instanceof com.starhaven.creature.Wildlife w)) return Optional.empty();
+        return byId(w.species().discoveryId());
     }
 
     public static Optional<Discovery> byId(String id) {

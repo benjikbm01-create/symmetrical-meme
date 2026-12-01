@@ -43,6 +43,7 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
             case SKYLARK -> com.starhaven.config.StarhavenConfig.SKYLARK.get();
             case KESTREL -> com.starhaven.config.StarhavenConfig.KESTREL.get();
             case WAYFARER -> com.starhaven.config.StarhavenConfig.WAYFARER.get();
+            case CONDOR -> com.starhaven.config.StarhavenConfig.CONDOR.get();
         };
         return has(Upgrade.OXYGEN_TANKS) ? base * 3 / 2 : base;
     }
@@ -56,7 +57,9 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
         int base = Planets.fuelCost(from, to);
         if (base < 0) return -1;
         double factor = fuelFactor();
-        if (has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor *= 0.75;
+        if (Planets.interstellar(from, to)) {
+            if (has(Upgrade.INTERSTELLAR_DRIVE)) factor *= 0.4;   // the fold field does most of the work
+        } else if (has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor *= 0.75;
         return (int) Math.ceil(base * factor - 1e-6);
     }
 

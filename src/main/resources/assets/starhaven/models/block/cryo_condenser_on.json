@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/cryo_condenser_front_on",
+    "side": "starhaven:block/cryo_condenser_side",
+    "top": "starhaven:block/cryo_condenser_top"
+  }
+}

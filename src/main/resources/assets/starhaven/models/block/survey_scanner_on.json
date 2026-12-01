@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/survey_scanner_front_on",
+    "side": "starhaven:block/survey_scanner_side",
+    "top": "starhaven:block/survey_scanner_top"
+  }
+}

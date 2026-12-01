@@ -36,6 +36,23 @@ public final class ModMenus {
 
     public static final MenuType<com.starhaven.machine.ProcessMenu> ASTEROID_DRILL = register("asteroid_drill", new MenuType<>(
         (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ASTEROID_DRILL, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> ARC_FURNACE = register("arc_furnace", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ARC_FURNACE, id, inv, 2,
+            s -> com.starhaven.industry.IndustryMachine.accepts(com.starhaven.industry.IndustryMachine.Kind.ARC_FURNACE, s)), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> REGOLITH_PROCESSOR = register("regolith_processor", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.REGOLITH_PROCESSOR, id, inv, 2,
+            s -> com.starhaven.industry.IndustryMachine.accepts(com.starhaven.industry.IndustryMachine.Kind.REGOLITH_PROCESSOR, s)), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ATMOSPHERIC_COLLECTOR, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> DEEP_SPACE_RELAY = register("deep_space_relay", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.DEEP_SPACE_RELAY, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> INTERSTELLAR_NAV_ARRAY = register("interstellar_nav_array", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.INTERSTELLAR_NAV_ARRAY, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> SURVEY_SCANNER = register("survey_scanner", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.SURVEY_SCANNER, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> CRYO_CONDENSER = register("cryo_condenser", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.CRYO_CONDENSER, id, inv, 2,
+            s -> com.starhaven.industry.IndustryMachine.accepts(com.starhaven.industry.IndustryMachine.Kind.CRYO_CONDENSER, s)), FeatureFlags.VANILLA_SET));
     public static final MenuType<com.starhaven.machine.ProcessMenu> METHANE_HARVESTER = register("methane_harvester", new MenuType<>(
         (id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.METHANE_HARVESTER, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
 

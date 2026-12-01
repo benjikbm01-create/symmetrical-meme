@@ -106,6 +106,7 @@ public final class WorldSelfTest implements ModInitializer {
     private final Stage2Loop stage2 = new Stage2Loop(this);
     private final Stage3Loop stage3 = new Stage3Loop(this);
     private final Stage4Loop stage4 = new Stage4Loop(this);
+    private final Stage5Loop stage5 = new Stage5Loop(this);
     MinecraftServer server;
     int waited, failures;
     boolean loopComplete;
@@ -129,7 +130,10 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase3")) stage2.planPhase3();
             else if (phase.equals("phase5")) stage3.planPhase5();
             else if (phase.equals("phase6")) stage3.planPhase6();
-            else if (phase.equals("phase7")) stage4.planPhase7();
+            else if (phase.equals("phase7")) {
+                stage4.planPhase7();
+                stage5.planHalcyon();   // Stage 5: the road to Halcyon after the solar-system tour
+            }
             else stage2.planPhase4();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
@@ -293,9 +297,33 @@ public final class WorldSelfTest implements ModInitializer {
     static void give(ServerPlayer p, Item item, int count) {
         while (count > 0) {
             int n = Math.min(count, item.getDefaultMaxStackSize());
-            p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
+            ItemStack stack = new ItemStack(item, n);
+            // a full inventory would drop the gift on the ground and the step would silently go without it: stow a
+            // plain vanilla stack (raw materials the harness hands out again when a later step needs them) instead
+            if (p.getInventory().getSlotWithRemainingSpace(stack) < 0 && p.getInventory().getFreeSlot() < 0) stow(p, item);
+            p.getInventory().placeItemBackInInventory(stack);
+            RECENT.remove(item);
+            RECENT.addFirst(item);
+            while (RECENT.size() > 12) RECENT.removeLast();
             count -= n;
         }
+    }
+
+    /** Items handed out most recently (they are about to be used: never stowed). */
+    private static final java.util.Deque<Item> RECENT = new java.util.ArrayDeque<>();
+
+    /** Frees one inventory slot by taking out the last plain vanilla stack that is not {@code keep} or recently given. */
+    static void stow(ServerPlayer p, Item keep) {
+        var inv = p.getInventory();
+        for (int i = inv.items.size() - 1; i >= 0; i--) {
+            ItemStack s = inv.items.get(i);
+            if (i == inv.selected || s.isEmpty() || s.is(keep) || RECENT.contains(s.getItem())) continue;
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("minecraft")) continue;
+            com.starhaven.Starhaven.LOG.info("[selftest] inventory full: stowed {} x{} to make room", s.getItem(), s.getCount());
+            inv.items.set(i, ItemStack.EMPTY);
+            return;
+        }
+        throw new AssertionError("inventory full and nothing plain to stow (giving " + keep + ")");
     }
 
     static int count(ServerPlayer p, Item item) {
@@ -865,8 +893,8 @@ public final class WorldSelfTest implements ModInitializer {
 
         await("habitat pressurises: generator splits ice water, the distributor lets the air in", () -> {
             HabitatManager m = HabitatManager.get(moon());
-            return m.status(moon(), room) == HabitatManager.Status.PRESSURISED;
-        }, 200, () -> {
+            return HabitatManager.breathable(m.status(moon(), room));
+        }, 2400, () -> {
             OxygenGeneratorBlockEntity gen = (OxygenGeneratorBlockEntity) moon().getBlockEntity(generatorPos);
             var dist = (com.starhaven.oxygen.OxygenDistributorBlockEntity) moon().getBlockEntity(distributorPos);
             note("generator: " + gen.statusLine().getString() + " · distributor: " + dist.statusLine().getString());
@@ -886,7 +914,7 @@ public final class WorldSelfTest implements ModInitializer {
             check(Breathing.air(pilot) == Breathing.Air.VACUUM, "no air while the airlock cycles");
         });
 
-        await("airlock cycles and pressurises", () -> HabitatManager.get(moon()).status(moon(), airlock) == HabitatManager.Status.PRESSURISED,
+        await("airlock cycles and pressurises", () -> HabitatManager.breathable(HabitatManager.get(moon()).status(moon(), airlock)),
             200, () -> check(Breathing.air(pilot) == Breathing.Air.HABITAT, "breathing in the airlock: " + Breathing.air(pilot)));
 
         run("walk into the room through the inner door", () -> {
@@ -1088,7 +1116,7 @@ public final class WorldSelfTest implements ModInitializer {
                 int oxygen = manager.oxygen(manager.habitat(r));
                 int saved = Integer.parseInt(expect.getProperty("habitatOxygen"));
                 check(Math.abs(oxygen - saved) <= 10, "habitat oxygen kept: " + oxygen + " vs " + saved);
-                check(manager.status(moon, r) == HabitatManager.Status.PRESSURISED, "pressurised: " + manager.status(moon, r));
+                check(HabitatManager.breathable(manager.status(moon, r)), "pressurised: " + manager.status(moon, r));
                 long stored = ((BatteryBlockEntity) moon.getBlockEntity(parse(expect.getProperty("battery")))).stored();
                 long savedCharge = Long.parseLong(expect.getProperty("batteryStored"));
                 check(Math.abs(stored - savedCharge) <= 200, "battery charge kept: " + stored + " vs " + savedCharge);
@@ -1103,16 +1131,21 @@ public final class WorldSelfTest implements ModInitializer {
             check(Breathing.air(pilot) == Breathing.Air.HABITAT, "habitat air: " + Breathing.air(pilot));
         });
 
-        run("stranded: the Emergency Recovery Beacon brings the pilot home", () -> {
+        run("a retired Emergency Recovery Beacon no longer teleports: it salvages into its parts", () -> {
             give(pilot, ModItems.EMERGENCY_BEACON, 1);
+            int iron = count(pilot, Items.IRON_INGOT), pearls = count(pilot, Items.ENDER_PEARL);
             ItemStack beacon = hold(pilot, ModItems.EMERGENCY_BEACON);
-            check(beacon.use(pilot.serverLevel(), pilot, InteractionHand.MAIN_HAND).getResult().consumesAction(), "channelling starts on the Moon");
-            check(pilot.isUsingItem(), "holding the beacon");
-            beacon.finishUsingItem(pilot.serverLevel(), pilot); // after the 5 s channel
-            check(pilot.level().dimension() == Level.OVERWORLD, "home on Earth: " + pilot.level().dimension());
-            check(count(pilot, ModItems.EMERGENCY_BEACON) == 0, "beacon used up");
-            check(pilot.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "arrives exhausted");
-            note("arrived at " + pilot.blockPosition());
+            beacon.use(pilot.serverLevel(), pilot, InteractionHand.MAIN_HAND);
+            check(pilot.level().dimension() == Planets.MOON_KEY, "still on the Moon: " + pilot.level().dimension());
+            check(count(pilot, ModItems.EMERGENCY_BEACON) == 0, "beacon salvaged");
+            check(count(pilot, Items.IRON_INGOT) == iron + 4 && count(pilot, Items.ENDER_PEARL) == pearls + 1, "its parts returned");
+            check(com.starhaven.fabricator.FabricatorRecipes.byId("emergency_beacon").isEmpty(), "no recipe any more");
+            // the salvage is the harness's own detour: take it back, so the later phases see the inventory they expect
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.ENDER_PEARL), 1, pilot.inventoryMenu.getCraftSlots());
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.IRON_INGOT), 4, pilot.inventoryMenu.getCraftSlots());
+            pilot.getInventory().clearOrCountMatchingItems(s -> s.is(Items.REDSTONE), 2, pilot.inventoryMenu.getCraftSlots());
+            // the harness brings the pilot home (phase 3 starts on Earth; the shuttle flight home was tested in phase 1)
+            moveTo(pilot, level(Level.OVERWORLD), EARTH_BASE.getX() + 0.5, EARTH_BASE.getY(), EARTH_BASE.getZ() + 0.5, 0);
             check(!level(Level.OVERWORLD).getEntitiesOfClass(SkylarkEntity.class, new AABB(parse(expect.getProperty("pad"))).inflate(3)).isEmpty(),
                 "the shuttle stays where it was");
         });

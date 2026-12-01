@@ -90,11 +90,14 @@ public final class ModNetwork {
     }
 
     /** @param supply O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter), -1 if none */
-    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity) implements CustomPacketPayload {
+    /** {@code habitat}: 0 outside a habitat, else 1 + {@link com.starhaven.habitat.HabitatManager.Status} ordinal of the
+     *  habitat around the player (sent even when it is not breathable, with its air in supply/supplyCapacity). */
+    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity, int habitat) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
         public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
             ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation,
-            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity, Environment::new);
+            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity,
+            ByteBufCodecs.VAR_INT, Environment::habitat, Environment::new);
         @Override public Type<Environment> type() { return TYPE; }
     }
 
@@ -170,6 +173,21 @@ public final class ModNetwork {
     }
 
     /** The cockpit's Navigation button. */
+    /** Stage 5: a pilot's flight key ("takeoff", "land") for the ship they sit in; the server validates it. */
+    /** Client → server: the player on an Elevator Pad jumped (up) or sneaked (down). The server checks everything. */
+    public record ElevatorRide(boolean up) implements CustomPacketPayload {
+        public static final Type<ElevatorRide> TYPE = new Type<>(Starhaven.id("elevator_ride"));
+        public static final StreamCodec<ByteBuf, ElevatorRide> CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, ElevatorRide::up, ElevatorRide::new);
+        @Override public Type<ElevatorRide> type() { return TYPE; }
+    }
+
+    public record ShipCommand(int ship, String command) implements CustomPacketPayload {
+        public static final Type<ShipCommand> TYPE = new Type<>(Starhaven.id("ship_command"));
+        public static final StreamCodec<ByteBuf, ShipCommand> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ShipCommand::ship,
+            ByteBufCodecs.STRING_UTF8, ShipCommand::command, ShipCommand::new);
+        @Override public Type<ShipCommand> type() { return TYPE; }
+    }
+
     public record OpenNavigation() implements CustomPacketPayload {
         public static final Type<OpenNavigation> TYPE = new Type<>(Starhaven.id("open_navigation"));
         public static final StreamCodec<ByteBuf, OpenNavigation> CODEC = StreamCodec.unit(new OpenNavigation());
@@ -238,6 +256,12 @@ public final class ModNetwork {
         PayloadTypeRegistry.playS2C().register(VesselStatus.TYPE, VesselStatus.CODEC);
         PayloadTypeRegistry.playC2S().register(PanelAction.TYPE, PanelAction.CODEC);
         PayloadTypeRegistry.playC2S().register(OpenNavigation.TYPE, OpenNavigation.CODEC);
+        PayloadTypeRegistry.playC2S().register(ShipCommand.TYPE, ShipCommand.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ShipCommand.TYPE, (p, ctx) -> {
+            if (ctx.player().level().getEntity(p.ship()) instanceof com.starhaven.ship.SkylarkEntity ship) ship.command(ctx.player(), p.command());
+        });
+        PayloadTypeRegistry.playC2S().register(ElevatorRide.TYPE, ElevatorRide.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ElevatorRide.TYPE, (p, ctx) -> com.starhaven.habitat.Elevators.ride(ctx.player(), p.up()));
         PayloadTypeRegistry.playC2S().register(RotateModule.TYPE, RotateModule.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(PanelAction.TYPE, (p, ctx) ->
             com.starhaven.space.Panels.act(ctx.player(), p.kind(), p.ref(), p.action(), p.arg()));
@@ -305,8 +329,8 @@ public final class ModNetwork {
             at == null ? 0 : at.getZ(), range));
     }
 
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity));
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat) {
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity, habitat));
     }
 
     public static void sendHint(ServerPlayer player, String id) {

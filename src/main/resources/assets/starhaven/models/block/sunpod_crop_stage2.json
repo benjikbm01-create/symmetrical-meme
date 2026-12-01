@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "starhaven:block/sunpod_crop_stage2"
+  }
+}

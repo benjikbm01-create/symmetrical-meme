@@ -1,0 +1,22 @@
+{
+  "_comment": "Aetheris: high and thin, so the sky is a deep blue-violet even by day with the brightest stars still showing; the horizon fades to pale lilac. Below the islands there is no ground, only the luminous cloud sea: a vast glowing lilac-and-gold globe beneath your feet that keeps shining through the night. Viridia and Neridia hang overhead as sister worlds.",
+  "gradient": {
+    "day_zenith": "#22307e", "day_horizon": "#cfc6f2", "night_zenith": "#04031a", "night_horizon": "#2a2252",
+    "sunset_glow": "#ffc890", "sunset_size": 36, "sunset_horizon": "#e8b6c8", "haze_height": 18
+  },
+  "stars": {"count": 12000, "brightness": 1.0, "day_visibility": 0.35, "size": 1.0, "twinkle": 0.1, "seed": 731},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.85, "width": 28, "arc": 230, "tilt": 35, "yaw": 210},
+  "nebulae": [
+    {"texture": "nebula_violet", "azimuth": 40, "elevation": 50, "size": 50, "roll": 10, "alpha": 0.45},
+    {"texture": "nebula_rose", "azimuth": 200, "elevation": 35, "size": 36, "roll": 40, "alpha": 0.35}
+  ],
+  "sun": {"size": 4.4, "color": "#ffd9a8", "glow": 28, "glow_alpha": 0.8},
+  "bodies": [
+    {"name": "cloudsea", "texture": "aetheris_cloudsea", "anchor": "below", "azimuth": 0, "elevation": -90, "size": 172,
+     "spin_period": 90000, "atmosphere": "#e0d0ff", "atmosphere_strength": 0.8, "ambient": 0.45},
+    {"name": "viridia", "texture": "px_viridia", "anchor": "sky", "azimuth": 100, "elevation": 30, "size": 4.2,
+     "spin_period": 36000, "atmosphere": "#8ef0d8", "atmosphere_strength": 0.6, "ambient": 0.05},
+    {"name": "neridia", "texture": "px_neridia", "anchor": "sky", "azimuth": 330, "elevation": 40, "size": 2.6,
+     "atmosphere": "#9cc8ff", "atmosphere_strength": 0.6, "ambient": 0.05}
+  ]
+}

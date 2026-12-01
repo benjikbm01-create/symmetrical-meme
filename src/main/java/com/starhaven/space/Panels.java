@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ import java.util.List;
  */
 public final class Panels {
 
-    public static final String NAV = "nav", DOCK = "dock", SHIPYARD = "shipyard", ENGINEERING = "engineering";
+    public static final String NAV = "nav", DOCK = "dock", SHIPYARD = "shipyard", ENGINEERING = "engineering", CREW = "crew";
 
     private Panels() {}
 
@@ -105,8 +106,72 @@ public final class Panels {
             case DOCK -> dock(player, ref);
             case SHIPYARD -> shipyard(player, ref);
             case ENGINEERING -> engineering(player, ref);
+            case CREW -> crew(player);
             default -> null;
         };
+    }
+
+    /** Stage 5 crew panel: your crew, its members (online or not), your open invitations, players you can invite. */
+    private static CompoundTag crew(ServerPlayer player) {
+        var crews = com.starhaven.crew.Crews.get(player.server);
+        CompoundTag t = new CompoundTag();
+        var c = crews.crewOf(player.getUUID());
+        if (c != null) {
+            t.putString("crew", c.name);
+            t.putBoolean("founder", player.getUUID().equals(c.founder));
+            ListTag members = new ListTag();
+            for (java.util.UUID u : c.members) {
+                CompoundTag m = new CompoundTag();
+                m.putString("uuid", u.toString());
+                m.putString("name", c.names.getOrDefault(u, "?"));
+                m.putBoolean("online", player.server.getPlayerList().getPlayer(u) != null);
+                m.putBoolean("founder", u.equals(c.founder));
+                members.add(m);
+            }
+            t.put("members", members);
+            ListTag candidates = new ListTag();
+            for (ServerPlayer p : player.server.getPlayerList().getPlayers()) {
+                if (p == player || c.members.contains(p.getUUID()) || crews.crewOf(p.getUUID()) != null) continue;
+                CompoundTag m = new CompoundTag();
+                m.putString("uuid", p.getUUID().toString());
+                m.putString("name", p.getGameProfile().getName());
+                m.putBoolean("invited", c.invites.contains(p.getUUID()));
+                candidates.add(m);
+            }
+            t.put("candidates", candidates);
+        }
+        ListTag invites = new ListTag();
+        for (var inv : crews.invitesFor(player.getUUID())) {
+            CompoundTag m = new CompoundTag();
+            m.putInt("id", inv.id);
+            m.putString("name", inv.name);
+            m.putString("from", inv.names.getOrDefault(inv.founder, "?"));
+            invites.add(m);
+        }
+        t.put("invites", invites);
+        return t;
+    }
+
+    @Nullable
+    private static Component crewAction(ServerPlayer player, String action, String arg) {
+        var crews = com.starhaven.crew.Crews.get(player.server);
+        try {
+            return switch (action) {
+                case "create" -> crews.create(player, arg);
+                case "invite" -> {
+                    ServerPlayer target = player.server.getPlayerList().getPlayer(java.util.UUID.fromString(arg));
+                    yield target == null ? null : crews.invite(player, target);
+                }
+                case "accept" -> crews.accept(player, Integer.parseInt(arg));
+                case "decline" -> crews.decline(player, Integer.parseInt(arg));
+                case "leave" -> crews.leave(player);
+                case "remove" -> crews.remove(player, java.util.UUID.fromString(arg));
+                case "rename" -> crews.rename(player, arg);
+                default -> null;
+            };
+        } catch (IllegalArgumentException e) {
+            return null;   // a malformed id from a modified client: ignore
+        }
     }
 
     @Nullable
@@ -135,7 +200,7 @@ public final class Panels {
         SkylarkEntity s = shuttle(player, ref);
         VesselRecord v = vessel(player, ref);
         if (s == null && v == null) return null;
-        Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v);
+        Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v, player);
         CompoundTag t = new CompoundTag();
         t.putString("name", s != null ? s.getDisplayName().getString() : v.name);
         t.putString("class", ship.stats().ship().id());
@@ -193,6 +258,9 @@ public final class Panels {
         Dock d = port.ensureRegistered(null);
         CompoundTag t = new CompoundTag();
         t.putString("name", d.name);
+        t.putString("owner", d.ownerName);
+        t.putString("access", d.access.name().toLowerCase());
+        t.putBoolean("manageable", d.manageable(player));
         Station st = d.station >= 0 ? SpaceData.get(player.server).station(d.station) : null;
         t.putString("station", st == null ? "" : st.name);
         t.putString("planet", Planets.of(level.dimension()).map(p -> p.id()).orElse("earth"));
@@ -209,6 +277,18 @@ public final class Panels {
         Object ship = Docks.vesselAt(level, d);
         if (ship == null) ship = Docks.shuttleAt(level, d);
         if (ship != null) t.put("ship", shipTag(player, ship));
+        else {
+            SkylarkEntity near = Docks.shuttleNear(level, d, 32);
+            if (near != null) {
+                CompoundTag n = new CompoundTag();
+                n.putString("name", near.getDisplayName().getString());
+                n.putInt("dist", (int) Math.round(Math.sqrt(near.distanceToSqr(Vec3.atCenterOf(d.pos)))));
+                n.putBoolean("fits", Docks.padClear(level, d, near.shipClass(), near));
+                n.putBoolean("allowed", d.allows(player));
+                n.putInt("fuel", near.fuel());
+                t.put("nearby", n);
+            }
+        }
         t.putInt("room", room);
         return t;
     }
@@ -316,9 +396,14 @@ public final class Panels {
             case DOCK -> dockAction(player, ref, action, arg);
             case SHIPYARD -> shipyardAction(player, ref, action, arg);
             case ENGINEERING -> engineeringAction(player, ref, action);
+            case CREW -> crewAction(player, action, arg);
             default -> null;
         };
         if (result != null && !result.getString().isEmpty()) player.displayClientMessage(result, true);
+        if (kind.equals(CREW) && action.equals("open")) {
+            send(player, kind, ref, true);
+            return;
+        }
         if (!(kind.equals(NAV) && action.equals("launch"))) send(player, kind, ref, false); // refresh the open screen
     }
 
@@ -330,6 +415,7 @@ public final class Panels {
         SkylarkEntity s = shuttle(player, ref);
         if (s != null) {
             if (!s.hasPassenger(player)) return Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.RED);
+            if (s.pilot() != player) return Component.translatable("cockpit.starhaven.pilot_only").withStyle(ChatFormatting.RED);
             Component problem = s.launchProblem(dest);
             if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
             player.closeContainer();
@@ -338,9 +424,9 @@ public final class Panels {
         }
         VesselRecord v = vessel(player, ref);
         if (v == null) return null;
-        Component problem = Vessels.launchProblem(player.server, v, dest);
+        Component problem = Vessels.launchProblem(player.server, v, dest, player);
         if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
-        Vessels.launch(player.server, v, dest);
+        Vessels.launch(player.server, v, dest, player);
         return null;
     }
 
@@ -351,7 +437,20 @@ public final class Panels {
         ServerLevel level = player.serverLevel();
         Dock d = port.ensureRegistered(null);
         SpaceData data = SpaceData.get(player.server);
+        if ((action.equals("rename") || action.equals("rename_station") || action.equals("access")) && !d.manageable(player)) {
+            return Component.translatable("dock.starhaven.owner_only", d.ownerName).withStyle(ChatFormatting.GOLD);
+        }
         switch (action) {
+            case "access" -> {
+                if (d.owner == null) {   // an ownerless (pre-Stage 5) pad: the first to set access becomes its owner
+                    d.owner = player.getUUID();
+                    d.ownerName = player.getGameProfile().getName();
+                }
+                d.access = Dock.Access.values()[(d.access.ordinal() + 1) % Dock.Access.values().length];
+                data.touch();
+                return Component.translatable("dock.starhaven.access_set", Component.translatable("dock.starhaven.access." + d.access.name().toLowerCase()))
+                    .withStyle(ChatFormatting.GREEN);
+            }
             case "rename" -> {
                 if (arg.isBlank()) return null;
                 d.name = arg.trim().substring(0, Math.min(32, arg.trim().length()));
@@ -364,9 +463,24 @@ public final class Panels {
                 data.renameStation(st, arg.trim().substring(0, Math.min(32, arg.trim().length())));
                 return Component.translatable("message.starhaven.station_renamed", st.name).withStyle(ChatFormatting.GREEN);
             }
+            case "taxi" -> {
+                if (!d.allows(player)) return Component.translatable("dock.starhaven.taxi_private", d.ownerName).withStyle(ChatFormatting.GOLD);
+                SkylarkEntity near = Docks.shuttleNear(level, d, 32);
+                if (near == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
+                if (!Docks.padClear(level, d, near.shipClass(), near)) {
+                    return Component.translatable("dock.starhaven.taxi_blocked", near.shipClass().displayName()).withStyle(ChatFormatting.GOLD);
+                }
+                Component why = near.taxiTo(d);
+                if (why != null) return why.copy().withStyle(ChatFormatting.GOLD);
+                player.closeContainer();
+                return Component.translatable("dock.starhaven.taxi_started", near.getDisplayName()).withStyle(ChatFormatting.AQUA);
+            }
             case "refuel", "unload" -> {
                 Object ship = Docks.vesselAt(level, d);
                 if (ship == null) ship = Docks.shuttleAt(level, d);
+                if (ship == null && Docks.shuttleNear(level, d, 32) != null) {
+                    return Component.translatable("dock.starhaven.ship_beside").withStyle(ChatFormatting.GOLD);
+                }
                 if (ship == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
                 List<FuelTankBlockEntity> tanks = Docks.tanks(level, pos);
                 int fuel = Shipyard.fuelOf(ship), cap = Shipyard.statsOf(ship).fuelCapacity();

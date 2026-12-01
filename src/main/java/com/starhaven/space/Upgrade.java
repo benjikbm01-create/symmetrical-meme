@@ -23,7 +23,11 @@ public enum Upgrade {
     /** Stage 4: reinforced hull; needed to land on Venus. */
     PRESSURE_HULL(() -> ModItems.UPGRADE_PRESSURE_HULL, true, true),
     /** Stage 4: the long-range engine: needed for Jupiter and Saturn, and a quarter less fuel between planets. */
-    DEEP_SPACE_DRIVE(() -> ModItems.UPGRADE_DEEP_SPACE_DRIVE, true, true);
+    DEEP_SPACE_DRIVE(() -> ModItems.UPGRADE_DEEP_SPACE_DRIVE, true, true),
+    /** Stage 5: superconducting ion engine: every journey takes 45 % less time. */
+    ION_DRIVE(() -> ModItems.UPGRADE_ION_DRIVE, true, true),
+    /** Stage 5: the fold-field drive for the 40-light-year jump to Halcyon. Vessels only (the Wayfarer). */
+    INTERSTELLAR_DRIVE(() -> ModItems.UPGRADE_INTERSTELLAR_DRIVE, false, true);
 
     private final Supplier<Item> item;
     private final boolean shuttles, vessel;

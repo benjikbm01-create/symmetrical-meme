@@ -1,5 +1,84 @@
 # Testing
 
+## Stage 5D (checkpoint, not a release) — the Halcyon system, 2026-12-01
+- `./gradlew build runGametest` → **68/68 GameTests passed** (all older tests and the 10 new `HalcyonGameTests`):
+  the five dimensions decode against the live registries (own dimension types, noise generators, own biomes; Vulkar
+  ultrawarm); environments (Viridia breathable 0.9 g; Neridia 1.1 g; Aetheris 0.3 g cold; Vulkar hot); terrain sampled
+  with a seed — Viridia 59..77 with 14/144 columns under its rivers and seas, Neridia 26..70 with 99/144 under the sea
+  and 31/1600 trench columns below y 0, Vulkar 50..81 with 18/144 under lava, origins dry; Aetheris islands over 89/256
+  columns, nothing below y 8, an island within 64 blocks of 30/30 random landing points (Neridia: land within 64 for
+  30/30); density cost 0.06–0.48 ms per sampled chunk (Mars in the same run: 7.93 ms); one global feature order over
+  all Starhaven biomes; every Halcyon resource used by a Fabricator blueprint or a crafting/smelting recipe; a Methane
+  Harvester beside two methane seeps fills a Fuel Canister from battery power (real block entities, 240 ticks); the
+  Tidal Generator refuses dry land and makes power in a glass basin of water on Earth (≤ a third of Neridia's);
+  sunpods and spirecane grow on Hydroponic Trays; a Vulkar probe wreck built in the test level has a barrel whose
+  loot unpacks with the survey log and ≥ 3 stacks. One earlier run failed only `marsRegionsAndTerrain` (24.9 ms per
+  chunk against a 15 ms limit) while the machine's load average was 12–15 from other builds; the reruns gave 12.1 and
+  7.9 ms and passed.
+- Real dedicated server (dev run, `./gradlew runHalcyonCheck`, fresh world, seed 20261201): all five dimensions load
+  and generate 81 chunks each around the origin in 26 s; report `build/halcyoncheck/halcyon-report.txt` — Viridia's
+  surface 63 % teal soil, 28 % parasol canopy, glowfronds, sporebells and wild crops; Neridia 60 % sea with 201
+  methane seeps within 6 chunks of the origin, abyssal nodules, reefs and a trench vent; Aetheris 53 % empty columns
+  between islands and nothing below y 0; Vulkar basalt with 7 % lava surface, obsidian shores and rhenium ore; the
+  probe wreck nearest the origin found with its loot table in every dimension. This run found that the origin cell's
+  wreck was never generated when it lay at negative x/z (fixed; Stage 4's `DestinationSites` has the same pattern).
+- Not tested: the production JAR on a separate Fabric server, a real client (no screenshots of the new skies or
+  blocks yet — the sky contact sheet uses the Python mock of the renderer), travel to Halcyon (the interstellar route
+  is the lead's work), music (each biome borrows an existing Starhaven track).
+
+## Stage 5 audio (folded-in Stage 4.5) — 2026-12-01, this sandbox
+- **Assets** (`python3 tools/audio/generate_audio_stage5.py --verify`): every one of the 157 effect files and 31
+  tracks decodes as Vorbis, effects are mono, no peak above −1 dBFS, no effect starts later than 50 ms, every track is
+  150–240 s, all 16 Stage 5 loops pass the seam check (`submarine_water` first failed on spectral distance 1.62 —
+  an encoder artefact on an empty top octave — and passes at 0.96 with a faint hull hiss), `sounds.json` references
+  only existing files and every file is referenced, every Stage 5 event is registered in `ModSounds` and every
+  subtitle is in the lang file. Music: 31 tracks, 5,270 s (87.8 min); sounds folder 47 MB. → STAGE 5 VERIFY OK.
+- **Build and GameTests**: `./gradlew build` OK; `./gradlew runGametest` → All 39 required tests passed.
+- **Real client walk** (`xvfb-run … runClientshots` with an `audio-walk` marker in `build/clientrun`, a copy of the
+  stage 4 shots world; `[audio]` log lines). OpenAL could not open a device ("Failed to open OpenAL device"), so the
+  sound engine never loaded: the log shows the managers' decisions (what they start, release and switch), **not
+  playback**. Nothing was listened to; the OpenAL EFX low-pass path never ran (it falls back to volume-only muffling
+  if EFX is missing at run time). Harness shortcuts (in the log): the copied world had no habitat, so the walk built a
+  Room with `HabitatBuilder.buildFree` and added 2,000 O₂; it spawned a Skylark on Earth for the seat test. Final run
+  (5th), in order, all as intended:
+  | Step | Logged result |
+  |---|---|
+  | kit on Earth | level change → Earth: world sounds stopped; music crossfade (5 s) to an Earth track; `ambient.earth` bed |
+  | out on the Moon | level change; music context → Moon (Earthrise fits both, so it kept playing); once the server reports vacuum: vacuum filter rises, breathing starts, `oxygen.suit_pressurise`, bed `ambient.suit` |
+  | into the habitat | breathing stops; filter switches from "everything" to "outside only" (0.79/0.06 → 0.00/0.85); bed crossfade suit → `ambient.habitat`; music context → habitat after the 8 s hold (the playing track fits, so no cut) |
+  | back out | breathing starts, pressurise cue, filter back to "everything" (0.85), bed → suit; music context back after 8 s; track ended at 136 s, 9 s silence |
+  | PDA → Audio | screenshots `a5_pda_audio_button`, `a5_audio_settings`; settings saved on close |
+  | Earth, Skylark seat | `ship.engine_start`, idle loop, `ship.fuel_warning` (empty tank), hover/thrust while the spawned shuttle settled; climbing out: `ship.shutdown`, loops released 1–3 s later (no restarts) |
+  | to Mars | level change: world sounds stopped; music crossfade to Rust and Stars; `ambient.mars_wind` + suit bed, breathing |
+  | death | "death: world sounds stopped"; respawn on Earth: level change, music crossfade, Earth bed |
+  | leaving | "left the world: all Starhaven sounds stopped", music stopped |
+- Bugs found by the walk and fixed: (1) the debug log read `getVolume()` of a sound the engine had not resolved (no
+  device) → client crash with `-Dstarhaven.audiolog=true`; it now logs the event id only. (2) A place's playlist accepted
+  the Earth "coming home" track, so Earth music kept playing on the Moon. (3) A ship's thrust loop flapped (released and
+  restarted every few ticks) while its speed hovered at the threshold → speed smoothed, engines need a pilot, loops are
+  released only after 3 s of silence. (4) Right after a world change the old world's air state was used for up to a
+  second (breathing started on Earth) → breathing, oxygen cues, ambience and music wait 1.5 s after a world change.
+  (5) Habitat machinery details were placed outside the walls (and muffled) → now heard inside.
+- Not tested: audible playback, mixing balance and loudness by ear, OpenAL EFX on real drivers, Sodium/Iris and the
+  production client/dedicated-server runs with this branch (the GameTest server ran the common code), rover, exosuit
+  and submersible loops in a live session (code paths only compiled), multiplayer.
+
+## Stage 5C — Europa wildlife (details: `docs/CREATURES.md`)
+Real runs on 2026-12-01, same sandbox (shared with other agents: load average 8–11).
+- **GameTests:** 6 new in `CreatureGameTests` (registration and biome spawners, habitat spawn rules incl. no spawns
+  under open sky or in air, density caps and the giant's rarity, scanning an animal, Ribbonjaw warns ≥ 3 s before one
+  nip of 2 HP, Frostglint flees). Final run **45/45 passed**. The pre-existing wall-clock `marsRegionsAndTerrain`
+  check failed in 2 of 7 runs under load (22.8 / 33.7 ms per chunk vs < 15; 10.2 ms in the final run).
+- **`runSelftest7`** (fresh world, dev dedicated server, real joined player): new step waits 30 s in the Selkie under
+  Europa's ice with natural spawning only — run 3: 26 Frostglints, 3 Ventshells, 5 Lantern Bells, 5 Ribbonjaws,
+  0 Veilwhales (1 in each of the two earlier runs), 39 loaded in all, every one under the ice; 10.9 ms/tick. Phase 7
+  passed in full (3 runs).
+- **Production dedicated server:** this branch's JAR + Fabric API, `nogui`: starts, all five species summoned in
+  Europa's ocean tick for 10 s, clean stop.
+- **Real client** (`runClientshots` with a `creature-shots` marker, Xvfb, software GL): 14 screenshots in
+  `docs/screenshots/stage5_creatures/` (animals placed by the harness for close-ups, a live-AI scene, glow-only view,
+  school under the ice, PDA). Not tested: a person playing among natural spawns; sound (vanilla placeholders).
+
 ## Stage 4 (0.4.0-stage4) — finite oxygen and the solar system
 All results below are real runs on 2026-12-01 in this sandbox (4 cores, 15 GB RAM, no GPU: clients use software
 OpenGL under Xvfb). "Harness" lines in the reports are shortcuts the test takes (moving the pilot, handing over vanilla

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/arc_furnace_front_on",
+    "side": "starhaven:block/arc_furnace_side",
+    "top": "starhaven:block/arc_furnace_top"
+  }
+}

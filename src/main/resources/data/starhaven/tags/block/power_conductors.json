@@ -33,6 +33,22 @@
     "starhaven:oxygen_distributor",
     "starhaven:oxygen_refill_station",
     "starhaven:asteroid_drill",
-    "starhaven:methane_harvester"
+    "starhaven:methane_harvester",
+    "starhaven:vent_generator",
+    "starhaven:geothermal_generator",
+    "starhaven:wind_turbine",
+    "starhaven:geyser_tap",
+    "starhaven:arc_furnace",
+    "starhaven:regolith_processor",
+    "starhaven:atmospheric_collector",
+    "starhaven:cryo_condenser",
+    "starhaven:survey_scanner",
+    "starhaven:deep_space_relay",
+    "starhaven:interstellar_nav_array",
+    "starhaven:tidal_generator",
+    "starhaven:battery_bank",
+    "starhaven:fuel_cell_generator",
+    "starhaven:water_extractor",
+    "starhaven:atmospheric_processor"
   ]
 }

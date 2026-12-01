@@ -38,7 +38,9 @@ public enum Research {
     OCEANOGRAPHY(() -> ModItems.OCEAN_SAMPLES, 1, List.of("research_pressure_engineering")),
     RING_DYNAMICS(() -> ModItems.RING_PARTICLE_DATA, 1, List.of()),
     HYDROCARBON_CHEMISTRY(() -> ModItems.HYDROCARBON_SAMPLES, 1, List.of()),
-    CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of());
+    CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of()),
+    // Stage 5D: Halcyon. Every survey-probe wreck in the system holds a log (one always near where a ship comes in).
+    HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of());
 
     private final Supplier<Item> sample;
     public final int samples;

@@ -83,8 +83,22 @@ public final class Waypoints extends SavedData {
         return tag;
     }
 
-    /** Explored sites are remembered as "site_x_z" (Moon) and "mars_site_x_z" (Mars). */
+    /** Explored sites are remembered as "site_x_z" (Moon) and "mars_site_x_z" (Mars); orbital survey finds as
+     *  "survey_<dimension path>_x_z" (approximate positions, shown in another colour by the caller). */
     private static BlockPos siteOf(String id, ServerLevel level) {
+        String survey = "survey_" + level.dimension().location().getPath() + "_";
+        if (id.startsWith(survey)) {
+            String[] p = id.substring(survey.length()).split("_");
+            if (p.length == 2) {
+                try {
+                    int x = Integer.parseInt(p[0]), z = Integer.parseInt(p[1]);
+                    return new BlockPos(x, level.getChunkSource().getChunkNow(x >> 4, z >> 4) == null ? 64
+                        : level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z), z);
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+            }
+        }
         boolean mars = com.starhaven.world.Planets.isMars(level);
         String prefix = mars ? "mars_site_" : "site_";
         if (!id.startsWith(prefix) || !mars && !level.dimension().equals(com.starhaven.world.Planets.MOON_KEY)) return null;

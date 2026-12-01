@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:interstellar_nav_array"
+    },
+    "title": {
+      "translate": "advancements.starhaven.interstellar_route.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.interstellar_route.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space_relay"
+}

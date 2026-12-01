@@ -1,0 +1,15 @@
+{
+  "_comment": "Vulkar: an ember-red haze (dark rust overhead, glowing orange at the horizon where lava light scatters in the ash), drifting smoke layers, and Halcyon huge and dim through it. At night the haze glows faintly red from below; teal Viridia is a far evening star.",
+  "gradient": {
+    "day_zenith": "#5c1e12", "day_horizon": "#d8743a", "night_zenith": "#0e0404", "night_horizon": "#3a1008",
+    "sunset_glow": "#ff6a2a", "sunset_size": 50, "sunset_horizon": "#c84a20", "haze_height": 48,
+    "clouds": {"texture": "px_venus_cirrus", "alpha": 0.3, "tint": "#ff9050", "speed": 0.00015, "scale": 2.4}
+  },
+  "stars": {"count": 3000, "brightness": 0.5, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.4, "seed": 741},
+  "sun": {"size": 9.5, "color": "#ffb47a", "glow": 60, "glow_alpha": 0.55},
+  "bodies": [
+    {"name": "viridia", "texture": "px_viridia", "anchor": "sky", "azimuth": 200, "elevation": 30, "size": 1.6,
+     "atmosphere": "#8ef0d8", "atmosphere_strength": 0.6, "ambient": 0.08}
+  ],
+  "storm_color": "#5a2a18"
+}

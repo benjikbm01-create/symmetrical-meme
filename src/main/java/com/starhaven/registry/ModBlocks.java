@@ -248,6 +248,52 @@ public final class ModBlocks {
     public static final Block METHANE_HARVESTER = register("methane_harvester", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
         com.starhaven.destination.MethaneHarvesterBlockEntity::new, () -> ModBlockEntities.METHANE_HARVESTER));
 
+    // Stage 5: planetary power (environment-powered generators) and industry
+    public static final Block VENT_GENERATOR = register("vent_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 9 : 0),
+        com.starhaven.industry.EnvironmentGenerator::vent, () -> ModBlockEntities.VENT_GENERATOR));
+    public static final Block GEOTHERMAL_GENERATOR = register("geothermal_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
+        com.starhaven.industry.EnvironmentGenerator::geothermal, () -> ModBlockEntities.GEOTHERMAL_GENERATOR));
+    public static final Block WIND_TURBINE = register("wind_turbine", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 5 : 0),
+        com.starhaven.industry.EnvironmentGenerator::wind, () -> ModBlockEntities.WIND_TURBINE));
+    public static final Block GEYSER_TAP = register("geyser_tap", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.EnvironmentGenerator::geyser, () -> ModBlockEntities.GEYSER_TAP));
+    public static final Block ARC_FURNACE = register("arc_furnace", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 12 : 0),
+        com.starhaven.industry.IndustryMachine::arcFurnace, () -> ModBlockEntities.ARC_FURNACE));
+    public static final Block REGOLITH_PROCESSOR = register("regolith_processor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.IndustryMachine::regolithProcessor, () -> ModBlockEntities.REGOLITH_PROCESSOR));
+    public static final Block ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+        com.starhaven.industry.IndustryMachine::atmosphericCollector, () -> ModBlockEntities.ATMOSPHERIC_COLLECTOR));
+    /** Stage 5: Elevator Pad — jump to ride up to the next pad in the column, sneak to ride down. */
+    public static final Block HABITAT_ELEVATOR = register("habitat_elevator", new Block(BlockBehaviour.Properties.of()
+        .mapColor(net.minecraft.world.level.material.MapColor.SNOW).strength(3.0f, 6.0f).requiresCorrectToolForDrops()
+        .sound(net.minecraft.world.level.block.SoundType.METAL).lightLevel(s -> 6)));
+    /** Stage 5 capstones: the Deep-Space Relay (Saturn orbit) and the Interstellar Navigation Array (any orbit). */
+    public static final Block DEEP_SPACE_RELAY = register("deep_space_relay", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
+        com.starhaven.capstone.DeepSpaceRelay::new, () -> ModBlockEntities.DEEP_SPACE_RELAY));
+    public static final Block INTERSTELLAR_NAV_ARRAY = register("interstellar_nav_array", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
+        com.starhaven.capstone.InterstellarNavArray::new, () -> ModBlockEntities.INTERSTELLAR_NAV_ARRAY));
+    public static final Block SURVEY_SCANNER = register("survey_scanner", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2),
+        com.starhaven.industry.SurveyScanner::new, () -> ModBlockEntities.SURVEY_SCANNER));
+    // Stage 5 landing pads: deck plates and markings to build the pad, and always-on landing lights
+    public static final Block LANDING_PAD = register("landing_pad", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+        .strength(2.0f, 6f).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final Block LANDING_PAD_MARKING = register("landing_pad_marking", new net.minecraft.world.level.block.HorizontalDirectionalBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6f).requiresCorrectToolForDrops().sound(SoundType.METAL)) {
+        @Override protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.HorizontalDirectionalBlock> codec() {
+            return simpleCodec(p -> this);
+        }
+        @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, net.minecraft.world.level.block.state.BlockState> b) {
+            b.add(FACING);
+        }
+        @Override public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        }
+    });
+    public static final Block LANDING_LIGHT = register("landing_light", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+        .strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.GLASS).lightLevel(s -> 15)));
+    public static final Block CRYO_CONDENSER = register("cryo_condenser", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
+        com.starhaven.industry.IndustryMachine::cryoCondenser, () -> ModBlockEntities.CRYO_CONDENSER));
+
     private ModBlocks() {}
 
     /** A block of a habitat module: Stage 1 hull family or one of its Stage 3.5 variants. */

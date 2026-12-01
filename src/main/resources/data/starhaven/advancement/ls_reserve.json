@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:oxygen_candle"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ls_reserve.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ls_reserve.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:finite_oxygen"
+}
