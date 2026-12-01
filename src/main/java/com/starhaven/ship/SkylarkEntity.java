@@ -120,7 +120,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     // ------------------------------------------------------------------ accessors
 
     public ShipClass shipClass() {
-        return getType() == ModEntities.KESTREL ? ShipClass.KESTREL : ShipClass.SKYLARK;
+        return getType() == ModEntities.KESTREL ? ShipClass.KESTREL : getType() == ModEntities.CONDOR ? ShipClass.CONDOR : ShipClass.SKYLARK;
     }
 
     public ShipStats stats() {
@@ -205,7 +205,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     /** Seats: the Skylark is a one-person shuttle, the Kestrel carries a pilot and a passenger. */
     public int seats() {
-        return shipClass() == ShipClass.KESTREL ? 2 : 1;
+        return switch (shipClass()) { case KESTREL -> 2; case CONDOR -> 1 + CockpitSeats.CONDOR_SEATS.length; default -> 1; };
     }
 
     /** Planet id the ship left while it crosses the transit lane (empty otherwise). */
@@ -336,16 +336,24 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         // The seat inside the cockpit (generated with the model, see CockpitSeats). While the hull pitches nose-up on
         // the climb-out the seat pitches with it, so the pilot stays in the cabin instead of sinking into the floor.
         ShipClass c = shipClass();
-        double up = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_UP : CockpitSeats.SKYLARK_UP;
-        double forward = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_FORWARD : CockpitSeats.SKYLARK_FORWARD;
-        // passengers sit in the cabin behind the pilot
+        double up = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_UP : c == ShipClass.CONDOR ? CockpitSeats.CONDOR_UP : CockpitSeats.SKYLARK_UP;
+        double forward = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_FORWARD : c == ShipClass.CONDOR ? CockpitSeats.CONDOR_FORWARD : CockpitSeats.SKYLARK_FORWARD;
+        double side = 0;
+        // passengers sit in the cabin behind the pilot (the Condor's seats are generated with its model)
         int index = getPassengers().indexOf(passenger);
-        if (index > 0) forward -= 1.1 * index;
+        if (index > 0 && c == ShipClass.CONDOR) {
+            double[] seat = CockpitSeats.CONDOR_SEATS[Math.min(index - 1, CockpitSeats.CONDOR_SEATS.length - 1)];
+            up = seat[0];
+            forward = seat[1];
+            side = -seat[2];   // + is starboard (the pilot's right), which is -x when facing +z
+        } else if (index > 0) {
+            forward -= 1.1 * index;
+        }
         double pitch = Math.toRadians(flightPitch(state(), stateTicks(), c.flightPitch()));
         double py = up - c.pitchPivot();
         double y = py * Math.cos(pitch) + forward * Math.sin(pitch) + c.pitchPivot();
         double z = forward * Math.cos(pitch) - py * Math.sin(pitch);
-        return new Vec3(0, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        return new Vec3(side, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD);
     }
 
     /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this). */
@@ -491,15 +499,15 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     /** Top speeds in blocks per tick, and fuel per second while hovering / at full speed (before the engine upgrade). */
     public double maxSpeed() {
-        return shipClass() == ShipClass.KESTREL ? 1.4 : 1.0;
+        return switch (shipClass()) { case KESTREL -> 1.4; case CONDOR -> 1.1; default -> 1.0; };
     }
 
     public double hoverFuelPerSecond() {
-        return (shipClass() == ShipClass.KESTREL ? 0.3 : 0.25) * Math.max(0.15, Planets.gravity(level()) + 0.1);
+        return (shipClass() == ShipClass.KESTREL ? 0.3 : shipClass() == ShipClass.CONDOR ? 0.45 : 0.25) * Math.max(0.15, Planets.gravity(level()) + 0.1);
     }
 
     public double speedFuelPerSecond() {
-        return shipClass() == ShipClass.KESTREL ? 0.6 : 0.5;
+        return switch (shipClass()) { case KESTREL -> 0.6; case CONDOR -> 0.8; default -> 0.5; };
     }
 
     /** The pilot drives the ship's movement (on their own client) only during manual flight. */

@@ -42,7 +42,12 @@ public final class Shipyard {
         new Blueprint(ShipClass.WAYFARER, "research_deep_space", true, List.of(
             new Part(ModItems.TITANIUM_INGOT, 40), new Part(ModItems.CIRCUIT_BOARD, 12), new Part(ModItems.PHOTONIC_CRYSTAL, 4),
             new Part(ModItems.ROCKET_ENGINE, 3), new Part(ModItems.FUEL_TANK, 2), new Part(ModItems.COCKPIT_MODULE, 1),
-            new Part(ModItems.LANDING_GEAR, 4), new Part(Items.GLASS, 16))));
+            new Part(ModItems.LANDING_GEAR, 4), new Part(Items.GLASS, 16))),
+        // Stage 5: the multiplayer dropship — built anywhere with a pad (surface or orbit), after Vehicle Logistics
+        new Blueprint(ShipClass.CONDOR, "research_vehicle_logistics", false, List.of(
+            new Part(ModItems.TITANIUM_INGOT, 28), new Part(ModItems.CIRCUIT_BOARD, 8), new Part(ModItems.ROCKET_ENGINE, 4),
+            new Part(ModItems.FUEL_TANK, 2), new Part(ModItems.COCKPIT_MODULE, 1), new Part(ModItems.LANDING_GEAR, 4),
+            new Part(Items.GLASS, 10))));
 
     private Shipyard() {}
 
@@ -100,13 +105,13 @@ public final class Shipyard {
             Vessels.create(level.getServer(), level, d, shipName, player);
             Hints.show(player, "vessel_built");
         } else {
-            SkylarkEntity e = ModEntities.KESTREL.create(level);
+            SkylarkEntity e = (ship == ShipClass.CONDOR ? ModEntities.CONDOR : ModEntities.KESTREL).create(level);
             if (e == null) return Component.literal("?");
             Vec3 at = Docks.park(d.pos, d.facing, ship);
             e.moveTo(at.x, at.y, at.z, Docks.parkYaw(d.facing), 0);
             if (name != null && !name.isBlank()) e.setCustomName(Component.literal(name.trim()));
             level.addFreshEntity(e);
-            Hints.show(player, "kestrel_built");
+            Hints.show(player, ship == ShipClass.CONDOR ? "condor_built" : "kestrel_built");
         }
         ModSounds.play(level, d.pos, ModSounds.BUILD_MODULE, 1.2f, 0.8f);
         Starhaven.LOG.info("[shipyard] {} built {} '{}' at dock {}", player.getGameProfile().getName(), ship.id(), shipName, d.id);

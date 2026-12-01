@@ -55,6 +55,8 @@ public final class SurvivalTicker {
     public static final int RADIATION_SICK = 300;
     /** Spacewalkers further than this from every station are pulled back by their suit tether. */
     public static final int TETHER_RANGE = 160;
+    /** A spacewalker within this many blocks of a spacecraft is tethered to it (Stage 5). */
+    public static final int SHIP_TETHER_RANGE = 96;
 
     /** Environment flags for the HUD. */
     public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8, FLAG_STORM = 16, FLAG_MARS = 32;
@@ -153,6 +155,9 @@ public final class SurvivalTicker {
 
     private static boolean tooFar(ServerPlayer player) {
         if (player.server.getTickCount() % 20 != 0) return false;
+        // Stage 5: your own spacecraft is an anchor too, so a derelict far from any station can be reached by flying
+        // there (local flight) and stepping out: the tether only reels you in when you drift away from both
+        if (!player.serverLevel().getEntitiesOfClass(com.starhaven.ship.SkylarkEntity.class, player.getBoundingBox().inflate(SHIP_TETHER_RANGE)).isEmpty()) return false;
         Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
         return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
     }
@@ -345,7 +350,8 @@ public final class SurvivalTicker {
         boolean belts = Planets.has(player.level(), com.starhaven.world.Planet.Hazard.RADIATION);
         boolean exposed = (orbit || belts || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
         // Jupiter's belts reach into habitats without Radiation Lining (and into an unshielded ship)
-        if (belts && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
+        // (Mercury's radiation is the Sun's: it bites outdoors, but any sealed habitat there is shielding enough)
+        if (belts && Hazards.inJovianSpace(player.serverLevel()) && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
         int next = dose;
         if (exposed) {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.

@@ -46,7 +46,7 @@ public final class Docks {
     /** Whether a ship of this class fits on the pad (no blocks, no other spacecraft in the way). */
     public static boolean padClear(ServerLevel level, Dock dock, ShipClass ship, Entity ignore) {
         Vec3 at = park(dock.pos, dock.facing, ship);
-        AABB box = footprint(at, parkYaw(dock.facing), ship, ship == ShipClass.WAYFARER ? 5 : 3);
+        AABB box = footprint(at, parkYaw(dock.facing), ship, ship == ShipClass.WAYFARER ? 5 : ship == ShipClass.CONDOR ? 4 : 3);
         level.getChunk(BlockPos.containing(at));
         if (!level.noCollision(box)) return false;
         for (Entity e : level.getEntities(ignore, box)) {
@@ -82,7 +82,7 @@ public final class Docks {
 
     /** The shuttle parked at a dock right now, if any (loaded chunks only). */
     public static SkylarkEntity shuttleAt(ServerLevel level, Dock dock) {
-        for (ShipClass c : new ShipClass[]{ShipClass.SKYLARK, ShipClass.KESTREL}) {
+        for (ShipClass c : new ShipClass[]{ShipClass.SKYLARK, ShipClass.KESTREL, ShipClass.CONDOR}) {
             Vec3 at = park(dock.pos, dock.facing, c);
             for (SkylarkEntity s : level.getEntitiesOfClass(SkylarkEntity.class, new AABB(at, at).inflate(1.5, 2, 1.5))) {
                 if (s.state() == SkylarkEntity.State.LANDED) return s;

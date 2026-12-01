@@ -14,7 +14,9 @@ import net.minecraft.network.chat.Component;
 public enum ShipClass {
     SKYLARK(1_000, 18, 1, 1.0, 3, 5, 3, 0),
     KESTREL(2_400, 27, 3, 0.8, 4, 7, 3, 0),
-    WAYFARER(6_000, 0, 4, 1.6, 7, 15, 5, 60_000);
+    WAYFARER(6_000, 0, 4, 1.6, 7, 15, 5, 60_000),
+    /** Stage 5: the Condor dropship, a pilot and five passengers for crews travelling together. */
+    CONDOR(3_200, 18, 3, 1.25, 7, 9, 4, 0);
 
     public final int fuelCapacity;
     public final int cargoSlots;
@@ -51,22 +53,27 @@ public enum ShipClass {
 
     /** Nose-up pitch in degrees while climbing out (0 for vessels that climb level). Shared by renderer and seat. */
     public double flightPitch() {
-        return switch (this) { case SKYLARK -> 8.0; case KESTREL -> 6.0; case WAYFARER -> 0.0; };
+        return switch (this) { case SKYLARK -> 8.0; case KESTREL -> 6.0; case WAYFARER, CONDOR -> 0.0; };
     }
 
     /** Height of the pitch pivot above the pad, in blocks. */
     public double pitchPivot() {
-        return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; };
+        return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; case CONDOR -> 1.8; };
     }
 
     /** Third-person camera distance while seated: far enough back to frame the whole hull. */
     public double cameraDistance() {
-        return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; };
+        return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; case CONDOR -> 12.0; };
     }
 
     /** Distance from a docking port to the centre of a parked ship of this class. */
     public double padDistance() {
         return width / 2.0 + 1.5;
+    }
+
+    /** Shuttles are entities you board and fly (Skylark, Kestrel, Condor); the Wayfarer is a walk-in vessel. */
+    public boolean shuttle() {
+        return this != WAYFARER;
     }
 
     public static ShipClass byId(String id) {

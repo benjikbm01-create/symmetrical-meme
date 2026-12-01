@@ -380,4 +380,22 @@ public final class Stage5GameTests implements FabricGameTest {
             h.succeed();
         });
     }
+
+    /** The Condor dropship: six seats, its own stats and air, a blueprint behind Vehicle Logistics. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void condorCarriesACrewOfSix(GameTestHelper h) {
+        var condor = com.starhaven.registry.ModEntities.CONDOR.create(h.getLevel());
+        check(condor != null && condor.shipClass() == com.starhaven.space.ShipClass.CONDOR, "Condor entity");
+        check(condor.seats() == 6, "pilot + five passengers: " + condor.seats());
+        var stats = com.starhaven.space.ShipStats.of(com.starhaven.space.ShipClass.CONDOR, new net.minecraft.world.SimpleContainer(3));
+        check(stats.fuelCapacity() == 3200 && stats.oxygenCapacity() >= 6 * 60 * 30, "fuel and air for six: " + stats.oxygenCapacity());
+        check(com.starhaven.space.Shipyard.BLUEPRINTS.stream().anyMatch(b -> b.ship() == com.starhaven.space.ShipClass.CONDOR
+            && b.research().equals("research_vehicle_logistics")), "blueprint");
+        check(com.starhaven.space.Upgrade.ION_DRIVE.fits(com.starhaven.space.ShipClass.CONDOR), "takes shuttle upgrades");
+        // passenger seats are distinct places inside the cabin
+        java.util.Set<String> seats = new java.util.HashSet<>();
+        for (double[] seat : com.starhaven.ship.CockpitSeats.CONDOR_SEATS) seats.add(seat[1] + "/" + seat[2]);
+        check(seats.size() == 5, "five distinct passenger seats");
+        h.succeed();
+    }
 }
