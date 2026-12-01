@@ -142,7 +142,7 @@ public final class OdysseyLayout {
             new Room("gallery_port", 1, 49, 59, 52, 90, 0x8FA4B8),
             new Room("galley", 1, 1, 92, 61, 101, 0xF0A050));
     /** Elevator Pad columns (x, z): one pad standing on the lower deck (y 1), one on the upper deck (y 8). */
-    public static final int[][] LIFTS = {{36, 22}, {46, 94}, {36, 22}, {11, 90}, {51, 90}};
+    public static final int[][] LIFTS = {{36, 22}, {46, 94}, {11, 90}, {51, 90}};
 
     private OdysseyLayout() {}
 

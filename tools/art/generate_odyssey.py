@@ -421,7 +421,8 @@ def room(rid, d, x0, z0, x1, z1, colour):
 def lift(x, z):
     """An Elevator Pad column: a pad standing on the lower floor (y 1) and one on the upper deck (y 8). The decks under
     them stay protected, so taking up a pad never opens a hole."""
-    S.lifts.append((x, z))
+    if (x, z) not in S.lifts:
+        S.lifts.append((x, z))
     for y, b in ((1, ELEVATOR), (8, ELEVATOR)):
         S.v[x][y][z] = b
         S.reserved[(x, y, z)] = b
@@ -481,6 +482,12 @@ def plan():
     build_shell()
     lower_deck()
     upper_deck()
+    # each deck is its own power/air grid: decorative conduits never touch the deck between them from below
+    for x in range(W):
+        for z in range(L):
+            b = S.v[x][6][z]
+            if b and 'odyssey_conduit' in b and S.v[x][7][z] and 'odyssey_deck' in S.v[x][7][z]:
+                S.v[x][6][z] = beam('x') if 'axis=x' in b else (beam('z') if 'axis=z' in b else beam('y'))
     # make sure every lift column is clear above both pads
     for x, z in S.lifts:
         for y in (2, 3, 9, 10):
@@ -968,7 +975,7 @@ def lower_deck():
         for z in range(106, 118):
             S.set(x, 12, z, conduit('z'))
         for y in range(1, 12):
-            S.set(x, y, 106, conduit('y'))
+            S.set(x, y, 107, conduit('y'))
     # the engineering catwalk: forward (z 103-105) and along both sides at the upper deck level, railings, consoles
     for x in range(1, 62):
         for z in range(103, 106):
@@ -1261,6 +1268,12 @@ def upper_deck():
     status_display(51, 10, 35, 'west')
     pot(49, 31, 1, 'fern')
     pot(49, 43, 1, 'fern')
+    # a waiting corner by the door: sofas along the corridor glass, a low table, a plant
+    for z in (39, 40, 41, 42):
+        sofa(35, 8, z, 'east')
+    S.set(37, 8, 40, TABLE)
+    S.set(37, 8, 41, TABLE)
+    planter(35, 43, 1, 'minecraft:flowering_azalea')
     beams_across(35, 30, 51, 44, 1, every=6, offset=0)
 
     # ---------------------------------------------------------------- 4. Observation lounge (z 46-57)
@@ -1885,16 +1898,16 @@ def write_plans():
 def main():
     plan()
     errors, seen, deck_blocks = check()
-    pal = write_data()
-    write_java()
-    write_plans()
     rooms = sorted({r[0] for r in S.rooms})
-    print(f'{len(rooms)} rooms, {len(S.berths)} berths, {len(S.bays)} bays, {len(S.lifts)} lifts, '
-          f'{deck_blocks} deck blocks (power/oxygen grid), {len(seen)} reachable standing cells')
+    print(f'{len(rooms)} room ids ({len(S.rooms)} room entries), {len(S.berths)} berths, {len(S.bays)} bays, '
+          f'{len(S.lifts)} lifts, {deck_blocks} deck blocks (power/oxygen grids), {len(seen)} reachable standing cells')
     for e in errors:
         print('  CHECK:', e)
     if errors:
-        sys.exit(1)
+        sys.exit('design check failed: nothing written')
+    write_data()
+    write_java()
+    write_plans()
 
 
 if __name__ == '__main__':
