@@ -18,7 +18,10 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest5          # Stage 3 loop: Mars journey, base, vehicles, storm, Mars orbit, home (world left by phase 4)
 ./gradlew runSelftest6          # Stage 3 after a restart
 ./gradlew runSelftest7          # Stage 4 grand tour on a FRESH world (runDir build/selftest7): every destination
+./gradlew runSelftest7h         # Stage 5: the road to Halcyon alone (relay, route, Wayfarer jump, home) on a fresh world
 ./gradlew runSelftestMigr       # phase 6 checks on a COPY of an older world in build/selftest-migr (migration test)
+./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
+./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
 xvfb-run -a ./gradlew prodClientJoin -PjoinName=Pilot1             # production client joins a server on localhost:25599
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
@@ -42,6 +45,16 @@ python3 tools/art/generate_textures_stage4_worlds.py                # Stage 4 de
 python3 tools/art/generate_sky_textures_stage4.py                   # Stage 4 pixel-art sky bodies (px_*) + profile validation
 python3 tools/art/generate_submarine_items.py                       # Selkie Submersible kit/crate/upgrade items (model: generate_vehicle_models.py)
 python3 tools/audio/generate_audio_stage4.py                        # Stage 4 effects + destination music
+python3 tools/data/generate_stage5_data.py                           # Stage 5 blockstates/models/loot/tags/lang + PDA handbook
+python3 tools/data/generate_stage5_worlds.py                         # Halcyon dimensions, terrain, biomes, features
+python3 tools/data/generate_creature_data.py                         # creature lang/data
+python3 tools/art/generate_textures_stage5.py                       # Stage 5 machines/items + contact_sheet_stage5.png
+python3 tools/art/generate_textures_stage5_worlds.py                # Halcyon blocks/plants/items
+python3 tools/art/generate_sky_textures_stage5.py                   # Halcyon sky bodies
+python3 tools/art/generate_creatures.py                             # creature models + CreatureGeometry.java + contact sheet
+python3 tools/audio/generate_audio_stage5.py                        # Stage 5 effects + music (stage5_music.py)
+python3 tools/shaders/package_shaderpack.py                         # Starhaven Shaders: check + zip (release/StarhavenShaders-*.zip)
+python3 tools/check/check_lang.py                                    # every translation key used in code exists
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 
@@ -101,4 +114,4 @@ Record every result in `docs/TESTING.md` (real numbers, date, what was skipped a
 ## Docs
 `docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`,
 `SERVER_GUIDE.md` (dedicated servers, backups, updates, rollback), the Creative test guides, and the id contracts
-`STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`, `STAGE4_CONTENT.md`.
+`STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`, `STAGE4_CONTENT.md`, `STAGE5_CONTENT.md`; `AUDIO.md`, `CREATURES.md`, `SHADERS.md`.

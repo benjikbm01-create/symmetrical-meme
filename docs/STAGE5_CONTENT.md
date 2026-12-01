@@ -53,6 +53,31 @@ Interstellar rules (`Planets.interstellar`, `Travel.routeProblem`): a Wayfarer w
 pilot who knows the route; 20 min (16 with an Ion Drive); 40 ly; base transfer 2,400 fuel (Wayfarer with the drive:
 1,536 orbit to orbit, so a full tank covers the round trip).
 
+## The Halcyon system (5D) — ✅
+Dimensions and sky profiles (`starhaven:<id>`, system `halcyon`): `halcyon_orbit`, `viridia` (breathable), `neridia`,
+`aetheris`, `vulkar`. Biomes: `viridia_jungle`, `viridia_spore_hollows`, `viridia_highlands`, `neridia_isles`,
+`neridia_reefs`, `neridia_deep`, `aetheris_skyreach`, `aetheris_crystal_drifts`, `vulkar_basalt_plains`,
+`vulkar_ash_wastes`, `halcyon_orbit`. Density function types `halcyon_height`, `aetheris_islands`; features
+`viridia_growth`, `neridia_growth`, `aetheris_growth`, `vulkar_growth`, `halcyon_probe_site`, `abyssal_nodules_ore`,
+`aether_crystal_vein`, `rhenium_vein`; block tag `halcyon_plantable`; creative tab `starhaven:halcyon`; loot tables
+`chests/halcyon_probe_<world>`; research `HALCYON_SURVEY` (sample: `survey_probe_log`).
+
+| kind | ids |
+|---|---|
+| terrain/resource blocks | viridia_soil, viridia_loam, viridia_stone, sporewood, halcyon_planks, neridia_sand, neridia_basalt, reefstone, abyssal_nodules, methane_seep, skystone, aether_turf, aether_crystal_ore, vulkar_basalt, vulkar_ash, rhenium_ore |
+| plants (19) | parasol_cap, glowfrond, sporebell, spirecane, sunpod_crop, threadleaf_crop · glowcoral, lantern_kelp, tidefan, brinebloom · windreed, skybell, driftvine, aether_moss · emberbloom, cinderbrush, ashcap, ember_moss |
+| machine | tidal_generator (`EnvironmentGenerator` kind TIDAL) |
+| items | sunpod_seeds, sunpod, threadleaf_seeds, threadleaf_fibre, abyssal_nodule, aether_crystal, raw_rhenium, rhenium_ingot, survey_probe_log |
+
+## Wildlife (5C Europa, 5E Halcyon) — ✅ (details `CREATURES.md`)
+Entities (17): Europa — `frostglint`, `ventshell`, `lantern_bell`, `ribbonjaw`, `veilwhale`; Viridia — `mossback`,
+`spore_crawler`, `parasol_glider`, `glowmoth`; Neridia — `reefdart`, `lantern_slug`, `deepwing`, `seep_crab`; Aetheris —
+`cloudbell`, `shardwing`; Vulkar — `cinder_skink`, `ash_delver`. Scan discoveries `creature_<id>`. Sound events
+`creature.<kit>.<event>` (the audio kit, `AUDIO.md`).
+
+## Audio (folded-in Stage 4.5) — ✅ (details `AUDIO.md`)
+56 new effect events, 10 music pools (`music.<situation>`), one `music.track.<name>` per track (31 tracks).
+
 ## Advancements (Stage 5)
 `ls_sealed`, `ls_power`, `ls_water`, `ls_generator`, `ls_storage`, `ls_distributor`, `ls_reserve` (first-habitat
 guide), `local_flight`, `orbital_survey`, `deep_space_relay`, `interstellar_route` (+ the Halcyon and creature

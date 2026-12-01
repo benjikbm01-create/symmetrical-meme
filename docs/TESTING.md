@@ -1,5 +1,83 @@
 # Testing
 
+## Stage 5 (0.5.0-stage5) — The Frontier Update, release testing, 2026-12-01 (this sandbox: 4 cores, no GPU, no sound)
+Three kinds of evidence, kept apart: **automated** (GameTests; dev dedicated-server self-tests with a joined fake
+player), **real production runs** (the release JAR on a plain Fabric server, production clients), **real-client
+screenshots** (Xvfb + Mesa llvmpipe software rendering). Workstream checkpoints (5C, 5D, 5E, audio, shaders) have their
+own sections below; this section is the integrated release.
+
+### GameTests — `./gradlew runGametest` → **83/83 passed** (after every workstream was merged)
+Stage 5's own (`Stage5GameTests`, 19): vent / geothermal / wind generators need their surroundings; arc furnace on a
+battery bank; regolith processor makes O₂; collector and condenser only on their worlds; honest habitat pressure states;
+retired beacon salvage; journey times follow the distance model (Saturn 8–12 min); local flight burns fuel and lands;
+crews share research; private pads stay private; survey finds nearest sites on the 48-block grid; Venus pressure by
+altitude; steering deadzone + gradient; Selkie holds depth / floats up with a dead battery (real entities in water);
+Condor seats six; the interstellar rules (20 min, 16 with an Ion Drive, Wayfarer only, the drive cuts fuel so a full
+tank covers the round trip); Elevator Pads ride up past a blocked pad; a row of Battery Banks is one grid (and the
+Stage 3 power blocks conduct). Plus `HalcyonGameTests` (10), `CreatureGameTests` (6), `HalcyonCreatureGameTests` (8)
+and all Stage 1–4 tests. The Mars terrain timing test (`< 15 ms per chunk`) failed in 4 runs taken while 3–5 agents
+were building in parallel (load average 8–16 on 4 cores: 18.6–24.9 ms); on a quiet machine it measured 7.9–12.1 ms.
+
+### Survival self-tests on a fresh world (dev dedicated server, `travel.time_percent=20`)
+- **Phases 1–6** (`runSelftest1…6`, chained through `build/selftest`): **149/149** — phase 1 41, phase 2 8, phase 3 43,
+  phase 4 8, phase 5 44, phase 6 5. The new first-habitat guide hints fire in order (`ls_water`, `ls_power`,
+  `ls_generator`, `ls_sealed`, `ls_distributor`, `refill_station`, `ls_reserve`); the retired beacon salvages and
+  does not teleport. Two harness problems were found on the way and fixed: the beacon's salvage overflowed the test
+  pilot's full inventory in phase 3 (items handed over were silently dropped), and a previous phase's server still
+  held the port (the runner now waits for a free port).
+- **Phase 7, the grand tour** (`runSelftest7`, fresh world in `build/selftest7`): every Stage 4 destination through
+  the transit lane (Europa's wildlife spawns naturally around the sub: 26 Frostglints, 3 Ventshells, 5 Lantern Bells,
+  5 Ribbonjaws within 128 blocks in an earlier run), then **the road to Halcyon** — see the final-round numbers below.
+- **Phase 7h, the road to Halcyon alone** (`runSelftest7h`, `capstone.time_percent=5`): **all passed** — the relay
+  aligned in 600 ticks on four battery banks (389,800 of 480,000 E left), the array charted the route in 1,199 ticks,
+  the pilot learned it in 17 ticks, a Wayfarer with the Interstellar Drive jumped Saturn orbit → Viridia (1,607 fuel of
+  9,000, 378,429,218,903,200 km, 240 s at 20 %), the pilot walked out on `viridia_highlands` breathing the planet's own
+  air, and the Wayfarer flew home to Earth with 5,537 fuel left. Three real bugs were found by this run and fixed:
+  Battery Banks / Fuel Cells / Water Extractors / Atmospheric Processors never conducted (since Stage 3); the array's
+  visit check; and the test pilot being reeled away by the spacewalk tether (the shuttle parked on the deck now anchors
+  it, as in play).
+
+### Migration (copies only; the original Stage 4 world stays in `build/selftest-prev-0917`)
+- The world left by the Stage 4 build's phase 1–6 chain (history `0.4.0-stage4 (data 4)` only) was copied twice.
+- **Dev server, `runSelftestMigr`** (phase 6 checks on the copy, opened by the Stage 5 code): **5/5 passed**; **0
+  `[migrate]` lines** (by design: no saved meaning changed in Stage 5, data version stays 4); history now
+  `0.4.0-stage4 (data 4)`, `0.5.0-stage5 (data 4)`. Phase 2 and phase 4 checks on the same copy fail by design: they
+  look for the pilot where phases 1 and 3 left them (Earth, the station), and this world is the end of phase 6 (Mars).
+- **Production**: `release/starhaven-0.5.0-stage5.jar` + Fabric API 0.116.18 on a plain Fabric 1.21.1 server
+  (`fabric-server-launch`, loader 0.16.14, `nogui`, offline) with the second copy: ready in 2.1 s, no Starhaven error,
+  0 `[migrate]` lines; stopped (saved) and started again (2.4 s); a **production client** (`prodClientJoin`, Pilot1)
+  loaded all 20 sky profiles and **joined** — `docs/screenshots/stage5/production_client_joined_migrated_world.jpg`;
+  disconnect and stop saved (`level.dat` rewritten at shutdown).
+- **Bug found by the production client and fixed**: the merged Lantern Slug model's part names were renamed by the
+  model generator's de-duplication, so every production client failed to load resources and hung on the loading screen.
+  The dev screenshot runs had happened before that merge. Fixed in the generator; the release JAR was rebuilt.
+
+### Real-client screenshots (dev client, Xvfb, software rendering)
+- Overworld sky (6): day, sunset with the full Moon rising opposite the Sun, full moon, half moon lit from below after
+  sunset, Milky Way, rain — `docs/screenshots/stage5/sky_earth_*`.
+- Stage 5 screens at GUI scale 2 and 3 (18): Shipyard modules (scrolls, tooltip), scrolled, build tab with the Condor;
+  Docking Port with a ship beside its pad; Navigation solar map (Jupiter hover tooltip, Saturn selected, long problem
+  clipped with tooltip); Crew; PDA Manual; the capstone machines and the array's screen — `docs/screenshots/stage5/s5_*`.
+  The first round found 6 layout problems (hint under the view button, label past the map edge, route problem over the
+  Launch button, PDA Audio button on the Crew button, item-less machines showing a slot and cut-off status, dock button
+  over its text); all were fixed and re-shot.
+- Halcyon (11): Viridia day/sky/night, Neridia day/dusk, Aetheris islands and the cloud sea below, Vulkar day/night,
+  Halcyon orbit with Viridia below — `docs/screenshots/stage5_halcyon/`. Found and fixed: the unlit side of a planet
+  showed as a black disc in a daylit sky (renderer: the dark side now fades into the sky by day).
+- Shaders: Sodium 0.8.13 + Iris 1.8.14 + `StarhavenShaders-0.5.0-stage5.zip` with the **0.5.0 production JAR**
+  (`prodClientShaders`): the pack loads ("Using shaderpack"), the Moon world renders Earth with its night lights and
+  the galactic band (`docs/screenshots/stage5/production_iris_sodium_shaders_moon.jpg`). The pack's own tests (17 dimensions, 3 presets, 0 compile errors)
+  ran on the 0.4.0 JAR — `docs/SHADERS.md`.
+
+### Not tested (honestly)
+- Nothing was **heard**: the sandbox has no sound device.
+- Shaders on macOS, Windows or a real GPU; the Overworld sky and the Halcyon worlds **with** the shader pack (the
+  keyboard-driven teleport in the production client did not reach the window).
+- Several real people together (crews, Condor passengers, pad access) — only fake/mock players.
+- GUI scale 1 and 4 screenshots; Halcyon wildlife in a real client (Python renders of the models only).
+- Performance with many players across 19 dimensions: only single-player/fake-player measurements (server tick
+  3.2–3.8 ms with Halcyon wildlife loaded in the creature check).
+
 ## Stage 5E (checkpoint, not a release) — Halcyon wildlife, 2026-12-01
 - `./gradlew build runGametest` → **82/82 GameTests passed in five consecutive final runs** (the 74 earlier ones and 8
   new `HalcyonCreatureGameTests`; details in `docs/CREATURES.md`, "Halcyon GameTests"). Logged numbers: 57 sound
