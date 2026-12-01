@@ -305,8 +305,18 @@ public final class MarsTerrain {
 
         @Override
         public double compute(FunctionContext ctx) {
-            return height(continents.compute(ctx), erosion.compute(ctx), ridges.compute(ctx), temperature.compute(ctx),
-                volcanism.compute(ctx), detail.compute(ctx), ctx.blockX(), ctx.blockZ(), detail);
+            // sampled block by block, and vanilla's cache_2d keeps one column: a per-thread cache of recent columns
+            int x = ctx.blockX(), z = ctx.blockZ();
+            var cache = com.starhaven.destination.WorldShapes.ColumnCache.forOwner(this);
+            int slot = ((x & 31) << 5) | (z & 31);
+            long key = ((long) x << 32) | (z & 0xFFFFFFFFL);
+            if (cache.filled[slot] && cache.keys[slot] == key) return cache.values[slot];
+            double v = height(continents.compute(ctx), erosion.compute(ctx), ridges.compute(ctx), temperature.compute(ctx),
+                volcanism.compute(ctx), detail.compute(ctx), x, z, detail);
+            cache.keys[slot] = key;
+            cache.values[slot] = v;
+            cache.filled[slot] = true;
+            return v;
         }
 
         @Override

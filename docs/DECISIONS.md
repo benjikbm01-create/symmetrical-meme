@@ -176,3 +176,12 @@ The Selkie Submersible reuses everything vehicles already have (battery, cab air
 packing, charging pads) and adds 3D movement and a depth rating. Underwater habitats are ordinary modules (the builder
 clears water inside) with Pressure Plating; the airlock pumps flood water out when it cycles. No new fluid, no custom
 pressure simulation.
+
+## 44. Terrain heights are cached per column, per thread
+Starhaven's terrain is a column height turned into solid/air per block (`mars_solid`, `europa_shell`). Minecraft
+samples the final density block by block, and `cache_2d` remembers only the last column, so the height function
+(four noises plus crater/volcano layouts) ran for nearly every block. Measured on a production server, that made Mars
+16× and Mercury 10× slower to generate than the vanilla Overworld. Each height function now keeps a direct-mapped
+cache of 1,024 recent columns per worker thread (`WorldShapes.ColumnCache`). The height is a pure function of
+(x, z), so the terrain is bit-for-bit the same and old Mars chunks meet new ones without seams. Layout salts come
+from one world constant instead of a noise per crater cell. Result: 10–57 ms per chunk everywhere (vanilla ≈ 50).

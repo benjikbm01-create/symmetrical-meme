@@ -141,7 +141,7 @@ sneak-right-click to pick the target).
 | 4F | Saturn orbit (rings, ring ice, buoy); Titan (haze, dunes, methane lakes, Methane Harvester → fuel); Enceladus (ice, tiger stripes, geysers, observatory) | ✅ |
 | 4G | Uranus, Neptune, Triton, Pluto | 🛠 deferred (quality first; see NEXT_STEPS) |
 | 4H | Ship upgrades (thermal, radiation, pressure hull, deep-space drive, oxygen tanks), route requirements, staging, habitat plating (insulation, radiation, pressure), 9 research topics, solar-system navigation map, 11 advancements, music for every place | ✅ |
-| 4I | GameTests, real-server grand tour, migration of a Stage 3.5 world, production dedicated server, screenshots | see TESTING.md |
+| 4I | 39 GameTests; grand tour 80/80; Stage 1–3 loops under finite oxygen; migration of Stage 3 and 3.5 worlds (once only); production server with two real clients; Sodium + Iris; terrain generation 10–57 ms/chunk (Mars was 823); screenshots of every destination | ✅ (open: an intermittent dev-harness shutdown spin after phase 6, see TESTING.md) |
 
 **New blocks**: Oxygen Pipe · Oxygen Storage Tank · Large Oxygen Storage Tank · Oxygen Distributor · Suit Refill
 Station · Asteroid Drill · Methane Harvester · Mercurian Regolith/Rock · Hollows Crust · Impact Glass · Venusian

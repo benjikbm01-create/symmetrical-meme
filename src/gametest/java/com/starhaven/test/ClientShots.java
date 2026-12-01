@@ -928,7 +928,8 @@ public final class ClientShots implements ClientModInitializer {
                 for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) l.getChunk((x >> 4) + cx, (z >> 4) + cz);
                 int y;
                 if (Planets.isOrbit(l)) y = 116 + v.up();
-                else if (v.seabed()) y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z) + v.up();
+                else if (v.seabed()) y = seaFloor(l, x, z) + v.up();
+                else if (v.dim() == Planets.ASTEROID_BELT_KEY) y = beltRock(l, site.x(), site.z()) + v.up();
                 else y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z) + v.up();
                 p.teleportTo(l, x + 0.5, y, z + 0.5, v.yaw(), v.pitch());
                 Starhaven.LOG.info("[clientshot] {} at {},{},{} (site {},{})", v.name(), x, y, z, site.x(), site.z());
@@ -941,6 +942,27 @@ public final class ClientShots implements ClientModInitializer {
             then(10, inWorld, () -> shot(v.name()));
         }
         then(40, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /** Europa: down through the ice shell and the ocean to the first solid block of the sea floor. */
+    private static int seaFloor(ServerLevel l, int x, int z) {
+        boolean water = false;
+        for (int y = 160; y > l.getMinBuildHeight(); y--) {
+            var st = l.getBlockState(new BlockPos(x, y, z));
+            if (st.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) water = true;
+            else if (water && !st.isAir()) return y + 1;
+        }
+        return com.starhaven.destination.WorldShapes.EUROPA_SEA;
+    }
+
+    /** The asteroid belt has no ground column: the height of the prospector camp's terminal (or its rock). */
+    private static int beltRock(ServerLevel l, int sx, int sz) {
+        for (int y = 230; y > 0; y--) {
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                if (l.getBlockState(new BlockPos(sx + dx, y, sz + dz)).is(com.starhaven.registry.ModBlocks.DATA_TERMINAL)) return y;
+            }
+        }
+        return 110;
     }
 
     // ------------------------------------------------------------------ Stage 3.5: skies

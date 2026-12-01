@@ -81,18 +81,39 @@ was opened by `release/starhaven-0.4.0-stage4.jar` + Fabric API 0.116.18 on a pl
 - A **real production client** (Minecraft 1.21.1 + the same JAR + Fabric API, launched by Loom's production runner,
   `./gradlew prodClientJoin`) joined as `Pilot1`, carrying a copy of the self-test pilot's Stage 3.5 player data. It
   spawned in the Mars habitat with the HUD reading "Habitat: air · 93 %" and "O₂ 24:53" (suit 293 + two converted
-  High-Capacity tanks) — `docs/screenshots/stage4/migration_pilot1_mars_habitat.png`.
+  High-Capacity tanks) — `docs/screenshots/stage4/migration_pilot1_mars_habitat.jpg`.
+- **Final JAR, repeated** (sha256 `3e79455219c48191…`), on a fresh copy of the same world:
+  - first start converts everything once (8 `[migrate]` lines), a real client joins as Pilot1 and the server stops
+    cleanly;
+  - second start: **0 `[migrate]` lines**, 0 errors, the client rejoins with the same air (O₂ 24:53, habitat 94 %).
 - Saved data afterwards (read with nbtlib): the joined player has `data_version 4` and 293 O₂; the original pilot
   file that never joined still holds the old `880` ticks without a version — it converts on its next load, as
   designed; `starhaven_world.dat` lists `0.4.0-stage4 (data 4)`. Nothing converted twice (no second `[migrate]`
   line after the restart of the chain below).
-- ⟨MIGRCHECK⟩
+- **Phase 6 checks on a migrated Stage 3 world** (`./gradlew runSelftestMigr`: a copy of the Stage 3 release
+  world and its expectation files in `build/selftest-migr`, opened by the 0.4.0 code): **5/5 passed** — the Mars
+  station, the rover on its deck with battery and cargo, the habitat, beacon, exosuit and storms all survived the
+  upgrade. The log shows each store converting once (player, 4 habitat stores, vessel *Nautilus*, two ships, rover,
+  exosuit). Run again on the same world: **0 `[migrate]` lines**.
+- **Bug found and fixed:** the vessel *Nautilus* converted again on every start, because the space data was never
+  marked as changed after its records converted (it was only saved when something else changed). `SpaceData.load`
+  now marks itself dirty when any record had an older version.
+- **Open — shutdown hang in the dev self-test after phase 6.** Intermittently (8 of about 30 phase-6 runs today), the
+  development server never finishes "Saving worlds" after phase 6: the server thread spins in vanilla's
+  `ChunkMap.processUnloads`, rescheduling chunk unloads, and the harness's 120 s watchdog then kills it, so that run
+  saves nothing. A first run on a migrated copy then converts again on the next start, which is correct because
+  nothing was saved.
+  - Not seen on the production server: every `stop` there saved, 8 of 8 (counts in the performance and production
+    sections).
+  - Not seen after phases 1–5 or 7.
+  - Cause not found. Thread dumps show no Starhaven frame. Releasing all forced chunks before the stop did not stop
+    it. Recorded in `NEXT_STEPS.md`.
 
 ### Multiplayer
 On the migrated world above, **two real production clients at the same time** (`Pilot1`, `Pilot2`, separate Xvfb
 displays, offline mode) on the production dedicated server. `list` → "2 of a max of 20 players online". Pilot2, a new
 player, was moved into Pilot1's Mars habitat; both breathed the same habitat's air (the HUD's habitat percentage fell
-from 85 % to 83 % while both were inside) — `docs/screenshots/stage4/multiplayer_pilot2_mars_habitat.png`. No errors
+from 85 % to 83 % while both were inside) — `docs/screenshots/stage4/multiplayer_pilot2_mars_habitat.jpg`. No errors
 on either side; the server stopped cleanly and saved.
 - My own console teleport put Pilot1 inside a wall ("Pilot1 suffocated in a wall"); that is an operator mistake, not
   a mod issue, and the death screen could not be clicked away (no input tool on the test display).
@@ -100,16 +121,80 @@ on either side; the server stopped cleanly and saved.
   station. Multiplayer here means two real clients on one machine.
 
 ### Performance (production dedicated server)
-⟨PERF⟩
+Production JAR + Fabric API on a plain Fabric dedicated server (`-Xmx10G`, G1, 4 cores). Each dimension: a 22×22
+chunk area (484 chunks) around its origin generated with `/forceload`, which generates synchronously, like a
+pregenerator. Watchdog off for the measurement (`max-tick-time=-1`, as for any pregeneration). Times are wall clock.
+| World | First build of Stage 4 | After the terrain fix |
+|---|---|---|
+| Overworld (vanilla baseline, far from spawn) | 48 ms/chunk | 49–51 ms/chunk |
+| Mercury | 492 ms/chunk | **13 ms/chunk** |
+| Venus | 328 | **30** |
+| Enceladus | 115 | **11** |
+| Europa | — | **30** |
+| Titan | — | **10** |
+| Asteroid belt | 54 | **57** |
+| Jupiter / Saturn orbit | 3 | 3 |
+| **Mars (Stage 3 terrain)** | **823** | **40** |
+
+**Bug found and fixed:** terrain is sampled block by block, and vanilla's `cache_2d` keeps only the last column.
+Starhaven's height functions were therefore recomputed for almost every block. In addition, each crater/volcano
+cell evaluated a seeded noise just to salt its layout. Fixes:
+- a per-thread cache of 1,024 recent columns (the height is a pure function of x and z, so the terrain is
+  unchanged — existing Mars worlds get no seams);
+- one world salt per density function;
+- a cheap distance rejection before crater maths.
+
+Mars terrain on the Stage 1–3 path was 16× slower than vanilla before this fix. That was the cause of the
+"30–50 s stall on arrival" noted in Stage 3.5. In the grand tour, the worst arrival lag spike fell from 25 s to
+5.6 s, and the whole tour from about 10 to 6 minutes.
+- **Memory:**
+  - Heap used during generation stayed between 0.6 and 1.8 GB, with every dimension above loaded in turn
+    (G1 grew the heap to 2.0 GB of the 10 GB allowed).
+  - After a full tour and a `save-all`, 0.75–1.0 GB.
+  - A world with every destination's origin area generated is 108 MB on disk.
+  - The 10 GB guidance in `SERVER_GUIDE.md` is generous: 4 GB covers a small group. It is not measured with many
+    players.
+- **Startup:** 2.3–3.2 s to "Done" with 45 mods.
+- **Stop:** every production `stop` saved all dimensions.
+- **Not measured:** several players in different dimensions at once for a long session (two clients on one
+  machine only).
 
 ### Real client — screenshots of every destination
-⟨SHOTS⟩
+`runClientshots` with the `stage4-shots` marker, on a copy of the grand-tour world: 22 views in 162 s, spectator,
+GUI hidden. Saved as `docs/screenshots/stage4/s4_*.jpg`:
+- Mercury: day, the huge Sun, the Helios bunker, night.
+- Venus: day, dusk, night, the crashed lander.
+- The belt: the rock field, the prospector camp.
+- Jupiter orbit: looking down, at the horizon.
+- Europa: Jupiter overhead, the ice plains, the flooded lab on the sea floor with its vents, the open ocean under
+  the ice.
+- Saturn orbit: the rings, the survey buoy.
+- Titan: dunes, the methane rig on the lake shore.
+- Enceladus: Saturn overhead, the plume observatory.
+
+Found and fixed in the script: the belt has no ground column (the camera fell to the world bottom), and Europa's
+ocean-floor heightmap stops at the top of the ice. The camera now finds the camp's terminal, or scans down through
+ice and water.
+- The client uses software OpenGL under Xvfb. Colours and layout are right; frame rate means nothing here.
+- Not photographed: the Selkie Submersible in the water (its model is in `docs/art/vehicle_preview_submarine.png`
+  and it is exercised in the grand tour), the Stage 4 screens, and the HUD's supply line (seen in the migration
+  screenshot).
 
 ### Compatibility
-⟨COMPAT⟩
+- **Production client with Iris 1.8.14 + Sodium 0.8.13** (`./gradlew prodClientCompat`, 60 mods, the built JAR):
+  the player on Venus renders the amber sky profile, the haze from `FogRendererMixin`, a shield volcano and sulfur
+  — `docs/screenshots/stage4/compat_iris_sodium_production_venus.jpg`. No error apart from the sandbox having no
+  audio device. Not tested with an Iris shader pack (Stage 4.6).
+- **Dedicated server:** common code contains no client class (`net.minecraft.client` / `com.starhaven.client`).
+  Every server above ran the production JAR without client code. The geyser particles reach the client through a
+  hook set by the client entrypoint.
 
 ### Not tested
-⟨NOTTESTED⟩
+- Multiplayer with real people on separate machines (latency, shared vehicles, shared station building).
+- A long survival playthrough by a person. Balance (generator rate, suit tiers, fuel per leg) is checked by numbers
+  and loops, not by play.
+- Iris with a shader pack; every GUI scale on the new screens.
+- 4G (Uranus, Neptune, Triton, Pluto): not built.
 
 ## Stage 3.5 — skies, terrain, HUD, vehicles, compatibility
 

@@ -31,7 +31,13 @@ server's values when they join, so their HUD and tooltips always match.
   (or a ship's short arrival ticket) keeps chunks loaded there; nothing is loaded permanently.
 - Machines, habitats and vessels pause when their chunks unload (no offline production).
 - Recommended heap: **4 GB** for 1–4 players, **6–8 GB** for 5–15 players exploring different worlds at once,
-  **10 GB** if you pregenerate large areas or host 20+ players. Measured figures are in `docs/TESTING.md`.
+  **10 GB** if you pregenerate large areas or host 20+ players.
+- Measured on 4 cores (`docs/TESTING.md`):
+  - Terrain generation: 10–57 ms per chunk on every Starhaven world (Mars 40). Vanilla's Overworld on the same
+    machine: about 50.
+  - Heap: 0.6–1.8 GB while one player's worth of areas generated across all destinations.
+  - Start-up: about 3 s.
+  - The figures for many players are an estimate, not a measurement.
 - Use `view-distance=10` and `simulation-distance=8` (or lower) for larger groups; new worlds generate more chunks than
   Earth because players spread across many planets.
 

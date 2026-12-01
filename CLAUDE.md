@@ -18,6 +18,8 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest5          # Stage 3 loop: Mars journey, base, vehicles, storm, Mars orbit, home (world left by phase 4)
 ./gradlew runSelftest6          # Stage 3 after a restart
 ./gradlew runSelftest7          # Stage 4 grand tour on a FRESH world (runDir build/selftest7): every destination
+./gradlew runSelftestMigr       # phase 6 checks on a COPY of an older world in build/selftest-migr (migration test)
+xvfb-run -a ./gradlew prodClientJoin -PjoinName=Pilot1             # production client joins a server on localhost:25599
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
                                 # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
 xvfb-run -a ./gradlew prodClientCompat                             # production client: built JAR + build/compat/*.jar (Sodium, Iris)

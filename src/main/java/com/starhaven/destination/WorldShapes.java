@@ -48,10 +48,14 @@ public final class WorldShapes {
         return ((h >>> shift) & 0xFFFF) / 65535.0;
     }
 
-    /** Per-world salt for a layout cell, read from a seeded noise so layouts differ between worlds. */
-    static long salt(DensityFunction seed, int cx, int cz, long layer) {
-        double n = seed.compute(new DensityFunction.SinglePointContext(cx * 7919, 0, cz * 7907));
-        return layer * 31 + (long) (n * 1_000_000);
+    /** Salt for a layout cell: a hash of the cell, the layer and the world's own constant (see {@link #worldSalt}). */
+    static long salt(long world, int cx, int cz, long layer) {
+        return hash(cx, cz, world + layer * 31);
+    }
+
+    /** A per-world constant read once from a seeded noise, so crater and volcano layouts differ between worlds. */
+    static long worldSalt(DensityFunction seed) {
+        return (long) (seed.compute(new DensityFunction.SinglePointContext(7919, 0, 7907)) * 1_000_000_000L);
     }
 
     static double smooth(double t) {
@@ -63,17 +67,19 @@ public final class WorldShapes {
      * Impact craters of one size class: bowl, raised rim, ejecta apron, central peak for big ones. {@code depth} is
      * the bowl depth as a fraction of the radius (fresh airless craters ~0.4, softened icy ones ~0.2).
      */
-    static double craters(double x, double z, int cell, double chance, double minR, double maxR, double depth, long layer, DensityFunction seed) {
+    static double craters(double x, double z, int cell, double chance, double minR, double maxR, double depth, long layer, long seed) {
         int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
         double total = 0;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, layer));
                 if (unit(h, 0) > chance) continue;
-                double r = minR + (maxR - minR) * Math.pow(unit(h, 16), 1.6);
                 double px = (cx + dx + 0.15 + 0.7 * unit(h, 32)) * cell;
                 double pz = (cz + dz + 0.15 + 0.7 * unit(h, 48)) * cell;
-                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
+                double d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+                if (d2 >= maxR * maxR * 2.56) continue;   // beyond any crater's ejecta: skip the costly part
+                double r = minR + (maxR - minR) * Math.pow(unit(h, 16), 1.6);
+                double d = Math.sqrt(d2);
                 if (d < r) {
                     double t = d / r;
                     total -= r * depth * (1 - t * t);
@@ -89,7 +95,7 @@ public final class WorldShapes {
     }
 
     /** Shield volcanoes with a summit caldera (Venus). */
-    static double volcanoes(double x, double z, DensityFunction seed) {
+    static double volcanoes(double x, double z, long seed) {
         int cell = 220;
         int cx = Mth.floor(x / cell), cz = Mth.floor(z / cell);
         double best = 0;
@@ -98,11 +104,12 @@ public final class WorldShapes {
                 long h = hash(cx + dx, cz + dz, salt(seed, cx + dx, cz + dz, 41));
                 if (unit(h, 0) > 0.55) continue;
                 double r = 45 + 55 * unit(h, 16);
-                double height = 22 + 30 * unit(h, 24);
                 double px = (cx + dx + 0.2 + 0.6 * unit(h, 32)) * cell;
                 double pz = (cz + dz + 0.2 + 0.6 * unit(h, 48)) * cell;
-                double d = Math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz));
-                if (d >= r) continue;
+                double d2 = (x - px) * (x - px) + (z - pz) * (z - pz);
+                if (d2 >= r * r) continue;
+                double d = Math.sqrt(d2);
+                double height = 22 + 30 * unit(h, 24);
                 double t = d / r;
                 double cone = height * Math.pow(1 - t, 1.35);
                 double caldera = t < 0.14 ? height * 0.45 * (1 - t / 0.14) : 0;
@@ -114,7 +121,7 @@ public final class WorldShapes {
 
     // ------------------------------------------------------------------ heights per world
 
-    static double height(Shape shape, double a, double b, double c, double detail, double x, double z, DensityFunction seed) {
+    static double height(Shape shape, double a, double b, double c, double detail, double x, double z, long seed) {
         return switch (shape) {
             case MERCURY -> mercury(a, b, c, detail, x, z, seed);
             case VENUS -> venus(a, b, c, detail, x, z, seed);
@@ -129,7 +136,7 @@ public final class WorldShapes {
      * basins; long lobate scarps — cliffs hundreds of blocks long where the shrinking planet's crust thrust over itself
      * — and deep shadowed valleys where ice survives.
      */
-    static double mercury(double a, double b, double c, double detail, double x, double z, DensityFunction seed) {
+    static double mercury(double a, double b, double c, double detail, double x, double z, long seed) {
         double h = 70 + a * 9 + detail * 2.2;
         // lobate scarps: a winding cliff along the zero line of b, ~12 blocks high, sharp on one side
         h += 12 * smooth((b + 0.01) / 0.03);
@@ -147,7 +154,7 @@ public final class WorldShapes {
      * Venus: smooth volcanic plains; folded tessera highlands with parallel ridges; great shield volcanoes; and long
      * fissures (rift valleys) that drop below the lava level and glow.
      */
-    static double venus(double a, double b, double c, double detail, double x, double z, DensityFunction seed) {
+    static double venus(double a, double b, double c, double detail, double x, double z, long seed) {
         double h = 66 + a * 7 + detail * 1.6;
         double tessera = smooth((a - 0.25) / 0.2);
         if (tessera > 0) {
@@ -190,7 +197,7 @@ public final class WorldShapes {
     }
 
     /** Enceladus: bright, gently cratered plains broken by the tiger stripes — deep, raised-flank fissures. */
-    static double enceladus(double a, double b, double c, double detail, double x, double z, DensityFunction seed) {
+    static double enceladus(double a, double b, double c, double detail, double x, double z, long seed) {
         double h = 75 + a * 14 + detail * 1.5;
         double rb = Math.abs(b);
         if (rb < 0.05) {
@@ -205,8 +212,7 @@ public final class WorldShapes {
     // ------------------------------------------------------------------ density functions
 
     /** Surface height of a column (2D; wrap it in {@code minecraft:cache_2d}). */
-    public record Height(String shape, DensityFunction a, DensityFunction b, DensityFunction c, DensityFunction detail)
-        implements DensityFunction {
+    public static final class Height implements DensityFunction {
 
         public static final KeyDispatchDataCodec<Height> CODEC = KeyDispatchDataCodec.of(RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.STRING.fieldOf("shape").forGetter(Height::shape),
@@ -216,13 +222,58 @@ public final class WorldShapes {
             DensityFunction.HOLDER_HELPER_CODEC.fieldOf("detail").forGetter(Height::detail)
         ).apply(i, Height::new)));
 
-        Shape kind() {
-            return Shape.valueOf(shape.toUpperCase());
+        private final String shape;
+        private final Shape kind;
+        private final DensityFunction a, b, c, detail;
+        /** The world's layout salt: computed once (the noises are seeded when the world loads, via mapAll). */
+        private volatile long salt;
+        private volatile boolean salted;
+
+        public Height(String shape, DensityFunction a, DensityFunction b, DensityFunction c, DensityFunction detail) {
+            this.shape = shape;
+            this.kind = Shape.valueOf(shape.toUpperCase(java.util.Locale.ROOT));
+            this.a = a;
+            this.b = b;
+            this.c = c;
+            this.detail = detail;
         }
+
+        public String shape() { return shape; }
+        public DensityFunction a() { return a; }
+        public DensityFunction b() { return b; }
+        public DensityFunction c() { return c; }
+        public DensityFunction detail() { return detail; }
+
+        Shape kind() {
+            return kind;
+        }
+
+        private long salt() {
+            if (!salted) {
+                salt = worldSalt(detail);
+                salted = true;
+            }
+            return salt;
+        }
+
+        /**
+         * Terrain is sampled block by block and vanilla's {@code cache_2d} keeps only the last column, so each worker
+         * thread keeps a small direct-mapped cache of recent columns (the height is a pure function of x and z).
+         */
+        private final ThreadLocal<ColumnCache> columns = ThreadLocal.withInitial(ColumnCache::new);
 
         @Override
         public double compute(FunctionContext ctx) {
-            return height(kind(), a.compute(ctx), b.compute(ctx), c.compute(ctx), detail.compute(ctx), ctx.blockX(), ctx.blockZ(), detail);
+            int x = ctx.blockX(), z = ctx.blockZ();
+            ColumnCache cache = columns.get();
+            int slot = ((x & 31) << 5) | (z & 31);
+            long key = ((long) x << 32) | (z & 0xFFFFFFFFL);
+            if (cache.filled[slot] && cache.keys[slot] == key) return cache.values[slot];
+            double v = height(kind, a.compute(ctx), b.compute(ctx), c.compute(ctx), detail.compute(ctx), x, z, salt());
+            cache.keys[slot] = key;
+            cache.values[slot] = v;
+            cache.filled[slot] = true;
+            return v;
         }
 
         @Override
@@ -238,6 +289,26 @@ public final class WorldShapes {
         @Override public double minValue() { return 0; }
         @Override public double maxValue() { return 320; }
         @Override public KeyDispatchDataCodec<? extends DensityFunction> codec() { return CODEC; }
+    }
+
+    /** A direct-mapped cache of 1,024 recent terrain columns (x, z → height), one per worker thread. */
+    public static final class ColumnCache {
+        public final long[] keys = new long[1024];
+        public final double[] values = new double[1024];
+        public final boolean[] filled = new boolean[1024];
+        private Object owner;
+
+        private static final ThreadLocal<ColumnCache> SHARED = ThreadLocal.withInitial(ColumnCache::new);
+
+        /** This thread's cache for one height function (emptied when another function, e.g. another world, uses it). */
+        public static ColumnCache forOwner(Object owner) {
+            ColumnCache c = SHARED.get();
+            if (c.owner != owner) {
+                java.util.Arrays.fill(c.filled, false);
+                c.owner = owner;
+            }
+            return c;
+        }
     }
 
     /**
@@ -308,6 +379,17 @@ public final class WorldShapes {
 
         static final int CELL = 44;
 
+        /** The noises are seeded once per world (mapAll makes a new instance), so the salt is cached per instance. */
+        private static final java.util.Map<DensityFunction, Long> SALTS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+        long fieldSalt() {
+            Long cached = SALTS.get(seed);
+            if (cached != null) return cached;
+            long v = (long) (seed.compute(new SinglePointContext(0, 0, 0)) * 1_000_000);
+            SALTS.put(seed, v);
+            return v;
+        }
+
         @Override
         public double compute(FunctionContext ctx) {
             int x = ctx.blockX(), y = ctx.blockY(), z = ctx.blockZ();
@@ -318,7 +400,7 @@ public final class WorldShapes {
             double home = 1 - Math.sqrt(x * (double) x + (y - 90.0) * (y - 90.0) * 1.6 + z * (double) z) / (26 * (1 + lump));
             best = Math.max(best, home);
             int cx = Math.floorDiv(x, CELL), cy = Math.floorDiv(y, CELL), cz = Math.floorDiv(z, CELL);
-            long s = (long) (seed.compute(new SinglePointContext(0, 0, 0)) * 1_000_000);
+            long s = fieldSalt();
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dy = -1; dy <= 1; dy++) {
                     for (int dz = -1; dz <= 1; dz++) {
