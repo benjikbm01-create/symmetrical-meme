@@ -1,5 +1,21 @@
 # Testing
 
+## Stage 5C — Europa wildlife (details: `docs/CREATURES.md`)
+Real runs on 2026-12-01, same sandbox (shared with other agents: load average 8–11).
+- **GameTests:** 6 new in `CreatureGameTests` (registration and biome spawners, habitat spawn rules incl. no spawns
+  under open sky or in air, density caps and the giant's rarity, scanning an animal, Ribbonjaw warns ≥ 3 s before one
+  nip of 2 HP, Frostglint flees). All 6 pass; 45/45 overall except the pre-existing wall-clock `marsRegionsAndTerrain`
+  check, which failed in 2 of 6 runs under load (22.8 / 33.7 ms per chunk vs < 15).
+- **`runSelftest7`** (fresh world, dev dedicated server, real joined player): new step waits 30 s in the Selkie under
+  Europa's ice with natural spawning only — run 3: 26 Frostglints, 3 Ventshells, 5 Lantern Bells, 5 Ribbonjaws,
+  0 Veilwhales (1 in each of the two earlier runs), 39 loaded in all, every one under the ice; 10.9 ms/tick. Phase 7
+  passed in full (3 runs).
+- **Production dedicated server:** this branch's JAR + Fabric API, `nogui`: starts, all five species summoned in
+  Europa's ocean tick for 10 s, clean stop.
+- **Real client** (`runClientshots` with a `creature-shots` marker, Xvfb, software GL): 14 screenshots in
+  `docs/screenshots/stage5_creatures/` (animals placed by the harness for close-ups, a live-AI scene, glow-only view,
+  school under the ice, PDA). Not tested: a person playing among natural spawns; sound (vanilla placeholders).
+
 ## Stage 4 (0.4.0-stage4) — finite oxygen and the solar system
 All results below are real runs on 2026-12-01 in this sandbox (4 cores, 15 GB RAM, no GPU: clients use software
 OpenGL under Xvfb). "Harness" lines in the reports are shortcuts the test takes (moving the pilot, handing over vanilla

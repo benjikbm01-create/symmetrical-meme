@@ -13,10 +13,10 @@ same formulas as the game, scale with a player, atlas): `docs/art/creature_previ
 | Species (id) | Where | Behaviour | Spawning (category, weight, group) | Own cap |
 |---|---|---|---|---|
 | **Frostglint** (`frostglint`) — finger-long darter, ice-blue back, silver flanks, cyan photophores, glowing brow lure, shard dorsal sail, forked lit tail | Water 1–14 blocks under the ice, ≥ 2 above the floor | Schools behind a leader (formation slots); scatters from swimmers, moving vehicles and Ribbonjaws; curious about submersibles and lamps (circles at 4–5 blocks); flees what hurts it | water ambient, 25, 4–7 | 14 within 16 blocks |
-| **Ventshell Grazer** (`ventshell`) — dog-sized armoured grazer: four rust-rimmed basalt plates with sulfur crust, amber heat pits, long feelers, five jointed leg pairs, paddle tail fan | Sea floor (≤ 2 blocks above it) within 8 blocks of a hydrothermal vent, under ≥ 4 blocks of water | Walks to a vent, grazes beside it, moves on; shy of bright lamps (backs away from headlights and helmet lamps); slightly heavier than water so it stays on the floor | water creature, 8, 1–2 | 3 within 24 |
+| **Ventshell Grazer** (`ventshell`) — dog-sized armoured grazer: four rust-rimmed basalt plates with sulfur crust, amber heat pits, long feelers, five jointed leg pairs, paddle tail fan | Within 8 blocks over the sea floor near a hydrothermal vent (8 blocks across, 3 up/down from the floor below), under ≥ 4 blocks of water; settles onto the floor when it spawns | Walks to a vent, grazes beside it, moves on; shy of bright lamps (backs away from headlights and helmet lamps); slightly heavier than water so it stays on the floor | the axolotl category (its own small cap of 5: Europa has no axolotls, and sharing the water-creature cap left the Ribbonjaws all the slots), 8, 1–2 | 3 within 24 |
 | **Lantern Bell** (`lantern_bell`) — translucent stepped bell with lit ribs and hem, gold core lantern (drawn full-bright inside the bell), four flaring rim flaps, frilled arms, eight beaded tentacles | Water inside the ice shell: ≤ 8 blocks under ice, enclosed by solid blocks on ≥ 2 sides within 6, block light ≤ 6 | Moves in pulses (thrust follows the bell beat); drifts toward lights and keeps 2.5 blocks off | underground water creature, 10, 1–3 | 5 within 24 |
-| **Ribbonjaw** (`ribbonjaw`) — 3.3-block violet-black ribbon eel, continuous iridescent fins, flat head with four green eyes, fangs, underslung jaw, magenta chevrons | Mid-water 1–10 blocks above the floor, ≥ 8 below the ice | Territorial around its spawn point; hunts Frostglints (a catch feeds it for 1–1.5 min). **Warning:** a player within 6 blocks is watched — it holds broadside 3.5 blocks off, gapes, strobes its chevrons and rings (faster the longer you stay) and the player gets an action-bar message. Only after ~3.5 s lingering within 4.5 blocks, outside a vehicle, does it dash (≤ 1.5 s) and nip once (2 damage on Normal, 1 heart); then it backs off for 10 s. Never chases beyond its territory; never bites through a submersible | water creature, 4, 1 | 1 within 48 |
-| **Veilwhale** (`veilwhale`) — the rare giant, 6.6 blocks long with 7-block veil fins: stepped whale head with a long mouth line, amber eyes, herringbone spots, violet flank photophores, filter-comb curtain, lit fin hems, crescent fluke | Deep open water: ≥ 16 blocks under the ice, ≥ 6 above the floor, open water 10 blocks in all four directions at two heights | Slow cruise with a vertical body wave; opens its mouth on the glowing combs every 18 s (filter feeding, synced gape); curious about submersibles (circles at ~8 blocks); ignores swimmers; never pushed around | water creature, 2, 1, **and** only 1 in 6 otherwise-valid attempts | 1 within 192 blocks |
+| **Ribbonjaw** (`ribbonjaw`) — 3.3-block violet-black ribbon eel, continuous iridescent fins, flat head with four green eyes, fangs, underslung jaw, magenta chevrons | Mid-water 1–10 blocks above the floor, ≥ 8 below the ice | Territorial around its spawn point; hunts Frostglints (a catch feeds it for 1–1.5 min). **Warning:** a player within 6 blocks is watched — it holds broadside 3.5 blocks off, gapes, strobes its chevrons and rings (faster the longer you stay) and the player gets an action-bar message. Only after ~3.5 s lingering within 4.5 blocks, outside a vehicle, does it dash (≤ 1.5 s) and nip once (the mob attack, 2 damage = 1 heart on Easy/Normal, 3 on Hard); then it backs off for 10 s. Never chases beyond its territory; never bites through a submersible | water creature, 4, 1 | 1 within 64 |
+| **Veilwhale** (`veilwhale`) — the rare giant, 6.6 blocks long with 7-block veil fins: stepped whale head with a long mouth line, amber eyes, herringbone spots, violet flank photophores, filter-comb curtain, lit fin hems, crescent fluke | Deep open water: ≥ 16 blocks under the ice, ≥ 6 above the floor, open water 10 blocks in all four directions at two heights | Slow cruise with a vertical body wave; opens its mouth on the glowing combs every 18 s (filter feeding, synced gape); curious about submersibles (circles at ~8 blocks); ignores swimmers; never pushed around | water creature, 2, 1, **and** only in one of three 512×512 regions (fixed by the world seed), only 1 in 40 otherwise-valid attempts, and at most one natural spawn per world every 10 minutes (memory only) | 1 within 192 blocks |
 
 Every species is harmless except the Ribbonjaw's single, announced nip. No loot (none had a meaningful use yet; a gland
 item would need a recipe first — see limitations). XP: 1 (Veilwhale 10).
@@ -42,12 +42,14 @@ item would need a recipe first — see limitations). XP: 1 (Veilwhale 10).
 
 ### Spawning and population ✅
 - Natural spawning is vanilla's, so the per-player category caps apply (20 water ambient, 5 water creatures, 5 cave
-  water creatures per 17×17-chunk area), as do the 24-block minimum distance from players and the despawn distances
-  (ambient 64 / creatures 128 blocks; random despawn beyond 32).
+  water creatures, 5 in the axolotl category for floor dwellers, per 17×17-chunk area; each can be overshot by one
+  spawn group), as do the 24-block minimum distance from players and the despawn distances (ambient 64 / others 128
+  blocks; random despawn beyond 32). Worst case per player area: 48 animals.
 - The placement predicate (`CreatureSpawning.canSpawn`) refuses: other worlds; any water without a **solid ceiling**
   above it (open surface, leads open to the sky); air; positions outside the species' band; habitat specifics (vent,
   enclosure + darkness, open water); and positions where the species' density cap is reached. Probes are bounded
-  (≤ 97 blocks up/down a column, 4 horizontal rays, a 17×9×17 vent box only for Ventshells).
+  (≤ 97 blocks up/down a column, 4 horizontal rays; vent searches check each chunk section's block palette first
+  and read blocks only in sections that can hold a vent).
 - **Nothing is simulated or tracked while unloaded:** wildlife is not written to disk unless made persistent (name
   tag), so an unloading chunk forgets its animals and natural spawning repopulates when a player returns.
 
@@ -66,30 +68,61 @@ chime/resonate for signals). Registering an event with the same id replaces the 
 
 ## Testing
 
-### GameTests ✅ (`CreatureGameTests`, 6 tests; 45/45 with the existing 39)
+### GameTests ✅ (`CreatureGameTests`, 6 tests; 45 in all with the existing 39)
 - `creatureSpeciesAreRegistered` — ids, attributes, `IN_WATER` placement, category, discovery, listed in the Europa
   biomes' spawners (after the Fabric biome modification), not saved unless persistent.
 - `creatureSpawnRulesFollowHabitats` — in a built 3×16×3 tank under Europa ice: Frostglint just under the ice yes / on
   the floor no; Ribbonjaw mid-water yes / under the ice no; Lantern Bell in enclosed dark water yes; Veilwhale never
-  in a shaft; Ventshell needs a vent; the natural predicate refuses the overworld; with the ceiling removed nothing
-  spawns anywhere in the column, and nothing in air.
+  in a shaft; Ventshell needs a vent, yes on the floor or a few blocks over it, no high above it; the natural
+  predicate refuses the overworld; with the ceiling removed nothing spawns anywhere in the column, and nothing in air.
 - `creaturePopulationCapsHold` — 14 Frostglints block a 15th, 13 allow one; one Veilwhale keeps others out 40 blocks
-  away; the giant's cap/radius/rarity.
+  away; the giant's cap/radius/rarity; about a third of 900 regions are giant regions; the 10-minute cooldown starts.
 - `scannerCataloguesACreature` — the scanner aims at a Frostglint in water, shows "Unknown lifeform", 30 use ticks
   catalogue `creature_frostglint` only; a wall blocks scanning.
 - `ribbonjawWarnsBeforeItBites` — a survival player 3 blocks from a Ribbonjaw: warned from tick 2, bitten at tick 92
-  (≥ 60 ticks of warning), health 20 → 18, one nip.
-- `frostglintFleesASwimmer` — a Frostglint 2.7 blocks from a survival player darted to 10.3 blocks in 3 s.
+  (≥ 60 ticks of warning), health 20 → 18, one nip (same numbers in every run).
+- `frostglintFleesASwimmer` — a Frostglint 2.7 blocks from a survival player darted away (10.3, 7.1 and 6.2 blocks
+  after 3 s in three runs).
 
-### Real dedicated-server spawning (selftest phase 7)
-See the results section below.
+Results (2026-12-01, dev GameTest server): the first three runs failed `ribbonjawWarnsBeforeItBites` because the
+test's player was the GameTest helper's creative mock player, which wildlife rightly ignores (no damage); with a
+survival player the six creature tests passed in every run since (3 runs). The pre-existing
+`marsRegionsAndTerrain` timing check (< 15 ms per chunk, wall clock) failed in some runs while the 4-core machine was
+shared with other agents' clients/servers (load average 8–11: 22.8 and 33.7 ms); it passed in the others. Nothing in
+5C touches Mars terrain.
+
+### Real natural spawning on a dev dedicated server ✅ (selftest phase 7, fresh world, real player)
+`Stage4Loop` re-boards the Selkie under Europa's ice after its own checks and waits 30 s; nothing is spawned by the
+harness. Counts within 128 blocks of the sub (three fresh-world runs, the last two after the spawn tuning):
+
+| Run | Frostglint | Ventshell | Lantern Bell | Ribbonjaw | Veilwhale | Loaded total | Server |
+|---|---|---|---|---|---|---|---|
+| 1 (Ventshell shared the creature cap) | 24 (y 21..30) | 0 | 5 (y 37..40) | 4 | 1 (y 20, 90 blocks) | 34 | 20 TPS during the wait |
+| 2 (own cap, floor snap) | 20 (y 23..32) | 3 (y −16..−11) | 6 (y 37..43) | 4 | 1 (109 blocks off, a neighbouring giant region) | 34 | 9.2 ms/tick |
+| 3 (+ giant cooldown) | 26 (y 23..35) | 3 (y −15) | 5 (y 37..41) | 5 | 0 | 39 | 10.9 ms/tick |
+
+All animals were under the ice (y < 46); Frostglints in the top band under the shell, Lantern Bells in the shell's
+cave water, Ventshells and Ribbonjaws near the floor (−16..−1). Server tick time is the average of the last 100 ticks
+with ~35 animals loaded, measured while other agents loaded the machine (load average ~8–11); the 30-s wait took 30 s
+of wall time (no lag). Phase 7 passed in full each time.
+
+### Production dedicated server ✅
+`build/libs/starhaven-0.4.0-stage4.jar` (this branch) + Fabric API 0.116.18 on a plain Fabric 1.21.1 server (`nogui`,
+offline): started (Done in 12.6 s), all five species summoned into Europa's ocean from the console and still alive
+after 10 s of ticking; clean stop. No client class is touched by the common code (only `client.creature` uses
+rendering classes).
 
 ### Real client screenshots ✅
 `creature-shots` marker in `build/clientrun` → `ClientShots.planCreatures`: a spectator camera with night vision and
 conduit power (what the Selkie's floodlights give) at the vent field of Europa's abyssal site, about 4 blocks above
 the sea floor. **The harness places each animal for its close-up** (AI off so it stays in frame; it still animates),
 then a scene with live AI, the same scene without night vision/conduit (only the animals' light), a school under the
-ice, and the PDA after scanning all five.
+ice, and the PDA after scanning all five. 14 shots, looked at and iterated (fin colours that read as teeth, a gape too
+wide, PDA text overflowing its pane, a whale too boxy were all fixed from them); JPEGs in
+`docs/screenshots/stage5_creatures/`:
+`c_0_vent_field`, `c_1_frostglint`, `c_2_frostglint_side`, `c_3_ventshell`, `c_4_lantern_bell`, `c_5_ribbonjaw`,
+`c_6_ribbonjaw_warning`, `c_7_veilwhale`, `c_8_veilwhale_feeding`, `c_9_scene`, `c_9_scene_later`,
+`c_9_scene_glow_only`, `c_10_under_the_ice`, `c_11_pda_ribbonjaw`.
 
 ## Honest limitations
 - Movement is direct steering, not pathfinding: animals pick reachable points by line-of-sight checks and can bump
@@ -101,3 +134,11 @@ ice, and the PDA after scanning all five.
   show (see `c_9_scene_glow_only`). The Europa sky (stars) is drawn beyond the loaded terrain under water — a
   pre-existing look of the Stage 4 sky, not changed here.
 - `NOCTURNAL` is implemented (longer rests by day) but no Europa species uses it (the ocean is always dark).
+- The giant's 10-minute cooldown lives in memory: a server restart forgets it (by design nothing about wildlife is
+  saved). Rarity was tuned on three 30-s samples; how often players meet a Veilwhale over long dives was not measured.
+- Not tested with a real player in a real client swimming among natural spawns (the screenshots stage animals; the
+  natural-spawn counts come from the dev server with a joined test player).
+- The preview animations in `generate_creatures.py` mirror the Java formulas except two tiny idle terms (Ventshell
+  leg twitch, bell squeeze).
+- Ventshells use the axolotl mob category purely for its separate cap; anything that lists mobs by category shows
+  them under "axolotls".

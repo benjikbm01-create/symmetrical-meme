@@ -253,7 +253,8 @@ final class Stage4Loop {
                 + "; rare-giant region here: " + com.starhaven.creature.CreatureSpawning.rareRegion(e.getSeed(), t.pilot.blockPosition()));
             check(near >= 1, "wildlife spawned naturally under the ice");
             check(whales <= 1, "at most one Veilwhale: " + whales);
-            check(loaded <= 40, "the mob caps keep the loaded area's wildlife small: " + loaded);
+            // per player area: category caps 20 + 5 + 5 + 5, each overshot by at most one spawn group (7, 1, 3, 2)
+            check(loaded <= 48, "the mob caps keep the loaded area's wildlife small: " + loaded);
             for (var entity : e.getAllEntities()) {
                 if (entity instanceof com.starhaven.creature.AquaticCreature c) {
                     check(c.getBlockY() < com.starhaven.destination.WorldShapes.EUROPA_SEA, "wildlife only under the ice: " + c + " at " + c.blockPosition());
