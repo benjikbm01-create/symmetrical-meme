@@ -54,6 +54,7 @@ python3 tools/art/generate_textures_stage5_worlds.py                # Halcyon bl
 python3 tools/art/generate_sky_textures_stage5.py                   # Halcyon sky bodies
 python3 tools/art/generate_creatures.py                             # creature models + CreatureGeometry.java + contact sheet
 python3 tools/audio/generate_audio_stage5.py                        # Stage 5 effects + music (stage5_music.py)
+python3 tools/audio/generate_audio_stage6.py                        # Stage 6: Odyssey, drive, new worlds, deep space + music (stage6_music.py); --verify
 python3 tools/shaders/package_shaderpack.py                         # Starhaven Shaders: check + zip (release/StarhavenShaders-*.zip)
 python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
 python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png

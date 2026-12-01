@@ -73,7 +73,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("audio6-walk"))) planAudio6();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
@@ -292,6 +293,78 @@ public final class ClientShots implements ClientModInitializer {
         then(300, playing, () -> Starhaven.LOG.info("[audiowalk] 9 respawned, waiting"));
         then(200, inWorld, () -> {
             Starhaven.LOG.info("[audiowalk] done");
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    /**
+     * Stage 6 audio walk ({@code audio6-walk} marker). The Odyssey, the new worlds and the deep-space sites are other
+     * workstreams', so this sets the audio hooks the way they will (harness): a stand-in Odyssey cell whose rooms are
+     * three slabs (engineering, a corridor, crew quarters), a "derelict" site on the Moon, and a client-side journey from
+     * Earth to Viridia (another star) driven through the synced transit fields. Checks the managers' decisions through
+     * the audio log; nothing is heard (no audio device in the sandbox).
+     */
+    private void planAudio6() {
+        com.starhaven.client.audio.AudioLog.ON = true;
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        BooleanSupplier playing = () -> inWorld.getAsBoolean() && Minecraft.getInstance().screen == null;
+        final int cell = 900, ox = cell * 128;
+        Runnable levels = () -> Starhaven.LOG.info("[audio6] room {} levels: {}", com.starhaven.client.audio.OdysseyAcoustics.currentRoom(),
+            com.starhaven.client.audio.OdysseyAcoustics.levels());
+        then(60, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audio6] 1 on Earth");
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            go(p, ResourceKeyLevel.EARTH, BASE.getX() + 9.5, BASE.getY() + 1, BASE.getZ() + 12.5, 145, 18);
+        }));
+        then(200, playing, () -> {
+            com.starhaven.client.audio.AudioHooks.ODYSSEY_ROOM = pos -> {
+                if (Math.floorDiv(pos.getX(), 128) != cell) return null;
+                BlockPos l = com.starhaven.client.audio.AudioHooks.local(pos);
+                if (l.getY() < 0 || l.getY() > 8 || l.getZ() < 0 || l.getZ() > 30 || l.getX() > 44) return null;
+                return l.getX() < 16 ? "engineering_reactor" : l.getX() < 24 ? "corridor_lower" : "crew_quarters_2";
+            };
+            onServer(p -> {
+                Starhaven.LOG.info("[audio6] 2 aboard the stand-in Odyssey: engineering");
+                p.teleportTo(p.server.getLevel(Planets.INTERIORS_KEY), ox + 6.5, 66, 15.5, 90, 0);
+            });
+        });
+        then(200, playing, levels);
+        then(5, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audio6] 3 corridor");
+            p.teleportTo(ox + 20.5, 66, 15.5);
+        }));
+        then(200, playing, levels);
+        then(5, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audio6] 4 crew quarters, far end");
+            p.teleportTo(ox + 40.5, 66, 15.5);
+        }));
+        then(200, playing, levels);
+        then(5, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audio6] 5 back to the corridor (loops must not restart)");
+            p.teleportTo(ox + 20.5, 66, 15.5);
+        }));
+        then(200, playing, levels);
+        then(5, playing, () -> {
+            var mc = Minecraft.getInstance();
+            Starhaven.LOG.info("[audio6] 6 a journey to Viridia begins (client transit fields, harness)");
+            com.starhaven.client.ClientState.transitPlanet = "viridia";
+            com.starhaven.client.ClientState.transitTicks = 700;
+            com.starhaven.client.ClientState.transitStart = mc.level.getGameTime();
+        });
+        then(200, playing, () -> Starhaven.LOG.info("[audio6] 6b interstellar() = {}", com.starhaven.client.audio.AudioHooks.interstellar()));
+        then(560, playing, () -> Starhaven.LOG.info("[audio6] 6c journey over"));
+        then(100, playing, () -> {
+            com.starhaven.client.audio.AudioHooks.DEEP_SPACE_SITE = (dim, pos) -> "starhaven:moon".equals(dim) ? "derelict" : null;
+            onServer(p -> {
+                Starhaven.LOG.info("[audio6] 7 a derelict (the Moon stands in)");
+                go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
+            });
+        });
+        then(400, playing, () -> {
+            Starhaven.LOG.info("[audio6] done");
             Minecraft.getInstance().stop();
         });
     }

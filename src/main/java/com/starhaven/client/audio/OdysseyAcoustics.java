@@ -23,7 +23,7 @@ import java.util.Map;
  * sampled, so it comes from the right side and moves as you walk. Nothing is played through the whole ship.
  * <p>
  * At most three room loops play; loops fade (1.5 s), are never restarted while they still play, and are only let go
- * after ten seconds unheard, so walking through a doorway back and forth does not restart anything.
+ * after fifteen seconds unheard, so walking through a doorway back and forth does not restart anything.
  */
 public final class OdysseyAcoustics {
 
@@ -56,7 +56,7 @@ public final class OdysseyAcoustics {
         KINDS.put("corridor", new Kind(ModSounds.ODYSSEY_VENTILATION, 0.55f, 6, null, 0, 0, 0));
     }
 
-    private static final int SAMPLE_EVERY = 5, LINGER = 200, MAX_LOOPS = 3;
+    private static final int SAMPLE_EVERY = 5, LINGER = 300, MAX_LOOPS = 3;
     private static final int[] RADII = {4, 8, 12, 16};
     private static final double[][] DIRS = new double[8][];
 
@@ -91,6 +91,14 @@ public final class OdysseyAcoustics {
             for (String[] k : KEYWORDS) if (s.contains(k[0])) return k[1];
             return "corridor";
         });
+    }
+
+    /** For logs and tests: each playing kind and its target level, e.g. "engineering=0.85 corridor=0.21". */
+    public static String levels() {
+        StringBuilder sb = new StringBuilder();
+        voices.entrySet().stream().sorted(Map.Entry.comparingByKey())
+            .forEach(e -> sb.append(e.getKey()).append('=').append(String.format(java.util.Locale.ROOT, "%.2f", e.getValue().target)).append(' '));
+        return sb.toString().trim();
     }
 
     /** The room the player stands in (null when not aboard the Odyssey or between rooms). */
