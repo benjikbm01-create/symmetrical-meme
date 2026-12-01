@@ -53,7 +53,9 @@
     "place_neridia",
     "place_aetheris",
     "place_vulkar",
-    "halcyon_survey"
+    "halcyon_survey",
+    "deep_space_observatory",
+    "galaxy"
   ],
   "text": {
     "handbook.starhaven.getting_started.title": "Getting started",
@@ -163,6 +165,10 @@
     "handbook.starhaven.place_vulkar.title": "Vulkar",
     "handbook.starhaven.place_vulkar.text": "A hot volcanic world: columnar basalt, ash wastes, volcanoes, and rivers and lakes of lava below y 54. The heat strains an unprotected suit, so bring Thermal Lining.\nWhat it is for: geothermal power and rhenium. A Geothermal Generator above the lava gets the ×1.4 hot-world bonus. Rhenium ore smelts into ingots that make Thermal Shielding without gold and 2 Rocket Engines per recipe.\nEveryday ores: Vulkar Gold Ore and Vulkar Redstone Ore deep in the basalt (below y 40) give raw gold and redstone.\nVulkar ash smelts into glass. A survey-probe wreck lies near where you land, with supplies for the heat.",
     "handbook.starhaven.halcyon_survey.title": "Probe logs and Halcyon research",
-    "handbook.starhaven.halcyon_survey.text": "Earth sent uncrewed survey probes to Halcyon long before anyone could follow. Their wrecks lie on every Halcyon world and in its orbit: a battered bus with solar wings and a barrel of supplies.\nEach barrel holds a Survey Probe Log. Study it at a Research Station to complete Halcyon Survey, which unlocks the Tidal Generator, Aether Crystal solar panels and energy cells, rhenium Thermal Shielding and rhenium Rocket Engines.\nHabitat Insulation from threadleaf fibre needs no research."
+    "handbook.starhaven.halcyon_survey.text": "Earth sent uncrewed survey probes to Halcyon long before anyone could follow. Their wrecks lie on every Halcyon world and in its orbit: a battered bus with solar wings and a barrel of supplies.\nEach barrel holds a Survey Probe Log. Study it at a Research Station to complete Halcyon Survey, which unlocks the Tidal Generator, Aether Crystal solar panels and energy cells, rhenium Thermal Shielding and rhenium Rocket Engines.\nHabitat Insulation from threadleaf fibre needs no research.",
+    "handbook.starhaven.deep_space_observatory.title": "Deep-Space Observatory",
+    "handbook.starhaven.deep_space_observatory.text": "A large telescope with a cooled detector. It charts the routes to stars beyond Halcyon.\nWhere: in any orbit, or on a world without air (the Moon, Mercury, Europa, Enceladus, the asteroid belt), with open sky above. Power: 120 E/t while it surveys. Recipe: Deep-Space Propulsion research (like the Interstellar Navigation Array).\nHow: open it and pick a target on the left. A target it cannot resolve yet says what it needs. Put the calibration sample in the two slots: it is used once, when that survey begins, and never again. Switching targets keeps each survey's progress.\nThe chain: Elysian and Obsidian need the route to Halcyon and 2 Aether Crystal (Aetheris). Nyx needs Elysian or Obsidian charted first, and 2 Superconductor + 2 Photonic Crystal. A survey takes 15 minutes (Nyx 20) and only runs while the observatory is loaded and powered - nothing happens while nobody is there.\nWhen a survey finishes, everyone near the observatory learns the route, and so does their crew. Anyone who visits later learns it too. A Wayfarer with an Interstellar Drive can then make the jump, if its pilot knows the route.",
+    "handbook.starhaven.galaxy.title": "The galaxy",
+    "handbook.starhaven.galaxy.text": "Open the Galaxy map from the PDA (the Galaxy button) or from a Deep-Space Observatory. Drag to pan, scroll to zoom, Fit shows everything, Here centres on you.\nStars glow in their own colour once their route is charted. Stars an observatory can resolve are dimmer, with their name. Unknown stars are faint \"?\" points. Rings around your star mark every 25 light years.\nDashed lines run from your star to every charted star, with the crossing time on a standard drive and the base fuel (before your ship's efficiency and its Interstellar Drive saving).\nPoint at a star for a summary; click it for details: its known places (ticked where you have been), the stations founded there, and the landing pads you may use (private pads stay private).\nDistances from Sol: Halcyon 40 ly, Elysian 85 ly, Obsidian 87 ly, Nyx 113 ly. From Halcyon, Elysian is only 48 ly and Obsidian 62 ly."
   }
 }

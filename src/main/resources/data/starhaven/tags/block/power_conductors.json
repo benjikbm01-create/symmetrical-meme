@@ -49,6 +49,7 @@
     "starhaven:battery_bank",
     "starhaven:fuel_cell_generator",
     "starhaven:water_extractor",
-    "starhaven:atmospheric_processor"
+    "starhaven:atmospheric_processor",
+    "starhaven:deep_space_observatory"
   ]
 }

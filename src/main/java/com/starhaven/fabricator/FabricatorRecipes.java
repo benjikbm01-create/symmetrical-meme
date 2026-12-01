@@ -327,6 +327,10 @@ public final class FabricatorRecipes {
         add("interstellar_nav_array", Category.SPACECRAFT, ModItems.INTERSTELLAR_NAV_ARRAY, 1, "research_deep_space_propulsion",
             p(ModItems.PHOTONIC_CRYSTAL, 8), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.CIRCUIT_BOARD, 12), p(ModItems.ADVANCED_POLYMER, 4),
             p(Items.GLASS, 4));
+        // Stage 6D: the Deep-Space Observatory charts the routes to further stars (same research as the array)
+        add("deep_space_observatory", Category.SPACECRAFT, com.starhaven.galaxy.GalaxyContent.DEEP_SPACE_OBSERVATORY_ITEM, 1,
+            "research_deep_space_propulsion", p(ModItems.PHOTONIC_CRYSTAL, 6), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.TITANIUM_INGOT, 12),
+            p(ModItems.CIRCUIT_BOARD, 10), p(ModItems.ENERGY_CELL, 2), p(Items.GLASS, 8));
         add("upgrade_interstellar_drive", Category.SPACECRAFT, ModItems.UPGRADE_INTERSTELLAR_DRIVE, 1, cryo,
             p(ModItems.SUPERCONDUCTOR, 8), p(ModItems.ENERGY_CELL, 6), p(ModItems.IRIDIUM_INGOT, 6), p(ModItems.ROCKET_ENGINE, 2),
             p(ModItems.PHOTONIC_CRYSTAL, 4));
