@@ -77,6 +77,14 @@ were building in parallel (load average 8–16 on 4 cores: 18.6–24.9 ms); on a
   crossing the lane (gear up, engines lit, lit by the stars); local flight shows gear up too. Real-client screenshots of
   a Skylark en route to the Moon: `docs/screenshots/stage5/s5_transit_first_person.jpg`, `s5_transit_third_person.jpg`.
 
+- **Bug reported by the user, fixed**: landing on a dock in local flight lagged and shook the camera until a relog.
+  Cause: control of the ship passes between the pilot's client (flying) and the server (everything else), and at the
+  hand-over the two copies were never re-synced — at take-off the client discarded the server's lifted position, so
+  the server kept a stale copy, then flew that copy onto the pad while the client was pulled back and forth. Now the
+  server sends its exact position at every hand-over and the client takes the server's last position before steering.
+  Real-client check (`dock-landing` plan, client vs server logged every tick): take-off, hover, assisted landing onto
+  the pad — client and server identical once landed (5000.5, 68.0, 4997.5, yaw 90), camera steady.
+
 ### Not tested (honestly)
 - Nothing was **heard**: the sandbox has no sound device.
 - Shaders on macOS, Windows or a real GPU; the Overworld sky and the Halcyon worlds **with** the shader pack (the

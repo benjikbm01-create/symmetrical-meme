@@ -79,6 +79,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("transit-shots"))) planTransitShots();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("dock-landing"))) planDockLanding();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
@@ -1482,6 +1483,65 @@ public final class ClientShots implements ClientModInitializer {
         then(20, inWorld, () -> Minecraft.getInstance().stop());
     }
 
+    /** Stage 5 bug hunt: local flight, then an assisted landing onto a dock; logs client vs server every tick. */
+    private void planDockLanding() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        SkylarkEntity[] ship = new SkylarkEntity[1];
+        int X = 5000, Z = 5000;
+        int[] y0 = new int[1];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.getChunk(X >> 4, Z >> 4);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 1;
+            for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 2);
+                for (int dy = 0; dy < 20; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            BlockPos port = new BlockPos(X, y0[0], Z);
+            l.setBlockAndUpdate(port, ModBlocks.DOCKING_PORT.defaultBlockState());
+            if (l.getBlockEntity(port) instanceof com.starhaven.machine.DockingPortBlockEntity d) d.ensureRegistered("Test Pad");
+            p.setGameMode(GameType.SURVIVAL);
+            SkylarkEntity s = com.starhaven.registry.ModEntities.SKYLARK.create(l);
+            s.moveTo(X + 8.5, y0[0], Z + 8.5, 0, 0);
+            l.addFreshEntity(s);
+            s.setFuel(1000);
+            s.putOxygen(s.oxygenCapacity());
+            ship[0] = s;
+            target = new int[]{X + 11, Z + 8};
+            targetDim = Level.OVERWORLD;
+            p.teleportTo(l, X + 11.5, y0[0], Z + 8.5, 90, 0);
+        }));
+        then(60, () -> arrived() && chunksAround(), () -> onServer(p -> {
+            p.startRiding(ship[0], true);
+            ship[0].command(p, "takeoff");
+        }));
+        then(40, inWorld, () -> {
+            Minecraft.getInstance().setScreen(null);
+            gui(true);
+            camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        });
+        then(20, inWorld, () -> onServer(p -> ship[0].command(p, "land")));
+        for (int i = 0; i < 200; i++) {
+            int tick = i;
+            then(1, inWorld, () -> {
+                var mc = Minecraft.getInstance();
+                if (mc.player != null && mc.player.getVehicle() instanceof SkylarkEntity c) {
+                    SkylarkEntity sv = ship[0];
+                    Starhaven.LOG.info("[docklog] t={} client {} pos {} {} {} yaw {} | server {} pos {} {} {} yaw {} | player yaw {} local={}",
+                        tick, c.state(), String.format("%.3f", c.getX()), String.format("%.3f", c.getY()), String.format("%.3f", c.getZ()),
+                        String.format("%.1f", c.getYRot()), sv.state(), String.format("%.3f", sv.getX()), String.format("%.3f", sv.getY()),
+                        String.format("%.3f", sv.getZ()), String.format("%.1f", sv.getYRot()), String.format("%.1f", mc.player.getYRot()),
+                        c.isControlledByLocalInstance());
+                } else {
+                    Starhaven.LOG.info("[docklog] t={} not riding", tick);
+                }
+                if (tick == 60 || tick == 150) shot("s5_dock_landing_" + tick);
+            });
+        }
+        then(5, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
     /** Stage 5: riding a Skylark through the transit lane (the ship must be visible around you). */
     private void planTransitShots() {
         BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
@@ -1573,7 +1633,8 @@ public final class ClientShots implements ClientModInitializer {
         Object[][] scenes = {
             {"sky_earth_day", 4000L, 0f, -35f, false}, {"sky_earth_sunset", 12300L, -90f, -6f, false},
             {"sky_earth_full_moon", 18000L, 90f, -60f, false}, {"sky_earth_quarter_moon", 2 * 24000L + 15500L, 90f, -40f, false},
-            {"sky_earth_milky_way", 3 * 24000L + 18000L, 180f, -50f, false}, {"sky_earth_rain", 6000L, 0f, -30f, true}};
+            {"sky_earth_milky_way", 3 * 24000L + 18000L, 180f, -50f, false}, {"sky_earth_rain", 6000L, 0f, -30f, true},
+            {"sky_earth_sun_morning", 1500L, -90f, -25f, false}, {"sky_earth_sun_noon", 5000L, -90f, -75f, false}};
         then(60, inWorld, () -> onServer(p -> {
             p.setGameMode(GameType.SPECTATOR);
             p.getInventory().clearContent();

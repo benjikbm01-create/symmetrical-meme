@@ -221,8 +221,28 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     }
 
     private void setState(State state) {
+        State old = state();
         entityData.set(STATE, state.ordinal());
         entityData.set(STATE_TICKS, 0);
+        // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
+        // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
+        // copies drift apart and fight (a shaking camera and lag until a relog).
+        if (old != state && (old == State.FLYING || state == State.FLYING)) syncPilot();
+    }
+
+    /** Sends the ship's exact server position to everyone aboard (applied by a client that is steering it). */
+    private void syncPilot() {
+        if (level().isClientSide()) return;
+        for (Entity e : getPassengers()) {
+            if (e instanceof ServerPlayer p) p.connection.send(new net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket(this));
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        // client: leaving manual flight, the ship stops where the server says - no left-over flight momentum
+        if (key == STATE && level().isClientSide() && state() != State.FLYING) setDeltaMovement(Vec3.ZERO);
     }
 
     @Nullable
@@ -486,7 +506,13 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     private void tickLerp() {
         if (isControlledByLocalInstance()) {
-            lerpSteps = 0;   // the pilot's own client moves the ship in manual flight
+            // the pilot's own client moves the ship in manual flight - but first take the server's last position
+            // (sent just before it handed over control, e.g. the lift-off), so both start from the same place
+            if (lerpSteps > 0) {
+                setPos(lerpX, lerpY, lerpZ);
+                setYRot(lerpYRot);
+            }
+            lerpSteps = 0;
             return;
         }
         if (lerpSteps <= 0) return;
@@ -654,8 +680,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 }
                 dockedAt = -1;
                 stillTicks = 0;
-                setState(State.FLYING);
                 setPos(getX(), getY() + 0.6, getZ());
+                setState(State.FLYING);   // (after the lift, so the hand-over carries the lifted position)
                 level.playSound(null, blockPosition(), ModSounds.LAUNCH_IGNITION, SoundSource.NEUTRAL, 1.2f, 1.3f);
                 player.displayClientMessage(Component.translatable("message.starhaven.flight_started").withStyle(ChatFormatting.AQUA), true);
                 Hints.show(player, "local_flight");
