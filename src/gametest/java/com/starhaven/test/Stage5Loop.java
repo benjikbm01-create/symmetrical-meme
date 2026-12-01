@@ -65,10 +65,10 @@ final class Stage5Loop {
             force(o, YARD, 2, forced);
             for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++) o.setBlockAndUpdate(YARD.offset(x, -1, z), Blocks.SMOOTH_STONE.defaultBlockState());
             for (int x = -12; x <= 12; x++) for (int y = 0; y < 10; y++) for (int z = -12; z <= 12; z++) o.setBlockAndUpdate(YARD.offset(x, y, z), Blocks.AIR.defaultBlockState());
-            BlockPos relay = YARD.offset(-8, 0, -8), array = YARD.offset(-8, 0, -4);
+            BlockPos relay = YARD.offset(-8, 0, -8), array = YARD.offset(-8, 0, -5);
             o.setBlockAndUpdate(relay, ModBlocks.DEEP_SPACE_RELAY.defaultBlockState());
             o.setBlockAndUpdate(array, ModBlocks.INTERSTELLAR_NAV_ARRAY.defaultBlockState());
-            for (int i = 0; i < 4; i++) {   // one grid: the banks touch each other and both machines
+            for (int i = 0; i < 4; i++) {   // one grid: the banks touch each other, the relay (z -8) and the array (z -5)
                 BlockPos b = YARD.offset(-7, 0, -8 + i);
                 o.setBlockAndUpdate(b, ModBlocks.BATTERY_BANK.defaultBlockState());
                 ((BatteryBlockEntity) o.getBlockEntity(b)).setStored(BatteryBlockEntity.BANK_CAPACITY);
@@ -80,7 +80,7 @@ final class Stage5Loop {
         });
         t.await("  ... the relay aligns (server-wide)", () -> SpaceData.get(t.server).relayAligned(), DeepSpaceRelay.ticks() + 600, () ->
             t.note("relay status: " + ((DeepSpaceRelay) saturn().getBlockEntity(YARD.offset(-8, 0, -8))).statusLine().getString()));
-        t.await("  ... the array charts the route to Halcyon", () -> saturn().getBlockEntity(YARD.offset(-8, 0, -4)) instanceof InterstellarNavArray a
+        t.await("  ... the array charts the route to Halcyon", () -> saturn().getBlockEntity(YARD.offset(-8, 0, -5)) instanceof InterstellarNavArray a
             && a.statusKey().equals("charted"), InterstellarNavArray.ticks() + 600, () -> {});
 
         t.run("the pilot visits the array and learns the route", () -> {

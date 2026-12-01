@@ -444,4 +444,24 @@ public final class Stage5GameTests implements FabricGameTest {
         check(com.starhaven.registry.ModItems.SPACE_RATION.components().has(net.minecraft.core.component.DataComponents.FOOD), "rations are food");
         h.succeed();
     }
+
+    /** Battery Banks (and the other Stage 3 power blocks) conduct: a row of banks is one grid. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void batteryBanksInARowFormOneGrid(GameTestHelper h) {
+        for (String id : new String[]{"battery_bank", "fuel_cell_generator", "water_extractor", "atmospheric_processor"}) {
+            var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.starhaven.Starhaven.id(id));
+            check(block.defaultBlockState().is(com.starhaven.registry.ModTags.POWER_CONDUCTORS), id + " conducts");
+        }
+        net.minecraft.core.BlockPos m = new net.minecraft.core.BlockPos(1, 1, 1);
+        h.setBlock(m, com.starhaven.registry.ModBlocks.ARC_FURNACE);
+        for (int i = 1; i <= 3; i++) {
+            h.setBlock(m.east(i), com.starhaven.registry.ModBlocks.BATTERY_BANK);
+            ((com.starhaven.machine.BatteryBlockEntity) h.getBlockEntity(m.east(i))).setStored(1000);
+        }
+        h.runAfterDelay(5, () -> {
+            var grid = com.starhaven.power.PowerGrids.of(h.getLevel()).gridAt(h.getLevel(), h.absolutePos(m));
+            check(grid.capacity() == 3 * com.starhaven.machine.BatteryBlockEntity.BANK_CAPACITY, "three banks in one grid: " + grid.capacity());
+            h.succeed();
+        });
+    }
 }

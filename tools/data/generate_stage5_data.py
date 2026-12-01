@@ -407,6 +407,10 @@ def main():
     for b in TOP_SIDE:
         simple(b, top_side=True)
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'power_conductors.json'), [f'starhaven:{m}' for m in MACHINES])
+    # Stage 5 fix: the Stage 3 power blocks were never conductors, so a row of Battery Banks (or a bank beside a fuel
+    # cell) did not form one grid; every other power block conducts
+    add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'power_conductors.json'),
+            ['starhaven:battery_bank', 'starhaven:fuel_cell_generator', 'starhaven:water_extractor', 'starhaven:atmospheric_processor'])
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'oxygen_conductors.json'), [f'starhaven:{m}' for m in OXYGEN_CONDUCTORS])
     add_tag(os.path.join(DATA, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),
             [f'starhaven:{m}' for m in MACHINES + SIMPLE + FACING_SIMPLE + TOP_SIDE])
