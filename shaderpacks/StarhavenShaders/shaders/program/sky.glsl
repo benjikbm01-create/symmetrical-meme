@@ -59,7 +59,8 @@ void main() {
     }
 #endif
 
-    outColor = vec4(skyToScene(c.rgb), c.a);
+    // plain scale (no tone-curve expansion): the final pass shows sky pixels without the tone curve
+    outColor = vec4(displayToScene(c.rgb, 1.0), c.a);
 }
 
 #endif

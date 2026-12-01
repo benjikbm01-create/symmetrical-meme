@@ -27,9 +27,13 @@ void main() {
     c += texture(colortex3, texcoord).rgb * 0.55 * BLOOM_STRENGTH;
 #endif
     c *= sceneExposure();
-    c = toneCurve(c);
+    // Sky pixels skip the tone curve and saturate per channel exactly like the game's own 8-bit framebuffer, so
+    // Starhaven's sky (dome, additive sun glow and rays, stars) looks as it does without shaders: a wide glow quad over
+    // a bright blue sky does not turn into a pale halo.
+    bool sky = texture(depthtex0, texcoord).r >= 1.0;
+    c = sky ? min(c, vec3(1.0)) : toneCurve(c);
     // the world's colour grade; Starhaven's skies keep (almost) the colours the mod draws
-    float gradeAmount = texture(depthtex0, texcoord).r >= 1.0 ? 0.25 : 1.0;
+    float gradeAmount = sky ? 0.25 : 1.0;
     c *= mix(vec3(1.0), PF.grade, gradeAmount);
 
     vec3 d = toDisplay(c);

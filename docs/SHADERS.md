@@ -78,8 +78,10 @@ folder.
 - *Water Clarity* — how far you see under and through water.
 
 **Sky**
-- *Celestial Glow* / *Strength* — lets the brightest sky points (sun cores, lit planet limbs) bloom softly. Starhaven
-  draws every sky itself; the pack passes that geometry through and shows it as the mod draws it.
+- *Celestial Glow* / *Strength* — lets the sun core (and anything else in the sky that ends up brighter than white)
+  feed a soft, small bloom. Starhaven draws every sky itself, the Overworld's included since Stage 5; the pack passes
+  that geometry through unchanged and shows it as the mod draws it (sky pixels skip the tone curve and saturate per
+  channel like the game's own framebuffer).
 
 **Camera**
 - *Exposure* — overall brightness multiplier.
@@ -98,7 +100,7 @@ density, exposure, underwater colour/density, colour grade, saturation, block-li
 
 | Dimension | Look |
 |---|---|
-| `minecraft:overworld` (and any unknown dimension) | warm sun, blue sky light, light haze, smooth sky gradient |
+| `minecraft:overworld` (and any unknown dimension) | warm sun, blue sky light, light haze; Starhaven's Overworld sky (Stage 5) passes through, the pack's own gradient only replaces the vanilla sky dome when Starhaven's is turned off (`client.overworld_sky=0`) |
 | `minecraft:the_nether`, `minecraft:the_end` | no sun; red / violet ambient and fog |
 | `starhaven:moon` | crisp vacuum: hard white sun, deep shadows, earthshine at night, no haze |
 | `starhaven:mars` | dusty butterscotch haze, soft shadows, blue-tinted sunsets |
@@ -124,7 +126,8 @@ fails if a Starhaven dimension in `src/main/resources/data/starhaven/dimension/`
   add waves and reflections; sky programs pass Starhaven's celestial geometry through; unlit programs handle lines,
   clouds, weather, beams, glint and cracks.
 - `colortex0` holds HDR light **gamma-encoded**, so alpha and additive blending (Starhaven's layered skies, glass,
-  water) behave as without shaders.
+  water) behave as without shaders. Sky geometry is written as a plain scale of its display colour; `final` shows
+  sky pixels with a per-channel clamp instead of the tone curve, exactly like an 8-bit framebuffer.
 - `composite`: screen-space water reflections, atmospheric fog and scattering, the game's fog, underwater fog,
   light shafts. `composite1/2`: bloom bright pass and a soft mip-level gather. `final`: exposure, tone curve (linear
   up to a knee, then a smooth shoulder), world grade, saturation/vibrance/contrast, vignette, dithering.
@@ -132,13 +135,16 @@ fails if a Starhaven dimension in `src/main/resources/data/starhaven/dimension/`
   geometry shaders, no GLSL extensions (`package_shaderpack.py` refuses them).
 
 ## Known limitations
-- **Vanilla overworld clouds do not render** with the pack in the tested setup (Iris 1.8.14 + Sodium 0.8.13): the
+- **Vanilla overworld clouds do not render** with the pack in the tested setup (Iris 1.8.14 + Sodium 0.8.13, also on the
+  Stage 5 build with Starhaven's Overworld sky): the
   `gbuffers_clouds` program is created (Iris logs that the cloud shader has no `ModelViewMat`/`ProjMat` uniform) but
   draws nothing, with either a compatibility or a core-style vertex shader. Starhaven's own high clouds on other worlds
   are part of its sky and are unaffected. Not solved in this release.
-- **Overworld horizon band:** below roughly 20° of elevation the overworld sky shows a pale, fog-coloured band with a
-  visible upper edge, and very distant fully fogged hills show as pale silhouettes against it. Filling it from the
-  composite pass did not change it; cause not found.
+- **Overworld horizon band:** with Starhaven's Stage 5 Overworld sky the pale haze band near the horizon is part of
+  the mod's own sky (it shows the same without shaders), so it is no longer a pack issue. Very distant fully fogged
+  hills can still show as faint pale silhouettes against it.
+- At dusk the faint night-only galactic band of the Overworld sky can be a little more visible with the pack than
+  without (the pack draws sky layers without the vanilla alpha test).
 - Translucent surfaces do not get the pack's atmospheric haze separately from what lies behind them.
 - Screen-space reflections only reflect what is on screen (edges fade out); the sky reflection is stylized, not the
   real sky texture.
@@ -177,6 +183,12 @@ Recorded here because this pack is a separate deliverable; *TODO for the integra
 Starhaven Shaders* entry to `docs/TESTING.md` pointing at this section.
 
 ### What ran for real (2026-12-01)
+Second session (sun fix): the same setup on the **Stage 5 build** (`claude/bold-maxwell-qebtye` merged, JAR
+`starhaven-0.5.0-stage5.jar` rebuilt): all scenes below were re-shot, the Overworld now with Starhaven's own sky; no
+shader error in Overworld, Moon, Mars, Venus, Europa, Earth orbit and Halcyon orbit in Low/Balanced/Ultra. The release
+zip is byte-identical to the zip that was installed for that session. The first session (below) used the
+0.4.0-stage4 JAR.
+
 Environment: Linux sandbox, **no GPU**: Xvfb + Mesa **llvmpipe** (LLVM 20.1.2), which reports *OpenGL 4.5 (Core
 Profile) Mesa 25.2.8*. Production client (`./gradlew prodClientShaders`, Fabric Loader 0.19.2, Fabric API
 0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1, the built Starhaven 0.4.0-stage4 JAR) on a copy of the `compat` test
@@ -198,10 +210,31 @@ presets were switched by writing Iris' option file and reloading the pack (R), *
   bugs found and fixed on the way: sky layers were blown out (per-channel inverse tone mapping of pale texels) and the
   galactic band was cut ragged by Iris' default alpha test on sky programs.
 
+### Fix: Overworld sun (0.5.0, after the Stage 5 Overworld sky)
+Report: with the pack the midday sun showed a large pale disc with a hard edge and long, strong white rays; without it,
+a small core with short soft rays. Reproduced on the Stage 5 build (merged `claude/bold-maxwell-qebtye`, JAR rebuilt,
+`./gradlew prodClientShaders`, Overworld, `/time set 6000`, looking straight at the sun). On llvmpipe the shot showed
+a sun much brighter and wider than the mod draws it (`overworld_sun_before_fix.jpg`): no hard edge was visible there,
+but the cause of both symptoms was clear in the code:
+- sky texels were expanded through an inverse tone curve (and the near-white sun-glow texels got an extra
+  "celestial glow" boost), so the 30° sun-glow quad and the rays came out up to ~1.6× brighter than drawn;
+- the game draws into an 8-bit framebuffer that clamps per channel, so the glow quad over a bright blue sky mostly
+  vanishes; the pack's 16-bit buffer did not clamp, so the whole quad showed as a pale disc (its edge is where the
+  glow texture runs out) and the tone curve turned it grey-white;
+- the bloom bright pass took every sky pixel above a low threshold.
+
+Fixed: sky geometry is now a plain scale of its display colour (no expansion, no per-texel boost); `final` shows sky
+pixels with a per-channel clamp instead of the tone curve; only the sun core (sky pixels over white) feeds the bloom,
+scaled by *Celestial Glow*. After the fix the sun matches the shader-less look in Low, Balanced and Ultra
+(`overworld_sun_compare.jpg`), and the other skies were re-shot unchanged or closer to the mod's look
+(`*_compare.jpg`, all retaken on the Stage 5 build). The hard edge itself was not seen on llvmpipe, so it is fixed by
+cause, not confirmed on the reporter's GPU.
+
 ### Screenshots (`docs/screenshots/stage5_shaders/`)
 Comparable shots, same position and time, shaders off / Low / Balanced / Ultra, 1280×720:
 `<scene>_compare.jpg` (2×2 grid) and `<scene>_off|low|balanced|ultra.jpg` for
-- `overworld` (morning, savanna and river),
+- `overworld` (morning, savanna and river), `overworld_sun` (midday, looking at the sun), `overworld_sunset`
+  (dusk, Moon rising), `overworld_sun_before_fix.jpg` (the sun before the fix),
 - `moon` (Earth in the sky over the regolith),
 - `mars` (dusty butterscotch morning, Phobos),
 - `venus` (amber haze),
@@ -222,6 +255,8 @@ plus `other_dimensions_ultra.jpg` (one Ultra frame from each other dimension vis
 - Cockpit glass of the ships (Skylark/Kestrel/Wayfarer) and the Selkie submersible were not looked through with the
   pack; habitat glass was (it stays clear).
 - Dedicated servers are unaffected by design (the pack is client-only); not separately tested.
-- The Stage 5 worlds (Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar) and Stage 5's own overworld sky profile
-  arrived with the merge of the Stage 5 branch after the in-game tests; their pack profiles are mapped and lint-checked
-  but were **not** seen in game with the pack. The in-game tests used the 0.4.0-stage4 JAR.
+- Stage 5 worlds: Halcyon orbit was opened with the pack (all three presets, no errors,
+  `halcyon_orbit_ultra.jpg`); Viridia's pipeline was created without errors (Low) but the software-rendered client fell
+  far behind while generating the world and the preset run there was abandoned; **Neridia, Aetheris and Vulkar were not
+  opened with the pack** (profiles mapped and lint-checked only).
+- Overworld clouds: still not drawn with the pack on the Stage 5 build (see *Known limitations*).
