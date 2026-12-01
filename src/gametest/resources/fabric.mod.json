@@ -16,7 +16,8 @@
       "com.starhaven.test.HalcyonGameTests",
       "com.starhaven.test.HalcyonCreatureGameTests",
       "com.starhaven.test.CreatureGameTests",
-      "com.starhaven.test.OreGameTests"
+      "com.starhaven.test.OreGameTests",
+      "com.starhaven.test.OdysseyGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

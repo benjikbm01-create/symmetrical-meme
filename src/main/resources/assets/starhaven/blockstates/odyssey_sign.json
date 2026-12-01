@@ -1,0 +1,274 @@
+{
+  "variants": {
+    "facing=north,room=bridge": {
+      "model": "starhaven:block/odyssey_sign_bridge"
+    },
+    "facing=east,room=bridge": {
+      "model": "starhaven:block/odyssey_sign_bridge",
+      "y": 90
+    },
+    "facing=south,room=bridge": {
+      "model": "starhaven:block/odyssey_sign_bridge",
+      "y": 180
+    },
+    "facing=west,room=bridge": {
+      "model": "starhaven:block/odyssey_sign_bridge",
+      "y": 270
+    },
+    "facing=north,room=navigation": {
+      "model": "starhaven:block/odyssey_sign_navigation"
+    },
+    "facing=east,room=navigation": {
+      "model": "starhaven:block/odyssey_sign_navigation",
+      "y": 90
+    },
+    "facing=south,room=navigation": {
+      "model": "starhaven:block/odyssey_sign_navigation",
+      "y": 180
+    },
+    "facing=west,room=navigation": {
+      "model": "starhaven:block/odyssey_sign_navigation",
+      "y": 270
+    },
+    "facing=north,room=comms": {
+      "model": "starhaven:block/odyssey_sign_comms"
+    },
+    "facing=east,room=comms": {
+      "model": "starhaven:block/odyssey_sign_comms",
+      "y": 90
+    },
+    "facing=south,room=comms": {
+      "model": "starhaven:block/odyssey_sign_comms",
+      "y": 180
+    },
+    "facing=west,room=comms": {
+      "model": "starhaven:block/odyssey_sign_comms",
+      "y": 270
+    },
+    "facing=north,room=lab": {
+      "model": "starhaven:block/odyssey_sign_lab"
+    },
+    "facing=east,room=lab": {
+      "model": "starhaven:block/odyssey_sign_lab",
+      "y": 90
+    },
+    "facing=south,room=lab": {
+      "model": "starhaven:block/odyssey_sign_lab",
+      "y": 180
+    },
+    "facing=west,room=lab": {
+      "model": "starhaven:block/odyssey_sign_lab",
+      "y": 270
+    },
+    "facing=north,room=medical": {
+      "model": "starhaven:block/odyssey_sign_medical"
+    },
+    "facing=east,room=medical": {
+      "model": "starhaven:block/odyssey_sign_medical",
+      "y": 90
+    },
+    "facing=south,room=medical": {
+      "model": "starhaven:block/odyssey_sign_medical",
+      "y": 180
+    },
+    "facing=west,room=medical": {
+      "model": "starhaven:block/odyssey_sign_medical",
+      "y": 270
+    },
+    "facing=north,room=quarters": {
+      "model": "starhaven:block/odyssey_sign_quarters"
+    },
+    "facing=east,room=quarters": {
+      "model": "starhaven:block/odyssey_sign_quarters",
+      "y": 90
+    },
+    "facing=south,room=quarters": {
+      "model": "starhaven:block/odyssey_sign_quarters",
+      "y": 180
+    },
+    "facing=west,room=quarters": {
+      "model": "starhaven:block/odyssey_sign_quarters",
+      "y": 270
+    },
+    "facing=north,room=galley": {
+      "model": "starhaven:block/odyssey_sign_galley"
+    },
+    "facing=east,room=galley": {
+      "model": "starhaven:block/odyssey_sign_galley",
+      "y": 90
+    },
+    "facing=south,room=galley": {
+      "model": "starhaven:block/odyssey_sign_galley",
+      "y": 180
+    },
+    "facing=west,room=galley": {
+      "model": "starhaven:block/odyssey_sign_galley",
+      "y": 270
+    },
+    "facing=north,room=observation": {
+      "model": "starhaven:block/odyssey_sign_observation"
+    },
+    "facing=east,room=observation": {
+      "model": "starhaven:block/odyssey_sign_observation",
+      "y": 90
+    },
+    "facing=south,room=observation": {
+      "model": "starhaven:block/odyssey_sign_observation",
+      "y": 180
+    },
+    "facing=west,room=observation": {
+      "model": "starhaven:block/odyssey_sign_observation",
+      "y": 270
+    },
+    "facing=north,room=engineering": {
+      "model": "starhaven:block/odyssey_sign_engineering"
+    },
+    "facing=east,room=engineering": {
+      "model": "starhaven:block/odyssey_sign_engineering",
+      "y": 90
+    },
+    "facing=south,room=engineering": {
+      "model": "starhaven:block/odyssey_sign_engineering",
+      "y": 180
+    },
+    "facing=west,room=engineering": {
+      "model": "starhaven:block/odyssey_sign_engineering",
+      "y": 270
+    },
+    "facing=north,room=reactor": {
+      "model": "starhaven:block/odyssey_sign_reactor"
+    },
+    "facing=east,room=reactor": {
+      "model": "starhaven:block/odyssey_sign_reactor",
+      "y": 90
+    },
+    "facing=south,room=reactor": {
+      "model": "starhaven:block/odyssey_sign_reactor",
+      "y": 180
+    },
+    "facing=west,room=reactor": {
+      "model": "starhaven:block/odyssey_sign_reactor",
+      "y": 270
+    },
+    "facing=north,room=life_support": {
+      "model": "starhaven:block/odyssey_sign_life_support"
+    },
+    "facing=east,room=life_support": {
+      "model": "starhaven:block/odyssey_sign_life_support",
+      "y": 90
+    },
+    "facing=south,room=life_support": {
+      "model": "starhaven:block/odyssey_sign_life_support",
+      "y": 180
+    },
+    "facing=west,room=life_support": {
+      "model": "starhaven:block/odyssey_sign_life_support",
+      "y": 270
+    },
+    "facing=north,room=fuel": {
+      "model": "starhaven:block/odyssey_sign_fuel"
+    },
+    "facing=east,room=fuel": {
+      "model": "starhaven:block/odyssey_sign_fuel",
+      "y": 90
+    },
+    "facing=south,room=fuel": {
+      "model": "starhaven:block/odyssey_sign_fuel",
+      "y": 180
+    },
+    "facing=west,room=fuel": {
+      "model": "starhaven:block/odyssey_sign_fuel",
+      "y": 270
+    },
+    "facing=north,room=cargo": {
+      "model": "starhaven:block/odyssey_sign_cargo"
+    },
+    "facing=east,room=cargo": {
+      "model": "starhaven:block/odyssey_sign_cargo",
+      "y": 90
+    },
+    "facing=south,room=cargo": {
+      "model": "starhaven:block/odyssey_sign_cargo",
+      "y": 180
+    },
+    "facing=west,room=cargo": {
+      "model": "starhaven:block/odyssey_sign_cargo",
+      "y": 270
+    },
+    "facing=north,room=workshop": {
+      "model": "starhaven:block/odyssey_sign_workshop"
+    },
+    "facing=east,room=workshop": {
+      "model": "starhaven:block/odyssey_sign_workshop",
+      "y": 90
+    },
+    "facing=south,room=workshop": {
+      "model": "starhaven:block/odyssey_sign_workshop",
+      "y": 180
+    },
+    "facing=west,room=workshop": {
+      "model": "starhaven:block/odyssey_sign_workshop",
+      "y": 270
+    },
+    "facing=north,room=hydroponics": {
+      "model": "starhaven:block/odyssey_sign_hydroponics"
+    },
+    "facing=east,room=hydroponics": {
+      "model": "starhaven:block/odyssey_sign_hydroponics",
+      "y": 90
+    },
+    "facing=south,room=hydroponics": {
+      "model": "starhaven:block/odyssey_sign_hydroponics",
+      "y": 180
+    },
+    "facing=west,room=hydroponics": {
+      "model": "starhaven:block/odyssey_sign_hydroponics",
+      "y": 270
+    },
+    "facing=north,room=hangar": {
+      "model": "starhaven:block/odyssey_sign_hangar"
+    },
+    "facing=east,room=hangar": {
+      "model": "starhaven:block/odyssey_sign_hangar",
+      "y": 90
+    },
+    "facing=south,room=hangar": {
+      "model": "starhaven:block/odyssey_sign_hangar",
+      "y": 180
+    },
+    "facing=west,room=hangar": {
+      "model": "starhaven:block/odyssey_sign_hangar",
+      "y": 270
+    },
+    "facing=north,room=airlock": {
+      "model": "starhaven:block/odyssey_sign_airlock"
+    },
+    "facing=east,room=airlock": {
+      "model": "starhaven:block/odyssey_sign_airlock",
+      "y": 90
+    },
+    "facing=south,room=airlock": {
+      "model": "starhaven:block/odyssey_sign_airlock",
+      "y": 180
+    },
+    "facing=west,room=airlock": {
+      "model": "starhaven:block/odyssey_sign_airlock",
+      "y": 270
+    },
+    "facing=north,room=elevator": {
+      "model": "starhaven:block/odyssey_sign_elevator"
+    },
+    "facing=east,room=elevator": {
+      "model": "starhaven:block/odyssey_sign_elevator",
+      "y": 90
+    },
+    "facing=south,room=elevator": {
+      "model": "starhaven:block/odyssey_sign_elevator",
+      "y": 180
+    },
+    "facing=west,room=elevator": {
+      "model": "starhaven:block/odyssey_sign_elevator",
+      "y": 270
+    }
+  }
+}

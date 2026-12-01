@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "particle": "starhaven:block/odyssey_hangar_field",
+    "all": "starhaven:block/odyssey_hangar_field"
+  }
+}

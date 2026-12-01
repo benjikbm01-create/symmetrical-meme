@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,arrow=up": {
+      "model": "starhaven:block/odyssey_arrow_sign_up"
+    },
+    "facing=east,arrow=up": {
+      "model": "starhaven:block/odyssey_arrow_sign_up",
+      "y": 90
+    },
+    "facing=south,arrow=up": {
+      "model": "starhaven:block/odyssey_arrow_sign_up",
+      "y": 180
+    },
+    "facing=west,arrow=up": {
+      "model": "starhaven:block/odyssey_arrow_sign_up",
+      "y": 270
+    },
+    "facing=north,arrow=right": {
+      "model": "starhaven:block/odyssey_arrow_sign_right"
+    },
+    "facing=east,arrow=right": {
+      "model": "starhaven:block/odyssey_arrow_sign_right",
+      "y": 90
+    },
+    "facing=south,arrow=right": {
+      "model": "starhaven:block/odyssey_arrow_sign_right",
+      "y": 180
+    },
+    "facing=west,arrow=right": {
+      "model": "starhaven:block/odyssey_arrow_sign_right",
+      "y": 270
+    },
+    "facing=north,arrow=down": {
+      "model": "starhaven:block/odyssey_arrow_sign_down"
+    },
+    "facing=east,arrow=down": {
+      "model": "starhaven:block/odyssey_arrow_sign_down",
+      "y": 90
+    },
+    "facing=south,arrow=down": {
+      "model": "starhaven:block/odyssey_arrow_sign_down",
+      "y": 180
+    },
+    "facing=west,arrow=down": {
+      "model": "starhaven:block/odyssey_arrow_sign_down",
+      "y": 270
+    },
+    "facing=north,arrow=left": {
+      "model": "starhaven:block/odyssey_arrow_sign_left"
+    },
+    "facing=east,arrow=left": {
+      "model": "starhaven:block/odyssey_arrow_sign_left",
+      "y": 90
+    },
+    "facing=south,arrow=left": {
+      "model": "starhaven:block/odyssey_arrow_sign_left",
+      "y": 180
+    },
+    "facing=west,arrow=left": {
+      "model": "starhaven:block/odyssey_arrow_sign_left",
+      "y": 270
+    }
+  }
+}

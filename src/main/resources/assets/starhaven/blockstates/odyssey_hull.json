@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "style=panel": {
+      "model": "starhaven:block/odyssey_hull_panel"
+    },
+    "style=trim": {
+      "model": "starhaven:block/odyssey_hull_trim"
+    },
+    "style=rib": {
+      "model": "starhaven:block/odyssey_hull_rib"
+    },
+    "style=dark": {
+      "model": "starhaven:block/odyssey_hull_dark"
+    },
+    "style=vent": {
+      "model": "starhaven:block/odyssey_hull_vent"
+    },
+    "style=ceiling": {
+      "model": "starhaven:block/odyssey_hull_ceiling"
+    },
+    "style=window_frame": {
+      "model": "starhaven:block/odyssey_hull_window_frame"
+    },
+    "style=light": {
+      "model": "starhaven:block/odyssey_hull_light"
+    }
+  }
+}

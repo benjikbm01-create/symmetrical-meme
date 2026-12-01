@@ -48,6 +48,7 @@ public final class StarhavenClient implements ClientModInitializer {
         FabricatorBlock.openScreen = pos -> Minecraft.getInstance().setScreen(new FabricatorScreen(pos));
         PdaItem.openScreen = () -> Minecraft.getInstance().setScreen(new PdaScreen());
         HabitatBuilderItem.openPicker = () -> Minecraft.getInstance().setScreen(new ModulePickerScreen());
+        com.starhaven.client.odyssey.OdysseyClient.init();
 
         MenuScreens.register(ModMenus.REFINERY, RefineryScreen::new);
         MenuScreens.register(ModMenus.OXYGEN_GENERATOR, OxygenGeneratorScreen::new);
