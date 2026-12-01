@@ -70,7 +70,7 @@ public final class ObsidianTerrain {
     }
 
     static double home(double x, double z, double h, double level, double radius) {
-        double k = smooth(1 - Math.sqrt(x * x + z * z) / radius);
+        double k = smooth(1 - Math.max(0, Math.sqrt(x * x + z * z) - 20) / radius);   // flat within 20 blocks, then easing out
         return Mth.lerp(k, h, level);
     }
 

@@ -213,7 +213,7 @@ def worlds():
                 cond(biome_is('ferrus_iron_mountains'), block(R + 'ironstone')))))),
     )
     h = height('ferrus')
-    final = {'type': 'minecraft:min', 'argument1': solid(h), 'argument2': caverns('ferrus_cave', 34, 66)}
+    final = {'type': 'minecraft:min', 'argument1': solid(h), 'argument2': caverns('ferrus_cave', 34, 66, 0.34)}
     write('worldgen/noise_settings/ferrus.json', settings(final, solid(h), R + 'ferrus_rock', ferrus_rule,
                                                           continents=noise('ferrus_b'), vegetation=noise('ferrus_c')))
     ore('ferrite_vein', 6, [(R + 'ferrus_rock', R + 'ferrite_ore')], 9, -60, 40)

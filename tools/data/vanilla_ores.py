@@ -2,7 +2,7 @@
 (generate_mars_data.py, generate_stage4_worlds.py, generate_stage5_worlds.py), by generate_ore_data.py (blocks'
 loot, tags, recipes, text and the Moon's features) and by tools/art/generate_textures_ores.py (textures).
 
-Each world has one to three ore blocks (three only on Infernum) set in its own host stone that drop the ordinary vanilla item. Ids are
+Each world has one to three ore blocks (three only on the industrial worlds Ferrus and Infernum) set in its own host stone that drop the ordinary vanilla item. Ids are
 <prefix>_<mineral>_ore and are a contract (never rename). The Java side (com.starhaven.world.WorldOres) lists the
 same ids in the same order; GameTest OreGameTests checks that both agree with the datapack.
 

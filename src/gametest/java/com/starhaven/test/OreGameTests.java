@@ -67,7 +67,10 @@ public final class OreGameTests implements FabricGameTest {
         "moon_iron_ore", "moon_copper_ore", "mars_copper_ore", "mars_redstone_ore", "mercury_gold_ore", "mercury_iron_ore",
         "venus_gold_ore", "venus_redstone_ore", "asteroid_diamond_ore", "asteroid_gold_ore", "europa_lapis_ore",
         "europa_copper_ore", "titan_coal_ore", "enceladus_emerald_ore", "viridia_coal_ore", "viridia_emerald_ore",
-        "neridia_lapis_ore", "neridia_copper_ore", "aetheris_diamond_ore", "vulkar_gold_ore", "vulkar_redstone_ore");
+        "neridia_lapis_ore", "neridia_copper_ore", "aetheris_diamond_ore", "vulkar_gold_ore", "vulkar_redstone_ore",
+        // Stage 6F: Obsidian
+        "ferrus_iron_ore", "ferrus_copper_ore", "ferrus_gold_ore", "tempest_redstone_ore", "tempest_copper_ore",
+        "infernum_gold_ore", "infernum_diamond_ore", "infernum_redstone_ore");
 
     /** Every biome of each world (from the world generators). */
     static final Map<String, List<String>> BIOMES = Map.ofEntries(
@@ -82,7 +85,11 @@ public final class OreGameTests implements FabricGameTest {
         Map.entry("viridia", List.of("viridia_jungle", "viridia_spore_hollows", "viridia_highlands")),
         Map.entry("neridia", List.of("neridia_isles", "neridia_reefs", "neridia_deep")),
         Map.entry("aetheris", List.of("aetheris_skyreach", "aetheris_crystal_drifts")),
-        Map.entry("vulkar", List.of("vulkar_basalt_plains", "vulkar_ash_wastes")));
+        Map.entry("vulkar", List.of("vulkar_basalt_plains", "vulkar_ash_wastes")),
+        // Stage 6F: Obsidian
+        Map.entry("ferrus", List.of("ferrus_rust_dunes", "ferrus_iron_mountains", "ferrus_dark_plains")),
+        Map.entry("tempest", List.of("tempest_storm_plains", "tempest_highlands", "tempest_valleys")),
+        Map.entry("infernum", List.of("infernum_volcanic_peaks", "infernum_fissure_fields", "infernum_ash_basins")));
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new GameTestAssertException(message);
@@ -100,7 +107,7 @@ public final class OreGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void worldOresRegisteredWithVanillaTiers(GameTestHelper h) {
-        check(WorldOres.ORES.stream().map(Ore::id).toList().equals(EXPECTED), "the 21 world ores in table order: "
+        check(WorldOres.ORES.stream().map(Ore::id).toList().equals(EXPECTED), "the 29 world ores in table order: "
             + WorldOres.ORES.stream().map(Ore::id).toList());
         check(BIOMES.keySet().equals(new HashSet<>(WorldOres.ORES.stream().map(Ore::world).toList())), "every world has ores");
         ItemStack wood = new ItemStack(Items.WOODEN_PICKAXE), stone = new ItemStack(Items.STONE_PICKAXE),
@@ -222,6 +229,10 @@ public final class OreGameTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateNeridia(GameTestHelper h) { world(h, "neridia"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAetheris(GameTestHelper h) { world(h, "aetheris"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateVulkar(GameTestHelper h) { world(h, "vulkar"); }
+    // Stage 6F: Obsidian
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateFerrus(GameTestHelper h) { world(h, "ferrus"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateTempest(GameTestHelper h) { world(h, "tempest"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateInfernum(GameTestHelper h) { world(h, "infernum"); }
 
     private static void world(GameTestHelper h, String world) {
         ServerLevel level = h.getLevel();
@@ -229,7 +240,8 @@ public final class OreGameTests implements FabricGameTest {
         var placedReg = access.registryOrThrow(Registries.PLACED_FEATURE);
         var biomeReg = access.registryOrThrow(Registries.BIOME);
         List<Ore> ores = WorldOres.of(world);
-        check(!ores.isEmpty() && ores.size() <= 2, world + ": one or two ores (" + ores.size() + ")");
+        check(!ores.isEmpty() && ores.size() <= (world.equals("infernum") || world.equals("ferrus") ? 3 : 2),
+            world + ": one or two ores, three on the industrial worlds Ferrus and Infernum (" + ores.size() + ")");
         DensityFunction fd = density(h, world);
         int step = GenerationStep.Decoration.UNDERGROUND_ORES.ordinal();
         StringBuilder log = new StringBuilder(world + ":");

@@ -115,7 +115,7 @@
             "type": "minecraft:add",
             "argument1": {
               "type": "minecraft:add",
-              "argument1": 2.52,
+              "argument1": 2.04,
               "argument2": {
                 "type": "minecraft:mul",
                 "argument1": -6.0,

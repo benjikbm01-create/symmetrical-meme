@@ -121,6 +121,26 @@ loom {
             runDir 'build/orecheck'
             source sourceSets.gametest
         }
+        // ---- Stage 6F: the Obsidian system ----
+        // Generate the Obsidian worlds for real, count what came out, watch natural spawning and try the machines
+        // (fresh world in build/obsidiancheck, port 25731)
+        obsidianCheck {
+            server()
+            name 'Obsidian world check (fresh world in build/obsidiancheck)'
+            vmArg '-Dstarhaven.obsidiancheck=true'
+            runDir 'build/obsidiancheck'
+            source sourceSets.gametest
+        }
+        // Real client screenshots of the Obsidian worlds (own run dir build/obsidianshots with an "obsidian-shots" marker
+        // and a copy of the obsidiancheck world as saves/obsidian)
+        obsidianShots {
+            client()
+            name 'Obsidian client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'obsidian', '--width', '1280', '--height', '720'
+            runDir 'build/obsidianshots'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()
