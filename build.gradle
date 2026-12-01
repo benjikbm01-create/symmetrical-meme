@@ -121,6 +121,14 @@ loom {
             runDir 'build/orecheck'
             source sourceSets.gametest
         }
+        // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)
+        elysianCheck {
+            server()
+            name 'Elysian world check (fresh world in build/elysiancheck)'
+            vmArg '-Dstarhaven.elysiancheck=true'
+            runDir 'build/elysiancheck'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

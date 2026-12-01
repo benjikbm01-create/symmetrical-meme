@@ -22,7 +22,8 @@
       "com.starhaven.test.WorldSelfTest",
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
-      "com.starhaven.test.OreWorldCheck"
+      "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.ElysianWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots"
