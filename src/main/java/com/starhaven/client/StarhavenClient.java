@@ -92,6 +92,7 @@ public final class StarhavenClient implements ClientModInitializer {
         MoonSky.init();
         com.starhaven.client.sky.OrbitSky.init();
         com.starhaven.client.sky.MarsSky.init();
+        com.starhaven.client.sky.OverworldSky.init();
         com.starhaven.client.stage3.Stage3Client.init();
         com.starhaven.client.vehicle.VehicleRenderers.init();
 

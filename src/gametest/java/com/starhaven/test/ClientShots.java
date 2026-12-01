@@ -74,6 +74,7 @@ public final class ClientShots implements ClientModInitializer {
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
         if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
@@ -979,6 +980,43 @@ public final class ClientShots implements ClientModInitializer {
     }
 
     /** Every destination's sky at chosen times and directions (fast iteration on the celestial renderer). */
+    /** Stage 5 Overworld sky: day, sunset, a full and a quarter moon, the Milky Way, and rain. */
+    private void planEarthSky() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var E = Level.OVERWORLD;
+        Object[][] scenes = {
+            {"sky_earth_day", 4000L, 0f, -35f, false}, {"sky_earth_sunset", 12300L, -90f, -6f, false},
+            {"sky_earth_full_moon", 18000L, 90f, -60f, false}, {"sky_earth_quarter_moon", 2 * 24000L + 15500L, 90f, -40f, false},
+            {"sky_earth_milky_way", 3 * 24000L + 18000L, 180f, -50f, false}, {"sky_earth_rain", 6000L, 0f, -30f, true}};
+        then(60, inWorld, () -> onServer(p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.getInventory().clearContent();
+        }));
+        then(20, inWorld, () -> gui(false));
+        for (Object[] sc : scenes) {
+            then(5, inWorld, () -> {
+                target = new int[]{0, 0};
+                targetDim = E;
+                onServer(p -> {
+                    p.server.overworld().setDayTime((long) sc[1]);
+                    if ((boolean) sc[4]) p.server.overworld().setWeatherParameters(0, 6000, true, false);
+                    else p.server.overworld().setWeatherParameters(6000, 0, false, false);
+                    ServerLevel l = p.server.overworld();
+                    int y = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0) + 4;
+                    p.teleportTo(l, 0.5, y, 0.5, (float) sc[2], (float) sc[3]);
+                });
+            });
+            then(80, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot((float) sc[2]);
+                pl.setXRot((float) sc[3]);
+            });
+            then(10, inWorld, () -> shot((String) sc[0]));
+        }
+        then(5, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
     private void planSky() {
         BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
             && Minecraft.getInstance().getSingleplayerServer() != null;

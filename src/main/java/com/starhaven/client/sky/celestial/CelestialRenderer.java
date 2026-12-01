@@ -71,6 +71,9 @@ public final class CelestialRenderer {
 
     // ================================================================== frame
 
+    /** Vanilla's moon phase (0 = full … 4 = new) for the "lunar" anchor, read once a frame. */
+    private static int moonPhase;
+
     public static void render(String profileName, WorldRenderContext ctx, Conditions cond) {
         SkyProfile p = SkyProfiles.get(profileName);
         if (p == null) return;
@@ -86,6 +89,7 @@ public final class CelestialRenderer {
         long day = level.getDayTime() / 24000L;
         SkyQuality q = SkyQuality.get();
 
+        moonPhase = level.getMoonPhase();
         skyRotation(p, tod, day, skyRot);
         sun.set(0, 1, 0);
         skyRot.transform(sun);
@@ -331,6 +335,14 @@ public final class CelestialRenderer {
                     .rotateX((float) Math.toRadians(angle));
                 out.set(0, 1, 0);
                 tmpQ.transform(out);
+            }
+            case "lunar" -> {
+                // Earth's Moon over the Overworld: on the Sun's path, opposite it at full moon and 45° closer each
+                // night (vanilla's 8 phases), so the lit sphere shows exactly the phase the game uses
+                tmpQ.identity().rotateX((float) Math.toRadians(180 + moonPhase * 45 + b.phase()));
+                out.set(0, 1, 0);
+                tmpQ.transform(out);
+                skyRot.transform(out);
             }
             default -> azEl(b.azimuth(), b.elevation(), out);   // "local" and "below"
         }

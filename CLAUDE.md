@@ -51,8 +51,9 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
 - **Small and polished beats large.** Never register unfinished items/blocks. Everything must be obtainable in survival.
 - **Not an industrial mod.** No factory chains, voltage tiers, cable zoos or long intermediate-component trees.
 - Exclusions: no NPC crew/companions, no automated interplanetary cargo, no remote base management or remote
-  inventories, no unloaded/offline production, no permanent force-loading, no manual piloting or seamless atmospheric
-  entry, no orbital mechanics simulation, no mandatory story/quests, no large-scale combat.
+  inventories, no unloaded/offline production, no permanent force-loading, no manual interplanetary piloting or seamless
+  atmospheric entry (Stage 5 allows arcade *local* flight inside one dimension; journeys between places stay
+  destination-based, timed and server-authoritative), no orbital mechanics simulation, no mandatory story/quests, no large-scale combat.
 - Vehicles you sit in (spacecraft, rover, exosuit) implement `CockpitVehicle`, and their models must pass
   `check_cockpit` in `tools/art/generate_ship_textures.py` (clear first-person view through glass). Seats are generated.
 - Mars biomes must list shared features in one global order (`ORE_ORDER` in `generate_mars_data.py`); the GameTest
@@ -80,7 +81,7 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
   something (water + power, methane + power). No free refills, no "breathable room = full suit".
 - **No unloaded production, no permanent planet loading** (machines and vessels pause when nobody is there; no chunk
   is force-loaded beyond short arrival tickets), **no automated interplanetary transport, no remote management, no
-  manual piloting, no mandatory story, no unnecessary complexity.**
+  manual interplanetary piloting (local flight within a dimension only), no mandatory story, no unnecessary complexity.**
 - **Optional shaders.** Everything must look right without shaders; shader packs (Iris) are a compatibility target,
   never a requirement. Stage 4.5 (audio) and 4.6 (shaders) are separate, not started without the user.
 - **Original assets only**; **actual testing** (GameTests, real-server self-tests, real-client screenshots); **honest
