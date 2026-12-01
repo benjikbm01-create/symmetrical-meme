@@ -293,9 +293,27 @@ public final class WorldSelfTest implements ModInitializer {
     static void give(ServerPlayer p, Item item, int count) {
         while (count > 0) {
             int n = Math.min(count, item.getDefaultMaxStackSize());
-            p.getInventory().placeItemBackInInventory(new ItemStack(item, n));
+            ItemStack stack = new ItemStack(item, n);
+            // a full inventory would drop the gift on the ground and the step would silently go without it: stow a
+            // plain vanilla stack (raw materials the harness hands out again when a later step needs them) instead
+            if (p.getInventory().getSlotWithRemainingSpace(stack) < 0 && p.getInventory().getFreeSlot() < 0) stow(p, item);
+            p.getInventory().placeItemBackInInventory(stack);
             count -= n;
         }
+    }
+
+    /** Frees one inventory slot by taking out the last plain vanilla stack that is not {@code keep}. */
+    static void stow(ServerPlayer p, Item keep) {
+        var inv = p.getInventory();
+        for (int i = inv.items.size() - 1; i >= 9; i--) {
+            ItemStack s = inv.items.get(i);
+            if (s.isEmpty() || s.is(keep)) continue;
+            if (!net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals("minecraft")) continue;
+            com.starhaven.Starhaven.LOG.info("[selftest] inventory full: stowed {} x{} to make room", s.getItem(), s.getCount());
+            inv.items.set(i, ItemStack.EMPTY);
+            return;
+        }
+        throw new AssertionError("inventory full and nothing plain to stow (giving " + keep + ")");
     }
 
     static int count(ServerPlayer p, Item item) {

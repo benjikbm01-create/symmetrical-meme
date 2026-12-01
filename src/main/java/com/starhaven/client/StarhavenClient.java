@@ -39,6 +39,7 @@ public final class StarhavenClient implements ClientModInitializer {
     /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
     public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
     /** Stage 5 local flight: take off from the ground (G) and land / auto-land on a nearby pad (L). */
+    private static boolean elevatorJump, elevatorSneak;
     public static final KeyMapping TAKEOFF = new KeyMapping("key.starhaven.takeoff", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.starhaven");
     public static final KeyMapping LAND = new KeyMapping("key.starhaven.land", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.starhaven");
 
@@ -91,6 +92,7 @@ public final class StarhavenClient implements ClientModInitializer {
         MoonSky.init();
         com.starhaven.client.sky.OrbitSky.init();
         com.starhaven.client.sky.MarsSky.init();
+        com.starhaven.client.sky.OverworldSky.init();
         com.starhaven.client.stage3.Stage3Client.init();
         com.starhaven.client.vehicle.VehicleRenderers.init();
 
@@ -104,6 +106,16 @@ public final class StarhavenClient implements ClientModInitializer {
             if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
                 ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
             }
+            // Elevator Pads: a fresh jump or sneak while standing on one asks the server for a ride
+            boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
+            if (mc.player != null && mc.screen == null && !mc.player.isPassenger() && mc.level != null
+                && mc.level.getBlockState(net.minecraft.core.BlockPos.containing(mc.player.getX(), mc.player.getY() - 0.2, mc.player.getZ()))
+                    .is(com.starhaven.registry.ModBlocks.HABITAT_ELEVATOR)) {
+                if (jump && !elevatorJump) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(true));
+                else if (sneak && !elevatorSneak) ClientPlayNetworking.send(new ModNetwork.ElevatorRide(false));
+            }
+            elevatorJump = jump;
+            elevatorSneak = sneak;
         });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {
@@ -116,6 +128,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.destination.DestinationEffects.init();
         com.starhaven.client.destination.DestinationSkies.init();
         com.starhaven.client.halcyon.HalcyonClient.init();
+        com.starhaven.client.audio.StarhavenAudio.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
             ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];
@@ -141,7 +154,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.transitPlanet = p.planet();
             ClientState.transitTicks = p.ticks();
             ClientState.transitStart = ctx.client().level.getGameTime();
-            ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
+            if (!com.starhaven.client.audio.MusicDirector.active()) ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
             ctx.client().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.starhaven.registry.ModSounds.TRANSIT_WHOOSH, 1f, 0.6f));
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Habitats.TYPE, (p, ctx) -> {

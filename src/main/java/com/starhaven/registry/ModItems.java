@@ -253,6 +253,10 @@ public final class ModItems {
     public static final Item CRYO_CONDENSER = block(ModBlocks.CRYO_CONDENSER);
     public static final Item SURVEY_SCANNER = block(ModBlocks.SURVEY_SCANNER);
     public static final Item DEEP_SPACE_RELAY = block(ModBlocks.DEEP_SPACE_RELAY);
+    public static final Item HABITAT_ELEVATOR = block(ModBlocks.HABITAT_ELEVATOR);
+    /** Stage 5 food: a sealed meal from your own harvest — filling, slow to spoil your appetite, stacks of 16. */
+    public static final Item SPACE_RATION = register("space_ration", new Item(new Item.Properties().stacksTo(16)
+        .food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(10).saturationModifier(0.9f).build())));
     public static final Item INTERSTELLAR_NAV_ARRAY = block(ModBlocks.INTERSTELLAR_NAV_ARRAY);
     public static final Item LANDING_PAD = block(ModBlocks.LANDING_PAD);
     public static final Item LANDING_PAD_MARKING = block(ModBlocks.LANDING_PAD_MARKING);

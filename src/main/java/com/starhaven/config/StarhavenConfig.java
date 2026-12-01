@@ -39,6 +39,8 @@ public final class StarhavenConfig {
     public static final Entry SUBMARINE = entry("oxygen.submarine", 2400, "Submersible reservoir (40 min).");
     public static final Entry SKYLARK = entry("oxygen.ship.skylark", 3600, "Skylark (small ship) reservoir (60 min).");
     public static final Entry KESTREL = entry("oxygen.ship.kestrel", 7200, "Kestrel (medium ship) reservoir (120 min).");
+    /** Client: Starhaven's Overworld sky (lit Moon with true phases, Milky Way, planets). 0 = vanilla sky. */
+    public static final Entry OVERWORLD_SKY = entry("client.overworld_sky", 1, "1 = Starhaven's Overworld sky (lit Moon with real phases, Milky Way, planets), 0 = vanilla sky.");
     public static final Entry CONDOR = entry("oxygen.ship.condor", 14400, "Condor dropship reservoir (six people for 40 min, or one for 4 h).");
     public static final Entry WAYFARER = entry("oxygen.ship.wayfarer", 10800, "Wayfarer (large ship) reservoir (180 min).");
     public static final Entry LONG_RANGE = entry("oxygen.ship.long_range", 10800, "Long-range spacecraft reservoir (180 min).");

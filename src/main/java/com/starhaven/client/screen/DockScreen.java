@@ -52,7 +52,7 @@ public class DockScreen extends PanelScreen {
         if (!ship && data.contains("nearby")) {
             CompoundTag n = data.getCompound("nearby");
             Button taxi = addRenderableWidget(Button.builder(Component.translatable("dock.starhaven.taxi"), b -> act("taxi", ""))
-                .bounds(left + W - 150, top + 150, 140, 16).build());
+                .bounds(left + W - 150, top + H - 56, 140, 16).build());
             taxi.active = n.getBoolean("fits") && n.getBoolean("allowed") && n.getInt("fuel") >= 5;
             taxi.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
                 !n.getBoolean("allowed") ? "dock.starhaven.taxi_tip_private" : !n.getBoolean("fits") ? "dock.starhaven.taxi_tip_blocked"

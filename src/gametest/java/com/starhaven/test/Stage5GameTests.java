@@ -423,4 +423,25 @@ public final class Stage5GameTests implements FabricGameTest {
         check(!com.starhaven.capstone.DeepSpaceRelay.rightPlace(h.getLevel()), "the relay only aligns in Saturn orbit");
         h.succeed();
     }
+
+    /** Elevator Pads: jump rides to the next pad up with room to stand, sneak rides down; a blocked pad is skipped. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void elevatorPadsRideUpAndDown(GameTestHelper h) {
+        var pad = com.starhaven.registry.ModBlocks.HABITAT_ELEVATOR;
+        h.setBlock(2, 1, 2, pad);
+        h.setBlock(2, 5, 2, pad);
+        h.setBlock(2, 6, 2, net.minecraft.world.level.block.Blocks.STONE);   // blocks standing on the pad at 5
+        h.setBlock(2, 9, 2, pad);
+        var p = h.makeMockServerPlayerInLevel();
+        net.minecraft.core.BlockPos low = h.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
+        p.setPos(low.getX() + 0.5, low.getY() + 1, low.getZ() + 0.5);
+        check(com.starhaven.habitat.Elevators.padUnder(p) != null, "standing on a pad");
+        net.minecraft.core.BlockPos up = com.starhaven.habitat.Elevators.next(h.getLevel(), low, true, p);
+        check(up != null && up.getY() == low.getY() + 8, "skips the blocked pad: " + up);
+        check(com.starhaven.habitat.Elevators.next(h.getLevel(), low, false, p) == null, "nothing below the bottom pad");
+        com.starhaven.habitat.Elevators.ride(p, true);
+        check(Math.abs(p.getY() - (low.getY() + 9)) < 0.01, "rode up: " + p.getY());
+        check(com.starhaven.registry.ModItems.SPACE_RATION.components().has(net.minecraft.core.component.DataComponents.FOOD), "rations are food");
+        h.succeed();
+    }
 }

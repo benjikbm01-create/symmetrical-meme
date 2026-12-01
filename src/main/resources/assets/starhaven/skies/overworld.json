@@ -1,0 +1,76 @@
+{
+  "_comment": "Earth (Stage 5 Overworld sky): a clean blue day, warm sunsets, and deep clear nights with a lit Moon showing vanilla's own phase, a faint Milky Way, Mars and Jupiter as wandering lights and the odd meteor. Rain and thunder grey it over. Vanilla clouds and weather still draw on top.",
+  "gradient": {
+    "day_zenith": "#5e8fe0",
+    "day_horizon": "#b8d3f5",
+    "night_zenith": "#03050d",
+    "night_horizon": "#0c1628",
+    "sunset_glow": "#ff8f46",
+    "sunset_size": 42,
+    "sunset_horizon": "#f3ad78",
+    "haze_height": 18
+  },
+  "storm_color": "#6f7884",
+  "stars": {
+    "count": 7000,
+    "brightness": 0.9,
+    "day_visibility": 0.0,
+    "size": 0.9,
+    "twinkle": 0.45,
+    "seed": 7
+  },
+  "galaxy": {
+    "texture": "galaxy_band",
+    "alpha": 0.42,
+    "width": 22,
+    "arc": 220,
+    "tilt": 62,
+    "yaw": 30
+  },
+  "nebulae": [
+    {"texture": "nebula_teal", "azimuth": 120, "elevation": 55, "size": 22, "roll": 30, "alpha": 0.12}
+  ],
+  "sun": {
+    "size": 5.2,
+    "color": "#fff4dc",
+    "glow": 30,
+    "glow_alpha": 0.55
+  },
+  "season_tilt": 0,
+  "bodies": [
+    {
+      "name": "moon",
+      "texture": "moon_surface",
+      "anchor": "lunar",
+      "size": 6.5,
+      "ambient": 0.05,
+      "tint": "#f4f1ea"
+    },
+    {
+      "name": "mars",
+      "texture": "mars_surface",
+      "anchor": "sky",
+      "azimuth": 200,
+      "elevation": 25,
+      "size": 0.55,
+      "ambient": 0.9,
+      "night_only": 1
+    },
+    {
+      "name": "jupiter",
+      "texture": "px_jupiter",
+      "anchor": "sky",
+      "azimuth": 40,
+      "elevation": -12,
+      "size": 0.7,
+      "ambient": 0.9,
+      "night_only": 1
+    }
+  ],
+  "meteors": {
+    "per_minute": 0.6,
+    "shower_every_days": 12,
+    "shower_factor": 10,
+    "color": "#e8f2ff"
+  }
+}

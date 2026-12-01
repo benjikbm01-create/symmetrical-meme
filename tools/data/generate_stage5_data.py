@@ -19,8 +19,10 @@ MACHINES = ['vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_ta
 # Plain full blocks (one texture on every face) and horizontally facing ones (rotated like the player looked)
 SIMPLE = ['landing_pad', 'landing_light']
 FACING_SIMPLE = ['landing_pad_marking']
+# Plain blocks with a _top and a _side texture (cube_bottom_top, the bottom reuses the side)
+TOP_SIDE = ['habitat_elevator']
 # Plain items with a generated sprite (textures/item/<id>.png)
-ITEMS = ['conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer', 'superconductor', 'energy_cell', 'upgrade_ion_drive', 'upgrade_interstellar_drive']
+ITEMS = ['conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer', 'superconductor', 'energy_cell', 'upgrade_ion_drive', 'upgrade_interstellar_drive', 'space_ration']
 OXYGEN_CONDUCTORS = ['regolith_processor']
 
 LANG = {
@@ -132,7 +134,7 @@ LANG = {
     'nav.starhaven.gas_giant_saturn': 'Gas giant: no surface to land on. Land on its moons Titan or Enceladus instead.',
     'nav.starhaven.no_station_wayfarer': 'No station here yet. A Wayfarer cannot found one: fly a Kestrel with a Station Kit here first.',
     'nav.starhaven.no_station_kit': 'No station here yet: carry a Station Kit to found one (it becomes a place to dock and refuel).',
-    'dock.starhaven.ship_nearby': '%s landed %s blocks away, beside this pad instead of on it, so the port cannot refuel or charge it. Bring it onto the pad below, or fly it here yourself (G to lift off, L near the pad to land on it).',
+    'dock.starhaven.ship_nearby': '%s landed %s blocks away, beside this pad, so the port cannot refuel or charge it. Bring it onto the pad, or fly it here yourself (G, then L near the pad).',
     'dock.starhaven.ship_beside': 'Your ship is beside the pad, not on it. Use "Bring it onto the pad" first.',
     'dock.starhaven.taxi': 'Bring it onto the pad',
     'dock.starhaven.taxi_tip': 'The ship\'s autopilot lifts off, lines up over this pad and lands on it. Costs 5 fuel.',
@@ -208,6 +210,17 @@ LANG = {
     'fabricator.starhaven.desc.upgrade_interstellar_drive': 'Wayfarer upgrade: a fold-field coil for the 40-light-year jump to Halcyon. Without it no ship can reach another star; with it the jump costs 60% less fuel.',
     'nav.starhaven.interstellar_vessel': '%s is another star: only a Wayfarer (with an Interstellar Drive) can make the jump.',
     'nav.starhaven.needs_route': 'The course to %s is not charted: learn the route from an Interstellar Navigation Array.',
+    # ---------------------------------------------------------------- habitat living
+    'block.starhaven.habitat_elevator': 'Elevator Pad',
+    'fabricator.starhaven.desc.habitat_elevator': 'Place pads above each other (up to 32 blocks apart, standing room over each). Stand on one: jump to ride up to the next pad, sneak to ride down. No power needed.',
+    'tooltip.starhaven.habitat_elevator': 'Jump on it to ride up to the next pad above; sneak to ride down. Pads up to 32 blocks apart, in one column.',
+    'message.starhaven.elevator_none_up': 'No Elevator Pad above (within 32 blocks, with room to stand).',
+    'message.starhaven.elevator_none_down': 'No Elevator Pad below (within 32 blocks, with room to stand).',
+    'hint.starhaven.elevator.title': 'Elevator Pads',
+    'hint.starhaven.elevator.text': 'Jump on a pad to go up to the next one in the column, sneak to go down. Put one at each floor of a Vertical Connector or a tall base.',
+    'item.starhaven.space_ration': 'Space Ration',
+    'fabricator.starhaven.desc.space_ration': 'A sealed meal from your own harvest (grow the crops in Hydroponic Trays). Very filling; stacks of 16, ideal for long journeys.',
+    'tooltip.starhaven.space_ration': 'Restores a lot of hunger and keeps you full for a long time. Grow wheat, potatoes and carrots in Hydroponic Trays to make more.',
     'shipyard.starhaven.does_not_fit': 'This ship class cannot use this module.',
     'message.starhaven.pad_busy_beside': '%s is occupied: landed on clear ground beside it.',
     # ---------------------------------------------------------------- landing pads (docking ports)
@@ -343,9 +356,14 @@ def machine(name):
                    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 
-def simple(name, facing=False):
-    write(os.path.join(ASSETS, 'models', 'block', f'{name}.json'),
-          {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'starhaven:block/{name}'}})
+def simple(name, facing=False, top_side=False):
+    if top_side:
+        write(os.path.join(ASSETS, 'models', 'block', f'{name}.json'),
+              {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': f'starhaven:block/{name}_top',
+               'side': f'starhaven:block/{name}_side', 'bottom': f'starhaven:block/{name}_side'}})
+    else:
+        write(os.path.join(ASSETS, 'models', 'block', f'{name}.json'),
+              {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'starhaven:block/{name}'}})
     if facing:
         variants = {}
         for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
@@ -386,10 +404,12 @@ def main():
         simple(b)
     for b in FACING_SIMPLE:
         simple(b, True)
+    for b in TOP_SIDE:
+        simple(b, top_side=True)
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'power_conductors.json'), [f'starhaven:{m}' for m in MACHINES])
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'oxygen_conductors.json'), [f'starhaven:{m}' for m in OXYGEN_CONDUCTORS])
     add_tag(os.path.join(DATA, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),
-            [f'starhaven:{m}' for m in MACHINES + SIMPLE + FACING_SIMPLE])
+            [f'starhaven:{m}' for m in MACHINES + SIMPLE + FACING_SIMPLE + TOP_SIDE])
     lang_path = os.path.join(ASSETS, 'lang', 'en_us.json')
     with open(lang_path) as f:
         lang = json.load(f)
