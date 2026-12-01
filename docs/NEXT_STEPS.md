@@ -12,6 +12,20 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
 - Every Stage 4 screen at GUI scales 1–4.
 - Long sessions on each destination for performance with several players spread across many dimensions.
 
+## To fix in Stage 5 (reported by the user)
+- **Shipyard Console, "Docked ship" tab** (`client/screen/ShipyardScreen.java`), seen in a real client with a
+  Wayfarer:
+  - **Missing text:** the Stage 4 upgrades show raw keys (`upgrade.starhaven…`) instead of their names. Thermal
+    Shielding, Radiation Shielding, Pressure Hull and Deep-Space Drive have no lang entries for the effect line.
+  - **Overflow:** the "Upgrade modules you carry" list draws one 20 px row per upgrade with no scrolling; with all
+    ten upgrades it runs past the panel and under the Overhaul button.
+  - **Truncated text:** effects are cut off ("Halves hull wear on…", "Journeys use 20…") with no tooltip to read them.
+- **Same audit for every screen:**
+  - every translation key used in code must exist in `en_us.json` (an automated check, e.g. a GameTest);
+  - no list may grow past its panel (scroll or paginate);
+  - every shortened text gets a tooltip;
+  - screenshots of each screen at GUI scales 1–4 with full inventories, as proof.
+
 ## Open issue
 - **Dev self-test shutdown spin after phase 6.** In about 1 of 4 runs the development server never finishes
   "Saving worlds" after `runSelftest6` / `runSelftestMigr`: the server thread loops in vanilla's
