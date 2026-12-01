@@ -66,7 +66,9 @@
     "odyssey_cargo",
     "odyssey_engines",
     "odyssey_emergencies",
-    "odyssey_customising"
+    "odyssey_customising",
+    "deep_space_observatory",
+    "galaxy"
   ],
   "text": {
     "handbook.starhaven.getting_started.title": "Getting started",
@@ -202,6 +204,10 @@
     "handbook.starhaven.odyssey_emergencies.title": "Emergencies",
     "handbook.starhaven.odyssey_emergencies.text": "No power: life support stops, the air stays but nobody can breathe it; switch on the reactor or carry power aboard. No air: load water, run oxygen generators into a tap, or pour tanks into the air. Low fuel: ferry fuel with a shuttle. Someone stranded: the ship can wait, or come back; a shuttle away is shown on the bridge. If you die aboard you wake on your own berth only while life support is online; otherwise at the world spawn.",
     "handbook.starhaven.odyssey_customising.title": "Making it home",
-    "handbook.starhaven.odyssey_customising.text": "Everything inside except the hull, windows, hangar field and the ship's systems is ordinary blocks: the crew rebuilds and decorates as they like. Machines aboard (fabricator, research station, hydroponics, oxygen generators, batteries) run on the ship's power through the taps."
+    "handbook.starhaven.odyssey_customising.text": "Everything inside except the hull, windows, hangar field and the ship's systems is ordinary blocks: the crew rebuilds and decorates as they like. Machines aboard (fabricator, research station, hydroponics, oxygen generators, batteries) run on the ship's power through the taps.",
+    "handbook.starhaven.deep_space_observatory.title": "Deep-Space Observatory",
+    "handbook.starhaven.deep_space_observatory.text": "A large telescope with a cooled detector. It charts the routes to stars beyond Halcyon.\nWhere: in any orbit, or on a world without air (the Moon, Mercury, Europa, Enceladus, the asteroid belt), with open sky above. Power: 120 E/t while it surveys. Recipe: Deep-Space Propulsion research (like the Interstellar Navigation Array).\nHow: open it and pick a target on the left. A target it cannot resolve yet says what it needs. Put the calibration sample in the two slots: it is used once, when that survey begins, and never again. Switching targets keeps each survey's progress.\nThe chain: Elysian and Obsidian need the route to Halcyon and 2 Aether Crystal (Aetheris). Nyx needs Elysian or Obsidian charted first, and 2 Superconductor + 2 Photonic Crystal. A survey takes 15 minutes (Nyx 20) and only runs while the observatory is loaded and powered - nothing happens while nobody is there.\nWhen a survey finishes, everyone near the observatory learns the route, and so does their crew. Anyone who visits later learns it too. A Wayfarer with an Interstellar Drive can then make the jump, if its pilot knows the route.",
+    "handbook.starhaven.galaxy.title": "The galaxy",
+    "handbook.starhaven.galaxy.text": "Open the Galaxy map from the PDA (the Galaxy button) or from a Deep-Space Observatory. Drag to pan, scroll to zoom, Fit shows everything, Here centres on you.\nStars glow in their own colour once their route is charted. Stars an observatory can resolve are dimmer, with their name. Unknown stars are faint \"?\" points. Rings around your star mark every 25 light years.\nDashed lines run from your star to every charted star, with the crossing time on a standard drive and the base fuel (before your ship's efficiency and its Interstellar Drive saving).\nPoint at a star for a summary; click it for details: its known places (ticked where you have been), the stations founded there, and the landing pads you may use (private pads stay private).\nDistances from Sol: Halcyon 40 ly, Elysian 85 ly, Obsidian 87 ly, Nyx 113 ly. From Halcyon, Elysian is only 48 ly and Obsidian 62 ly."
   }
 }

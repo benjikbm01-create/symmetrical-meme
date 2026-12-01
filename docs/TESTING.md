@@ -1056,3 +1056,16 @@ Merged branch, dev server GameTests: run 1 103/104 (`halcyongametests.aliencrops
 on the tray: age 0" — random-tick growth inside the test window), run 2 104/104 on the same code. Flaky, not caused
 by the merge; noted for 6J. `check_lang`: 0 missing. The Odyssey still runs on the stub interior here; the real
 interior (O-art) is merged next and phase 8/8b rerun on it.
+## Stage 6D part 1 — Galaxy (Deep-Space Observatory, galaxy map) (2026-12-01)
+Details in `STAGE6_GALAXY.md`.
+- `./gradlew build --max-workers=2`: OK; `check_lang`: 0 missing keys.
+- GameTests: **103/103** pass (6 new in `GalaxyGameTests`: site/sky/sample/power gating, pause without power, route
+  taught to nearby players and their crew (not to a stranger; a later visitor learns it), chain gating, sample consumed
+  once, crossing figures and private pads). GameTests cannot create an orbit: those tests flag their position as a test
+  site (`DeepSpaceObservatory.TEST_SITES`); the Overworld itself is proven `wrong_place`.
+- Real client (Xvfb, software rendering, `runGalaxyshots` on a copy of the self-test world): 22 screenshots in
+  `docs/screenshots/stage6_galaxy/`, inspected; a real observatory in Earth orbit charted Elysian on the integrated
+  server (survey length skipped), taught the route, awarded the advancement. Five layout problems found and fixed.
+- Production dedicated server: the built `starhaven-0.6.0-stage6.jar` + Fabric API, fresh world, `nogui`, port 25750:
+  "Galaxy ready: Deep-Space Observatory, 3 survey targets", `Done (9.8 s)`, clean stop. No client joined it.
+- Not tested: a person playing; a full-length survey; multiplayer with real players; GUI scale 4.

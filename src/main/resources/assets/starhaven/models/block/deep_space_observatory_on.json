@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/deep_space_observatory_front_on",
+    "side": "starhaven:block/deep_space_observatory_side",
+    "top": "starhaven:block/deep_space_observatory_top"
+  }
+}

@@ -51,6 +51,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.odyssey.OdysseyItems.init();
         com.starhaven.odyssey.OdysseyEntities.init();
         com.starhaven.odyssey.OdysseyEvents.init();
+        com.starhaven.galaxy.GalaxyContent.init();
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

@@ -353,6 +353,16 @@ public final class Planets {
         return (int) Math.round(INTERSTELLAR_FUEL * Math.sqrt(lightYears(from, to) / HALCYON_LY));
     }
 
+    /** Stage 6D (galaxy map): {@link #interstellarTicks(Planet, Planet)} between two stars, also for stars with no places yet. */
+    public static int interstellarTicks(Star from, Star to) {
+        return (int) Math.round(INTERSTELLAR_TICKS * Math.pow(from.lightYearsTo(to) / HALCYON_LY, 0.45));
+    }
+
+    /** Stage 6D (galaxy map): {@link #interstellarFuel(Planet, Planet)} between two stars. */
+    public static int interstellarFuel(Star from, Star to) {
+        return (int) Math.round(INTERSTELLAR_FUEL * Math.sqrt(from.lightYearsTo(to) / HALCYON_LY));
+    }
+
     public static long interstellarKm(Planet from, Planet to) {
         return Math.round(lightYears(from, to) * KM_PER_LY);
     }

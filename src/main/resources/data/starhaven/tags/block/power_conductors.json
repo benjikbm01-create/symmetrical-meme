@@ -51,6 +51,7 @@
     "starhaven:water_extractor",
     "starhaven:atmospheric_processor",
     "starhaven:ship_power_tap",
-    "starhaven:flagship_yard"
+    "starhaven:flagship_yard",
+    "starhaven:deep_space_observatory"
   ]
 }

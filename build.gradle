@@ -145,6 +145,16 @@ loom {
             runDir 'build/clientrun'
             source sourceSets.gametest
         }
+        // Stage 6D (Galaxy): galaxy map and Deep-Space Observatory screenshots on a copy of a self-test world in
+        // build/galaxyshots/saves/galaxy (needs the galaxy-shots marker file in build/galaxyshots)
+        galaxyshots {
+            client()
+            name 'Galaxy screenshots'
+            vmArg '-Dstarhaven.galaxyshot=true'
+            programArgs '--quickPlaySingleplayer', 'galaxy', '--width', '1280', '--height', '720'
+            runDir 'build/galaxyshots'
+            source sourceSets.gametest
+        }
     }
 }
 
