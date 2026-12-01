@@ -10,7 +10,12 @@
     "client.CameraMixin",
     "client.FogRendererMixin",
     "client.MinecraftMusicMixin",
-    "client.WorldOpenFlowsMixin"
+    "client.WorldOpenFlowsMixin",
+    "client.SoundEngineMixin",
+    "client.SoundEngineAccessor",
+    "client.SoundManagerAccessor",
+    "client.ChannelAccessor",
+    "client.MusicManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

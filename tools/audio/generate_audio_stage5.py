@@ -441,7 +441,9 @@ def sfx_submarine_water(r, k):
                    r.uniform(0.3, 1.0))
     y += 0.25 * rms_norm(bub)
     y = fft_filter(y, lambda F: lp(F, 1500, 2), circular=True)
-    return circ_reverb(y, 0.8, 0.18, seed=528, lp0=2500, lp1=700)
+    y = circ_reverb(y, 0.8, 0.18, seed=528, lp0=2500, lp1=700)
+    # a faint flow hiss along the hull: real, and it keeps the encoder's upper bands from starving (loop seam)
+    return y + 0.05 * np.sqrt(np.mean(y ** 2)) * circular_noise(r, n, lambda F: bp(F, 2500, 1.0) + 0.5 * bp(F, 6000, 0.8))
 
 
 # ----------------------------------------------------------------------------------------------------------------------

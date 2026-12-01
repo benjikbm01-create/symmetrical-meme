@@ -73,7 +73,8 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
-        if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
+        if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("sky-shots"))) planSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("cockpit-shots"))) planCockpits();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("selftest-expect-stage3.properties"))) planStage3();
@@ -170,6 +171,94 @@ public final class ClientShots implements ClientModInitializer {
     private static boolean onMoon() {
         Minecraft mc = Minecraft.getInstance();
         return mc.level != null && mc.level.dimension() == Planets.MOON_KEY && mc.screen == null;
+    }
+
+    /**
+     * Stage 5 audio walk ({@code audio-walk} marker): suit on Earth, out into the Moon's vacuum, into the habitat and
+     * out again, the PDA's audio settings, a seat in the Skylark, a dimension change to Mars, death and respawn. The
+     * sandbox has no audio device, so this checks the managers' decisions through the audio log ({@code [audio]} lines),
+     * not what is heard.
+     */
+    private void planAudio() {
+        com.starhaven.client.audio.AudioLog.ON = true;
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        BooleanSupplier playing = () -> inWorld.getAsBoolean() && Minecraft.getInstance().screen == null;
+        then(60, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 1 kit out on Earth");
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            for (Item item : List.of(ModItems.OXYGEN_TANK, ModItems.OXYGEN_TANK, ModItems.PDA)) {
+                ItemStack stack = new ItemStack(item);
+                if (Oxygen.capacity(stack) > 0) Oxygen.setStored(stack, Oxygen.capacity(stack));
+                p.getInventory().add(stack);
+            }
+            go(p, ResourceKeyLevel.EARTH, BASE.getX() + 9.5, BASE.getY() + 1, BASE.getZ() + 12.5, 145, 18);
+        }));
+        then(300, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 2 out into the Moon's vacuum");
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
+        }));
+        then(500, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 3 into the habitat");
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() + 6.5, ROOM_MIN.getY() + 1, ROOM_MIN.getZ() + 6.5, 135, 12);
+        }));
+        then(1500, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 4 back out into vacuum");
+            go(p, ResourceKeyLevel.MOON, ROOM_MIN.getX() - 6.5, ROOM_MIN.getY() + 2, ROOM_MIN.getZ() + 19.5, 210, 15);
+        }));
+        then(300, playing, () -> {
+            Starhaven.LOG.info("[audiowalk] 5 PDA and audio settings");
+            gui(true);
+            Minecraft.getInstance().setScreen(new PdaScreen());
+        });
+        then(30, inWorld, () -> shot("a5_pda_audio_button"));
+        then(10, inWorld, () -> {
+            var mc = Minecraft.getInstance();
+            mc.setScreen(new com.starhaven.client.audio.AudioSettingsScreen(mc.screen));
+        });
+        then(30, inWorld, () -> shot("a5_audio_settings"));
+        then(10, inWorld, () -> Minecraft.getInstance().screen.onClose());
+        then(10, inWorld, () -> Minecraft.getInstance().setScreen(null));
+        then(20, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 6 to the Skylark on Earth (dimension change)");
+            go(p, ResourceKeyLevel.EARTH, PAD.getX() - 5.5, PAD.getY() + 1.5, PAD.getZ() + 5.5, 225, 14);
+        }));
+        then(100, playing, () -> onServer(p -> {
+            SkylarkEntity s = ship(p);
+            Starhaven.LOG.info("[audiowalk] 6b seat in ship {}", s == null ? "(none found)" : s.getId());
+            if (s != null) p.startRiding(s, true);
+        }));
+        then(200, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 6c climb out");
+            p.stopRiding();
+        }));
+        then(100, inWorld, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 7 to Mars (dimension change)");
+            ServerLevel mars = p.server.getLevel(Planets.MARS_KEY);
+            mars.getChunk(0, 0);
+            int y = mars.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            p.teleportTo(mars, 0.5, y + 1, 0.5, 0, 10);
+        }));
+        then(400, playing, () -> onServer(p -> {
+            Starhaven.LOG.info("[audiowalk] 8 death");
+            p.getAbilities().invulnerable = false;
+            p.onUpdateAbilities();
+            p.kill();
+        }));
+        then(300, playing, () -> Starhaven.LOG.info("[audiowalk] 9 respawned, waiting"));
+        then(200, inWorld, () -> {
+            Starhaven.LOG.info("[audiowalk] done");
+            Minecraft.getInstance().stop();
+        });
     }
 
     private void plan() {
