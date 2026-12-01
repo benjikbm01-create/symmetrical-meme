@@ -11,15 +11,21 @@ Starhaven and share its licence (see `LICENSE`).
 | `generate_audio_stage3.py` | Stage 3: 13 effects (rover, exosuit, storm, …), 3 Mars tracks; loop seam check |
 | `generate_audio_stage4.py` | Stage 4: 8 effects (oxygen, geyser, drill, submarine, Venus, Europa), 9 destination tracks |
 | `generate_audio_stage5.py` + `stage5_music.py` | Stage 5: 56 events / 117 files (breathing, oxygen, craft, ambience, creatures), 13 tracks, per-track music events, `client/audio/MusicTracks.java`, `docs/audio/stage5_subtitles.json` |
+| `generate_audio_stage6.py` + `stage6_music.py` | Stage 6: 42 effect events / 59 files (the Odyssey, the interstellar drive, nine worlds, deep space), 10 tracks, 8 music pools, subtitles merged into the lang file and `docs/audio/stage6_subtitles.json`; rewrites `MusicTracks.java` |
 
-Totals (measured, `generate_audio_stage5.py --verify`): **157 effect files in 96 effect events**, **31 music tracks,
-5,270 s = 87.8 min**, sounds folder 48 MB (music 44 MB at Vorbis q1.5, effects 3.5 MB at q4), 153 events in
-`sounds.json`.
+Totals (measured, `generate_audio_stage6.py --verify`): **216 effect files in 138 effect events**, **41 music tracks,
+7,272 s = 121.2 min**, sounds folder 64.3 MB (Stage 6 added 2.23 MB of effects and 15.0 MB of music), 213 events in
+`sounds.json`. (Stage 5 alone: 157 files in 96 events, 31 tracks, 87.8 min, 48 MB.)
 
 ```bash
 python3 tools/audio/generate_audio_stage5.py              # all Stage 5 audio + verification (≈6 min on 4 cores)
 python3 tools/audio/generate_audio_stage5.py --only sfx   # or --only music, or --only <stem> (inhale, canopy, ...)
 python3 tools/audio/generate_audio_stage5.py --verify     # decode + check everything, spectra, loop seams, registry
+```
+```bash
+python3 tools/audio/generate_audio_stage6.py              # all Stage 6 audio + verification (≈7 min with --jobs 2)
+python3 tools/audio/generate_audio_stage6.py --only sfx   # or --only music, or --only <stem> (reactor, odyssey, ...)
+python3 tools/audio/generate_audio_stage6.py --verify     # everything above + Stage 6 registry, LUFS, loop seams
 ```
 
 ## Mastering and quality bar (all stages)
@@ -225,3 +231,113 @@ once-a-second craft/generator scans.
   the OpenAL EFX low-pass path never executed (it is probed at run time and falls back to volume-only muffling).
   Spectral profiles and level curves printed by the verify step are the listening proxy. Listening on a real machine
   is still to do.
+
+## Stage 6 — the Odyssey, the interstellar drive, new stars, deep space
+Status: ✅ assets, registry and client wiring; the Odyssey, the nine worlds and the deep-space sites themselves are
+other workstreams' (🛠 until they merge) — their sound works through the hooks and tables below the day they exist.
+Same quality bar as above (mono effects at q4, exact loops, music at −20 dBFS active RMS, stereo q1.5).
+
+### Hooks for other workstreams (`client.audio.AudioHooks`, client only)
+| Hook | Default | Who sets it |
+|---|---|---|
+| `Function<BlockPos, String> ODYSSEY_ROOM` | `p -> null` | the Odyssey merge: `p -> OdysseyLayout.roomAt(l.getX(), l.getY(), l.getZ()).map(Room::id).orElse(null)` with `l = AudioHooks.local(p)` (cell-relative: `x mod 128`, `y − 64`, `z`); must return null outside an Odyssey cell |
+| `BooleanSupplier ABOARD_ODYSSEY` | in `vessel_interiors` and the synced vessel status says `class` = `odyssey` (new field in `ModNetwork.sendVesselStatus`), or a room is found | only if the Odyssey is synced differently |
+| `BooleanSupplier INTERSTELLAR` | `DriveSounds`: a synced transit whose destination's star (`Planets.star`) differs from the star of the place it started from (remembered on the client) | only if Odyssey journeys stop using the Transit packet |
+| `BiFunction<String dim, BlockPos, String> DEEP_SPACE_SITE` | keyword in the dimension id: `derelict`/`wreck` → derelict, `abandoned`/`station` (not orbit) → station, `nebula`, `black_hole`/`event_horizon`/`singularity` → black_hole, `anomaly`, `deep_space` (the position may be null) | the deep-space workstream, if its ids differ |
+
+Room ids are matched by keyword (`OdysseyAcoustics.kindOf`: reactor/engine/drive/power/generator → engineering;
+life/oxygen/hydro/garden/air/water → life support; hangar/bay/dock/garage → hangar; bridge/helm/nav/comms/command →
+bridge; quarter/berth/cabin/bunk/lounge/mess/galley/commons/crew/captain → quarters; lab/med/science/observ/research →
+lab; airlock/cargo/storage/hold/corridor/hall/stair/lift or anything else → corridor); `OdysseyAcoustics.ROOM_KINDS`
+takes exact overrides. Server-side events for the Odyssey's blocks: `odyssey.door_open` / `door_close` (pressure doors),
+`odyssey.hangar_mechanism` (a bay cycles), `odyssey.docking_clamps`, `odyssey.docking` (craft docked),
+`odyssey.announce` / `announce_done` (ship-wide notices): `level.playSound(null, pos, ModSounds.ODYSSEY_*, …)`.
+
+### Room acoustics aboard the Odyssey ✅ (`OdysseyAcoustics`; tested with a stand-in layout, see TESTING.md)
+Every 5 ticks the room hook is asked about the player's block and 32 points around it (8 directions × 4, 8, 12, 16
+blocks, same deck). The player's room plays at its level; other rooms bleed in by distance within their reach:
+`level × 0.7 × (1 − d/reach)²`. Each loop sits two blocks from the player towards the sampled part of its rooms (it
+comes from the right side and moves as you walk), glides over 1.5 s; at most three kinds play, and a loop unheard for
+15 s is let go (doorways do not restart anything). Nothing plays through the whole ship except the hull bed.
+
+| Kind | Loop | Level, reach | Details |
+|---|---|---|---|
+| engineering | `odyssey.reactor` (transformer hum, coolant, whine, core) | 0.85, 20 | `odyssey.vibration` ×3, 15–45 s |
+| life support | `odyssey.life_support` (scrubbers, 2 s pump cycle, compressor) | 0.7, 12 | `odyssey.life_support_detail` ×3 |
+| hangar | `odyssey.hangar_field` (bay field hum and shimmer, crackle, big hall) | 0.7, 18 | — |
+| bridge | `odyssey.bridge` (computer room tone, quiet console chatter) | 0.65, 8 | `odyssey.nav_beep` ×4, 4–16 s |
+| quarters | `odyssey.room_tone` (almost silence) | 0.7, 4 | — |
+| lab | `odyssey.ventilation` | 0.4, 6 | `odyssey.nav_beep`, sparse |
+| corridor | `odyssey.ventilation` (duct air, fan blade, duct resonance) | 0.55, 6 | — |
+
+Inside the Odyssey (air = vessel) the ambience bed is `odyssey.engine_deep` (the drive through the hull, 0.45; ×1.5
+during an interstellar crossing) with rare `odyssey.vibration`, instead of the habitat bed. The navigation screen
+beeps with `odyssey.nav_beep` aboard the Odyssey.
+
+### Journeys ✅ (`DriveSounds`)
+Interstellar journey (any craft): `drive.spool_up` when it begins → after 6 s `drive.engage` and the
+`drive.interstellar` loop (a Shepard rise that climbs for ever, a drone, the fold's hiss; 0.6 aboard the Odyssey, 0.45
+in a shuttle) → 4 s before the end `drive.disengage` and the loop fades → `drive.arrival` when it ends (also after any
+Odyssey journey). Aboard the Odyssey its departure (the vessel starts its ascent) plays `odyssey.announce` and the
+music cue "Odyssey".
+
+### Ambience for the new worlds and deep space ✅ (`Ambience.PLANETS` by planet id, `Ambience.SITES`)
+Looked up after the dimension table, by planet id (`AudioHooks.planetId`: the registered planet, else the dimension's
+path), so a new world needs one row. A deep-space site overrides the place and counts as airless (vacuum filter).
+
+| Place | Bed | Details |
+|---|---|---|
+| zephyria | `ambient.zephyria` (high gusting wind, waterfall roar far below, a cliff whistle) | glider whistles |
+| aurora | `ambient.aurora` (luminous chord hum, insect pulses, leaves) | crystal chimes, critter chirps |
+| pelagia | `ambient.pelagia` (one long ocean swell, wind over water, spray) | glider whistles |
+| ferrus | `ambient.ferrus` (dry wind singing in iron spires, grit on metal) | `ambient.metal_groan` ×2, metal ticks |
+| tempest | `ambient.tempest` (gale, endless thunder roll, static) | `ambient.lightning` ×2, `ambient.static_burst` ×2 |
+| infernum | `ambient.infernum` (magma roar, lava blorps, flames, gas) | `ambient.magma_burst` ×2, eruptions |
+| noctis | `ambient.noctis` (still night, blooming pentatonic glow tones, trills) | `ambient.glow_chirp` ×3 |
+| glacius | `ambient.glacius` (thin whistling wind, blowing ice crystals) | `ambient.ice_groan` ×2, ice cracks |
+| umbra | `ambient.umbra` (beating, bending sub tones, thin whistle, formant sigh) | `ambient.gravity_pulse` ×2 |
+| derelict · station | `ambient.derelict` (dead air, buzzing broken light, hull groan, drip) | `ambient.derelict_creak` ×3 (+ vibration) |
+| nebula · black hole · anomaly | `ambient.nebula` · `ambient.black_hole` (rotating rumble, distorted drone) · `ambient.umbra` | static · gravity pulses |
+
+### Music ✅ (`MusicDirector`)
+New contexts, in priority order: **interstellar** (an interstellar transit: Light Years, Long Haul, Deep Field; Odyssey
+and Ignition may finish; urgent) before travel; danger as before; **derelict** / **deep_space_observation** (a
+deep-space site where the player is, or where the Odyssey is parked: Ghost Ship, Deep Field · Deep Field, Light Years,
+Tranquility); aboard the Odyssey: **odyssey_departure** while it ascends (Odyssey), else **odyssey_interior** (Hearth of
+Stars, Homeward, Safe Harbour, Station Lights), before the generic vessel context. Cues: the Odyssey departs →
+Odyssey; boarding the Odyssey after ≥ 3 min away → Homeward ("returning to the flagship"). Places: the dimension table,
+then `MusicDirector.PLANETS` by planet id (zephyria, aurora, pelagia, ferrus, tempest, infernum, noctis, glacius,
+umbra), then `MusicDirector.STARS` by the planet's star (`elysian`: Zephyr Isles, Aurora Veil, First Signal;
+`obsidian`: Black Glass, Vulkar Forge, Sulphur Veil; `nyx`: Nyx Nocturne, Deep Field, Tranquility; `halcyon`: First
+Signal, Canopy, Prism Choir, Low Orbit — Halcyon's orbit used the generic pool before). Pools for biome `music`
+fields: `music.odyssey`, `music.odyssey_departure`, `music.interstellar`, `music.deep_space`, `music.derelict`,
+`music.elysian`, `music.obsidian`, `music.nyx`.
+
+| Track | Length | LUFS | Use / character |
+|---|---|---|---|
+| Odyssey | 200 s | −18.7 | departure: the Odyssey's eight-bar theme (D major: rising fifth, turn, fall to the dominant, climb to the octave) on horns over a string ostinato, the strings take it; heroic B♭–C–D middle with drums and choir; the climax lifts it to E major; celesta coda; 80 bpm |
+| Light Years | 226 s | −17.8 | interstellar crossing: hypnotic ping-pong eighth pulse, flute over the Lydian fourth, a darker cello middle through E♭, Cm, G♭ with a far choir, both together at the end; B♭ Lydian 72 |
+| Deep Field | 216 s | −17.7 | observation: no beat; sub drone, bowed metal, three pentatonic piano phrases the strings take up, far 'oo' voices, gravity glides, stars; E♭ minor |
+| Zephyr Isles | 180 s | −17.3 | Elysian (Zephyria, Pelagia): harp waltz in flowing eighths, a leaping flute tune, strings answer, wind, water-drop bells; C Lydian 3/4 96 |
+| Aurora Veil | 204 s | −17.6 | Elysian (Aurora): Rhodes, a glass-harmonica tune, echoing celesta, heartbeat, choir, shimmer; E major with A minor and C major borrowed; 64 |
+| Black Glass | 178 s | −18.8 | Obsidian: 7/8 (2+2+3) forge drums and struck iron, low-string ostinato, a heavy falling horn theme, a dark choir against the major dominant; C Phrygian |
+| Nyx Nocturne | 218 s | −17.8 | Nyx: a low reed tune, music-box answers, chromatic-mediant harmony (Fm–D♭–Am–E), far calls, frost glints; F minor 58 |
+| Ghost Ship | 192 s | −19.0 | derelict: string clusters, heartbeat, metal down dead corridors; a detuned piano plays the Odyssey's opening in A minor and breaks off sooner each time |
+| Homeward | 190 s | −17.9 | returning to the flagship: piano arpeggios; the theme on flute, then strings and flute with a horn counter-line, last on the piano alone; D major 68 |
+| Hearth of Stars | 198 s | −18.9 | life aboard: lo-fi Rhodes, walking upright bass, brushes, a steel-string guitar tune, a B♭-minor bridge; a celesta remembers the theme in F at the end; F major 72 |
+
+33.4 min, 15.0 MB. Reference Stage 5 tracks measure −17.6 (Safe Harbour) … −18.6 (Vulkar Forge) LUFS; the new ones
+sit in the same range, peaks −3.1 … −5.4 dBFS, level movement 2.9–7.7 dB (Odyssey and Homeward build and resolve most).
+
+### Verification (Stage 6)
+- ✅ `generate_audio_stage6.py --verify` → STAGE 6 VERIFY OK: every file decodes, effects are mono, no peak above
+  −1 dBFS, no late start (seven sounds that swelled in first failed and now begin with a real transient: a relay, a
+  knock, the first ice ticks), all 20 Stage 6 loops pass the seam check (loops are rotated to begin at their quietest
+  10 ms, `quiet_seam`, after `odyssey.engine_deep`, almost all sub-bass, failed the jump test at 1.40 on codec edge
+  error), music 150–240 s, integrated loudness −17.3 … −19.0 LUFS, every event registered in `ModSounds`, every
+  subtitle in the lang file, every track's length in `MusicTracks`.
+- ✅ GameTest `Stage6AudioGameTests.everySoundHasDefinitionAndFiles`: every registered Starhaven sound event has a
+  definition, every file named exists in the mod, every subtitle has text, every track has its event and file.
+- ✅ Client audio walk (`audio6-walk`, stand-in hooks; TESTING.md): the managers' decisions, not playback.
+- ⚠ **Not heard.** No audio device in the sandbox: nothing was listened to by a person; spectra, LUFS, level curves and
+  the seam checks are the listening proxy. The real Odyssey layout, worlds and sites do not exist on this branch.

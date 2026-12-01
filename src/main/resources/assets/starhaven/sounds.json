@@ -1372,5 +1372,584 @@
         "stream": true
       }
     ]
+  },
+  "odyssey.engine_deep": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/engine_deep"
+      }
+    ]
+  },
+  "odyssey.reactor": {
+    "subtitle": "subtitles.starhaven.odyssey.reactor",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/reactor",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "odyssey.ventilation": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/ventilation",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "odyssey.life_support": {
+    "subtitle": "subtitles.starhaven.odyssey.life_support",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/life_support",
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "odyssey.hangar_field": {
+    "subtitle": "subtitles.starhaven.odyssey.hangar_field",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/hangar_field",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "odyssey.bridge": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/bridge",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "odyssey.room_tone": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/room_tone",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "odyssey.vibration": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/vibration_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "starhaven:sfx/odyssey/vibration_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "starhaven:sfx/odyssey/vibration_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "odyssey.door_open": {
+    "subtitle": "subtitles.starhaven.odyssey.door_open",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/door_open",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "odyssey.door_close": {
+    "subtitle": "subtitles.starhaven.odyssey.door_close",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/door_close",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "odyssey.hangar_mechanism": {
+    "subtitle": "subtitles.starhaven.odyssey.hangar_mechanism",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/hangar_mechanism",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "odyssey.docking_clamps": {
+    "subtitle": "subtitles.starhaven.odyssey.docking_clamps",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/docking_clamps",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "odyssey.docking": {
+    "subtitle": "subtitles.starhaven.odyssey.docking",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/docking",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "odyssey.nav_beep": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/nav_beep_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "starhaven:sfx/odyssey/nav_beep_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "starhaven:sfx/odyssey/nav_beep_3",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "starhaven:sfx/odyssey/nav_beep_4",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "odyssey.announce": {
+    "subtitle": "subtitles.starhaven.odyssey.announce",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/announce"
+      }
+    ]
+  },
+  "odyssey.announce_done": {
+    "subtitle": "subtitles.starhaven.odyssey.announce_done",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/announce_done"
+      }
+    ]
+  },
+  "odyssey.life_support_detail": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/odyssey/life_support_detail_1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "starhaven:sfx/odyssey/life_support_detail_2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "starhaven:sfx/odyssey/life_support_detail_3",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "drive.spool_up": {
+    "subtitle": "subtitles.starhaven.drive.spool_up",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/drive/spool_up"
+      }
+    ]
+  },
+  "drive.engage": {
+    "subtitle": "subtitles.starhaven.drive.engage",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/drive/engage"
+      }
+    ]
+  },
+  "drive.interstellar": {
+    "subtitle": "subtitles.starhaven.drive.interstellar",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/drive/interstellar"
+      }
+    ]
+  },
+  "drive.disengage": {
+    "subtitle": "subtitles.starhaven.drive.disengage",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/drive/disengage"
+      }
+    ]
+  },
+  "drive.arrival": {
+    "subtitle": "subtitles.starhaven.drive.arrival",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/drive/arrival"
+      }
+    ]
+  },
+  "ambient.zephyria": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/zephyria"
+      }
+    ]
+  },
+  "ambient.aurora": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/aurora"
+      }
+    ]
+  },
+  "ambient.pelagia": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/pelagia"
+      }
+    ]
+  },
+  "ambient.ferrus": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/ferrus"
+      }
+    ]
+  },
+  "ambient.tempest": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/tempest"
+      }
+    ]
+  },
+  "ambient.infernum": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/infernum"
+      }
+    ]
+  },
+  "ambient.noctis": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/noctis"
+      }
+    ]
+  },
+  "ambient.glacius": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/glacius"
+      }
+    ]
+  },
+  "ambient.umbra": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/umbra"
+      }
+    ]
+  },
+  "ambient.derelict": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/derelict"
+      }
+    ]
+  },
+  "ambient.nebula": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/nebula"
+      }
+    ]
+  },
+  "ambient.black_hole": {
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/black_hole"
+      }
+    ]
+  },
+  "ambient.lightning": {
+    "subtitle": "subtitles.starhaven.ambient.lightning",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/lightning_1",
+        "attenuation_distance": 96
+      },
+      {
+        "name": "starhaven:sfx/ambient/lightning_2",
+        "attenuation_distance": 96
+      }
+    ]
+  },
+  "ambient.static_burst": {
+    "subtitle": "subtitles.starhaven.ambient.static_burst",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/static_burst_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "starhaven:sfx/ambient/static_burst_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ambient.ice_groan": {
+    "subtitle": "subtitles.starhaven.ambient.ice_groan",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/ice_groan_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "starhaven:sfx/ambient/ice_groan_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ambient.metal_groan": {
+    "subtitle": "subtitles.starhaven.ambient.metal_groan",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/metal_groan_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "starhaven:sfx/ambient/metal_groan_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ambient.gravity_pulse": {
+    "subtitle": "subtitles.starhaven.ambient.gravity_pulse",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/gravity_pulse_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "starhaven:sfx/ambient/gravity_pulse_2",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ambient.magma_burst": {
+    "subtitle": "subtitles.starhaven.ambient.magma_burst",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/magma_burst_1",
+        "attenuation_distance": 40
+      },
+      {
+        "name": "starhaven:sfx/ambient/magma_burst_2",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ambient.glow_chirp": {
+    "subtitle": "subtitles.starhaven.ambient.glow_chirp",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/glow_chirp_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "starhaven:sfx/ambient/glow_chirp_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "starhaven:sfx/ambient/glow_chirp_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ambient.derelict_creak": {
+    "subtitle": "subtitles.starhaven.ambient.derelict_creak",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ambient/derelict_creak_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "starhaven:sfx/ambient/derelict_creak_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "starhaven:sfx/ambient/derelict_creak_3",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "music.odyssey": {
+    "sounds": [
+      {
+        "name": "starhaven:music/hearth_of_stars",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/homeward",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/safe_harbour",
+        "stream": true
+      }
+    ]
+  },
+  "music.odyssey_departure": {
+    "sounds": [
+      {
+        "name": "starhaven:music/odyssey",
+        "stream": true
+      }
+    ]
+  },
+  "music.interstellar": {
+    "sounds": [
+      {
+        "name": "starhaven:music/light_years",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/long_haul",
+        "stream": true
+      }
+    ]
+  },
+  "music.deep_space": {
+    "sounds": [
+      {
+        "name": "starhaven:music/deep_field",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/tranquility",
+        "stream": true
+      }
+    ]
+  },
+  "music.derelict": {
+    "sounds": [
+      {
+        "name": "starhaven:music/ghost_ship",
+        "stream": true
+      }
+    ]
+  },
+  "music.elysian": {
+    "sounds": [
+      {
+        "name": "starhaven:music/zephyr_isles",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/aurora_veil",
+        "stream": true
+      }
+    ]
+  },
+  "music.obsidian": {
+    "sounds": [
+      {
+        "name": "starhaven:music/black_glass",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/vulkar_forge",
+        "stream": true
+      }
+    ]
+  },
+  "music.nyx": {
+    "sounds": [
+      {
+        "name": "starhaven:music/nyx_nocturne",
+        "stream": true
+      },
+      {
+        "name": "starhaven:music/deep_field",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.odyssey": {
+    "sounds": [
+      {
+        "name": "starhaven:music/odyssey",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.light_years": {
+    "sounds": [
+      {
+        "name": "starhaven:music/light_years",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.deep_field": {
+    "sounds": [
+      {
+        "name": "starhaven:music/deep_field",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.zephyr_isles": {
+    "sounds": [
+      {
+        "name": "starhaven:music/zephyr_isles",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.aurora_veil": {
+    "sounds": [
+      {
+        "name": "starhaven:music/aurora_veil",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.black_glass": {
+    "sounds": [
+      {
+        "name": "starhaven:music/black_glass",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.nyx_nocturne": {
+    "sounds": [
+      {
+        "name": "starhaven:music/nyx_nocturne",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.ghost_ship": {
+    "sounds": [
+      {
+        "name": "starhaven:music/ghost_ship",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.homeward": {
+    "sounds": [
+      {
+        "name": "starhaven:music/homeward",
+        "stream": true
+      }
+    ]
+  },
+  "music.track.hearth_of_stars": {
+    "sounds": [
+      {
+        "name": "starhaven:music/hearth_of_stars",
+        "stream": true
+      }
+    ]
   }
 }

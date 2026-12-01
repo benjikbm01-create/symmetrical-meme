@@ -1,5 +1,34 @@
 # Testing
 
+## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
+- **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:
+  effects ≈ 1 min, ten tracks ≈ 9 min) → STAGE 6 VERIFY OK and the shared check VERIFY OK (all 216 effect files and
+  41 tracks decode, effects mono, no peak above −1 dBFS, no late starts, `sounds.json` ↔ files one to one). First runs
+  found seven late starts (swelling sounds; fixed with a real onset) and one loop seam (`odyssey.engine_deep`, jump
+  1.40: codec edge error on an almost pure sub-bass loop; fixed by starting every loop at its quietest 10 ms); now all
+  20 Stage 6 loops pass (jump ≤ 0.51, HF/max ≤ 0.74, spectral ≤ 0.98). Music: 10 tracks, 2,002 s; EBU R128 −17.3 …
+  −19.0 LUFS against −17.6 … −18.6 for the Stage 5 reference tracks; peaks −3.1 … −5.4 dBFS. Size: effects +2.23 MB,
+  music +15.0 MB; the built JAR is 80.8 MB (Stage 5 release 63.2 MB).
+- **Build and GameTests**: `./gradlew build --max-workers=2` OK; `./gradlew runGametest` → All 98 required tests
+  passed (new: `stage6audiogametests.everysoundhasdefinitionandfiles`). `tools/check/check_lang.py`: 0 missing keys.
+- **Client audio walk** (`xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots` with the `audio6-walk`
+  marker in `build/clientrun`, a copy of the shots world; `[audio]` log). OpenAL has no device here, so this shows the
+  managers' decisions, not playback. Harness: the Odyssey does not exist on this branch, so the walk sets
+  `AudioHooks.ODYSSEY_ROOM` to a stand-in cell (rooms "engineering_reactor" x 0–15, "corridor_lower" 16–23,
+  "crew_quarters_2" 24–44), drives a journey Earth → Viridia through the client's transit fields, and makes the Moon a
+  "derelict" with `DEEP_SPACE_SITE`. Results, all as intended: in engineering `engineering=0.85`; in the corridor
+  `corridor=0.55 engineering=0.21` (the reactor bleeds through from 8 blocks); in the far quarters `quarters=0.70`, the
+  others fade to 0 and are released after the linger time; music context `odyssey` (Safe Harbour). The journey:
+  `journey earth -> viridia (35 s): interstellar`, spool-up, music context `interstellar` (urgent, Deep Field), engage
+  after 6 s, `interstellar() = true`, disengage 4 s before the end, loop released, arrival phrase, music back to
+  `odyssey` (Homeward). The derelict: ambience `starhaven:moon@derelict|open` with `ambient.derelict` and creaks
+  (muffled by the vacuum filter), music `derelict:derelict` (Ghost Ship). Found and changed: walking back after
+  exactly 10 s restarted the corridor and reactor loops (linger was 10 s); the linger is now 15 s.
+- **Not tested**: listening (no device); the hull bed aboard the Odyssey (needs the server to report air = vessel in
+  a real Odyssey cell); the Odyssey's departure announcement and cue (needs a real Odyssey journey); the real room
+  layout, the nine worlds and the deep-space sites (other workstreams); a dedicated server with the production JAR
+  (only the sound registry and one NBT field in common code changed; GameTests ran on the dev server).
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 

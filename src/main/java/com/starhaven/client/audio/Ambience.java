@@ -34,6 +34,13 @@ public final class Ambience {
     private record Scape(SoundEvent bed, float volume, List<Detail> details) {}
 
     private static final Map<String, Scape> PLACES = new HashMap<>();
+    /** Stage 6: by planet id (looked up when the dimension id has no entry), so a new world needs only a row here. */
+    private static final Map<String, Scape> PLANETS = new HashMap<>();
+    /** Stage 6: deep-space sites by kind (see {@link AudioHooks#DEEP_SPACE_SITE}). */
+    private static final Map<String, Scape> SITES = new HashMap<>();
+    /** Aboard the Odyssey: the drive felt through the hull (rooms add their own loops: {@link OdysseyAcoustics}). */
+    private static final Scape ODYSSEY = new Scape(ModSounds.ODYSSEY_ENGINE_DEEP, 0.45f,
+        List.of(new Detail(ModSounds.ODYSSEY_VIBRATION, 0.3f, 900, 2400, true)));
     private static final Scape SUIT = new Scape(ModSounds.AMBIENT_SUIT, 0.5f,
         List.of(new Detail(ModSounds.AMBIENT_SUIT_DETAIL, 0.5f, 500, 1400, false)));
     private static final Scape HABITAT = new Scape(ModSounds.AMBIENT_HABITAT, 0.55f,
@@ -65,6 +72,50 @@ public final class Ambience {
         PLACES.put("starhaven:vulkar", new Scape(ModSounds.AMBIENT_VULKAR, 0.55f, List.of(
             new Detail(ModSounds.AMBIENT_ERUPTION, 0.8f, 900, 2400, true),
             new Detail(ModSounds.CREATURE_LAVA_BEAST_RUMBLE, 0.4f, 1500, 4000, true))));
+        // Stage 6: Elysian, Obsidian and Nyx (planet ids; unknown ids simply never match) ...
+        PLANETS.put("zephyria", new Scape(ModSounds.AMBIENT_ZEPHYRIA, 0.5f, List.of(
+            new Detail(ModSounds.CREATURE_GLIDER_WHISTLE, 0.4f, 500, 1600, true))));
+        PLANETS.put("aurora", new Scape(ModSounds.AMBIENT_AURORA, 0.5f, List.of(
+            new Detail(ModSounds.CREATURE_CRYSTAL_CHIME, 0.3f, 400, 1200, true),
+            new Detail(ModSounds.CREATURE_FOREST_CRITTER_CHIRP, 0.35f, 300, 900, true))));
+        PLANETS.put("pelagia", new Scape(ModSounds.AMBIENT_PELAGIA, 0.55f, List.of(
+            new Detail(ModSounds.CREATURE_GLIDER_WHISTLE, 0.3f, 900, 2400, true))));
+        PLANETS.put("ferrus", new Scape(ModSounds.AMBIENT_FERRUS, 0.5f, List.of(
+            new Detail(ModSounds.AMBIENT_METAL_GROAN, 0.55f, 500, 1500, true),
+            new Detail(ModSounds.AMBIENT_METAL_TICK, 0.4f, 300, 900, true))));
+        PLANETS.put("tempest", new Scape(ModSounds.AMBIENT_TEMPEST, 0.55f, List.of(
+            new Detail(ModSounds.AMBIENT_LIGHTNING, 0.8f, 400, 1400, true),
+            new Detail(ModSounds.AMBIENT_STATIC_BURST, 0.5f, 150, 600, true))));
+        PLANETS.put("infernum", new Scape(ModSounds.AMBIENT_INFERNUM, 0.55f, List.of(
+            new Detail(ModSounds.AMBIENT_MAGMA_BURST, 0.6f, 300, 1000, true),
+            new Detail(ModSounds.AMBIENT_ERUPTION, 0.7f, 1500, 4000, true))));
+        PLANETS.put("noctis", new Scape(ModSounds.AMBIENT_NOCTIS, 0.5f, List.of(
+            new Detail(ModSounds.AMBIENT_GLOW_CHIRP, 0.45f, 160, 600, true))));
+        PLANETS.put("glacius", new Scape(ModSounds.AMBIENT_GLACIUS, 0.5f, List.of(
+            new Detail(ModSounds.AMBIENT_ICE_GROAN, 0.6f, 600, 1800, true),
+            new Detail(ModSounds.AMBIENT_ICE_CRACK, 0.5f, 300, 1000, true))));
+        PLANETS.put("umbra", new Scape(ModSounds.AMBIENT_UMBRA, 0.5f, List.of(
+            new Detail(ModSounds.AMBIENT_GRAVITY_PULSE, 0.55f, 500, 1600, true))));
+        // ... and the deep-space sites
+        SITES.put("derelict", new Scape(ModSounds.AMBIENT_DERELICT, 0.55f, List.of(
+            new Detail(ModSounds.AMBIENT_DERELICT_CREAK, 0.6f, 200, 800, true))));
+        SITES.put("station", new Scape(ModSounds.AMBIENT_DERELICT, 0.4f, List.of(
+            new Detail(ModSounds.AMBIENT_DERELICT_CREAK, 0.5f, 300, 1000, true),
+            new Detail(ModSounds.ODYSSEY_VIBRATION, 0.3f, 600, 1800, true))));
+        SITES.put("nebula", new Scape(ModSounds.AMBIENT_NEBULA, 0.5f, List.of(
+            new Detail(ModSounds.AMBIENT_STATIC_BURST, 0.25f, 400, 1400, true))));
+        SITES.put("black_hole", new Scape(ModSounds.AMBIENT_BLACK_HOLE, 0.55f, List.of(
+            new Detail(ModSounds.AMBIENT_GRAVITY_PULSE, 0.5f, 500, 1500, true))));
+        SITES.put("anomaly", new Scape(ModSounds.AMBIENT_UMBRA, 0.45f, List.of(
+            new Detail(ModSounds.AMBIENT_GRAVITY_PULSE, 0.4f, 600, 1800, true))));
+    }
+
+    /** A place's outdoor soundscape: by dimension id, else by planet id; a deep-space site overrides both. */
+    private static Scape placeScape(String dim, String site) {
+        if (site != null && SITES.containsKey(site)) return SITES.get(site);
+        Scape s = PLACES.get(dim);
+        if (s == null) s = PLANETS.get(AudioHooks.planetId(dim));
+        return s;
     }
 
     private static final RandomSource RNG = RandomSource.create();
@@ -87,12 +138,15 @@ public final class Ambience {
         boolean inside = air == Breathing.Air.HABITAT || air == Breathing.Air.VESSEL;
         boolean sealed = air == Breathing.Air.VACUUM && Oxygen.wearsFullSuit(p);
         boolean cab = air == Breathing.Air.COCKPIT || air == Breathing.Air.VEHICLE;
-        String ctx = dim + (underwater ? "|water" : inside ? "|inside" : cab ? "|cab" : sealed ? "|suit" : "|open");
+        String site = AudioHooks.site(dim, p.blockPosition());
+        boolean odyssey = inside && AudioHooks.aboardOdyssey();
+        String ctx = dim + (site == null ? "" : "@" + site) + (underwater ? "|water" : odyssey ? "|odyssey" : inside ? "|inside"
+            : cab ? "|cab" : sealed ? "|suit" : "|open");
         if (!ctx.equals(pending)) {
             pending = ctx;
             pendingTicks = 0;
         }
-        if (!ctx.equals(context) && ++pendingTicks >= 10) switchTo(mc, ctx, dim, underwater, inside, sealed, cab);
+        if (!ctx.equals(context) && ++pendingTicks >= 10) switchTo(mc, ctx, dim, site, underwater, inside, odyssey, sealed, cab);
         // beds follow the weather (the Mars storm has its own wind) and the time of day (Earth's birds sleep)
         for (int i = 0; i < layers.length; i++) {
             Scape s = layers[i];
@@ -102,6 +156,7 @@ public final class Ambience {
             float v = layerVolumes[i];
             if (s.bed() == ModSounds.AMBIENT_MARS_WIND) v *= 1f - ClientWeatherView.intensity();
             if (s.bed() == ModSounds.AMBIENT_EARTH) v *= outdoors(mc, p) ? 1f : 0.15f;
+            if (s.bed() == ModSounds.ODYSSEY_ENGINE_DEEP && AudioHooks.interstellar()) v *= 1.5f;   // the drive works hard
             l.target(v, 1f);
         }
         details(mc, p);
@@ -112,13 +167,18 @@ public final class Ambience {
             && !mc.level.isRaining();
     }
 
-    private static void switchTo(Minecraft mc, String ctx, String dim, boolean underwater, boolean inside, boolean sealed, boolean cab) {
+    private static void switchTo(Minecraft mc, String ctx, String dim, String site, boolean underwater, boolean inside,
+                                 boolean odyssey, boolean sealed, boolean cab) {
         AudioLog.log("ambience context {} -> {}", context.isEmpty() ? "(none)" : context, ctx);
         context = ctx;
-        Scape place = PLACES.getOrDefault(dim, Places.starhaven(dim) ? new Scape(null, 0, List.of()) : null);
+        Scape place = placeScape(dim, site);
+        if (place == null && Places.starhaven(dim)) place = new Scape(null, 0, List.of());
         if (underwater) {
             layers = new Scape[]{UNDERWATER};
             layerVolumes = new float[]{UNDERWATER.volume()};
+        } else if (odyssey) {
+            layers = new Scape[]{ODYSSEY};
+            layerVolumes = new float[]{ODYSSEY.volume()};
         } else if (inside) {
             layers = new Scape[]{HABITAT};
             layerVolumes = new float[]{HABITAT.volume()};
@@ -126,7 +186,7 @@ public final class Ambience {
             layers = place == null || place.bed() == null ? new Scape[0] : new Scape[]{new Scape(place.bed(), place.volume() * 0.3f, List.of())};
             layerVolumes = layers.length == 0 ? new float[0] : new float[]{layers[0].volume()};
         } else if (place != null) {
-            boolean airless = Places.airless(dim);
+            boolean airless = Places.airless(dim) || site != null;
             if (sealed && airless) {
                 layers = new Scape[]{SUIT, place};
                 layerVolumes = new float[]{SUIT.volume(), place.volume()};
