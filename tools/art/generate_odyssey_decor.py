@@ -106,20 +106,28 @@ def t_hull_rib():
 
 
 def t_wall_dark():
-    """Service panel for workshops and machine rooms: mid grey (lighter than the mechanics), a soft edge seam,
-    a recessed service strip and one orange tag per block."""
+    """Service panel for workshops and machine rooms: mid grey (lighter than the mechanics), a soft edge seam, one
+    shallow groove and one orange tag per block; calm enough to tile into long walls."""
     R = SH_GREY
     c = Canvas(fill=R[3])
     for y in range(16):
         c.px(0, y, R[2])
         c.px(1, y, R[4])
     c.hline(0, 15, 15, R[2])
-    c.rect(4, 5, 12, 9, R[2])
-    c.hline(4, 12, 5, R[1])
-    c.hline(4, 12, 10, R[4])
-    for x in (6, 8, 10):
-        c.px(x, 7, R[4])
-    c.hline(12, 13, 2, O[2])
+    c.hline(2, 15, 7, R[2])
+    c.hline(2, 15, 8, R[4])
+    c.hline(12, 13, 3, O[2])
+    return c
+
+
+def t_hull_dark():
+    """Protected graphite plating (airlocks, the hangar's deck edges, drive casings): plates with paired rivets."""
+    c = Canvas(fill=G[2])
+    c.hline(0, 15, 0, G[3]); c.vline(0, 0, 15, G[3])
+    c.hline(0, 15, 15, G[1]); c.vline(15, 1, 15, G[1])
+    c.hline(1, 14, 7, G[1]); c.hline(1, 14, 8, G[3])
+    for x, y in ((3, 3), (11, 3), (3, 11), (11, 11)):
+        c.px(x, y, G[4]); c.px(x + 1, y + 1, G[0])
     return c
 
 
@@ -633,7 +641,7 @@ def t_viewport():
 
 TEXTURES = {
     'odyssey_wall_panel': t_wall_panel, 'odyssey_hull_trim': t_hull_trim, 'odyssey_hull_rib': t_hull_rib,
-    'odyssey_wall_panel_dark': t_wall_dark, 'odyssey_hull_vent': t_hull_vent, 'odyssey_ceiling': t_ceiling,
+    'odyssey_wall_panel_dark': t_wall_dark, 'odyssey_hull_dark': t_hull_dark, 'odyssey_hull_vent': t_hull_vent, 'odyssey_ceiling': t_ceiling,
     'odyssey_window_frame': t_window_frame, 'odyssey_viewport': t_viewport,
     'odyssey_deck_plating': t_deck_plating, 'odyssey_floor_tile': t_deck_tile, 'odyssey_carpet': t_carpet,
     'odyssey_floor_grate': t_grate, 'odyssey_deck_hazard': t_hazard, 'odyssey_deck_guide': t_guide,
@@ -717,7 +725,7 @@ def build_models():
     # ---- protected structure
     hull_tex = {'panel': ('odyssey_wall_panel',) * 3, 'trim': ('odyssey_wall_panel', 'odyssey_ceiling', 'odyssey_hull_trim'),
                 'rib': ('odyssey_hull_rib', 'odyssey_hull_rib', 'odyssey_hull_rib'),
-                'dark': ('odyssey_wall_panel_dark',) * 3,
+                'dark': ('odyssey_hull_dark',) * 3,
                 'vent': ('odyssey_wall_panel', 'odyssey_ceiling', 'odyssey_hull_vent'),
                 'ceiling': ('odyssey_ceiling',) * 3, 'window_frame': ('odyssey_window_frame',) * 3,
                 'light': ('odyssey_ceiling', 'odyssey_light_panel', 'odyssey_ceiling')}

@@ -698,6 +698,15 @@ def lower_deck():
     for z in (33, 36, 39):
         S.set(36, 1, z, st('oxygen_storage_tank', level=0))
     S.set(48, 1, 35, machine('oxygen_distributor', 'south'))
+    # the reservoir array: two rows of tall water tanks joined by conduits either side of the life-support core
+    for x in (38, 42, 44, 52, 54, 59):
+        for y in (1, 2, 3):
+            S.set(x, y, 37, TANK)
+        S.set(x, 4, 37, conduit('y'))
+        S.set(x, 5, 37, conduit('y'))
+    for x in range(39, 58):
+        if S.get(x, 6, 37) is None:
+            S.set(x, 6, 37, conduit('x'))
     for x in (46, 47, 49, 50):
         console(x, 1, 35, 'south')
     S.anchor(None, 40, 1, 37, 'east', lst='OXYGEN_TAPS')

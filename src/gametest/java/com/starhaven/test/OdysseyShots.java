@@ -107,8 +107,8 @@ public final class OdysseyShots implements ClientModInitializer {
             ServerLevel level = p.server.getLevel(Planets.INTERIORS_KEY);
             p.teleportTo(level, ORIGIN.getX() + x, ORIGIN.getY() + y, ORIGIN.getZ() + z, yaw, pitch);
         }));
-        then(45, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Planets.INTERIORS_KEY,
-            () -> shot(name));
+        then(45, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().screen == null
+            && Minecraft.getInstance().level.dimension() == Planets.INTERIORS_KEY, () -> shot(name));
     }
 
     private void plan() {

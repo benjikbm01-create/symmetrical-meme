@@ -145,6 +145,9 @@ public class OdysseyGameTests implements FabricGameTest {
             }
         }
         check(machines >= 40 && unpowered == 0, unpowered + " of " + machines + " powered machines are not on a tap's grid");
+        com.starhaven.Starhaven.LOG.info("[odyssey test] {} rooms, {} berths, {} bays, {} standing cells reachable from BOARDING, "
+            + "{} powered machines all on the {} power taps' grids", OdysseyLayout.ROOMS.size(), OdysseyLayout.BERTHS.size(),
+            OdysseyLayout.BAYS.size(), seen.size(), machines, OdysseyLayout.POWER_TAPS.size());
         h.succeed();
     }
 

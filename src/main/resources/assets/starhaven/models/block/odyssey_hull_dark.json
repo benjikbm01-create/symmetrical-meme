@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "starhaven:block/odyssey_wall_panel_dark",
-    "u": "starhaven:block/odyssey_wall_panel_dark",
-    "d": "starhaven:block/odyssey_wall_panel_dark",
-    "s": "starhaven:block/odyssey_wall_panel_dark",
-    "n": "starhaven:block/odyssey_wall_panel_dark"
+    "particle": "starhaven:block/odyssey_hull_dark",
+    "u": "starhaven:block/odyssey_hull_dark",
+    "d": "starhaven:block/odyssey_hull_dark",
+    "s": "starhaven:block/odyssey_hull_dark",
+    "n": "starhaven:block/odyssey_hull_dark"
   },
   "elements": [
     {
