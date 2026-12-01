@@ -58,6 +58,10 @@ python3 tools/audio/generate_audio_stage6.py                        # Stage 6: O
 python3 tools/shaders/package_shaderpack.py                         # Starhaven Shaders: check + zip (release/StarhavenShaders-*.zip)
 python3 tools/data/generate_ore_data.py                              # planet ores: loot, tags, recipes, lang (table: tools/data/vanilla_ores.py)
 python3 tools/art/generate_textures_ores.py                         # planet ore textures + contact_sheet_ores.png
+python3 tools/art/generate_odyssey_decor.py                         # Stage 6 Odyssey decor blocks + contact_sheet_odyssey.png
+python3 tools/art/generate_odyssey.py                               # Odyssey interior (interior.gz), OdysseyLayout.java, deck plans
+python3 tools/art/generate_odyssey_exterior.py                      # Odyssey exterior model (OdysseyGeometry.java + textures)
+python3 tools/data/generate_odyssey_decor_data.py                    # Odyssey decor lang, loot tables, tags
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.

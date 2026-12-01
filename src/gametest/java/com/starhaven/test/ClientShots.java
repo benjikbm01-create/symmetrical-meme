@@ -73,6 +73,7 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
+        if (OdysseyShots.active()) return; // Stage 6: the Odyssey screenshot run is driven by OdysseyShots
         if (java.nio.file.Files.exists(java.nio.file.Path.of("audio6-walk"))) planAudio6();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("audio-walk"))) planAudio();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("creature-shots"))) planCreatures();

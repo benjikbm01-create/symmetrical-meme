@@ -18,7 +18,8 @@
       "com.starhaven.test.CreatureGameTests",
       "com.starhaven.test.OreGameTests",
       "com.starhaven.test.Stage6AudioGameTests",
-      "com.starhaven.test.Stage6OdysseyGameTests"
+      "com.starhaven.test.Stage6OdysseyGameTests",
+      "com.starhaven.test.OdysseyGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -27,7 +28,8 @@
       "com.starhaven.test.OreWorldCheck"
     ],
     "client": [
-      "com.starhaven.test.ClientShots"
+      "com.starhaven.test.ClientShots",
+      "com.starhaven.test.OdysseyShots"
     ]
   },
   "depends": {
