@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "emerald",
+  "ingredient": [
+    {
+      "item": "starhaven:enceladus_emerald_ore"
+    },
+    {
+      "item": "starhaven:viridia_emerald_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:emerald",
+    "count": 1
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

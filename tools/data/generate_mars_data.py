@@ -4,6 +4,8 @@ ores, boulders, sites, carvers). Run: python3 tools/data/generate_mars_data.py""
 import json
 import os
 
+import vanilla_ores
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 DATA = os.path.join(ROOT, 'src/main/resources/data/starhaven')
 
@@ -200,6 +202,9 @@ ore('ferric_clay', ['starhaven:mars_dust', 'starhaven:mars_regolith', 'starhaven
 placed('ferric_clay', 'ferric_clay', 3, 30, 100)
 placed('ferric_clay_rich', 'ferric_clay', 7, 20, 100)
 ORE_ORDER = ['hematite_ore', 'hematite_ore_rich', 'subsurface_ice', 'subsurface_ice_rich', 'ferric_clay', 'ferric_clay_rich']
+# everyday-resource ores (copper, redstone in mars_rock; table in vanilla_ores.py): every region, after Mars' own
+vanilla_ores.write_features('mars', write)
+ORE_ORDER += vanilla_ores.feature_ids('mars')
 write('worldgen/configured_feature/mars_boulders.json', {'type': 'starhaven:mars_boulders', 'config': {}})
 write('worldgen/placed_feature/mars_boulders.json', {'feature': 'starhaven:mars_boulders', 'placement': [
     {'type': 'minecraft:count', 'count': 2}, {'type': 'minecraft:in_square'},
@@ -259,6 +264,7 @@ for name, (fog, sky, ores, deco, carvers) in REGIONS.items():
     features = [[] for _ in range(11)]
     # One global order for every biome: Minecraft refuses feature lists that disagree between biomes
     # ("Feature order cycle") when it generates the first chunk.
+    ores = ores + vanilla_ores.feature_ids('mars')
     features[6] = [f'starhaven:{o}' for o in sorted(ores, key=ORE_ORDER.index)]
     features[9] = [f'starhaven:{d}' for d in deco]
     features[10] = ['starhaven:mars_site']

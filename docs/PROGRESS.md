@@ -196,6 +196,13 @@ and Enceladus (Cryogenics → the 20-minute suit).
 | 5G | Audio (breathing, vacuum muffling, ambience, music director, 31 tracks / 88 min, audio settings); Starhaven Shaders (Iris, Low/Balanced/Ultra, separate ZIP); Overworld sky (lit Moon with real phases, Milky Way, planets); PDA handbook (54 chapters) | ✅ (audio never heard here; shaders tested on software rendering only) |
 | 5H | Tests, migration, docs, release | ✅ see TESTING.md |
 
+**Stage 5 addition — everyday-resource ores** ✅: every world (not the orbits) has one or two ordinary ores in its own
+rock, dropping the vanilla item — Moon iron/copper, Mars copper/redstone, Mercury gold/iron, Venus gold/redstone, belt
+diamond (carbonaceous rock)/gold (nickel-iron), Europa lapis/copper (sea-floor vent rock), Titan coal, Enceladus emerald,
+Viridia coal/emerald, Neridia lapis/copper, Aetheris diamond (in the islands), Vulkar gold/redstone. 21 blocks, vanilla
+loot/XP/tool tiers/tags, original textures (`docs/art/contact_sheet_ores.png`), handbook lines; ids in
+`STAGE5_CONTENT.md`. Generated only in new chunks (no migration).
+
 **Fixes from play feedback**: Shipyard module list scrolls with tooltips; navigation map without overlaps, with gas-giant
 and station hints; docking ports see ships beside the pad; Selkie steering deadzone + gradient, true neutral buoyancy
 (floats up with a dead battery); untranslated keys checked by `tools/check/check_lang.py`.

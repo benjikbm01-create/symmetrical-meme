@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "lapis_lazuli",
+  "ingredient": [
+    {
+      "item": "starhaven:europa_lapis_ore"
+    },
+    {
+      "item": "starhaven:neridia_lapis_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:lapis_lazuli",
+    "count": 1
+  },
+  "experience": 0.2,
+  "cookingtime": 200
+}

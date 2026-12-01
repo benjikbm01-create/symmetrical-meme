@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 3,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "starhaven:viridia_stone"
+        },
+        "state": {
+          "Name": "starhaven:viridia_emerald_ore"
+        }
+      }
+    ]
+  }
+}

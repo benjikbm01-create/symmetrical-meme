@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "gold_ingot",
+  "ingredient": [
+    {
+      "item": "starhaven:mercury_gold_ore"
+    },
+    {
+      "item": "starhaven:venus_gold_ore"
+    },
+    {
+      "item": "starhaven:asteroid_gold_ore"
+    },
+    {
+      "item": "starhaven:vulkar_gold_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  },
+  "experience": 1.0,
+  "cookingtime": 100
+}

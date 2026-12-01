@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "iron_ingot",
+  "ingredient": [
+    {
+      "item": "starhaven:moon_iron_ore"
+    },
+    {
+      "item": "starhaven:mercury_iron_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}

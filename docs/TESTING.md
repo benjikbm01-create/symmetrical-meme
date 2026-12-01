@@ -1,5 +1,63 @@
 # Testing
 
+## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
+21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
+
+**GameTests** — `./gradlew build runGametest` → **97/97 passed** (the 83 earlier + 14 new `OreGameTests`; run twice,
+before and after the vein-count change below, 97/97 both times). New tests: `worldOresRegisteredWithVanillaTiers` (all 21 registered as block + item in table order;
+DropExperienceBlock with vanilla's XP range read from the block; wooden/stone/iron pickaxe and shovel checked with
+`isCorrectToolForDrops`; hardness = host + 1.5; host's sound; block and item tags `c:ores`, `c:ores/<mineral>`,
+`minecraft:<mineral>_ores`); `worldOresDropTheirVanillaItems` (each loot table evaluated 40× with a plain pickaxe — right
+vanilla item, count in vanilla's range — once with silk touch — the ore block — and 40× with fortune III — more than
+without; smelting and blasting the ore block give vanilla's result); `oresGenerate<World>` × 12 (the ore feature is listed
+in the underground-ores step of every biome of that world and of no other; it is a `minecraft:ore` feature whose only
+target is the host; placed for real in the test level in a 8×7×8 cube of host over a stone floor it replaced host only,
+e.g. titan_coal_ore 21 blocks, mars_copper_ore 10, enceladus_emerald_ore 2; its height range overlaps the world's solid
+terrain sampled from the real noise settings with seed 987654321 — 2 % solid for the belt, 5 % Aetheris, 48–100 %
+elsewhere). The feature-order tests (`marsBiomeFeatureOrder`, `halcyonFeatureOrder`, all Starhaven biomes) still pass.
+
+**Real world generation (dev dedicated server)** — `./gradlew runOreCheck` (new `OreWorldCheck`, fresh world in
+`build/orecheck`, port 25641, seed 20261201): every world generated for real in a 9×9-chunk area around the origin,
+each ore counted → **58/58 checks passed**, 59.8 s. Blocks per chunk (vanilla overworld for comparison: coal ~130,
+iron/copper ~70–80, redstone ~25, gold ~15–20, lapis ~8, diamond ~4, emerald a few in mountains):
+
+| ore | blocks / chunk | chunks with it | y | against host |
+|---|---|---|---|---|
+| moon_iron_ore / moon_copper_ore | 80.6 / 77.1 | 81 / 81 | −51..64 / −35..70 | 6532/6532, 6238/6242 |
+| mars_copper_ore / mars_redstone_ore | 81.3 / 32.9 | 81 / 81 | −35..91 / −62..20 | 6581/6582, 2666/2668 |
+| mercury_gold_ore / mercury_iron_ore | 20.3 / 71.1 | 81 / 81 | −62..32 / −43..69 | 1641/1642, 5758/5759 |
+| venus_gold_ore / venus_redstone_ore | 20.5 / 27.9 | 81 / 81 | −63..39 / −62..24 | 1657/1660, 2258/2258 |
+| asteroid_diamond_ore / asteroid_gold_ore | 0.9 / 0.5 | 18 / 8 | 25..223 / 70..223 | 70/70, 39/39 |
+| europa_lapis_ore / europa_copper_ore | 9.3 / 57.9 | 78 / 81 | −62..−10 / −63..−8 | 752/752, 4676/4687 |
+| titan_coal_ore | 149.5 | 81 | −43..55 | 11665/12111 |
+| enceladus_emerald_ore | 2.1 | 69 | −38..71 | 173/173 |
+| viridia_coal_ore / viridia_emerald_ore | 134.0 / 2.0 | 81 / 68 | −23..69 / −18..66 | 10440/10851, 159/159 |
+| neridia_lapis_ore / neridia_copper_ore | 13.1 / 80.6 | 79 / 81 | −62..31 / −63..59 | 1062/1062, 6521/6527 |
+| aetheris_diamond_ore | 2.3 | 31 | 46..151 | 184/184 |
+| vulkar_gold_ore / vulkar_redstone_ore | 20.5 / 27.9 | 81 / 81 | −63..39 / −62..24 | 1657/1660, 2257/2257 |
+
+"Against host" = ore blocks with at least one host-stone neighbour (the rest are enclosed by their own vein; no ore was
+found in any other rock). A first run had coal at ~270–300 per chunk, gold ~33, lapis 15–22 and belt gold 0.3: the
+counts were lowered (coal 20→10, gold 5–6→3, redstone 7–8→5, lapis 5→3) and belt gold raised (14→30) before the run
+above. The belt is mostly empty space, so its ores are found in fewer chunks: by design they are a reward for mining
+the asteroids.
+
+**Production dedicated server** — the built JAR + Fabric API in `mods/` (`build/prodserver-ores`, `nogui`, port 25643,
+fresh world, seed 424242): started in 6.5 s with no new errors; `/execute in starhaven:<world> run place feature
+starhaven:<ore>` at a force-loaded origin placed **18 of 21 features on the first try** and the other three
+(`enceladus_emerald_ore`, `viridia_emerald_ore`: size-3 veins, which place nothing on many tries, like vanilla's emerald;
+`asteroid_diamond_ore`: the first point was not in asteroid rock) on retries (4/12, 2/8, 3/8 tries placed).
+
+**Other**: `python3 tools/check/check_lang.py` → 0 missing keys. Generators re-run (`generate_ore_data.py`,
+`generate_mars_data.py`, `generate_stage4_worlds.py`, `generate_stage5_worlds.py`, `generate_stage5_data.py`,
+`tools/art/generate_textures_ores.py`): the only changes to existing files are the new feature ids in the biome lists,
+the new tag values, lang keys and the handbook lines.
+
+**Not tested (honestly)**: the self-tests `runSelftest1..7` (not run, by instruction); a real client (the textures were
+only reviewed on `docs/art/contact_sheet_ores.png`, never rendered in game); an older world (no saved data changed and
+the ores only generate in new chunks, so no migration is needed — but this was not run on a copy of a Stage 4/5 world);
+mining by a real player (tool tiers and drops were checked through the loot tables and `isCorrectToolForDrops`).
+
 ## Stage 5 (0.5.0-stage5) — The Frontier Update, release testing, 2026-12-01 (this sandbox: 4 cores, no GPU, no sound)
 Three kinds of evidence, kept apart: **automated** (GameTests; dev dedicated-server self-tests with a joined fake
 player), **real production runs** (the release JAR on a plain Fabric server, production clients), **real-client

@@ -32,7 +32,9 @@
     [
       "starhaven:hematite_ore",
       "starhaven:subsurface_ice",
-      "starhaven:ferric_clay"
+      "starhaven:ferric_clay",
+      "starhaven:mars_copper_ore",
+      "starhaven:mars_redstone_ore"
     ],
     [],
     [],

@@ -69,6 +69,34 @@ Dimensions and sky profiles (`starhaven:<id>`, system `halcyon`): `halcyon_orbit
 | machine | tidal_generator (`EnvironmentGenerator` kind TIDAL) |
 | items | sunpod_seeds, sunpod, threadleaf_seeds, threadleaf_fibre, abyssal_nodule, aether_crystal, raw_rhenium, rhenium_ingot, survey_probe_log |
 
+## Everyday-resource ores (Stage 5 addition) — ✅
+Each world has one or two ores of the ordinary kind set in its own host stone; they drop the vanilla item (silk touch
+drops the block, fortune and explosion decay as vanilla), give vanilla's experience, need vanilla's pickaxe tier and
+smelt like vanilla's ore blocks. Block + item ids (registered by `com.starhaven.world.WorldOres`; data from
+`tools/data/vanilla_ores.py`); the placed/configured feature of each ore has the same id. Orbits have none.
+
+| world | ores (block = item = feature id) | host stone | vein size × attempts per chunk, heights |
+|---|---|---|---|
+| moon | `moon_iron_ore`, `moon_copper_ore` | lunar_rock | 9×12 y −48..64; 10×10 y −32..72 |
+| mars | `mars_copper_ore`, `mars_redstone_ore` | mars_rock | 10×12 y −32..96; 8×6 y −60..20 |
+| mercury | `mercury_gold_ore`, `mercury_iron_ore` | mercury_rock | 9×3 y −60..32; 9×12 y −40..80 |
+| venus | `venus_gold_ore`, `venus_redstone_ore` | venus_basalt | 9×3 y −60..40; 8×5 y −60..24 |
+| asteroid_belt | `asteroid_diamond_ore`, `asteroid_gold_ore` | asteroid_rock (diamond), metallic_asteroid (gold) | 5×12, 9×30, y 10..230 (inside the asteroids) |
+| europa | `europa_lapis_ore`, `europa_copper_ore` | vent_rock (sea floor, below y 24) | 7×3, 10×12, y −60..22 |
+| titan | `titan_coal_ore` | titan_bedrock_ice | 17×10 y −40..100 |
+| enceladus | `enceladus_emerald_ore` (rare) | enceladus_ice | 3×5 y −40..90 |
+| viridia | `viridia_coal_ore`, `viridia_emerald_ore` (rare) | viridia_stone | 17×10 y −20..128; 3×8 y −16..160 |
+| neridia | `neridia_lapis_ore`, `neridia_copper_ore` | neridia_basalt | 7×3 y −60..32; 10×12 y −60..60 |
+| aetheris | `aetheris_diamond_ore` (rare) | skystone (inside the islands) | 5×10 y 40..170 |
+| vulkar | `vulkar_gold_ore`, `vulkar_redstone_ore` | vulkar_basalt | 9×3 y −60..40; 8×5 y −60..24 |
+
+Drops: iron → raw_iron, copper → raw_copper 2–5, gold → raw_gold, redstone → redstone 4–5, lapis → lapis_lazuli 4–9,
+coal → coal, diamond → diamond, emerald → emerald. Tiers: coal any pickaxe; iron/copper/lapis `needs_stone_tool`;
+gold/redstone/diamond/emerald `needs_iron_tool`. Tags (block and item): `c:ores`, `c:ores/<mineral>`,
+`minecraft:<mineral>_ores`; blocks also `minecraft:mineable/pickaxe`. Recipes `<result>_from_{smelting,blasting}_<mineral>_world_ores`.
+Creative tabs: each ore beside its host (Sol worlds in `starhaven:main`, Halcyon in `starhaven:halcyon`). Only newly
+generated chunks get the ores; no saved data changed (`DataVersions.CURRENT` stays 4, no migration).
+
 ## Wildlife (5C Europa, 5E Halcyon) — ✅ (details `CREATURES.md`)
 Entities (17): Europa — `frostglint`, `ventshell`, `lantern_bell`, `ribbonjaw`, `veilwhale`; Viridia — `mossback`,
 `spore_crawler`, `parasol_glider`, `glowmoth`; Neridia — `reefdart`, `lantern_slug`, `deepwing`, `seep_crab`; Aetheris —

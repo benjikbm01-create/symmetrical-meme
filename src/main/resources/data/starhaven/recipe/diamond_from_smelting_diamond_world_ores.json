@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "group": "diamond",
+  "ingredient": [
+    {
+      "item": "starhaven:asteroid_diamond_ore"
+    },
+    {
+      "item": "starhaven:aetheris_diamond_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:diamond",
+    "count": 1
+  },
+  "experience": 1.0,
+  "cookingtime": 200
+}

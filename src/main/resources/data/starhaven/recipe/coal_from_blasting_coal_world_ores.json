@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "group": "coal",
+  "ingredient": [
+    {
+      "item": "starhaven:titan_coal_ore"
+    },
+    {
+      "item": "starhaven:viridia_coal_ore"
+    }
+  ],
+  "result": {
+    "id": "minecraft:coal",
+    "count": 1
+  },
+  "experience": 0.1,
+  "cookingtime": 100
+}
