@@ -127,6 +127,7 @@ public final class StarhavenClient implements ClientModInitializer {
 
         com.starhaven.client.destination.DestinationEffects.init();
         com.starhaven.client.destination.DestinationSkies.init();
+        com.starhaven.client.audio.StarhavenAudio.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
             ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];
@@ -152,7 +153,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.transitPlanet = p.planet();
             ClientState.transitTicks = p.ticks();
             ClientState.transitStart = ctx.client().level.getGameTime();
-            ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
+            if (!com.starhaven.client.audio.MusicDirector.active()) ctx.client().getMusicManager().startPlaying(new net.minecraft.sounds.Music(com.starhaven.registry.ModSounds.MUSIC_TRANSIT, 0, 0, true));
             ctx.client().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(com.starhaven.registry.ModSounds.TRANSIT_WHOOSH, 1f, 0.6f));
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Habitats.TYPE, (p, ctx) -> {

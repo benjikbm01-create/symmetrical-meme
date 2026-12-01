@@ -73,6 +73,89 @@ public final class ModSounds {
     public static final Holder.Reference<SoundEvent> MUSIC_VESSEL = registerHolder("music.vessel");
     public static final Holder.Reference<SoundEvent> MUSIC_TRANSIT = registerHolder("music.transit");
 
+    // Stage 5 audio (tools/audio/generate_audio_stage5.py, docs/AUDIO.md). Append only: ids are permanent.
+    public static final SoundEvent BREATH_INHALE = register("breath.inhale");
+    public static final SoundEvent BREATH_EXHALE = register("breath.exhale");
+    public static final SoundEvent BREATH_INHALE_HEAVY = register("breath.inhale_heavy");
+    public static final SoundEvent BREATH_EXHALE_HEAVY = register("breath.exhale_heavy");
+    public static final SoundEvent BREATH_GASP = register("breath.gasp");
+    public static final SoundEvent OXYGEN_TANK_DEPLETED = register("oxygen.tank_depleted");
+    public static final SoundEvent OXYGEN_SUIT_PRESSURISE = register("oxygen.suit_pressurise");
+    public static final SoundEvent OXYGEN_RESERVE = register("oxygen.reserve");
+    public static final SoundEvent OXYGEN_ESCAPE = register("oxygen.escape");
+    public static final SoundEvent OXYGEN_GENERATOR = register("oxygen.generator");
+    public static final SoundEvent SHIP_ENGINE_START = register("ship.engine_start");
+    public static final SoundEvent SHIP_ENGINE_IDLE = register("ship.engine_idle");
+    public static final SoundEvent SHIP_THRUST = register("ship.thrust");
+    public static final SoundEvent SHIP_HOVER = register("ship.hover");
+    public static final SoundEvent SHIP_LANDING_GEAR = register("ship.landing_gear");
+    public static final SoundEvent SHIP_NAV_BEEP = register("ship.nav_beep");
+    public static final SoundEvent SHIP_SHUTDOWN = register("ship.shutdown");
+    public static final SoundEvent SHIP_FUEL_WARNING = register("ship.fuel_warning");
+    public static final SoundEvent ROVER_WHEELS = register("rover.wheels");
+    public static final SoundEvent ROVER_SUSPENSION = register("rover.suspension");
+    public static final SoundEvent EXOSUIT_JOINT = register("exosuit.joint");
+    public static final SoundEvent SUBMARINE_WATER = register("submarine.water");
+    public static final SoundEvent AMBIENT_HABITAT = register("ambient.habitat");
+    public static final SoundEvent AMBIENT_HABITAT_DETAIL = register("ambient.habitat_detail");
+    public static final SoundEvent AMBIENT_SUIT = register("ambient.suit");
+    public static final SoundEvent AMBIENT_SUIT_DETAIL = register("ambient.suit_detail");
+    public static final SoundEvent AMBIENT_EARTH = register("ambient.earth");
+    public static final SoundEvent AMBIENT_EARTH_BIRD = register("ambient.earth_bird");
+    public static final SoundEvent AMBIENT_METAL_TICK = register("ambient.metal_tick");
+    public static final SoundEvent AMBIENT_RUMBLE = register("ambient.rumble");
+    public static final SoundEvent AMBIENT_MARS_WIND = register("ambient.mars_wind");
+    public static final SoundEvent AMBIENT_DISTANT_MINING = register("ambient.distant_mining");
+    public static final SoundEvent AMBIENT_UNDERWATER = register("ambient.underwater");
+    public static final SoundEvent AMBIENT_TITAN_WIND = register("ambient.titan_wind");
+    public static final SoundEvent AMBIENT_LIQUID = register("ambient.liquid");
+    public static final SoundEvent AMBIENT_ICE_CRACK = register("ambient.ice_crack");
+    public static final SoundEvent AMBIENT_VIRIDIA = register("ambient.viridia");
+    public static final SoundEvent AMBIENT_SURF = register("ambient.surf");
+    public static final SoundEvent AMBIENT_AETHERIS = register("ambient.aetheris");
+    public static final SoundEvent AMBIENT_VULKAR = register("ambient.vulkar");
+    public static final SoundEvent AMBIENT_ERUPTION = register("ambient.eruption");
+    // creature kit: creature.<name>.<kind>, for the creature system (see docs/AUDIO.md)
+    public static final SoundEvent CREATURE_SMALL_FISH_CHIRP = register("creature.small_fish.chirp");
+    public static final SoundEvent CREATURE_SMALL_FISH_BUBBLES = register("creature.small_fish.bubbles");
+    public static final SoundEvent CREATURE_VENT_GRAZER_CLICK = register("creature.vent_grazer.click");
+    public static final SoundEvent CREATURE_LEVIATHAN_CALL = register("creature.leviathan.call");
+    public static final SoundEvent CREATURE_FOREST_CRITTER_CHIRP = register("creature.forest_critter.chirp");
+    public static final SoundEvent CREATURE_HERD_BEAST_GRUNT = register("creature.herd_beast.grunt");
+    public static final SoundEvent CREATURE_GLIDER_WHISTLE = register("creature.glider.whistle");
+    public static final SoundEvent CREATURE_CRYSTAL_CHIME = register("creature.crystal_chime.chime");
+    public static final SoundEvent CREATURE_LAVA_BEAST_RUMBLE = register("creature.lava_beast.rumble");
+    public static final SoundEvent CREATURE_PREDATOR_HISS = register("creature.predator.hiss");
+    public static final SoundEvent CREATURE_PREDATOR_GROWL = register("creature.predator.growl");
+    public static final SoundEvent CREATURE_SMALL_HURT = register("creature.small.hurt");
+    public static final SoundEvent CREATURE_LARGE_HURT = register("creature.large.hurt");
+    public static final SoundEvent CREATURE_SMALL_DEATH = register("creature.small.death");
+    public static final SoundEvent CREATURE_LARGE_DEATH = register("creature.large.death");
+    // music pools by context (biome "music" fields may use them) ...
+    public static final Holder.Reference<SoundEvent> MUSIC_EARTH = registerHolder("music.earth");
+    public static final Holder.Reference<SoundEvent> MUSIC_HABITAT = registerHolder("music.habitat");
+    public static final Holder.Reference<SoundEvent> MUSIC_LAUNCH = registerHolder("music.launch");
+    public static final Holder.Reference<SoundEvent> MUSIC_TRAVEL = registerHolder("music.travel");
+    public static final Holder.Reference<SoundEvent> MUSIC_DISCOVERY = registerHolder("music.discovery");
+    public static final Holder.Reference<SoundEvent> MUSIC_DANGER = registerHolder("music.danger");
+    public static final Holder.Reference<SoundEvent> MUSIC_VIRIDIA = registerHolder("music.viridia");
+    public static final Holder.Reference<SoundEvent> MUSIC_NERIDIA = registerHolder("music.neridia");
+    public static final Holder.Reference<SoundEvent> MUSIC_AETHERIS = registerHolder("music.aetheris");
+    public static final Holder.Reference<SoundEvent> MUSIC_VULKAR = registerHolder("music.vulkar");
+    /** ... and one event per track, music.track.&lt;name&gt;, so the client's music director can choose a track. */
+    public static final String[] MUSIC_TRACK_NAMES = {
+        "regolith", "earthrise", "low_orbit", "station_lights", "wayfarer", "between_worlds", "red_horizon", "dust_front",
+        "hearthlight", "quicksilver", "sulphur_veil", "drift_field", "banded_giant", "glass_shell", "under_the_ice",
+        "ringlight", "amber_haze", "snowlight", "home_ground", "long_summer", "tranquility", "safe_harbour", "ignition",
+        "long_haul", "first_signal", "pressure_drop", "canopy", "abyssal", "prism_choir", "vulkar_forge", "rust_and_stars"};
+    public static final java.util.Map<String, SoundEvent> MUSIC_TRACKS = registerTracks();
+
+    private static java.util.Map<String, SoundEvent> registerTracks() {
+        java.util.Map<String, SoundEvent> out = new java.util.LinkedHashMap<>();
+        for (String t : MUSIC_TRACK_NAMES) out.put(t, register("music.track." + t));
+        return java.util.Collections.unmodifiableMap(out);
+    }
+
     private ModSounds() {}
 
     private static SoundEvent register(String name) {
