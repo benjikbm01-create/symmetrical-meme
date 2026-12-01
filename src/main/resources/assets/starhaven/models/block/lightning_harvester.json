@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/lightning_harvester_front",
+    "side": "starhaven:block/lightning_harvester_side",
+    "top": "starhaven:block/lightning_harvester_top"
+  }
+}

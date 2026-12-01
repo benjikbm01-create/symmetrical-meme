@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "starhaven:block/tempest_redstone_ore"
+  }
+}

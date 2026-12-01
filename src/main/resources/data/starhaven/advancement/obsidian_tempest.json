@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:tempest_turf"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_tempest.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_tempest.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_arrival"
+}

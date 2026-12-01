@@ -15,6 +15,15 @@
     "starhaven:viridia_emerald_ore",
     "starhaven:aetheris_diamond_ore",
     "starhaven:vulkar_gold_ore",
-    "starhaven:vulkar_redstone_ore"
+    "starhaven:vulkar_redstone_ore",
+    "starhaven:ferrite_ore",
+    "starhaven:infernite_ore",
+    "starhaven:ferrus_lode",
+    "starhaven:ferrite_plating",
+    "starhaven:ferrus_gold_ore",
+    "starhaven:tempest_redstone_ore",
+    "starhaven:infernum_gold_ore",
+    "starhaven:infernum_diamond_ore",
+    "starhaven:infernum_redstone_ore"
   ]
 }

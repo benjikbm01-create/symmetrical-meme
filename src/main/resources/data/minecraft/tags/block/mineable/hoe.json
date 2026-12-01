@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "starhaven:parasol_cap"
+    "starhaven:parasol_cap",
+    "starhaven:rustcap",
+    "starhaven:pyre_cap",
+    "starhaven:metal_lichen"
   ]
 }

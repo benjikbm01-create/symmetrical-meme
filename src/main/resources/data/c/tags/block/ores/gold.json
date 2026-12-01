@@ -4,6 +4,8 @@
     "starhaven:mercury_gold_ore",
     "starhaven:venus_gold_ore",
     "starhaven:asteroid_gold_ore",
-    "starhaven:vulkar_gold_ore"
+    "starhaven:vulkar_gold_ore",
+    "starhaven:ferrus_gold_ore",
+    "starhaven:infernum_gold_ore"
   ]
 }

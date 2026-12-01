@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:ferrus_rock"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_ferrus.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_ferrus.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_arrival"
+}

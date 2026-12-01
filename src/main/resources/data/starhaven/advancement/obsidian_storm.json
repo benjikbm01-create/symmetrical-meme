@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:fulgurite"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_storm.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_storm.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_tempest"
+}

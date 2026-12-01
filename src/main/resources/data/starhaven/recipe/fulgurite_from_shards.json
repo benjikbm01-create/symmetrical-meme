@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:fulgurite_shard"
+    },
+    {
+      "item": "starhaven:fulgurite_shard"
+    },
+    {
+      "item": "starhaven:fulgurite_shard"
+    },
+    {
+      "item": "starhaven:fulgurite_shard"
+    }
+  ],
+  "result": {
+    "id": "starhaven:fulgurite",
+    "count": 1
+  }
+}

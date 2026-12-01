@@ -2,7 +2,7 @@
 (generate_mars_data.py, generate_stage4_worlds.py, generate_stage5_worlds.py), by generate_ore_data.py (blocks'
 loot, tags, recipes, text and the Moon's features) and by tools/art/generate_textures_ores.py (textures).
 
-Each world has one or two ore blocks set in its own host stone that drop the ordinary vanilla item. Ids are
+Each world has one to three ore blocks (three only on Infernum) set in its own host stone that drop the ordinary vanilla item. Ids are
 <prefix>_<mineral>_ore and are a contract (never rename). The Java side (com.starhaven.world.WorldOres) lists the
 same ids in the same order; GameTest OreGameTests checks that both agree with the datapack.
 
@@ -45,16 +45,27 @@ WORLDS = {
     'neridia': ('neridia', 'Neridia', 'neridia_basalt', [('lapis', 7, 3, -60, 32), ('copper', 10, 12, -60, 60)]),
     'aetheris': ('aetheris', 'Aetheris', 'skystone', [('diamond', 5, 10, 40, 170)]),
     'vulkar': ('vulkar', 'Vulkar', 'vulkar_basalt', [('gold', 9, 3, -60, 40), ('redstone', 8, 5, -60, 24)]),
+    # ---- Stage 6F: the Obsidian system (industrial worlds: richer veins than anywhere at home) ----
+    # Ferrus, the metallic world: iron everywhere (the most of any world), copper, and gold deep in the caverns
+    'ferrus': ('ferrus', 'Ferrus', 'ferrus_rock', [('iron', 10, 22, -60, 140), ('copper', 10, 14, -40, 110),
+                                                   ('gold', 9, 6, -60, 30)]),
+    # Tempest, the storm world: redstone in quantity (the conductive crust), and copper
+    'tempest': ('tempest', 'Tempest', 'tempest_stone', [('redstone', 8, 12, -60, 60), ('copper', 10, 14, -40, 100)]),
+    # Infernum, the furnace world: gold, diamonds (deep, near the magma) and redstone
+    'infernum': ('infernum', 'Infernum', 'infernum_basalt', [('gold', 9, 6, -60, 60), ('diamond', 5, 6, -60, 0),
+                                                            ('redstone', 8, 7, -60, 30)]),
 }
 # The belt's two ores sit in different rock: diamonds in the dark carbonaceous asteroid rock, gold in the
 # nickel-iron of the metallic asteroids (sparse, hence the many attempts: most land in rock or empty space).
 BELT_HOSTS = {'diamond': 'asteroid_rock', 'gold': 'metallic_asteroid'}
 
 # texture used as the background of each host (vulkar_basalt has separate top/side faces)
-HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side'}
+HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side', 'infernum_basalt': 'infernum_basalt_side'}
 
 # Halcyon worlds (their ores go into the Halcyon creative tab)
 HALCYON = {'viridia', 'neridia', 'aetheris', 'vulkar'}
+# Obsidian worlds (Stage 6F: their ores go into the Obsidian creative tab)
+OBSIDIAN = {'ferrus', 'tempest', 'infernum'}
 
 MINERAL_NAMES = {'iron': 'Iron', 'copper': 'Copper', 'gold': 'Gold', 'redstone': 'Redstone', 'lapis': 'Lapis',
                  'coal': 'Coal', 'diamond': 'Diamond', 'emerald': 'Emerald'}

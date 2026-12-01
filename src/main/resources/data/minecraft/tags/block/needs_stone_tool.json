@@ -15,6 +15,12 @@
     "starhaven:europa_lapis_ore",
     "starhaven:europa_copper_ore",
     "starhaven:neridia_lapis_ore",
-    "starhaven:neridia_copper_ore"
+    "starhaven:neridia_copper_ore",
+    "starhaven:ironstone",
+    "starhaven:magnetite",
+    "starhaven:spire_rock",
+    "starhaven:ferrus_iron_ore",
+    "starhaven:ferrus_copper_ore",
+    "starhaven:tempest_copper_ore"
   ]
 }

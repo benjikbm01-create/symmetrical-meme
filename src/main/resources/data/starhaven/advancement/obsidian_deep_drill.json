@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:deep_drill"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_deep_drill.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_deep_drill.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_ferrite"
+}

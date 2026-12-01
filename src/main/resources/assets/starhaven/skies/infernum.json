@@ -1,0 +1,15 @@
+{
+  "_comment": "Infernum: close to its star - a smoky red-black sky, a horizon glowing orange with volcanic haze, a huge fierce ember sun with a wide glare, ash drifting overhead; at night the haze glows red from below and Ferrus is a far evening star.",
+  "gradient": {
+    "day_zenith": "#3a1410", "day_horizon": "#c85a28", "night_zenith": "#0c0404", "night_horizon": "#40120a",
+    "sunset_glow": "#ff6a20", "sunset_size": 55, "sunset_horizon": "#d04a1a", "haze_height": 50,
+    "clouds": {"texture": "tempest_clouds", "alpha": 0.35, "tint": "#ff8a5a", "speed": 0.0003, "scale": 2.0}
+  },
+  "stars": {"count": 2500, "brightness": 0.4, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.4, "seed": 814},
+  "sun": {"size": 13.0, "color": "#ffa060", "glow": 70, "glow_alpha": 0.7},
+  "bodies": [
+    {"name": "ferrus", "texture": "ferrus", "anchor": "sky", "azimuth": 200, "elevation": 28, "size": 1.8,
+     "atmosphere": "#e0a070", "atmosphere_strength": 0.4, "ambient": 0.08}
+  ],
+  "storm_color": "#3a1408"
+}

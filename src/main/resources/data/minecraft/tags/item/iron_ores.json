@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "starhaven:moon_iron_ore",
-    "starhaven:mercury_iron_ore"
+    "starhaven:mercury_iron_ore",
+    "starhaven:ferrus_iron_ore"
   ]
 }

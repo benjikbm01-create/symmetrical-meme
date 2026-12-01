@@ -53,6 +53,13 @@
     "place_neridia",
     "place_aetheris",
     "place_vulkar",
-    "halcyon_survey"
+    "halcyon_survey",
+    "obsidian_system",
+    "place_obsidian_orbit",
+    "place_ferrus",
+    "place_tempest",
+    "place_infernum",
+    "obsidian_equipment",
+    "obsidian_materials"
   ]
 }

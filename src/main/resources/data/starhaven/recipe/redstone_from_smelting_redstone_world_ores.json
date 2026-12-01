@@ -11,6 +11,12 @@
     },
     {
       "item": "starhaven:vulkar_redstone_ore"
+    },
+    {
+      "item": "starhaven:tempest_redstone_ore"
+    },
+    {
+      "item": "starhaven:infernum_redstone_ore"
     }
   ],
   "result": {
