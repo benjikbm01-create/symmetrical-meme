@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CropBlockMixin",
-    "PlayerRidingMixin"
+    "PlayerRidingMixin",
+    "BlockItemPlaceMixin"
   ],
   "client": [
     "client.CameraMixin",

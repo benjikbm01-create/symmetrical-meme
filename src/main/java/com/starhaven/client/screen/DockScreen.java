@@ -60,6 +60,16 @@ public class DockScreen extends PanelScreen {
         }
         refuel.active = ship && data.getInt("tankFuel") > 0;
         unload.active = ship && data.getCompound("ship").getInt("fuel") > 0 && data.getInt("room") > 0;
+        if (data.contains("bay")) {
+            // Stage 6: an Odyssey hangar bay - service from the ship's reserves, fuel returned to the ship's tanks
+            CompoundTag bay = data.getCompound("bay");
+            Button service = addRenderableWidget(Button.builder(Component.translatable(bay.getBoolean("service") ? "dock.starhaven.bay_service_on"
+                : "dock.starhaven.bay_service_off"), b -> act("service", "")).bounds(left + 10, top + 106, 140, 14).build());
+            service.active = bay.getBoolean("crew");
+            service.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dock.starhaven.bay_service_help",
+                bay.getInt("fuelRate"), bay.getInt("oxygenRate"))));
+            if (data.getInt("tanks") == 0) unload.active = ship && data.getCompound("ship").getInt("fuel") > 0 && bay.getInt("fuel") < bay.getInt("fuelCapacity");
+        }
     }
 
     @Override
@@ -70,14 +80,26 @@ public class DockScreen extends PanelScreen {
         int y = top + 60;
         // Fuel depot
         UiTheme.display(g, left + 6, y, 150, 62);
-        g.drawString(font, Component.translatable("dock.starhaven.depot"), left + 10, y + 4, UiTheme.CYAN, false);
         int tanks = data.getInt("tanks"), fuel = data.getInt("tankFuel"), cap = Math.max(1, data.getInt("tankCapacity"));
+        if (data.contains("bay")) {
+            CompoundTag bay = data.getCompound("bay");
+            g.drawString(font, UiTheme.fit(font, Component.translatable("dock.starhaven.bay_title", bay.getString("ship"), bay.getInt("number")).getString(), 142),
+                left + 10, y + 4, UiTheme.CYAN, false);
+            int bf = bay.getInt("fuel"), bfc = Math.max(1, bay.getInt("fuelCapacity")), bo = bay.getInt("oxygen"), boc = Math.max(1, bay.getInt("oxygenCapacity"));
+            g.drawString(font, Component.translatable("dock.starhaven.bay_reserves", String.format("%,d", bf), String.format("%,d", bo)), left + 10, y + 15, UiTheme.TEXT, false);
+            UiTheme.bar(g, left + 10, y + 25, 140, 3, bf / (double) bfc, UiTheme.ORANGE);
+            UiTheme.bar(g, left + 10, y + 30, 140, 3, bo / (double) boc, 0xFF8FE3FF);
+            g.drawString(font, UiTheme.fit(font, Component.translatable("dock.starhaven.bay_last", bay.getInt("lastFuel"), bay.getInt("lastOxygen"),
+                bay.getInt("maxWidth")).getString(), 142), left + 10, y + 36, UiTheme.TEXT_DIM, false);
+        } else {
+        g.drawString(font, Component.translatable("dock.starhaven.depot"), left + 10, y + 4, UiTheme.CYAN, false);
         if (tanks == 0) {
             UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.no_tanks_help"), left + 10, y + 16, 140, UiTheme.TEXT_DIM);
         } else {
             g.drawString(font, Component.translatable("dock.starhaven.tanks", tanks), left + 10, y + 16, UiTheme.TEXT, false);
             UiTheme.bar(g, left + 10, y + 28, 140, 7, fuel / (double) cap, UiTheme.ORANGE);
             g.drawString(font, String.format("%,d / %,d", fuel, data.getInt("tankCapacity")), left + 10, y + 39, UiTheme.TEXT, false);
+        }
         }
         // Power and pad
         UiTheme.display(g, left + 162, y, 152, 62);
@@ -90,6 +112,7 @@ public class DockScreen extends PanelScreen {
             // The pad is taken by the docked ship: say so instead of listing every class as blocked.
             UiTheme.paragraph(g, font, Component.translatable("dock.starhaven.pad_in_use"), left + 166, py, 144, UiTheme.TEXT_DIM);
         } else for (ShipClass c : ShipClass.values()) {
+            if (c == ShipClass.ODYSSEY) continue;   // never docks
             boolean clear = data.getBoolean("clear_" + c.id());
             g.drawString(font, (clear ? "✔ " : "✖ ") + c.displayName().getString(), left + 166 + (c.ordinal() % 2) * 72, py + (c.ordinal() / 2) * 10,
                 clear ? UiTheme.GO : UiTheme.ORANGE, false);

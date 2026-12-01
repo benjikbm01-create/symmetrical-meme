@@ -352,5 +352,23 @@ public final class FabricatorRecipes {
             p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 2), p(Items.IRON_INGOT, 4), p(Items.FURNACE, 1), p(ModItems.CIRCUIT_BOARD, 1));
         add("habitat_insulation_fibre", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, null,
             p(com.starhaven.halcyon.HalcyonItems.THREADLEAF_FIBRE, 6), p(ModItems.STRUCTURAL_PANEL, 2));
+
+        // ---- Stage 6: the Odyssey flagship (Flagship Yard and its six components; Sol and Halcyon materials only) ----
+        String flagship = com.starhaven.odyssey.FlagshipYard.RESEARCH;
+        add("flagship_yard", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_YARD, 1, flagship,
+            p(ModItems.TITANIUM_INGOT, 16), p(ModItems.CIRCUIT_BOARD, 8), p(ModItems.STRUCTURAL_PANEL, 8), p(ModItems.DOCKING_PORT, 1));
+        add("structural_truss", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.STRUCTURAL_TRUSS, 2, flagship,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.IRON_INGOT, 4), p(ModItems.STRUCTURAL_PANEL, 2));
+        add("flagship_hull_plating", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_HULL_PLATING, 2, flagship,
+            p(ModItems.TITANIUM_INGOT, 3), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.ADVANCED_POLYMER, 1));
+        add("reactor_core", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.REACTOR_CORE, 1, flagship,
+            p(ModItems.ENERGY_CELL, 4), p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.IRIDIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 4));
+        add("life_support_module", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.LIFE_SUPPORT_MODULE, 1, flagship,
+            p(ModItems.OXYGEN_GENERATOR, 1), p(ModItems.OXYGEN_STORAGE_TANK, 1), p(ModItems.ADVANCED_POLYMER, 2), p(ModItems.CIRCUIT_BOARD, 2));
+        add("flagship_drive_assembly", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_DRIVE_ASSEMBLY, 1, flagship,
+            p(ModItems.ROCKET_ENGINE, 2), p(ModItems.SUPERCONDUCTOR, 4), p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 4),
+            p(com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL, 2));
+        add("hangar_systems", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.HANGAR_SYSTEMS, 1, flagship,
+            p(ModItems.DOCKING_PORT, 1), p(ModItems.CONDUCTIVE_ALLOY, 4), p(ModItems.TITANIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
     }
 }

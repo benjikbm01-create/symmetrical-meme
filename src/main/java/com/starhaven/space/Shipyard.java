@@ -148,6 +148,13 @@ public final class Shipyard {
         if (u == Upgrade.FUEL_POD && fuelOf(ship) > c.fuelCapacity) {
             return Component.translatable("shipyard.starhaven.upgrade_fuel_over", fuelOf(ship) - c.fuelCapacity).withStyle(ChatFormatting.GOLD);
         }
+        // Stage 6: the same for a vessel's battery pack (stored energy) and oxygen tanks (air): nothing may vanish
+        if (u == Upgrade.BATTERY_PACK && ship instanceof VesselRecord v && v.energy > c.energyCapacity) {
+            return Component.translatable("shipyard.starhaven.upgrade_energy_over", v.energy - c.energyCapacity).withStyle(ChatFormatting.GOLD);
+        }
+        if (u == Upgrade.OXYGEN_TANKS && ship instanceof VesselRecord v && v.oxygen > new ShipStats(c, java.util.Set.of()).oxygenCapacity()) {
+            return Component.translatable("shipyard.starhaven.upgrade_air_over").withStyle(ChatFormatting.GOLD);
+        }
         if (u == Upgrade.CARGO_POD && ship instanceof SkylarkEntity s) {
             for (int i = c.cargoSlots; i < SkylarkEntity.CARGO_SLOTS; i++) {
                 if (!s.cargo().getItem(i).isEmpty()) return Component.translatable("shipyard.starhaven.upgrade_cargo_over").withStyle(ChatFormatting.GOLD);

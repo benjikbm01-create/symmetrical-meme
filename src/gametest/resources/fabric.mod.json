@@ -17,7 +17,8 @@
       "com.starhaven.test.HalcyonCreatureGameTests",
       "com.starhaven.test.CreatureGameTests",
       "com.starhaven.test.OreGameTests",
-      "com.starhaven.test.Stage6AudioGameTests"
+      "com.starhaven.test.Stage6AudioGameTests",
+      "com.starhaven.test.Stage6OdysseyGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

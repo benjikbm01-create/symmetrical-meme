@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:structural_truss"
+    },
+    "title": {
+      "translate": "advancements.starhaven.odyssey_first_voyage.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.odyssey_first_voyage.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:odyssey_commissioned"
+}

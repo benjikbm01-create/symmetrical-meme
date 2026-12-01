@@ -98,6 +98,7 @@ public class DockingPortBlockEntity extends PoweredBlockEntity implements com.st
                 dock.fuelSeen = tankFuel;
                 SpaceData.get(level.getServer()).touch();
             }
+            if (dock.vessel >= 0) com.starhaven.odyssey.BayService.tick(level, dock);   // Stage 6: a hangar bay's service
             boolean docked = vessel != null || Docks.shuttleAt(level, dock) != null;
             setLit(docked);
         }

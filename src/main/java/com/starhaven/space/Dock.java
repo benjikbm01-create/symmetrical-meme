@@ -25,6 +25,13 @@ public final class Dock {
     public int station;
     /** Fuel stored in connected tanks when last seen (shown in navigation as "fuel depot"). */
     public int fuelSeen;
+    /**
+     * Stage 6: the vessel whose hangar bay this port is (its record id), or -1 for an ordinary dock. A bay's place for
+     * travel is its vessel's current place, not the interiors dimension it physically sits in.
+     */
+    public int vessel = -1;
+    /** Stage 6: the bay number inside that vessel (1-based; 0 for an ordinary dock). */
+    public int bay;
 
     /** Stage 5 landing pads: who may land here. Docks from before Stage 5 have no owner and are public. */
     public enum Access { PUBLIC, CREW, PRIVATE }
@@ -36,6 +43,7 @@ public final class Dock {
 
     /** Whether {@code player} may see this pad in navigation and land on it. */
     public boolean allows(net.minecraft.server.level.ServerPlayer player) {
+        if (vessel >= 0) return com.starhaven.odyssey.Odysseys.mayUseBays(player.server, vessel, player.getUUID());
         if (owner == null || access == Access.PUBLIC || owner.equals(player.getUUID())) return true;
         if (access == Access.CREW) return com.starhaven.crew.Crews.get(player.server).sameCrew(owner, player.getUUID());
         return false;
@@ -55,7 +63,7 @@ public final class Dock {
         this.station = station;
     }
 
-    CompoundTag save() {
+    public CompoundTag save() {
         CompoundTag t = new CompoundTag();
         t.putInt("Id", id);
         t.putString("Name", name);
@@ -67,10 +75,14 @@ public final class Dock {
         if (owner != null) t.putUUID("Owner", owner);
         t.putString("OwnerName", ownerName);
         t.putString("Access", access.name());
+        if (vessel >= 0) {
+            t.putInt("Vessel", vessel);
+            t.putInt("Bay", bay);
+        }
         return t;
     }
 
-    static Dock load(CompoundTag t) {
+    public static Dock load(CompoundTag t) {
         Dock d = new Dock(t.getInt("Id"), t.getString("Name"),
             ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("Dimension"))),
             NbtUtils.readBlockPos(t, "Pos").orElse(BlockPos.ZERO),
@@ -79,6 +91,8 @@ public final class Dock {
         d.fuelSeen = t.getInt("FuelSeen");
         if (t.hasUUID("Owner")) d.owner = t.getUUID("Owner");
         d.ownerName = t.getString("OwnerName");
+        d.vessel = t.contains("Vessel") ? t.getInt("Vessel") : -1;   // absent before Stage 6: an ordinary dock
+        d.bay = t.getInt("Bay");
         try {
             d.access = t.contains("Access") ? Access.valueOf(t.getString("Access")) : Access.PUBLIC;
         } catch (IllegalArgumentException e) {

@@ -29,6 +29,79 @@
   layout, the nine worlds and the deep-space sites (other workstreams); a dedicated server with the production JAR
   (only the sound registry and one NBT field in common code changed; GameTests ran on the dev server).
 
+## Stage 6 workstream O-sys (checkpoint, not a release) — the Odyssey's systems, 2026-12-01 (this sandbox: 4 cores, two other workstreams building in parallel)
+Branch of workstream O-sys with **stubs** of O-art's `OdysseyLayout` (a plain two-deck box with the contract's anchors),
+`OdysseyInterior` and `OdysseyRenderer`. Everything below ran against the stubs; it must be rerun after the merge with
+O-art's generated interior. Dev dedicated servers only (no production JAR run, no real client, no screenshots).
+
+### GameTests — `./gradlew runGametest` → **103/103 passed**
+`Stage6OdysseyGameTests` (6): record round trip with every new field, and a Stage 5 Wayfarer record (no Stage 6 keys)
+loading with safe defaults and saving byte-identically (also an ordinary dock); roles (owner fixed, only the owner names
+captains, crew cannot manage, removal releases the berth, public boarding makes visitors guests); conservation of the
+power tap (400 E/t, never past capacity), oxygen tap (200 O₂/s, never below empty), reactor (2 fuel → 400 E, no burn
+without room for a whole unit), life support with 3 people (air incl. water's O₂ drops by exactly 3, energy by 60 +
+3×20 + 20×40), no power → offline and nothing made, bay service (10 fuel + 60 O₂ a second, sums unchanged, capped by the
+craft's room, nothing from empty reserves); Flagship Yard delivery atomicity (5 + 7 trusses of 25 accounted for, partial
+hull delivery, empty-handed delivery changes nothing, a broken yard drops all 16 trusses and 3 plates); bays (place =
+ship's place, listed from the Moon as "Odyssey Harbour · Bay 1" at the Moon → Earth-orbit fuel, no bay-to-bay journeys,
+an occupied bay diverts the second ship to bay 2, a travelling ship's bays vanish and its hangar refuses launches, an
+arrival for a departed carrier lands elsewhere); two Odysseys independent (cells, bays, places, hangar state, reserves,
+roles). The GameTest server has no Starhaven dimensions, so these tests use records and bays registered in the test
+level; the interior cell, taps on real networks and journeys are covered by the self-test below. All Stage 1–5 tests
+still pass (97).
+
+### Self-test phase 8 / 8b (`runSelftest8`, `runSelftest8b`; fresh world in `build/selftest8`, port 25715) → **32/32 and 4/4 passed**
+Config in `build/selftest8/config/starhaven.properties`: `odyssey.build_seconds=30`, `travel.time_percent=20`.
+Two joined server-side players (pilot = owner, crewmate). Real code paths: Fabricator crafting, block placement from the
+item, the yard/bridge/people/engineering/life-support screens' actions (`Panels.act`), Docking Port screen actions,
+shuttle navigation and launch, block use through `ServerPlayerGameMode.useItemOn` (berths, lockers), block breaking.
+- One of each recipe fabricated (yard ×1, truss ×2, plating ×2, core, module, drive, hangar systems); the yard placed
+  from its item in Earth orbit (advancement), ordered as "Aurora" by the pilot.
+- Deliveries: the pilot keel + hull + reactor, the crewmate life support + drive + fit-out; the crewmate's spare module
+  stays in the inventory; both credited. Build period 600 ticks: **held at 61 ticks for 100 ticks** while both were on
+  Earth, then commissioned (539 ticks): vessel 1, cell 0, hull at (3040, 94, 3000), clear of the deck, interior fitted
+  (helm, reactor, taps, 4 bays), battery 125,000 E, tanks empty; advancement for owner and contributor.
+- Boarding: owner aboard; the crewmate refused until invited as crew from the comms screen.
+- 16 water buckets → 64 water; 48 Fuel Canisters → 4,800 fuel; crew cannot open boarding; reactor burned 10 fuel in
+  5 s (≤ 2/s); air made from water; both breathe the ship's air.
+- Taps on real networks: a refill station on the oxygen tap gave the crewmate's suit **+27 O₂ = ship −27 O₂**; an Oxygen
+  Generator between a power tap and the oxygen tap ran on **12 E/t from the ship** and pushed **20 O₂/s into the ship**.
+- Bay service into a Kestrel ("Scout", created in bay 1 by the harness): 300 fuel and 1,021 O₂ in 593 ticks, **ship +
+  Scout fuel constant** (4,790 = 4,490 + 300).
+- Journey Earth orbit → lunar orbit: crew refused at the helm; departure check 2 aboard, nobody away, Scout docked;
+  **750 fuel charged once**; no hull while crossing; both walked the decks breathing ship air; the crewmate disconnected
+  (journey advanced with the owner aboard), then the owner too (**paused for 40 ticks**), both reconnected **aboard in the
+  same cell, the crewmate within 2 blocks of where they left**; arrival at a free point (1344, 140, 6144), fuel 3,740 =
+  4,490 − 750; first-voyage and co-operative-expedition advancements; Scout came along in bay 1.
+- Expedition: Scout (300 fuel) launched from bay 1 through the open hangar to the Moon (64 fuel); the carrier tracked it
+  as away (moon), the departure check then demanded confirmation and refused without it; lunar basalt mined into the hold
+  (+16 regolith handed over); back via **"Odyssey Aurora · Bay 1"** in navigation, assisted docking into bay 1 (345 ticks),
+  no longer away, docking advancement, **cargo intact (17/17)**, unloaded; bay service refuelled it with **ship + Scout
+  fuel constant**, then "unload" returned all its fuel to the ship.
+- Berths: claimed at the plaque (pilot, with locker) and on the bunk (crewmate, respawn set aboard); someone else's bunk
+  stays theirs; the pilot's locker does not open for the crewmate and opens for the pilot; crew built a block aboard;
+  the reactor could not be broken.
+- Journey home started (Earth orbit, 750 fuel), both logged out aboard at transit tick 40 of 240, server stopped.
+- **Phase 8b after the restart**: record, journey (tick 40, fuel 3,130), roles, berths, lockers, participants, bays
+  persisted; both reconnected aboard; interior systems, the crew's block and the generator still there; Scout (same UUID)
+  in bay 1; the journey **resumed and arrived in Earth orbit with no second fuel charge (3,130)**, the hull in Earth orbit,
+  no stale hull in lunar orbit, both still aboard, life support online (44,100 E).
+- Found and fixed by these runs: the arrival glide spawned the hull 600 blocks out in an unloaded chunk (it never ticked);
+  the electrolyser could drain the battery to zero and take life support offline (it now keeps a tenth); entity references
+  across a cell unload in the harness.
+- Harness shortcuts (reported in the report too): raw materials and the remaining components handed over; research
+  unlocked directly; a Skylark parked on the yard deck as the tether anchor; the Kestrel created in bay 1; a second power
+  tap placed beside the test generator; time-scaled build and travel.
+
+### Not tested here
+Production JAR on a plain Fabric server, real clients (screens, renderer stub, transit HUD aboard, hangar local flight
+by hand), Sodium/Iris, migration on a copy of a Stage 5 world (no saved meaning changed; the record round trip is the
+GameTest evidence), phases 1–7 except 7h.
+
+### Wayfarer regression — `runSelftest7h` (fresh world, port 25716, `travel.time_percent=20`, `capstone.time_percent=5`) → **16/16 passed**
+Relay, route, Wayfarer jump Saturn orbit → Viridia and home to Earth, unchanged by the shared `ShipClass`/`Travel`/
+`Vessels`/`Upgrade` edits.
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 
@@ -977,3 +1050,9 @@ GPU, any real GPU, Windows/macOS, rain/storms; Viridia with Balanced/Ultra (the 
 
 ## Stage 6A (2026-12-01)
 GameTests on the 6A foundation (star table, distance-scaled crossings, route research per star): 97/97 pass.
+
+## Stage 6 merge: Odyssey systems + audio (2026-12-01)
+Merged branch, dev server GameTests: run 1 103/104 (`halcyongametests.aliencropsgrowontraysandsoil`: "the sunpod grew
+on the tray: age 0" — random-tick growth inside the test window), run 2 104/104 on the same code. Flaky, not caused
+by the merge; noted for 6J. `check_lang`: 0 missing. The Odyssey still runs on the stub interior here; the real
+interior (O-art) is merged next and phase 8/8b rerun on it.

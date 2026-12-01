@@ -16,7 +16,13 @@ public enum ShipClass {
     KESTREL(2_400, 27, 3, 0.8, 4, 7, 3, 0),
     WAYFARER(6_000, 0, 4, 1.6, 7, 15, 5, 60_000),
     /** Stage 5: the Condor dropship, a pilot and five passengers for crews travelling together. */
-    CONDOR(3_200, 18, 3, 1.25, 7, 9, 4, 0);
+    CONDOR(3_200, 18, 3, 1.25, 7, 9, 4, 0),
+    /**
+     * Stage 6: the Odyssey expedition flagship. A walk-in home for a whole crew that never lands: it travels orbit to
+     * orbit (and between stars with an Interstellar Drive) while its shuttles carry people down. Huge tanks, battery
+     * and air; three times a shuttle's base fuel per route (a Wayfarer burns 1.6 times).
+     */
+    ODYSSEY(30_000, 0, 8, 3.0, 30, 110, 7, 500_000);
 
     public final int fuelCapacity;
     public final int cargoSlots;
@@ -53,17 +59,17 @@ public enum ShipClass {
 
     /** Nose-up pitch in degrees while climbing out (0 for vessels that climb level). Shared by renderer and seat. */
     public double flightPitch() {
-        return switch (this) { case SKYLARK -> 8.0; case KESTREL -> 6.0; case WAYFARER, CONDOR -> 0.0; };
+        return switch (this) { case SKYLARK -> 8.0; case KESTREL -> 6.0; case WAYFARER, CONDOR, ODYSSEY -> 0.0; };
     }
 
     /** Height of the pitch pivot above the pad, in blocks. */
     public double pitchPivot() {
-        return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; case CONDOR -> 1.8; };
+        return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; case CONDOR -> 1.8; case ODYSSEY -> 4.0; };
     }
 
     /** Third-person camera distance while seated: far enough back to frame the whole hull. */
     public double cameraDistance() {
-        return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; case CONDOR -> 12.0; };
+        return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; case CONDOR -> 12.0; case ODYSSEY -> 60.0; };
     }
 
     /** Distance from a docking port to the centre of a parked ship of this class. */
@@ -71,14 +77,24 @@ public enum ShipClass {
         return width / 2.0 + 1.5;
     }
 
-    /** Shuttles are entities you board and fly (Skylark, Kestrel, Condor); the Wayfarer is a walk-in vessel. */
+    /** Shuttles are entities you board and fly (Skylark, Kestrel, Condor); the Wayfarer and the Odyssey are walk-in vessels. */
     public boolean shuttle() {
-        return this != WAYFARER;
+        return !vessel();
+    }
+
+    /** Walk-in vessels with a {@link VesselRecord} and an interior cell: the Wayfarer and (Stage 6) the Odyssey. */
+    public boolean vessel() {
+        return this == WAYFARER || this == ODYSSEY;
     }
 
     /** Can carry an Interstellar Drive and cross between stars. */
     public boolean interstellarCapable() {
-        return this == WAYFARER;
+        return this == WAYFARER || this == ODYSSEY;
+    }
+
+    /** Stage 6: never lands (orbit to orbit only; shuttles carry people down). */
+    public boolean orbitOnly() {
+        return this == ODYSSEY;
     }
 
     public static ShipClass byId(String id) {

@@ -158,6 +158,8 @@ public final class SurvivalTicker {
         // Stage 5: your own spacecraft is an anchor too, so a derelict far from any station can be reached by flying
         // there (local flight) and stepping out: the tether only reels you in when you drift away from both
         if (!player.serverLevel().getEntitiesOfClass(com.starhaven.ship.SkylarkEntity.class, player.getBoundingBox().inflate(SHIP_TETHER_RANGE)).isEmpty()) return false;
+        // Stage 6: a parked Odyssey anchors spacewalkers around its hull too
+        if (!player.serverLevel().getEntitiesOfClass(com.starhaven.odyssey.OdysseyEntity.class, player.getBoundingBox().inflate(TETHER_RANGE)).isEmpty()) return false;
         Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
         return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
     }
@@ -168,7 +170,19 @@ public final class SurvivalTicker {
         SpaceData data = SpaceData.get(player.server);
         Station s = data.nearestStation(Planets.of(level.dimension()).get().id(), player.blockPosition());
         Vec3 to;
-        if (s != null) {
+        // Stage 6: reeled back to the nearest parked Odyssey's airlock when it is closer than any station
+        com.starhaven.space.VesselRecord ship = null;
+        double best = s == null ? Double.MAX_VALUE : s.centre.distSqr(player.blockPosition());
+        for (com.starhaven.space.VesselRecord v : com.starhaven.odyssey.Odysseys.all(player.server)) {
+            if (!v.dimension.equals(level.dimension()) || v.state != com.starhaven.space.VesselRecord.State.LANDED) continue;
+            double d = v.ground.distanceToSqr(player.position());
+            if (d < best) { best = d; ship = v; }
+        }
+        if (ship != null) {
+            Vec3 side = new Vec3(com.starhaven.odyssey.Odysseys.HULL_WIDTH / 2.0 + 2, 6, 0).yRot(-ship.yaw * net.minecraft.util.Mth.DEG_TO_RAD);
+            to = ship.ground.add(side);
+            player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());
+        } else if (s != null) {
             Dock dock = data.docksOf(s.id).stream().findFirst().orElse(null);
             to = dock != null ? Docks.park(dock.pos, dock.facing, ShipClass.SKYLARK).add(0, 1, 0) : Vec3.atCenterOf(s.centre.above(2));
             player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());

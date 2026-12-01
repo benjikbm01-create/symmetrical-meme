@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/life_support_core"
+    },
+    "facing=east": {
+      "model": "starhaven:block/life_support_core",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/life_support_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/life_support_core",
+      "y": 270
+    }
+  }
+}
