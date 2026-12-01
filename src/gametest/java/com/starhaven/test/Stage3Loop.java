@@ -323,10 +323,12 @@ final class Stage3Loop {
                 ServerLevel m = mars();
                 MarsSites.Site s = site[0];
                 BlockPos term = null;
+                // only look inside chunks that are already loaded (a synchronous load here can trip the watchdog)
                 for (int y = 160; y >= 10 && term == null; y--) {
                     for (int dx = -14; dx <= 14 && term == null; dx++) for (int dz = -14; dz <= 14 && term == null; dz++) {
                         BlockPos p = new BlockPos(s.x() + dx, y, s.z() + dz);
-                        if (m.getBlockState(p).is(ModBlocks.DATA_TERMINAL)) term = p;
+                        var chunk = m.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+                        if (chunk != null && chunk.getBlockState(p).is(ModBlocks.DATA_TERMINAL)) term = p;
                     }
                 }
                 check(term != null, kind + " terminal generated near " + s.x() + "," + s.z());
@@ -404,8 +406,17 @@ final class Stage3Loop {
 
         t.run("!water from the ice, fuel from the air", () -> {
             ServerLevel m = mars();
-            BlockPos ice = Detector.find(m, base, 64, s -> s.is(ModBlocks.SUBSURFACE_ICE) || s.is(ModBlocks.POLAR_ICE));
-            check(ice != null, "an ice deposit near the base");
+            // an ice deposit near the base but not under the habitat (the harness may dig down to it)
+            BlockPos roomCentre = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 0, 4);
+            BlockPos ice = null;
+            for (BlockPos from : new BlockPos[]{base.offset(-14, 0, -14), base.offset(14, 0, -14), base.offset(-14, 0, 14), base.offset(14, 0, 14), base}) {
+                BlockPos found = Detector.find(m, from, 40, st -> st.is(ModBlocks.SUBSURFACE_ICE) || st.is(ModBlocks.POLAR_ICE));
+                if (found != null && Math.max(Math.abs(found.getX() - roomCentre.getX()), Math.abs(found.getZ() - roomCentre.getZ())) > 9) {
+                    ice = found;
+                    break;
+                }
+            }
+            check(ice != null, "an ice deposit near the base (away from the habitat)");
             make("water_extractor", 1);
             make("atmospheric_processor", 1);
             make("battery", 2);
@@ -426,6 +437,10 @@ final class Stage3Loop {
             m.setBlock(bat, ModBlocks.BATTERY.defaultBlockState(), 3);
             ((BatteryBlockEntity) m.getBlockEntity(bat)).setStored(40_000);
             processorPos = extractorPos.west();
+            // the processor needs open sky: clear its column (harness shortcut for digging)
+            for (int y = processorPos.getY(); y <= processorPos.getY() + 24; y++) {
+                m.setBlock(new BlockPos(processorPos.getX(), y, processorPos.getZ()), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
             m.setBlock(processorPos.below(), ModBlocks.MARS_ROCK.defaultBlockState(), 3);
             placeOn(t.pilot, ModItems.ATMOSPHERIC_PROCESSOR, processorPos.below(), ModBlocks.ATMOSPHERIC_PROCESSOR);
             m.setBlock(processorPos.north(), ModBlocks.BATTERY.defaultBlockState(), 3);
@@ -680,7 +695,7 @@ final class Stage3Loop {
     private static boolean loaded(ServerLevel level, BlockPos pos, int radius) {
         var c = new net.minecraft.world.level.ChunkPos(pos);
         for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
-            if (!level.hasChunk(c.x + dx, c.z + dz)) return false;
+            if (level.getChunkSource().getChunkNow(c.x + dx, c.z + dz) == null) return false;   // fully loaded only
         }
         return true;
     }
@@ -793,7 +808,9 @@ final class Stage3Loop {
             force(m, exoPos, 1, forcedMars);
             check(MarsWeather.get(m).storms() == Integer.parseInt(e3[0].getProperty("storms")), "weather state kept");
         });
-        t.await("  ... Mars chunks live", () -> mars().isPositionEntityTicking(parse(e3[0].getProperty("exosuitPos"))), 600, () -> {
+        // chunks tick before their entities are loaded (1.21 loads entity sections separately): wait for the exosuit
+        t.await("  ... Mars chunks and entities live", () -> mars().isPositionEntityTicking(parse(e3[0].getProperty("exosuitPos")))
+            && !mars().getEntitiesOfClass(ExosuitEntity.class, new AABB(parse(e3[0].getProperty("exosuitPos"))).inflate(8)).isEmpty(), 600, () -> {
             ServerLevel m = mars();
             BlockPos roomMin = parse(e3[0].getProperty("roomMin"));
             HabitatModule r = HabitatManager.get(m).moduleAt(roomMin);

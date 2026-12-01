@@ -1,5 +1,52 @@
 # Testing
 
+## Stage 3.5 — skies, terrain, HUD, vehicles, compatibility
+
+### Real client — skies (`runClientshots` with `build/clientrun/sky-shots`; `docs/screenshots/stage3_5/`)
+Taken on the finished Stage 3 world, in spectator at fixed times and directions:
+- **Moon:**
+  - daylight with Earth;
+  - the horizon by day;
+  - night: a full Earth with city lights and the galactic band;
+  - a **solar eclipse**: day 4, 09:30, with the Earth back-lit by a red ring and the Sun at its edge.
+- **Mars:**
+  - sunrise (blue glow), midday (cirrus), sunset;
+  - night: stars, galaxy, Phobos;
+  - a meteor-shower night (the fifth day);
+  - an aurora night (the day picked with the renderer's own draw).
+- **Orbits:**
+  - Earth orbit: the Earth beside and below the deck, by day and at night;
+  - lunar orbit: the Moon below, the Earth above;
+  - Mars orbit: Mars below with its dusty limb, Phobos, and the ringed giant.
+- **Observation domes:** views out of a dome built in Earth orbit, on the Moon and on Mars.
+- **HUD:** in a rover on Mars at night during a storm warning, at GUI scales 1–4. At 720 px height, vanilla caps
+  the scale at 3, so 3 and 4 are identical.
+
+Found and fixed during these runs:
+- planets "below" a station that left the camera inside their atmosphere shell (flat sheets across the view);
+- bodies anchored to the turning sky that drifted out of the planned views;
+- a screenshot taken before a dimension change finished;
+- a magenta missing texture until the cirrus layer existed;
+- planet maps too coarse when filling half the screen (now 2048×1024);
+- the hint card under advancement toasts;
+- the storm warning in chat covering the vehicle panel at large GUI scales.
+
+### Performance
+- Mars column heights with all new layers (craters, giant basins, mesas, spires, shield volcanoes): **6.62 ms per
+  chunk** (GameTest `marsRegionsAndTerrain`, guarded at < 15 ms).
+- The sky draws its starfield from a GPU buffer and reuses all scratch objects.
+- Measured caveat: in the test client (software OpenGL, 4 cores shared), far teleports into ungenerated Mars stall the
+  integrated server for 30–50 s. A dedicated server shows no stall, and normal travel generates a few chunks at a
+  time.
+
+### Compatibility
+- **Sodium 0.8.13** (dev client): the full sky screenshot plan runs, and the skies render identically.
+- **Iris 1.8.14** cannot run in the development environment (its mixin refmap fails there, as for any mod in dev). In a
+  **production client** (`./gradlew prodClientCompat`: the remapped Starhaven JAR, Fabric API 0.116.18, Sodium 0.8.13,
+  Iris 1.8.14), all 60 mods load and the sky profiles load. Not tested with an Iris shader pack.
+- Vanilla's "Worlds using Experimental Settings" screen used to appear every time a Starhaven world was opened (its
+  dimensions are datapack worldgen). A client mixin now skips it when the only experimental content is Starhaven's.
+
 ## Stage 3.5 — habitat looks
 
 ### GameTests — 28 tests (25 earlier + 3 `HabitatLookGameTests`), all passed (`./gradlew runGametest`)

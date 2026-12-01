@@ -1,6 +1,6 @@
 # Progress
 
-Version **0.3.0-stage3** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2). ✅ = implemented and exercised by a test in `TESTING.md`;
+Version **0.3.5-stage3.5** (Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3). ✅ = implemented and exercised by a test in `TESTING.md`;
 🛠 = planned, not in the game.
 
 ## Checkpoints
@@ -114,6 +114,22 @@ where you look), Space jump (hold for Jump Jets), mine as usual, E screen, Shift
 air. Everything else is right-click (beacons: right-click to rename/recolour; Resource Detector: right-click to pulse,
 sneak-right-click to pick the target).
 
+## Stage 3.5 (0.3.5-stage3.5) — planetary visuals, sky overhaul, quality
+| Area | State |
+|---|---|
+| Data-driven celestial renderer: lit planet spheres (day/night, terminator, phases, eclipses), clouds, city lights, atmosphere glow, rings, dense starfield, galactic band, nebulae, sun corona, meteors and showers, auroras, Martian high clouds | ✅ |
+| Moon sky: big Earth above the horizon with phases and occasional solar eclipses (red ring), galaxy, stars by day | ✅ |
+| Mars sky: dusty rose day, cirrus, blue sunrise/sunset glow, Phobos and Deimos (larger than life), stars, galaxy, meteor showers, rare auroras, storm | ✅ |
+| Orbits: the planet you orbit as a huge sphere beside and below the station; the Moon, a distant ringed giant (Mars orbit), nebulae | ✅ |
+| Sky profiles in `assets/starhaven/skies/*.json` (moon, mars, earth_orbit, lunar_orbit, mars_orbit, transit); `sky_quality` setting | ✅ |
+| Mars terrain: irregular canyon terraces, giant impact basins, mesas and buttes, needle spires, great shield volcanoes, raised polar plateau, thick strata on canyon walls, less repetitive sediment and dust textures | ✅ |
+| Clear-weather visibility on Mars (haze only in the last quarter of the view distance; storms still close in) | ✅ |
+| HUD: one layout for oxygen, hazards, jetpack and vehicle panel at every GUI scale; hint cards top left (clear of toasts); storm messages on the action bar | ✅ |
+| Vehicles: rover suspension (body follows the ground) and bounce, exosuit torso sway, headlight beams, continuous motor sound for the driver | ✅ |
+| Habitats: rounded hull edges, ribs, wall-panel rhythm, light strips, port collars, framed windows, glass dome, airlock hazard frames (see STAGE3_CONTENT) | ✅ |
+| No "experimental settings" warning for worlds whose only experimental content is Starhaven's dimensions | ✅ |
+| Sodium compatible (tested); Iris loads in a production client (in-world test, see TESTING.md) | ✅ |
+
 ## Known limitations
 - Sounds in vacuum are not muffled.
 - Moon craters follow a fixed layout, identical in every world (not seeded).
@@ -124,5 +140,7 @@ sneak-right-click to pick the target).
 - No Vehicle Bay habitat module (dropped, see DECISIONS 31): the garage is a Garage Console plus Charging Pads.
 - Vehicles are driven by the client (like boats); a lagging client can briefly see a vehicle stutter.
 - Martian days have the same length as Earth days.
+- New Mars terrain applies to newly generated chunks; in a Stage 3 world, old and new ground can meet in a visible seam.
+- The Overworld keeps the vanilla sky.
 - The Kestrel has no walkable interior (by design); only the Wayfarer does.
 - Stations in lunar orbit work the same as in Earth orbit; the telescope's survey is their only unique use so far.

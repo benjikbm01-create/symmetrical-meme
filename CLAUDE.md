@@ -18,7 +18,8 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest5          # Stage 3 loop: Mars journey, base, vehicles, storm, Mars orbit, home (world left by phase 4)
 ./gradlew runSelftest6          # Stage 3 after a restart
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots   # real client screenshots (copy the selftest world first;
-                                # which set runs depends on the expect-*.properties / cockpit-shots marker in build/clientrun)
+                                # which set runs depends on the expect-*.properties / cockpit-shots / sky-shots marker in build/clientrun)
+xvfb-run -a ./gradlew prodClientCompat                             # production client: built JAR + build/compat/*.jar (Sodium, Iris)
 python3 tools/art/generate_textures.py                              # regenerate textures + docs/art/contact_sheet.png
 python3 tools/art/generate_textures_stage2.py                       # Stage 2 textures/models + contact_sheet_stage2.png
 python3 tools/art/generate_habitat_hull.py                          # Stage 3.5 hull variants + contact_sheet_habitat.png
@@ -26,6 +27,7 @@ python3 tools/art/render_habitat_preview.py                         # docs/art/h
 python3 tools/art/generate_ship_textures.py                         # ship models (Skylark, Kestrel, Wayfarer) + ShipGeometry.java
 python3 tools/art/generate_vehicle_models.py                        # rover + exosuit models, VehicleGeometry/VehicleSeats.java
 python3 tools/art/generate_textures_stage3.py                       # Stage 3 textures/models + contact_sheet_stage3.png
+python3 tools/art/generate_sky_textures.py                          # planets, clouds, nebulae, galaxy, rings (sky/) + contact_sheet_sky.png
 python3 tools/data/generate_mars_data.py                            # Mars dimension, terrain, biomes, ores (datapack JSON)
 python3 tools/data/generate_stage3_data.py                          # Stage 3 loot, tags, smelting, advancements, lang
 python3 tools/audio/generate_audio.py                               # sound effects + music (ffmpeg/libvorbis)
@@ -45,6 +47,9 @@ Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises G
   `check_cockpit` in `tools/art/generate_ship_textures.py` (clear first-person view through glass). Seats are generated.
 - Mars biomes must list shared features in one global order (`ORE_ORDER` in `generate_mars_data.py`); the GameTest
   `marsBiomeFeatureOrder` guards it.
+- Skies are data: `assets/starhaven/skies/<name>.json`, drawn by `client.sky.celestial.CelestialRenderer`. A new
+  destination gets a profile (and textures from `generate_sky_textures.py`), not new render code. Beauty over realism.
+- Celestial textures are the one exception to 16×16 pixel art (high-res, procedural, linearly filtered).
 - Machines pause when unloaded. Habitats/ships keep exactly one authoritative copy of their state (no duplication).
 - Art: deliberate original pixel art via `tools/art` (clean white panels, coloured accents, dark mechanics, lit
   displays). Preview on `docs/art/contact_sheet.png` before batches. No noise textures, no recolours, no copied assets.

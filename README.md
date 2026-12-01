@@ -5,12 +5,12 @@ Moon, then orbit and Mars; survive on limited oxygen, scan what you find, drive 
 bright, pressurised habitats that feel like home.
 Inspired by the atmosphere of Subnautica; all content is original.
 
-**Version** 0.3.0-stage3 (Mars, planetary vehicles, exploration) · **Minecraft** 1.21.1 · **Fabric Loader** ≥ 0.16 ·
+**Version** 0.3.5-stage3.5 (Mars, planetary vehicles, exploration; sky overhaul) · **Minecraft** 1.21.1 · **Fabric Loader** ≥ 0.16 ·
 **Requires** Fabric API (0.116.x for 1.21.1) · **Java** 21 · singleplayer first.
 
 ## Install
 1. Install Minecraft 1.21.1 with the Fabric Loader (fabricmc.net installer).
-2. Put `starhaven-0.3.0-stage3.jar` (in `release/`) and Fabric API for 1.21.1 into `.minecraft/mods/`.
+2. Put `starhaven-0.3.5-stage3.5.jar` (in `release/`) and Fabric API for 1.21.1 into `.minecraft/mods/`.
 3. Start the Fabric 1.21.1 profile and create a new **Survival** world (any settings).
 
 ## Your first session
@@ -124,6 +124,11 @@ Stage 1 and 2 worlds keep working. You need *Deep-Space Navigation* (Stage 2) an
     to pack it up again). The **Jetpack** suit module (hold Space in the air) refuels from Fuel Canisters.
 13. **Mars orbit and home.** Found a station in Mars orbit like in Earth orbit (Mars → Mars orbit is cheap), refuel with
     Martian fuel and fly home.
+
+## Skies and performance
+Every world has its own sky: look up on the Moon, at Mars sunsets and out of a station window. No shader pack is
+needed. On slower machines set `sky_quality=medium` or `low` in `config/starhaven-client.properties` (created on
+first start). Sodium works alongside Starhaven.
 
 ## Developing
 See `CLAUDE.md` for build and test commands and `docs/` for design, architecture, progress and test results.

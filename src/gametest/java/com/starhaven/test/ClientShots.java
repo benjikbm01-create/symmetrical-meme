@@ -942,6 +942,47 @@ public final class ClientShots implements ClientModInitializer {
             });
             then(10, inWorld, () -> shot(sc.name()));
         }
+        // views out of an observation dome: built in Earth orbit, on the Moon and on Mars, then seen from inside
+        int[][] domes = new int[3][];
+        then(5, inWorld, () -> onServer(p -> {
+            Object[][] where = {{Planets.EARTH_ORBIT_KEY, 40, -40}, {Planets.MOON_KEY, 70, 70}, {Planets.MARS_KEY, 30, 30}};
+            for (int i = 0; i < 3; i++) {
+                @SuppressWarnings("unchecked") var key = (net.minecraft.resources.ResourceKey<Level>) where[i][0];
+                ServerLevel l = p.server.getLevel(key);
+                int x = (int) where[i][1], z = (int) where[i][2];
+                l.getChunk(x >> 4, z >> 4);
+                int y = Planets.isOrbit(l) ? 100 : l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x + 4, z + 4) + 1;
+                for (int dx = -1; dx <= 9; dx++) for (int dz = -1; dz <= 9; dz++) for (int dy = 0; dy <= 7; dy++) {
+                    l.setBlock(new BlockPos(x + dx, y + dy, z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+                var m = com.starhaven.habitat.HabitatBuilder.buildFree(l, com.starhaven.habitat.ModuleType.OBSERVATION, 0, new BlockPos(x, y, z));
+                domes[i] = new int[]{x + 4, y + 1, z + 4};
+                Starhaven.LOG.info("[clientshot] observation dome {} at {}", key.location(), m == null ? "FAILED" : m.min);
+            }
+        }));
+        record Obs(String name, net.minecraft.resources.ResourceKey<Level> dim, int dome, long time, float yaw, float pitch) {}
+        for (Obs o : List.of(new Obs("obs_earth_orbit_dome", Planets.EARTH_ORBIT_KEY, 0, 4000, 180, 18),
+                             new Obs("obs_moon_dome_earth", MOON, 1, 16000, 52, -30),
+                             new Obs("obs_moon_dome_day", MOON, 1, 3000, 52, -20),
+                             new Obs("obs_mars_dome_sunset", MARS, 2, 12350, 90, -8))) {
+            then(5, inWorld, () -> {
+                int[] d = domes[o.dome()];
+                if (d == null) return;
+                target = new int[]{d[0], d[2]};
+                targetDim = o.dim();
+                onServer(p -> {
+                    p.setGameMode(GameType.SPECTATOR);
+                    p.server.overworld().setDayTime(o.time());
+                    p.teleportTo(p.server.getLevel(o.dim()), d[0] + 0.5, d[1] + 0.2, d[2] + 0.5, o.yaw(), o.pitch());
+                });
+            });
+            then(60, () -> arrived() && chunksAround(), () -> {
+                var pl = Minecraft.getInstance().player;
+                pl.setYRot(o.yaw());
+                pl.setXRot(o.pitch());
+            });
+            then(10, inWorld, () -> shot(o.name()));
+        }
         // freshly generated Mars terrain (far from the old save): each region from above, morning light
         java.util.Map<String, int[]> fresh = new java.util.TreeMap<>();
         then(5, inWorld, () -> onServer(p -> {
@@ -965,7 +1006,7 @@ public final class ClientShots implements ClientModInitializer {
                 if (at == null || server == null) return true;
                 ServerLevel m = server.getLevel(Planets.MARS_KEY);
                 int cx = (at[0] - 40) >> 4, cz = (at[1] - 40) >> 4;
-                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (!m.hasChunk(cx + dx, cz + dz)) return false;
+                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) if (m.getChunkSource().getChunkNow(cx + dx, cz + dz) == null) return false;
                 return true;
             }, () -> {});
             then(5, inWorld, () -> {

@@ -65,5 +65,19 @@ orbit and the way home.
 | Research | Martian Geology, Water Prospecting, Atmospheric Chemistry, Vehicle Logistics, Exosuit Engineering — each from one kind of Martian find. |
 | Audio | 13 new effects and three Mars tracks (surface, storm, habitat). |
 
+## Stage 3.5 — skies worth stopping for (✅ implemented)
+Every destination has its own sky, described by a profile and drawn by one renderer. Visual beauty first, realism
+optional.
+| Place | Identity |
+|---|---|
+| Moon | Black sky with stars even by day, a bright galactic band, a large Earth over the horizon (clouds, city lights on the night side, phases); a few days in every sixteen the Earth eclipses the Sun and glows with a red ring. |
+| Mars | Dusty rose sky fading to pale butterscotch, thin cirrus, a small white Sun with a cold blue glow at sunrise and sunset, Phobos racing across and Deimos drifting (both larger than life), Earth as a blue evening star, meteor showers every fifth night, rare auroras; storms swallow all of it. |
+| Earth orbit | The Earth as a huge globe beside and below the station (oceans, continents, cloud systems, blue limb, city lights at night), the Moon above, violet and rose nebulae. |
+| Lunar orbit | The cratered Moon below, a big blue Earth with phases, teal nebula. |
+| Mars orbit | Rust-red Mars with a dusty limb, Phobos close by, Deimos, a distant ringed giant (artistic licence), rose nebula. |
+| Between worlds | The densest starfield, the whole galactic band and three nebulae. |
+Future planets add a profile: gradient, clouds, stars, galaxy, nebulae, sun colour, any number of planets/moons with
+rings, clouds, atmospheres and night lights, meteors, auroras and a storm tint.
+
 ## Later stages (🛠, not started)
 New planets and systems, food needs, more habitat modules (lab, vehicle bay), alien flora.
