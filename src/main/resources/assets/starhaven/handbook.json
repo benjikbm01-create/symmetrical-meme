@@ -44,6 +44,15 @@
     "place_titan",
     "place_enceladus",
     "resources_raw",
-    "resources_advanced"
+    "resources_advanced",
+    "condor",
+    "habitat_living",
+    "road_to_halcyon",
+    "place_halcyon_orbit",
+    "place_viridia",
+    "place_neridia",
+    "place_aetheris",
+    "place_vulkar",
+    "halcyon_survey"
   ]
 }

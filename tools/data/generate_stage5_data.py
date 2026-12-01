@@ -288,7 +288,7 @@ LANG = {
     'advancements.starhaven.local_flight.description': 'Take off and fly your ship over a world.',
     # ---------------------------------------------------------------- orbital survey and landing pads
     'block.starhaven.survey_scanner': 'Orbital Survey Scanner',
-    'fabricator.starhaven.desc.survey_scanner': 'On an orbital station: maps the world below (Moon, Mars, Europa, Titan) — one abandoned site per minute at 60 E/t, as an approximate PDA map marker for you and your crew.',
+    'fabricator.starhaven.desc.survey_scanner': 'On an orbital station: maps the world below (Moon, Mars, Europa, Titan, Viridia) — one abandoned site per minute at 60 E/t, as an approximate PDA map marker for you and your crew.',
     'screen.starhaven.survey_scanner.in': 'Scanning the world below',
     'screen.starhaven.survey_scanner.out': '',
     'screen.starhaven.survey_scanner.extra': 'Sites found: %s (the nearest ones first)',
