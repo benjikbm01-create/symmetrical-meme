@@ -85,6 +85,7 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         if (menu.getType() == ModMenus.REGOLITH_PROCESSOR) return "regolith_processor";
         if (menu.getType() == ModMenus.ATMOSPHERIC_COLLECTOR) return "atmospheric_collector";
         if (menu.getType() == ModMenus.CRYO_CONDENSER) return "cryo_condenser";
+        if (menu.getType() == ModMenus.SURVEY_SCANNER) return "survey_scanner";
         return null;
     }
 
@@ -97,6 +98,7 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             || menu.getType() == ModMenus.ATMOSPHERIC_COLLECTOR || menu.getType() == ModMenus.CRYO_CONDENSER) {
             return com.starhaven.industry.IndustryMachine.STATUSES;
         }
+        if (menu.getType() == ModMenus.SURVEY_SCANNER) return com.starhaven.industry.SurveyScanner.STATUSES;
         return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
     }
 

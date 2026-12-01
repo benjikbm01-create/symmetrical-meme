@@ -250,6 +250,10 @@ public final class ModItems {
     public static final Item REGOLITH_PROCESSOR = block(ModBlocks.REGOLITH_PROCESSOR);
     public static final Item ATMOSPHERIC_COLLECTOR = block(ModBlocks.ATMOSPHERIC_COLLECTOR);
     public static final Item CRYO_CONDENSER = block(ModBlocks.CRYO_CONDENSER);
+    public static final Item SURVEY_SCANNER = block(ModBlocks.SURVEY_SCANNER);
+    public static final Item LANDING_PAD = block(ModBlocks.LANDING_PAD);
+    public static final Item LANDING_PAD_MARKING = block(ModBlocks.LANDING_PAD_MARKING);
+    public static final Item LANDING_LIGHT = block(ModBlocks.LANDING_LIGHT);
     public static final Item CONDUCTIVE_ALLOY = register("conductive_alloy", new Item(new Item.Properties()));
     public static final Item PHOTOVOLTAIC_WAFER = register("photovoltaic_wafer", new Item(new Item.Properties()));
     public static final Item ADVANCED_POLYMER = register("advanced_polymer", new Item(new Item.Properties()));

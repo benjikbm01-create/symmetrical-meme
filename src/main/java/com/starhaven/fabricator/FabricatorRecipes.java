@@ -305,6 +305,14 @@ public final class FabricatorRecipes {
             p(ModItems.TITANIUM_INGOT, 6), p(ModItems.IRIDIUM_INGOT, 2), p(Items.COPPER_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
         add("energy_cell", Category.ELECTRONICS, ModItems.ENERGY_CELL, 1, extreme,
             p(ModItems.BATTERY, 1), p(ModItems.CONDUCTIVE_ALLOY, 2), p(ModItems.PHOTOVOLTAIC_WAFER, 1));
+        add("survey_scanner", Category.SPACECRAFT, ModItems.SURVEY_SCANNER, 1, orbital,
+            p(ModItems.TITANIUM_INGOT, 6), p(ModItems.PHOTONIC_CRYSTAL, 2), p(ModItems.CIRCUIT_BOARD, 4), p(Items.GLASS, 2));
+        add("landing_pad", Category.SPACECRAFT, ModItems.LANDING_PAD, 8, null,
+            p(Items.IRON_INGOT, 4), p(Items.STONE, 4));
+        add("landing_pad_marking", Category.SPACECRAFT, ModItems.LANDING_PAD_MARKING, 4, null,
+            p(ModItems.LANDING_PAD, 4), p(Items.WHITE_DYE, 1));
+        add("landing_light", Category.SPACECRAFT, ModItems.LANDING_LIGHT, 4, null,
+            p(Items.GLOWSTONE_DUST, 2), p(Items.IRON_INGOT, 1), p(Items.GLASS, 1));
         add("upgrade_ion_drive", Category.SPACECRAFT, ModItems.UPGRADE_ION_DRIVE, 1, cryo,
             p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.ENERGY_CELL, 2), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 4));
         // the new materials also make existing things better

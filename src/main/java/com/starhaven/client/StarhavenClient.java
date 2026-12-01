@@ -61,6 +61,7 @@ public final class StarhavenClient implements ClientModInitializer {
         MenuScreens.register(ModMenus.REGOLITH_PROCESSOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.ATMOSPHERIC_COLLECTOR, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.CRYO_CONDENSER, com.starhaven.client.screen.ProcessScreen::new);
+        MenuScreens.register(ModMenus.SURVEY_SCANNER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.METHANE_HARVESTER, com.starhaven.client.screen.ProcessScreen::new);
         MenuScreens.register(ModMenus.VEHICLE, com.starhaven.client.stage3.VehicleScreen::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.SHELTER_WALL, RenderType.translucent());

@@ -44,6 +44,8 @@ public final class ModMenus {
             s -> com.starhaven.industry.IndustryMachine.accepts(com.starhaven.industry.IndustryMachine.Kind.REGOLITH_PROCESSOR, s)), FeatureFlags.VANILLA_SET));
     public static final MenuType<com.starhaven.machine.ProcessMenu> ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MenuType<>
         ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.ATMOSPHERIC_COLLECTOR, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
+    public static final MenuType<com.starhaven.machine.ProcessMenu> SURVEY_SCANNER = register("survey_scanner", new MenuType<>
+        ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.SURVEY_SCANNER, id, inv, 1, s -> false), FeatureFlags.VANILLA_SET));
     public static final MenuType<com.starhaven.machine.ProcessMenu> CRYO_CONDENSER = register("cryo_condenser", new MenuType<>
         ((id, inv) -> new com.starhaven.machine.ProcessMenu(ModMenus.CRYO_CONDENSER, id, inv, 2,
             s -> com.starhaven.industry.IndustryMachine.accepts(com.starhaven.industry.IndustryMachine.Kind.CRYO_CONDENSER, s)), FeatureFlags.VANILLA_SET));

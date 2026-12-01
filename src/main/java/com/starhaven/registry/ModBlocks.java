@@ -263,6 +263,25 @@ public final class ModBlocks {
         com.starhaven.industry.IndustryMachine::regolithProcessor, () -> ModBlockEntities.REGOLITH_PROCESSOR));
     public static final Block ATMOSPHERIC_COLLECTOR = register("atmospheric_collector", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
         com.starhaven.industry.IndustryMachine::atmosphericCollector, () -> ModBlockEntities.ATMOSPHERIC_COLLECTOR));
+    public static final Block SURVEY_SCANNER = register("survey_scanner", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2),
+        com.starhaven.industry.SurveyScanner::new, () -> ModBlockEntities.SURVEY_SCANNER));
+    // Stage 5 landing pads: deck plates and markings to build the pad, and always-on landing lights
+    public static final Block LANDING_PAD = register("landing_pad", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
+        .strength(2.0f, 6f).requiresCorrectToolForDrops().sound(SoundType.METAL)));
+    public static final Block LANDING_PAD_MARKING = register("landing_pad_marking", new net.minecraft.world.level.block.HorizontalDirectionalBlock(
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0f, 6f).requiresCorrectToolForDrops().sound(SoundType.METAL)) {
+        @Override protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.HorizontalDirectionalBlock> codec() {
+            return simpleCodec(p -> this);
+        }
+        @Override protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, net.minecraft.world.level.block.state.BlockState> b) {
+            b.add(FACING);
+        }
+        @Override public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection());
+        }
+    });
+    public static final Block LANDING_LIGHT = register("landing_light", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+        .strength(1.5f, 6f).requiresCorrectToolForDrops().sound(SoundType.GLASS).lightLevel(s -> 15)));
     public static final Block CRYO_CONDENSER = register("cryo_condenser", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
         com.starhaven.industry.IndustryMachine::cryoCondenser, () -> ModBlockEntities.CRYO_CONDENSER));
 

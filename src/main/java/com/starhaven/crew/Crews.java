@@ -159,7 +159,7 @@ public final class Crews extends SavedData {
 
     /** Research ids are "research_<topic>" discoveries: a crew pools them (both ways) when someone joins. */
     public static boolean isResearch(String discovery) {
-        return discovery.startsWith("research_");
+        return discovery.startsWith("research_") || discovery.startsWith("survey_");
     }
 
     /** Pools every online member's research into every online member (offline members catch up on login). */
@@ -173,6 +173,7 @@ public final class Crews extends SavedData {
             for (String d : pooled) {
                 if (!Discoveries.knows(p, d)) {
                     Discoveries.unlock(p, d);
+                    if (d.startsWith("survey_")) continue;   // map markers arrive quietly
                     p.displayClientMessage(Component.translatable("crew.starhaven.research_shared", Component.translatable("research.starhaven." + d))
                         .withStyle(ChatFormatting.AQUA), false);
                 }

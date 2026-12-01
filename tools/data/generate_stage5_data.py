@@ -14,7 +14,10 @@ DATA = os.path.join(ROOT, 'data')
 
 # Orientable machine blocks with a lit variant (textures <id>_front, _front_on, _side, _top from the Stage 5 art script)
 MACHINES = ['vent_generator', 'geothermal_generator', 'wind_turbine', 'geyser_tap',
-            'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser']
+            'arc_furnace', 'regolith_processor', 'atmospheric_collector', 'cryo_condenser', 'survey_scanner']
+# Plain full blocks (one texture on every face) and horizontally facing ones (rotated like the player looked)
+SIMPLE = ['landing_pad', 'landing_light']
+FACING_SIMPLE = ['landing_pad_marking']
 # Plain items with a generated sprite (textures/item/<id>.png)
 ITEMS = ['conductive_alloy', 'photovoltaic_wafer', 'advanced_polymer', 'superconductor', 'energy_cell', 'upgrade_ion_drive']
 OXYGEN_CONDUCTORS = ['regolith_processor']
@@ -189,6 +192,44 @@ LANG = {
     'hint.starhaven.local_flight.text': 'Mouse steers, W/S thrust, A/D slide sideways, Space climbs, Shift descends (you stay aboard while flying). L lands — or auto-lands on a free registered pad within 48 blocks. Flying and hovering burn fuel; out of fuel the ship sets down by itself. Interplanetary trips still go through Navigation.',
     'advancements.starhaven.local_flight.title': 'Hands on the Stick',
     'advancements.starhaven.local_flight.description': 'Take off and fly your ship over a world.',
+    # ---------------------------------------------------------------- orbital survey and landing pads
+    'block.starhaven.survey_scanner': 'Orbital Survey Scanner',
+    'fabricator.starhaven.desc.survey_scanner': 'On an orbital station: maps the world below (Moon, Mars, Europa, Titan) — one abandoned site per minute at 60 E/t, as an approximate PDA map marker for you and your crew.',
+    'screen.starhaven.survey_scanner.in': 'Scanning the world below',
+    'screen.starhaven.survey_scanner.out': '',
+    'screen.starhaven.survey_scanner.extra': 'Sites found: %s (the nearest ones first)',
+    'status.starhaven.survey_scanner.idle': 'Idle.',
+    'status.starhaven.survey_scanner.working': 'Scanning the surface below…',
+    'status.starhaven.survey_scanner.no_power': 'No power (needs 60 E/t).',
+    'status.starhaven.survey_scanner.wrong_place': 'It must be on an orbital station: it looks down at the world below.',
+    'status.starhaven.survey_scanner.nothing_below': 'Nothing to survey below this orbit (Earth is already charted).',
+    'status.starhaven.survey_scanner.done': 'Survey complete: the nearest %s sites are on your map.',
+    'message.starhaven.survey_find': 'Orbital survey: an abandoned site on %s near %s, %s (±%s blocks). Added to your PDA map.',
+    'advancements.starhaven.orbital_survey.title': 'Eyes in the Sky',
+    'advancements.starhaven.orbital_survey.description': 'Find a site on the world below with an Orbital Survey Scanner.',
+    # ---------------------------------------------------------------- PDA tabs (seven must fit in one row)
+    'pda.starhaven.tab.guide': 'Hints',
+    'pda.starhaven.tab.handbook': 'Manual',
+    'pda.starhaven.tab.database': 'Scans',
+    'pda.starhaven.tab.blueprints': 'Recipes',
+    # ---------------------------------------------------------------- dynamic hazards
+    'message.starhaven.jovian_storm_warning': 'Radiation storm in 60 s: Jupiter\'s magnetosphere is flaring. Get inside a habitat with Radiation Lining, a ship, or under Europa\'s ice.',
+    'message.starhaven.jovian_storm_start': 'Radiation storm: outside, your dose builds four times as fast for about 3 minutes.',
+    'message.starhaven.jovian_storm_end': 'The radiation storm is over.',
+    'hint.starhaven.jovian_storm.title': 'Radiation storms',
+    'hint.starhaven.jovian_storm.text': 'Every 40 minutes Jupiter\'s magnetosphere flares for 3 minutes, with a 60 s warning. Shelter: a habitat with Radiation Lining, a sealed ship or vehicle, Europa\'s ocean or ice caves. The suit\'s Radiation Shielding module helps but does not cancel it.',
+    'message.starhaven.venus_pressure_depth': 'Crushing pressure: without the Pressure Layer only the high tessera (above y %s) is survivable.',
+    'message.starhaven.venus_pressure_deep': 'Even the Pressure Layer is strained this deep: climb above y %s.',
+    'message.starhaven.geyser_warning': 'The ice trembles under you: the geyser is about to erupt — step aside!',
+    'message.starhaven.geyser_hit': 'The plume throws you up!',
+    'hint.starhaven.geyser_danger.title': 'Geysers',
+    'hint.starhaven.geyser_danger.text': 'Enceladus\'s vents erupt every 20 s for 3 s. The ground trembles 3 s before: step off the vent. A Geyser Tap built over a vent turns the eruptions into power.',
+    'block.starhaven.landing_pad': 'Landing Pad Deck',
+    'fabricator.starhaven.desc.landing_pad': 'Deck plates for a landing pad. Lay them in front of a Docking Port (the port registers the pad).',
+    'block.starhaven.landing_pad_marking': 'Landing Pad Marking',
+    'fabricator.starhaven.desc.landing_pad_marking': 'Deck plates with an approach arrow (points the way you face when placing it).',
+    'block.starhaven.landing_light': 'Landing Light',
+    'fabricator.starhaven.desc.landing_light': 'An always-on pad light, visible from far away at night.',
     'fabricator.starhaven.desc.upgrade_ion_drive': 'A superconducting ion engine: every journey takes 45% less time.',
     'tooltip.starhaven.upgrade_ion_drive': 'Superconducting ion engine: journeys take 45% less time (it replaces the Deep-Space Drive\'s time saving; keep that for its range and fuel).',
 }
@@ -222,6 +263,26 @@ def machine(name):
                    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 
+def simple(name, facing=False):
+    write(os.path.join(ASSETS, 'models', 'block', f'{name}.json'),
+          {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'starhaven:block/{name}'}})
+    if facing:
+        variants = {}
+        for f, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+            v = {'model': f'starhaven:block/{name}'}
+            if y:
+                v['y'] = y
+            variants[f'facing={f}'] = v
+        write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': variants})
+    else:
+        write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': {'': {'model': f'starhaven:block/{name}'}}})
+    write(os.path.join(ASSETS, 'models', 'item', f'{name}.json'), {'parent': f'starhaven:block/{name}'})
+    write(os.path.join(DATA, 'starhaven', 'loot_table', 'blocks', f'{name}.json'), {
+        'type': 'minecraft:block',
+        'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': f'starhaven:{name}'}],
+                   'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+
+
 def item(name):
     write(os.path.join(ASSETS, 'models', 'item', f'{name}.json'),
           {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'starhaven:item/{name}'}})
@@ -241,13 +302,25 @@ def main():
         machine(m)
     for i in ITEMS:
         item(i)
+    for b in SIMPLE:
+        simple(b)
+    for b in FACING_SIMPLE:
+        simple(b, True)
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'power_conductors.json'), [f'starhaven:{m}' for m in MACHINES])
     add_tag(os.path.join(DATA, 'starhaven', 'tags', 'block', 'oxygen_conductors.json'), [f'starhaven:{m}' for m in OXYGEN_CONDUCTORS])
-    add_tag(os.path.join(DATA, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'), [f'starhaven:{m}' for m in MACHINES])
+    add_tag(os.path.join(DATA, 'minecraft', 'tags', 'block', 'mineable', 'pickaxe.json'),
+            [f'starhaven:{m}' for m in MACHINES + SIMPLE + FACING_SIMPLE])
     lang_path = os.path.join(ASSETS, 'lang', 'en_us.json')
     with open(lang_path) as f:
         lang = json.load(f)
     lang.update(LANG)
+    hb = os.path.join(os.path.dirname(__file__), 'handbook_en.json')
+    if os.path.exists(hb):
+        with open(hb) as f:
+            book = json.load(f)
+        lang.update(book['text'])
+        write(os.path.join(ASSETS, 'handbook.json'), {'chapters': book['chapters']})
+        print(f"handbook: {len(book['chapters'])} chapters")
     write(lang_path, lang)
     print(f'{len(MACHINES)} machines, {len(ITEMS)} items, {len(LANG)} text entries')
 

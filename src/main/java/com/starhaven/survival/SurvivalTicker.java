@@ -99,7 +99,9 @@ public final class SurvivalTicker {
     private static void tick(MinecraftServer server) {
         boolean second = server.getTickCount() % 20 == 0;
         boolean quick = server.getTickCount() % 5 == 0;
+        if (second) Hazards.stormNotices(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.level().dimension().equals(Planets.ENCELADUS_KEY)) Hazards.geysers(player);
             if (quick) spacewalk(player);
             if (!second) continue;
             applyGravity(player);
@@ -311,11 +313,17 @@ public final class SurvivalTicker {
         if (player.level().dimension().equals(Planets.EUROPA_KEY) && player.isInWater() && player.getY() < 12) {
             com.starhaven.advancement.Milestones.award(player, "europa_ocean");
         }
-        if ((venus || deep) && !shielded) {
+        // Stage 5: Venus's pressure depends on how low you are (the high tessera is survivable, the rifts are not)
+        int crush = venus ? Hazards.venusPressure(player, shielded) : deep && !shielded ? 1 : 0;
+        if (crush == 1) {
             hurt(player, venus ? 2.0f : 1.0f);
-            player.displayClientMessage(Component.translatable(venus ? "message.starhaven.venus_pressure" : "message.starhaven.ocean_pressure")
-                .withStyle(ChatFormatting.RED), true);
+            player.displayClientMessage(Component.translatable(venus ? "message.starhaven.venus_pressure_depth" : "message.starhaven.ocean_pressure",
+                Hazards.VENUS_SAFE_BARE).withStyle(ChatFormatting.RED), true);
             Hints.show(player, venus ? "venus_surface" : "ocean_pressure");
+        } else if (crush == 2 && player.server.getTickCount() % 40 < 20) {
+            hurt(player, 1.0f);
+            player.displayClientMessage(Component.translatable("message.starhaven.venus_pressure_deep", Hazards.VENUS_SAFE_LAYER)
+                .withStyle(ChatFormatting.GOLD), true);
         }
         if (venus && suit && !shielded && player.server.getTickCount() % 40 < 20) {
             for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -343,7 +351,8 @@ public final class SurvivalTicker {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
             int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
             if (belts && air == Breathing.Air.HABITAT) period = 40;
-            if (player.server.getTickCount() % period < 20) next = dose + (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
+            int storm = Hazards.stormMultiplier(player, air);   // Stage 5: Jovian radiation storms
+            if (player.server.getTickCount() % period < 20) next = dose + storm * (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
             if (dose == 120) Hints.show(player, "radiation");
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);

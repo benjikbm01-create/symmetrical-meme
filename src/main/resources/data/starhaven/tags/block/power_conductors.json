@@ -41,6 +41,7 @@
     "starhaven:arc_furnace",
     "starhaven:regolith_processor",
     "starhaven:atmospheric_collector",
-    "starhaven:cryo_condenser"
+    "starhaven:cryo_condenser",
+    "starhaven:survey_scanner"
   ]
 }

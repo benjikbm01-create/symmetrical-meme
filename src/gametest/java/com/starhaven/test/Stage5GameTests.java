@@ -312,4 +312,32 @@ public final class Stage5GameTests implements FabricGameTest {
         crews.leave(other);
         h.succeed();
     }
+
+    /** Orbital survey: sites are found nearest-first, positions snap to the accuracy grid, nothing below Earth orbit. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void surveyFindsTheNearestSitesApproximately(GameTestHelper h) {
+        long seed = 12345L;
+        var sites = com.starhaven.industry.SurveyScanner.sitesNear(seed, com.starhaven.world.Planets.MARS, 0, 0, 6);
+        check(sites.size() == 6, "six Mars sites around the origin: " + sites.size());
+        double first = Math.hypot(sites.get(0)[0], sites.get(0)[1]), last = Math.hypot(sites.get(5)[0], sites.get(5)[1]);
+        check(first <= last + com.starhaven.mars.MarsSites.CELL * 1.5, "nearest first: " + first + " vs " + last);
+        String id = com.starhaven.industry.SurveyScanner.findId(com.starhaven.world.Planets.EUROPA, 100, -77);
+        check(id.equals("survey_europa_120_-72"), "snapped to the 48-block grid: " + id);
+        check(com.starhaven.industry.SurveyScanner.sitesNear(seed, com.starhaven.world.Planets.EUROPA, 0, 0, 3).size() == 3, "Europa sites");
+        check(com.starhaven.industry.SurveyScanner.target(h.getLevel()) == null, "not in orbit: nothing to scan");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void venusPressureDependsOnAltitude(GameTestHelper h) {
+        var p = h.makeMockServerPlayerInLevel();
+        p.setPos(p.getX(), 120, p.getZ());
+        check(com.starhaven.survival.Hazards.venusPressure(p, false) == 0, "high tessera: safe without the layer");
+        p.setPos(p.getX(), 70, p.getZ());
+        check(com.starhaven.survival.Hazards.venusPressure(p, false) == 1, "plains: needs the layer");
+        check(com.starhaven.survival.Hazards.venusPressure(p, true) == 0, "plains with the layer: safe");
+        p.setPos(p.getX(), 40, p.getZ());
+        check(com.starhaven.survival.Hazards.venusPressure(p, true) == 2, "deep rift: even the layer strains");
+        h.succeed();
+    }
 }
