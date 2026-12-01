@@ -153,17 +153,18 @@ public final class ElysianFeatures {
                 }
                 if (out == null) continue;
                 BlockPos back = g.relative(out.getOpposite());
-                for (BlockPos p : new BlockPos[]{g, back}) {
+                Direction side = out.getClockWise();
+                for (BlockPos p : new BlockPos[]{g, back, g.relative(side), g.relative(side.getOpposite()), back.relative(side),
+                        back.relative(side.getOpposite())}) {
+                    if (!level.getBlockState(p).is(ElysianBlocks.ZEPHYR_TURF) && !level.getBlockState(p).is(ElysianBlocks.ZEPHYR_SOIL)) continue;
                     set(level, p, Blocks.WATER.defaultBlockState());
                     level.scheduleTick(p, Fluids.WATER, 0);
-                    if (level.isEmptyBlock(p.above())) continue;
-                    set(level, p.above(), Blocks.AIR.defaultBlockState());
+                    if (!level.isEmptyBlock(p.above())) set(level, p.above(), Blocks.AIR.defaultBlockState());
                 }
                 // a little rim of turf so the spring spills only forward
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    if (d == out) continue;
-                    BlockPos side = back.relative(d);
-                    if (level.isEmptyBlock(side) && !level.isEmptyBlock(side.below())) set(level, side, turf);
+                for (BlockPos edge : new BlockPos[]{back.relative(side, 2), back.relative(side.getOpposite(), 2), g.relative(side, 2),
+                        g.relative(side.getOpposite(), 2), back.relative(out.getOpposite())}) {
+                    if (level.isEmptyBlock(edge) && !level.isEmptyBlock(edge.below())) set(level, edge, turf);
                 }
                 break;
             }
@@ -195,7 +196,8 @@ public final class ElysianFeatures {
         }
         if (r.nextInt(veil ? 2 : 4) == 0) {
             int x = o.getX() + 4 + r.nextInt(8), z = o.getZ() + 4 + r.nextInt(8);
-            BlockPos g = groundBelow(level, x, z, Math.min(ElysianTerrain.GROUND_MAX, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z)), 30);
+            int surf = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+            BlockPos g = surf > ElysianTerrain.GROUND_MAX ? null : groundBelow(level, x, z, surf, 30);
             if (g != null && level.getBlockState(g.below()).is(ElysianBlocks.ZEPHYR_TURF) && flatAround(level, g, 1)) plumeTree(level, g, r, 0.8);
         }
         // ---- cloud banks: thick over the cloud-veiled valleys, a few drifting among the landmasses
@@ -432,7 +434,7 @@ public final class ElysianFeatures {
             int x = o.getX() + r.nextInt(16), z = o.getZ() + r.nextInt(16);
             int surface = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(x, 0, z);
-            for (int y = Math.min(surface - 8, 50); y > -50; y--) {
+            for (int y = surface - 8; y > 30; y--) {          // the carver's caves lie between y 50 and 100
                 m.setY(y);
                 if (!level.isEmptyBlock(m) || level.isEmptyBlock(m.below())) continue;
                 if (!level.getBlockState(m.below()).isFaceSturdy(level, m.below(), Direction.UP)) continue;

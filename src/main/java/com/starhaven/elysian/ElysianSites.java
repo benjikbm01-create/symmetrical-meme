@@ -319,8 +319,9 @@ public final class ElysianSites {
         b.scatter(7, 4, ElysianBlocks.PRISM_GRASS.defaultBlockState());
         b.scatter(6, 3, ModBlocks.SALVAGE_DEBRIS.defaultBlockState());
         // the dome is half-swallowed by a duskbloom's crown on one side
-        for (int dx = 2; dx <= 5; dx++) for (int dz = 1; dz <= 4; dz++) {
-            BlockPos p = b.at(dx, 4 + (dx + dz) % 2, dz);
+        for (int dx = 3; dx <= 5; dx++) for (int dz = 2; dz <= 4; dz++) {
+            if ((dx + dz) % 2 == 1) continue;
+            BlockPos p = b.at(dx, 4, dz);
             if (b.level.isEmptyBlock(p)) b.level.setBlock(p, ElysianBlocks.DUSKBLOOM_LEAVES.defaultBlockState(), 2);
         }
         return cache;

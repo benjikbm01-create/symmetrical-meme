@@ -231,12 +231,10 @@ def zephyr_turf_top():
             'QQQNRROOOOSSPPQQ', 'QQRRRRROOSSSSPQQ', 'AQRRRRRTTSSSSAAA', 'AAAARRTTTTTDDAAA']
     tones = {k: (3 if k in 'BFJNRS' else 2) for k in 'ABCDEFGHIJKLMNOPQRST'}
     c = Canvas()
-    cells(c, cmap, tones, ZT)
-    for x, y in ((4, 2), (13, 6), (2, 9), (9, 12), (15, 14)):
+    cells(c, cmap, tones, ZT, joint=1, lip=0)
+    for x, y in ((4, 2), (13, 9)):
         wpx(c, x, y, GOLD[4])
-    for x, y in ((8, 4), (5, 15), (11, 9)):
-        wpx(c, x, y, PINK[3])
-        wpx(c, x + 1, y, PINK[2])
+    wpx(c, 8, 13, PINK[3])
     return c
 
 
@@ -454,11 +452,10 @@ def aurora_turf_top():
             'QQQRRRRSSSSTTTQQ', 'QQQRRRRSSSSTTTTQ', 'AQQRRRRSSSSTTTAA', 'AAAARRRSSSSDDAAA']
     tones = {k: (3 if k in 'BFJNRS' else 2) for k in 'ABCDEFGHIJKLMNOPQRST'}
     c = Canvas()
-    cells(c, cmap, tones, AT)
-    for x, y in ((3, 1), (12, 3), (6, 7), (14, 9), (1, 12), (9, 14)):
+    cells(c, cmap, tones, AT, joint=1, lip=0)
+    for x, y in ((3, 1), (12, 6), (6, 12)):
         wpx(c, x, y, GLOW[4])
-    for x, y in ((8, 2), (2, 6), (11, 11), (5, 15)):
-        wpx(c, x, y, PRISM[4])
+    wpx(c, 10, 14, PRISM[4])
     return c
 
 

@@ -268,8 +268,8 @@ def worlds():
     simple_feature('pelagia_growth')
     vanilla_ores.write_features('pelagia', write)
     pf = ['pelagia_growth', 'elysian_site'] + vanilla_ores.feature_ids('pelagia')
-    write('worldgen/biome/pelagia_isles.json', biome('pelagia', pf, temp=1.0, downfall=0.8, water=0x2ED8D0, water_fog=0x0C6A78))
-    write('worldgen/biome/pelagia_shallows.json', biome('pelagia', pf, temp=1.0, downfall=0.8, water=0x3AE6D6, water_fog=0x128A90))
+    write('worldgen/biome/pelagia_isles.json', biome('pelagia', pf, temp=1.0, downfall=0.8, water=0x2ED8D0, water_fog=0x0A4A5E))
+    write('worldgen/biome/pelagia_shallows.json', biome('pelagia', pf, temp=1.0, downfall=0.8, water=0x3AE6D6, water_fog=0x0E5A6A))
     write('worldgen/biome/pelagia_deep.json', biome('pelagia', pf, temp=0.95, downfall=0.6, water=0x1C86C8, water_fog=0x05304E))
     dimension('pelagia', R + 'pelagia', {'type': 'minecraft:multi_noise', 'biomes': [
         {'biome': R + 'pelagia_deep', 'parameters': params(continents=(-2.0, -0.3))},
