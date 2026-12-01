@@ -20,6 +20,24 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
   - **Overflow:** the "Upgrade modules you carry" list draws one 20 px row per upgrade with no scrolling; with all
     ten upgrades it runs past the panel and under the Overhaul button.
   - **Truncated text:** effects are cut off ("Halves hull wear on…", "Journeys use 20…") with no tooltip to read them.
+- **Navigation, solar-system map** (`client/screen/NavigationScreen.java`), seen in a Wayfarer at Mars:
+  - **Overlap:**
+    - the hovered label ("Saturn Orbit") runs over the map's edge into the detail panel;
+    - the legend's "route open" and "needs…" entries run into each other.
+  - **Overflow and cut-off:**
+    - the detail line "Vacuum: wear a spacesuit · gravity 0.00 g" spills past the panel's right edge;
+    - the ship status line is cut off ("h:..") with no tooltip.
+  - **Unclear rules:**
+    - The Wayfarer cannot found stations (only a shuttle with a Station Kit can). The panel says so, but the map
+      gives no hint before you click, and it should name the alternative: "fly a Kestrel with a Station Kit
+      first".
+    - Clicking Jupiter or Saturn should say "Gas giant: no surface; land on its moons (Europa / Titan,
+      Enceladus)".
+- **Docking ports on planets:**
+  - A port only sees a ship standing on its own pad. A ship that landed beside it gets no feedback, and there is
+    no way to move it onto the pad.
+  - The port should say "a ship is nearby but not on this pad: fly to this dock from Navigation".
+  - Consider letting a landed ship move onto a nearby free pad.
 - **Same audit for every screen:**
   - every translation key used in code must exist in `en_us.json` (an automated check, e.g. a GameTest);
   - no list may grow past its panel (scroll or paginate);
