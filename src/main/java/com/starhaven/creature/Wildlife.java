@@ -7,9 +7,9 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What the shared goals in {@link CreatureGoals} need from an animal, independent of how it moves. Aquatic species use
- * {@link AquaticCreature}; a land or flying base (Viridia's forests, Aetheris' crystal fields) implements the same
- * contract with its own movement, destination picking and habitat band, and gets flee, curiosity, schooling/flocking,
- * territory, hunting and wandering for free.
+ * {@link AquaticCreature}, walkers {@link LandCreature}, fliers and floaters {@link FlyingCreature}: each implements
+ * this contract with its own movement, destination picking and habitat band, and gets flee, curiosity,
+ * schooling/herding/flocking, territory, hunting, feeding, perching, hiding and wandering from the same goals.
  */
 public interface Wildlife {
 
@@ -43,4 +43,19 @@ public interface Wildlife {
     int display();
 
     void setDisplay(int value);
+
+    /** Whether it is in its element right now (water for swimmers; on the ground or wading for walkers; airborne). */
+    default boolean inMedium() {
+        return true;
+    }
+
+    /** Client animation state (plain numbers; see {@link CreatureAnim}). */
+    CreatureAnim anim();
+
+    /** 0 = active, 1 = resting (perched, curled up), 2 = buried. Synced; only land and air animals rest. */
+    default int restState() {
+        return 0;
+    }
+
+    default void setRestState(int state) {}
 }

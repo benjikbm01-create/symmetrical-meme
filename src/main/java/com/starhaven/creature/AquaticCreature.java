@@ -48,8 +48,8 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
     private boolean steering;
     private int feedTimer;
 
-    // ---- client animation state (no client classes: plain numbers the renderer reads)
-    public float swimPhase, swimPhaseO, swimAmount, swimAmountO, bend, bendO, pitch, pitchO, glow, glowO;
+    /** Client animation state (no client classes: plain numbers the renderer reads). */
+    private final CreatureAnim anim = new CreatureAnim();
 
     public AquaticCreature(EntityType<? extends AquaticCreature> type, Level level, Species species) {
         super(type, level);
@@ -63,7 +63,7 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
         };
         // Mob's constructor runs registerGoals() before the species is known; the goals are added here instead.
         if (!level.isClientSide) CreatureGoals.addTo(this, goalSelector);
-        this.swimPhase = (getId() * 1.7f) % Mth.TWO_PI;
+        this.anim.swimPhase = (getId() * 1.7f) % Mth.TWO_PI;
         this.xpReward = species.width() > 2 ? 10 : 1;
     }
 
@@ -82,6 +82,8 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
 
     @Override public PathfinderMob self() { return this; }
     @Override public Species species() { return species; }
+    @Override public CreatureAnim anim() { return anim; }
+    @Override public boolean inMedium() { return isInWater(); }
 
     @Override
     public void steer(Vec3 target, double factor) {
@@ -162,6 +164,7 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
         else if (col.ceiling() > species.ceilingMax() || (col.ceiling() < 0 && species.ceilingMax() < 64)) dy = 3;
         if (col.floor() >= 0 && col.floor() < species.floorMin()) dy = Math.max(dy, species.floorMin() - col.floor() + 1);
         else if (col.floor() > species.floorMax()) dy = Math.min(-2, species.floorMax() - col.floor());
+        else if (col.floor() < 0 && species.floorMax() < 64) dy = -3;
         if (dy == 0) return null;
         Vec3 look = Vec3.directionFromRotation(0, getYRot());
         return position().add(look.x * 3, dy, look.z * 3);
@@ -170,6 +173,9 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
     private boolean bandOk(CreatureSpawning.Column col, int slack) {
         if (col.ceiling() >= 0 && (col.ceiling() < species.ceilingMin() - slack || col.ceiling() > species.ceilingMax() + slack)) return false;
         if (col.floor() >= 0 && (col.floor() < species.floorMin() - slack || col.floor() > species.floorMax() + slack)) return false;
+        // every probe reaches past the band: nothing found means farther than the band allows (when the band is bounded)
+        if (col.ceiling() < 0 && species.ceilingMax() < 64) return false;
+        if (col.floor() < 0 && species.floorMax() < 64) return false;
         return true;
     }
 
@@ -258,21 +264,7 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
     }
 
     private void animateTick() {
-        swimPhaseO = swimPhase;
-        swimAmountO = swimAmount;
-        bendO = bend;
-        pitchO = pitch;
-        glowO = glow;
-        double dx = getX() - xo, dy = getY() - yo, dz = getZ() - zo;
-        float speed = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        float target = Mth.clamp(speed / (float) species.speed(), 0, 1.4f);
-        swimAmount += (target - swimAmount) * 0.15f;
-        swimPhase += species.idleBeat() + species.beat() * Math.min(1.2f, swimAmount);
-        if (swimPhase > Mth.TWO_PI * 64) swimPhase -= Mth.TWO_PI * 64;
-        float turn = Mth.wrapDegrees(getYRot() - yRotO);
-        bend += (Mth.clamp(turn / Math.max(1, species.turnRate()), -1, 1) - bend) * 0.2f;
-        pitch += (Mth.clamp(getXRot(), -species.maxPitch(), species.maxPitch()) - pitch) * 0.25f;
-        glow += (display() / 100f - glow) * 0.3f;
+        anim.tick(this, species, (float) species.speed(), display(), false);
         yBodyRot = getYRot();
         yHeadRot = getYRot();
     }

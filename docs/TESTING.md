@@ -1,5 +1,50 @@
 # Testing
 
+## Stage 5E (checkpoint, not a release) — Halcyon wildlife, 2026-12-01
+- `./gradlew build runGametest` → **82/82 GameTests passed in five consecutive final runs** (the 74 earlier ones and 8
+  new `HalcyonCreatureGameTests`; details in `docs/CREATURES.md`, "Halcyon GameTests"). Logged numbers: 57 sound
+  slots wired to the creature kit across 17 species; Spore Crawler curled at tick 21–45 and Ash Delver buried at tick
+  22 with a survival player 4 blocks away (the delver first ran — fixed: a burrower on its own ground digs in instead
+  of fleeing); a Cinder Skink dropped into lava stood on basalt again after 23–71 ticks; a Seep Crab pushed 24.5
+  blocks out walked back into its band in 182–216 ticks; a Shardwing blown 25
+  blocks out over empty air was flagged lost after 11 ticks, never sank below the island top + 1 and was back over its
+  island at tick 240–250. Before the final runs the new AI tests were flaky (about one run in three): the GameTest
+  server only entity-ticks the chunks its plots force (another test's cleanup can clear a forced flag) and vanilla
+  despawns wildlife far from the nearest player, which is often another test's mock player — the tests now use their
+  own chunk tickets and persistent animals. One of the intermediate runs also failed the pre-existing
+  `alienCropsGrowOnTraysAndSoil` (random ticks, "the sunpod grew on the tray: age 0"), unrelated to wildlife. The Europa tests still pass (Frostglint fled 2.7 → 8.1 blocks; Ribbonjaw warned at tick 2, bit
+  at tick 92, 20 → 18 health).
+- Real natural spawning on a dev dedicated server, `./gradlew runCreatureCheck` (new; fresh world in
+  `build/creaturecheck`, port 25633, report `creature-report.txt`): a creative test player waits 60 s at each world's
+  origin (Viridia by day and by night); **nothing is spawned by the harness**. Counts within 128 blocks:
+
+  | Run | Viridia day | Viridia night | Neridia | Aetheris | Vulkar | Result |
+  |---|---|---|---|---|---|---|
+  | 1 | Mossback 4, Spore Crawler 5, Glider 15, Glowmoth 0 | 7 / 6 / 15 / **0** | Reefdart 24, Slug 5, Deepwing 1 (y 33), Crab 16 | Cloudbell 9 (y 52..120), Shardwing 18 (y 56..118) | Skink 17 (y 54..59), Delver 5 | 1 check failed (see below) |
+  | 2 | 4 / 5 / 6 / 0 | 4 / 7 / 6 / **0** | 20 / 5 / 1 (y 32) / 15 | 11 / 15 | 15 / 5 | passed, moths missing |
+  | 3 | 6 / 6 / 6 / 0 | 12 / 5 / 7 / **15** | 22 / 5 / 0 / 17 | 11 / 17 | 10 / 6 | 1 check failed (stone patch) |
+  | 4 | 4 / 5 / 5 / 0 | **0** / 5 / 7 / 16 | 26 / 5 / 0 / 15 | 11 / 16 | 13 / 5 (16/18 on own ground: 2 skinks on ember moss) | passed; Mossbacks despawned at night |
+  | 5 | 9 / 7 / 5 / 0 | 9 / 5 / 5 / 18 | 20 / 5 / 1 (y 30) / 15 | 10 (y 50..115) / 17 (y 59..87) | 13 (y 53..55) / 5 | 1 skink **in lava** |
+  | 6 (final code) | 10 / 7 / 6 / 0 | 11 / 6 / 6 / 15 (y 71..77) | 24 / 6 / 0 / 17 | 10 (y 66..110) / 17 (y 65..103) | 15 (y 54) / 6 | **ALL PASSED** (214 checks) |
+  Run 1 found two real problems: **no Glowmoth at night** — the Parasol Gliders (15) had filled the shared ambient cap;
+  the gliders moved to their own cap of 5 (the night count was still 0 in run 2 because the harness set the clock on
+  the Viridia level, whose own day-time setter does nothing; run 3 sets the shared overworld clock) — and a check that
+  read the block under a skink's centre (lava) while its hitbox stood on the basalt edge (the check now reads the
+  supporting block; no animal was ever inside lava). Run 3 found a Spore Crawler on a patch of Viridia stone: walkers
+  spawn and choose destinations on their own ground, but a path may cross other rock; the check now asks for ≥ 80 %
+  on their own ground and lists the rest. Run 4 showed a herd of Mossbacks gone within a minute — vanilla's random
+  despawn beyond 32 blocks, while their category only refills every 20 s; creature-category species now keep to
+  vanilla animals' rule (no random despawn while loaded; never saved all the same). Run 5 found a Cinder Skink standing
+  in lava at the lava's edge (spawning and paths never put it there; most likely shouldered off the edge by its group):
+  walkers now scramble out of lava (and water, unless amphibious) at once — the new `skinkClimbsStraightOutOfLava` test.
+  Run 6 is the final code. Every run is a fresh world. Server tick 2.1–5.0 ms with
+  14–47 animals loaded around the player; every Aetheris flier was in its island band (never lost, all above y 48),
+  no Vulkar animal in lava, every walker on its own ground in the final run.
+- Not tested: a real client (no in-game screenshots of the Halcyon animals; the contact sheet and preview sheets are
+  the Python render of the same geometry and textures), the production JAR on a separate Fabric server (no Fabric
+  server launcher in this sandbox), selftests 1–7 (left to the lead as instructed), long-term population behaviour
+  (each world was watched for 60 s, once per run).
+
 ## Stage 5D (checkpoint, not a release) — the Halcyon system, 2026-12-01
 - `./gradlew build runGametest` → **68/68 GameTests passed** (all older tests and the 10 new `HalcyonGameTests`):
   the five dimensions decode against the live registries (own dimension types, noise generators, own biomes; Vulkar

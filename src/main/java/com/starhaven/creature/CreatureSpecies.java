@@ -16,7 +16,8 @@ import java.util.Optional;
 
 /**
  * Europa's wildlife (Stage 5C). Five original species, each defined as data; see docs/CREATURES.md for the design
- * notes, spawn rules and caps.
+ * notes, spawn rules and caps. Sounds come from the shared creature kit ({@code starhaven:creature.small_fish.*},
+ * {@code creature.leviathan.call}, ...) with the original vanilla placeholders as fallbacks.
  */
 public final class CreatureSpecies {
 
@@ -28,6 +29,10 @@ public final class CreatureSpecies {
 
     private static Sound sound(String species, String event, String fallback, float volume, float pitch) {
         return new Sound(Starhaven.MOD_ID + ":creature." + species + "." + event, fallback, volume, pitch);
+    }
+
+    private static Sound kit(String event, String fallback, float volume, float pitch) {
+        return HalcyonSpecies.kit(event, fallback, volume, pitch);
     }
 
     /** Small schooling fish just under the ice; glowing photophores; flees, but curious about lights. */
@@ -42,9 +47,10 @@ public final class CreatureSpecies {
         .density(14, 16)
         .band(1, 14, 2, 96)
         .swim(0.95f, 0.25f)
-        .sounds(Sound.NONE, sound("frostglint", "hurt", "minecraft:entity.tropical_fish.hurt", 0.5f, 1.3f),
-            sound("frostglint", "death", "minecraft:entity.tropical_fish.death", 0.5f, 1.3f), 400)
-        .signal(sound("frostglint", "scatter", "minecraft:entity.fish.swim", 0.25f, 1.6f), Sound.NONE)
+        .sounds(kit("small_fish.bubbles", "minecraft:entity.fish.swim", 0.25f, 1.3f),
+            kit("small.hurt", "minecraft:entity.tropical_fish.hurt", 0.5f, 1.3f),
+            kit("small.death", "minecraft:entity.tropical_fish.death", 0.5f, 1.3f), 400)
+        .signal(kit("small_fish.chirp", "minecraft:entity.fish.swim", 0.25f, 1.6f), Sound.NONE)
         .build();
 
     /** Armoured grazer of the vent fields; walks the floor, shy of bright light. */
@@ -53,15 +59,16 @@ public final class CreatureSpecies {
         .habitat(Medium.WATER, Habitat.VENT_FIELD)
         .traits(Trait.VENT_DWELLER, Trait.BOTTOM_DWELLER, Trait.LIGHT_REPELLED)
         .feedsOn("bacterial mats on vent rock")
+        .feeds(s -> s.is(com.starhaven.registry.ModBlocks.HYDROTHERMAL_VENT), 10, 5, false)
         .size(1.0f, 0.55f, 0.6f)
         .body(14, 0, 0.035, 5, 30)
         .spawns(MobCategory.AXOLOTLS, 8, 1, 2)          // its own small cap (floor dwellers; no axolotls on Europa)
         .density(3, 24)
         .band(4, 96, 0, 8)                              // snapped to the floor when it spawns
         .swim(0.35f, 0.04f)
-        .sounds(sound("ventshell", "ambient", "minecraft:block.bubble_column.bubble_pop", 0.4f, 0.6f),
-            sound("ventshell", "hurt", "minecraft:entity.turtle.hurt", 0.7f, 0.8f),
-            sound("ventshell", "death", "minecraft:entity.turtle.death", 0.7f, 0.8f), 320)
+        .sounds(kit("vent_grazer.click", "minecraft:block.bubble_column.bubble_pop", 0.4f, 1.0f),
+            kit("small.hurt", "minecraft:entity.turtle.hurt", 0.7f, 0.8f),
+            kit("small.death", "minecraft:entity.turtle.death", 0.7f, 0.8f), 320)
         .build();
 
     /** Translucent drifter of the flooded ice caves; drawn to lights. */
@@ -77,9 +84,9 @@ public final class CreatureSpecies {
         .band(1, 8, 1, 96)
         .swim(0.14f, 0.07f)
         .sounds(sound("lantern_bell", "ambient", "minecraft:entity.glow_squid.ambient", 0.35f, 1.4f),
-            sound("lantern_bell", "hurt", "minecraft:entity.glow_squid.hurt", 0.6f, 1.3f),
-            sound("lantern_bell", "death", "minecraft:entity.glow_squid.death", 0.6f, 1.3f), 360)
-        .signal(sound("lantern_bell", "pulse", "minecraft:block.amethyst_block.chime", 0.3f, 1.6f), Sound.NONE)
+            kit("small.hurt", "minecraft:entity.glow_squid.hurt", 0.6f, 1.3f),
+            kit("small.death", "minecraft:entity.glow_squid.death", 0.6f, 1.3f), 360)
+        .signal(kit("crystal_chime.chime", "minecraft:block.amethyst_block.chime", 0.3f, 1.4f), Sound.NONE)
         .build();
 
     /** Territorial mid-water eel: hunts frostglints, flashes at intruders and nips those who stay. */
@@ -94,10 +101,10 @@ public final class CreatureSpecies {
         .density(1, 64)
         .band(8, 96, 1, 10)
         .swim(0.5f, 0.12f)
-        .sounds(sound("ribbonjaw", "ambient", "minecraft:entity.axolotl.idle_water", 0.4f, 0.6f),
-            sound("ribbonjaw", "hurt", "minecraft:entity.cod.hurt", 0.8f, 0.6f),
-            sound("ribbonjaw", "death", "minecraft:entity.cod.death", 0.8f, 0.6f), 300)
-        .signal(sound("ribbonjaw", "warn", "minecraft:block.amethyst_block.resonate", 0.6f, 1.5f),
+        .sounds(kit("predator.growl", "minecraft:entity.axolotl.idle_water", 0.35f, 1.1f),
+            kit("large.hurt", "minecraft:entity.cod.hurt", 0.8f, 1.2f),
+            kit("large.death", "minecraft:entity.cod.death", 0.8f, 1.2f), 300)
+        .signal(kit("predator.hiss", "minecraft:block.amethyst_block.resonate", 0.6f, 1.2f),
             sound("ribbonjaw", "bite", "minecraft:entity.fox.bite", 0.8f, 0.8f))
         .build();
 
@@ -114,17 +121,20 @@ public final class CreatureSpecies {
         .band(16, 96, 6, 96)
         .rarity(40)
         .swim(0.09f, 0.04f)
-        .sounds(sound("veilwhale", "ambient", "minecraft:entity.dolphin.ambient_water", 1.6f, 0.35f),
-            sound("veilwhale", "hurt", "minecraft:entity.dolphin.hurt", 1.2f, 0.4f),
-            sound("veilwhale", "death", "minecraft:entity.dolphin.death", 1.2f, 0.4f), 500)
-        .signal(sound("veilwhale", "song", "minecraft:entity.dolphin.ambient", 2.0f, 0.3f), Sound.NONE)
+        .sounds(kit("leviathan.call", "minecraft:entity.dolphin.ambient_water", 1.6f, 1.0f),
+            kit("large.hurt", "minecraft:entity.dolphin.hurt", 1.2f, 0.6f),
+            kit("large.death", "minecraft:entity.dolphin.death", 1.2f, 0.6f), 900)
+        .signal(kit("leviathan.call", "minecraft:entity.dolphin.ambient", 2.0f, 0.85f), Sound.NONE)
         .build();
 
     public static final List<Species> ALL = List.of(FROSTGLINT, VENTSHELL, LANTERN_BELL, RIBBONJAW, VEILWHALE);
 
+    /** Every species of every world (Europa, then Halcyon): what the PDA and the scanner know about. */
+    public static final List<Species> ALL_WORLDS = java.util.stream.Stream.concat(ALL.stream(), HalcyonSpecies.ALL.stream()).toList();
+
     private CreatureSpecies() {}
 
     public static Optional<Species> byId(String id) {
-        return ALL.stream().filter(s -> s.id().equals(id)).findFirst();
+        return ALL_WORLDS.stream().filter(s -> s.id().equals(id)).findFirst();
     }
 }

@@ -113,7 +113,7 @@ public final class CreatureGameTests implements FabricGameTest {
         var biomes = h.getLevel().registryAccess().registryOrThrow(Registries.BIOME);
         StringBuilder report = new StringBuilder();
         for (Species sp : CreatureSpecies.ALL) {
-            EntityType<AquaticCreature> type = Creatures.type(sp);
+            EntityType<?> type = Creatures.type(sp);
             check(BuiltInRegistries.ENTITY_TYPE.getKey(type).equals(Starhaven.id(sp.id())), sp.id() + " registered under its id");
             check(DefaultAttributes.hasSupplier(type), sp.id() + " has attributes");
             check(SpawnPlacements.getPlacementType(type) == SpawnPlacementTypes.IN_WATER, sp.id() + " spawns in water");
@@ -125,7 +125,7 @@ public final class CreatureGameTests implements FabricGameTest {
                 listed |= biome.getMobSettings().getMobs(sp.category()).unwrap().stream().anyMatch(d -> d.type == type);
             }
             check(listed, sp.id() + " is in its Europa biomes' spawner lists");
-            AquaticCreature c = type.create(h.getLevel());
+            AquaticCreature c = (AquaticCreature) type.create(h.getLevel());
             check(c != null && c.species() == sp, sp.id() + " creates its entity");
             check(!c.shouldBeSaved(), sp.id() + ": wildlife is not written to disk unless persistent");
             c.setPersistenceRequired();

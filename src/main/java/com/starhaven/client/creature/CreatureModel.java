@@ -2,7 +2,7 @@ package com.starhaven.client.creature;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.starhaven.creature.AquaticCreature;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
@@ -16,11 +16,11 @@ import java.util.function.Function;
  * parts are reset to their rest pose and the animator adds its motion. Optional "lantern" parts are drawn at full
  * brightness in the main pass (so a glowing organ inside a translucent body is sorted with it, not hidden behind it).
  */
-public final class CreatureModel extends EntityModel<AquaticCreature> {
+public final class CreatureModel extends EntityModel<Mob> {
 
     /** Poses a model for one entity and frame. */
     public interface Animator {
-        void animate(AquaticCreature entity, float partial, float age);
+        void animate(Mob entity, float partial, float age);
     }
 
     private final ModelPart root;
@@ -46,12 +46,12 @@ public final class CreatureModel extends EntityModel<AquaticCreature> {
     }
 
     @Override
-    public void prepareMobModel(AquaticCreature entity, float limbSwing, float limbSwingAmount, float partialTick) {
+    public void prepareMobModel(Mob entity, float limbSwing, float limbSwingAmount, float partialTick) {
         this.partial = partialTick;
     }
 
     @Override
-    public void setupAnim(AquaticCreature entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(Mob entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         root.getAllParts().forEach(p -> {
             p.resetPose();
             p.xScale = p.yScale = p.zScale = 1;
