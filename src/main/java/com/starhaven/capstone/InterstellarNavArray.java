@@ -67,7 +67,7 @@ public class InterstellarNavArray extends ProcessMachine {
         } else if (progress >= ticks()) {
             status = "charted";
             if (level.getGameTime() % 100 == 0) {
-                for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new net.minecraft.world.phys.AABB(pos).inflate(VISIT_RANGE))) teach(p);
+                for (ServerPlayer p : Capstones.near(level, pos, VISIT_RANGE)) teach(p);
             }
         } else if (!SpaceData.get(level.getServer()).relayAligned()) {
             status = "no_relay";

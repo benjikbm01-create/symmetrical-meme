@@ -162,7 +162,7 @@ public class SurveyScanner extends ProcessMachine {
         String id = findId(target, s[0], s[1]);
         int ax = Math.floorDiv(s[0], ACCURACY) * ACCURACY + ACCURACY / 2, az = Math.floorDiv(s[1], ACCURACY) * ACCURACY + ACCURACY / 2;
         java.util.Set<ServerPlayer> told = new java.util.HashSet<>();
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(24))) {
+        for (ServerPlayer p : com.starhaven.capstone.Capstones.near(level, pos, 24)) {
             told.add(p);
             var crew = com.starhaven.crew.Crews.get(level.getServer()).crewOf(p.getUUID());
             if (crew != null) told.addAll(com.starhaven.crew.Crews.online(level.getServer(), crew));

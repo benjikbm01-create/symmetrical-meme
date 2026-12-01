@@ -13,10 +13,16 @@ public final class Capstones {
 
     private Capstones() {}
 
+    /** Players in this level within {@code range} blocks (box) of {@code pos}: the level's own player list. */
+    public static java.util.List<ServerPlayer> near(ServerLevel level, BlockPos pos, int range) {
+        AABB box = new AABB(pos).inflate(range);
+        return level.players().stream().filter(p -> !p.isSpectator() && box.contains(p.position())).toList();
+    }
+
     /** Players near a finished project, plus their online crewmates (the crew shares the achievement). */
     public static Set<ServerPlayer> witnesses(ServerLevel level, BlockPos pos, int range) {
         Set<ServerPlayer> out = new LinkedHashSet<>();
-        for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, new AABB(pos).inflate(range))) {
+        for (ServerPlayer p : near(level, pos, range)) {
             out.add(p);
             var crew = com.starhaven.crew.Crews.get(level.getServer()).crewOf(p.getUUID());
             if (crew != null) out.addAll(com.starhaven.crew.Crews.online(level.getServer(), crew));
