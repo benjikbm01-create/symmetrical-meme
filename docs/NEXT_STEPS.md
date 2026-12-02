@@ -19,6 +19,10 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
   the ship still until the server takes over; manual touchdown collides with the ground and pads like the server's
   check. Root causes and the latency-proxy test matrix: `TESTING.md` (Hotfix 0.5.1).
 - ✅ L lands even with vanilla's Advancements key also on L (flight keys win while seated in a spacecraft).
+- ✅ The cockpit no longer says "sit in the pilot seat" to the pilot after a landing on a server whose entity ids passed
+  32767 (the ship id was cut to 16 bits in the menu data).
+- ✅ Journey sky (backported from Stage 6): during timed journeys the place left recedes and the destination approaches
+  in the canopy and the Wayfarer's windows.
 - ✅ Salvaged Components have uses (Fabricator, after scanning wreckage): 3 → 2 circuit boards, 2 → 3 iron ingots.
 - 🛠 Still worth a real multiplayer session: landing several ships on neighbouring pads at once, with real players.
 

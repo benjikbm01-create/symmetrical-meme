@@ -77,6 +77,11 @@ no ids changed; the world's history gains `0.5.1-stage5 (data 4)`. Rolling back 
 - Landing in local flight (L, or touching down by hand) no longer shakes the camera, puts the view under the ground or
   makes the world lag until a relog; pressing L stops the ship where it is, then it descends.
 - L lands even when vanilla's Advancements key is also on L (while seated in a spacecraft the flight keys win).
+- The cockpit's Navigation works after landings on long-running servers (it said "sit in the pilot seat" once entity
+  ids passed 32767).
+- During journeys the sky shows the place left receding and the destination approaching (shuttles and Wayfarers).
+  Wayfarer records gain an optional `TransitFrom` key; records without it (from 0.5.0) simply show the destination only
+  until their next journey.
 - The Fabricator turns Salvaged Components into circuit boards (3 → 2) or iron ingots (2 → 3) once wreckage is scanned.
 
 ### What the 0.5.0 (Stage 5) update changes in existing worlds

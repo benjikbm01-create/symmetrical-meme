@@ -1,6 +1,6 @@
 # Testing
 
-## Hotfix 0.5.1 — landing shake in local flight, 2026-12-02 (this sandbox: 4 cores, shared with other jobs)
+## Hotfix 0.5.1-stage5 — landing shake, cockpit "sit in the pilot seat", journey sky (backport), salvage recipes — 2026-12-02 (this sandbox: 4 cores, shared with other jobs)
 Player report (multiplayer): "when you land at a dock in free flight it lags really bad and the camera violently shakes
 back and forth, fixed by relogging" — and after 11db861: "still bugs all the time upon landing with L". 11db861 had
 only been checked on an integrated server (no latency) with a take-off and an immediate landing, through a server-side
@@ -67,6 +67,28 @@ largest client–server distance in blocks. With the fix, L went to the land key
 Advancements screen in either run). *In `fixed` the ship did touch down and land on the server with 2 move-backs; the
 harness held Shift on the landed ship, which (as designed) steps the pilot out, so it never saw LANDED from the seat;
 the harness now lets go of Shift once the hull rests, as a player does.
+
+**"Sit in the pilot seat to launch" after a landing (second report, same hotfix).** Root cause: the cockpit menu
+sent the ship's entity id as menu data, and vanilla sends menu data as 16-bit shorts
+(`ClientboundContainerSetDataPacket`), so once a server's entity ids pass 32767 — any server that has run for a while;
+a journey re-creates the ship with a fresh, higher id — the client's `CockpitScreen` looked up a wrong entity id, found
+the player "not seated", disabled Navigation and said "sit in the pilot seat" (also in one-seaters). Singleplayer never
+showed it: integrated servers pass packets without encoding them. Reproduced on the dedicated server with the
+entity-id counter raised past 40 000 (scenarios `cockpit` = Skylark, `cockpitkestrel` = Kestrel: take off with G,
+land with L, open the cockpit as jump does, Navigation → Launch to the Moon, open the cockpit again on arrival):
+| run | Skylark after L landing | Skylark after journey arrival | Kestrel after L landing | Kestrel after journey |
+|---|---|---|---|---|
+| `cockpit-baseline` (0.5.0 menu) | (harness started on a stale seat) | — | **FAIL**: menu id −25502, riding 40034, "sit in the pilot seat" | **FAIL**: menu id 0 (read at once), riding 40036 |
+| `cockpit-fixed` | PASS (menu 40003 = riding 40003) | PASS (40017) | PASS (40018) | PASS (40020) |
+Fix: the id travels in two menu-data halves (`CockpitMenu`, index 1 low 16 bits, index 7 high bits). The Navigation
+screen itself was never affected (its ship id travels as an NBT int). GameTest `cockpitMenuCarriesLargeShipIds` sends
+the menu data through a short exactly as the network does, for ids 7 … 1 234 567, Skylark and Kestrel. Not reproduced
+separately: "right after logging in while seated" — the same id path; a relog gives the ship a new id like any reload.
+
+**GameTests** — `./gradlew runGametest` → **102/102 passed** (97 earlier + `FlightSyncGameTests` ×3:
+`cockpitMenuCarriesLargeShipIds`, `landingHandOverResyncsTrackers` (take-off and L each mark one absolute resync, sent
+on the next tick; the server steers the descent; the pilot is still seated after landing),
+`positionUpdateKeepsPendingTurn`; + the backported `JourneySkyGameTests` ×2).
 
 PROD_RESULTS_PLACEHOLDER
 
