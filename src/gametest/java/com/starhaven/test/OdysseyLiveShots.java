@@ -253,7 +253,7 @@ public final class OdysseyLiveShots implements ClientModInitializer {
         // ---- Earth orbit: the hull from a spacewalk, then aboard
         outside("exterior_earth_orbit_side", -10, 105, 22);
         outside("exterior_earth_orbit_bow", 85, 45, 14);
-        outside("exterior_earth_orbit_stern", -125, -45, 30);
+        outside("exterior_earth_orbit_stern", -100, -40, 26);
         aboard("bridge_earth_orbit", 24.5, 9, 14.5, 33.5, 11, 1, false);
         aboard("bridge_helm", 27.5, 8, 9.5, 31.5, 8.5, 4.5, false);
         aboard("hangar_kestrel_bay1", 29.5, 3, 63.5, 20.5, 2.5, 70.5, false);
