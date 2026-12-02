@@ -227,7 +227,26 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
         // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
         // copies drift apart and fight (a shaking camera and lag until a relog).
-        if (old != state && (old == State.FLYING || state == State.FLYING)) syncPilot();
+        if (old != state && (old == State.FLYING || state == State.FLYING)) {
+            syncPilot();
+            resyncTrackers = true;
+        }
+    }
+
+    /**
+     * Set at every hand-over of control. While the pilot's client steers the ship (FLYING), vanilla's client drops the
+     * server's relative move packets for it without updating its position codec, so after a flight the client decodes
+     * every later move relative to a stale base (where the flight started, or the last periodic teleport packet): on
+     * landing the ship and the camera jumped back there and shook between the two places. The next server tick (after
+     * the tracker has sent the new state) sends one absolute position to everyone tracking the ship, so both sides
+     * start from the same base again.
+     */
+    private boolean resyncTrackers;
+
+    private void resyncTrackers(ServerLevel level) {
+        if (!resyncTrackers) return;
+        resyncTrackers = false;
+        level.getChunkSource().broadcast(this, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(this));
     }
 
     /** Sends the ship's exact server position to everyone aboard (applied by a client that is steering it). */
@@ -242,7 +261,24 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         // client: leaving manual flight, the ship stops where the server says - no left-over flight momentum
-        if (key == STATE && level().isClientSide() && state() != State.FLYING) setDeltaMovement(Vec3.ZERO);
+        if (key == STATE && level().isClientSide() && state() != State.FLYING) {
+            setDeltaMovement(Vec3.ZERO);
+            landRequestedAt = -1;
+        }
+    }
+
+    /** Client tick the pilot pressed "land" (-1: not asked). Until the server takes over, the ship holds still. */
+    private int landRequestedAt = -1;
+
+    /**
+     * Client, the pilot's own: "land" was just sent. The ship stops where it is, so the last position the server gets
+     * from this client before the command is exactly where the descent starts (no jump back by the network delay).
+     */
+    public void landingRequested() {
+        if (level().isClientSide() && state() == State.FLYING && isControlledByLocalInstance()) {
+            landRequestedAt = tickCount;
+            setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     @Nullable
@@ -551,6 +587,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private void flyClient() {
         Player pilot = getFirstPassenger() instanceof Player p ? p : null;
         if (pilot == null) return;
+        if (landRequestedAt >= 0 && tickCount - landRequestedAt < 60) {
+            setDeltaMovement(Vec3.ZERO);   // waiting for the server to take over the landing
+            return;
+        }
+        landRequestedAt = -1;
         com.starhaven.vehicle.VehicleControls.Input in = com.starhaven.vehicle.VehicleControls.input();
         setYRot(com.starhaven.vehicle.VehicleEntity.steerToward(getYRot(), pilot.getYRot(), 8f, 70f, 5f));
         float yaw = getYRot() * Mth.DEG_TO_RAD;
@@ -566,8 +607,14 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         double vy = v.y * 0.85 + up * 0.15;
         // near the build ceiling the ship tops out (no leaving the world by flying)
         if (getY() > level().getMaxBuildHeight() - 12 && vy > 0) vy = 0;
-        setDeltaMovement(vx, vy, vz);
-        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        // The server refuses a move that takes the hull from free space into blocks (or another landed ship) and sends
+        // the ship back: flying into the ground or a pad bounced the camera every tick. Stop at what is in the way
+        // instead (the same rule as the server's: a hull that is already stuck may move freely until it is clear).
+        Vec3 want = new Vec3(vx, vy, vz);
+        Vec3 allowed = !level().noCollision(this, getBoundingBox().deflate(0.0625)) ? want
+            : collideBoundingBox(this, want, getBoundingBox(), level(), level().getEntityCollisions(this, getBoundingBox().expandTowards(want)));
+        setDeltaMovement(allowed.x == want.x ? vx : 0, allowed.y == want.y ? vy : 0, allowed.z == want.z ? vz : 0);
+        move(net.minecraft.world.entity.MoverType.SELF, allowed);
     }
 
     /** Server: what flight costs, the no-fuel fallback, touching down. Runs every tick while FLYING. */
@@ -719,6 +766,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             clientEffects();
             return;
         }
+        resyncTrackers((ServerLevel) level());
         boolean anyoneAboard = getPassengers().stream().anyMatch(e -> e instanceof Player);
         // a journey only advances while someone aboard is online (no offline travel); everything else just runs
         int t = state() == State.TRANSIT && !anyoneAboard ? stateTicks() : stateTicks() + 1;

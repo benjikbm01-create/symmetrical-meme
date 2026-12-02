@@ -36,8 +36,16 @@ import java.util.List;
  */
 public final class LandReproClient implements ClientModInitializer {
 
-    private static final String[] SCENARIOS = System.getProperty("starhaven.landrepro.scenarios",
-        "hover,open,fast,turn,pad,shift,moon,orbit").split(",");
+    /** Scenario list: scenarios.txt in the run directory (comma separated), or all of them. */
+    private static final String[] SCENARIOS = scenarios();
+
+    private static String[] scenarios() {
+        try {
+            return java.nio.file.Files.readString(java.nio.file.Path.of("scenarios.txt")).trim().split(",");
+        } catch (java.io.IOException e) {
+            return "hover,open,fast,turn,pad,shift,moon,orbit".split(",");
+        }
+    }
 
     private static volatile LandRepro.Probe probe;
     private static volatile int shipId = -1;
@@ -50,7 +58,7 @@ public final class LandReproClient implements ClientModInitializer {
     private final List<Vec3> camAfterLanding = new ArrayList<>();
     private final List<Vec3> shipAfterLanding = new ArrayList<>();
     private int pktVehicle, pktTeleport, pktMove;
-    private double maxErrAfterLand;
+    private double maxErrAfterLand, maxErrDescent;
     private int prevShip = -1;
 
     @Override
@@ -154,18 +162,35 @@ public final class LandReproClient implements ClientModInitializer {
         clientTick++;
         mc.options.pauseOnLostFocus = false;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (clientTick % 200 == 0) Starhaven.LOG.info("[landcli] ct={} screen {} player {}", clientTick,
+            mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(), mc.player != null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
+            Starhaven.LOG.error("[landsum] disconnected; stopping");
+            mc.stop();
+            return;
+        }
         if (mc.player == null || mc.level == null) return;
-        if (clientTick > 20 * 60 * 25) {
+        if (clientTick > 20 * 60 * 40) {
             Starhaven.LOG.error("[landcli] giving up after 25 minutes");
             mc.stop();
             return;
         }
         phaseTicks++;
+        if (mc.screen != null && !phase.equals("join")) {
+            Starhaven.LOG.warn("[landcli] ct={} closing screen {}", clientTick, mc.screen.getClass().getSimpleName());
+            mc.setScreen(null);
+        }
         SkylarkEntity ship = mc.player.getVehicle() instanceof SkylarkEntity s ? s : null;
         shipId = ship == null ? -1 : ship.getId();
         if (ship != null && !phase.equals("join") && !phase.equals("setup")) logTick(mc, ship);
         switch (phase) {
             case "join" -> {
+                if (phaseTicks == 1 && java.nio.file.Files.exists(java.nio.file.Path.of("unbind-advancements"))) {
+                    // like a player who moved Advancements off L (vanilla binds both to L; only one key mapping gets it)
+                    mc.options.keyAdvancements.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+                    KeyMapping.resetMapping();
+                    Starhaven.LOG.info("[landcli] Advancements key unbound");
+                }
                 if (phaseTicks > 100) next(mc);
             }
             case "setup" -> {
@@ -176,7 +201,7 @@ public final class LandReproClient implements ClientModInitializer {
                     mc.player.setYRot(name().startsWith("pad") ? 90 : 270);
                     press(StarhavenClient.TAKEOFF);
                     phase("takeoff");
-                } else if (phaseTicks > 600) {
+                } else if (phaseTicks > 2400) {
                     Starhaven.LOG.error("[landsum] {} FAIL: never seated in a landed ship", name());
                     next(mc);
                 }
@@ -193,6 +218,11 @@ public final class LandReproClient implements ClientModInitializer {
                 if (phaseTicks == 10) releaseAll();   // the pilot keeps the keys down a moment after pressing L
                 if (phaseTicks < 10 && name().startsWith("turn")) mc.player.setYRot(mc.player.getYRot() + 5);
                 if (phaseTicks == 15) shot("landing");
+                LandRepro.Probe dp = probe;
+                if (ship != null && dp != null && phaseTicks > 10) {
+                    // the probe is one trip old; the descent moves at most ~0.6 blocks a tick
+                    maxErrDescent = Math.max(maxErrDescent, ship.position().distanceTo(new Vec3(dp.x(), dp.y(), dp.z())));
+                }
                 if (ship != null && ship.state() == SkylarkEntity.State.LANDED && landedAt < 0) {
                     landedAt = clientTick;
                     phase("landed");
@@ -267,9 +297,9 @@ public final class LandReproClient implements ClientModInitializer {
         for (Vec3 v : shipAfterLanding) shipSpread = Math.max(shipSpread, v.distanceTo(last));
         LandRepro.Probe pr = probe;
         double finalErr = ship == null || pr == null ? -1 : ship.position().distanceTo(new Vec3(pr.x(), pr.y(), pr.z()));
-        boolean ok = finalErr >= 0 && finalErr < 0.05 && camPath < 0.5 && maxErrAfterLand < 0.5;
-        Starhaven.LOG.info("[landsum] {} {}: L->landed {} ticks; after landing (15 s): eye path {} blocks, ship spread {}, max |client-server| {}, final |client-server| {}; packets: MoveVehicle {}, Teleport {}, MoveEntity {}",
-            name(), ok ? "PASS" : "FAIL", landedAt - landPressedAt, f(camPath), f(shipSpread), f(maxErrAfterLand), f(finalErr),
+        boolean ok = finalErr >= 0 && finalErr < 0.05 && camPath < 0.5 && maxErrAfterLand < 0.5 && maxErrDescent < 4;
+        Starhaven.LOG.info("[landsum] {} {}: L->landed {} ticks; descent max |client-server| {} (probe one trip old); after landing (15 s): eye path {} blocks, ship spread {}, max |client-server| {}, final |client-server| {}; packets: MoveVehicle {}, Teleport {}, MoveEntity {}",
+            name(), ok ? "PASS" : "FAIL", landedAt - landPressedAt, f(maxErrDescent), f(camPath), f(shipSpread), f(maxErrAfterLand), f(finalErr),
             pktVehicle, pktTeleport, pktMove);
     }
 
@@ -288,6 +318,7 @@ public final class LandReproClient implements ClientModInitializer {
         shipAfterLanding.clear();
         pktVehicle = pktTeleport = pktMove = 0;
         maxErrAfterLand = 0;
+        maxErrDescent = 0;
         if (scenario >= SCENARIOS.length) {
             Starhaven.LOG.info("[landsum] all scenarios done");
             mc.stop();

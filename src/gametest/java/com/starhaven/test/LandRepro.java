@@ -75,7 +75,7 @@ public final class LandRepro implements ModInitializer {
         ResourceKey<Level> dim = scenario.startsWith("moon") ? Planets.MOON_KEY
             : scenario.startsWith("orbit") ? Planets.EARTH_ORBIT_KEY : Level.OVERWORLD;
         ServerLevel l = server.getLevel(dim);
-        int x = 6000 + index(scenario) * 300, z = 6000 + (scenario.length() % 5) * 300;
+        int x = 1000 + index(scenario) * 200, z = 1000;
         l.getChunk(x >> 4, z >> 4);
         int y0 = dim == Planets.EARTH_ORBIT_KEY ? 100 : Math.max(l.getMinBuildHeight() + 5,
             l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 1);

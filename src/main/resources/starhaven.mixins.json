@@ -16,7 +16,9 @@
     "client.SoundEngineAccessor",
     "client.SoundManagerAccessor",
     "client.ChannelAccessor",
-    "client.MusicManagerMixin"
+    "client.MusicManagerMixin",
+    "client.KeyMappingMixin",
+    "client.KeyMappingAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
