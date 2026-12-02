@@ -12,5 +12,5 @@
      "atmosphere": "#e0a070", "atmosphere_strength": 0.4, "ambient": 0.05, "night_only": 1}
   ],
   "storm_color": "#141c28",
-  "lightning": {"per_minute": 16, "color": "#cfe0ff", "flash": 0.6, "cloud_light": 0.9, "bolts": 2, "keep_clouds": 0.9}
+  "lightning": {"per_minute": 16, "color": "#cfe0ff", "flash": 1.0, "cloud_light": 1.0, "bolts": 2, "keep_clouds": 0.9}
 }

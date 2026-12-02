@@ -238,6 +238,19 @@ final class ObsidianShots {
         then(20, ObsidianShots::inWorld, () -> shot("o_creature_" + sp.id()));
     }
 
+    /** A bright lightning flash in Tempest's sky right now (client clock, the renderer's own schedule). */
+    private static boolean flashNow() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!inWorld() || !mc.level.dimension().equals(ObsidianPlanets.TEMPEST_KEY)) return false;
+        var prof = com.starhaven.client.sky.celestial.SkyProfiles.get("tempest");
+        if (prof == null || prof.lightning() == null) return false;
+        double t = mc.level.getGameTime() + mc.getTimer().getGameTimeDeltaPartialTick(true);
+        float storm = TempestStorms.intensity(mc.level.getGameTime());
+        // the screenshot grabs the frame already drawn: shoot inside a flash, not at its first tick
+        return com.starhaven.client.sky.celestial.Lightning.flash(prof.lightning(), t - 1.5, storm) > 0.5f
+            && com.starhaven.client.sky.celestial.Lightning.flash(prof.lightning(), t, storm) > 0.5f;
+    }
+
     private static void gui(boolean on) {
         Minecraft.getInstance().options.hideGui = !on;
     }
@@ -256,11 +269,9 @@ final class ObsidianShots {
         }));
         then(20, ObsidianShots::inWorld, () -> gui(false));
         // ---- orbit
-        scene("o_orbit_a", O, 0, 0, 120, 180, 30, 6000);
-        for (int yaw : new int[]{0, 90, 270}) {
-            then(5, ObsidianShots::inWorld, () -> face(yaw, yaw == 0 ? 30 : -12));
-            then(20, ObsidianShots::inWorld, () -> shot("o_orbit_yaw" + yaw));
-        }
+        scene("o_orbit_ferrus_below", O, 0, 0, 120, 180, 24, 6000);
+        then(5, ObsidianShots::inWorld, () -> face(180, -4));
+        then(20, ObsidianShots::inWorld, () -> shot("o_orbit_tempest_infernum"));
         // ---- Ferrus
         scene("o_ferrus_plains", F, 0, 0, 3, 30, 5, 5000);
         scene("o_ferrus_wide", F, 0, 0, 30, 220, 12, 4000);
@@ -276,14 +287,25 @@ final class ObsidianShots {
         framed("o_tempest_valley", T, s -> s.is(ObsidianBlocks.ION_REED), 80, 6, 10, 5000);
         then(5, ObsidianShots::inWorld, () -> TempestStorms.forced = 1f);
         scene("o_tempest_storm", T, 0, 0, 3, 45, 0, 5000);
-        for (int k = 0; k < 10; k++) {       // a burst: flashes and real bolts come and go within ticks
+        // the sky's lightning: wait for a bright flash (same deterministic schedule the renderer draws)
+        for (int k = 0; k < 3; k++) {
             int kk = k;
-            then(7, ObsidianShots::inWorld, () -> shot("o_tempest_storm_burst" + kk));
+            then(0, ObsidianShots::flashNow, () -> shot("o_tempest_storm_flash" + kk));
+            then(20, ObsidianShots::inWorld, () -> {});
         }
+        // a real strike on a conductive spire in view (harness-triggered, so it is in frame)
+        then(5, ObsidianShots::inWorld, () -> onServer(p -> {
+            ServerLevel l = (ServerLevel) p.level();
+            var top = TempestStorms.conductorTop(l, p.blockPosition().offset(-16, 0, 16), 24);   // in front (yaw 45)
+            if (top != null) TempestStorms.strike(l, top);
+            Starhaven.LOG.info("[obsidian-shot] triggered strike at {}", top);
+        }));
+        then(2, ObsidianShots::inWorld, () -> shot("o_tempest_strike"));
+        then(3, ObsidianShots::inWorld, () -> shot("o_tempest_strike_b"));
         then(10, ObsidianShots::inWorld, () -> gui(true));
         then(20, ObsidianShots::inWorld, () -> shot("o_tempest_storm_hud"));
         then(5, ObsidianShots::inWorld, () -> gui(false));
-        framed("o_tempest_harvesters", T, s -> s.is(ObsidianBlocks.LIGHTNING_HARVESTER), 60, 12, 4, 5000);
+        framed("o_tempest_harvesters", T, s -> s.is(net.minecraft.world.level.block.Blocks.LIGHTNING_ROD), 60, 14, -5, 5000);
         then(40, ObsidianShots::inWorld, () -> shot("o_tempest_harvesters_b"));
         then(5, ObsidianShots::inWorld, () -> TempestStorms.forced = null);
         // ---- Infernum

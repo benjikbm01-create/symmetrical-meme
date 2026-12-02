@@ -16,7 +16,7 @@ import org.joml.Matrix4f;
  * its azimuth (additive, strongest low in the sky where the deck is), and the brightest part draws forked bolts from
  * the cloud base down to the horizon. No allocation per frame.
  */
-final class Lightning {
+public final class Lightning {
 
     private static final float DIST = 99f;
 
@@ -49,7 +49,7 @@ final class Lightning {
     }
 
     /** Brightness of the flash at this moment (0 = none) for a storm of the given strength. */
-    static float flash(SkyProfile.Lightning l, double ticks, float storm) {
+    public static float flash(SkyProfile.Lightning l, double ticks, float storm) {
         float len = slotLength(l);
         long slot = (long) Math.floor(ticks / len);
         long h = hash(slot, 977);
@@ -112,7 +112,7 @@ final class Lightning {
         for (int i = 1; i <= steps; i++) {
             float t = i / (float) steps;
             float e = Mth.lerp(t, top, bottom);
-            float na = a + (unit(hash(h, i), 0) - 0.5f) * 0.07f;
+            float na = a + (unit(hash(h, i), 0) - 0.5f) * 0.16f;
             segment(b, view, pa, pe, na, e, c, alpha, width * (1.15f - 0.5f * t));
             if (i == forkAt) {
                 float fa = na, fe = e;
