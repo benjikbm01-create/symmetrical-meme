@@ -1170,3 +1170,40 @@ Dev GameTests on the merged branch: 120/121 twice. The failure both times was th
 load average was 42 on 4 cores (six other workstreams building and running clients). Mars terrain code is unchanged by
 these merges; to be rerun on a quiet machine in 6J. Phase 8/8b on the real interior: 35/35 and 4/4 (integration
 workstream, see "Odyssey merge" above).
+
+## Stage 6D part 2 — Propulsion (engines, engine page, route plans) (2026-12-02)
+Worktree of workstream Propulsion on top of `claude/bold-maxwell-qebtye` (5cd5017). Machine heavily loaded (several
+workstreams); `--max-workers=2`, one server/client at a time.
+
+- `./gradlew build --max-workers=2` ✅ (jar `starhaven-0.6.0-stage6.jar`, not committed: the lead rebuilds).
+- `runGametest` ✅ **130/130** (final run). New `PropulsionGameTests` (8): every engine's effect on time and fuel per
+  class; the Stage 2–5 modules keep exactly their effects (40,480 class × module set × route combinations against the
+  Stage 5 formulas); compatibility refusals (fusion only Wayfarer/Condor/Odyssey, Mk II only vessels, ignored when
+  slotted on a Kestrel, a shuttle never crosses, an empty battery refuses a charged drive); a real `Vessels.launch` of
+  a fusion Wayfarer takes exactly the stated fuel and charge; durations never shrink with distance (65,584 nearer /
+  farther pairs, all 16 engine sets, every origin); multi-stop plan sums, chained fuel, the way back, at most 5 stops;
+  the balance table (20 s, 1 min, 45 s, Mars 3 min ±1 s, outer planets 8–12 min, Halcyon 20 min, Elysian longer,
+  fusion Saturn < 5 min, Mk II Halcyon 13 min, ion 16 min) and the Odyssey's bridge routes using the same `Travel.ticks`
+  and fuel; the engine page's examples are the real times. `logBalanceTable` writes the table in
+  `STAGE6_PROPULSION.md` §3. One earlier run failed only `stage3gametests.marsregionsandterrain` (27 ms per chunk under
+  load: the known timing test); the rerun passed everything.
+- `runSelftest7h` (dedicated server, fresh world, `travel.time_percent=20`, `capstone.time_percent=5`, port 25791) ✅
+  **16/16 PASS**, RESULT ALL PASSED: relay, array, route learned, Wayfarer with Interstellar Drive Saturn orbit →
+  Viridia (1,607 fuel of 9,000, 240 s) and Viridia → Earth (1,856 fuel), 5,537 fuel left — identical to the previous
+  release's numbers (no regression; that route has no charged drive).
+- Real client (Xvfb, `runPropulsionshots`, `-Xmx1400m`, a copy of the Stage 3 self-test world; 19 screenshots in
+  `docs/screenshots/stage6_propulsion/`, inspected): Shipyard Engines tab (fitted summary, Fusion, Fold Mk II at GUI 2;
+  Ion, Fusion at GUI 3); the Wayfarer helm's Navigation with the Galaxy button and its tooltip; the planner (Places for
+  Sol and Halcyon with this ship's figures and +/Go, the 3-leg plan Moon → Mars orbit → asteroid belt with refuelling
+  at the Moon and at Ares Station's pad, dangers, and the way back flagged short of fuel; GUI 2 and 3); "Go" on Mars
+  orbit returned to Navigation with Ares Station's pad selected (`after Go the navigation shows mars_orbit`); a freshly
+  commissioned Odyssey (real ticked interior build): bridge with the plan and Plot buttons, its Engines page, its
+  planner (GUI 2/3), and "Go" plotting Jupiter orbit on the bridge (departure check shown).
+- Fixed from the screenshots: engines listed with the full item names ("Ship Upgrade: …", clipped) → short engine
+  names; the open planner tab looked disabled → lit tab; star routes were orange for a Wayfarer when the star's orbit
+  had no pad yet → a star's line judges the crossing only (the pad is the place's concern); an Odyssey page opened from
+  elsewhere kept the previous page's scroll.
+- Not tested: a full fusion or fold journey end to end on a dedicated server (the GameTest launches a real fusion
+  journey and checks the charge; the journey code itself is unchanged); the Condor's fusion fuel only in GameTests;
+  no production-server or Sodium/Iris run in this workstream (lead, at the merge). At GUI scale 3 the planner's
+  smaller map puts Sol under the legend (the existing galaxy map layout).

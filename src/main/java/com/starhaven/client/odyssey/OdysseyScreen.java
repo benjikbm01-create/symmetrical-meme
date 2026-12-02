@@ -137,6 +137,13 @@ public class OdysseyScreen extends PanelScreen {
         }
     }
 
+    /** A different page (opened from elsewhere, e.g. a console) starts at its top. */
+    @Override
+    public void update(CompoundTag data) {
+        if (!data.getString("page").equals(this.data.getString("page"))) scroll = 0;
+        super.update(data);
+    }
+
     /** Stage 6D: the "Galaxy map" button opens the planner here; every other action goes to the server. */
     @Override
     protected void act(String action, String arg) {
