@@ -51,8 +51,9 @@ feature `starhaven:deep_space_site` — so ships can be 70–100 blocks long. Ro
   arcing conduits), habitation (bunks, galley, two lockers, the hull breach); two solar wings (one snapped), docking ring.
 - **Erebus Watch**: crew module (bunks, galley, lockers, consoles), an observation dome facing the hole, an instrument
   platform with the pre-placed **Horizon Array** (unpowered), a battery and cable, railings, radiators. 3 logs.
-- **Cinder Rig**: deck with railing, truss legs, three gas tanks, the intake mast and funnel over the old **Nebula Gas
-  Collector**, a crew hut (locker, log), ember rock it was anchored to. 2 logs.
+- **Cinder Rig**: deck with railing, truss legs, three gas tanks, the intake mast and funnel with a feed line to the old
+  **Nebula Gas Collector** (clear of the funnel: it works where it stands), a crew hut (locker, log), ember rock it was
+  anchored to. 2 logs.
 
 **Logs** (`ship_log`, 21 records, `log.starhaven.deep.<n>`): right-click shows a title and text in chat — what happened
 and often what to look for; nothing is required. Ten read → advancement `deep_space_logs`.
@@ -162,5 +163,11 @@ rings), `ElysianGameTests` (the Elysian place list excludes the ark), `ClientSho
 The outer belt sits at 11 au so that interplanetary journeys stay shorter than the shortest interstellar crossing
 (`PropulsionGameTests.durationsGrowWithDistance`).
 
-## Tests
-See "Stage 6H — Deep Space" in `docs/TESTING.md`.
+## Tests (2026-12-02; details in `docs/TESTING.md`, "Stage 6H — Deep Space")
+- ✅ GameTests 187/187 on the merged branch (15 in `DeepSpaceGameTests`).
+- ✅ `runDeepSpaceCheck` (dev dedicated server, port 25800): 55 PASS, 0 FAIL — every site generated and matched with its
+  plan, loot tables, the site machines able to work, scenery, the buoy line, anomalies and conduits cycling, 2.3-9.4 ms/tick.
+- ✅ Real client: 34 screenshots in `docs/screenshots/stage6_deepspace/` (`runDeepspaceClientshots`, marker
+  `deepspace-shots`, world copied from `build/deepspacecheck/world` to `build/deepspaceclient/saves/deepspace`).
+- 🛠 Not tested: production JAR on a dedicated server/production client (lead), a real shuttle trip and outpost founding,
+  full-length surveys/observation in real time, the tidal zone on a craft, audio, multiplayer crews.

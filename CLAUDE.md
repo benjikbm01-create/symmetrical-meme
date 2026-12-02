@@ -93,6 +93,14 @@ python3 tools/data/generate_stage6_nyx_data.py                       # Stage 6G 
 python3 tools/art/generate_textures_stage6_nyx.py                   # Nyx blocks/items/machines + contact_sheet_stage6_nyx.png (then generate_textures_ores.py)
 python3 tools/art/generate_creatures_nyx.py                         # Nyx creature models + NyxCreatureGeometry.java + contact_sheet_creatures_nyx.png
 python3 tools/art/generate_sky_textures_nyx.py                      # Nyx sky bodies, the Veil nebula + contact_sheet_sky_nyx.png
+# ---- Stage 6H: deep space (derelicts, Threshold Station, Ember Nebula, Erebus) — docs/STAGE6_DEEPSPACE.md ----
+python3 tools/data/generate_stage6_deepspace_worlds.py               # deep-space dimensions, biomes, site feature, loot, tags
+python3 tools/data/generate_stage6_deepspace_data.py                 # all deep-space text, logs, advancements, PDA chapters
+python3 tools/art/generate_textures_stage6_deepspace.py             # wreck/station/hazard/anomaly blocks, machines, items + contact sheet
+python3 tools/art/generate_sky_textures_stage6_deepspace.py         # Morrow, Tarrow, Corvane, Ember nebulae, Erebus disk + lens
+./gradlew runDeepSpaceCheck     # every site generated + matched with its plan, anomalies cycling (fresh world, build/deepspacecheck, port 25800)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runDeepspaceClientshots  # deep-space screenshots (copy build/deepspacecheck/world to
+                                # build/deepspaceclient/saves/deepspace, marker build/deepspaceclient/deepspace-shots)
 # ---- Stage 6I: infrastructure (fusion power, transportation hubs, science projects) — docs/STAGE6_INFRA.md ----
 python3 tools/data/generate_stage6_infra_data.py                     # 6I text, advancements, handbook chapters, tags, loot tables
 python3 tools/art/generate_textures_stage6_infra.py                  # 6I machines/items + contact_sheet_stage6_infra.png

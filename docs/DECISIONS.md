@@ -362,3 +362,14 @@ required for anything.
 The owner can rename the Odyssey from its People page (the record's name; the shell, panels and bays follow). Berth
 colour variants, a name-plate block and hangar lighting variants were not added: the existing O-art decor already
 covers the berths' looks, and a text-rendering name plate would need a new block-entity renderer for little gain.
+
+## 67. Deep-space places are orbits that stay hidden until surveyed
+The derelicts, Threshold Station, the Ember Nebula and Erebus are orbit places in `Planets.ALL` (zero g, vacuum, the
+tether, an Odyssey berth or an outpost station), not a new kind of destination: travel, the galaxy map, journeys and the
+propulsion figures all work unchanged. What is new is only visibility: a place is listed once the player (or crew) knows
+its observatory survey result or has been there. Discovery is a chain of surveys calibrated by what the previous site
+held (flight recorder, station archive, nebular gas) and one decoded signal: no luck, no circularity. Sites are hand
+designs built as whole plans and placed chunk by chunk, so ships can be 70-100 blocks long; they count as tether
+anchors. Hazards are blocks with a stated radius and a warning ring wider than it; the black hole's danger is a marked
+wall in space (x 320) with a warning band before it. The lensing of Erebus is a texture (a camera-facing halo) and an
+emissive ring, two small data fields in the sky profile, not a simulation.

@@ -1460,3 +1460,54 @@ latest head ee79792 (Kestrel cabin fix) before the final runs. Machine shared wi
   code ran for real, the departure was simulated by setting the record's crossing to end); the survey-scanner and
   observatory boosts on a real orbit (GameTest only); hoppers feeding the reactor; multiplayer crew sharing of rewards
   beyond the starter and a visitor (uses the existing crew research sharing).
+
+## Stage 6H — Deep Space (derelicts, abandoned station, nebula, black hole, anomalies) (2026-12-02)
+Sandbox: 4 cores and 15 GB shared with other workstreams (load 10-27 during the runs), no GPU, no audio.
+- `./gradlew build --max-workers=2` ✅ BUILD SUCCESSFUL (`starhaven-0.6.0-stage6.jar`, not committed). `check_lang.py` ✅ 0
+  missing keys. Generators rerun idempotently after each merge (`generate_stage6_deepspace_worlds.py`, `_data.py`).
+- `runGametest` ✅ **187/187** on the branch merged with `claude/bold-maxwell-qebtye` at 74f7fd6 (one earlier run on the
+  6I merge had `stage3gametests.marsregionsandterrain` fail on timing, 24.6 ms/chunk under load; the rerun passed 184/184).
+  15 new in `DeepSpaceGameTests`: places are orbits in their systems (stars, dimension files, survey per place, Saturn →
+  belt fuel and time); places hidden in navigation until surveyed (a Kestrel from Saturn sees the belt only after
+  `DeepSpaceObservatory.teach`); survey chain gated step by step (no luck); site plans (rooms, loot, ≥ 18 logs, the
+  station's 1 leak / 3 conduits / 1 breach / signal, the vault, the array, the collector; no overlaps, the outpost spot
+  free, below the Odyssey berth; every research-sample container survives on 40 different seeds; no log inside the dose
+  radius); chunk-by-chunk placement with loot tables; all 13 loot tables roll with their guaranteed samples; hazard rules
+  bounded with wider warning rings and 30 warning ticks before an arc; the reactor dose only within 7 blocks (real
+  survival players joined to the test server — the helper's mock players are creative and hazards spare creative players);
+  an arc hits only the player beside the conduit; the breach drags, a sneaking player holds on, nothing beyond 6 blocks,
+  a Structural Panel seals it; the collector only in the nebula (stand-in `TEST_SITES`), only with power, stops when
+  covered; the Horizon Array with crystals and power gives a dataset (progress skipped to the end); the tidal band only
+  warns, the zone pushes back and hurts after its grace; anomalies scan only in their active phase (the eddy always) and a
+  real eddy carries a loose item; logs recorded, anchors near sites, research and blueprint gating.
+- `runDeepSpaceCheck` (dev **dedicated server**, fresh world `build/deepspacecheck`, port 25800) ✅ **55 PASS, 0 FAIL**,
+  RESULT ALL PASSED, 187.6 s. All five dimensions load; every site generated and compared with its plan block by block
+  (Brightwater 4,497 blocks / 35 chunks, Lantern 1,732 / 24, Threshold 4,993 / 66, Amaranth 6,456 / 45, Erebus Watch
+  1,218 / 20, Cinder Rig 1,360 / 20, anomalies 28-53; 6-35 ms per chunk with plan + feature); every planned container
+  holds its loot table (Brightwater 11, Lantern 2, Threshold 5, Amaranth 3, Erebus Watch 2, rig 1; one empty locker per
+  wreck is furniture); the rig's collector and the post's array can work where they stand (`siteProblem` null); scenery
+  between the sites in a 17×17-chunk square (825-23,957 blocks); Erebus' buoy line 33/33; the outpost spot free.
+  Visits (creative watcher, 700 ticks beside each main site): every anomaly and arcing conduit cycled in the real world
+  (belt 1/1, station 4/4, ark 1/1, nebula 1/1); server 9.4 ms/tick at the first visit (spawn chunks still loading),
+  2.3-2.5 ms/tick at the others.
+- **Real client** (Xvfb, software rendering, 1280×720, `-Xmx1400m`, copy of the check world in
+  `build/deepspaceclient/saves/deepspace`, marker `deepspace-shots`): `runDeepspaceClientshots` → **34 screenshots** in
+  `docs/screenshots/stage6_deepspace/`, all inspected: Brightwater exterior, torn hold, bridge, cargo hold, engineering;
+  Lantern exterior, sensor dome, labs; gravity eddy; belt sky; Threshold exterior, hub, observatory, reactor leak, power
+  arcs (taken in an arc's warning phase), hull breach, signal mast (taken while transmitting); Amaranth exterior, living
+  and dead gardens, sleeper bay, seed vault, strange object (awake); Cinder Rig, its collector idle and working (the
+  harness placed a charged battery bank and canisters beside it), nebula sky ×2, plasma lattice (mid-discharge); Erebus
+  from the platform, from the dome, Erebus Watch exterior, the Horizon Array, the buoy line. Interior shots give the
+  camera Night Vision (what the Helmet Lamp gives). Problems found and fixed: the freighter speckled with white weathered
+  plates (dark palette only now); the nebula sky mostly black (now an ember dome glow and ten large clouds) and distant
+  rock as black silhouettes (the nebula uses the profile's haze for fog); the rig's collector under its own intake funnel
+  (no open sky: moved clear, and the world check now checks the site machines); a tear could scorch the Lantern's science
+  locker on some seeds (tears never take a container; locker moved; 40-seed GameTest); the solar truss of Threshold ran
+  through the reactor (raised); cameras moved closer. Known look: the strange object reads as a dark glass shape more
+  than a smooth ovoid.
+- **Not tested**: the production JAR on a real dedicated server and a production client (lead, at the release; the dev
+  dedicated server ran all common code without client classes); a player actually flying a shuttle to the places and
+  founding an outpost (the travel listing and the Odyssey berth hook are GameTest/code-path only); a full 10-20 minute
+  survey or 15-minute observation in real time (progress skipped in GameTests); the tidal zone on a craft in local flight
+  (GameTest on a player only); audio (no audio device; the keyword hooks select the Stage 6 sets by dimension id);
+  multiplayer crews sharing the discoveries (uses the existing research pooling).
