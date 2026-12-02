@@ -147,7 +147,8 @@ when fields are absent; research enum values only appended; no migration.
 
 ## Test results (2026-12-02, after merging Elysian; 4-core machine shared with other workstreams, load 15–30)
 
-### GameTests ✅ — `./gradlew build runGametest`: 132 run, 131 passed
+### GameTests ✅ — `./gradlew build runGametest`: final run on the branch merged with the Odyssey integration **134/134**
+(the run before: 133/134, a random-tick crop test of Halcyon; earlier, after the Elysian merge: 131/132)
 `ObsidianGameTests` (9, all pass): `obsidianPlacesAndTravel` (Skylark fuel orbit↔surface: Ferrus 720 / 370, Tempest
 500 / 320, Infernum 560 / 350; route id `research_route_obsidian`; Obsidian farther than Halcyon),
 `obsidianWorldsLoadWithSaneTerrain` (sampled from the real noise settings, seed 20261201: Ferrus surface 67..133,

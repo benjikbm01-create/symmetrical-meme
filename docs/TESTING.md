@@ -1172,6 +1172,7 @@ these merges; to be rerun on a quiet machine in 6J. Phase 8/8b on the real inter
 workstream, see "Odyssey merge" above).
 
 ## Stage 6F — the Obsidian system (2026-12-02)
-GameTests 131/132 (only the load-dependent `marsRegionsAndTerrain` timing failed, 17.9 ms > 15 at load 20+);
+GameTests 134/134 on the branch merged with the Odyssey integration (earlier runs: the load-dependent
+`marsRegionsAndTerrain` timing and once the random-tick `alienCropsGrowOnTraysAndSoil` failed, both unrelated);
 `runObsidianCheck` 160/160 checks (worlds, biomes, ores, plants, sites, natural wildlife, Deep Drill / Lightning
 Harvester / Fissure Tap in the generated worlds); 35 real-client screenshots. Full numbers: `docs/STAGE6_OBSIDIAN.md`.
