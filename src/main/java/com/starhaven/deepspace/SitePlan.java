@@ -64,12 +64,9 @@ public final class SitePlan {
     public void set(int x, int y, int z, BlockState s) {
         if (s == null) return;
         long p = world(x, y, z).asLong();
-        if (s.isAir()) {
-            blocks.remove(p);
-            loot.remove(p);
-        } else {
-            blocks.put(p, s.rotate(rotation));
-        }
+        loot.remove(p);         // whatever stood here (a container too) is replaced
+        if (s.isAir()) blocks.remove(p);
+        else blocks.put(p, s.rotate(rotation));
         byChunk = null;
     }
 
@@ -125,6 +122,7 @@ public final class SitePlan {
         for (int x = -ri; x <= ri; x++) for (int y = -ri; y <= ri; y++) for (int z = -ri; z <= ri; z++) {
             double d = Math.sqrt(x * x + y * y * 1.3 + z * z) + (random.nextDouble() - 0.5) * 1.4;
             if (!has(cx + x, cy + y, cz + z)) continue;
+            if (loot.containsKey(world(cx + x, cy + y, cz + z).asLong())) continue;     // a tear never takes a container
             if (d <= r) {
                 remove(cx + x, cy + y, cz + z);
                 removed++;
@@ -183,6 +181,13 @@ public final class SitePlan {
     public java.util.List<BlockPos> positions(Block b) {
         java.util.List<BlockPos> out = new java.util.ArrayList<>();
         for (var e : blocks.long2ObjectEntrySet()) if (e.getValue().is(b)) out.add(BlockPos.of(e.getLongKey()));
+        return out;
+    }
+
+    /** Where each container stands (world position) and its loot table (tests, world check). */
+    public java.util.Map<BlockPos, ResourceKey<LootTable>> lootAt() {
+        java.util.Map<BlockPos, ResourceKey<LootTable>> out = new java.util.LinkedHashMap<>();
+        for (var e : loot.long2ObjectEntrySet()) out.put(BlockPos.of(e.getLongKey()), e.getValue());
         return out;
     }
 

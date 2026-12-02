@@ -164,6 +164,15 @@ public final class DeepSpaceWorldCheck implements ModInitializer {
                     if (level.getBlockState(p).hasProperty(Emitter.ACTIVE)) watched.put(p, level.getBlockState(p).getValue(Emitter.ACTIVE));
                 }
             }
+            // the machines the sites hold can work where they stand (the right place, open space above)
+            for (BlockPos m : plan.positions(DeepSpaceBlocks.NEBULA_GAS_COLLECTOR)) {
+                String why = com.starhaven.deepspace.NebulaCollector.siteProblem(level, m);
+                check(why == null, s.id() + ": its Nebula Gas Collector can work where it stands (" + why + ")");
+            }
+            for (BlockPos m : plan.positions(DeepSpaceBlocks.HORIZON_ARRAY)) {
+                String why = com.starhaven.deepspace.HorizonArray.siteProblem(level, m);
+                check(why == null, s.id() + ": its Horizon Array can work where it stands (" + why + ")");
+            }
             int solid = kinds.values().stream().mapToInt(Integer::intValue).sum();
             report.add(String.format("%s/%s: plan %d blocks (%d ms), %d chunks generated in %d ms (%.1f ms/chunk); world %d blocks in the box, "
                     + "%d containers (%d with loot tables), %d logs", place.id(), s.id(), plan.size(), planMs, n, genMs, genMs / (double) n,
@@ -171,7 +180,14 @@ public final class DeepSpaceWorldCheck implements ModInitializer {
             report.add("  top blocks: " + top(kinds, 10));
             check(match == total && total > 0, s.id() + ": every key block of the plan is in the world (" + match + "/" + total + ")");
             check(solid >= plan.size() * 0.97, s.id() + ": the world holds the plan (" + solid + " vs " + plan.size() + " planned)");
-            check(containers == withLoot && containers == plan.containers(), s.id() + ": every container has its loot table (" + withLoot + "/" + plan.containers() + ")");
+            int lootOk = 0;
+            List<String> missing = new ArrayList<>();
+            for (var e : plan.lootAt().entrySet()) {
+                if (level.getBlockEntity(e.getKey()) instanceof RandomizableContainer c && e.getValue().equals(c.getLootTable())) lootOk++;
+                else missing.add(e.getKey().toShortString() + "=" + level.getBlockState(e.getKey()).getBlock().getDescriptionId());
+            }
+            check(lootOk == plan.containers(), s.id() + ": every planned container holds its loot table (" + lootOk + "/" + plan.containers()
+                + (missing.isEmpty() ? "" : ", missing " + missing) + "; " + (containers - withLoot) + " empty lockers as furniture)");
             for (var e : kinds.entrySet()) blocks.merge(id(e.getKey()), e.getValue(), Integer::sum);
         }
         // the scenery between the sites (a 17x17-chunk square around the outpost spot) and, at Erebus, the buoys

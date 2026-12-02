@@ -1,15 +1,21 @@
 {
-  "_comment": "Ember Nebula (Stage 6H): inside an emission nebula a short hop from Obsidian. Glowing clouds of ember orange, rose and gold fill most of the sky in every direction, dark dust lanes between them; few but large, warm stars (the young cluster); Obsidian a small orange sun. The galactic band is lost in the glow.",
+  "_comment": "Ember Nebula (Stage 6H): inside an emission nebula a short hop from Obsidian. The whole sky glows a deep ember red (the dome), with great clouds of ember orange, rose and gold in every direction and dark lanes between them; few but large, warm stars (the young cluster); Obsidian a small orange sun. The galactic band is lost in the glow.",
+  "gradient": {"day_zenith": "#1c0a12", "day_horizon": "#36140c", "night_zenith": "#1c0a12", "night_horizon": "#36140c",
+               "sunset_glow": "#5a2410", "sunset_size": 20, "haze_height": 40},
   "stars": {"count": 5000, "brightness": 1.3, "day_visibility": 1.0, "size": 1.35, "twinkle": 0.04, "seed": 1401},
-  "galaxy": {"texture": "galaxy_band", "alpha": 0.25, "width": 26, "arc": 220, "tilt": 40, "yaw": 20},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.2, "width": 26, "arc": 220, "tilt": 40, "yaw": 20},
   "nebulae": [
-    {"texture": "nebula_ember", "azimuth": 30, "elevation": 6, "size": 140, "roll": 10, "alpha": 0.95},
-    {"texture": "nebula_ember_rose", "azimuth": 125, "elevation": 34, "size": 115, "roll": -35, "alpha": 0.85},
-    {"texture": "nebula_ember_gold", "azimuth": 215, "elevation": -8, "size": 125, "roll": 60, "alpha": 0.85},
-    {"texture": "nebula_ember", "azimuth": 300, "elevation": 40, "size": 105, "roll": 120, "alpha": 0.75},
-    {"texture": "nebula_ember_rose", "azimuth": 10, "elevation": -52, "size": 120, "roll": 200, "alpha": 0.6},
-    {"texture": "nebula_ember_gold", "azimuth": 180, "elevation": 68, "size": 95, "roll": 15, "alpha": 0.65},
-    {"texture": "nebula_violet", "azimuth": 255, "elevation": -35, "size": 70, "roll": 40, "alpha": 0.4}
+    {"texture": "nebula_ember", "azimuth": 30, "elevation": 6, "size": 150, "roll": 10, "alpha": 1.0},
+    {"texture": "nebula_ember_rose", "azimuth": 125, "elevation": 30, "size": 140, "roll": -35, "alpha": 0.95},
+    {"texture": "nebula_ember_gold", "azimuth": 215, "elevation": -4, "size": 150, "roll": 60, "alpha": 0.95},
+    {"texture": "nebula_ember", "azimuth": 300, "elevation": 30, "size": 140, "roll": 120, "alpha": 0.9},
+    {"texture": "nebula_ember_rose", "azimuth": 10, "elevation": -50, "size": 140, "roll": 200, "alpha": 0.8},
+    {"texture": "nebula_ember_gold", "azimuth": 180, "elevation": 65, "size": 130, "roll": 15, "alpha": 0.8},
+    {"texture": "nebula_ember", "azimuth": 160, "elevation": -45, "size": 130, "roll": 300, "alpha": 0.85},
+    {"texture": "nebula_ember_gold", "azimuth": 70, "elevation": 55, "size": 120, "roll": 90, "alpha": 0.75},
+    {"texture": "nebula_ember_rose", "azimuth": 255, "elevation": -20, "size": 135, "roll": 150, "alpha": 0.85},
+    {"texture": "nebula_ember", "azimuth": 90, "elevation": -15, "size": 125, "roll": 30, "alpha": 0.8},
+    {"texture": "nebula_violet", "azimuth": 330, "elevation": -30, "size": 80, "roll": 40, "alpha": 0.45}
   ],
   "sun": {"size": 1.6, "color": "#ffb070", "glow": 30, "glow_alpha": 0.8}
 }

@@ -26,7 +26,9 @@ public final class DeepSpaceClient {
 
     public static void init() {
         for (Planet p : DeepSpacePlaces.ALL) {
-            DimensionRenderingRegistry.registerDimensionEffects(p.dimension().location(), new MoonSky.Effects());
+            // the nebula glows all around: distant rock fades into the glow (the profile's horizon), not into black
+            DimensionRenderingRegistry.registerDimensionEffects(p.dimension().location(), p == DeepSpacePlaces.EMBER_NEBULA
+                ? new com.starhaven.client.destination.DestinationSkies.Haze(p.id()) : new MoonSky.Effects());
             DimensionRenderingRegistry.registerSkyRenderer(p.dimension(), c -> CelestialRenderer.render(p.id(), c, CelestialRenderer.Conditions.CLEAR));
             DimensionRenderingRegistry.registerCloudRenderer(p.dimension(), c -> {});
             DimensionRenderingRegistry.registerWeatherRenderer(p.dimension(), c -> {});

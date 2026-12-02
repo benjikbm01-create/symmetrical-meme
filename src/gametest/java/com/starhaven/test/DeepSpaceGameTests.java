@@ -223,6 +223,15 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         for (String a : List.of("gravity_eddy", "plasma_lattice", "strange_object")) {
             check(DeepSpaceSites.plan(DeepSpaceSites.byId(a), seed).size() > 1, a + " stands in its setting");
         }
+        // whatever the world seed (weathering and tears are random), every research sample's container survives
+        Map<String, String> samples = Map.of("brightwater", "derelict_bridge", "lantern", "derelict_science", "threshold", "station_archive",
+            "amaranth", "ark_seed_vault", "erebus_watch", "erebus_watch", "cinder_rig", "nebula_rig");
+        for (long sd = 0; sd < 40; sd++) {
+            for (var e : samples.entrySet()) {
+                SitePlan sp = DeepSpaceSites.plan(DeepSpaceSites.byId(e.getKey()), sd * 7919L + 13);
+                check(sp.lootTables().contains(DeepSpaceSites.loot(e.getValue())), e.getKey() + " keeps its " + e.getValue() + " container (seed " + sd + ")");
+            }
+        }
         // the hazard logs stand outside the hazards they warn of
         BlockPos core = th.positions(DeepSpaceBlocks.LEAKING_REACTOR_CORE).get(0);
         double nearestLog = th.positions(DeepSpaceBlocks.SHIP_LOG).stream().mapToDouble(l -> Math.sqrt(l.distSqr(core))).min().orElse(0);

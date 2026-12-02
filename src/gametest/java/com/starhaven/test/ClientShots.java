@@ -74,6 +74,7 @@ public final class ClientShots implements ClientModInitializer {
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
         if (NyxShots.active()) return;            // Stage 6G: the Nyx plan runs on its own (NyxShots)
+        if (DeepSpaceShots.active()) return;      // Stage 6H: the deep-space plan runs on its own (DeepSpaceShots)
         // Stage 6F: the Obsidian system has its own plan and step queue (ObsidianShots)
         if (java.nio.file.Files.exists(java.nio.file.Path.of("obsidian-shots"))) {
             ObsidianShots.start();

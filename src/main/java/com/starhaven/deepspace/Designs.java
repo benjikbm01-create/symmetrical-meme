@@ -43,7 +43,7 @@ public final class Designs {
     }
 
     private static Supplier<BlockState> darkHull(SitePlan p) {
-        return () -> p.chance(0.1) ? s(DeepSpaceBlocks.SCORCHED_HULL) : p.chance(0.15) ? s(ModBlocks.WEATHERED_HULL) : s(DeepSpaceBlocks.DERELICT_HULL);
+        return () -> p.chance(0.12) ? s(DeepSpaceBlocks.SCORCHED_HULL) : s(DeepSpaceBlocks.DERELICT_HULL);
     }
 
     private static Supplier<BlockState> paleHull(SitePlan p) {
@@ -284,7 +284,7 @@ public final class Designs {
             p.set(-4, 1, z, facing(ModBlocks.LAB_BENCH, Direction.EAST));
             p.set(4, 1, z, facing(z == 19 ? ModBlocks.EQUIPMENT_RACK : ModBlocks.LAB_BENCH, Direction.WEST));
         }
-        locker(p, -4, 1, 24, Direction.EAST, "derelict_science");
+        locker(p, -4, 1, 18, Direction.EAST, "derelict_science");
         p.set(4, 1, 24, facing(ModBlocks.RESEARCH_STATION, Direction.WEST));
         log(p, -4, 2, 20, Direction.EAST, 4);
         lights(p, 16, 25, 6, 4, 0.5);
@@ -623,9 +623,11 @@ public final class Designs {
                 p.set(5 + (int) Math.round(Math.cos(ang) * r), y, -5 + (int) Math.round(Math.sin(ang) * r), s(DeepSpaceBlocks.SCORCHED_HULL));
             }
         }
-        p.set(5, 1, -4, facing(DeepSpaceBlocks.NEBULA_GAS_COLLECTOR, Direction.SOUTH));
-        p.set(4, 1, -4, s(ModBlocks.POWER_CABLE));
-        p.set(3, 1, -4, facing(DeepSpaceBlocks.DEAD_CONSOLE, Direction.SOUTH));
+        // the collector stands clear of the funnel: it needs open space above it
+        p.set(5, 1, 2, facing(DeepSpaceBlocks.NEBULA_GAS_COLLECTOR, Direction.SOUTH));
+        p.set(4, 1, 2, s(ModBlocks.POWER_CABLE));
+        p.set(3, 1, 2, facing(DeepSpaceBlocks.DEAD_CONSOLE, Direction.SOUTH));
+        for (int z = -3; z <= 1; z++) p.set(5, 1, z, s(DeepSpaceBlocks.BROKEN_MACHINERY));     // the feed line from the intake
         // the crew hut with the stores and the rig's log
         room(p, -7, 0, 1, -1, 5, 7, () -> s(DeepSpaceBlocks.WEATHERED_PANEL), () -> s(DeepSpaceBlocks.WEATHERED_FLOOR));
         for (int y = 1; y <= 3; y++) p.remove(-4, y, 1);
