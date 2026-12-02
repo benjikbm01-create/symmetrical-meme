@@ -2,7 +2,7 @@
 
 Workstream **Infrastructure** (checkpoint 6I) of Stage 6 (`0.6.0-stage6`), brief §85–93. Advanced projects that reward
 a network of bases and keep earlier worlds useful. Legend: ✅ implemented and covered by a test that ran for real,
-🛠 planned / not done. Decisions 62–65 in `DECISIONS.md`; the destination audit is `PLANETARY_PURPOSES.md`.
+🛠 planned / not done. Decisions 63–66 in `DECISIONS.md`; the destination audit is `PLANETARY_PURPOSES.md`.
 
 | | |
 |---|---|
@@ -71,7 +71,7 @@ Blueprint: **Project Console** (Electronics, Deep-Space Propulsion): 4 titanium,
 
 ## 4. Flagship customisation (light) ✅
 The Odyssey's owner renames the ship on the People page (text box + "Rename ship"); the shell, panels and bays follow
-the record. Skipped on purpose (DECISIONS 65): name-plate block, berth colour variants, hangar lighting variants.
+the record. Skipped on purpose (DECISIONS 66): name-plate block, berth colour variants, hangar lighting variants.
 
 ## 5. Planetary purposes ✅
 `docs/PLANETARY_PURPOSES.md`: every destination with resources, base advantages, production, power, science and

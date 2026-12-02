@@ -267,6 +267,17 @@ loom {
             runDir 'build/journeyshots'
             source sourceSets.gametest
         }
+        // 0.5.1: Kestrel and Condor cabin screenshots, every seat filled (own run dir build/kestrelshots with a
+        // "kestrel-shots" marker and any world as saves/kestrel; the plan builds its own pad). Heap capped for small machines.
+        kestrelShots {
+            client()
+            name 'Kestrel cabin screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'kestrel', '--width', '1280', '--height', '720'
+            runDir 'build/kestrelshots'
+            source sourceSets.gametest
+        }
     }
 }
 

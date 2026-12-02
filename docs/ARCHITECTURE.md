@@ -98,7 +98,10 @@ Processor (needs open sky, power and water; 100 fuel per 4 water) feeding canist
 Every seated vehicle implements `CockpitVehicle` (seat offset, `cameraDistance()`). Seats are generated from model
 geometry by `tools/art` (`CockpitSeats.java`, `VehicleSeats.java`), and the generator refuses to write a model whose
 seated eye fails `check_cockpit` (eye clearance 2.5 texels, forward cone ±24° yaw / −10…+20° pitch and side cones
-through glass only, head clearance). Glass is a separate model group drawn with `entityTranslucentCull`.
+through glass only, head clearance). Every seat, pilot and passengers, also passes `check_occupants` (the seated
+player's head, torso, arms and legs clear of hull and glass, occupants apart, passengers able to see out; 0.5.1).
+Glass is a separate model group drawn with `ShipGlassRenderType` (`entityTranslucentCull` without depth writes, so
+occupants show through it whatever order entities are drawn in).
 
 ## Stage 3.5 — celestial rendering
 | Piece | Responsibility |
