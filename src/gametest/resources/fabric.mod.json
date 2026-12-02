@@ -19,7 +19,8 @@
       "com.starhaven.test.OreGameTests",
       "com.starhaven.test.Stage6AudioGameTests",
       "com.starhaven.test.Stage6OdysseyGameTests",
-      "com.starhaven.test.GalaxyGameTests"
+      "com.starhaven.test.GalaxyGameTests",
+      "com.starhaven.test.JourneySkyGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -29,7 +30,8 @@
     ],
     "client": [
       "com.starhaven.test.ClientShots",
-      "com.starhaven.test.GalaxyShots"
+      "com.starhaven.test.GalaxyShots",
+      "com.starhaven.test.JourneyShots"
     ]
   },
   "depends": {

@@ -112,6 +112,45 @@ through glass only, head clearance). Glass is a separate model group drawn with 
 The celestial sphere turns once a day around the east–west axis; `season_tilt` swings the sun's path north and south
 over a 16-day cycle (the Moon's sky uses this for occasional eclipses of the Sun by the Earth).
 
+### Journey sky (Stage 6) ✅
+During every timed journey — a shuttle crossing the transit lane, the crew inside a Wayfarer or the Odyssey while it is
+`LAUNCHING`/`TRANSIT`/`ARRIVING` — the sky seen through canopies and windows shows the **place left receding behind**
+and the **destination approaching ahead**. `OrbitSky.renderVessel` asks `JourneyView.update(partial)`; when a journey
+is on it calls `CelestialRenderer.renderJourney("transit", ctx)`, which draws the transit profile's deep-space
+background (stars, galactic band, nebulae) in a still, ship-fixed frame and hands the sun and bodies to `JourneySky`.
+Normal skies never take this path.
+
+| Piece | Responsibility |
+|---|---|
+| `JourneyView` | What the client knows, all server-authoritative. Shuttle: synced entity data `STATE_TICKS` (every tick) and `JOURNEY` (`"<place left>\|<crossing ticks>"`, set in `toLane` and when a save resumes mid-crossing), destination from `DESTINATION`, heading = the ship's yaw. Vessel: the `VesselStatus` tag (every second) gains `from`, `to`, `elapsed`, `total`; the client advances `elapsed` on its own clock between updates (no stepping); heading 0 (a vessel's interior cell has its bow to the north). `LAUNCHING` = progress 0, `ARRIVING` = 1. |
+| `JourneySky` | Where and how big each body is; draws suns, streaks and bodies (no per-frame allocation; looks cached per place, rebuilt on resource reload). |
+| `SkyProfile.Journey` | The `journey` block of `skies/transit.json` (all fields optional). |
+
+**Looks are derived, not hard-coded.** For each place: an orbit uses the body *below* in its own sky (texture, clouds,
+night lights, atmosphere, rings, spin, and that sky's azimuth/elevation/size); a surface uses the body of the same name
+(`Planet.body()`) wherever another sky shows it, preferring a sky where it is the body below; then an explicit look in
+`journey.bodies` (e.g. `asteroid_belt`); then a `px_<body>` texture; finally a cratered disc tinted with
+`Planet.colour()`. New worlds appended to `Planets.ALL` with their own sky textures work without code. A place's sun in
+space is its own sky's sun (skies with an atmosphere gradient use the transit sun instead of their tinted one).
+
+**Kinds.** *Same body* (surface ↔ its orbit; Halcyon orbit ↔ Viridia, whose orbit sky shows Viridia below): one body
+below grows or shrinks between `surface_size` and the orbit sky's size. *Within a planet's system* (Earth ↔ Moon,
+moon hops, Halcyon's worlds): both shrink/grow to `far.system`. *Between the Sun's planets*: to `far.planet` (a
+bright point) while the Sun stays put (`sun`), its size and colour easing from the origin's sky to the destination's.
+*Between stars* (`Planets.interstellar`): planets fade out to `far.star`; the origin star dwindles to a point and moves
+behind (`star.behind_*`), the destination star grows from a point ahead (`star.azimuth/elevation`), and the light on
+the bodies passes from one to the other mid-journey.
+
+**Sizes and motion.** `size = near · (far/near)^(progress^recede)` for the place left and the mirror image for the
+destination (`recede` 0.55: the place left shrinks fast at first, the destination swells mostly near the end, as real
+recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions are relative
+to the heading (`origin`/`destination`: azimuth and elevation at the start and end). Over the first `settle` of the
+journey the place left drifts from where its own sky showed it to behind the ship; over the last `settle` the
+destination settles where its own sky will show it, so a vessel's windows do not jump on arrival. `streaks`: thin star
+streaks racing outward from the point ahead (strength by kind: 0 within a system, 0.18 between planets, 1 between
+stars), faded in and out over the first and last 6 % of the journey. Elevations are chosen for the vessels' windows,
+which sit at and above eye level (`docs/screenshots/stage6_journey_sky/`).
+
 ## Stage 4 packages
 | Package | Contents |
 |---|---|
@@ -142,6 +181,8 @@ the server's `travel.time_percent`. After the ascent a shuttle and everyone aboa
 someone aboard is online and is saved (`StateTicks`, `TransitFrom`, `Departure`). Arrival searches near the departure
 coordinates. Vessels (Wayfarer) pause the same way. Interstellar routes additionally need a Wayfarer with the
 Interstellar Drive and a pilot who knows the route (`Travel.routeProblem`).
+Stage 6: vessels also save the place they left (`VesselRecord.transitFrom`, key `TransitFrom`, absent in older records
+= unknown) and shuttles sync theirs (`SkylarkEntity` `JOURNEY` entity data) for the journey sky (see *Journey sky*).
 
 ### Local flight (Stage 5)
 `SkylarkEntity` states `FLYING`/`DESCENDING` (appended). While flying, `getControllingPassenger()` is the pilot, so the

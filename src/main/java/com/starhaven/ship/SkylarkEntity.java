@@ -83,6 +83,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private static final EntityDataAccessor<Integer> CONDITION = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
     /** Breathing air in the cabin (O₂ units). Never refills by itself: docks, refill networks and poured tanks fill it. */
     private static final EntityDataAccessor<Integer> OXYGEN = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
+    /** Stage 6 (journey sky): while crossing the lane, "place left|length of the crossing in ticks", for the sky
+     *  the crew sees (the origin receding, the destination approaching). Empty otherwise. */
+    private static final EntityDataAccessor<String> JOURNEY = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.STRING);
 
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
@@ -115,6 +118,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         builder.define(DESTINATION, "");
         builder.define(CONDITION, 100);
         builder.define(OXYGEN, 0);
+        builder.define(JOURNEY, "");
     }
 
     // ------------------------------------------------------------------ accessors
@@ -135,6 +139,24 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     public int stateTicks() {
         return entityData.get(STATE_TICKS);
+    }
+
+    /** The place this shuttle left, while it crosses the transit lane ("" otherwise; also known on the client). */
+    public String journeyFrom() {
+        String j = entityData.get(JOURNEY);
+        int bar = j.indexOf('|');
+        return bar < 0 ? "" : j.substring(0, bar);
+    }
+
+    /** Length of the current crossing in ticks (also known on the client; 0 when not crossing). */
+    public int journeyTicks() {
+        String j = entityData.get(JOURNEY);
+        int bar = j.indexOf('|');
+        try {
+            return bar < 0 ? 0 : Integer.parseInt(j.substring(bar + 1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     public int fuel() {
@@ -857,6 +879,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         moved.crew.addAll(crew);
         moved.moveTo(at.x, at.y, at.z, getYRot(), 0);
         moved.transitTicks = ticks;
+        moved.entityData.set(JOURNEY, moved.transitFrom + "|" + ticks);
         moved.setState(State.TRANSIT);
         this.discard();
         lane.addFreshEntity(moved);
@@ -891,6 +914,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         if (arrived == null) throw new IllegalStateException("cannot create shuttle");
         arrived.restoreFrom(this);
         arrived.transitFrom = "";
+        arrived.entityData.set(JOURNEY, "");
         arrived.crew.addAll(crew);
         arrived.groundPos = arrival.ground();
         arrived.dockedAt = arrival.dock();
@@ -964,6 +988,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             // crossing the lane: the journey continues where it was (it only advances while someone aboard is online)
             setState(State.TRANSIT);
             entityData.set(STATE_TICKS, Math.max(0, tag.getInt("StateTicks")));
+            entityData.set(JOURNEY, transitFrom + "|" + transitTicks);
         } else if (saved == State.LANDED || saved == State.LAUNCHING) {
             // A flight interrupted by a save/quit finishes as a landing where the shuttle was heading.
             setState(State.LANDED);

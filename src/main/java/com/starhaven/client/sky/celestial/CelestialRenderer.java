@@ -55,10 +55,14 @@ public final class CelestialRenderer {
     private static int preparedGeneration = -1;
 
     // scratch state, reused every frame
-    private static final Quaternionf skyRot = new Quaternionf(), bodyRot = new Quaternionf(), tmpQ = new Quaternionf(), inv = new Quaternionf();
-    private static final Vector3f sun = new Vector3f(), dir = new Vector3f(), axisA = new Vector3f(), axisB = new Vector3f(), axisC = new Vector3f();
+    static final Quaternionf skyRot = new Quaternionf();
+    private static final Quaternionf bodyRot = new Quaternionf(), tmpQ = new Quaternionf(), inv = new Quaternionf();
+    /** Direction of the sun (sky space): lights every body. */
+    static final Vector3f sun = new Vector3f();
+    private static final Vector3f dir = new Vector3f(), axisA = new Vector3f(), axisB = new Vector3f(), axisC = new Vector3f();
     private static final Vector3f n = new Vector3f(), nb = new Vector3f(), tmp = new Vector3f(), tmp2 = new Vector3f();
-    private static final Matrix4f view = new Matrix4f(), skyView = new Matrix4f();
+    static final Matrix4f view = new Matrix4f();
+    private static final Matrix4f skyView = new Matrix4f();
     private static float[] capU = new float[0], capV = new float[0], capX = new float[0], capY = new float[0], capZ = new float[0],
         capLight = new float[0], capFres = new float[0];
 
@@ -75,8 +79,22 @@ public final class CelestialRenderer {
     private static int moonPhase;
 
     public static void render(String profileName, WorldRenderContext ctx, Conditions cond) {
+        render(profileName, ctx, cond, false);
+    }
+
+    /**
+     * Stage 6: the sky of a timed journey ({@link JourneyView} must be current): the profile's deep-space background,
+     * with the place left receding and the destination approaching instead of its own sun and bodies (see
+     * {@link JourneySky}). A profile without a {@code journey} block is drawn as it is.
+     */
+    public static void renderJourney(String profileName, WorldRenderContext ctx) {
+        render(profileName, ctx, Conditions.CLEAR, true);
+    }
+
+    private static void render(String profileName, WorldRenderContext ctx, Conditions cond, boolean journeyView) {
         SkyProfile p = SkyProfiles.get(profileName);
         if (p == null) return;
+        boolean journey = journeyView && p.journey() != null;
         if (preparedGeneration != SkyProfiles.generation()) {
             PREPARED.clear();
             SORTED.clear();
@@ -90,9 +108,13 @@ public final class CelestialRenderer {
         SkyQuality q = SkyQuality.get();
 
         moonPhase = level.getMoonPhase();
-        skyRotation(p, tod, day, skyRot);
-        sun.set(0, 1, 0);
-        skyRot.transform(sun);
+        if (journey) {
+            JourneySky.prepare(p.journey(), ticks);   // a still sky in the ship's frame; sets the sun
+        } else {
+            skyRotation(p, tod, day, skyRot);
+            sun.set(0, 1, 0);
+            skyRot.transform(sun);
+        }
         float daylight = Mth.clamp(sun.y * 2.2f + 0.35f, 0, 1);
         float storm = cond.storm();
         float clear = 1 - storm * 0.95f;
@@ -115,6 +137,11 @@ public final class CelestialRenderer {
             if (q.nebulae) for (SkyProfile.Nebula nb : p.nebulae()) drawNebula(nb, starAlpha);
             drawStars(p, ctx, starAlpha, ticks, q);
         }
+        if (journey) {
+            JourneySky.draw(p.journey(), p.sun(), ticks, q);
+            finish();
+            return;
+        }
         drawSun(p, daylight, clear, p.gradient() != null);
 
         // bodies: the one below first, then the others from small (far) to large (near)
@@ -128,7 +155,10 @@ public final class CelestialRenderer {
         if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) drawClouds(p.gradient(), ticks, daylight, storm);
         if (p.aurora() != null && q.effects) drawAurora(p.aurora(), day, ticks, (1 - daylight) * clear);
         if (p.meteors() != null && q.effects) Meteors.draw(p.meteors(), ticks, day, (1 - daylight) * clear, view);
+        finish();
+    }
 
+    private static void finish() {
         RenderSystem.setShaderColor(1, 1, 1, 1);
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableCull();
@@ -304,11 +334,34 @@ public final class CelestialRenderer {
             billboard(b, sun, (float) (DIST * Math.tan(Math.toRadians(p.gradient().sunsetSize() * 0.9))), 0, p.gradient().sunsetGlow(), 0.75f * set * sunClear);
             draw(b);
         }
+        drawSunAt(sun, s.size(), s.color(), s.glow(), s.glowAlpha(), sunClear);
+    }
+
+    /** A sun (or a distant star seen as one): a wide glow and a bright core of the given angular sizes. */
+    static void drawSunAt(Vector3f at, float size, float[] color, float glow, float glowAlpha, float alpha) {
+        additive();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         prepare(SUN_GLOW);
         RenderSystem.setShaderTexture(0, SUN_GLOW);
         BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        billboard(b, sun, (float) (DIST * Math.tan(Math.toRadians(s.glow() / 2))), 0, s.color(), s.glowAlpha() * sunClear);
-        billboard(b, sun, (float) (DIST * Math.tan(Math.toRadians(s.size() / 2))), 45, s.color(), sunClear);
+        billboard(b, at, (float) (DIST * Math.tan(Math.toRadians(glow / 2))), 0, color, glowAlpha * alpha);
+        billboard(b, at, (float) (DIST * Math.tan(Math.toRadians(size / 2))), 45, color, alpha);
+        draw(b);
+    }
+
+    /** A point of light (a far planet or star): the star sprite with a faint halo. */
+    static void drawPoint(Vector3f at, float size, float[] color, float alpha) {
+        additive();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        prepare(SUN_GLOW);
+        RenderSystem.setShaderTexture(0, SUN_GLOW);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        billboard(b, at, (float) (DIST * Math.tan(Math.toRadians(size * 2.2f))), 0, color, alpha * 0.35f);
+        draw(b);
+        prepare(STAR);
+        RenderSystem.setShaderTexture(0, STAR);
+        b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        billboard(b, at, (float) (DIST * Math.tan(Math.toRadians(size / 2))), 45, color, alpha);
         draw(b);
     }
 
@@ -352,13 +405,19 @@ public final class CelestialRenderer {
 
     private static void drawBody(SkyProfile.Body b, double ticks, float alpha, SkyQuality q) {
         bodyDirection(b, ticks, dir);
+        drawBodyAt(b, dir, b.size(), b.anchor().equals("below"), ticks, alpha, q);
+    }
+
+    /** Draws a body's look at any direction (unit, sky space) and angular size; {@code big} uses the finer mesh. */
+    static void drawBodyAt(SkyProfile.Body b, Vector3f direction, float size, boolean big, double ticks, float alpha, SkyQuality q) {
+        if (direction != dir) dir.set(direction);
         Vector3f center = tmp2.set(dir).mul(DIST);
-        float radius = (float) (DIST * Math.sin(Math.toRadians(Math.min(b.size(), 160) / 2)));
+        float radius = (float) (DIST * Math.sin(Math.toRadians(Math.min(size, 160) / 2)));
         // the body's own frame: axial tilt, then its spin
         float spin = b.spinPeriod() == 0 ? 0 : (float) (Math.PI * 2 * ticks / b.spinPeriod());
         bodyRot.identity().rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin);
-        int rings = b.anchor().equals("below") ? q.belowRings : q.bodyRings;
-        int sectors = b.anchor().equals("below") ? q.belowSectors : q.bodySectors;
+        int rings = big ? q.belowRings : q.bodyRings;
+        int sectors = big ? q.belowSectors : q.bodySectors;
 
         // rings behind the planet
         if (b.rings() != null) drawRings(b, center, radius, alpha, true);
@@ -459,7 +518,7 @@ public final class CelestialRenderer {
     }
 
     /** 0 in space or at night; up to 1 by day under an atmosphere, where unlit parts of a body turn transparent. */
-    private static float skyFade;
+    static float skyFade;
 
     private static void capVertex(BufferBuilder b, int k, float u, float[] tint, float alpha, boolean night) {
         float l = night ? Mth.clamp(1 - capLight[k] * 1.6f, 0, 1) : capLight[k];
