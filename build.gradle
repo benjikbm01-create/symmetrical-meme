@@ -201,7 +201,8 @@ tasks.register('prodClientDH', net.fabricmc.loom.task.prod.ClientProductionRunTa
     mods.from(remapJar)
     mods.from(fileTree('build/compat') { include '*.jar' })
     mods.from(fileTree('build/compat-dh') { include '*.jar' })
-    jvmArgs.add('-Xmx3G')   // Distant Horizons wants more heap than the 2 GB default (it suggests 4 GB)
+    // Distant Horizons wants more heap than the 2 GB default (it suggests 4 GB); -PdhHeap=1G for a small machine
+    jvmArgs.add('-Xmx' + (project.findProperty('dhHeap') ?: '3G'))
     programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
 }
 
