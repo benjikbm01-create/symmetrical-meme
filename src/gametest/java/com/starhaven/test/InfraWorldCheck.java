@@ -67,7 +67,7 @@ public final class InfraWorldCheck implements ModInitializer {
     private final List<String> report = new ArrayList<>();
     private boolean ok = true;
     private MinecraftServer server;
-    private ServerPlayer pilot;
+    private ServerPlayer pilot, visitor;
     private int phase = -1, waited;
     private long t0;
     private ServerLevel orbit, mercury;
@@ -105,6 +105,7 @@ public final class InfraWorldCheck implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(s -> {
             if (pilot == null || phase < 0) return;
             pilot.serverLevel().getChunkSource().move(pilot);
+            if (visitor != null) visitor.serverLevel().getChunkSource().move(visitor);
             if (pilot.isChangingDimension()) pilot.hasChangedDimension();
             pilot.getAbilities().flying = true;
             pilot.setDeltaMovement(0, 0, 0);
@@ -276,7 +277,7 @@ public final class InfraWorldCheck implements ModInitializer {
                 check(hub().hub().recognised && hub().status().equals("recognised"), "a recognised transportation hub: " + hub().facilities());
                 ProjectConsole pc = (ProjectConsole) mercury.getBlockEntity(projectPos);
                 check(pc.complete(), "the Gravitational Observatory finished its run on Mercury (" + pc.status() + ")");
-                check(!Discoveries.knows(pilot, Projects.GRAVITY_REWARD), "nobody was near: nobody learned it yet");
+                check(Discoveries.knows(pilot, Projects.GRAVITY_REWARD), "its starter learned the result at completion, though far away");
                 // the mooring hop: take the ship away, then bring it back from the console
                 Odysseys.relocate(orbit, ship, new Vec3(centre.getX() + 900.5, Odysseys.PARK_Y, centre.getZ() + 1300.5), 0);
                 int before = ship.fuel;
@@ -288,17 +289,27 @@ public final class InfraWorldCheck implements ModInitializer {
             case 3 -> {       // release the station: everything there must pause
                 if (waited == 1) {
                     for (ChunkPos cp : stationChunks) orbit.setChunkForced(cp.x, cp.z, false);
-                    pilot.teleportTo(mercury, projectPos.getX() + 0.5, projectPos.getY() + 1, projectPos.getZ() + 3.5, 180, 10);
+                    pilot.teleportTo(mercury, projectPos.getX() + 0.5, projectPos.getY() + 30, projectPos.getZ() + 60.5, 180, 10);
+                    // a second player who was nowhere near at completion visits the finished observatory
+                    CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "infra-visitor"), false);
+                    visitor = new ServerPlayer(server, mercury, cookie.gameProfile(), ClientInformation.createDefault());
+                    Connection connection = new Connection(PacketFlow.SERVERBOUND);
+                    new EmbeddedChannel(connection);
+                    server.getPlayerList().placeNewPlayer(connection, visitor, cookie);
+                    visitor.setGameMode(GameType.CREATIVE);
+                    visitor.teleportTo(mercury, projectPos.getX() + 0.5, projectPos.getY() + 1, projectPos.getZ() + 3.5, 180, 10);
                 }
-                if (orbit.isLoaded(reactorPos)) {
-                    FusionReactor r = reactor();
-                    if (r != null) lastSeen = r.produced();
+                // read the reactor only through a chunk that is already in memory (reading through the level would
+                // load it again and keep it loaded)
+                var chunk = orbit.getChunkSource().getChunkNow(reactorPos.getX() >> 4, reactorPos.getZ() >> 4);
+                if (chunk != null) {
+                    if (chunk.getBlockEntity(reactorPos) instanceof FusionReactor r) lastSeen = r.produced();
                     fuelAtUnload = ship.fuel;
                     energyAtUnload = ship.energy;
                     airAtUnload = ship.oxygen;
                     if (waited < 2400) return;
                 }
-                check(!orbit.isLoaded(reactorPos), "the station's chunks unloaded (" + waited + " ticks)");
+                check(chunk == null, "the station's chunks unloaded (" + waited + " ticks after release)");
                 unloadedAt = orbit.getGameTime();
                 next();
             }
@@ -306,15 +317,20 @@ public final class InfraWorldCheck implements ModInitializer {
                 if (waited < 300) return;
                 check(ship.fuel == fuelAtUnload && ship.energy == energyAtUnload && ship.oxygen == airAtUnload,
                     "15 s with the station unloaded: no service (" + ship.fuel + " fuel, " + ship.energy + " E)");
-                check(Discoveries.knows(pilot, Projects.GRAVITY_REWARD), "a visitor to the finished observatory learned its result");
+                check(Discoveries.knows(visitor, Projects.GRAVITY_REWARD), "a visitor to the finished observatory learned its result");
+                check(orbit.getChunkSource().getChunkNow(reactorPos.getX() >> 4, reactorPos.getZ() >> 4) == null, "still unloaded after 15 s");
                 for (ChunkPos cp : stationChunks) orbit.setChunkForced(cp.x, cp.z, true);
                 next();
             }
             case 5 -> {
                 if (waited < 3) return;
                 FusionReactor r = reactor();
-                check(r != null && r.produced() == lastSeen, "the reactor came back exactly as it was (no catch-up): " + (r == null ? "-" : r.produced())
-                    + " vs " + lastSeen);
+                long diff = r == null ? -1 : r.produced() - lastSeen;
+                // lastSeen is the last value read before the unload; the reactor may have ticked once more before its
+                // chunk was saved. 15 s unloaded at the service's 100 E/t would have been 30,000 E: anything up to one
+                // tick of output means no catch-up.
+                check(r != null && diff >= 0 && diff <= FusionReactor.MAX_OUTPUT,
+                    "the reactor came back as it was saved (no catch-up for 15 s unloaded): " + (r == null ? "-" : r.produced()) + " vs " + lastSeen);
                 next();
             }
             case 6 -> {
@@ -346,6 +362,8 @@ public final class InfraWorldCheck implements ModInitializer {
         watchdog.setDaemon(true);
         watchdog.start();
         server.getPlayerList().remove(pilot);
+        if (visitor != null) server.getPlayerList().remove(visitor);
+        visitor = null;
         pilot = null;
         server.halt(false);
     }

@@ -13,7 +13,8 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 | 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
 | 6F / 6G | Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) | after Elysian sets the pattern |
 | 6H | Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies | later |
-| 6I / 6J | Infrastructure, audio, music, shader profiles, PDA, full testing, production packages | lead |
+| 6I | ✅ Infrastructure: Fusion Reactor, orbital transportation hubs (Odyssey mooring, station service), four science projects, planetary purposes audit (`STAGE6_INFRA.md`, `PLANETARY_PURPOSES.md`) | workstream **Infrastructure** |
+| 6J | Audio, music, shader profiles, PDA, full testing, production packages | lead |
 
 ## Architecture decisions (also in DECISIONS.md)
 

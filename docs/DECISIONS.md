@@ -301,3 +301,40 @@ The galaxy map's planning mode is the same map in another mode, opened from the 
 bridge (no second navigation UI). A plan is up to five stops held per player while the server runs (a screen
 selection, not saved); every figure is computed on the server with the ship's real engines and the pilot's knowledge.
 "Go" selects a destination in Navigation (plots it on the bridge); the pilot launches every leg. No automation.
+
+## 62. The Fusion Reactor follows the load and stores nothing (Stage 6I infrastructure)
+A fusion plant that ran flat out would either waste pellets (surplus with nowhere to go is lost in a full grid) or
+need its own storage. Instead it makes, each tick, what the grid used last tick plus the room left in its batteries,
+less the other generators and less this tick's output still waiting in the pool, up to 800 E/t. Every E it makes is
+taken out of a pellet at the moment it enters the grid (`FusionReactor.generate`), so made = pellet energy used, and
+with batteries on the grid made = stored + used (GameTest: 120,000 E made, 120,000 E stored, 0 lost; dedicated-server
+check: reactor output = ship + banks within one tick). Storage stays with the existing Battery Banks and Storm
+Capacitors. Cooling is a placement rule (2 of 6 faces against water or any world's ice), not a mini-game; without
+coolant or fuel it shuts down and says why. It never explodes and has no wear. Fuel comes from existing resources:
+deuterium from ice (Moon, Mars, belt, Saturn's rings) and helium-3 from lunar ilmenite; Glacius cryo crystals make a
+denser pellet. Gated by Thermal Engineering (Infernum) and built from Ferrus, Glacius, Infernum and Sol materials.
+
+## 63. A hub is a station with a mooring, not a transport system
+The Hub Console registers one hub per station (`starhaven_infra`, versioned) with a mooring 40 blocks out from its
+front. An Odyssey arriving in that orbit moors there instead of its own lane when its owner may use the hub (open by
+default, crew-only on request) and the mooring is clear — the only change to the journey code is the preferred point
+(`Odysseys.arrive`), and the hop to the mooring from inside the same orbit is a local, single-dimension move for 25 fuel.
+Service of the moored ship moves fuel, air and power from the station's own tanks and grid at fixed rates, only while
+the station is loaded and only when the ship's crew switches it on. Nothing travels by itself: no cargo routes, no
+remote inventories, no "hub network". Hubs show on the bridge and in the route planner from the register's
+"as last seen" figures, like docks' fuel depots.
+
+## 64. Science projects are knowledge, built where they belong
+Each of the four projects is tied to one existing world (Jupiter orbit, Mercury, Europa, Titan) chosen to give a
+weak destination a lasting purpose, takes only existing materials from many worlds (no new intermediate components),
+three co-operative delivery stages (items leave the inventory when counted, drop back if the console is broken or the
+project abandoned before its run), then a long powered run that advances only while loaded (`capstone.time_percent`
+scales it). The reward is a `research_` id: crews share it, everyone near at completion learns it, visitors later too.
+Rewards are modest and concrete: observatory surveys ×2, survey scanners ×2 and 40 finds, a medical blueprint (Gene-
+Therapy Kit), a ship-upgrade blueprint (Fuel Recycler, −15 % journey fuel; appended to `Upgrade`). No project is
+required for anything.
+
+## 65. Flagship customisation stays small
+The owner can rename the Odyssey from its People page (the record's name; the shell, panels and bays follow). Berth
+colour variants, a name-plate block and hangar lighting variants were not added: the existing O-art decor already
+covers the berths' looks, and a text-rendering name plate would need a new block-entity renderer for little gain.
