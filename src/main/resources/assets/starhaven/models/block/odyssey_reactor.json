@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/odyssey_reactor_front",
+    "side": "starhaven:block/odyssey_reactor_side",
+    "top": "starhaven:block/odyssey_reactor_top"
+  }
+}

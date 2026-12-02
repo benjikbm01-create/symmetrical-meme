@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:hangar_systems"
+    },
+    "title": {
+      "translate": "advancements.starhaven.odyssey_shuttle_docked.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.odyssey_shuttle_docked.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:odyssey_commissioned"
+}

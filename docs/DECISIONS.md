@@ -227,3 +227,46 @@ storage → distributor → refill → reserve.
 A pressurised hangar a ship can fly into needs a large open-fronted module, a door that seals, and a reliable
 auto-landing path into an enclosed space; none of that is solid enough yet. Vehicles keep the Garage Console; ships
 land on pads (now with "bring it onto the pad"). Recorded as remaining work in NEXT_STEPS.
+
+## 52. The Odyssey is a vessel record with its own journey code, not a bigger Wayfarer
+`ShipClass.ODYSSEY` (appended) reuses the Wayfarer's architecture — one `VesselRecord` is the only authority, the
+outside is a shell that mirrors it (`OdysseyEntity`), the inside is its own cell of `vessel_interiors` — but its
+journeys, life support and reactor live in `odyssey.Odysseys` (called from `Vessels.tick`) because it never lands:
+it travels orbit to orbit, parks at a validated free point (no pad, no landing site, never on a structure), has no
+shell at all while crossing, and checks the people and shuttles of the ship before departing. New record fields are
+written for Odysseys only and default safely when absent, so a Stage 5 Wayfarer record round-trips byte-identical
+and no data version bump or migration was needed (GameTest `odysseyRecordRoundTrip`).
+
+## 53. Ship taps make the record a battery and a tank on ordinary networks
+Instead of special "ship-powered" machines, a Ship Power Tap is a battery node on the interior power grid whose store
+is the record's energy, and a Ship Oxygen Tap is a storage node on the interior oxygen network whose store is the
+record's air, each with a per-tick / per-second rate. The existing grid logic then does the rest: machines draw
+generation first and then batteries (the ship), surplus charges batteries (the ship), generators push into tanks (the
+ship), refill stations draw from tanks (the ship). Every unit is a take matched by a put; nothing is made.
+
+## 54. Hangar bays are ordinary docks whose place is their ship's place
+A bay is a Docking Port inside the cell, registered with `Dock.vessel`/`Dock.bay`. `Odysseys.placeOf` resolves its
+place for travel from the record (null while the ship travels), so navigation lists "Odyssey *name* · Bay n" wherever
+the ship is parked, and the existing assisted arrival descends onto the pad through the open hangar field. A busy bay
+diverts to the same ship's next free bay; a ship that has left diverts to the orbit's ordinary docks. Shuttles in a
+bay simply travel with the cell. Bay service moves fuel and air from the record at a fixed rate, only when switched
+on. This replaces decision 51 for the Odyssey (station hangars remain unbuilt).
+
+## 55. Departure policy: tell, confirm, never move people
+The bridge's departure check lists everyone with a role who is not aboard (and where), shuttles that left a bay and
+have not returned, and craft in the hangar. If anyone or anything is away, departing needs an explicit second button.
+Absent people are messaged, never teleported. Journeys advance only while someone aboard is online and persist through
+restarts with the fuel charged once at departure (self-test phases 8/8b).
+
+## 56. Roles are per ship and tiny
+Owner, captain, pilot, crew, guest, stored in the record. Flying: owner/captain/pilot; building and breaking inside
+the cell: crew and up (a `BlockItem.place` mixin and the break event); system blocks: nobody in survival (unbreakable
+properties plus the break event for bay ports); managing people: captains (only the owner names captains). A Stage 5
+crew can be given the crew role in one click; there are no factions and no shared inventories. Berths and lockers
+are claims in the record; a berth respawn is honoured only while life support is online.
+
+## 57. The interior and the shell renderer are a contract with O-art
+O-sys ships stubs of `OdysseyLayout` (anchors), `OdysseyInterior` (`ensure`, `buildAt`, `FITOUT`) and
+`client.odyssey.OdysseyRenderer` (constructor + `STATE` hook) with the exact contract API; every system finds its
+blocks only through the layout's anchors and `OdysseyFitout` fills them, so O-art's generated files replace the stubs
+at the merge without code changes.

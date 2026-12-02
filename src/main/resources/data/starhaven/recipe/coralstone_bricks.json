@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "starhaven:coralstone"
+    }
+  },
+  "result": {
+    "id": "starhaven:coralstone_bricks",
+    "count": 4
+  }
+}

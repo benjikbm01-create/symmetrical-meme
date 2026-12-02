@@ -107,6 +107,7 @@ public final class WorldSelfTest implements ModInitializer {
     private final Stage3Loop stage3 = new Stage3Loop(this);
     private final Stage4Loop stage4 = new Stage4Loop(this);
     private final Stage5Loop stage5 = new Stage5Loop(this);
+    private final Stage6Loop stage6 = new Stage6Loop(this);
     MinecraftServer server;
     int waited, failures;
     boolean loopComplete;
@@ -131,6 +132,8 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase5")) stage3.planPhase5();
             else if (phase.equals("phase6")) stage3.planPhase6();
             else if (phase.equals("phase7h")) stage5.planHalcyonOnly();
+            else if (phase.equals("phase8")) stage6.planPhase8();      // Stage 6: the Odyssey expedition loop
+            else if (phase.equals("phase8b")) stage6.planPhase8b();
             else if (phase.equals("phase7")) {
                 stage4.planPhase7();
                 stage5.planHalcyon();   // Stage 5: the road to Halcyon after the solar-system tour

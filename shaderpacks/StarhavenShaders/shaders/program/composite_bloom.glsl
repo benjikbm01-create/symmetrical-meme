@@ -35,9 +35,14 @@ void main() {
     float emission = texture(colortex1, texcoord).b;
     float l = luma(c) * sceneExposure();
     float isSky = step(1.0, texture(depthtex0, texcoord).r);
+#if CELESTIAL_EFFECTS == 1
+    float celestial = CELESTIAL_GLOW;
+#else
+    float celestial = 0.0;
+#endif
     float w = smoothstep(2.2, 6.0, l) * 0.35          // anything far over white
             + emission * smoothstep(0.15, 0.8, l) * 0.9 // glowing blocks
-            + isSky * smoothstep(1.6, 4.0, l) * 0.5;    // sun cores, bright planets
+            + isSky * celestial * smoothstep(0.95, 2.0, l) * 0.3; // only the sun core (sky + core over white)
     outBright = vec4(c * min(w, 1.0), 1.0);
 #else
     outBright = vec4(0.0, 0.0, 0.0, 1.0);

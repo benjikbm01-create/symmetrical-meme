@@ -8,9 +8,9 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 |---|---|---|
 | 6A | Audit, star table (`Planets.Star`), route research per star, version bump | lead |
 | 6B | Odyssey interior and exterior art (two decks, handcrafted rooms, deck-map data, model) | workstream **O-art** |
-| 6B/6C | Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests | workstream **O-sys** |
+| 6B/6C | ✅ Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests (O-sys branch; stubs of the O-art files until the merge) | workstream **O-sys** |
 | 6D | Galaxy map, star discovery (observatory), propulsion tiers, multi-stop plans | after O-sys merges |
-| 6E | Elysian: Zephyria, Aurora, Pelagia | workstream **Elysian** |
+| 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
 | 6F / 6G | Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) | after Elysian sets the pattern |
 | 6H | Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies | later |
 | 6I / 6J | Infrastructure, audio, music, shader profiles, PDA, full testing, production packages | lead |
@@ -49,6 +49,15 @@ is a cell of `starhaven:vessel_interiors` (`x = cell × 128`, `y = 64`, `z = 0`)
 - **Construction**: at an orbital Flagship Yard in stages (keel, hull, reactor, life support, drive, fit-out), each a
   few fabricated components from Sol and Halcyon resources delivered by anyone (co-operative), then a build period that
   runs only while players are near. Nothing from Stage 6 destinations is required (no circular progression).
+
+### O-sys status (workstream branch)
+- ✅ `ShipClass.ODYSSEY`, record fields, shell `starhaven:odyssey`, Flagship Yard + six components, fit-out at the
+  anchors, taps, reactor, life support, bridge with departure check, journeys (pause, restart, alternate parking),
+  hangar bays (travel place, assisted docking, diversion, bay service, hangar local flight), roles, berths and lockers,
+  protection, PDA chapters, hints, advancements. Tests: GameTests `Stage6OdysseyGameTests` and self-test phases 8/8b
+  (see TESTING.md). Details: `STAGE6_CONTENT.md`, `ODYSSEY_GUIDE.md`, DECISIONS 52–57.
+- 🛠 At the merge: O-art's generated `OdysseyLayout`, `OdysseyInterior`, `OdysseyRenderer` replace the O-sys stubs;
+  rerun `generate_stage6_data.py`, the GameTests and phases 8/8b on the real layout.
 
 ### Workstream contract: O-art ↔ O-sys
 Both create classes in `com.starhaven.odyssey` (common) and `com.starhaven.client.odyssey` (client). To merge cleanly:

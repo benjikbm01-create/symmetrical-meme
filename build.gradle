@@ -97,6 +97,21 @@ loom {
             runDir 'build/selftest7h'
             source sourceSets.gametest
         }
+        // Stage 6: the Odyssey expedition loop, two players (fresh world in build/selftest8, port 25715), then after a restart
+        selftest8 {
+            server()
+            name 'SelfTest phase 8 (Stage 6 Odyssey expedition, fresh world)'
+            vmArg '-Dstarhaven.selftest=phase8'
+            runDir 'build/selftest8'
+            source sourceSets.gametest
+        }
+        selftest8b {
+            server()
+            name 'SelfTest phase 8b (Stage 6 Odyssey after a restart)'
+            vmArg '-Dstarhaven.selftest=phase8b'
+            runDir 'build/selftest8'
+            source sourceSets.gametest
+        }
         // Stage 5D: generate the Halcyon worlds for real on a dedicated server and count what came out (fresh world)
         halcyonCheck {
             server()
@@ -119,6 +134,23 @@ loom {
             name 'World ore check (fresh world in build/orecheck)'
             vmArg '-Dstarhaven.orecheck=true'
             runDir 'build/orecheck'
+            source sourceSets.gametest
+        }
+        // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)
+        elysianCheck {
+            server()
+            name 'Elysian world check (fresh world in build/elysiancheck)'
+            vmArg '-Dstarhaven.elysiancheck=true'
+            runDir 'build/elysiancheck'
+            source sourceSets.gametest
+        }
+        // Stage 6E: real-client screenshots of the Elysian system (a copy of the elysiancheck world in build/elysianshots/saves/elysian)
+        elysianShots {
+            client()
+            name 'Elysian client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            programArgs '--quickPlaySingleplayer', 'elysian', '--width', '1280', '--height', '720'
+            runDir 'build/elysianshots'
             source sourceSets.gametest
         }
         // ---- Stage 6F: the Obsidian system ----
@@ -148,6 +180,16 @@ loom {
             vmArg '-Dstarhaven.clientshot=true'
             programArgs '--quickPlaySingleplayer', 'selftest', '--width', '1280', '--height', '720'
             runDir 'build/clientrun'
+            source sourceSets.gametest
+        }
+        // Stage 6D (Galaxy): galaxy map and Deep-Space Observatory screenshots on a copy of a self-test world in
+        // build/galaxyshots/saves/galaxy (needs the galaxy-shots marker file in build/galaxyshots)
+        galaxyshots {
+            client()
+            name 'Galaxy screenshots'
+            vmArg '-Dstarhaven.galaxyshot=true'
+            programArgs '--quickPlaySingleplayer', 'galaxy', '--width', '1280', '--height', '720'
+            runDir 'build/galaxyshots'
             source sourceSets.gametest
         }
     }

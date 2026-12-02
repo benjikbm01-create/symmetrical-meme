@@ -38,6 +38,12 @@ public final class Planets {
     public static final ResourceKey<Level> AETHERIS_KEY = key("aetheris");
     public static final ResourceKey<Level> VULKAR_KEY = key("vulkar");
 
+    // Stage 6E: the Elysian system (a blue-white star, three living worlds)
+    public static final ResourceKey<Level> ELYSIAN_ORBIT_KEY = key("elysian_orbit");
+    public static final ResourceKey<Level> ZEPHYRIA_KEY = key("zephyria");
+    public static final ResourceKey<Level> AURORA_KEY = key("aurora");
+    public static final ResourceKey<Level> PELAGIA_KEY = key("pelagia");
+
     public static final Planet EARTH = new Planet("earth", "earth", false, Level.OVERWORLD, true, 1.0, 100, 0x3D7FD1, "earth", 1.0);
     public static final Planet EARTH_ORBIT = new Planet("earth_orbit", "earth", true, EARTH_ORBIT_KEY, false, 0.0, 140, 0x7FC4F0, "earth", 1.0);
     public static final Planet MOON = new Planet("moon", "moon", false, MOON_KEY, false, 0.165, 150, 0xB8BDC4, "earth", 1.0);
@@ -89,10 +95,28 @@ public final class Planets {
     public static final Planet VULKAR = new Planet("vulkar", "vulkar", false, VULKAR_KEY, false, 0.75, 70, 0xC8462A, Planets.HALCYON, 0.45,
         EnumSet.of(Planet.Hazard.HEAT));
 
+    // ---- Stage 6E: Elysian. "au" is each world's distance from the Elysian star (as for Halcyon).
+    /** Elysian orbit: the system's staging point, Aurora's green-and-violet globe below, a colourful nebula overhead. */
+    public static final Planet ELYSIAN_ORBIT = new Planet("elysian_orbit", "elysian", true, ELYSIAN_ORBIT_KEY, false, 0.0, 140, 0x9FE3FF,
+        "elysian", 1.0);
+    /** Zephyria: 0.55 g, great floating landmasses over deep valleys, waterfalls between the levels; thin, oxygen-poor
+     *  air. Updraft power, aerolith, windglass and gossamer. */
+    public static final Planet ZEPHYRIA = new Planet("zephyria", "zephyria", false, ZEPHYRIA_KEY, false, 0.55, 115, 0xF2B6CF, "elysian", 1.4,
+        EnumSet.noneOf(Planet.Hazard.class));
+    /** Aurora: breathable air (its forests make it), 0.85 g, glowing forests of enormous trees, colourful meadows,
+     *  misty valleys, auroras every night. Medicine, food and wood. */
+    public static final Planet AURORA = new Planet("aurora", "aurora", false, AURORA_KEY, true, 0.85, 75, 0x58D6A8, "elysian", 1.0,
+        EnumSet.noneOf(Planet.Hazard.class));
+    /** Pelagia: a warm tropical ocean of archipelagos, atolls, lagoons and reefs; humid, oxygen-poor air. Wave power,
+     *  marine cultivation and the reef's compounds. */
+    public static final Planet PELAGIA = new Planet("pelagia", "pelagia", false, PELAGIA_KEY, false, 0.95, 125, 0x2CC8D2, "elysian", 0.7,
+        EnumSet.noneOf(Planet.Hazard.class));
+
     /** Order matters: the first six index the Stage 1–3 fuel and distance tables. */
     public static final List<Planet> ALL = List.of(EARTH, EARTH_ORBIT, MOON, LUNAR_ORBIT, MARS, MARS_ORBIT,
         MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS,
         HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR,
+        ELYSIAN_ORBIT, ZEPHYRIA, AURORA, PELAGIA,
         // ---- Stage 6F: the Obsidian system (com.starhaven.obsidian.ObsidianPlanets) ----
         com.starhaven.obsidian.ObsidianPlanets.OBSIDIAN_ORBIT, com.starhaven.obsidian.ObsidianPlanets.FERRUS,
         com.starhaven.obsidian.ObsidianPlanets.TEMPEST, com.starhaven.obsidian.ObsidianPlanets.INFERNUM);
@@ -147,6 +171,7 @@ public final class Planets {
         if (p == JUPITER_ORBIT) return EUROPA;
         if (p == SATURN_ORBIT) return TITAN;
         if (p == HALCYON_ORBIT) return VIRIDIA;
+        if (p == ELYSIAN_ORBIT) return AURORA;
         return ALL.stream().filter(q -> !q.orbit() && q.body().equals(p.body())).findFirst().orElse(EARTH);
     }
 
@@ -220,6 +245,9 @@ public final class Planets {
             case "neridia" -> 440;
             case "aetheris" -> 90;     // low gravity, launch from an island edge
             case "vulkar" -> 300;
+            case "zephyria" -> 160;    // low gravity, thin air
+            case "aurora" -> 330;
+            case "pelagia" -> 400;     // nearly Earth's gravity, thick humid air
             // Stage 6F: Obsidian (ObsidianPlanets.climb)
             case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.climb(p.id());
             default -> 200;
@@ -243,6 +271,9 @@ public final class Planets {
             case "neridia" -> 120;
             case "aetheris" -> 60;
             case "vulkar" -> 170;
+            case "zephyria" -> 70;
+            case "aurora" -> 100;
+            case "pelagia" -> 120;
             // Stage 6F: Obsidian (ObsidianPlanets.descent)
             case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.descent(p.id());
             default -> 150;
@@ -282,6 +313,10 @@ public final class Planets {
             case "viridia" -> 150_000_000;
             case "neridia" -> 195_000_000;
             case "aetheris" -> 314_000_000;
+            // Elysian's worlds from their star
+            case "pelagia" -> 104_000_000;
+            case "aurora" -> 150_000_000;
+            case "zephyria" -> 210_000_000;
             // Stage 6F: Obsidian's worlds from their star
             case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.starDistanceKm(body);
             default -> 0;
@@ -360,6 +395,16 @@ public final class Planets {
     /** Base crossing fuel: 2,400 for Halcyon, growing with the square root of the distance. */
     public static int interstellarFuel(Planet from, Planet to) {
         return (int) Math.round(INTERSTELLAR_FUEL * Math.sqrt(lightYears(from, to) / HALCYON_LY));
+    }
+
+    /** Stage 6D (galaxy map): {@link #interstellarTicks(Planet, Planet)} between two stars, also for stars with no places yet. */
+    public static int interstellarTicks(Star from, Star to) {
+        return (int) Math.round(INTERSTELLAR_TICKS * Math.pow(from.lightYearsTo(to) / HALCYON_LY, 0.45));
+    }
+
+    /** Stage 6D (galaxy map): {@link #interstellarFuel(Planet, Planet)} between two stars. */
+    public static int interstellarFuel(Star from, Star to) {
+        return (int) Math.round(INTERSTELLAR_FUEL * Math.sqrt(from.lightYearsTo(to) / HALCYON_LY));
     }
 
     public static long interstellarKm(Planet from, Planet to) {

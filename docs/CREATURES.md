@@ -10,6 +10,12 @@ the same formulas as the game — the third shows the species' state: gape, graz
 with a player, atlas): `docs/art/creature_preview_<id>.png`; in-game screenshots (Europa only):
 `docs/screenshots/stage5_creatures/`.
 
+## Elysian species ✅ (Stage 6E, `elysian.ElysianCreatures`)
+Ten more species on the same architecture: Zephyria — Windray, Puffkin, Plumehorn; Aurora — Shimmerhorn, Glimmerkit,
+Nightwisp (nocturnal), Thornmaw (territorial: warns, then one nip); Pelagia — Pearlback, Sunskipper, Shore Strider.
+Behaviour, spawn rules, caps, models (`tools/art/generate_creatures_elysian.py`, `ElysianCreatureGeometry`,
+`ElysianCreatureAnimations`) and the real-server spawn counts: `docs/STAGE6_ELYSIAN.md`. 27 species in all.
+
 ## Halcyon species ✅ (Stage 5E, `creature.HalcyonSpecies`)
 
 | Species (id) | World, where | Behaviour | Spawning (category, weight, group) | Own cap |

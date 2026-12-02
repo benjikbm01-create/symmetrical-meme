@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "starhaven:lumen_fern"
+    }
+  ],
+  "result": {
+    "id": "minecraft:lime_dye",
+    "count": 1
+  }
+}

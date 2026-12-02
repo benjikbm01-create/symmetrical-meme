@@ -1,0 +1,23 @@
+{
+  "_comment": "Aurora: a soft blue-green day sky with mint horizons and white cloud streets under a dim blue-white sun. Every night the aurora: a broad curtain of green and cyan light over the forests (chance 1, every night), with the gold and azure nebulae behind it, rose Zephyria and turquoise Pelagia as sister worlds.",
+  "gradient": {
+    "day_zenith": "#3a86b4", "day_horizon": "#bfeadc", "night_zenith": "#04061a", "night_horizon": "#0e1e30",
+    "sunset_glow": "#ffb87a", "sunset_size": 38, "sunset_horizon": "#e8a88a", "haze_height": 28,
+    "clouds": {"texture": "mars_cirrus", "alpha": 0.4, "tint": "#ffffff", "speed": 0.0002, "scale": 1.8}
+  },
+  "stars": {"count": 11000, "brightness": 1.0, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.3, "seed": 821},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.7, "width": 26, "arc": 220, "tilt": 30, "yaw": 160},
+  "nebulae": [
+    {"texture": "nebula_elysian_gold", "azimuth": 230, "elevation": 40, "size": 44, "roll": 25, "alpha": 0.4},
+    {"texture": "nebula_elysian_azure", "azimuth": 110, "elevation": 52, "size": 36, "roll": -20, "alpha": 0.35}
+  ],
+  "sun": {"size": 3.4, "color": "#e0f4ff", "glow": 28, "glow_alpha": 0.7},
+  "bodies": [
+    {"name": "zephyria", "texture": "px_zephyria", "anchor": "sky", "azimuth": 300, "elevation": 26, "size": 3.0,
+     "spin_period": 30000, "atmosphere": "#ffd0e0", "atmosphere_strength": 0.6, "ambient": 0.06},
+    {"name": "pelagia", "texture": "px_pelagia", "anchor": "orbit", "azimuth": 270, "period": 24000,
+     "phase": 0.36, "path_tilt": 10, "size": 1.6, "atmosphere": "#9cf6ff", "atmosphere_strength": 0.7, "ambient": 0.1}
+  ],
+  "meteors": {"per_minute": 1.0, "shower_every_days": 9, "shower_factor": 8, "color": "#c8fff0"},
+  "aurora": {"chance": 1.0, "alpha": 0.75, "azimuth": 0, "spread": 220, "height": 40, "tint": "#5cffc0", "period_days": 1}
+}

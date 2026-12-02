@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:gossamer_glider"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian_glider.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian_glider.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:zephyria"
+}

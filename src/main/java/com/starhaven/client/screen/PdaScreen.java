@@ -80,6 +80,10 @@ public class PdaScreen extends Screen {
                 b -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.PanelAction(
                     com.starhaven.space.Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")))
             .bounds(left + W - 66, top + 4, 60, 14).build());
+        // Stage 6D: the galaxy map (stars, charted routes, places, stations and pads); Esc comes back here
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("pda.starhaven.galaxy_button"),
+                b -> com.starhaven.client.galaxy.GalaxyClient.open(this))
+            .bounds(left + W - 174, top + 4, 50, 14).build());   // left of the audio settings button
     }
 
     private List<Entry> entries() {

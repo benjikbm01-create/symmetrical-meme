@@ -27,6 +27,7 @@
     "starhaven:oxygen_pipe",
     "starhaven:oxygen_storage_tank",
     "starhaven:large_oxygen_storage_tank",
-    "starhaven:regolith_processor"
+    "starhaven:regolith_processor",
+    "starhaven:ship_oxygen_tap"
   ]
 }

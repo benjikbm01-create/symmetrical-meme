@@ -59,6 +59,9 @@ public final class Discoveries {
             case "neridia" -> com.starhaven.halcyon.HalcyonItems.BRINEBLOOM;
             case "aetheris" -> com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL;
             case "vulkar" -> com.starhaven.halcyon.HalcyonItems.EMBERBLOOM;
+            case "zephyria" -> com.starhaven.elysian.ElysianItems.GOSSAMER_PUFF;
+            case "aurora" -> com.starhaven.elysian.ElysianItems.LUMEN_FERN;
+            case "pelagia" -> com.starhaven.elysian.ElysianItems.SUNFROND;
             // Stage 6F: Obsidian
             case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianScience.creatureIcon(sp.planet());
             default -> ModItems.OCEAN_SAMPLES;
@@ -67,9 +70,10 @@ public final class Discoveries {
 
     public static final List<Discovery> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(IRON, COPPER, COAL,
         REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE, WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE,
-        MARS_ICE, FERRIC_CLAY), java.util.stream.Stream.concat(CREATURES.stream(),
+        MARS_ICE, FERRIC_CLAY), java.util.stream.Stream.of(com.starhaven.elysian.ElysianDiscoveries.ALL.stream(),
+        CREATURES.stream(),
         // Stage 6F: Obsidian scan targets
-        com.starhaven.obsidian.ObsidianScience.DISCOVERIES.stream())).toList();
+        com.starhaven.obsidian.ObsidianScience.DISCOVERIES.stream()).flatMap(x -> x)).toList();
 
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {

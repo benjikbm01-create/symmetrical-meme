@@ -93,23 +93,16 @@ vec3 inverseToneCurve(vec3 y) {
 vec3 encodeScene(vec3 lin) { return pow(max(lin, 0.0), vec3(1.0 / 2.2)); }
 vec3 decodeScene(vec3 enc) { return pow(max(enc, 0.0), vec3(2.2)); }
 
-// Finished display colours (Starhaven's celestial renderer, the vanilla sky, outlines and overlays) -> encoded scene
-// value that the final pass turns back into the same display colour. Below the knee (display 0.79) this is a plain
-// scale, so blending of sky layers stays exact; above it the tone curve is undone per channel but limited, because sky
-// layers are drawn with alpha and additive blending and a full inverse would turn pale texels (one channel at 1.0)
-// into wildly saturated HDR values. CELESTIAL_GLOW lets the brightest points feed the bloom.
-vec3 displayToScene(vec3 display) {
+// Finished display colours (outlines, overlays, vanilla clouds, fog colours) -> encoded scene value that the final
+// pass turns back into (almost) the same display colour. Below the knee (display 0.79) this is a plain scale, so
+// blending stays exact; above it the tone curve is undone per channel, limited to `ceiling` times the input (a full
+// inverse would turn pale texels into wildly saturated HDR values). Sky geometry uses ceiling 1.0 (a plain scale):
+// the final pass shows sky pixels without the tone curve.
+vec3 displayToScene(vec3 display, float ceiling) {
     vec3 lin = toLinear(display);
-    return encodeScene(min(inverseToneCurve(lin), vec3(1.3)) / sceneExposure());
+    return encodeScene(min(inverseToneCurve(lin), lin * ceiling) / sceneExposure());
 }
-vec3 skyToScene(vec3 display) {
-    vec3 enc = displayToScene(display);
-#if CELESTIAL_EFFECTS == 1
-    float hot = smoothstep(0.88, 1.0, max(display.r, max(display.g, display.b)));
-    enc *= 1.0 + hot * 0.25 * CELESTIAL_GLOW;
-#endif
-    return enc;
-}
+vec3 displayToScene(vec3 display) { return displayToScene(display, 1.6); }
 
 // --- the vanilla overworld sky, redrawn as a smooth gradient (display colours) ------------------------------------
 // Used by the sky pass and as the colour distant overworld terrain fades into, so far hills melt into the sky.

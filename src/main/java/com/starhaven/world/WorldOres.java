@@ -90,6 +90,13 @@ public final class WorldOres {
         ore("aetheris", "aetheris", Mineral.DIAMOND, HalcyonBlocks.SKYSTONE);
         ore("vulkar", "vulkar", Mineral.GOLD, HalcyonBlocks.VULKAR_BASALT);
         ore("vulkar", "vulkar", Mineral.REDSTONE, HalcyonBlocks.VULKAR_BASALT);
+        // Stage 6E: the Elysian worlds
+        ore("zephyria", "zephyria", Mineral.COAL, com.starhaven.elysian.ElysianBlocks.ZEPHYR_STONE);
+        ore("zephyria", "zephyria", Mineral.COPPER, com.starhaven.elysian.ElysianBlocks.ZEPHYR_STONE);
+        ore("aurora", "aurora", Mineral.EMERALD, com.starhaven.elysian.ElysianBlocks.AURORA_STONE);
+        ore("aurora", "aurora", Mineral.LAPIS, com.starhaven.elysian.ElysianBlocks.AURORA_STONE);
+        ore("pelagia", "pelagia", Mineral.COPPER, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
+        ore("pelagia", "pelagia", Mineral.GOLD, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
         // ---- Stage 6F: the Obsidian system (tab "starhaven:obsidian") ----
         ore("ferrus", "ferrus", Mineral.IRON, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
         ore("ferrus", "ferrus", Mineral.COPPER, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
@@ -128,7 +135,7 @@ public final class WorldOres {
     }
 
     /** Star systems with their own creative tab (each registers it as {@code starhaven:<system>}). */
-    private static final java.util.Set<String> OWN_TABS = java.util.Set.of("halcyon", "obsidian");
+    private static final java.util.Set<String> OWN_TABS = java.util.Set.of("halcyon", "elysian", "obsidian");
 
     /** Registers the creative tab entries (each ore beside its host stone). Called once, after the systems' content. */
     public static void init() {

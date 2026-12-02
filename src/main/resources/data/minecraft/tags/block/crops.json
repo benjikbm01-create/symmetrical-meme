@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "starhaven:sunpod_crop",
-    "starhaven:threadleaf_crop"
+    "starhaven:threadleaf_crop",
+    "starhaven:gossamer_crop",
+    "starhaven:vitalis_crop",
+    "starhaven:sweetglow_crop"
   ]
 }

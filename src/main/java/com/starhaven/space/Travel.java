@@ -117,18 +117,27 @@ public final class Travel {
                 out.add(option(ship, Destination.surface(p), Kind.SURFACE, p.displayName(), p, -1, null));
             }
         }
+        Dock home = ship.dockedAt() >= 0 ? data.dock(ship.dockedAt()) : null;
         for (Dock d : data.docks()) {
             if (d.id == ship.dockedAt()) continue;
             // Stage 5: private pads stay private (not even listed for others); crew pads show for the crew
             if (ship.pilot() != null && !d.allows(ship.pilot())) continue;
-            Planet p = Planets.of(d.dimension).orElse(null);
+            // Stage 6: a hangar bay is wherever its ship is parked (not listed while the ship travels, nor from inside it)
+            Planet p = com.starhaven.odyssey.Odysseys.placeOf(server, d);
             if (p == null) continue;
+            if (d.vessel >= 0 && (!ship.stats().ship().shuttle() || home != null && home.vessel == d.vessel)) continue;
             Station s = d.station >= 0 ? data.station(d.station) : null;
-            Component name = s != null ? Component.literal(s.name + " — " + d.name) : Component.literal(d.name);
+            VesselRecord carrier = d.vessel >= 0 ? data.vessel(d.vessel) : null;
+            Component name = carrier != null ? com.starhaven.odyssey.Odysseys.bayName(carrier, d)
+                : s != null ? Component.literal(s.name + " — " + d.name) : Component.literal(d.name);
             Component problem = null;
             ServerLevel level = server.getLevel(d.dimension);
             if (level != null && level.isLoaded(d.pos) && !Docks.padClear(level, d, ship.stats().ship(), null)) {
                 problem = Component.translatable("nav.starhaven.pad_busy");
+            }
+            var bay = carrier != null ? com.starhaven.odyssey.Odysseys.bayLayout(d.bay) : null;
+            if (problem == null && bay != null && ship.stats().ship().width > bay.maxWidth()) {
+                problem = Component.translatable("odyssey.starhaven.bay_too_small", ship.stats().ship().displayName(), bay.maxWidth());
             }
             out.add(option(ship, Destination.dock(d, p), Kind.DOCK, name, p, d.fuelSeen, problem));
         }
@@ -138,7 +147,7 @@ public final class Travel {
                 out.add(option(ship, Destination.station(p), Kind.NEW_STATION,
                     Component.translatable("nav.starhaven.new_station", p.displayName()), p, -1, null));
             } else if (data.stations().stream().noneMatch(s -> s.orbit.equals(p.id()))) {
-                Component why = ship.stats().ship() == ShipClass.WAYFARER ? Component.translatable("nav.starhaven.found_with_shuttle")
+                Component why = !ship.stats().ship().shuttle() ? Component.translatable("nav.starhaven.found_with_shuttle")
                     : Component.translatable("nav.starhaven.needs_kit");
                 out.add(new Option(Destination.surface(p), Kind.NO_STATION, p.displayName(), p.id(), -1, ticks(ship.here(), p, ship.stats()),
                     Planets.distanceKm(ship.here(), p), -1, why));
@@ -151,7 +160,7 @@ public final class Travel {
         int cost = fuelCost(ship.stats(), ship.here(), p);
         if (problem == null) problem = routeProblem(ship, p, kind, cost);
         if (problem == null) problem = shipProblem(ship, cost);
-        if (problem == null && kind == Kind.NEW_STATION && ship.stats().ship() == ShipClass.WAYFARER) {
+        if (problem == null && kind == Kind.NEW_STATION && !ship.stats().ship().shuttle()) {
             problem = Component.translatable("nav.starhaven.found_with_shuttle");
         }
         return new Option(dest, kind, name, p.id(), cost, ticks(ship.here(), p, ship.stats()), Planets.distanceKm(ship.here(), p), depot, problem);
@@ -168,7 +177,7 @@ public final class Travel {
      * </ul>
      */
     @Nullable
-    private static Component routeProblem(Ship ship, Planet p, Kind kind, int cost) {
+    public static Component routeProblem(Ship ship, Planet p, Kind kind, int cost) {
         boolean leaving = !p.system().equals(ship.here().system());
         boolean deepSpace = leaving && !(p.system().equals("earth") && ship.here().system().equals("earth"));
         if (deepSpace && !ship.deepSpace()) {
@@ -207,7 +216,7 @@ public final class Travel {
     }
 
     @Nullable
-    private static Component shipProblem(Ship ship, int cost) {
+    public static Component shipProblem(Ship ship, int cost) {
         if (ship.condition() < MIN_CONDITION) return Component.translatable("nav.starhaven.hull_critical", ship.condition());
         if (ship.fuel() < cost) return Component.translatable("nav.starhaven.need_fuel", cost - ship.fuel());
         return null;
@@ -245,6 +254,27 @@ public final class Travel {
         }
         if (dest.dock() >= 0) {
             Dock dock = data.dock(dest.dock());
+            if (dock != null && dock.vessel >= 0) {
+                // Stage 6: a hangar bay - only while its ship is parked in this orbit; a busy bay: another bay of the
+                // same ship; otherwise the ordinary orbit fallbacks below (never onto a ship that has left)
+                Planet at = com.starhaven.odyssey.Odysseys.placeOf(server, dock);
+                ServerLevel dl = server.getLevel(dock.dimension);
+                if (at != null && at.equals(planet) && dl != null) {
+                    VesselRecord carrier = data.vessel(dock.vessel);
+                    java.util.List<Dock> bays = new java.util.ArrayList<>(com.starhaven.odyssey.Odysseys.bays(server, carrier));
+                    bays.remove(dock);
+                    bays.add(0, dock);
+                    for (Dock b : bays) {
+                        var layout = com.starhaven.odyssey.Odysseys.bayLayout(b.bay);
+                        if (layout != null && ship.width > layout.maxWidth()) continue;
+                        if (Docks.padClear(dl, b, ship, self)) {
+                            return new Arrival(dl, Docks.park(b.pos, b.facing, ship), Docks.parkYaw(b.facing), b.id,
+                                b == dock ? null : Component.translatable("message.starhaven.diverted_dock", com.starhaven.odyssey.Odysseys.bayName(carrier, b)));
+                        }
+                    }
+                }
+                dock = null;   // fall back to the orbit's own docks or the surface below
+            }
             if (dock != null) {
                 ServerLevel dl = server.getLevel(dock.dimension);
                 if (dl != null && Docks.padClear(dl, dock, ship, self)) {
@@ -262,7 +292,7 @@ public final class Travel {
             }
             // Dock gone or blocked: another free dock of the same orbit, else open ground.
             for (Dock d : data.docks()) {
-                if (!d.dimension.equals(planet.dimension())) continue;
+                if (!d.dimension.equals(planet.dimension()) || d.vessel >= 0) continue;
                 ServerLevel dl = server.getLevel(d.dimension);
                 if (dl != null && Docks.padClear(dl, d, ship, self)) {
                     return new Arrival(dl, Docks.park(d.pos, d.facing, ship), Docks.parkYaw(d.facing), d.id,

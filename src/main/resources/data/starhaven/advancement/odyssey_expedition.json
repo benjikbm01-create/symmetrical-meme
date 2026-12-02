@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:life_support_module"
+    },
+    "title": {
+      "translate": "advancements.starhaven.odyssey_expedition.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.odyssey_expedition.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:odyssey_first_voyage"
+}

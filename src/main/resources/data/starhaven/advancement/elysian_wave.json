@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:wave_generator"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian_wave.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian_wave.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:pelagia"
+}

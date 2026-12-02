@@ -2,6 +2,12 @@
   "replace": false,
   "values": [
     "starhaven:parasol_cap",
+    "starhaven:plume_leaves",
+    "starhaven:glowwood_leaves",
+    "starhaven:duskbloom_leaves",
+    "starhaven:spiralpalm_fronds",
+    "starhaven:biolume_lamp",
+    "starhaven:glowcap",
     "starhaven:rustcap",
     "starhaven:pyre_cap",
     "starhaven:metal_lichen"

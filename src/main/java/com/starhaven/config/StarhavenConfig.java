@@ -45,6 +45,10 @@ public final class StarhavenConfig {
     public static final Entry CAPSTONE_TIME_PERCENT = entry("capstone.time_percent", 100, "Capstone project durations in percent (100 = relay 10 min, route 20 min).");
     public static final Entry CONDOR = entry("oxygen.ship.condor", 14400, "Condor dropship reservoir (six people for 40 min, or one for 4 h).");
     public static final Entry WAYFARER = entry("oxygen.ship.wayfarer", 10800, "Wayfarer (large ship) reservoir (180 min).");
+    /** Stage 6: the Odyssey flagship's breathing-air reservoir and its yard's build period. */
+    public static final Entry ODYSSEY = entry("oxygen.ship.odyssey", 86400, "Odyssey flagship reservoir (24 person-hours: eight people for 3 h).");
+    public static final Entry ODYSSEY_BUILD_SECONDS = entry("odyssey.build_seconds", 1200,
+        "Flagship Yard build period once every stage is delivered (seconds; counts only while a player is within 64 blocks).");
     public static final Entry LONG_RANGE = entry("oxygen.ship.long_range", 10800, "Long-range spacecraft reservoir (180 min).");
     // --- infrastructure
     public static final Entry GENERATOR_RATE = entry("oxygen.generator.per_second", 20, "O₂ an Oxygen Generator makes per second while running.");

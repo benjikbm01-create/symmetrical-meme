@@ -809,4 +809,10 @@ OLD_TRACKS = ['regolith', 'earthrise', 'low_orbit', 'station_lights', 'wayfarer'
 
 
 def all_tracks():
-    return OLD_TRACKS + list(MUSIC5)
+    """Every track of every stage (Stage 6's come from stage6_music.py when it is present)."""
+    try:
+        import stage6_music
+        later = list(stage6_music.MUSIC6)
+    except ImportError:
+        later = []
+    return OLD_TRACKS + list(MUSIC5) + later

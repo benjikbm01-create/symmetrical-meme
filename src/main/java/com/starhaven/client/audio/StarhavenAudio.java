@@ -37,6 +37,7 @@ public final class StarhavenAudio {
             AudioLog.log("left the world: all Starhaven sounds stopped");
             stopWorldSounds();
             MusicDirector.reset();
+            DriveSounds.reset();
             AudioMixer.reset();
             lastLevel = null;
         }));
@@ -49,7 +50,8 @@ public final class StarhavenAudio {
             }
             String n = screen.getClass().getSimpleName();
             if (n.equals("NavigationScreen") || n.equals("CockpitScreen")) {
-                Sfx.play(Sfx.head(ModSounds.SHIP_NAV_BEEP, SoundSource.NEUTRAL, 0.5f, 1f));
+                Sfx.play(Sfx.head(AudioHooks.aboardOdyssey() ? ModSounds.ODYSSEY_NAV_BEEP : ModSounds.SHIP_NAV_BEEP,
+                    SoundSource.NEUTRAL, 0.5f, 1f));
             }
         });
     }
@@ -69,7 +71,10 @@ public final class StarhavenAudio {
         boolean dead = !mc.player.isAlive();
         if (dead != wasDead) {
             AudioLog.log(dead ? "death: world sounds stopped" : "respawned");
-            if (dead) stopWorldSounds();
+            if (dead) {
+                stopWorldSounds();
+                DriveSounds.stop();
+            }
             wasDead = dead;
         }
         if (!dead) {
@@ -77,8 +82,10 @@ public final class StarhavenAudio {
                 BreathingSounds.tick(mc);
                 OxygenCues.tick(mc);
                 Ambience.tick(mc);
+                OdysseyAcoustics.tick(mc);
             }
             VehicleSounds.tick(mc);
+            DriveSounds.tick(mc);
         }
         MusicDirector.tick(mc);
     }
@@ -89,5 +96,6 @@ public final class StarhavenAudio {
         OxygenCues.stopAll();
         VehicleSounds.stopAll();
         Ambience.stopAll();
+        OdysseyAcoustics.stopAll();
     }
 }

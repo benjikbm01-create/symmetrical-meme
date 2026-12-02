@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "starhaven:block/zephyria_copper_ore"
+  }
+}
