@@ -75,6 +75,49 @@ Production JAR on a dedicated server and the production client (no `prodClient*`
 multiplayer with two real clients; an interstellar journey aboard (the observation-lounge shots show the Earth → lunar orbit transit sky, not an interstellar one);
 a server stop in the middle of the ticked build (covered by the GameTest's design only, not on a real server).
 
+## Stage 6 workstream Journey sky (checkpoint, not a release) — 2026-12-02, this sandbox (4 cores and memory shared with other workstreams)
+
+### Build and GameTests
+- `./gradlew build --max-workers=2` → passed.
+- `./gradlew runGametest` (dedicated-server GameTests) → **112/112 passed**, including the two new
+  `JourneySkyGameTests`: `shuttleJourneySurvivesReload` (a shuttle saved mid-crossing reloads in `TRANSIT` and syncs
+  its place left `earth`, length 1200 and progress 300 to clients; a parked shuttle has no journey) and
+  `vesselJourneyOriginPersists` (a vessel record keeps `TransitFrom=saturn_orbit` and its progress through a save; a
+  record without the key, as from before Stage 6, reads as "unknown").
+
+### Real-client screenshots — `runJourneyshots` (dev client, Xvfb, software rendering, 1280×720)
+World: a copy of the Stage 5 self-test world (`build/selftest7h/world` → `build/journeyshots/saves/journey`), marker
+`journey-sky-shots`. Each journey is set up on the integrated server the way a save resumes one (a shuttle loaded
+mid-crossing in the transit lane, a Wayfarer record in `TRANSIT` with the camera player in its cabin); the harness sets
+the progress (10/50/90 %, and 97 % for the interstellar jump), the shuttle crossings are stretched to ≥ 2 min so the
+camera has time to settle (the sky depends only on the progress), and the server then runs the journey on from
+there. The client logged the derived look of every place in `Planets.ALL` (all 19 resolve to a real body texture:
+orbits to the body below in their own sky, e.g. `halcyon_orbit=viridia/px_viridia/58`; surfaces by body name, e.g.
+`mercury=px_mercury`, `asteroid_belt=px_asteroid` from the journey block) and the drawn sizes per shot:
+
+| Journey | 10 % | 50 % | 90 % |
+|---|---|---|---|
+| Skylark Earth → Moon (within a system) | Earth 54°, Moon 8.6° | 17° / 19° | Earth 8°, Moon 65° |
+| Skylark Earth → Earth orbit (same body) | Earth below 133° | 113° | 97° |
+| Skylark Earth orbit → Mars orbit (between planets) | Earth 25°, Mars 1.5° (point) | 4.3° / 4.8° | Earth 1.4° (point), Mars 30° |
+| Wayfarer Saturn orbit → Halcyon orbit (between stars) | Saturn 5° with rings, Viridia invisible | both points fading, streaks | Saturn gone, Viridia 6.4° (97 %: 20°) |
+
+21 of the shots are in `docs/screenshots/stage6_journey_sky/` (`contact_sheet.png` shows them all). Looked at and
+iterated three times: the first set had the place left too low for a vessel's side windows (they sit one block above
+a standing eye) and the destination sinking under the bridge window near the end; the second showed the Earth's pole
+(white) from just above the surface and the arriving Halcyon world as a thin crescent. Fixed with the starboard-quarter
+placement, size-weighted settling, the body tip and the separate arrival light.
+
+### Not tested / known gaps
+- The Odyssey: its interior on this branch is still the O-sys stub (no observation lounge), so no shots from inside
+  it; it uses exactly the same path as the Wayfarer (`VesselStatus` from/to/elapsed/total, bow to the north).
+- A real reconnect or server restart mid-journey with a client watching: covered by the reload GameTests and by the
+  screenshot harness (which loads journeys the way a save resumes them), not by restarting a server under a client.
+- Sodium/Iris (`prodClientCompat`) not run for this change; the journey sky uses the same draw calls as every other sky.
+- The shuttle's side canopy shows mostly hull from the seat, so its "looking back" views are third-person.
+- First run attempts were killed by the kernel's out-of-memory killer (shared cgroup); the client now runs with
+  `-Xmx1280m` and a small Gradle daemon.
+
 ## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
 - **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:
   effects ≈ 1 min, ten tracks ≈ 9 min) → STAGE 6 VERIFY OK and the shared check VERIFY OK (all 216 effect files and
