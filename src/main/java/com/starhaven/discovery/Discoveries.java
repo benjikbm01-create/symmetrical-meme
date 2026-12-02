@@ -62,6 +62,8 @@ public final class Discoveries {
             case "zephyria" -> com.starhaven.elysian.ElysianItems.GOSSAMER_PUFF;
             case "aurora" -> com.starhaven.elysian.ElysianItems.LUMEN_FERN;
             case "pelagia" -> com.starhaven.elysian.ElysianItems.SUNFROND;
+            // Stage 6F: Obsidian
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianScience.creatureIcon(sp.planet());
             // Stage 6G: Nyx
             case "noctis" -> com.starhaven.nyx.NyxItems.DUSKFERN;
             case "glacius" -> com.starhaven.nyx.NyxItems.CRYO_CRYSTAL;
@@ -73,7 +75,11 @@ public final class Discoveries {
     public static final List<Discovery> ALL = java.util.stream.Stream.concat(java.util.stream.Stream.of(IRON, COPPER, COAL,
         REGOLITH, ROCK, ILMENITE, LUNAR_ICE, ANORTHOSITE, WRECKAGE, TERMINAL, MARS_REGOLITH, SEDIMENT, VOLCANIC, HEMATITE,
         MARS_ICE, FERRIC_CLAY), java.util.stream.Stream.of(com.starhaven.elysian.ElysianDiscoveries.ALL.stream(),
-        com.starhaven.nyx.NyxContent.DISCOVERIES.stream(), CREATURES.stream()).flatMap(x -> x)).toList();
+        CREATURES.stream(),
+        // Stage 6F: Obsidian scan targets
+        com.starhaven.obsidian.ObsidianScience.DISCOVERIES.stream(),
+        // Stage 6G: Nyx scan targets
+        com.starhaven.nyx.NyxContent.DISCOVERIES.stream()).flatMap(x -> x)).toList();
 
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {

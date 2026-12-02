@@ -97,6 +97,15 @@ public final class WorldOres {
         ore("aurora", "aurora", Mineral.LAPIS, com.starhaven.elysian.ElysianBlocks.AURORA_STONE);
         ore("pelagia", "pelagia", Mineral.COPPER, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
         ore("pelagia", "pelagia", Mineral.GOLD, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
+        // ---- Stage 6F: the Obsidian system (tab "starhaven:obsidian") ----
+        ore("ferrus", "ferrus", Mineral.IRON, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("ferrus", "ferrus", Mineral.COPPER, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("ferrus", "ferrus", Mineral.GOLD, com.starhaven.obsidian.ObsidianBlocks.FERRUS_ROCK);
+        ore("tempest", "tempest", Mineral.REDSTONE, com.starhaven.obsidian.ObsidianBlocks.TEMPEST_STONE);
+        ore("tempest", "tempest", Mineral.COPPER, com.starhaven.obsidian.ObsidianBlocks.TEMPEST_STONE);
+        ore("infernum", "infernum", Mineral.GOLD, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
+        ore("infernum", "infernum", Mineral.DIAMOND, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
+        ore("infernum", "infernum", Mineral.REDSTONE, com.starhaven.obsidian.ObsidianBlocks.INFERNUM_BASALT);
         // Stage 6G: Nyx (creative tab starhaven:nyx, see NyxContent)
         ore("noctis", "noctis", Mineral.LAPIS, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
         ore("noctis", "noctis", Mineral.COAL, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
@@ -122,9 +131,22 @@ public final class WorldOres {
         ALL.add(new Ore(world, id, mineral, host, block, item, halcyon));
     }
 
-    /** Registers the creative tab entries (each ore beside its host stone). Called once, after the Halcyon content. */
+    /**
+     * The creative tab of an ore: the tab named after its star system when that system has one (Halcyon; Stage 6:
+     * Obsidian...), otherwise the main tab.
+     */
+    public static String tab(Ore ore) {
+        if (ore.halcyon()) return "halcyon";
+        String system = Planets.byId(ore.world()).map(Planet::system).orElse("");
+        return OWN_TABS.contains(system) ? system : "main";
+    }
+
+    /** Star systems with their own creative tab (each registers it as {@code starhaven:<system>}). */
+    private static final java.util.Set<String> OWN_TABS = java.util.Set.of("halcyon", "elysian", "obsidian", "nyx");   // Stage 6G: + nyx
+
+    /** Registers the creative tab entries (each ore beside its host stone). Called once, after the systems' content. */
     public static void init() {
-        for (String name : new String[] {"main", "halcyon", "elysian", "nyx"}) {
+        for (String name : java.util.stream.Stream.concat(java.util.stream.Stream.of("main"), OWN_TABS.stream()).toList()) {
             ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Starhaven.id(name));
             ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
                 for (int i = ORES.size() - 1; i >= 0; i--) {      // backwards: each world's ores stay in table order
@@ -133,14 +155,6 @@ public final class WorldOres {
                 }
             });
         }
-    }
-
-    /** The creative tab an ore is listed in, beside its host: Sol worlds "main", then each star system's own tab. */
-    public static String tab(Ore ore) {
-        if (ore.halcyon()) return "halcyon";
-        String host = BuiltInRegistries.BLOCK.getKey(ore.host()).getPath();
-        if (host.matches("noctis_stone|glacius_rock|umbra_stone")) return "nyx";      // Stage 6G
-        return host.matches("zephyr_stone|aurora_stone|pelagia_tuff") ? "elysian" : "main";
     }
 
     public static List<Ore> of(String world) {

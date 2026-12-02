@@ -14,9 +14,14 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The Odyssey's fit-out (workstream O-sys): once the interior build has left every {@link OdysseyLayout} anchor as
- * air, this places the functional blocks there and registers the hangar bays as docks linked to the ship. Installed
- * as {@link OdysseyInterior#FITOUT} at start-up. Deck-map terminals are the interior build's (O-art), not placed here.
+ * The Odyssey's fit-out (workstream O-sys): once the interior build has left the functional {@link OdysseyLayout}
+ * anchors as air, this places the functional blocks there and registers the hangar bays as docks linked to the ship.
+ * Installed as {@link OdysseyInterior#FITOUT} at start-up.
+ * <p>
+ * Exactly these anchors are filled here: HELM, NAV_TABLE, COMMS, ENGINEERING, LIFE_SUPPORT, REACTOR, LAB, MEDICAL,
+ * every POWER_TAP and OXYGEN_TAP, the bay ports and the berth plaques. The interior build (O-art) already places the
+ * hatches (AIRLOCKS), deck-map terminals, status displays, vehicle charging pads, berth bunks and lockers, so they are
+ * never placed twice. An anchor's facing is the side the block's front shows.
  */
 public final class OdysseyFitout {
 
@@ -27,7 +32,8 @@ public final class OdysseyFitout {
     }
 
     public static void fit(ServerLevel level, BlockPos origin) {
-        VesselRecord v = SpaceData.get(level.getServer()).vesselByCell(VesselRecord.cellOf(origin));
+        SpaceData data = SpaceData.get(level.getServer());
+        VesselRecord v = data.vesselByCell(VesselRecord.cellOf(origin));
         place(level, origin, OdysseyLayout.HELM, ModBlocks.HELM_CONSOLE);
         place(level, origin, OdysseyLayout.NAV_TABLE, OdysseyBlocks.NAV_TABLE);
         place(level, origin, OdysseyLayout.COMMS, OdysseyBlocks.COMMS_CONSOLE);
@@ -36,21 +42,16 @@ public final class OdysseyFitout {
         place(level, origin, OdysseyLayout.REACTOR, OdysseyBlocks.REACTOR);
         place(level, origin, OdysseyLayout.LAB, ModBlocks.RESEARCH_STATION);
         place(level, origin, OdysseyLayout.MEDICAL, OdysseyBlocks.MEDICAL_STATION);
-        for (OdysseyLayout.Anchor a : OdysseyLayout.AIRLOCKS) place(level, origin, a, ModBlocks.VESSEL_HATCH);
         for (OdysseyLayout.Anchor a : OdysseyLayout.POWER_TAPS) place(level, origin, a, OdysseyBlocks.POWER_TAP);
         for (OdysseyLayout.Anchor a : OdysseyLayout.OXYGEN_TAPS) place(level, origin, a, OdysseyBlocks.OXYGEN_TAP);
-        for (OdysseyLayout.Anchor a : OdysseyLayout.STATUS_DISPLAYS) place(level, origin, a, ModBlocks.STATUS_DISPLAY);
-        for (OdysseyLayout.Anchor a : OdysseyLayout.VEHICLE_PADS) place(level, origin, a, ModBlocks.VEHICLE_CHARGING_PAD);
-        for (OdysseyLayout.Berth b : OdysseyLayout.BERTHS) {
-            place(level, origin, b.bunk(), ModBlocks.BUNK);
-            place(level, origin, b.locker(), ModBlocks.LOCKER);
-            place(level, origin, b.plaque(), OdysseyBlocks.BERTH_PLAQUE);
-        }
+        for (OdysseyLayout.Berth b : OdysseyLayout.BERTHS) place(level, origin, b.plaque(), OdysseyBlocks.BERTH_PLAQUE);
         for (OdysseyLayout.Bay b : OdysseyLayout.BAYS) {
             BlockPos port = place(level, origin, b.port(), ModBlocks.DOCKING_PORT);
             if (v == null) continue;
-            SpaceData data = SpaceData.get(level.getServer());
-            Dock d = data.addDock("Bay " + b.number(), level.dimension(), port, b.port().facing(), -1);
+            // a build restarted after a stop calls the fit-out again: keep one dock per bay
+            Dock d = null;
+            for (Dock existing : Odysseys.bays(level.getServer(), v)) if (existing.bay == b.number()) d = existing;
+            if (d == null) d = data.addDock("Bay " + b.number(), level.dimension(), port, b.port().facing(), -1);
             d.vessel = v.id;
             d.bay = b.number();
             d.ownerName = v.names.getOrDefault(v.owner, "");

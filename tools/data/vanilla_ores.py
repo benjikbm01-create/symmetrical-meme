@@ -2,7 +2,7 @@
 (generate_mars_data.py, generate_stage4_worlds.py, generate_stage5_worlds.py), by generate_ore_data.py (blocks'
 loot, tags, recipes, text and the Moon's features) and by tools/art/generate_textures_ores.py (textures).
 
-Each world has one or two ore blocks set in its own host stone that drop the ordinary vanilla item. Ids are
+Each world has one to three ore blocks (three only on the industrial worlds Ferrus and Infernum) set in its own host stone that drop the ordinary vanilla item. Ids are
 <prefix>_<mineral>_ore and are a contract (never rename). The Java side (com.starhaven.world.WorldOres) lists the
 same ids in the same order; GameTest OreGameTests checks that both agree with the datapack.
 
@@ -51,6 +51,15 @@ WORLDS = {
     'zephyria': ('zephyria', 'Zephyria', 'zephyr_stone', [('coal', 17, 14, -20, 170), ('copper', 10, 16, -40, 160)]),
     'aurora': ('aurora', 'Aurora', 'aurora_stone', [('emerald', 3, 8, -16, 140), ('lapis', 7, 4, -60, 48)]),
     'pelagia': ('pelagia', 'Pelagia', 'pelagia_tuff', [('copper', 10, 12, -60, 70), ('gold', 9, 4, -60, 60)]),
+    # ---- Stage 6F: the Obsidian system (industrial worlds: richer veins than anywhere at home) ----
+    # Ferrus, the metallic world: iron everywhere (the most of any world), copper, and gold deep in the caverns
+    'ferrus': ('ferrus', 'Ferrus', 'ferrus_rock', [('iron', 10, 22, -60, 140), ('copper', 10, 14, -40, 110),
+                                                   ('gold', 9, 6, -60, 30)]),
+    # Tempest, the storm world: redstone in quantity (the conductive crust), and copper
+    'tempest': ('tempest', 'Tempest', 'tempest_stone', [('redstone', 8, 12, -60, 60), ('copper', 10, 14, -40, 100)]),
+    # Infernum, the furnace world: gold, diamonds (deep, near the magma) and redstone
+    'infernum': ('infernum', 'Infernum', 'infernum_basalt', [('gold', 9, 6, -60, 60), ('diamond', 5, 6, -60, 0),
+                                                            ('redstone', 8, 7, -60, 30)]),
     # ---- Stage 6G: Nyx (generate_stage6_nyx_worlds.py). Noctis: a forest world rich in coal, lapis in the deep rock;
     # Glacius: iron under the ice (the rock begins below y 30), rare emerald deep down; Umbra: diamonds and redstone in
     # the dark stone, diamond rarer than in the asteroid belt.
@@ -63,12 +72,14 @@ WORLDS = {
 BELT_HOSTS = {'diamond': 'asteroid_rock', 'gold': 'metallic_asteroid'}
 
 # texture used as the background of each host (vulkar_basalt has separate top/side faces)
-HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side'}
+HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side', 'infernum_basalt': 'infernum_basalt_side'}
 
 # Halcyon worlds (their ores go into the Halcyon creative tab)
 HALCYON = {'viridia', 'neridia', 'aetheris', 'vulkar'}
 # Elysian worlds (their ores go into the Elysian creative tab)
 ELYSIAN = {'zephyria', 'aurora', 'pelagia'}
+# Obsidian worlds (Stage 6F: their ores go into the Obsidian creative tab)
+OBSIDIAN = {'ferrus', 'tempest', 'infernum'}
 # Stage 6G: Nyx worlds (their ores go into the Nyx creative tab)
 NYX = {'noctis', 'glacius', 'umbra'}
 

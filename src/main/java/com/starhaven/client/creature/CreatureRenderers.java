@@ -85,13 +85,12 @@ public final class CreatureRenderers {
         return new ModelLayerLocation(Starhaven.id("creature/" + sp.id()), "main");
     }
 
-    private static void register(Species sp, Supplier<LayerDefinition> mesh, Function<ModelPart, CreatureModel.Animator> animator,
+    public static void register(Species sp, Supplier<LayerDefinition> mesh, Function<ModelPart, CreatureModel.Animator> animator,
                                  float center, float pitchFactor, float sizeSpread, float shadow, boolean translucent,
                                  List<String[]> lanterns) {
         register(new Spec(sp, layer(sp), animator, center, pitchFactor, sizeSpread, shadow, translucent, lanterns, 0, 0, 0), mesh);
     }
 
-    /** Public for the Stage 6 star systems, which register their own species' meshes and animators. */
     public static void register(Spec spec, Supplier<LayerDefinition> mesh) {
         EntityModelLayerRegistry.registerModelLayer(spec.layer(), mesh::get);
         EntityRendererRegistry.register(Creatures.type(spec.species()), ctx -> new CreatureRenderer(ctx, spec));

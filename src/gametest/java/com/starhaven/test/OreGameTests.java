@@ -71,6 +71,9 @@ public final class OreGameTests implements FabricGameTest {
         // Stage 6E: Elysian
         "zephyria_coal_ore", "zephyria_copper_ore", "aurora_emerald_ore", "aurora_lapis_ore", "pelagia_copper_ore",
         "pelagia_gold_ore",
+        // Stage 6F: Obsidian
+        "ferrus_iron_ore", "ferrus_copper_ore", "ferrus_gold_ore", "tempest_redstone_ore", "tempest_copper_ore",
+        "infernum_gold_ore", "infernum_diamond_ore", "infernum_redstone_ore",
         // Stage 6G: Nyx
         "noctis_lapis_ore", "noctis_coal_ore", "glacius_iron_ore", "glacius_emerald_ore", "umbra_diamond_ore", "umbra_redstone_ore");
 
@@ -91,6 +94,10 @@ public final class OreGameTests implements FabricGameTest {
         Map.entry("zephyria", List.of("zephyria_highmeadows", "zephyria_cascade_vales", "zephyria_cloudveil")),
         Map.entry("aurora", List.of("aurora_glowwood", "aurora_prism_meadows", "aurora_mistvales")),
         Map.entry("pelagia", List.of("pelagia_isles", "pelagia_shallows", "pelagia_deep")),
+        // Stage 6F: Obsidian
+        Map.entry("ferrus", List.of("ferrus_rust_dunes", "ferrus_iron_mountains", "ferrus_dark_plains")),
+        Map.entry("tempest", List.of("tempest_storm_plains", "tempest_highlands", "tempest_valleys")),
+        Map.entry("infernum", List.of("infernum_volcanic_peaks", "infernum_fissure_fields", "infernum_ash_basins")),
         // Stage 6G: Nyx
         Map.entry("noctis", List.of("noctis_gloomwood", "noctis_lumen_valley", "noctis_fungal_reach")),
         Map.entry("glacius", List.of("glacius_frozen_plains", "glacius_ice_peaks", "glacius_geothermal_vale")),
@@ -237,6 +244,10 @@ public final class OreGameTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateZephyria(GameTestHelper h) { world(h, "zephyria"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAurora(GameTestHelper h) { world(h, "aurora"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGeneratePelagia(GameTestHelper h) { world(h, "pelagia"); }
+    // Stage 6F: Obsidian
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateFerrus(GameTestHelper h) { world(h, "ferrus"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateTempest(GameTestHelper h) { world(h, "tempest"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateInfernum(GameTestHelper h) { world(h, "infernum"); }
     // Stage 6G: Nyx
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateNoctis(GameTestHelper h) { world(h, "noctis"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateGlacius(GameTestHelper h) { world(h, "glacius"); }
@@ -248,7 +259,8 @@ public final class OreGameTests implements FabricGameTest {
         var placedReg = access.registryOrThrow(Registries.PLACED_FEATURE);
         var biomeReg = access.registryOrThrow(Registries.BIOME);
         List<Ore> ores = WorldOres.of(world);
-        check(!ores.isEmpty() && ores.size() <= 2, world + ": one or two ores (" + ores.size() + ")");
+        check(!ores.isEmpty() && ores.size() <= (world.equals("infernum") || world.equals("ferrus") ? 3 : 2),
+            world + ": one or two ores, three on the industrial worlds Ferrus and Infernum (" + ores.size() + ")");
         DensityFunction fd = density(h, world);
         int step = GenerationStep.Decoration.UNDERGROUND_ORES.ordinal();
         StringBuilder log = new StringBuilder(world + ":");

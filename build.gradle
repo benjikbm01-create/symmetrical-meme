@@ -153,6 +153,27 @@ loom {
             runDir 'build/elysianshots'
             source sourceSets.gametest
         }
+        // ---- Stage 6F: the Obsidian system ----
+        // Generate the Obsidian worlds for real, count what came out, watch natural spawning and try the machines
+        // (fresh world in build/obsidiancheck, port 25731)
+        obsidianCheck {
+            server()
+            name 'Obsidian world check (fresh world in build/obsidiancheck)'
+            vmArg '-Dstarhaven.obsidiancheck=true'
+            runDir 'build/obsidiancheck'
+            source sourceSets.gametest
+        }
+        // Real client screenshots of the Obsidian worlds (own run dir build/obsidianshots with an "obsidian-shots" marker
+        // and a copy of the obsidiancheck world as saves/obsidian)
+        obsidianShots {
+            client()
+            name 'Obsidian client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'     // the machine is shared: keep the client small
+            programArgs '--quickPlaySingleplayer', 'obsidian', '--width', '1280', '--height', '720'
+            runDir 'build/obsidianshots'
+            source sourceSets.gametest
+        }
         // Stage 6G: the Nyx system generated for real on a dedicated server (fresh world in build/nyxcheck, port 25740):
         // biomes, blocks, ores, plants, stations, natural wildlife and a real gravity well, counted
         nyxCheck {
@@ -168,7 +189,7 @@ loom {
             client()
             name 'Nyx client screenshots'
             vmArg '-Dstarhaven.clientshot=true'
-            vmArg '-Xmx1500M'
+            vmArg '-Xmx1400m'
             programArgs '--quickPlaySingleplayer', 'nyx', '--width', '1280', '--height', '720'
             runDir 'build/nyxclient'
             source sourceSets.gametest
@@ -190,6 +211,28 @@ loom {
             vmArg '-Dstarhaven.galaxyshot=true'
             programArgs '--quickPlaySingleplayer', 'galaxy', '--width', '1280', '--height', '720'
             runDir 'build/galaxyshots'
+            source sourceSets.gametest
+        }
+        // Stage 6: a real commissioned Odyssey (copy build/selftest8/world to build/clientrun-odyssey/saves/odyssey and
+        // create the marker file build/clientrun-odyssey/odyssey-live-shots; see OdysseyLiveShots)
+        clientshotsOdyssey {
+            client()
+            name 'Client screenshots: live Odyssey'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'odyssey', '--width', '1280', '--height', '720'
+            runDir 'build/clientrun-odyssey'
+            source sourceSets.gametest
+        }
+        // Stage 6 (journey sky): the sky during timed journeys, the place left receding and the destination approaching
+        // (needs the journey-sky-shots marker file in build/journeyshots and a world copy in build/journeyshots/saves/journey)
+        journeyshots {
+            client()
+            name 'Journey sky screenshots'
+            vmArg '-Dstarhaven.journeyshot=true'
+            vmArg '-Xmx1280m'
+            programArgs '--quickPlaySingleplayer', 'journey', '--width', '1280', '--height', '720'
+            runDir 'build/journeyshots'
             source sourceSets.gametest
         }
     }

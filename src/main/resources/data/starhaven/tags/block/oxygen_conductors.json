@@ -28,6 +28,8 @@
     "starhaven:oxygen_storage_tank",
     "starhaven:large_oxygen_storage_tank",
     "starhaven:regolith_processor",
-    "starhaven:ship_oxygen_tap"
+    "starhaven:ship_oxygen_tap",
+    "starhaven:odyssey_deck",
+    "starhaven:odyssey_conduit"
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:rust_sand",
+    "starhaven:ferrus_rock",
+    "starhaven:ironstone",
+    "starhaven:tempest_turf",
+    "starhaven:tempest_stone",
+    "starhaven:infernum_basalt",
+    "starhaven:pyroclast",
+    "#minecraft:dirt"
+  ]
+}

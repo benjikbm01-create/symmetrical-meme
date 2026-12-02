@@ -87,15 +87,14 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
     }
 
     /**
-     * Machines added by later content packages (Stage 6 star systems): menu type -> (status/text key, status keys).
-     * Registered by their client entrypoints, so this screen needs no edit per machine.
+     * Stage 6: process machines of the star-system packages register their text key and status list here from their
+     * client entrypoint (e.g. the Deep Drill), instead of another branch below.
      */
-    public record Extra(String key, String[] statuses) {}
-
-    public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, Extra> EXTRA = new java.util.HashMap<>();
+    public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String> KEYS = new java.util.HashMap<>();
+    public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String[]> STATUS_LISTS = new java.util.HashMap<>();
 
     private String stage3Key() {
-        if (EXTRA.containsKey(menu.getType())) return EXTRA.get(menu.getType()).key();
+        if (KEYS.containsKey(menu.getType())) return KEYS.get(menu.getType());
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return "water_extractor";
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return "atmospheric_processor";
         if (menu.getType() == ModMenus.FUEL_CELL) return "fuel_cell_generator";
@@ -112,7 +111,7 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
     }
 
     private String[] stage3Statuses() {
-        if (EXTRA.containsKey(menu.getType())) return EXTRA.get(menu.getType()).statuses();
+        if (STATUS_LISTS.containsKey(menu.getType())) return STATUS_LISTS.get(menu.getType());
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return com.starhaven.machine.WaterExtractorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return com.starhaven.machine.AtmosphericProcessorBlockEntity.STATUSES;
         if (menu.getType() == ModMenus.ASTEROID_DRILL) return com.starhaven.destination.AsteroidDrillBlockEntity.STATUSES;

@@ -1,0 +1,29 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:suit_radiant_shield"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_radiant_shield.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_radiant_shield.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:suit_radiant_shield"
+          }
+        ]
+      }
+    }
+  },
+  "parent": "starhaven:obsidian_infernum"
+}

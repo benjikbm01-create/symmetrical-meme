@@ -20,6 +20,12 @@
     },
     {
       "item": "starhaven:pelagia_copper_ore"
+    },
+    {
+      "item": "starhaven:ferrus_copper_ore"
+    },
+    {
+      "item": "starhaven:tempest_copper_ore"
     }
   ],
   "result": {

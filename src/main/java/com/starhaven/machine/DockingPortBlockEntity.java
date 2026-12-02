@@ -85,7 +85,8 @@ public class DockingPortBlockEntity extends PoweredBlockEntity implements com.st
             // breathing air for the docked craft, from the oxygen network this port sits on
             airDelivered = 0;
             com.starhaven.oxygen.OxygenReservoir craft = vessel != null ? vessel.reservoir() : Docks.shuttleAt(level, dock);
-            if (craft != null && craft.oxygenRoom() > 0) {
+            // (not at an Odyssey's hangar bay: its deck network is the ship's air, which only the bay's switched service moves)
+            if (craft != null && craft.oxygenRoom() > 0 && dock.vessel < 0) {
                 var o2 = com.starhaven.oxygen.OxygenGrids.of(level).gridAt(level, pos);
                 o2.beginTick(level.getGameTime());
                 airDelivered = com.starhaven.oxygen.OxygenTransfers.toReservoir(o2, craft, com.starhaven.config.StarhavenConfig.DOCK_RATE.get());

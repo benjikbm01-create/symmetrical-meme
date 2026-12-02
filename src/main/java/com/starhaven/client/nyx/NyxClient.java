@@ -41,7 +41,8 @@ public final class NyxClient {
             NyxBlocks.VEILGRASS, NyxBlocks.LANTERN_POD, NyxBlocks.STARWORT, NyxBlocks.FROSTBLOOM, NyxBlocks.RIME_LICHEN,
             NyxBlocks.THERMAL_MOSS, NyxBlocks.VOIDBLOOM, NyxBlocks.UMBRAL_THISTLE, NyxBlocks.DRIFT_MOSS);
         MenuScreens.register(NyxContent.DEEP_CRYO_PLANT_MENU, ProcessScreen::new);
-        ProcessScreen.EXTRA.put(NyxContent.DEEP_CRYO_PLANT_MENU, new ProcessScreen.Extra("deep_cryo_plant", DeepCryoPlant.STATUSES));
+        ProcessScreen.KEYS.put(NyxContent.DEEP_CRYO_PLANT_MENU, "deep_cryo_plant");
+        ProcessScreen.STATUS_LISTS.put(NyxContent.DEEP_CRYO_PLANT_MENU, DeepCryoPlant.STATUSES);
         NyxCreatures.init();
     }
 }

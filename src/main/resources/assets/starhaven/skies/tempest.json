@@ -1,0 +1,16 @@
+{
+  "_comment": "Tempest: under a permanent storm deck - slate-blue sky, heavy dark billows drifting fast, a pale dim star; during storms the deck darkens, rain-grey haze closes in and lightning lights the clouds from inside with forked bolts on the horizon (the data-driven lightning block).",
+  "gradient": {
+    "day_zenith": "#2a3a50", "day_horizon": "#6e86a0", "night_zenith": "#04060a", "night_horizon": "#101822",
+    "sunset_glow": "#d0905a", "sunset_size": 30, "sunset_horizon": "#7a6a6a", "haze_height": 40,
+    "clouds": {"texture": "tempest_clouds", "alpha": 0.85, "tint": "#c8d4e4", "speed": 0.0009, "scale": 1.3}
+  },
+  "stars": {"count": 2500, "brightness": 0.45, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.5, "seed": 813},
+  "sun": {"size": 5.0, "color": "#ffc89a", "glow": 40, "glow_alpha": 0.4},
+  "bodies": [
+    {"name": "ferrus", "texture": "ferrus", "anchor": "sky", "azimuth": 60, "elevation": 25, "size": 2.0,
+     "atmosphere": "#e0a070", "atmosphere_strength": 0.4, "ambient": 0.05, "night_only": 1}
+  ],
+  "storm_color": "#141c28",
+  "lightning": {"per_minute": 16, "color": "#cfe0ff", "flash": 1.0, "cloud_light": 1.0, "bolts": 2, "keep_clouds": 0.9}
+}

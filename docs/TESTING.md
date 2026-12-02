@@ -1,5 +1,123 @@
 # Testing
 
+## Odyssey merge (O-art interior + O-sys systems) — 2026-12-01/02, this sandbox (4 cores and 16 GB shared with four other workstreams; load average 20–36 during the runs)
+The real handcrafted interior (63 × 19 × 120, two decks, 26 room ids, 12 berths, 3 bays) replaced the O-sys stubs.
+Dev dedicated servers and the dev client (Xvfb, software GL) only; no production-JAR run, no Sodium/Iris run.
+
+### Build, generators, GameTests
+- All generators of both sides rerun in order (`generate_odyssey.py`, `generate_odyssey_decor.py`,
+  `generate_odyssey_exterior.py`, `generate_odyssey_decor_data.py`, `generate_textures_stage6.py`,
+  `generate_stage6_data.py`, `generate_stage6_core.py`), then again: **no changes on the second pass** (idempotent).
+  `check_lang.py`: 0 missing keys. `en_us.json` merged as JSON (HEAD order, 152 O-art keys appended, no clashes).
+- `./gradlew build runGametest --max-workers=2` → **106/106 passed** (after the last change). On the first merged run
+  105/106: only `halcyongametests.aliencropsgrowontraysandsoil` (known flaky) failed; the rerun passed 106/106.
+  Includes `OdysseyGameTests` (2: interior matches the design block for block, every anchor air or its block, every
+  room reachable, bays clear 64 blocks up, every powered machine on a tap's grid; ticked build: one slice a tick,
+  FITOUT once, never rebuilt over a player's change) and `Stage6OdysseyGameTests` (6).
+
+### Self-test phase 8 / 8b on the real interior (fresh `build/selftest8`, port 25715, build 30 s, travel 20 %)
+- First run on the merge: **33/35** — two real integration bugs, both fixed:
+  1. "both walk the decks, breathing the ship's air" failed: ship air 0 on arrival (O-sys stub run: 773). The deck
+     conducts oxygen, so bay 1's docking port refilled the docked Kestrel's 7,200-O₂ cabin from the deck network (=
+     the ship's air through its oxygen taps) by itself, bypassing the bay-service switch. Now a bay's port does no
+     ordinary network refill; only switched bay service moves ship air into a craft.
+  2. "Scout's fuel returned to the ship's tanks" failed: "unload" put the fuel into O-art's Fuel Storage Tanks beside
+     the bay (O-sys's rule: bays with their own tanks behave like ordinary ports). Now the ship's tanks come first,
+     the bay's tanks only take what the ship cannot.
+  Also found: the decor Oxygen Distributor in Life Support drew 4 E/t (80 E/s, more than life support itself) while
+  serving no habitat; distributors now draw nothing outside a habitat (battery after the reactor test 122,144 →
+  122,500 E, identical to the stub run).
+- After the fixes: **phase 8 35/35, phase 8b 4/4**. New/changed steps: boarding is refused while the interior is
+  still being built; every fit-out anchor filled (8 systems, 4 power taps, 3 oxygen taps, 3 bay ports, 12 plaques =
+  30/30) while hatches, bunks and lockers are the build's; the generator test stands an Oxygen Generator beside
+  `OXYGEN_TAPS[0]` and is fed by the lower deck's own power taps through the deck (the O-sys harness placed a second
+  power tap there, which on the real layout is an `odyssey_tank`: not placed any more); locker and plaque positions
+  follow the real layout. Numbers: lower-deck taps out 12 E/t to the generator, oxygen tap in 20 O₂/s; bay service
+  300 fuel + 998 O₂ into Scout in 593 ticks with fuel conserved; Earth orbit → lunar orbit 750 fuel, arrival air
+  773 O₂, battery 60,600 E; Scout to the Moon and back into bay 1 (360 ticks of assisted docking), cargo 17/17;
+  8b: journey resumed at tick 42 of 240, home with 3,130 fuel (not charged again), 286 O₂, 43,720 E.
+- **Ticked build on the real record**: 120 slices in **119 ticks** (≈ 6 s) right after commissioning. Server tick time
+  measured in the harness from `START_SERVER_TICK` to `END_SERVER_TICK` (whole tick, all dimensions):
+  while building mean **4.70 ms**, p95 13.1 ms, max 31.5 ms (first run: 5.18 / 18.4 / 57.6 ms); the 100 ticks after
+  the build mean 3.34 ms, p95 4.73 ms, max 51.6 ms (2.70 / 4.08 / 49.2). So the build adds about 1.5–2.5 ms a tick on
+  average with spikes to ~30–60 ms on this heavily shared machine (load 20+); nowhere near the 50 ms budget on average.
+
+### Real-client screenshots of a commissioned Odyssey (`OdysseyLiveShots`, `runClientshotsOdyssey`)
+World = a copy of the phase 8b world (ship "Aurora", built through the Flagship Yard, ticked build, fit-out) in
+`build/clientrun-odyssey/saves/odyssey`, marker `odyssey-live-shots`, `travel.time_percent=100`; singleplayer
+(integrated server: no port used, so 25760–25769 stayed free). Harness: the dev player is given the captain's role;
+the self-test owner joins as a server-side player to fly Scout; Scout gets 300 fuel from the ship through
+`BayService.service` (conserving); before the journey the battery (43,720 E, below a tenth, electrolyser paused,
+air 0 → only 280 O₂ from the save) is charged to 150,000 E by the harness and the reactor switched on (real).
+Two parts (`odyssey-live-part2` marker for the second) because the client was killed three times by the shared
+memory limit (exit 137); run with `-Xmx1400m`, render distance 9. 34 shots in
+`docs/screenshots/stage6_odyssey/live_*.jpg`, all looked at:
+- Exterior in Earth orbit (side, bow, stern) and lunar orbit (side, bow): the generated model renders with lights,
+  drives and livery against the orbit skies; the entity is tracked and drawn at ~100 blocks.
+- Bridge in Earth orbit and lunar orbit (Earth / the Moon through the panoramic windows), the helm (its screen now
+  faces the pilot's seat), the stations; the bridge panel with the departure check (Scout and the owner away →
+  "Depart without them", offline crewmate listed); the life-support panel.
+- Hangar with Scout (Kestrel) on bay 1's pad, the hangar floor, Scout lifting off through the hangar field (3 frames,
+  exhaust and smoke, field intact), both main corridors, embarkation, lab, medical bay, hydroponics (ripe crops),
+  workshop, reactor room, engineering catwalk with the engineering console, galley, a berth.
+- In transit: the observation lounge (side panorama, the dome, the lounge) showing the transit sky; the deck map
+  (upper deck, "you are here" in the Observation Lounge, room list, lifts legend).
+- Fixed from the shots: HELM and ENGINEERING anchors faced away from their users (screen toward the windows / the
+  railing): the generator now gives them the front's direction; the life-support panel said "OFFLINE — no power!"
+  with 41,000 E in the battery (the real cause was no air, the electrolyser paused below a tenth): it now says
+  "no air" and shows "Electrolyser paused: battery below 50,000 E (run the reactor)".
+- Not fixed (cosmetic, noted): an advancement toast is visible on the life-support panel shot; the viewport glass's
+  diagonal glint marks read a little like rain against black space (O-art's texture choice); the stern shot is
+  framed close.
+
+### Not tested
+Production JAR on a dedicated server and the production client (no `prodClient*` run for this merge); Sodium/Iris;
+multiplayer with two real clients; an interstellar journey aboard (the observation-lounge shots show the Earth → lunar orbit transit sky, not an interstellar one);
+a server stop in the middle of the ticked build (covered by the GameTest's design only, not on a real server).
+
+## Stage 6 workstream Journey sky (checkpoint, not a release) — 2026-12-02, this sandbox (4 cores and memory shared with other workstreams)
+
+### Build and GameTests
+- `./gradlew build --max-workers=2` → passed.
+- `./gradlew runGametest` (dedicated-server GameTests) → **112/112 passed**, including the two new
+  `JourneySkyGameTests`: `shuttleJourneySurvivesReload` (a shuttle saved mid-crossing reloads in `TRANSIT` and syncs
+  its place left `earth`, length 1200 and progress 300 to clients; a parked shuttle has no journey) and
+  `vesselJourneyOriginPersists` (a vessel record keeps `TransitFrom=saturn_orbit` and its progress through a save; a
+  record without the key, as from before Stage 6, reads as "unknown").
+
+### Real-client screenshots — `runJourneyshots` (dev client, Xvfb, software rendering, 1280×720)
+World: a copy of the Stage 5 self-test world (`build/selftest7h/world` → `build/journeyshots/saves/journey`), marker
+`journey-sky-shots`. Each journey is set up on the integrated server the way a save resumes one (a shuttle loaded
+mid-crossing in the transit lane, a Wayfarer record in `TRANSIT` with the camera player in its cabin); the harness sets
+the progress (10/50/90 %, and 97 % for the interstellar jump), the shuttle crossings are stretched to ≥ 2 min so the
+camera has time to settle (the sky depends only on the progress), and the server then runs the journey on from
+there. The client logged the derived look of every place in `Planets.ALL` (all 19 resolve to a real body texture:
+orbits to the body below in their own sky, e.g. `halcyon_orbit=viridia/px_viridia/58`; surfaces by body name, e.g.
+`mercury=px_mercury`, `asteroid_belt=px_asteroid` from the journey block) and the drawn sizes per shot:
+
+| Journey | 10 % | 50 % | 90 % |
+|---|---|---|---|
+| Skylark Earth → Moon (within a system) | Earth 54°, Moon 8.6° | 17° / 19° | Earth 8°, Moon 65° |
+| Skylark Earth → Earth orbit (same body) | Earth below 133° | 113° | 97° |
+| Skylark Earth orbit → Mars orbit (between planets) | Earth 25°, Mars 1.5° (point) | 4.3° / 4.8° | Earth 1.4° (point), Mars 30° |
+| Wayfarer Saturn orbit → Halcyon orbit (between stars) | Saturn 5° with rings, Viridia invisible | both points fading, streaks | Saturn gone, Viridia 6.4° (97 %: 20°) |
+
+21 of the shots are in `docs/screenshots/stage6_journey_sky/` (`contact_sheet.png` shows them all). Looked at and
+iterated three times: the first set had the place left too low for a vessel's side windows (they sit one block above
+a standing eye) and the destination sinking under the bridge window near the end; the second showed the Earth's pole
+(white) from just above the surface and the arriving Halcyon world as a thin crescent. Fixed with the starboard-quarter
+placement, size-weighted settling, the body tip and the separate arrival light.
+
+### Not tested / known gaps
+- The Odyssey: its interior on this branch is still the O-sys stub (no observation lounge), so no shots from inside
+  it; it uses exactly the same path as the Wayfarer (`VesselStatus` from/to/elapsed/total, bow to the north).
+- A real reconnect or server restart mid-journey with a client watching: covered by the reload GameTests and by the
+  screenshot harness (which loads journeys the way a save resumes them), not by restarting a server under a client.
+- Sodium/Iris (`prodClientCompat`) not run for this change; the journey sky uses the same draw calls as every other sky.
+- The shuttle's side canopy shows mostly hull from the seat, so its "looking back" views are third-person.
+- First run attempts were killed by the kernel's out-of-memory killer (shared cgroup); the client now runs with
+  `-Xmx1280m` and a small Gradle daemon.
+
 ## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
 - **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:
   effects ≈ 1 min, ten tracks ≈ 9 min) → STAGE 6 VERIFY OK and the shared check VERIFY OK (all 216 effect files and
@@ -1088,3 +1206,16 @@ Details in `STAGE6_GALAXY.md`.
 - Production dedicated server: the built `starhaven-0.6.0-stage6.jar` + Fabric API, fresh world, `nogui`, port 25750:
   "Galaxy ready: Deep-Space Observatory, 3 survey targets", `Done (9.8 s)`, clean stop. No client joined it.
 - Not tested: a person playing; a full-length survey; multiplayer with real players; GUI scale 4.
+
+## Stage 6 merge: Odyssey integration (real interior) on top of galaxy + Elysian (2026-12-02)
+Dev GameTests on the merged branch: 120/121 twice. The failure both times was the timing check
+`stage3gametests.marsregionsandterrain` (Mars column heights 17.2 and 21.6 ms per chunk, limit 15) while the machine's
+load average was 42 on 4 cores (six other workstreams building and running clients). Mars terrain code is unchanged by
+these merges; to be rerun on a quiet machine in 6J. Phase 8/8b on the real interior: 35/35 and 4/4 (integration
+workstream, see "Odyssey merge" above).
+
+## Stage 6F — the Obsidian system (2026-12-02)
+GameTests 136/136 on the branch merged with the Odyssey integration and the journey sky (earlier runs: the load-dependent
+`marsRegionsAndTerrain` timing and once the random-tick `alienCropsGrowOnTraysAndSoil` failed, both unrelated);
+`runObsidianCheck` 160/160 checks (worlds, biomes, ores, plants, sites, natural wildlife, Deep Drill / Lightning
+Harvester / Fissure Tap in the generated worlds); 35 real-client screenshots. Full numbers: `docs/STAGE6_OBSIDIAN.md`.

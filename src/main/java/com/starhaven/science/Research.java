@@ -46,6 +46,10 @@ public enum Research {
     ZEPHYRIAN_AEROLOGY(() -> com.starhaven.elysian.ElysianItems.AEROSTAT_LOG, 1, List.of()),
     AURORA_BIOLOGY(() -> com.starhaven.elysian.ElysianItems.BIOSURVEY_SAMPLE, 1, List.of()),
     PELAGIC_ECOLOGY(() -> com.starhaven.elysian.ElysianItems.REEF_SURVEY_CORE, 1, List.of()),
+    // ---- Stage 6F: Obsidian. Each salvage site's recorder holds its world's sample (one site always near the landing).
+    FERRUS_METALLURGY(() -> com.starhaven.obsidian.ObsidianItems.MINING_RIG_LOG, 1, List.of()),
+    STORM_ELECTRICS(() -> com.starhaven.obsidian.ObsidianItems.STORM_STATION_LOG, 1, List.of()),
+    THERMAL_ENGINEERING(() -> com.starhaven.obsidian.ObsidianItems.THERMAL_PROBE_CORE, 1, List.of()),
     // Stage 6G: Nyx. Each world's Deep Survey station holds its sample (one always near where a ship comes in).
     NOCTIS_ECOLOGY(() -> com.starhaven.nyx.NyxItems.NOCTIS_SPECIMEN, 1, List.of()),
     GLACIAL_CRYOGEOLOGY(() -> com.starhaven.nyx.NyxItems.ICE_CORE_SAMPLE, 1, List.of()),

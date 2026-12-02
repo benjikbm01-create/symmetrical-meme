@@ -35,6 +35,7 @@ public abstract class FogRendererMixin {
             RenderSystem.setShaderFogEnd(Math.min(far, 120f));
             return;
         }
+        if (com.starhaven.client.obsidian.ObsidianClient.fog(far)) return;   // Stage 6F: Tempest's storms, Infernum's smoke
         if (!mc.level.dimension().equals(Planets.MARS_KEY)) return;
         float storm = ClientWeatherView.intensity();
         // clear weather: only a light haze in the last quarter of the view distance; a storm closes in to ~22 blocks

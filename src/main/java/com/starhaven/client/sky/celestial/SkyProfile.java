@@ -15,6 +15,8 @@ import java.util.List;
  * only lists what it has: an atmosphere gradient, stars, a galactic band, nebulae, a sun, any number of bodies
  * (planets and moons drawn as lit spheres with clouds, night lights, atmospheres and rings), the body you orbit
  * below you, meteors, auroras and a dust-storm tint. Colours are "#rrggbb"; angles are degrees; times are ticks.
+ * The transit sky also carries a {@code journey} block: how the place left and the destination look during a timed
+ * journey (see {@link Journey} and {@link JourneySky}).
  */
 public record SkyProfile(
     String name,
@@ -27,7 +29,9 @@ public record SkyProfile(
     @Nullable Meteors meteors,
     @Nullable Aurora aurora,
     float seasonTilt,
-    @Nullable float[] stormColor
+    @Nullable float[] stormColor,
+    @Nullable Lightning lightning,
+    @Nullable Journey journey
 ) {
 
     /** Sky colours: zenith and horizon by day and by night, and the glow around a low sun. */
@@ -62,6 +66,55 @@ public record SkyProfile(
     public record Meteors(float perMinute, int showerEvery, float showerFactor, float[] color) {}
 
     public record Aurora(float chance, float alpha, float azimuth, float spread, float height, float[] tint, int period) {}
+
+    /**
+     * Stage 6F: lightning inside a storm deck (Tempest). While the renderer's storm condition is above zero, flashes come
+     * {@code perMinute} times a minute at full storm (deterministic from the game time, so every player sees the same
+     * flash): the cloud deck lights up around the flash's azimuth ({@code flash} = brightness of the dome glow), the
+     * high clouds brighten by {@code cloudLight}, and {@code bolts} forked bolts (0..3) are drawn from the cloud base
+     * to the horizon. {@code keepClouds}: how much of the cloud layer a storm leaves visible (0 = hides it, as dust).
+     */
+    public record Lightning(float perMinute, float[] color, float flash, float cloudLight, int bolts, float keepClouds) {}
+
+    /**
+     * Stage 6: the sky of a timed journey (read from the transit sky's {@code journey} block). The place left recedes
+     * behind the ship and the destination grows ahead, both drawn with the look they have in other skies.
+     *
+     * @param surfaceSize      angular size of a body seen from just above its surface (start or end of a journey)
+     * @param orbitSize        size from orbit when the orbit's own sky has no body below it
+     * @param surfaceElevation where a body is just after lift-off / just before landing (straight below is -90)
+     * @param farSystem        size a body shrinks to across its own planetary system (Earth seen from the Moon)
+     * @param farPlanet        ... across the Sun's planets (a planet becomes a bright dot)
+     * @param farStar          ... between stars (it vanishes into the starfield)
+     * @param recede           easing exponent: sizes change in log space with progress^recede, so the place left
+     *                         shrinks quickly at first and the destination swells mostly near the end (as real recession)
+     * @param pointSize        below this size a body is drawn as a point of light in its colour
+     * @param settle           fraction of the journey over which the place left moves from where it hung in its own sky
+     *                         to behind the ship (and the destination from ahead to where it hangs in its sky)
+     * @param origin           where the place left is, relative to the ship's heading (azimuth 0 = dead ahead)
+     * @param destination      where the destination is
+     * @param sunAzimuth       where the Sun is during a journey within one star system (it stays put while planets swap)
+     * @param star             interstellar: where the destination star appears, and the origin star's final position
+     * @param streaks          stars streaming past the ship, by kind of journey
+     * @param bodies           explicit looks for places whose body appears in no other sky (by body name)
+     */
+    public record Journey(float surfaceSize, float orbitSize, float surfaceElevation, float farSystem, float farPlanet, float farStar,
+                          float recede, float pointSize, float settle, Placement origin, Placement destination,
+                          float sunAzimuth, float sunElevation, StarPath star, Streaks streaks, java.util.Map<String, Body> bodies) {}
+
+    /** A position that drifts over the journey: azimuth relative to the heading and elevation, at the start and end. */
+    public record Placement(float azimuth, float azimuthEnd, float elevation, float elevationEnd) {}
+
+    /** Interstellar suns: the destination star's place, the origin star's place once it is behind, the size of a point
+     *  and the smallest glow a distant sun keeps. {@code lightAzimuth}/{@code lightElevation}: where the light on the
+     *  arriving planet comes from (a little wide of the visible star, so the planet ahead shows a lit face rather than
+     *  a thin crescent: beauty over realism). */
+    public record StarPath(float azimuth, float elevation, float behindAzimuth, float behindElevation, float point, float glowFloor,
+                           float lightAzimuth, float lightElevation) {}
+
+    /** Streaks of passing stars: strength 0..1 for journeys within a planet's system, between planets, between stars. */
+    public record Streaks(int count, float length, float speed, float width, float alpha, float[] color,
+                          float system, float planet, float star) {}
 
     // ------------------------------------------------------------------ parsing
 
@@ -104,8 +157,44 @@ public record SkyProfile(
             aurora = new Aurora(f(a, "chance", 0.3f), f(a, "alpha", 0.6f), f(a, "azimuth", 0), f(a, "spread", 140), f(a, "height", 30),
                 col(a, "tint", "#ffffff"), i(a, "period_days", 3));
         }
+        Lightning lightning = null;
+        if (o.has("lightning")) {
+            JsonObject l = o.getAsJsonObject("lightning");
+            lightning = new Lightning(f(l, "per_minute", 10), col(l, "color", "#d8e4ff"), f(l, "flash", 0.5f), f(l, "cloud_light", 0.8f),
+                i(l, "bolts", 1), f(l, "keep_clouds", 0.8f));
+        }
         return new SkyProfile(name, gradient, stars, band, nebulae, sun, bodies, meteors, aurora, f(o, "season_tilt", 0),
-            o.has("storm_color") ? hex(o.get("storm_color").getAsString()) : null);
+            o.has("storm_color") ? hex(o.get("storm_color").getAsString()) : null, lightning,
+            o.has("journey") ? journey(o.getAsJsonObject("journey")) : null);
+    }
+
+    private static Journey journey(JsonObject j) {
+        JsonObject far = j.has("far") ? j.getAsJsonObject("far") : new JsonObject();
+        JsonObject sun = j.has("sun") ? j.getAsJsonObject("sun") : new JsonObject();
+        JsonObject st = j.has("star") ? j.getAsJsonObject("star") : new JsonObject();
+        JsonObject sk = j.has("streaks") ? j.getAsJsonObject("streaks") : new JsonObject();
+        java.util.Map<String, Body> bodies = new java.util.HashMap<>();
+        if (j.has("bodies")) for (var e : j.getAsJsonObject("bodies").entrySet()) {
+            JsonObject b = e.getValue().getAsJsonObject().deepCopy();
+            if (!b.has("name")) b.addProperty("name", e.getKey());
+            bodies.put(e.getKey(), body(b));
+        }
+        return new Journey(f(j, "surface_size", 135), f(j, "orbit_size", 100), f(j, "surface_elevation", -62),
+            f(far, "system", 7), f(far, "planet", 1.1f), f(far, "star", 0.02f), f(j, "recede", 0.55f), f(j, "point_size", 1.0f),
+            f(j, "settle", 0.12f),
+            placement(j, "origin", 112, 140, 18, 12), placement(j, "destination", 14, 4, 8, 2),
+            f(sun, "azimuth", 250), f(sun, "elevation", 22),
+            new StarPath(f(st, "azimuth", -32), f(st, "elevation", 16), f(st, "behind_azimuth", 180), f(st, "behind_elevation", 6),
+                f(st, "point", 0.35f), f(st, "glow_floor", 2.5f), f(st, "light_azimuth", -95), f(st, "light_elevation", 18)),
+            new Streaks(Math.min(1024, i(sk, "count", 260)), f(sk, "length", 10), f(sk, "speed", 0.35f), f(sk, "width", 0.12f),
+                f(sk, "alpha", 0.9f), col(sk, "color", "#cfe4ff"), f(sk, "system", 0), f(sk, "planet", 0.18f), f(sk, "star", 1)),
+            java.util.Map.copyOf(bodies));
+    }
+
+    private static Placement placement(JsonObject j, String key, float az, float azEnd, float el, float elEnd) {
+        JsonObject o = j.has(key) ? j.getAsJsonObject(key) : new JsonObject();
+        float a = f(o, "azimuth", az), e = f(o, "elevation", el);
+        return new Placement(a, f(o, "azimuth_end", o.has("azimuth") ? a : azEnd), e, f(o, "elevation_end", o.has("elevation") ? e : elEnd));
     }
 
     private static Clouds clouds(JsonObject c) {

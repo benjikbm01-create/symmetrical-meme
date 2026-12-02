@@ -31,6 +31,11 @@ public final class SkyProfiles implements SimpleSynchronousResourceReloadListene
         return PROFILES.get(name);
     }
 
+    /** Every loaded profile (the journey sky looks a place's body up in the other skies). */
+    public static java.util.Collection<SkyProfile> all() {
+        return PROFILES.values();
+    }
+
     /** Bumped on every reload, so cached geometry (star buffers) is rebuilt. */
     public static int generation() {
         return generation;

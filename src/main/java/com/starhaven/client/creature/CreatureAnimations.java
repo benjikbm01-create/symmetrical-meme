@@ -81,6 +81,9 @@ public final class CreatureAnimations {
         if (sp == HalcyonSpecies.ASH_DELVER) return (0.6f + 0.2f * Mth.sin(age * 0.05f + id)) * (1 - 0.7f * rest(e, partial));
         Float elysian = ElysianCreatureAnimations.glow(sp, e, partial, age);
         if (elysian != null) return elysian;
+        // Stage 6F: Obsidian species (client.obsidian.ObsidianAnimations)
+        Float obsidian = com.starhaven.client.obsidian.ObsidianAnimations.glow(sp, e, partial, age);
+        if (obsidian != null) return obsidian;
         return 1;
     }
 

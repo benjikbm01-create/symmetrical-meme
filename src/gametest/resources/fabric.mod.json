@@ -21,6 +21,9 @@
       "com.starhaven.test.Stage6OdysseyGameTests",
       "com.starhaven.test.GalaxyGameTests",
       "com.starhaven.test.ElysianGameTests",
+      "com.starhaven.test.OdysseyGameTests",
+      "com.starhaven.test.JourneySkyGameTests",
+      "com.starhaven.test.ObsidianGameTests",
       "com.starhaven.test.NyxGameTests"
     ],
     "main": [
@@ -29,12 +32,16 @@
       "com.starhaven.test.HalcyonCreatureCheck",
       "com.starhaven.test.OreWorldCheck",
       "com.starhaven.test.ElysianWorldCheck",
+      "com.starhaven.test.ObsidianWorldCheck",
       "com.starhaven.test.NyxWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
       "com.starhaven.test.GalaxyShots",
       "com.starhaven.test.ElysianShots",
+      "com.starhaven.test.OdysseyShots",
+      "com.starhaven.test.OdysseyLiveShots",
+      "com.starhaven.test.JourneyShots",
       "com.starhaven.test.NyxShots"
     ]
   },

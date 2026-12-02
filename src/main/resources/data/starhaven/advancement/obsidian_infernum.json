@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:infernum_basalt"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_infernum.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_infernum.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_arrival"
+}

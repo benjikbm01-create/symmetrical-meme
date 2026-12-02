@@ -17,6 +17,12 @@
     },
     {
       "item": "starhaven:pelagia_gold_ore"
+    },
+    {
+      "item": "starhaven:ferrus_gold_ore"
+    },
+    {
+      "item": "starhaven:infernum_gold_ore"
     }
   ],
   "result": {

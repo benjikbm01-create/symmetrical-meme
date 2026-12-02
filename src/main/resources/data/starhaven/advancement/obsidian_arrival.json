@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:storm_cell"
+    },
+    "title": {
+      "translate": "advancements.starhaven.obsidian_arrival.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.obsidian_arrival.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:interstellar_route"
+}

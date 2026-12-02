@@ -135,6 +135,9 @@ public final class Planets {
         MERCURY, VENUS, ASTEROID_BELT, JUPITER_ORBIT, EUROPA, SATURN_ORBIT, TITAN, ENCELADUS,
         HALCYON_ORBIT, VIRIDIA, NERIDIA, AETHERIS, VULKAR,
         ELYSIAN_ORBIT, ZEPHYRIA, AURORA, PELAGIA,
+        // ---- Stage 6F: the Obsidian system (com.starhaven.obsidian.ObsidianPlanets) ----
+        com.starhaven.obsidian.ObsidianPlanets.OBSIDIAN_ORBIT, com.starhaven.obsidian.ObsidianPlanets.FERRUS,
+        com.starhaven.obsidian.ObsidianPlanets.TEMPEST, com.starhaven.obsidian.ObsidianPlanets.INFERNUM,
         // Stage 6G: Nyx
         NYX_ORBIT, NOCTIS, GLACIUS, UMBRA);
 
@@ -265,6 +268,8 @@ public final class Planets {
             case "zephyria" -> 160;    // low gravity, thin air
             case "aurora" -> 330;
             case "pelagia" -> 400;     // nearly Earth's gravity, thick humid air
+            // Stage 6F: Obsidian (ObsidianPlanets.climb)
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.climb(p.id());
             // Stage 6G: Nyx
             case "noctis" -> 340;
             case "glacius" -> 460;     // a heavy world
@@ -293,6 +298,8 @@ public final class Planets {
             case "zephyria" -> 70;
             case "aurora" -> 100;
             case "pelagia" -> 120;
+            // Stage 6F: Obsidian (ObsidianPlanets.descent)
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.descent(p.id());
             // Stage 6G: Nyx (thin cold air on Glacius gives little braking; Umbra has none)
             case "noctis" -> 110;
             case "glacius" -> 160;
@@ -338,6 +345,8 @@ public final class Planets {
             case "pelagia" -> 104_000_000;
             case "aurora" -> 150_000_000;
             case "zephyria" -> 210_000_000;
+            // Stage 6F: Obsidian's worlds from their star
+            case "ferrus", "tempest", "infernum" -> com.starhaven.obsidian.ObsidianPlanets.starDistanceKm(body);
             // Stage 6G: Nyx's worlds from their star
             case "noctis" -> 120_000_000;
             case "glacius" -> 240_000_000;

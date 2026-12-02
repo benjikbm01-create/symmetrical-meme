@@ -1,0 +1,16 @@
+{
+  "_comment": "Ferrus: thin cold air full of iron dust - a dark rusty-brown sky by day that shows the brightest stars, a hazy ochre horizon and an ember-orange star; slate-blue Tempest and glowing Infernum are evening stars.",
+  "gradient": {
+    "day_zenith": "#3a2622", "day_horizon": "#b07a52", "night_zenith": "#06050a", "night_horizon": "#1e1410",
+    "sunset_glow": "#ff8a4a", "sunset_size": 40, "sunset_horizon": "#c8603a", "haze_height": 26
+  },
+  "stars": {"count": 6000, "brightness": 0.9, "day_visibility": 0.25, "size": 1.0, "twinkle": 0.15, "seed": 812},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.6, "width": 24, "arc": 220, "tilt": 55, "yaw": 120},
+  "sun": {"size": 7.0, "color": "#ffa060", "glow": 46, "glow_alpha": 0.6},
+  "bodies": [
+    {"name": "tempest", "texture": "tempest", "night": "tempest_night", "anchor": "sky", "azimuth": 150, "elevation": 30,
+     "size": 3.2, "atmosphere": "#8ab0e0", "atmosphere_strength": 0.6, "ambient": 0.06},
+    {"name": "infernum", "texture": "infernum", "night": "infernum_night", "anchor": "sky", "azimuth": 220, "elevation": 15,
+     "size": 1.6, "atmosphere": "#ff7a3a", "atmosphere_strength": 0.6, "ambient": 0.06}
+  ]
+}

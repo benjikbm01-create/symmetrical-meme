@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "starhaven:block/odyssey_beam"
+    },
+    "axis=z": {
+      "model": "starhaven:block/odyssey_beam_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "starhaven:block/odyssey_beam_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

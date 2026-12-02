@@ -55,6 +55,12 @@
     "starhaven:deep_space_observatory",
     "starhaven:updraft_turbine",
     "starhaven:wave_generator",
+    "starhaven:odyssey_deck",
+    "starhaven:odyssey_conduit",
+    "starhaven:deep_drill",
+    "starhaven:lightning_harvester",
+    "starhaven:storm_capacitor",
+    "starhaven:fissure_tap",
     "starhaven:deep_cryo_plant",
     "starhaven:gravimetric_generator"
   ]

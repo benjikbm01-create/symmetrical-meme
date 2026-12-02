@@ -53,11 +53,13 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.odyssey.OdysseyEvents.init();
         com.starhaven.galaxy.GalaxyContent.init();
         com.starhaven.elysian.ElysianContent.init();
+        com.starhaven.obsidian.ObsidianContent.init();   // Stage 6F
         com.starhaven.nyx.NyxContent.init();      // Stage 6G: the Nyx system
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();
         com.starhaven.creature.CreatureSpawning.init();
+        com.starhaven.odyssey.OdysseyDecor.init();
         SurvivalTicker.init();
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);

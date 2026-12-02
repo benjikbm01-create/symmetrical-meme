@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/deck_map_terminal"
+    },
+    "facing=east": {
+      "model": "starhaven:block/deck_map_terminal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/deck_map_terminal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/deck_map_terminal",
+      "y": 270
+    }
+  }
+}
