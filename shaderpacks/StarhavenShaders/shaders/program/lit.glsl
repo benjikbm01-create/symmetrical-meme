@@ -57,11 +57,10 @@ void main() {
 #endif
 #include "/lib/shadows.glsl"
 #include "/lib/lighting.glsl"
+#include "/lib/distant.glsl"
 
 uniform sampler2D gtexture;
 uniform vec4 entityColor;
-uniform float fogStart;
-uniform float fogEnd;
 
 in vec2 texcoord;
 in vec2 lmcoord;
@@ -146,7 +145,7 @@ void main() {
     // measured like vanilla terrain fog (cylinder around the camera); applied in the composite pass
     vec3 fogPos = mat3(gbufferModelViewInverse) * viewPos;
     float fogDist = max(length(fogPos.xz), abs(fogPos.y));
-    float gameFog = fogEnd > fogStart ? smoothstep(fogStart, fogEnd, fogDist) : 0.0;
+    float gameFog = gameFogAmount(fogDist);
 #if PROGRAM_KIND == KIND_HAND
     gameFog = 0.0;
 #endif

@@ -30,20 +30,20 @@ void main() {
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform sampler2D colortex4;
-uniform sampler2D depthtex0;
 uniform sampler2D depthtex1;
 uniform sampler2DShadow shadowtex1;
 uniform mat4 gbufferProjection;
-uniform mat4 gbufferProjectionInverse;
 uniform mat4 gbufferModelViewInverse;
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 uniform vec3 cameraPosition;
-uniform float far;
 uniform float blindness;
 uniform float darknessFactor;
 uniform float viewWidth;
 uniform float viewHeight;
+
+#define USE_SCREEN_DEPTH 1
+#include "/lib/distant.glsl"
 
 in vec2 texcoord;
 
@@ -131,12 +131,12 @@ vec3 lightShafts(vec3 playerDir, float dist, float jitter, float density, vec3 t
 
 void main() {
     vec3 color = decodeScene(texture(colortex0, texcoord).rgb);
-    float depth0 = texture(depthtex0, texcoord).r;
-    bool isSky = depth0 >= 1.0;
+    // nearest surface: vanilla terrain, else Distant Horizons LOD terrain behind it, else sky
+    bool isSky, isDistant;
+    vec3 viewPos = screenViewPos(texcoord, isSky, isDistant);
     // lit surfaces write colortex1 (alpha > 0); vanilla clouds and other unlit overlays do not, and keep their own look
     vec4 surfaceData = texture(colortex1, texcoord);
     bool isSurface = !isSky && surfaceData.a > 0.05;
-    vec3 viewPos = viewFromDepth(texcoord, depth0);
     if (isSky) viewPos = normalize(viewPos) * far * 2.0;
     float dist = length(viewPos);
     vec3 viewDir = viewPos / dist;
@@ -146,7 +146,7 @@ void main() {
     // ---------------------------------------------------------- water reflections (screen space)
 #if REFLECTIONS == 2
     vec4 water = texture(colortex4, texcoord);
-    if (water.b > 0.5 && !isSky && isEyeInWater == 0) {
+    if (water.b > 0.5 && !isSky && !isDistant && isEyeInWater == 0) {
         vec3 n = decodeNormal(water.rg);
         vec3 R = reflect(viewDir, n);
         if (R.z < 0.6) {

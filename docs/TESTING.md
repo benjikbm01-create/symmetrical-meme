@@ -137,6 +137,21 @@ placement, size-weighted settling, the body tip and the separate arrival light.
 - First run attempts were killed by the kernel's out-of-memory killer (shared cgroup); the client now runs with
   `-Xmx1280m` and a small Gradle daemon.
 
+## Starhaven Shaders 0.6.0 — Distant Horizons support, 2026-12-02 (this sandbox: 4 shared cores, no GPU)
+Details: `docs/SHADERS.md` (*Distant Horizons* and *Testing*). Production client `./gradlew prodClientDH`: Starhaven
+0.6.0-stage6 + Fabric API 0.116.18 + Sodium 0.8.13 + Iris 1.8.14-beta.1 + **Distant Horizons 3.3.3-1.21.1** (Modrinth),
+`release/StarhavenShaders-0.6.0-stage6.zip`, Balanced, Mesa llvmpipe, 3 GB heap.
+- `python3 tools/shaders/package_shaderpack.py`: lint OK (new checks: DH programs present, DH-only uniforms guarded
+  by `DISTANT_HORIZONS`, depth passes merge DH depth); zip 1208 entries, 417 KiB.
+- DH LOD generation (dedicated server, `dh pregen` radius 32) on all 19 Starhaven dimensions of the test world plus
+  the overworld: all completed, no error, no crash. Stage 6 worlds not in the test world: not tested.
+- Client with DH + pack in Overworld, Moon, Mars, Earth orbit: 0 shader errors; LODs lit and fogged consistently
+  with near terrain, no seams, z-fighting, black/white LODs or sky bleeding (`docs/screenshots/stage6_shaders_dh/`).
+- Same views without DH (`prodClientShaders`): unchanged behaviour, 0 errors.
+- Problems: DH with ≤2.5 GB heap was killed by the shared memory limit or never finished loading LODs; DH's renderer
+  toggle via its config file did not apply in a running client (no-DH shots taken with a separate launch).
+- Not tested: Venus/Titan/Halcyon with DH in the client, DH shadows, Nether/End, real GPU, macOS.
+
 ## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
 - **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:
   effects ≈ 1 min, ten tracks ≈ 9 min) → STAGE 6 VERIFY OK and the shared check VERIFY OK (all 216 effect files and
