@@ -332,14 +332,19 @@ public final class HalcyonGameTests implements FabricGameTest {
         check(!HalcyonBlocks.SUNPOD_CROP.defaultBlockState().canSurvive(h.getLevel(), h.absolutePos(new BlockPos(1, 5, 5))), "not in mid-air");
         h.setBlock(tray.above(), HalcyonBlocks.SUNPOD_CROP);
         h.setBlock(cane.above(), HalcyonBlocks.SPIRECANE);
-        for (int i = 0; i < 60; i++) {
-            h.getBlockState(tray).randomTick(h.getLevel(), h.absolutePos(tray), h.getLevel().random);
-            h.getBlockState(cane.above()).randomTick(h.getLevel(), h.absolutePos(cane.above()), h.getLevel().random);
-        }
-        int age = ((CropBlock) HalcyonBlocks.SUNPOD_CROP).getAge(h.getBlockState(tray.above()));
-        check(age > 0, "the sunpod grew on the tray: age " + age);
-        check(h.getBlockState(cane.above(2)).is(HalcyonBlocks.SPIRECANE), "spirecane grew a new joint");
-        h.succeed();
+        // Crops grow only with light 9+, read from the light engine, which updates asynchronously: when many tests start
+        // at once the freshly placed blocks can still read as dark (seen failing in 1 of 9 runs at the 6J release). Give the
+        // light a second to settle before the growth ticks.
+        h.runAfterDelay(20, () -> {
+            for (int i = 0; i < 60; i++) {
+                h.getBlockState(tray).randomTick(h.getLevel(), h.absolutePos(tray), h.getLevel().random);
+                h.getBlockState(cane.above()).randomTick(h.getLevel(), h.absolutePos(cane.above()), h.getLevel().random);
+            }
+            int age = ((CropBlock) HalcyonBlocks.SUNPOD_CROP).getAge(h.getBlockState(tray.above()));
+            check(age > 0, "the sunpod grew on the tray: age " + age + ", light " + h.getLevel().getRawBrightness(h.absolutePos(tray.above()), 0));
+            check(h.getBlockState(cane.above(2)).is(HalcyonBlocks.SPIRECANE), "spirecane grew a new joint");
+            h.succeed();
+        });
     }
 
     // ------------------------------------------------------------------ probe wrecks
