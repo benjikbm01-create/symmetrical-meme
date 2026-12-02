@@ -124,13 +124,17 @@ final class JourneySky {
                 SkyProfile.Placement o = j.origin();
                 azEl(h + origin.placeAz, origin.placeEl, va);
                 azEl(h + Mth.lerp(t, o.azimuth(), o.azimuthEnd()), Mth.lerp(t, o.elevation(), o.elevationEnd()), vb);
-                nlerp(va, vb, CelestialRenderer.smooth(0, settle, t), originDir);
+                // it leaves where its own sky showed it while it is still large, then hangs behind the ship
+                float big = originSize / origin.near;
+                nlerp(va, vb, 1 - (1 - CelestialRenderer.smooth(0, settle, t)) * big * big, originDir);
             }
             destSize = (float) (destination.near * Math.pow(far / destination.near, Math.pow(1 - t, j.recede())));
             SkyProfile.Placement d = j.destination();
             azEl(h + Mth.lerp(t, d.azimuth(), d.azimuthEnd()), Mth.lerp(t, d.elevation(), d.elevationEnd()), va);
             azEl(h + destination.placeAz, destination.placeEl, vb);
-            nlerp(va, vb, CelestialRenderer.smooth(1 - settle, 1, t), destDir);
+            // it settles where its own sky will show it only once it is nearly full size (never out of the windows early)
+            float big = destSize / destination.near;
+            nlerp(va, vb, CelestialRenderer.smooth(1 - settle, 1, t) * big * big, destDir);
         }
 
         // the light: the Sun stays put within a star system; between stars it passes from the star left to the next
@@ -140,7 +144,8 @@ final class JourneySky {
             azEl(h + s.behindAzimuth(), s.behindElevation(), va);
             nlerp(sunDir, va, CelestialRenderer.smooth(0, 0.5f, t), originStar);
             azEl(h + s.azimuth(), s.elevation(), destStar);
-            nlerp(originStar, destStar, CelestialRenderer.smooth(0.35f, 0.65f, t), CelestialRenderer.sun);
+            azEl(h + s.lightAzimuth(), s.lightElevation(), vb);
+            nlerp(originStar, vb, CelestialRenderer.smooth(0.35f, 0.65f, t), CelestialRenderer.sun);
         } else {
             CelestialRenderer.sun.set(sunDir);
         }
@@ -161,20 +166,22 @@ final class JourneySky {
         if (streakStrength > 0.01f && q.effects) drawStreaks(j.streaks(), ticks);
         drawSuns(j, transitSun);
         if (kind == Kind.SAME_BODY) {
-            drawBody(j, destination, destDir, destSize, ticks, q);
+            // keep the latitudes a view from orbit shows (from low above, the body's top would be its pole)
+            float el = (float) Math.toDegrees(Math.asin(Mth.clamp(destDir.y, -1, 1)));
+            drawBody(j, destination, destDir, destSize, ticks, q, Math.max(0, -el - 36));
             return;
         }
         // the smaller (farther) body first, so a large one passes in front
-        if (origin != null && originSize < destSize) drawBody(j, origin, originDir, originSize, ticks, q);
-        drawBody(j, destination, destDir, destSize, ticks, q);
-        if (origin != null && originSize >= destSize) drawBody(j, origin, originDir, originSize, ticks, q);
+        if (origin != null && originSize < destSize) drawBody(j, origin, originDir, originSize, ticks, q, 0);
+        drawBody(j, destination, destDir, destSize, ticks, q, 0);
+        if (origin != null && originSize >= destSize) drawBody(j, origin, originDir, originSize, ticks, q, 0);
     }
 
-    private static void drawBody(SkyProfile.Journey j, Look l, Vector3f d, float size, double ticks, SkyQuality q) {
+    private static void drawBody(SkyProfile.Journey j, Look l, Vector3f d, float size, double ticks, SkyQuality q, float tip) {
         float ps = j.pointSize();
         float sphere = CelestialRenderer.smooth(ps * 0.6f, ps * 1.3f, size);
         float point = (1 - CelestialRenderer.smooth(ps * 1.3f, ps * 3f, size)) * CelestialRenderer.smooth(0.04f, 0.35f, size);
-        if (sphere > 0.01f) CelestialRenderer.drawBodyAt(l.body, d, size, size > 30, ticks, sphere, q);
+        if (sphere > 0.01f) CelestialRenderer.drawBodyAt(l.body, d, size, size > 30, ticks, sphere, q, tip);
         if (point > 0.01f) CelestialRenderer.drawPoint(d, Math.max(0.7f, size * 0.8f), l.point, point * 0.9f);
     }
 

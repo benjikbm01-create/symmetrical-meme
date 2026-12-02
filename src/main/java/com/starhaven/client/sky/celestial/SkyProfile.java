@@ -96,8 +96,11 @@ public record SkyProfile(
     public record Placement(float azimuth, float azimuthEnd, float elevation, float elevationEnd) {}
 
     /** Interstellar suns: the destination star's place, the origin star's place once it is behind, the size of a point
-     *  and the smallest glow a distant sun keeps. */
-    public record StarPath(float azimuth, float elevation, float behindAzimuth, float behindElevation, float point, float glowFloor) {}
+     *  and the smallest glow a distant sun keeps. {@code lightAzimuth}/{@code lightElevation}: where the light on the
+     *  arriving planet comes from (a little wide of the visible star, so the planet ahead shows a lit face rather than
+     *  a thin crescent: beauty over realism). */
+    public record StarPath(float azimuth, float elevation, float behindAzimuth, float behindElevation, float point, float glowFloor,
+                           float lightAzimuth, float lightElevation) {}
 
     /** Streaks of passing stars: strength 0..1 for journeys within a planet's system, between planets, between stars. */
     public record Streaks(int count, float length, float speed, float width, float alpha, float[] color,
@@ -160,13 +163,13 @@ public record SkyProfile(
             if (!b.has("name")) b.addProperty("name", e.getKey());
             bodies.put(e.getKey(), body(b));
         }
-        return new Journey(f(j, "surface_size", 150), f(j, "orbit_size", 100), f(j, "surface_elevation", -58),
+        return new Journey(f(j, "surface_size", 135), f(j, "orbit_size", 100), f(j, "surface_elevation", -62),
             f(far, "system", 7), f(far, "planet", 1.1f), f(far, "star", 0.02f), f(j, "recede", 0.55f), f(j, "point_size", 1.0f),
-            f(j, "settle", 0.2f),
-            placement(j, "origin", 128, 156, 10, 6), placement(j, "destination", 16, 6, 6, -10),
+            f(j, "settle", 0.12f),
+            placement(j, "origin", 112, 140, 18, 12), placement(j, "destination", 14, 4, 8, 2),
             f(sun, "azimuth", 250), f(sun, "elevation", 22),
-            new StarPath(f(st, "azimuth", -55), f(st, "elevation", 12), f(st, "behind_azimuth", 180), f(st, "behind_elevation", 6),
-                f(st, "point", 0.35f), f(st, "glow_floor", 2.5f)),
+            new StarPath(f(st, "azimuth", -32), f(st, "elevation", 16), f(st, "behind_azimuth", 180), f(st, "behind_elevation", 6),
+                f(st, "point", 0.35f), f(st, "glow_floor", 2.5f), f(st, "light_azimuth", -95), f(st, "light_elevation", 18)),
             new Streaks(Math.min(1024, i(sk, "count", 260)), f(sk, "length", 10), f(sk, "speed", 0.35f), f(sk, "width", 0.12f),
                 f(sk, "alpha", 0.9f), col(sk, "color", "#cfe4ff"), f(sk, "system", 0), f(sk, "planet", 0.18f), f(sk, "star", 1)),
             java.util.Map.copyOf(bodies));

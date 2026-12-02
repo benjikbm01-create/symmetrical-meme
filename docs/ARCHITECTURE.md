@@ -139,14 +139,19 @@ moon hops, Halcyon's worlds): both shrink/grow to `far.system`. *Between the Sun
 bright point) while the Sun stays put (`sun`), its size and colour easing from the origin's sky to the destination's.
 *Between stars* (`Planets.interstellar`): planets fade out to `far.star`; the origin star dwindles to a point and moves
 behind (`star.behind_*`), the destination star grows from a point ahead (`star.azimuth/elevation`), and the light on
-the bodies passes from one to the other mid-journey.
+the bodies passes from the star left to `star.light_*` mid-journey (a little wide of the visible star, so the arriving
+planet shows a lit face instead of a thin crescent: beauty over realism).
 
 **Sizes and motion.** `size = near · (far/near)^(progress^recede)` for the place left and the mirror image for the
 destination (`recede` 0.55: the place left shrinks fast at first, the destination swells mostly near the end, as real
 recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions are relative
-to the heading (`origin`/`destination`: azimuth and elevation at the start and end). Over the first `settle` of the
-journey the place left drifts from where its own sky showed it to behind the ship; over the last `settle` the
-destination settles where its own sky will show it, so a vessel's windows do not jump on arrival. `streaks`: thin star
+to the heading (`origin`/`destination`: azimuth and elevation at the start and end; the place left hangs on the
+starboard quarter, 112°→140°, so a vessel's side windows show it; the destination just right of dead ahead). While it
+is still large, the place left hangs where its own sky showed it and drifts behind as it shrinks (blend weighted by
+`(size/near)²` and the first `settle` of the journey); the destination settles where its own sky will show it only in
+the last `settle` and once nearly full size, so a vessel's windows neither jump on arrival nor lose the body early. A
+body seen from low above (surface ↔ orbit) is tipped so its visible face shows the latitudes a view from orbit shows,
+not its pole (`CelestialRenderer.drawBodyAt(..., tipDeg)`). `streaks`: thin star
 streaks racing outward from the point ahead (strength by kind: 0 within a system, 0.18 between planets, 1 between
 stars), faded in and out over the first and last 6 % of the journey. Elevations are chosen for the vessels' windows,
 which sit at and above eye level (`docs/screenshots/stage6_journey_sky/`).

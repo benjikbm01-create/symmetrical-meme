@@ -405,17 +405,23 @@ public final class CelestialRenderer {
 
     private static void drawBody(SkyProfile.Body b, double ticks, float alpha, SkyQuality q) {
         bodyDirection(b, ticks, dir);
-        drawBodyAt(b, dir, b.size(), b.anchor().equals("below"), ticks, alpha, q);
+        drawBodyAt(b, dir, b.size(), b.anchor().equals("below"), ticks, alpha, q, 0);
     }
 
-    /** Draws a body's look at any direction (unit, sky space) and angular size; {@code big} uses the finer mesh. */
-    static void drawBodyAt(SkyProfile.Body b, Vector3f direction, float size, boolean big, double ticks, float alpha, SkyQuality q) {
+    /**
+     * Draws a body's look at any direction (unit, sky space) and angular size; {@code big} uses the finer mesh.
+     * {@code tipDeg} tips the body's axis away from the camera (a world seen from low above would otherwise show its
+     * pole: the journey sky keeps the latitudes a view from orbit shows).
+     */
+    static void drawBodyAt(SkyProfile.Body b, Vector3f direction, float size, boolean big, double ticks, float alpha, SkyQuality q,
+                           float tipDeg) {
         if (direction != dir) dir.set(direction);
         Vector3f center = tmp2.set(dir).mul(DIST);
         float radius = (float) (DIST * Math.sin(Math.toRadians(Math.min(size, 160) / 2)));
         // the body's own frame: axial tilt, then its spin
         float spin = b.spinPeriod() == 0 ? 0 : (float) (Math.PI * 2 * ticks / b.spinPeriod());
-        bodyRot.identity().rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin);
+        tip(tipDeg);
+        bodyRot.rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin);
         int rings = big ? q.belowRings : q.bodyRings;
         int sectors = big ? q.belowSectors : q.bodySectors;
 
@@ -433,7 +439,8 @@ public final class CelestialRenderer {
         }
         // clouds, turning a little faster than the ground
         if (b.clouds() != null && q.clouds) {
-            bodyRot.identity().rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin * b.cloudSpinFactor() + 0.7f);
+            tip(tipDeg);
+            bodyRot.rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin * b.cloudSpinFactor() + 0.7f);
             buildCap(center, Math.min(radius * 1.008f, DIST * 0.985f), rings, sectors, 0.02f);
             RenderSystem.defaultBlendFunc();
             drawCapTextured(b.clouds(), rings, sectors, new float[]{1, 1, 1}, alpha, false, 0);
@@ -447,6 +454,13 @@ public final class CelestialRenderer {
             drawAtmosphere(b.atmosphere(), rings, sectors, alpha * b.atmosphereStrength(), forward);
         }
         if (b.rings() != null) drawRings(b, center, radius, alpha, false);
+    }
+
+    private static void tip(float tipDeg) {
+        bodyRot.identity();
+        if (tipDeg == 0) return;
+        float len = (float) Math.sqrt(dir.x * dir.x + dir.z * dir.z);
+        if (len > 1e-3f) bodyRot.rotateAxis((float) Math.toRadians(tipDeg), -dir.z / len, 0, dir.x / len);
     }
 
     /**

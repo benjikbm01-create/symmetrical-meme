@@ -145,13 +145,29 @@ public final class JourneyShots implements ClientModInitializer {
 
     /** True once the client sees the shuttle crossing at about the wanted progress. */
     private static boolean onJourney(float progress) {
-        return inWorld() && JourneyView.update(0) && Math.abs(JourneyView.progress - progress) < 0.03f;
+        return inWorld() && JourneyView.update(0) && Math.abs(JourneyView.progress - progress) < 0.04f;
+    }
+
+    /** The client holds the chunks around the camera (the cabin has streamed in). */
+    private static boolean chunksAround() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return false;
+        int cx = mc.player.blockPosition().getX() >> 4, cz = mc.player.blockPosition().getZ() >> 4;
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (!mc.level.getChunkSource().hasChunk(cx + dx, cz + dz)) return false;
+        }
+        return true;
+    }
+
+    /** True once the client sees any journey (the lane or cabin has loaded and the state has arrived). */
+    private static boolean journeySeen() {
+        return inWorld() && JourneyView.update(0);
     }
 
     // ------------------------------------------------------------------ the plan
 
     private void plan() {
-        then(80, JourneyShots::inWorld, () -> onServer(p -> {
+        then(200, JourneyShots::inWorld, () -> onServer(p -> {
             p.setGameMode(GameType.SURVIVAL);
             p.getAbilities().invulnerable = true;
             p.onUpdateAbilities();
@@ -167,7 +183,7 @@ public final class JourneyShots implements ClientModInitializer {
         // 3. Earth orbit to Mars orbit (between planets: the Sun stays, the planets swap)
         shuttle("j3_earth_mars", Planets.EARTH_ORBIT, Planets.MARS_ORBIT, new float[]{0.1f, 0.5f, 0.9f}, true);
         // 4. the Wayfarer's jump from Saturn orbit to Halcyon orbit, from inside the cabin
-        wayfarer("j4_saturn_halcyon", Planets.SATURN_ORBIT, Planets.HALCYON_ORBIT, new float[]{0.1f, 0.5f, 0.9f});
+        wayfarer("j4_saturn_halcyon", Planets.SATURN_ORBIT, Planets.HALCYON_ORBIT, new float[]{0.1f, 0.5f, 0.9f, 0.97f});
         then(10, () -> true, () -> Minecraft.getInstance().stop());
     }
 
@@ -180,7 +196,9 @@ public final class JourneyShots implements ClientModInitializer {
             SkylarkEntity s = ModEntities.SKYLARK.create(lane);
             Vec3 pos = SkylarkEntity.lanePosition(s.getUUID());
             s.moveTo(pos.x, pos.y, pos.z, 0, 0);   // nose to the south
-            int length = Travel.ticks(from, to, null);
+            // the real length, stretched to at least 2 minutes so the camera has time to settle (the sky depends
+            // only on the progress)
+            int length = Math.max(2400, Travel.ticks(from, to, null));
             CompoundTag tag = s.saveWithoutId(new CompoundTag());
             tag.putInt("State", SkylarkEntity.State.TRANSIT.ordinal());
             tag.putString("TransitFrom", from.id());
@@ -199,20 +217,18 @@ public final class JourneyShots implements ClientModInitializer {
         }));
         for (float f : at) {
             int pct = Math.round(f * 100);
-            then(5, JourneyShots::inWorld, () -> onServer(p -> {
+            then(10, JourneyShots::journeySeen, () -> onServer(p -> {
                 if (ship != null) setStateTicks(ship, (int) (ship.journeyTicks() * f));
             }));
-            then(40, () -> onJourney(f), () -> {
+            then(40, () -> onJourney(f) && chunksAround(), () -> {
                 camera(CameraType.FIRST_PERSON);
                 look(0, 4);
             });
             then(6, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_forward"));
-            then(2, JourneyShots::inWorld, () -> look(135, -8));
-            then(6, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_starboard_aft"));
             if (backViews) {
                 then(2, JourneyShots::inWorld, () -> {
-                    camera(CameraType.THIRD_PERSON_FRONT);
-                    look(-10, 8);
+                    camera(CameraType.THIRD_PERSON_FRONT);   // the camera faces the opposite way, towards the place left
+                    look(-40, 10);
                 });
                 then(8, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_looking_back"));
                 then(2, JourneyShots::inWorld, () -> {
@@ -249,6 +265,10 @@ public final class JourneyShots implements ClientModInitializer {
             vessel = v;
             BlockPos o = v.cellOrigin();
             p.teleportTo(interiors, o.getX() + 5.5, o.getY() + 1, o.getZ() + 3.5, 180, 0);
+            // hovering at window height (the cabin's side windows are one block above a standing eye)
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
             Starhaven.LOG.info("[journeyshot] {}: Wayfarer {} -> {} ({} ticks), cell {}", name, from.id(), to.id(), v.transitTicks, o);
         }));
         for (float f : at) {
@@ -258,20 +278,15 @@ public final class JourneyShots implements ClientModInitializer {
                 if (v == null) return;
                 v.stateTicks = (int) (v.transitTicks * f);
                 BlockPos o = v.cellOrigin();
-                p.teleportTo(p.serverLevel(), o.getX() + 5.5, o.getY() + 1, o.getZ() + 3.5, 180, -4);   // the bridge, facing the bow
+                p.teleportTo(p.serverLevel(), o.getX() + 5.5, o.getY() + 1, o.getZ() + 4.5, 180, -6);   // the bridge, facing the bow
             }));
-            then(60, () -> onJourney(f), () -> { });
+            then(60, () -> onJourney(f) && chunksAround(), () -> { });
             then(4, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_bridge"));
             then(2, JourneyShots::inWorld, () -> onServer(p -> {
                 BlockPos o = vessel.cellOrigin();
-                p.teleportTo(p.serverLevel(), o.getX() + 8.2, o.getY() + 1, o.getZ() + 12.5, -28, -16);   // starboard windows, aft
+                p.teleportTo(p.serverLevel(), o.getX() + 8.8, o.getY() + 1.2, o.getZ() + 7.0, -55, -20);   // at a starboard window, looking aft
             }));
             then(12, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_starboard_aft"));
-            then(2, JourneyShots::inWorld, () -> onServer(p -> {
-                BlockPos o = vessel.cellOrigin();
-                p.teleportTo(p.serverLevel(), o.getX() + 2.6, o.getY() + 1, o.getZ() + 5.8, 150, -16);   // port windows, forward
-            }));
-            then(12, JourneyShots::inWorld, () -> shot(name + "_" + pct + "_port_forward"));
         }
     }
 }
