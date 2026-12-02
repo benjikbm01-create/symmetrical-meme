@@ -50,7 +50,10 @@ write('starhaven/loot_table/blocks/subsurface_ice.json', ore_drop('subsurface_ic
 write('starhaven/loot_table/blocks/hematite_ore.json', ore_drop('hematite_ore', 'raw_hematite', 1, 1, ('hematite_concretion', 0.25)))
 # battery bank keeps its charge like the battery: reuse the battery's loot style (copy components)
 write('starhaven/loot_table/blocks/battery_bank.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [
-    {'type': 'minecraft:item', 'name': 'starhaven:battery_bank'}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
+    {'type': 'minecraft:item', 'name': 'starhaven:battery_bank',
+     # Stage 6J: the copy was missing since Stage 3, so a broken bank lost its charge (found by the conservation audit)
+     'functions': [{'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['starhaven:energy']}]}],
+    'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 
 # ------------------------------------------------------------------ site chests

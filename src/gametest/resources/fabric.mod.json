@@ -28,7 +28,9 @@
       "com.starhaven.test.PropulsionGameTests",
       "com.starhaven.test.InfraGameTests",
       "com.starhaven.test.FlightSyncGameTests",
-      "com.starhaven.test.DeepSpaceGameTests"
+      "com.starhaven.test.DeepSpaceGameTests",
+      "com.starhaven.test.ProgressionGameTests",
+      "com.starhaven.test.ConservationGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

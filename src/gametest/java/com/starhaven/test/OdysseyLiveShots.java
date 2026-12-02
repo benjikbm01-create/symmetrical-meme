@@ -250,6 +250,12 @@ public final class OdysseyLiveShots implements ClientModInitializer {
             planJourney(playing);
             return;
         }
+        // Stage 6J (marker odyssey-live-part3): an interstellar journey Earth orbit -> Elysian orbit seen from the
+        // observation lounge, then the Odyssey in the new system's orbit
+        if (Files.exists(Path.of("odyssey-live-part3"))) {
+            planInterstellar(playing);
+            return;
+        }
         // ---- Earth orbit: the hull from a spacewalk, then aboard
         outside("exterior_earth_orbit_side", -10, 105, 22);
         outside("exterior_earth_orbit_bow", 85, 45, 14);
@@ -322,6 +328,62 @@ public final class OdysseyLiveShots implements ClientModInitializer {
         aboard("embarkation", 31.5, 1, 16.5, 31.5, 2, 3, false);
         then(20, () -> true, () -> {
             Starhaven.LOG.info("[liveshot] part 1 done");
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    /** Sets the crossing's progress (harness: a 28-minute crossing is shot at 10/50/90 %; the server runs on from there). */
+    private void progress(float f) {
+        then(5, () -> ship.state == VesselRecord.State.TRANSIT, () -> onServer(p -> {
+            ship.stateTicks = (int) (ship.transitTicks * f);
+            SpaceData.get(p.server).touch();
+            Starhaven.LOG.info("[liveshot] journey progress set to {} % ({} of {} ticks)", (int) (f * 100), ship.stateTicks, ship.transitTicks);
+        }));
+        then(100, () -> true, () -> {});   // let the clients' journey view catch up
+    }
+
+    private void planInterstellar(BooleanSupplier playing) {
+        aboard("interstellar_helm_before", 27.5, 8, 9.5, 31.5, 8.5, 4.5, false);
+        then(5, playing, () -> onServer(p -> {
+            // harness (reported): the Interstellar Drive goes into a free upgrade slot, tanks and battery are filled, the
+            // captain learns the Elysian route (as from a charted observatory survey); the departure itself is the real
+            // bridge action with its real checks
+            for (int i = 0; i < ship.upgrades.getContainerSize(); i++) {
+                if (ship.upgrades.getItem(i).isEmpty()) {
+                    ship.upgrades.setItem(i, new net.minecraft.world.item.ItemStack(com.starhaven.registry.ModItems.UPGRADE_INTERSTELLAR_DRIVE));
+                    break;
+                }
+            }
+            ship.fuel = ship.stats().fuelCapacity();
+            ship.energy = Math.max(ship.energy, 300_000);
+            ship.oxygen = Math.max(ship.oxygen, 20_000);
+            if (!ship.reactorOn) OdysseyPanels.act(p, ref(OdysseyPanels.REACTOR), "reactor", "");
+            com.starhaven.discovery.Discoveries.unlock(p, "research_route_elysian");
+            SpaceData.get(p.server).touch();
+            OdysseyPanels.act(p, ref(OdysseyPanels.BRIDGE), "depart_confirm", "elysian_orbit");
+            Starhaven.LOG.info("[liveshot] interstellar departure: state {}, transit {} ticks, fuel {}, from {}", ship.state, ship.transitTicks,
+                ship.fuel, ship.transitFrom);
+        }));
+        then(20, () -> ship.state == VesselRecord.State.TRANSIT, () -> Starhaven.LOG.info("[liveshot] crossing to Elysian ({} ticks)", ship.transitTicks));
+        for (float f : new float[]{0.1f, 0.5f, 0.9f}) {
+            String pct = String.valueOf((int) (f * 100));
+            progress(f);
+            aboard("interstellar_" + pct + "_observation", 31.5, 8, 51.5, 0, 11, 51.5, false);
+            aboard("interstellar_" + pct + "_dome", 31.5, 8, 48.5, 31.5, 18, 54.5, false);
+            aboard("interstellar_" + pct + "_lounge", 52.5, 8, 47.5, 20, 9, 56.5, false);
+            aboard("interstellar_" + pct + "_bridge", 24.5, 9, 14.5, 33.5, 11, 1, false);
+        }
+        progress(0.995f);
+        then(20, () -> ship.state == VesselRecord.State.LANDED && ship.dimension.equals(Planets.ELYSIAN_ORBIT_KEY),
+            () -> Starhaven.LOG.info("[liveshot] arrived in Elysian orbit at {}", ship.ground));
+        aboard("elysian_orbit_bridge", 24.5, 9, 14.5, 33.5, 11, 1, false);
+        aboard("elysian_orbit_observation", 31.5, 8, 51.5, 62, 11, 51.5, false);
+        aboard("elysian_orbit_dome", 31.5, 8, 48.5, 31.5, 18, 54.5, false);
+        outside("exterior_elysian_orbit_side", -10, 105, 22);
+        outside("exterior_elysian_orbit_bow", 85, 45, 14);
+        outside("exterior_elysian_orbit_below", 0, 60, -30);
+        then(20, () -> true, () -> {
+            Starhaven.LOG.info("[liveshot] part 3 done");
             Minecraft.getInstance().stop();
         });
     }

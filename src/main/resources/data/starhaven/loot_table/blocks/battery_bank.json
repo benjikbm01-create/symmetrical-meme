@@ -7,7 +7,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "starhaven:battery_bank"
+          "name": "starhaven:battery_bank",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "starhaven:energy"
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

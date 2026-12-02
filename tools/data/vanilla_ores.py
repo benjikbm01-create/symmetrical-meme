@@ -58,7 +58,7 @@ WORLDS = {
     # Tempest, the storm world: redstone in quantity (the conductive crust), and copper
     'tempest': ('tempest', 'Tempest', 'tempest_stone', [('redstone', 8, 12, -60, 60), ('copper', 10, 14, -40, 100)]),
     # Infernum, the furnace world: gold, diamonds (deep, near the magma) and redstone
-    'infernum': ('infernum', 'Infernum', 'infernum_basalt', [('gold', 9, 6, -60, 60), ('diamond', 5, 6, -60, 0),
+    'infernum': ('infernum', 'Infernum', 'infernum_basalt', [('gold', 9, 6, -60, 60), ('diamond', 5, 3, -60, 0),
                                                             ('redstone', 8, 7, -60, 30)]),
     # ---- Stage 6G: Nyx (generate_stage6_nyx_worlds.py). Noctis: a forest world rich in coal, lapis in the deep rock;
     # Glacius: iron under the ice (the rock begins below y 30), rare emerald deep down; Umbra: diamonds and redstone in
