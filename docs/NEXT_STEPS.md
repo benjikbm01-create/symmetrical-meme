@@ -4,6 +4,11 @@ Stage 5 (0.5.0-stage5, The Frontier Update) is a playable development build: tim
 industry, capstones and the first other star (Halcyon).
 Nothing below is in the game (🛠). Real test results and what was *not* tested are in `TESTING.md`.
 
+## From hotfix 0.5.1 — ✅ also on Stage 6
+- ✅ Local-flight landing (L or by hand) no longer shakes the camera or misplaces the ship on multiplayer servers;
+  L lands with default controls; the cockpit no longer says "sit in the pilot seat" to its pilot (`TESTING.md`).
+- 🛠 Fly and land a shuttle inside a real Odyssey hangar on a server with latency (code-reviewed only).
+
 ## Needs a person playing (recommended first)
 - Finite-oxygen balance from a fresh survival start: how long until a player has a generator, distributor and refill
   station; whether 5 minutes of suit air feels tense or punishing; generator rate (20 O₂/s) vs. room sizes.

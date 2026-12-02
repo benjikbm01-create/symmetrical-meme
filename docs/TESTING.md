@@ -1,5 +1,24 @@
 # Testing
 
+## Hotfix 0.5.1 fixes ported to Stage 6 (landing shake, cockpit seat, L key) — 2026-12-02
+Full analysis, root causes with log evidence and the production-server latency matrix: `docs/TESTING.md` on
+`hotfix/0.5.1` (section "Hotfix 0.5.1-stage5"). In short: after manual flight the client's position base for the ship was
+stale (vanilla drops relative moves for a vehicle the client steers without updating the base), so an L landing put
+ship and camera back where the flight began until the 20-s teleport or a relog; manual touchdown fought the server's
+"into blocks" check every tick; L also opened Advancements; the cockpit cut the ship id to 16 bits ("sit in the pilot
+seat" once entity ids pass 32767). Ported here: `TrackerSync` + tracker accessors, L holds the ship still until the
+server takes over, client flight collides (also with the hangar walls, before `hangarClamp`), flight keys win in a seat,
+`CockpitMenu` id in two halves, `lerpTargetYRot`, `%2$s` in the landed message.
+- **GameTests** (dev server): **172/172 passed** (169 + `FlightSyncGameTests` ×3).
+- **Latency repro on this branch** (dev dedicated server + dev client through `tools/check/latency_proxy.py`,
+  100 ± 40 ms each way, `tools/check/run_landrepro.sh stage6`): hover, open, shift (manual touchdown), Kestrel cockpit
+  after an L landing and after a journey to the Moon with entity ids > 40 000 — **4/4 PASS** (client within 0.25 of the
+  server while descending, 0 after landing, eye still for 15 s; cockpit names the ridden ship, Navigation enabled).
+- **Odyssey hangar: code review only.** Shuttles in a hangar land with L through the same `command("land")` →
+  `setState(DESCENDING)` path (now with the tracker resync); the hangar's bays are picked as before; client flight
+  now stops at hangar walls instead of the server sending it back, and `hangarClamp` still bounds both sides. Not
+  flown in a real Odyssey hangar under latency.
+
 ## Odyssey merge (O-art interior + O-sys systems) — 2026-12-01/02, this sandbox (4 cores and 16 GB shared with four other workstreams; load average 20–36 during the runs)
 The real handcrafted interior (63 × 19 × 120, two decks, 26 room ids, 12 berths, 3 bays) replaced the O-sys stubs.
 Dev dedicated servers and the dev client (Xvfb, software GL) only; no production-JAR run, no Sodium/Iris run.
