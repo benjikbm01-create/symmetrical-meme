@@ -482,6 +482,7 @@ public final class Odysseys {
         removeShell(server, v);
         v.dimension = to.dimension();
         v.transitTicks = Travel.ticks(from, to, v.stats());
+        v.transitFrom = from.id();
         v.state = VesselRecord.State.TRANSIT;
         v.stateTicks = 0;
         for (ServerPlayer p : crew) ModNetwork.sendTransit(p, to, remaining(v));

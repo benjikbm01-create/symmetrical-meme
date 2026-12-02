@@ -8,5 +8,25 @@
     {"texture": "nebula_teal", "azimuth": 270, "elevation": 50, "size": 48, "roll": -40, "alpha": 0.6}
   ],
   "sun": {"size": 3, "color": "#fff6ea", "glow": 20, "glow_alpha": 0.6},
-  "bodies": []
+  "bodies": [],
+  "journey": {
+    "_comment": "Stage 6: during a timed journey the place left recedes behind the ship and the destination grows ahead (JourneySky). Sizes are degrees across; azimuths are relative to the ship's heading (0 = dead ahead, 90 = starboard); bodies look as they do in the other skies.",
+    "surface_size": 135,
+    "orbit_size": 100,
+    "surface_elevation": -62,
+    "far": {"system": 7, "planet": 1.1, "star": 0.02},
+    "recede": 0.55,
+    "point_size": 1.0,
+    "settle": 0.12,
+    "origin": {"azimuth": 112, "azimuth_end": 140, "elevation": 18, "elevation_end": 12},
+    "destination": {"azimuth": 14, "azimuth_end": 4, "elevation": 8, "elevation_end": 2},
+    "sun": {"azimuth": 250, "elevation": 22},
+    "star": {"azimuth": -32, "elevation": 16, "behind_azimuth": 180, "behind_elevation": 6, "point": 0.35, "glow_floor": 2.5,
+             "light_azimuth": -95, "light_elevation": 18},
+    "streaks": {"count": 260, "length": 10, "speed": 0.35, "width": 0.12, "alpha": 0.9, "color": "#cfe4ff",
+                "system": 0.0, "planet": 0.18, "star": 1.0},
+    "bodies": {
+      "asteroid_belt": {"texture": "px_asteroid", "ambient": 0.04, "spin_period": 30000}
+    }
+  }
 }

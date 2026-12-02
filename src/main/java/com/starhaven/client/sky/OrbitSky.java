@@ -21,7 +21,7 @@ import org.joml.Matrix4f;
 /**
  * Skies of orbit and of the vessel's windows. Earth orbit: the Earth fills the sky below you, slowly turning, with
  * the Moon small and far away. Lunar orbit: the grey Moon below, the blue Earth hanging above. Inside a vessel the
- * windows show the place it is at (or only stars while in transit).
+ * windows show the place it is at; on a journey, the place left and the destination (see {@code JourneySky}).
  */
 public final class OrbitSky {
 
@@ -52,6 +52,12 @@ public final class OrbitSky {
     }
 
     private static void renderVessel(WorldRenderContext context) {
+        // Stage 6: on a timed journey (a shuttle crossing the lane, a vessel under way) the place left recedes behind
+        // and the destination approaches ahead
+        if (com.starhaven.client.sky.celestial.JourneyView.update(context.tickCounter().getGameTimeDeltaPartialTick(true))) {
+            com.starhaven.client.sky.celestial.CelestialRenderer.renderJourney("transit", context);
+            return;
+        }
         var v = ClientState.vessel;
         String place = v == null ? "" : v.getString("planet");
         boolean transit = v != null && !v.getString("state").equals("LANDED");
