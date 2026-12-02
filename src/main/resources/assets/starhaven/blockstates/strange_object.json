@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/strange_object"
+    },
+    "active=true": {
+      "model": "starhaven:block/strange_object_active"
+    }
+  }
+}

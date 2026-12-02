@@ -88,6 +88,13 @@
     "place_noctis",
     "place_glacius",
     "place_umbra",
-    "nyx_equipment"
+    "nyx_equipment",
+    "deep_space",
+    "place_derelict_field",
+    "place_abandoned_station",
+    "place_elysian_derelict",
+    "place_ember_nebula",
+    "place_erebus",
+    "deep_space_science"
   ]
 }

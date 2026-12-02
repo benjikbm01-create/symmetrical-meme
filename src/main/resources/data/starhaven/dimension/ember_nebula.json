@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:ember_nebula",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:orbit_void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:ember_nebula"
+    }
+  }
+}

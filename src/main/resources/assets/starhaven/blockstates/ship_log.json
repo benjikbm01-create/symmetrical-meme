@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/ship_log"
+    },
+    "facing=east": {
+      "model": "starhaven:block/ship_log",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/ship_log",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/ship_log",
+      "y": 270
+    }
+  }
+}

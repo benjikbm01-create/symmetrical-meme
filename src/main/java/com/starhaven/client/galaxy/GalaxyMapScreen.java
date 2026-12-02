@@ -284,7 +284,7 @@ public class GalaxyMapScreen extends Screen {
 
     /** Known worlds of a charted star as tiny moons on an arc above it (clear of its name): cyan where you have been. */
     private void placeDots(GuiGraphics g, Planets.Star s, int x, int y) {
-        List<Planet> places = Planets.aroundStar(s).stream().filter(p -> !p.orbit()).toList();
+        List<Planet> places = Planets.aroundStar(s).stream().filter(p -> !p.orbit() || deepSpaceShown(p)).toList();   // Stage 6H
         int n = places.size();
         for (int i = 0; i < n; i++) {
             double a = Math.toRadians(n == 1 ? 270 : 200 + 140.0 * i / (n - 1));
@@ -292,6 +292,16 @@ public class GalaxyMapScreen extends Screen {
             boolean been = Galaxy.visited(minecraft.player, places.get(i));
             g.fill(px - 1, py - 1, px + 1, py + 1, been ? UiTheme.CYAN : 0xFF7A8EA3);
         }
+    }
+
+    /** Stage 6H: a deep-space place shows (as a moon dot and in the lists) once the player has discovered it. */
+    private boolean deepSpaceShown(Planet p) {
+        return com.starhaven.deepspace.DeepSpacePlaces.isDeepSpace(p) && com.starhaven.deepspace.DeepSpacePlaces.visibleTo(minecraft.player, p);
+    }
+
+    /** Stage 6H: every ordinary place, and the deep-space places the player has discovered. */
+    private boolean listed(Planet p) {
+        return com.starhaven.deepspace.DeepSpacePlaces.visibleTo(minecraft.player, p);
     }
 
     /** A deterministic field of faint background stars that drifts slowly as you pan (parallax). */
@@ -417,7 +427,7 @@ public class GalaxyMapScreen extends Screen {
         }
         if (k == Known.CHARTED) {
             y = header(g, "galaxy.starhaven.places", x, y + 4, w);
-            List<Planet> places = Planets.aroundStar(s);
+            List<Planet> places = Planets.aroundStar(s).stream().filter(this::listed).toList();   // Stage 6H
             if (places.isEmpty()) y = UiTheme.paragraph(g, font, Component.translatable("galaxy.starhaven.no_places"), x, y, w, UiTheme.TEXT_DIM);
             Planet at = herePlace();
             for (Planet p : places) {
@@ -488,7 +498,7 @@ public class GalaxyMapScreen extends Screen {
                 tip.add(Component.translatable("galaxy.starhaven.you_are_at", herePlace().displayName()));
             }
             if (known(s) == Known.CHARTED) {
-                List<Planet> places = Planets.aroundStar(s);
+                List<Planet> places = Planets.aroundStar(s).stream().filter(this::listed).toList();   // Stage 6H
                 long been = places.stream().filter(p -> Galaxy.visited(minecraft.player, p)).count();
                 tip.add(places.isEmpty() ? Component.translatable("galaxy.starhaven.no_places")
                     : Component.translatable("galaxy.starhaven.places_count", places.size(), been));

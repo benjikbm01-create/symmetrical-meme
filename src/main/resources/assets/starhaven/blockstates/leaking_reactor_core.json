@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/leaking_reactor_core"
+    },
+    "active=true": {
+      "model": "starhaven:block/leaking_reactor_core"
+    }
+  }
+}

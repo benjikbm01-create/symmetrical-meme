@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:abandoned_station",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:orbit_void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:abandoned_station"
+    }
+  }
+}

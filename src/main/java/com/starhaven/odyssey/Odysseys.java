@@ -316,6 +316,7 @@ public final class Odysseys {
         SpaceData data = SpaceData.get(server);
         for (Planet p : Planets.ALL) {
             if (!p.orbit() || p.equals(v.planet())) continue;
+            if (!com.starhaven.deepspace.DeepSpacePlaces.visibleTo(pilot, p)) continue;   // Stage 6H: deep space, once discovered
             int cost = Travel.fuelCost(ship.stats(), v.planet(), p);
             Component problem = Travel.routeProblem(ship, p, Travel.Kind.SURFACE, cost);
             if (problem == null) problem = Travel.shipProblem(ship, cost);
@@ -496,7 +497,7 @@ public final class Odysseys {
         if (level == null) level = server.getLevel(Planets.EARTH_ORBIT_KEY);
         if (level == null) return;
         v.dimension = level.dimension();
-        Vec3 preferred = arrivalPoint(v);
+        Vec3 preferred = com.starhaven.deepspace.DeepSpaceContent.arrivalPoint(level, arrivalPoint(v));   // Stage 6H: near the sites
         Vec3 at = findParking(level, preferred, v.yaw, v);
         if (at == null) at = preferred.add(0, 0, 2400);   // a crowded orbit: well beyond every slot (never on a structure: checked again below)
         if (!at.equals(preferred)) for (ServerPlayer p : crew) {

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/arc_conduit"
+    },
+    "active=true": {
+      "model": "starhaven:block/arc_conduit_active"
+    }
+  }
+}

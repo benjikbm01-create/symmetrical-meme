@@ -143,6 +143,7 @@ public final class Travel {
         }
         for (Planet p : Planets.ALL) {
             if (!p.orbit()) continue;
+            if (!com.starhaven.deepspace.DeepSpacePlaces.visibleTo(ship.pilot(), p)) continue;   // Stage 6H: deep space, once discovered
             if (ship.hasStationKit()) {
                 out.add(option(ship, Destination.station(p), Kind.NEW_STATION,
                     Component.translatable("nav.starhaven.new_station", p.displayName()), p, -1, null));

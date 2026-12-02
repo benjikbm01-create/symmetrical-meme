@@ -96,7 +96,8 @@ public final class ElysianGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void elysianPlacesRoutesAndDimensions(GameTestHelper h) {
-        List<Planet> elysian = Planets.inSystem("elysian");
+        // Stage 6H: the ark Amaranth (a deep-space place) shares the system; the test is about the four Elysian places
+        List<Planet> elysian = Planets.inSystem("elysian").stream().filter(p -> !com.starhaven.deepspace.DeepSpacePlaces.isDeepSpace(p)).toList();
         check(elysian.equals(List.of(Planets.ELYSIAN_ORBIT, Planets.ZEPHYRIA, Planets.AURORA, Planets.PELAGIA)), "the four Elysian places: " + elysian);
         for (Planet p : elysian) {
             check(Planets.star(p) == Planets.ELYSIAN_STAR, p.id() + " belongs to the Elysian star");

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/hull_breach"
+    },
+    "active=true": {
+      "model": "starhaven:block/hull_breach"
+    }
+  }
+}

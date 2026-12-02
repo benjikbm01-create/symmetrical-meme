@@ -160,6 +160,8 @@ public final class SurvivalTicker {
         if (!player.serverLevel().getEntitiesOfClass(com.starhaven.ship.SkylarkEntity.class, player.getBoundingBox().inflate(SHIP_TETHER_RANGE)).isEmpty()) return false;
         // Stage 6: a parked Odyssey anchors spacewalkers around its hull too
         if (!player.serverLevel().getEntitiesOfClass(com.starhaven.odyssey.OdysseyEntity.class, player.getBoundingBox().inflate(TETHER_RANGE)).isEmpty()) return false;
+        // Stage 6H: a deep-space site (derelict, station, rig, observation post) anchors spacewalkers around it too
+        if (com.starhaven.deepspace.DeepSpaceContent.anchored(player)) return false;
         Station s = SpaceData.get(player.server).nearestStation(Planets.of(player.level().dimension()).get().id(), player.blockPosition());
         return s == null || Math.sqrt(s.centre.distSqr(player.blockPosition())) > TETHER_RANGE;
     }

@@ -53,7 +53,14 @@ public enum Research {
     // Stage 6G: Nyx. Each world's Deep Survey station holds its sample (one always near where a ship comes in).
     NOCTIS_ECOLOGY(() -> com.starhaven.nyx.NyxItems.NOCTIS_SPECIMEN, 1, List.of()),
     GLACIAL_CRYOGEOLOGY(() -> com.starhaven.nyx.NyxItems.ICE_CORE_SAMPLE, 1, List.of()),
-    UMBRA_GRAVIMETRY(() -> com.starhaven.nyx.NyxItems.GRAVIMETRIC_LOG, 1, List.of());
+    UMBRA_GRAVIMETRY(() -> com.starhaven.nyx.NyxItems.GRAVIMETRIC_LOG, 1, List.of()),
+    // ---- Stage 6H: deep space (com.starhaven.deepspace). Samples salvaged at the deep-space sites, the nebula's gas and
+    // the Horizon Array's observation of Erebus. Keep this order (append after it).
+    DERELICT_SALVAGE(() -> com.starhaven.deepspace.DeepSpaceItems.FLIGHT_RECORDER, 1, List.of()),
+    STATION_ARCHIVES(() -> com.starhaven.deepspace.DeepSpaceItems.STATION_ARCHIVE, 1, List.of()),
+    ARK_GENETICS(() -> com.starhaven.deepspace.DeepSpaceItems.ARK_SEED_CORE, 1, List.of()),
+    NEBULAR_CHEMISTRY(() -> com.starhaven.deepspace.DeepSpaceItems.NEBULAR_GAS, 4, List.of()),
+    SINGULARITY_PHYSICS(() -> com.starhaven.deepspace.DeepSpaceItems.SINGULARITY_DATASET, 1, List.of("research_nebular_chemistry"));
 
     private final Supplier<Item> sample;
     public final int samples;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/signal_source"
+    },
+    "active=true": {
+      "model": "starhaven:block/signal_source_active"
+    }
+  }
+}

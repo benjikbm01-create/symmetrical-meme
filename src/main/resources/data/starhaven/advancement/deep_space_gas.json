@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:nebular_gas"
+    },
+    "title": {
+      "translate": "advancements.starhaven.deep_space_gas.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.deep_space_gas.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space_nebula"
+}

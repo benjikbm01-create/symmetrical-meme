@@ -1,0 +1,16 @@
+{
+  "_comment": "Erebus (Stage 6H): a black hole a short hop from Nyx, filling the eastern sky (+X). A black shadow ringed by a thin white-gold photon ring; the accretion disk seen almost edge-on, white-hot inside and deep red outside, burning across the shadow; the disk's far side lensed over the top and under the bottom of the shadow (the halo). Behind it all a dense starfield, the galactic band and the Nyx Veil; Nyx a small violet star.",
+  "stars": {"count": 18000, "brightness": 1.1, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.02, "seed": 1501},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.9, "width": 30, "arc": 260, "tilt": 25, "yaw": 300},
+  "nebulae": [
+    {"texture": "nebula_nyx", "azimuth": 250, "elevation": 40, "size": 60, "roll": 25, "alpha": 0.45},
+    {"texture": "nebula_ember", "azimuth": 70, "elevation": 30, "size": 40, "roll": 80, "alpha": 0.25}
+  ],
+  "sun": {"size": 0.8, "color": "#c8b8ff", "glow": 12, "glow_alpha": 0.7},
+  "bodies": [
+    {"name": "erebus", "texture": "px_erebus", "anchor": "local", "azimuth": 90, "elevation": 9, "size": 22,
+     "spin_period": 0, "axial_tilt": 7, "atmosphere": "#ffd8a0", "atmosphere_strength": 0.9, "ambient": 0.0,
+     "rings": {"texture": "erebus_disk", "inner": 1.25, "outer": 3.6, "tilt": 0, "alpha": 1.0, "emissive": true},
+     "halo": {"texture": "erebus_lens", "size": 3.0, "alpha": 1.0}}
+  ]
+}

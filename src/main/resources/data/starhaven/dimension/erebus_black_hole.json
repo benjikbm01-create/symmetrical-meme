@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:erebus_black_hole",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:orbit_void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:erebus_black_hole"
+    }
+  }
+}

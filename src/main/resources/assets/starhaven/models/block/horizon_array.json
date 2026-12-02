@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/horizon_array_front",
+    "side": "starhaven:block/horizon_array_side",
+    "top": "starhaven:block/horizon_array_top"
+  }
+}

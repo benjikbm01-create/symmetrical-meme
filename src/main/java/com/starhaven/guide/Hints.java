@@ -29,7 +29,10 @@ public final class Hints {
         // Stage 6D: the galaxy
         "deep_space_observatory", "new_star_charted",
         // Stage 6G: Nyx
-        "arrive_nyx_orbit", "arrive_noctis", "arrive_glacius", "arrive_umbra", "glacius_deep_cold", "gravity_well");
+        "arrive_nyx_orbit", "arrive_noctis", "arrive_glacius", "arrive_umbra", "glacius_deep_cold", "gravity_well",
+        // Stage 6H: deep space
+        "deep_space_survey", "arrive_derelict_field", "arrive_abandoned_station", "arrive_elysian_derelict", "arrive_ember_nebula",
+        "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone");
 
     private Hints() {}
 

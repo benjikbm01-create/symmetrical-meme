@@ -139,7 +139,11 @@ public final class Planets {
         com.starhaven.obsidian.ObsidianPlanets.OBSIDIAN_ORBIT, com.starhaven.obsidian.ObsidianPlanets.FERRUS,
         com.starhaven.obsidian.ObsidianPlanets.TEMPEST, com.starhaven.obsidian.ObsidianPlanets.INFERNUM,
         // Stage 6G: Nyx
-        NYX_ORBIT, NOCTIS, GLACIUS, UMBRA);
+        NYX_ORBIT, NOCTIS, GLACIUS, UMBRA,
+        // ---- Stage 6H: the deep-space places (com.starhaven.deepspace.DeepSpacePlaces; listed once discovered) ----
+        com.starhaven.deepspace.DeepSpacePlaces.DERELICT_FIELD, com.starhaven.deepspace.DeepSpacePlaces.ABANDONED_STATION,
+        com.starhaven.deepspace.DeepSpacePlaces.ELYSIAN_DERELICT, com.starhaven.deepspace.DeepSpacePlaces.EMBER_NEBULA,
+        com.starhaven.deepspace.DeepSpacePlaces.EREBUS);
 
     private Planets() {}
 
@@ -351,6 +355,8 @@ public final class Planets {
             case "noctis" -> 120_000_000;
             case "glacius" -> 240_000_000;
             case "umbra" -> 360_000_000;
+            // Stage 6H: deep-space places from their star
+            case "tarrow", "corvane", "ember_nebula", "erebus" -> com.starhaven.deepspace.DeepSpacePlaces.starDistanceKm(body);
             default -> 0;
         };
     }

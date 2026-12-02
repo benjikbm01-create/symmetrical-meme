@@ -109,6 +109,8 @@ public class PdaScreen extends Screen {
                 for (Discovery d : Discoveries.ALL) {
                     boolean known = data.hasDiscovered(d.id());
                     if (d.isCreature() && !known) continue;     // lifeforms are only listed once scanned
+                    // Stage 6H: nothing of an undiscovered deep-space place is listed
+                    if (!known && com.starhaven.world.Planets.byId(d.where()).map(pl -> !com.starhaven.deepspace.DeepSpacePlaces.visibleTo(minecraft.player, pl)).orElse(false)) continue;
                     out.add(known ? new Entry(d.title(), d.text(), new ItemStack(d.icon()), true)
                         : new Entry(Component.translatable("pda.starhaven.unknown", Component.translatable("planet.starhaven." + d.where())),
                         Component.translatable("pda.starhaven.unknown.text"), new ItemStack(Items.BARRIER), false));
@@ -135,6 +137,7 @@ public class PdaScreen extends Screen {
             }
             case PLANETS -> {
                 for (Planet p : Planets.ALL) {
+                    if (!com.starhaven.deepspace.DeepSpacePlaces.visibleTo(minecraft.player, p)) continue;   // Stage 6H
                     Component stats = Component.translatable("pda.starhaven.planet_stats",
                         Component.translatable(p.breathable() ? "pda.starhaven.breathable" : "pda.starhaven.vacuum"),
                         String.format("%.2f", p.gravity()), p.sunlight());

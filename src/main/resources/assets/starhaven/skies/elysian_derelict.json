@@ -1,0 +1,15 @@
+{
+  "_comment": "The ark Amaranth (Stage 6H): the edge of the Elysian system. Corvane, a blue-grey ice giant with a faint ring, below; the Elysian star small and blue-white; Elysian's gold and azure nebulae hang large.",
+  "stars": {"count": 14000, "brightness": 1.0, "day_visibility": 1.0, "size": 1.0, "twinkle": 0.02, "seed": 1301},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.9, "width": 30, "arc": 250, "tilt": 28, "yaw": 140},
+  "nebulae": [
+    {"texture": "nebula_elysian_gold", "azimuth": 210, "elevation": 30, "size": 80, "roll": 25, "alpha": 0.75},
+    {"texture": "nebula_elysian_azure", "azimuth": 100, "elevation": 40, "size": 64, "roll": -20, "alpha": 0.65}
+  ],
+  "sun": {"size": 1.4, "color": "#d8f0ff", "glow": 22, "glow_alpha": 0.8},
+  "bodies": [
+    {"name": "corvane", "texture": "px_corvane", "anchor": "below", "azimuth": 0, "elevation": -24, "size": 52,
+     "spin_period": 50000, "axial_tilt": 18, "atmosphere": "#b8d8f0", "atmosphere_strength": 0.5, "ambient": 0.03,
+     "rings": {"texture": "px_corvane_rings", "inner": 1.3, "outer": 2.1, "tilt": 0, "alpha": 0.8}}
+  ]
+}

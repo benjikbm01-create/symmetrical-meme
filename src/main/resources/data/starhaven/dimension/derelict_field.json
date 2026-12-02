@@ -1,0 +1,11 @@
+{
+  "type": "starhaven:derelict_field",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "starhaven:orbit_void",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "starhaven:derelict_field"
+    }
+  }
+}

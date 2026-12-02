@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "starhaven:block/plasma_lattice"
+    },
+    "active=true": {
+      "model": "starhaven:block/plasma_lattice_active"
+    }
+  }
+}

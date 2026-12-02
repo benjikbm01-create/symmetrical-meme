@@ -24,7 +24,8 @@
       "com.starhaven.test.OdysseyGameTests",
       "com.starhaven.test.JourneySkyGameTests",
       "com.starhaven.test.ObsidianGameTests",
-      "com.starhaven.test.NyxGameTests"
+      "com.starhaven.test.NyxGameTests",
+      "com.starhaven.test.DeepSpaceGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

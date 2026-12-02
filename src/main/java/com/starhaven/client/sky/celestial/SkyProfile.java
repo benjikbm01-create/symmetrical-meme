@@ -59,9 +59,34 @@ public record SkyProfile(
                        String anchor, float azimuth, float elevation, float size, float period, float phase, float pathTilt,
                        float spinPeriod, float axialTilt, float cloudSpinFactor,
                        @Nullable float[] atmosphere, float atmosphereStrength, float[] tint, float ambient,
-                       @Nullable Rings rings, float nightOnly) {}
+                       @Nullable Rings rings, float nightOnly, @Nullable Halo halo) {
+        /** Without a halo (every body before Stage 6H). */
+        public Body(String name, ResourceLocation texture, @Nullable ResourceLocation clouds, @Nullable ResourceLocation night,
+                    String anchor, float azimuth, float elevation, float size, float period, float phase, float pathTilt,
+                    float spinPeriod, float axialTilt, float cloudSpinFactor,
+                    @Nullable float[] atmosphere, float atmosphereStrength, float[] tint, float ambient,
+                    @Nullable Rings rings, float nightOnly) {
+            this(name, texture, clouds, night, anchor, azimuth, elevation, size, period, phase, pathTilt, spinPeriod, axialTilt,
+                cloudSpinFactor, atmosphere, atmosphereStrength, tint, ambient, rings, nightOnly, null);
+        }
+    }
 
-    public record Rings(ResourceLocation texture, float inner, float outer, float tilt, float[] tint, float alpha) {}
+    /**
+     * Rings around a body. Stage 6H: {@code emissive} rings give their own light (an accretion disk): drawn additively at
+     * full brightness, never shaded by the sun.
+     */
+    public record Rings(ResourceLocation texture, float inner, float outer, float tilt, float[] tint, float alpha, boolean emissive) {
+        public Rings(ResourceLocation texture, float inner, float outer, float tilt, float[] tint, float alpha) {
+            this(texture, inner, outer, tilt, tint, alpha, false);
+        }
+    }
+
+    /**
+     * Stage 6H: a glow drawn facing the camera around a body, {@code size} times its radius, added to the light behind
+     * it - the lensed image of a black hole's disk and its photon ring (the texture carries the shape; nothing is
+     * simulated). {@code roll} turns it in the view.
+     */
+    public record Halo(ResourceLocation texture, float size, float alpha, float[] tint, float roll) {}
 
     public record Meteors(float perMinute, int showerEvery, float showerFactor, float[] color) {}
 
@@ -207,14 +232,21 @@ public record SkyProfile(
         if (b.has("rings")) {
             JsonObject r = b.getAsJsonObject("rings");
             rings = new Rings(tex(str(r, "texture", "rings")), f(r, "inner", 1.3f), f(r, "outer", 2.3f), f(r, "tilt", 20),
-                col(r, "tint", "#ffffff"), f(r, "alpha", 0.9f));
+                col(r, "tint", "#ffffff"), f(r, "alpha", 0.9f), r.has("emissive") && r.get("emissive").getAsBoolean());
         }
         return new Body(str(b, "name", "body"), tex(str(b, "texture", "moon_surface")),
             b.has("clouds") ? tex(b.get("clouds").getAsString()) : null, b.has("night") ? tex(b.get("night").getAsString()) : null,
             str(b, "anchor", "local"), f(b, "azimuth", 0), f(b, "elevation", 30), f(b, "size", 10), f(b, "period", 24000),
             f(b, "phase", 0), f(b, "path_tilt", 0), f(b, "spin_period", 0), f(b, "axial_tilt", 0), f(b, "cloud_spin", 1.4f),
             b.has("atmosphere") ? hex(b.get("atmosphere").getAsString()) : null, f(b, "atmosphere_strength", 1),
-            col(b, "tint", "#ffffff"), f(b, "ambient", 0.03f), rings, f(b, "night_only", 0));
+            col(b, "tint", "#ffffff"), f(b, "ambient", 0.03f), rings, f(b, "night_only", 0), halo(b));
+    }
+
+    @Nullable
+    private static Halo halo(JsonObject b) {
+        if (!b.has("halo")) return null;
+        JsonObject h = b.getAsJsonObject("halo");
+        return new Halo(tex(str(h, "texture", "sun_glow")), f(h, "size", 3), f(h, "alpha", 1), col(h, "tint", "#ffffff"), f(h, "roll", 0));
     }
 
     static ResourceLocation tex(String name) {

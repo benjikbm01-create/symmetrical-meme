@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:dead_console"
+    },
+    "title": {
+      "translate": "advancements.starhaven.deep_space_logs.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.deep_space_logs.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space"
+}

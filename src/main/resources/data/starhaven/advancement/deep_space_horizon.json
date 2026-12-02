@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:singularity_dataset"
+    },
+    "title": {
+      "translate": "advancements.starhaven.deep_space_horizon.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.deep_space_horizon.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space_black_hole"
+}

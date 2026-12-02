@@ -194,6 +194,20 @@
     "starhaven:glacius_iron_ore",
     "starhaven:glacius_emerald_ore",
     "starhaven:umbra_diamond_ore",
-    "starhaven:umbra_redstone_ore"
+    "starhaven:umbra_redstone_ore",
+    "starhaven:derelict_hull",
+    "starhaven:scorched_hull",
+    "starhaven:livery_hull",
+    "starhaven:rusted_grating",
+    "starhaven:emergency_light",
+    "starhaven:dead_console",
+    "starhaven:broken_machinery",
+    "starhaven:cryo_pod",
+    "starhaven:weathered_panel",
+    "starhaven:weathered_floor",
+    "starhaven:ember_rock",
+    "starhaven:nebula_gas_collector",
+    "starhaven:horizon_array",
+    "starhaven:arc_conduit"
   ]
 }

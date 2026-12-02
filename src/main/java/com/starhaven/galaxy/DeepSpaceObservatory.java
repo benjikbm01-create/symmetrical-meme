@@ -241,6 +241,8 @@ public class DeepSpaceObservatory extends PoweredBlockEntity implements WorldlyC
         if (t.kind() == SurveyTarget.Kind.STAR) {
             com.starhaven.advancement.Milestones.award(p, "new_star_charted");
             com.starhaven.guide.Hints.show(p, "new_star_charted");
+        } else {
+            com.starhaven.deepspace.DeepSpaceContent.surveyed(p, t);     // Stage 6H: deep-space anomaly surveys
         }
     }
 

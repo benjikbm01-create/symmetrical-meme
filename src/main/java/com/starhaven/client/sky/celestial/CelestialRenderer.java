@@ -460,6 +460,19 @@ public final class CelestialRenderer {
             drawAtmosphere(b.atmosphere(), rings, sectors, alpha * b.atmosphereStrength(), forward);
         }
         if (b.rings() != null) drawRings(b, center, radius, alpha, false);
+        if (b.halo() != null) drawHalo(b.halo(), radius, alpha);
+    }
+
+    /** Stage 6H: a camera-facing glow around a body (a black hole's lensed disk and photon ring), added to the sky. */
+    private static void drawHalo(SkyProfile.Halo h, float radius, float alpha) {
+        prepare(h.texture());
+        additive();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, h.texture());
+        BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        billboard(buf, dir, radius * h.size(), h.roll(), h.tint(), alpha * h.alpha());
+        draw(buf);
+        RenderSystem.defaultBlendFunc();
     }
 
     private static void tip(float tipDeg) {
@@ -575,14 +588,14 @@ public final class CelestialRenderer {
     private static void drawRings(SkyProfile.Body b, Vector3f center, float radius, float alpha, boolean behind) {
         SkyProfile.Rings r = b.rings();
         prepare(r.texture());
-        additiveOrNormal(false);
+        additiveOrNormal(r.emissive());     // Stage 6H: an accretion disk gives its own light
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, r.texture());
         tmpQ.identity().rotateZ((float) Math.toRadians(b.axialTilt())).rotateX((float) Math.toRadians(r.tilt()));
         BufferBuilder buf = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         int seg = 128;
         float cd = center.length();
-        float lit = 0.35f + 0.65f * Mth.clamp(Math.abs(sun.dot(dir)) * 0.5f + 0.5f, 0, 1);
+        float lit = r.emissive() ? 1f : 0.35f + 0.65f * Mth.clamp(Math.abs(sun.dot(dir)) * 0.5f + 0.5f, 0, 1);
         int drawn = 0;
         for (int s = 0; s < seg; s++) {
             float a0 = Mth.TWO_PI * s / seg, a1 = Mth.TWO_PI * (s + 1) / seg, am = (a0 + a1) / 2;

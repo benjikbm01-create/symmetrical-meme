@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:weathered_panel"
+    },
+    "title": {
+      "translate": "advancements.starhaven.deep_space_station.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.deep_space_station.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space"
+}

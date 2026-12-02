@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:ember_rock"
+    },
+    "title": {
+      "translate": "advancements.starhaven.deep_space_nebula.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.deep_space_nebula.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:deep_space"
+}
