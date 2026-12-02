@@ -26,7 +26,8 @@
       "com.starhaven.test.ObsidianGameTests",
       "com.starhaven.test.NyxGameTests",
       "com.starhaven.test.PropulsionGameTests",
-      "com.starhaven.test.InfraGameTests"
+      "com.starhaven.test.InfraGameTests",
+      "com.starhaven.test.FlightSyncGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -36,7 +37,8 @@
       "com.starhaven.test.ElysianWorldCheck",
       "com.starhaven.test.ObsidianWorldCheck",
       "com.starhaven.test.NyxWorldCheck",
-      "com.starhaven.test.InfraWorldCheck"
+      "com.starhaven.test.InfraWorldCheck",
+      "com.starhaven.test.LandRepro"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
@@ -47,7 +49,8 @@
       "com.starhaven.test.JourneyShots",
       "com.starhaven.test.NyxShots",
       "com.starhaven.test.PropulsionShots",
-      "com.starhaven.test.InfraShots"
+      "com.starhaven.test.InfraShots",
+      "com.starhaven.test.LandReproClient"
     ]
   },
   "depends": {

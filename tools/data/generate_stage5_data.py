@@ -274,7 +274,7 @@ LANG = {
     'hud.starhaven.flight_stats': '%s m/s · %s m above ground · fuel %s / %s',
     'hud.starhaven.flight_keys': '[%s] land here, or auto-land on a free pad within 48 blocks',
     'message.starhaven.flight_started': 'Engines on: you are flying. Hovering costs fuel too; land with L.',
-    'message.starhaven.flight_landed': 'Landed. %s fuel left.',
+    'message.starhaven.flight_landed': 'Landed. %2$s fuel left.',
     'message.starhaven.flight_docked': 'Set down on %s. %s fuel left.',
     'message.starhaven.flight_no_fuel': 'Out of fuel: the ship sets down where it is. Bring fuel canisters (pour them in at the cockpit).',
     'message.starhaven.flight_low_fuel': 'Not enough fuel to take off (%s).',

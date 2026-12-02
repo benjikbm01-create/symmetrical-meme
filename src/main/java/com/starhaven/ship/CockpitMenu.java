@@ -22,7 +22,12 @@ import org.jetbrains.annotations.Nullable;
 public class CockpitMenu extends AbstractContainerMenu {
 
     public static final int FUEL_SLOT = 0;
-    public static final int DATA = 7;
+    /**
+     * Synced values. Vanilla sends menu data as 16-bit shorts, so the ship's entity id travels in two halves (index 1:
+     * low 16 bits, index 7: high bits): on a server that has run a while entity ids pass 32767, and a truncated id made
+     * the cockpit look up the wrong entity and say "sit in the pilot seat" to someone sitting in it.
+     */
+    public static final int DATA = 8;
 
     private final Container fuelSlot = new SimpleContainer(1) {
         @Override
@@ -45,7 +50,7 @@ public class CockpitMenu extends AbstractContainerMenu {
             @Override public int get(int i) {
                 return switch (i) {
                     case 0 -> ship.fuel();
-                    case 1 -> ship.getId();
+                    case 1 -> ship.getId() & 0xFFFF;
                     case 2 -> ship.state().ordinal();
                     case 3 -> ship.stats().fuelCapacity();
                     case 4 -> ship.condition();
@@ -55,6 +60,7 @@ public class CockpitMenu extends AbstractContainerMenu {
                         for (Upgrade u : ship.stats().upgrades()) mask |= 1 << u.ordinal();
                         yield mask;
                     }
+                    case 7 -> ship.getId() >>> 16;
                     default -> 0;
                 };
             }
@@ -106,7 +112,7 @@ public class CockpitMenu extends AbstractContainerMenu {
     }
 
     public int shipId() {
-        return data.get(1);
+        return (data.get(1) & 0xFFFF) | (data.get(7) << 16);
     }
 
     public SkylarkEntity.State state() {

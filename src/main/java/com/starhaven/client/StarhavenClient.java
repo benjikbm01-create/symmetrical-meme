@@ -106,6 +106,7 @@ public final class StarhavenClient implements ClientModInitializer {
             boolean takeoff = TAKEOFF.consumeClick(), land = LAND.consumeClick();
             if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
                 ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
+                if (!takeoff) ship.landingRequested();
             }
             // Elevator Pads: a fresh jump or sneak while standing on one asks the server for a ride
             boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
