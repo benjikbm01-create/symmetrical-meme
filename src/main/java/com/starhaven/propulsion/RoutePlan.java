@@ -110,7 +110,7 @@ public final class RoutePlan {
         Planet at = c.here();
         for (Planet raw : stops) {
             Planet to = c.odyssey() && !raw.orbit() ? Planets.orbitOf(raw) : raw;   // the flagship parks in orbit
-            Leg l = leg(player, c, at, to, fuel, energy);
+            Leg l = leg(player, c, at, to, fuel, energy, true);
             legs.add(l);
             ticks += l.ticks();
             burnt += l.fuel();
@@ -119,11 +119,11 @@ public final class RoutePlan {
             energy = l.energyAfter();
             at = to;
         }
-        Leg back = legs.isEmpty() || at.equals(c.here()) ? null : leg(player, c, at, c.here(), fuel, energy);
+        Leg back = legs.isEmpty() || at.equals(c.here()) ? null : leg(player, c, at, c.here(), fuel, energy, true);
         return new Result(c, legs, back, ticks, burnt, charged);
     }
 
-    private static Leg leg(ServerPlayer player, Craft c, Planet from, Planet to, int fuel, int energy) {
+    private static Leg leg(ServerPlayer player, Craft c, Planet from, Planet to, int fuel, int energy, boolean pads) {
         ShipStats s = c.stats();
         int cost = Travel.fuelCost(s, from, to), ticks = Travel.ticks(from, to, s), charge = Propulsion.batteryEnergy(s, from, to);
         Engine engine = Propulsion.cruiseEngine(s, Propulsion.leg(from, to));
@@ -150,7 +150,7 @@ public final class RoutePlan {
                 to.orbit() ? Travel.Kind.DOCK : Travel.Kind.SURFACE, cost);
         }
         if (problem == null && c.odyssey() && !to.orbit()) problem = Component.translatable("propulsion.starhaven.plan.odyssey_orbit");
-        if (problem == null && to.orbit() && !c.odyssey() && !c.kit() && !arrivalPad(player, to)) {
+        if (problem == null && pads && to.orbit() && !c.odyssey() && !c.kit() && !arrivalPad(player, to)) {
             problem = Component.translatable(s.ship().shuttle() ? "nav.starhaven.needs_kit" : "nav.starhaven.found_with_shuttle");
         }
         return new Leg(from, to, ticks, cost, charge, engine, Math.max(0, fuel - cost), Math.max(0, energy - charge), refuelled, problem, warning,
@@ -217,8 +217,8 @@ public final class RoutePlan {
     }
 
     /** One destination's figures from where the ship is (for the map's route lines and the place list). */
-    private static CompoundTag reachTag(ServerPlayer player, Craft c, Planet to) {
-        Leg l = leg(player, c, c.here(), to, c.fuel(), c.energy());
+    private static CompoundTag reachTag(ServerPlayer player, Craft c, Planet to, boolean pads) {
+        Leg l = leg(player, c, c.here(), to, c.fuel(), c.energy(), pads);
         CompoundTag t = new CompoundTag();
         t.putString("id", to.id());
         t.putInt("ticks", l.ticks());
@@ -256,7 +256,7 @@ public final class RoutePlan {
             if (star.equals(Planets.star(c.here())) || !Galaxy.charted(player, star)) continue;
             Planet orbit = Planets.aroundStar(star).stream().filter(Planet::orbit).findFirst().orElse(null);
             if (orbit == null) continue;
-            CompoundTag x = reachTag(player, c, orbit);
+            CompoundTag x = reachTag(player, c, orbit, false);   // the crossing itself (a pad is the place's concern)
             x.putString("star", star.id());
             stars.add(x);
         }
@@ -264,7 +264,7 @@ public final class RoutePlan {
         ListTag places = new ListTag();
         for (Planet p : Planets.ALL) {
             if (p.equals(c.here()) || !Galaxy.charted(player, Planets.star(p))) continue;
-            places.add(reachTag(player, c, p));
+            places.add(reachTag(player, c, p, true));
         }
         t.put("places", places);
         Result r = evaluate(player, c, stops(player.getUUID()));

@@ -111,8 +111,9 @@ public final class Propulsion {
             return upgrade == null || s.has(upgrade);
         }
 
+        /** The engine's short name ("Fusion Drive"; the item is "Ship Upgrade: Fusion Drive"). */
         public Component displayName() {
-            return upgrade == null ? Component.translatable("propulsion.starhaven.engine.chemical") : upgrade.item().getDescription();
+            return Component.translatable("propulsion.starhaven.engine." + id());
         }
 
         @Nullable

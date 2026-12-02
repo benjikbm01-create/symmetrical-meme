@@ -279,6 +279,46 @@ public final class PropulsionGameTests implements FabricGameTest {
         h.succeed();
     }
 
+    private static String mmss(int ticks) {
+        int s = Math.round(ticks / 20f);
+        return s / 60 + ":" + String.format("%02d", s % 60);
+    }
+
+    /** Writes the balance table (times per engine, fuel and charge per class) to the log for STAGE6_PROPULSION.md. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void logBalanceTable(GameTestHelper h) {
+        Planet[][] legs = {{Planets.EARTH, Planets.EARTH_ORBIT}, {Planets.EARTH_ORBIT, Planets.LUNAR_ORBIT}, {Planets.JUPITER_ORBIT, Planets.EUROPA},
+            {Planets.EARTH_ORBIT, Planets.VENUS}, {Planets.EARTH_ORBIT, Planets.MARS_ORBIT}, {Planets.EARTH_ORBIT, Planets.ASTEROID_BELT},
+            {Planets.EARTH_ORBIT, Planets.JUPITER_ORBIT}, {Planets.EARTH_ORBIT, Planets.SATURN_ORBIT}, {Planets.MERCURY, Planets.SATURN_ORBIT},
+            {Planets.HALCYON_ORBIT, Planets.VIRIDIA}, {Planets.EARTH_ORBIT, Planets.HALCYON_ORBIT}, {Planets.HALCYON_ORBIT, Planets.ELYSIAN_ORBIT},
+            {Planets.EARTH_ORBIT, Planets.ELYSIAN_ORBIT}};
+        Upgrade[][] sets = {{}, {Upgrade.EFFICIENT_ENGINE}, {Upgrade.DEEP_SPACE_DRIVE}, {Upgrade.ION_DRIVE, Upgrade.INTERSTELLAR_DRIVE},
+            {Upgrade.FUSION_DRIVE}, {Upgrade.FUSION_DRIVE, Upgrade.ION_DRIVE}, {Upgrade.INTERSTELLAR_DRIVE}, {Upgrade.FOLD_DRIVE}};
+        String[] names = {"chemical", "efficient", "deep", "ion", "fusion", "fusion+ion", "interstellar", "fold"};
+        var log = com.starhaven.Starhaven.LOG;
+        log.info("[propulsion-table] TIME | leg | {}", String.join(" | ", names));
+        for (Planet[] l : legs) {
+            StringBuilder b = new StringBuilder();
+            for (Upgrade[] s : sets) b.append(" | ").append(mmss(t(l[0], l[1], stats(ShipClass.WAYFARER, s))));
+            log.info("[propulsion-table] TIME | {} → {}{}", l[0].id(), l[1].id(), b);
+        }
+        for (ShipClass c : ShipClass.values()) {
+            log.info("[propulsion-table] FUEL {} (capacity {}, battery {}) | leg | {}", c.id(), c.fuelCapacity, c.energyCapacity, String.join(" | ", names));
+            for (Planet[] l : legs) {
+                StringBuilder b = new StringBuilder();
+                for (Upgrade[] s : sets) {
+                    boolean fits = true;
+                    for (Upgrade u : s) fits &= u.fits(c);
+                    ShipStats st = stats(c, s);
+                    int e = Propulsion.batteryEnergy(st, l[0], l[1]);
+                    b.append(" | ").append(fits ? st.fuelCost(l[0], l[1]) + (e > 0 ? " +" + e + "E" : "") : "—");
+                }
+                log.info("[propulsion-table] FUEL {} | {} → {}{}", c.id(), l[0].id(), l[1].id(), b);
+            }
+        }
+        h.succeed();
+    }
+
     /** A three-stop plan: each leg's figures are the real ones, the totals are their sums, fuel carries over, the way back is priced. */
     @GameTest(template = EMPTY_STRUCTURE)
     public void multiStopPlanSums(GameTestHelper h) {

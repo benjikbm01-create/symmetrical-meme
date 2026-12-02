@@ -824,6 +824,15 @@ public class GalaxyMapScreen extends Screen {
         return w;
     }
 
+    /** A tab: the open one is lit (teal, white text, not clickable), the other one a dark button. Returns its width. */
+    private int tab(GuiGraphics g, int x, int y, Component label, boolean open, int mouseX, int mouseY, Runnable action) {
+        if (!open) return smallButton(g, x, y, label, true, mouseX, mouseY, action) ;
+        int w = font.width(label) + 8;
+        g.fill(x, y, x + w, y + 11, UiTheme.TEAL);
+        g.drawString(font, label, x + 4, y + 2, 0xFFFFFFFF, false);
+        return w;
+    }
+
     private void fitLine(GuiGraphics g, Component text, int x, int y, int w, int colour) {
         String full = text.getString(), shown = UiTheme.fit(font, full, w);
         g.drawString(font, shown, x, y, colour, false);
@@ -868,11 +877,10 @@ public class GalaxyMapScreen extends Screen {
         // tabs: the selected star's places / the plan
         int n = plan().getList("legs", Tag.TAG_COMPOUND).size();
         int tx = sideX + 3;
-        tx += smallButton(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_places"), planTab, mouseX, mouseY, () -> showPlan(false)) + 3;
-        smallButton(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_plan", n, com.starhaven.propulsion.RoutePlan.MAX_LEGS),
-            !planTab, mouseX, mouseY, () -> showPlan(true));
-        if (!planTab) g.fill(sideX + 3, mapY + 13, tx - 3, mapY + 14, UiTheme.TEAL);
-        else g.fill(tx, mapY + 13, tx + font.width(Component.translatable("propulsion.starhaven.planner.tab_plan", n, 5)) + 8, mapY + 14, UiTheme.TEAL);
+        tx += tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_places"), !planTab, mouseX, mouseY, () -> showPlan(false)) + 3;
+        tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_plan", n, com.starhaven.propulsion.RoutePlan.MAX_LEGS),
+            planTab, mouseX, mouseY, () -> showPlan(true));
+        g.fill(sideX + 3, mapY + 13, sideX + sideW - 3, mapY + 14, UiTheme.TEAL_DIM);
         int top = mapY + 17, bottom = mapY + mapH - (planTab ? 15 : 2);
         if (planTab && planReady()) {
             // the plan's own buttons, at the bottom of the panel
