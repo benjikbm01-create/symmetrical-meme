@@ -40,7 +40,12 @@ public enum Research {
     HYDROCARBON_CHEMISTRY(() -> ModItems.HYDROCARBON_SAMPLES, 1, List.of()),
     CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of()),
     // Stage 5D: Halcyon. Every survey-probe wreck in the system holds a log (one always near where a ship comes in).
-    HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of());
+    HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of()),
+    // Stage 6E: Elysian. Each world's Pathfinder research site holds its world's sample (one site per 320-block cell,
+    // always one 96-160 blocks from where ships come in).
+    ZEPHYRIAN_AEROLOGY(() -> com.starhaven.elysian.ElysianItems.AEROSTAT_LOG, 1, List.of()),
+    AURORA_BIOLOGY(() -> com.starhaven.elysian.ElysianItems.BIOSURVEY_SAMPLE, 1, List.of()),
+    PELAGIC_ECOLOGY(() -> com.starhaven.elysian.ElysianItems.REEF_SURVEY_CORE, 1, List.of());
 
     private final Supplier<Item> sample;
     public final int samples;

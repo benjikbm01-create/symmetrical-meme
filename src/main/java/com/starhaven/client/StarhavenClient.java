@@ -131,6 +131,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.halcyon.HalcyonClient.init();
         com.starhaven.client.odyssey.OdysseyClient.init();
         com.starhaven.client.galaxy.GalaxyClient.init();
+        com.starhaven.client.elysian.ElysianClient.init();
         com.starhaven.client.audio.StarhavenAudio.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {

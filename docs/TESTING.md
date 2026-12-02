@@ -101,6 +101,25 @@ GameTest evidence), phases 1–7 except 7h.
 ### Wayfarer regression — `runSelftest7h` (fresh world, port 25716, `travel.time_percent=20`, `capstone.time_percent=5`) → **16/16 passed**
 Relay, route, Wayfarer jump Saturn orbit → Viridia and home to Earth, unchanged by the shared `ShipClass`/`Travel`/
 `Vessels`/`Upgrade` edits.
+## Stage 6E (workstream checkpoint, not a release) — the Elysian system, 2026-12-01 (this sandbox: 4 cores, 15 GB shared with two other workstreams, no GPU, no sound)
+Details and ids: `docs/STAGE6_ELYSIAN.md`.
+- `./gradlew build runGametest --max-workers=2`: **106/106 passed** (6 new `ElysianGameTests`; `OreGameTests` now 27 ores
+  and three more world tests). Terrain cost 5.4 ms per chunk-sample (three shapes); Elysian crossing 28 min, 3,497 fuel.
+- `./gradlew runElysianCheck` (dev dedicated server, port 25720, fresh world each run, 11×11 chunks per world generated
+  and every block counted, then 60 s natural-spawning watches): **3 runs, all passed**; the numbers of the final run
+  (after the screenshot fixes) are in `STAGE6_ELYSIAN.md`. Bugs found by the runs and screenshots and fixed: glowcap
+  cave life scanned only below y 50 while the carver's caves are y 50–100 (182 → 716 glowcaps per 121 chunks);
+  plume trees in a landmass's shadow rendered black (now only under open sky); one-block waterfalls looked like poles
+  (now three wide); the puffkin model's feeler parts were misnamed (client model crash, caught by the first client run);
+  over-busy turf textures; lagoon water fog too bright.
+- `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runElysianShots`: 27 screenshots of the final world in
+  `docs/screenshots/stage6_elysian/` (terrain of every world, day/sunset/night skies, Aurora's aurora, a glowcap cave,
+  the reef under water, the three Pathfinder sites and the orbit relay, an Updraft Turbine on a rim, a Wave Generator
+  on the sea; the wildlife pictures are posed: animals placed and frozen in front of the camera — natural spawning is
+  measured by runElysianCheck). The client was killed twice by the kernel for lack of memory while other workstreams'
+  servers ran, so the set was shot in three runs on the same world (`elysian-shots` marker lists scene prefixes).
+- Not tested here: the production JAR on a dedicated server, migration, the Stage 1–5 self-test chain, Sodium/Iris,
+  multiplayer, sound, frame rate on real hardware; the route research to Elysian (6D) is not learnable yet.
 
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:

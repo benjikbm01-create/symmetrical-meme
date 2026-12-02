@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "starhaven:sunpod_seeds",
-    "starhaven:threadleaf_seeds"
+    "starhaven:threadleaf_seeds",
+    "starhaven:gossamer_seeds",
+    "starhaven:vitalis_seeds",
+    "starhaven:sweetglow_seeds"
   ]
 }

@@ -68,6 +68,13 @@
     "odyssey_emergencies",
     "odyssey_customising",
     "deep_space_observatory",
-    "galaxy"
+    "galaxy",
+    "elysian_system",
+    "place_elysian_orbit",
+    "place_zephyria",
+    "place_aurora",
+    "place_pelagia",
+    "elysian_power",
+    "elysian_biotech"
   ]
 }

@@ -68,6 +68,17 @@ public final class CreatureRenderers {
             CreatureGeometry.CINDER_SKINK_CENTER, 0f, 0.12f, 0.35f, false, List.of());
         register(new Spec(HalcyonSpecies.ASH_DELVER, layer(HalcyonSpecies.ASH_DELVER), CreatureAnimations.AshDelver::new,
             CreatureGeometry.ASH_DELVER_CENTER, 0f, 0.08f, 0.5f, false, List.of(), 0, 0, 0.45f), CreatureGeometry::ashDelver);
+
+        // Elysian (Stage 6E)
+        ElysianCreatureRenderers.init();
+    }
+
+    static ModelLayerLocation layerOf(Species sp) {
+        return layer(sp);
+    }
+
+    static void registerSpec(Spec spec, Supplier<LayerDefinition> mesh) {
+        register(spec, mesh);
     }
 
     private static ModelLayerLocation layer(Species sp) {

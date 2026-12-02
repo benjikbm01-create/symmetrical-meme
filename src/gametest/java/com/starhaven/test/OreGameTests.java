@@ -67,7 +67,10 @@ public final class OreGameTests implements FabricGameTest {
         "moon_iron_ore", "moon_copper_ore", "mars_copper_ore", "mars_redstone_ore", "mercury_gold_ore", "mercury_iron_ore",
         "venus_gold_ore", "venus_redstone_ore", "asteroid_diamond_ore", "asteroid_gold_ore", "europa_lapis_ore",
         "europa_copper_ore", "titan_coal_ore", "enceladus_emerald_ore", "viridia_coal_ore", "viridia_emerald_ore",
-        "neridia_lapis_ore", "neridia_copper_ore", "aetheris_diamond_ore", "vulkar_gold_ore", "vulkar_redstone_ore");
+        "neridia_lapis_ore", "neridia_copper_ore", "aetheris_diamond_ore", "vulkar_gold_ore", "vulkar_redstone_ore",
+        // Stage 6E: Elysian
+        "zephyria_coal_ore", "zephyria_copper_ore", "aurora_emerald_ore", "aurora_lapis_ore", "pelagia_copper_ore",
+        "pelagia_gold_ore");
 
     /** Every biome of each world (from the world generators). */
     static final Map<String, List<String>> BIOMES = Map.ofEntries(
@@ -82,7 +85,10 @@ public final class OreGameTests implements FabricGameTest {
         Map.entry("viridia", List.of("viridia_jungle", "viridia_spore_hollows", "viridia_highlands")),
         Map.entry("neridia", List.of("neridia_isles", "neridia_reefs", "neridia_deep")),
         Map.entry("aetheris", List.of("aetheris_skyreach", "aetheris_crystal_drifts")),
-        Map.entry("vulkar", List.of("vulkar_basalt_plains", "vulkar_ash_wastes")));
+        Map.entry("vulkar", List.of("vulkar_basalt_plains", "vulkar_ash_wastes")),
+        Map.entry("zephyria", List.of("zephyria_highmeadows", "zephyria_cascade_vales", "zephyria_cloudveil")),
+        Map.entry("aurora", List.of("aurora_glowwood", "aurora_prism_meadows", "aurora_mistvales")),
+        Map.entry("pelagia", List.of("pelagia_isles", "pelagia_shallows", "pelagia_deep")));
 
     private static void check(boolean condition, String message) {
         if (!condition) throw new GameTestAssertException(message);
@@ -100,7 +106,7 @@ public final class OreGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void worldOresRegisteredWithVanillaTiers(GameTestHelper h) {
-        check(WorldOres.ORES.stream().map(Ore::id).toList().equals(EXPECTED), "the 21 world ores in table order: "
+        check(WorldOres.ORES.stream().map(Ore::id).toList().equals(EXPECTED), "the 27 world ores in table order: "
             + WorldOres.ORES.stream().map(Ore::id).toList());
         check(BIOMES.keySet().equals(new HashSet<>(WorldOres.ORES.stream().map(Ore::world).toList())), "every world has ores");
         ItemStack wood = new ItemStack(Items.WOODEN_PICKAXE), stone = new ItemStack(Items.STONE_PICKAXE),
@@ -222,6 +228,9 @@ public final class OreGameTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateNeridia(GameTestHelper h) { world(h, "neridia"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAetheris(GameTestHelper h) { world(h, "aetheris"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateVulkar(GameTestHelper h) { world(h, "vulkar"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateZephyria(GameTestHelper h) { world(h, "zephyria"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAurora(GameTestHelper h) { world(h, "aurora"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGeneratePelagia(GameTestHelper h) { world(h, "pelagia"); }
 
     private static void world(GameTestHelper h, String world) {
         ServerLevel level = h.getLevel();

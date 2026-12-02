@@ -1,0 +1,22 @@
+{
+  "_comment": "Pelagia: a bright tropical sky - deep blue overhead, turquoise-white at the horizon where it meets the sea, trade-wind cumulus drifting by, a large dazzling sun and golden-orange sunsets. At night Pelagia's lavender moon Thalia rises large, green Aurora is the evening star near the sun, and the azure nebula glows overhead.",
+  "gradient": {
+    "day_zenith": "#1a6ad0", "day_horizon": "#c6f2f0", "night_zenith": "#030818", "night_horizon": "#0c2238",
+    "sunset_glow": "#ffa84a", "sunset_size": 46, "sunset_horizon": "#ffb878", "haze_height": 20,
+    "clouds": {"texture": "mars_cirrus", "alpha": 0.5, "tint": "#ffffff", "speed": 0.0003, "scale": 1.4}
+  },
+  "stars": {"count": 10000, "brightness": 1.0, "day_visibility": 0.0, "size": 1.0, "twinkle": 0.35, "seed": 831},
+  "galaxy": {"texture": "galaxy_band", "alpha": 0.75, "width": 26, "arc": 220, "tilt": 30, "yaw": 160},
+  "nebulae": [
+    {"texture": "nebula_elysian_azure", "azimuth": 110, "elevation": 55, "size": 46, "roll": -20, "alpha": 0.45},
+    {"texture": "nebula_elysian_gold", "azimuth": 230, "elevation": 30, "size": 36, "roll": 25, "alpha": 0.35}
+  ],
+  "sun": {"size": 5.0, "color": "#eaf6ff", "glow": 36, "glow_alpha": 0.85},
+  "bodies": [
+    {"name": "thalia", "texture": "px_elysian_moon", "anchor": "orbit", "azimuth": 90, "period": 30000, "phase": 0.55,
+     "path_tilt": 18, "size": 6.0, "ambient": 0.12},
+    {"name": "aurora", "texture": "px_aurora", "anchor": "orbit", "azimuth": 270, "period": 24000,
+     "phase": 0.3, "path_tilt": 8, "size": 1.8, "atmosphere": "#9cf0c8", "atmosphere_strength": 0.7, "ambient": 0.1}
+  ],
+  "meteors": {"per_minute": 1.5, "shower_every_days": 7, "shower_factor": 10, "color": "#fff0c8"}
+}

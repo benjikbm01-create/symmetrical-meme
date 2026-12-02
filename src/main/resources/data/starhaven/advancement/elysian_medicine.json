@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:vitalis_salve"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian_medicine.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian_medicine.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:aurora"
+}

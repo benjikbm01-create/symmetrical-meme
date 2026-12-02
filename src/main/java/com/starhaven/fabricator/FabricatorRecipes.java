@@ -379,5 +379,7 @@ public final class FabricatorRecipes {
             p(com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL, 2));
         add("hangar_systems", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.HANGAR_SYSTEMS, 1, flagship,
             p(ModItems.DOCKING_PORT, 1), p(ModItems.CONDUCTIVE_ALLOY, 4), p(ModItems.TITANIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
+        // ---- Stage 6E: the Elysian system (com.starhaven.elysian.ElysianRecipes)
+        com.starhaven.elysian.ElysianRecipes.addTo(ALL);
     }
 }

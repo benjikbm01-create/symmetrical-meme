@@ -52,6 +52,8 @@
     "starhaven:atmospheric_processor",
     "starhaven:ship_power_tap",
     "starhaven:flagship_yard",
-    "starhaven:deep_space_observatory"
+    "starhaven:deep_space_observatory",
+    "starhaven:updraft_turbine",
+    "starhaven:wave_generator"
   ]
 }

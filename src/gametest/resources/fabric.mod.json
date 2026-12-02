@@ -19,17 +19,20 @@
       "com.starhaven.test.OreGameTests",
       "com.starhaven.test.Stage6AudioGameTests",
       "com.starhaven.test.Stage6OdysseyGameTests",
-      "com.starhaven.test.GalaxyGameTests"
+      "com.starhaven.test.GalaxyGameTests",
+      "com.starhaven.test.ElysianGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
-      "com.starhaven.test.OreWorldCheck"
+      "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.ElysianWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
-      "com.starhaven.test.GalaxyShots"
+      "com.starhaven.test.GalaxyShots",
+      "com.starhaven.test.ElysianShots"
     ]
   },
   "depends": {

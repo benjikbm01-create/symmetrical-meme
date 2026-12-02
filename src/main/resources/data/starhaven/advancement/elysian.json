@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:lumen_fern"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:interstellar_route"
+}

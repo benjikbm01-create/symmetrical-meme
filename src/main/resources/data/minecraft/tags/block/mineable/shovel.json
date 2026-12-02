@@ -18,6 +18,12 @@
     "starhaven:viridia_loam",
     "starhaven:neridia_sand",
     "starhaven:aether_turf",
-    "starhaven:vulkar_ash"
+    "starhaven:vulkar_ash",
+    "starhaven:zephyr_turf",
+    "starhaven:zephyr_soil",
+    "starhaven:aurora_turf",
+    "starhaven:aurora_soil",
+    "starhaven:pelagia_sand",
+    "starhaven:pelagia_soil"
   ]
 }
