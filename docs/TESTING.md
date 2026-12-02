@@ -89,10 +89,13 @@ screen itself was never affected (its ship id travels as an NBT int). GameTest `
 the menu data through a short exactly as the network does, for ids 7 … 1 234 567, Skylark and Kestrel. Not reproduced
 separately: "right after logging in while seated" — the same id path; a relog gives the ship a new id like any reload.
 
-**GameTests** — `./gradlew runGametest` → **102/102 passed** (97 earlier + `FlightSyncGameTests` ×3:
+**GameTests** — final 0.5.1 code (with the Kestrel-cabin merge): **103/103 passed** (06:30). Runs just before, under
+load average 15–30 on this shared machine, each had one timing-sensitive failure — `marsColumnHeights` cost per chunk
+(36 ms against a 15 ms limit) or the known-flaky `aliencropsgrowontraysandsoil` — and passed in the next run. Before
+the merge: 102/102 (97 earlier + `FlightSyncGameTests` ×3:
 `cockpitMenuCarriesLargeShipIds`, `landingHandOverResyncsTrackers` (take-off and L each make the tracker's next update
 absolute, sent by the next update; the server steers the descent; the pilot is still seated after landing),
-`positionUpdateKeepsPendingTurn`; + the backported `JourneySkyGameTests` ×2).
+`positionUpdateKeepsPendingTurn`; + the backported `JourneySkyGameTests` ×2); the merge adds the Kestrel-cabin `passengersSitInTheirGeneratedSeats`.
 
 **Journey sky (backport of Stage 6 4b4cafe + e571ae5, without the Odyssey and galaxy parts).** `JourneySkyGameTests`
 2/2 (in the 102 above). Real-client screenshots, `runJourneyshots` on a copy of this release's phase-7h world
@@ -108,7 +111,24 @@ finish: the first had the default capstone length in its fresh config (relay tim
 config, not a bug); the second was stopped by another job's `gradlew --stop` on this shared machine; the passing run
 started the same JVM without Gradle (`tools/check/capture_run.sh`).
 
-PROD_RESULTS_PLACEHOLDER
+**Production check (final 0.5.1 build, including the merged Kestrel-cabin fix).** `release/starhaven-0.5.1-stage5.jar`
++ Fabric API 0.116.18 + the harness remapped to a separate test mod (`remapLandreproJar`, not part of the release) on
+a real Fabric dedicated server (`fabric-server-launch`, loader 0.16.14, `nogui`, offline, flat world, port 25781),
+and the production client (`prodClientLandrepro`, loader 0.19.2, Xvfb) joining through the latency proxy at
+100 ± 40 ms each way (`tools/check/run_landrepro_prod.sh prod-final`): **10/10 scenarios PASS** — hover, open, fast,
+turn, pad, shift, moon, orbit, and the cockpit checks (Skylark and Kestrel, entity ids above 40 000: after the L
+landing and after a journey to the Moon the cockpit names the ship the player rides and enables Navigation).
+Client–server distance while descending ≤ 1.0 block (one network trip of movement), after landing ≤ 0.01; manual
+touchdown: 3 move-backs in the whole scenario (baseline: 562); no "moved wrongly/too quickly" warnings; L never opened
+the Advancements screen. Earlier production attempts and what they found: `prod-part2` — the Moon scenario failed with
+the first resync version (49 blocks, see above), fixed by the tracker-based resync; three runs lost to the shared
+machine (a remap gap in the test harness — it now remaps against Starhaven's classes —, another job stopping servers by
+the launcher's name, the kernel's OOM killer); the harness now seats the pilot at once (a pilot left standing in Earth
+orbit during set-up had died). The dev runs `fixed`/`fixed150` above used the first resync version.
+
+**Not tested:** two real people at once (one scripted client); Sodium/Iris with these changes; a world from a real
+player. No migration needed or run: no saved data changed meaning (data version 4); Wayfarer records gain the optional
+`TransitFrom` key only on new journeys.
 
 ## 0.5.1 hotfix: Kestrel cabin (passenger in the wall), 2026-12-02 (this sandbox: 4 cores, load average 18–31, no GPU)
 Branch `fix/kestrel-cabin` from `3ec46ac` (0.5.0-stage5). Player report: in a Kestrel "in transit to Earth orbit" the
