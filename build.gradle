@@ -172,6 +172,17 @@ loom {
             runDir 'build/galaxyshots'
             source sourceSets.gametest
         }
+        // Stage 6D (Propulsion): the Shipyard's Engines tab, the galaxy route planner and the Odyssey bridge's plan on a copy
+        // of a self-test world in build/propulsionshots/saves/propulsion (needs the propulsion-shots marker file there)
+        propulsionshots {
+            client()
+            name 'Propulsion screenshots'
+            vmArg '-Dstarhaven.propulsionshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'propulsion', '--width', '1280', '--height', '720'
+            runDir 'build/propulsionshots'
+            source sourceSets.gametest
+        }
         // Stage 6: a real commissioned Odyssey (copy build/selftest8/world to build/clientrun-odyssey/saves/odyssey and
         // create the marker file build/clientrun-odyssey/odyssey-live-shots; see OdysseyLiveShots)
         clientshotsOdyssey {

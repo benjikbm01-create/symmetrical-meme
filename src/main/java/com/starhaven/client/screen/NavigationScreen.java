@@ -81,11 +81,32 @@ public class NavigationScreen extends PanelScreen {
         }
         launch = addRenderableWidget(Button.builder(Component.translatable("cockpit.starhaven.launch"), b -> act("launch", chosen))
             .bounds(left + W - 84, top + H - 26, 76, 18).build());
+        // Stage 6D: the galaxy map in planning mode for this ship (its real times and fuel, multi-stop plans)
+        addRenderableWidget(Button.builder(Component.translatable("propulsion.starhaven.galaxy_button"),
+                b -> com.starhaven.client.propulsion.PlanClient.openPlanner(this, data.getCompound("ref"), false))
+            .bounds(left + W - 164, top + H - 26, 76, 18)
+            .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("propulsion.starhaven.galaxy_tip"))).build());
         addRenderableWidget(Button.builder(Component.translatable(solar ? "nav.starhaven.view_inner" : "nav.starhaven.view_solar"), b -> {
             solar = !solar;
             rebuildWidgets();
         }).bounds(mapX() + MAP - 70, mapY() + 2, 68, 12).build());
         refreshButton();
+    }
+
+    /**
+     * Stage 6D: the galaxy map picked a destination (any known place, around any star): show it on the right with its
+     * first route selected, as a click on the map would. The pilot still launches it.
+     */
+    public void selectPlace(String planetId) {
+        focus = planetId;
+        chosen = "";
+        solar = !inner(planetId);
+        if (minecraft != null) rebuildWidgets();
+    }
+
+    /** The place shown on the right (for tests and screenshots). */
+    public String focus() {
+        return focus;
     }
 
     private void refreshButton() {

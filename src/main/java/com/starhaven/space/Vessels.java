@@ -144,7 +144,7 @@ public final class Vessels {
 
     /** The vessel's journey context, with the player at the helm (their route knowledge and pad access count). */
     public static Travel.Ship travelInfo(VesselRecord v, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
-        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt, true, pilot);
+        return new Travel.Ship(v.stats(), v.planet(), v.fuel, v.condition, false, v.dockedAt, true, pilot, v.energy);
     }
 
     @Nullable
@@ -168,6 +168,10 @@ public final class Vessels {
         Travel.Option o = Travel.validate(server, travelInfo(v, pilot), to);
         if (o == null) return;
         v.fuel -= o.fuel();
+        // Stage 6D: a fusion torch's containment or the fold drive's charge leaves the battery now (validated above)
+        int charge = com.starhaven.propulsion.Propulsion.batteryEnergy(v.stats(), v.planet(), to.planetOrEarth());
+        v.energy = Math.max(0, v.energy - charge);
+        com.starhaven.propulsion.PropulsionEvents.departed(aboard(server, v), v.stats(), v.planet(), to.planetOrEarth(), charge);
         v.condition = Math.max(0, v.condition - v.stats().wear(v.planet()));
         if (v.dockedAt < 0) v.landingSites.put(v.planet().id(), BlockPos.containing(v.ground));
         v.destination = to;

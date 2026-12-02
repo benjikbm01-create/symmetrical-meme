@@ -27,7 +27,9 @@ public final class Hints {
         // Stage 6: the Odyssey flagship
         "odyssey_yard", "odyssey_aboard", "odyssey_life_support", "odyssey_bridge", "odyssey_journey", "odyssey_bays", "odyssey_berth",
         // Stage 6D: the galaxy
-        "deep_space_observatory", "new_star_charted");
+        "deep_space_observatory", "new_star_charted",
+        // Stage 6D: propulsion and route plans
+        "route_plan", "fusion_journey", "fold_journey");
 
     private Hints() {}
 

@@ -314,14 +314,6 @@ public final class Planets {
         };
     }
 
-    /** Ticks spent in the transit sequence (between departure and arrival): short hops within one system, longer
-     *  crossings the farther the systems are apart — but never more than half a minute. */
-    /**
-     * Stage 5 journey time at standard engines, in ticks (gameplay-balanced, not astronomical):
-     * same body (surface ↔ its orbit) 20 s; within a planet's system (Earth ↔ Moon 60 s, a giant ↔ its moons, moon to
-     * moon 45 s); between planets by log distance (Earth → Mars ≈ 3 min, → Jupiter ≈ 8 min, → Saturn ≈ 10.5 min).
-     * Engines and the server's {@code travel.time_scale} adjust it in {@code Travel.ticks}.
-     */
     /** Stage 5: the first other star. Its planets carry this system id; everything else is the Sun's. */
     public static final String HALCYON = "halcyon";
     /** The jump to Halcyon: 20 minutes with a standard drive, 2,400 base fuel, 40 light years. Every other crossing
@@ -402,11 +394,37 @@ public final class Planets {
         return Math.round(lightYears(from, to) * KM_PER_LY);
     }
 
+    /**
+     * Journey time at standard (chemical) engines, in ticks — gameplay-balanced, not astronomical. Stage 6D
+     * (propulsion) splits it into a <i>phase</i> part (climb out and approach) and a <i>cruise</i> part (deep space),
+     * because engines act on them differently ({@code com.starhaven.propulsion.Propulsion}):
+     * <ul>
+     *   <li>same body (surface ↔ its orbit) 20 s; within a planetary system (Earth ↔ Moon 60 s; a giant ↔ its moons, moon
+     *       to moon, and the worlds of another star among themselves 45 s): all phase;</li>
+     *   <li>between planets: 40 s phase + a cruise of 200 s × Δau^0.55 (Earth → Mars 3 min, → Jupiter 8 min, → Saturn
+     *       11.5 min). It grows with the distance the navigation computer shows (Stage 5 used the log of the ratio, which
+     *       made Mars → Mercury take longer than Mars → Jupiter);</li>
+     *   <li>between stars: all cruise, {@link #interstellarTicks}.</li>
+     * </ul>
+     * Engines and the server's {@code travel.time_percent} adjust it in {@code Travel.ticks}.
+     */
     public static int transitTicks(Planet from, Planet to) {
         if (interstellar(from, to)) return interstellarTicks(from, to);
         if (from.body().equals(to.body())) return 20 * 20;
         if (from.system().equals(to.system())) return from.system().equals("earth") ? 60 * 20 : 45 * 20;
-        double d = Math.abs(Math.log(to.au()) - Math.log(from.au()));
-        return (int) Math.round((78 + 243.7 * d) * 20);
+        return INTERPLANETARY_PHASE_TICKS + cruiseTicks(from, to);
+    }
+
+    /** Climb-out and approach of a journey between planets at standard engines (the rest is cruise). */
+    public static final int INTERPLANETARY_PHASE_TICKS = 40 * 20;
+
+    /**
+     * The deep-space cruise part of {@link #transitTicks} at standard engines: between planets 200 s × Δau^0.55, between
+     * stars the whole crossing, within one planetary system none.
+     */
+    public static int cruiseTicks(Planet from, Planet to) {
+        if (interstellar(from, to)) return interstellarTicks(from, to);
+        if (from.body().equals(to.body()) || from.system().equals(to.system())) return 0;
+        return (int) Math.round(200 * 20 * Math.pow(Math.abs(to.au() - from.au()), 0.55));
     }
 }

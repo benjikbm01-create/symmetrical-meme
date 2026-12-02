@@ -42,10 +42,14 @@ public class ShipyardScreen extends PanelScreen {
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_build"), b -> { shipTab = false; rebuildWidgets(); })
-            .bounds(left + 8, top + 20, 90, 16).build()).active = shipTab;
-        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_ship"), b -> { shipTab = true; rebuildWidgets(); })
-            .bounds(left + 102, top + 20, 90, 16).build()).active = !shipTab;
+        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_build"), b -> { shipTab = false; enginesTab = false; rebuildWidgets(); })
+            .bounds(left + 8, top + 20, 80, 16).build()).active = shipTab || enginesTab;
+        addRenderableWidget(Button.builder(Component.translatable("shipyard.starhaven.tab_ship"), b -> { shipTab = true; enginesTab = false; rebuildWidgets(); })
+            .bounds(left + 92, top + 20, 80, 16).build()).active = !shipTab || enginesTab;
+        // Stage 6D: every engine for the docked ship's class, with real example journeys
+        addRenderableWidget(Button.builder(Component.translatable("propulsion.starhaven.tab_engines"), b -> { shipTab = true; enginesTab = true; rebuildWidgets(); })
+            .bounds(left + 176, top + 20, 80, 16).build()).active = !enginesTab;
+        if (enginesTab) return;
         if (!shipTab) {
             ListTag bps = blueprints();
             if (bps.isEmpty()) return;
@@ -87,9 +91,83 @@ public class ShipyardScreen extends PanelScreen {
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.renderBackground(g, mouseX, mouseY, partialTick);
         String dock = data.getString("dock");
-        g.drawString(font, dock.isEmpty() ? Component.translatable("shipyard.starhaven.no_dock") : Component.translatable("shipyard.starhaven.dock", dock),
-            left + 200, top + 24, dock.isEmpty() ? UiTheme.NO_GO : UiTheme.TEXT_DARK, false);
-        if (!shipTab) renderBuild(g); else renderShip(g);
+        Component dockLine = dock.isEmpty() ? Component.translatable("shipyard.starhaven.no_dock") : Component.translatable("shipyard.starhaven.dock", dock);
+        g.drawString(font, UiTheme.fit(font, dockLine.getString(), W - 270), left + 262, top + 24, dock.isEmpty() ? UiTheme.NO_GO : UiTheme.TEXT_DARK, false);
+        if (enginesTab) renderEngines(g, mouseX, mouseY);
+        else if (!shipTab) renderBuild(g);
+        else renderShip(g);
+    }
+
+    // ------------------------------------------------------------------ Stage 6D: engines
+
+    private static boolean enginesTab;
+    /** 0 = the ship as fitted, 1.. = one engine. */
+    private static int engineSel;
+    private int engineScroll, engineHeight;
+    private static final int ENGINE_ROW = 19;
+
+    /** For screenshots and tests: open on the Engines tab with this row selected (0 = the ship as fitted). */
+    public static void showEngines(int row) {
+        shipTab = true;
+        enginesTab = true;
+        engineSel = row;
+    }
+
+    private ListTag engineList() {
+        return data.getCompound("ship").getCompound("propulsion").getList("engines", Tag.TAG_COMPOUND);
+    }
+
+    private void renderEngines(GuiGraphics g, int mouseX, int mouseY) {
+        int x = left + 8, y = top + 42, ph = H - 50;
+        if (!data.contains("ship")) {
+            UiTheme.display(g, x, y, W - 16, ph);
+            UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.no_ship"), x + 6, y + 6, W - 28, UiTheme.TEXT_DIM);
+            return;
+        }
+        CompoundTag ship = data.getCompound("ship");
+        ListTag engines = engineList();
+        // left: the fitted summary, then every engine (green: installed, cyan: you could fit it, orange: not for this hull)
+        int lw = 132;
+        UiTheme.display(g, x, y, lw, ph);
+        engineSel = Math.min(engineSel, engines.size());
+        for (int i = 0; i <= engines.size(); i++) {
+            int ry = y + 3 + i * ENGINE_ROW;
+            if (i == engineSel) g.fill(x + 1, ry - 1, x + lw - 1, ry + ENGINE_ROW - 2, UiTheme.SELECTION);
+            if (i == 0) {
+                g.drawString(font, UiTheme.fit(font, Component.translatable("propulsion.starhaven.this_ship").getString(), lw - 8), x + 4, ry + 4, UiTheme.CYAN, false);
+                continue;
+            }
+            CompoundTag e = engines.getCompound(i - 1);
+            String item = e.getString("item");
+            if (!item.isEmpty()) g.renderItem(new ItemStack(item(item)), x + 2, ry);
+            else UiTheme.disc(g, x + 10, ry + 8, 4, 0xFFB7C2CC);
+            int c = !e.getBoolean("fits") ? UiTheme.ORANGE : e.getBoolean("installed") ? UiTheme.GO : e.getInt("have") > 0 ? UiTheme.CYAN : UiTheme.TEXT_DIM;
+            g.drawString(font, UiTheme.fit(font, text(e.getString("name")).getString(), lw - 26), x + 21, ry + 4, c, false);
+        }
+        // right: the selected sheet, wrapped and scrolled
+        int dx = x + lw + 4, dw = left + W - 8 - dx;
+        UiTheme.display(g, dx, y, dw, ph);
+        ListTag lines = engineSel == 0 ? ship.getCompound("propulsion").getList("fitted", Tag.TAG_COMPOUND)
+            : engines.getCompound(engineSel - 1).getList("lines", Tag.TAG_COMPOUND);
+        g.enableScissor(dx + 1, y + 1, dx + dw - 1, y + ph - 1);
+        int ty = y + 4 - engineScroll;
+        if (engineSel == 0) {
+            ty = UiTheme.paragraph(g, font, Component.literal(ship.getString("name") + " · " + Component.translatable("ship.starhaven." + ship.getString("class")).getString()),
+                dx + 4, ty, dw - 10, UiTheme.TEXT) + 2;
+        }
+        for (Tag t : lines) {
+            CompoundTag l = (CompoundTag) t;
+            ty = UiTheme.paragraph(g, font, text(l.getString("t")), dx + 4, ty, dw - 10, l.getInt("c")) + 1;
+        }
+        if (engineSel == 0) ty = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.pick_engine"), dx + 4, ty + 3, dw - 10, UiTheme.TEXT_DIM);
+        engineHeight = ty + engineScroll - (y + 4);
+        g.disableScissor();
+        int visible = ph - 8;
+        if (engineHeight > visible) {
+            int barH = Math.max(10, visible * visible / engineHeight);
+            int barY = y + 4 + (visible - barH) * engineScroll / Math.max(1, engineHeight - visible);
+            g.fill(dx + dw - 3, barY, dx + dw - 1, barY + barH, UiTheme.TEAL);
+        }
     }
 
     private void renderBuild(GuiGraphics g) {
@@ -202,6 +280,10 @@ public class ShipyardScreen extends PanelScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (enginesTab) {
+            engineScroll = Math.max(0, Math.min(Math.max(0, engineHeight - (H - 58)), engineScroll - (int) (dy * 12)));
+            return true;
+        }
         if (shipTab && data.contains("ship")) {
             moduleScroll = Math.max(0, moduleScroll - (int) Math.signum(dy));
             rebuildWidgets();
@@ -213,7 +295,7 @@ public class ShipyardScreen extends PanelScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        if (!shipTab || !data.contains("ship")) return;
+        if (enginesTab || !shipTab || !data.contains("ship")) return;
         // Full name and effect of any upgrade under the mouse (the rows shorten long text).
         CompoundTag s = data.getCompound("ship");
         Upgrade hover = null;
@@ -245,6 +327,17 @@ public class ShipyardScreen extends PanelScreen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (enginesTab && data.contains("ship")) {
+            int x = left + 8, y = top + 42;
+            for (int i = 0; i <= engineList().size(); i++) {
+                int ry = y + 3 + i * ENGINE_ROW;
+                if (mx >= x && mx < x + 132 && my >= ry - 1 && my < ry + ENGINE_ROW - 1) {
+                    engineSel = i;
+                    engineScroll = 0;
+                    return true;
+                }
+            }
+        }
         if (!shipTab) {
             int lx = left + 8, ly = top + 42;
             for (int i = 0; i < blueprints().size(); i++) {

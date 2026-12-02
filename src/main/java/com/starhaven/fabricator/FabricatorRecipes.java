@@ -381,6 +381,7 @@ public final class FabricatorRecipes {
             p(ModItems.DOCKING_PORT, 1), p(ModItems.CONDUCTIVE_ALLOY, 4), p(ModItems.TITANIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
         // ---- Stage 6E: the Elysian system (com.starhaven.elysian.ElysianRecipes)
         com.starhaven.elysian.ElysianRecipes.addTo(ALL);
+        com.starhaven.propulsion.PropulsionRecipes.addTo(ALL); // Stage 6D: Fusion Drive, Fold Drive Mk II
         com.starhaven.odyssey.OdysseyDecor.recipes(ALL); // Stage 6: Odyssey decor (workstream O-art)
     }
 }

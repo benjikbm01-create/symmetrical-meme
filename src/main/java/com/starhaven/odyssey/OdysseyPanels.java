@@ -34,6 +34,10 @@ public final class OdysseyPanels {
 
     public static final String KIND = "odyssey";
     public static final String BRIDGE = "bridge", ROLES = "roles", REACTOR = "reactor", LIFE = "life", YARD = "yard";
+    /** Stage 6D: the engine page (every engine for the flagship, with real example journeys). */
+    public static final String ENGINES = "engines";
+    /** Stage 6D: a bottom button the client handles itself: open the galaxy map in planning mode for this ship. */
+    public static final String GALAXY_ACTION = "galaxy";
 
     // UiTheme colours (common code must not touch client classes)
     static final int TEXT = 0xFFE9F3F6, DIM = 0xFF92A9B8, CYAN = 0xFF7FE6F2, GO = 0xFF6BD66B, NO_GO = 0xFFF0624F, ORANGE = 0xFFF2922E,
@@ -176,10 +180,12 @@ public final class OdysseyPanels {
         p.tab(ROLES, Component.translatable("odyssey.starhaven.tab.people"));
         p.tab(REACTOR, Component.translatable("odyssey.starhaven.tab.engineering"));
         p.tab(LIFE, Component.translatable("odyssey.starhaven.tab.life"));
+        p.tab(ENGINES, Component.translatable("propulsion.starhaven.tab_engines"));
         switch (page) {
             case ROLES -> roles(p, v);
             case REACTOR -> engineering(p, v);
             case LIFE -> life(p, v);
+            case ENGINES -> engines(p, v);
             default -> bridge(p, v);
         }
         return p.tag;
@@ -254,6 +260,8 @@ public final class OdysseyPanels {
             p.button("clear", "", Component.translatable("odyssey.starhaven.cancel"), true);
             if (!fly) p.line(Component.translatable("odyssey.starhaven.pilots_only"), DIM);
         }
+        planLines(p, v, fly);
+        p.button(GALAXY_ACTION, "", Component.translatable("propulsion.starhaven.galaxy_button"), true);
         p.head(Component.translatable("odyssey.starhaven.destinations"));
         for (Odysseys.Route r : Odysseys.routes(server, v, p.player)) {
             Component text = Component.translatable("odyssey.starhaven.route", r.planet().displayName(), fmt(r.fuel()), Travel.duration(r.ticks()),
@@ -261,6 +269,61 @@ public final class OdysseyPanels {
             CompoundTag l = p.line(text, r.problem() == null ? TEXT : DIM);
             p.rowButton(l, "plot", r.planet().id(), Component.translatable("odyssey.starhaven.plot"), fly);
             if (r.problem() != null) p.line(Component.literal("   ").append(r.problem()), ORANGE);
+        }
+    }
+
+    /** Stage 6D: the route plan made on the galaxy map, leg by leg, each with a Plot button (advisory: nothing flies by itself). */
+    private static void planLines(Page p, VesselRecord v, boolean fly) {
+        var stops = com.starhaven.propulsion.RoutePlan.stops(p.player.getUUID());
+        if (stops.isEmpty()) {
+            p.line(Component.translatable("propulsion.starhaven.plan.none_bridge"), DIM);
+            return;
+        }
+        var r = com.starhaven.propulsion.RoutePlan.evaluate(p.player, com.starhaven.propulsion.RoutePlan.craft(v), stops);
+        p.head(Component.translatable("propulsion.starhaven.plan.head", r.legs().size(), Travel.duration(r.totalTicks()), fmt(r.totalFuel())));
+        int i = 1;
+        for (var l : r.legs()) {
+            Component energy = l.energy() > 0 ? Component.translatable("propulsion.starhaven.example_energy", fmt(l.energy())) : Component.empty();
+            CompoundTag line = p.line(Component.translatable("propulsion.starhaven.plan.leg", i, l.from().displayName(), l.to().displayName(),
+                Travel.duration(l.ticks()), fmt(l.fuel()), energy), l.problem() == null ? TEXT : NO_GO);
+            p.rowButton(line, "plot", l.to().id(), Component.translatable("odyssey.starhaven.plot"), fly && l.to().orbit() && !l.to().equals(v.planet()));
+            if (l.problem() != null) p.line(Component.literal("   ").append(l.problem()), NO_GO);
+            else if (l.warning() != null) p.line(Component.literal("   ").append(l.warning()), ORANGE);
+            if (!l.refuel().isEmpty()) p.line(Component.literal("   ").append(Component.translatable("propulsion.starhaven.plan.refuel", join(l.refuel()))), CYAN);
+            if (!l.dangers().isEmpty()) p.line(Component.literal("   ").append(Component.translatable("propulsion.starhaven.plan.dangers", join(l.dangers()))), DIM);
+            i++;
+        }
+        if (r.back() != null) {
+            var b = r.back();
+            p.line(Component.translatable("propulsion.starhaven.plan.back", b.to().displayName(), fmt(b.fuel()), Travel.duration(b.ticks()), fmt(b.fuelAfter())),
+                b.problem() == null ? TEXT : ORANGE);
+            if (b.problem() != null) p.line(Component.literal("   ").append(b.problem()), ORANGE);
+        }
+        p.line(Component.translatable("propulsion.starhaven.plan.advisory"), DIM);
+    }
+
+    private static Component join(java.util.List<Component> parts) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) out.append(", ");
+            out.append(parts.get(i));
+        }
+        return out;
+    }
+
+    /** Stage 6D: the Odyssey's engine page: the fitted drives with real examples, then every engine it can take. */
+    private static void engines(Page p, VesselRecord v) {
+        var s = v.stats();
+        for (var l : com.starhaven.propulsion.EngineSheet.fitted(s)) p.line(l.text(), l.colour());
+        p.line(Component.translatable("propulsion.starhaven.odyssey_help"), DIM);
+        for (var e : com.starhaven.propulsion.Propulsion.Engine.values()) {
+            if (!e.fits(v.shipClass)) continue;
+            int have = e.upgrade == null ? -1 : Shipyard.have(p.player, e.upgrade.item());
+            var lines = com.starhaven.propulsion.EngineSheet.engine(v.shipClass, s.upgrades(), e, have);
+            for (int i = 0; i < lines.size(); i++) {
+                if (i == 0) p.head(lines.get(i).text());
+                else p.line(lines.get(i).text(), lines.get(i).colour());
+            }
         }
     }
 

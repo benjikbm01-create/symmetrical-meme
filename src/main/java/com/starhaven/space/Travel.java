@@ -53,7 +53,13 @@ public final class Travel {
      * knows Deep-Space Navigation (needed to plot a course to Mars).
      */
     public record Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt,
-                       boolean deepSpace, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+                       boolean deepSpace, @Nullable net.minecraft.server.level.ServerPlayer pilot, int energy) {
+        /** Without a known battery level (shuttles: a drive's charge is paid as fuel, so energy never limits them). */
+        public Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt,
+                    boolean deepSpace, @Nullable net.minecraft.server.level.ServerPlayer pilot) {
+            this(stats, here, fuel, condition, hasStationKit, dockedAt, deepSpace, pilot, Integer.MAX_VALUE);
+        }
+
         public Ship(ShipStats stats, Planet here, int fuel, int condition, boolean hasStationKit, int dockedAt, boolean deepSpace) {
             this(stats, here, fuel, condition, hasStationKit, dockedAt, deepSpace, null);
         }
@@ -85,15 +91,13 @@ public final class Travel {
         return (int) Math.max(60, Math.round(Planets.transitTicks(from, to) * com.starhaven.config.StarhavenConfig.TRAVEL_TIME_PERCENT.get() / 100.0));
     }
 
-    /** Journey time for this ship: the Ion Drive cuts it by 45 %, the Deep-Space Drive by 25 % between planets. */
+    /**
+     * Journey time for this ship with its engines (Stage 6D, {@link com.starhaven.propulsion.Propulsion#ticks}): the Ion
+     * Drive cuts every journey by 45 % (between stars 20 %), the Deep-Space Drive by 25 % between planets, the Fusion
+     * Drive the cruise between planets to 35 %, the Fold Drive Mk II a crossing between stars to 65 %.
+     */
     public static int ticks(Planet from, Planet to, ShipStats stats) {
-        int base = ticks(from, to);
-        if (stats == null || from.equals(to)) return base;
-        double factor = 1.0;
-        if (Planets.interstellar(from, to)) factor = stats.has(Upgrade.ION_DRIVE) ? 0.8 : 1.0;   // 20 min, 16 with an Ion Drive
-        else if (stats.has(Upgrade.ION_DRIVE)) factor = 0.55;
-        else if (stats.has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor = 0.75;
-        return (int) Math.max(60, Math.round(base * factor));
+        return com.starhaven.propulsion.Propulsion.ticks(from, to, stats, com.starhaven.config.StarhavenConfig.TRAVEL_TIME_PERCENT.get());
     }
 
     /**
@@ -186,7 +190,7 @@ public final class Travel {
         if (Planets.interstellar(ship.here(), p)) {
             // the jump to another star: a Wayfarer with an Interstellar Drive, and a pilot who knows the charted route
             if (!ship.stats().ship().interstellarCapable()) return Component.translatable("nav.starhaven.interstellar_vessel", p.displayName());
-            if (!ship.stats().has(Upgrade.INTERSTELLAR_DRIVE)) {
+            if (!com.starhaven.propulsion.Propulsion.hasStarDrive(ship.stats())) {   // Stage 6D: or the Fold Drive Mk II
                 return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.INTERSTELLAR_DRIVE.item().getDescription());
             }
             if (ship.pilot() == null || !com.starhaven.discovery.Discoveries.knows(ship.pilot(), routeResearch(ship.here(), p))) {
@@ -211,6 +215,14 @@ public final class Travel {
         }
         if (kind == Kind.SURFACE && p == Planets.VENUS && !ship.stats().has(Upgrade.PRESSURE_HULL)) {
             return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.PRESSURE_HULL.item().getDescription());
+        }
+        // Stage 6D: a fusion torch or a fold drive takes its charge from the battery at departure (nothing is made from nothing)
+        int need = com.starhaven.propulsion.Propulsion.departureEnergy(ship.stats(), ship.here(), p,
+            com.starhaven.config.StarhavenConfig.TRAVEL_TIME_PERCENT.get());
+        if (need > 0 && ship.energy() < need) {
+            var engine = com.starhaven.propulsion.Propulsion.cruiseEngine(ship.stats(), com.starhaven.propulsion.Propulsion.leg(ship.here(), p));
+            return Component.translatable("propulsion.starhaven.needs_energy", engine.displayName(), String.format("%,d", need),
+                String.format("%,d", Math.max(0, ship.energy())));
         }
         return null;
     }

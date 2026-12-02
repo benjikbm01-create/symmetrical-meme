@@ -137,6 +137,40 @@ public class OdysseyScreen extends PanelScreen {
         }
     }
 
+    /** Stage 6D: the "Galaxy map" button opens the planner here; every other action goes to the server. */
+    @Override
+    protected void act(String action, String arg) {
+        if (action.equals(OdysseyPanels.GALAXY_ACTION)) {
+            com.starhaven.client.propulsion.PlanClient.openPlanner(this, data.getCompound("ref"), true);
+            return;
+        }
+        super.act(action, arg);
+    }
+
+    /** Stage 6D: the galaxy map chose a destination: plot it on the bridge (the pilot still departs personally). */
+    public void plot(String planetId) {
+        super.act("plot", planetId);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);
+        // a line shortened to fit shows in full under the mouse
+        int x = left + 6, dw = W - 12;
+        ListTag lines = lines();
+        for (int i = 0; i < visible() && i + scroll < lines.size(); i++) {
+            int ly = top + LIST_TOP + i * LINE;
+            if (mouseY < ly - 1 || mouseY >= ly + LINE - 1 || mouseX < x || mouseX >= x + dw) continue;
+            CompoundTag l = lines.getCompound(i + scroll);
+            if (l.contains("bar")) return;
+            int room = dw - 10 - buttonsWidth(l);
+            if (mouseX >= x + 4 + room) return;
+            Component t = text(l.getString("t"));
+            if (font.width(t) > room) g.renderTooltip(font, font.split(t, 260), mouseX, mouseY);
+            return;
+        }
+    }
+
     private int buttonsWidth(CompoundTag l) {
         int w = 0;
         for (String k : new String[]{"", "2"}) if (l.contains("a" + k)) w += Math.max(36, font.width(text(l.getString("l" + k))) + 8) + 2;

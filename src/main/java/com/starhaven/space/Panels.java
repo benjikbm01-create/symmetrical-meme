@@ -378,6 +378,8 @@ public final class Panels {
                 available.add(ut);
             }
             st.put("available", available);
+            // Stage 6D: the engine page (every engine for this class, with real example journeys)
+            st.put("propulsion", com.starhaven.propulsion.EngineSheet.sheet(player, Shipyard.statsOf(ship)));
             t.put("ship", st);
         }
         return t;
