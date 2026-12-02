@@ -1,5 +1,75 @@
 # Testing
 
+## Hotfix 0.5.1 — landing shake in local flight, 2026-12-02 (this sandbox: 4 cores, shared with other jobs)
+Player report (multiplayer): "when you land at a dock in free flight it lags really bad and the camera violently shakes
+back and forth, fixed by relogging" — and after 11db861: "still bugs all the time upon landing with L". 11db861 had
+only been checked on an integrated server (no latency) with a take-off and an immediate landing, through a server-side
+call instead of the L key; none of the three causes below shows up that way.
+
+**Set-up (real network, real latency).** Dev dedicated server (`runLandreproServer`, flat world, port 25781) and a dev
+client (`runLandreproClient`) joining through `tools/check/latency_proxy.py` (TCP proxy, both directions delayed,
+order kept so jitter arrives in bunches); `tools/check/run_landrepro.sh <label> <delay> <jitter>` runs it all and stops
+everything. The client (`LandReproClient`) plays like a person — G to take off, climb, fly with W, turn with the mouse,
+L to land, or Shift down onto the ground — and logs per tick its copy of the ship next to the server's (a probe packet
+from `LandRepro` every server tick) plus every position packet it receives for the ship. Scenarios: `hover` (take off,
+L at once — the 11db861 case), `open` (80 ticks forward, L at ~1 block/tick), `fast` (150 ticks, top speed), `turn`
+(L while turning 5°/tick), `pad` (L within 48 blocks of a Docking Port: assisted landing), `shift` (manual touchdown
+with Shift, no L), `moon` (low gravity), `orbit` (Earth orbit, platform at y 100). `tools/check/analyze_landrepro.py`
+summarises the logs. The server ran 20–60 % behind real time during the runs (other jobs on the machine), so packets
+arrived in bunches — a harsh but real case.
+
+**Root causes, from the logs (`build/landrepro-results/baseline`, 0.5.0 code, 100 ± 40 ms each way).**
+1. *Stale position base after manual flight (the L landing).* While the pilot's client steers the ship (FLYING),
+   vanilla 1.21.1's `ClientPacketListener.handleMoveEntity` drops the server's relative move packets for it **without
+   updating the entity's position codec**. When the server takes over (DESCENDING), every relative move is decoded
+   against the stale base — where the flight began, or the last 20-second teleport packet. Log, `hover`: at the hand-over
+   the client ship is at y −45.03 (server −45.53), base still `−57.400` (the take-off spot); the first `MoveEntity d 0
+   −0.25 0` puts it at **−57.65**, 12.4 blocks lower — under the ground — and it descends from there while the server
+   is 12 blocks higher. In `open`/`fast`/`turn` the jump is 59–74 blocks *back towards the take-off point*. Error per
+   scenario (client vs server): descending 12.1 / 66.9 / 59.0 / 74.1 / 15.6 / 49.5 / 66.9 (hover/open/fast/turn/pad/
+   moon/orbit), still wrong after landing for 46–284 ticks, until vanilla's periodic absolute teleport (every 400
+   updates) snaps it back — the camera sits inside the terrain (screenshot: void under the world), the world "lags"
+   (chunks around the wrong place), then jumps. Relogging fixed it because a fresh spawn packet resets the base.
+2. *Manual touchdown rubber-band (the "dock in free flight" report).* The client moved the ship without collisions
+   (`noPhysics`), so pressing Shift took the hull into the ground; the server refuses any vehicle move that takes the
+   hull from free space into blocks and sends the ship back (`ClientboundMoveVehiclePacket`). Log, `shift`: **562
+   move-backs** in the scenario, the client alternating between y −60.08 and −61.08 every tick while the server held
+   −59.58 — 0.42 above the ground, so its touchdown check never passed and the ship never landed (scenario FAIL after
+   30 s). Every tick a packet each way: the violent shake and the lag.
+3. *L opened Advancements.* Vanilla's Advancements key is also L, and vanilla gives each physical key to one key
+   mapping only: with default controls, L in the cockpit opened the Advancements screen and never landed (first
+   baseline run, `screen AdvancementsScreen`, no DESCENDING). The baseline above unbinds Advancements first, as the
+   reporter evidently had.
+Also found: with bunched packets a position-only update in the same tick dropped a pending turn (the hull kept its
+approach yaw after parking until the 20-s teleport), and "Landed. %s fuel left." printed an empty string instead of
+the fuel (wrong argument).
+
+**Fix (`SkylarkEntity`, `StarhavenClient`, `mixin/client/KeyMapping*`).** At every hand-over into or out of manual
+flight the server, on its next tick (after the tracker has sent the new state), broadcasts one absolute
+`ClientboundTeleportEntityPacket`, which resets every client's position base. Pressing L holds the ship still on the
+client until the server takes over, so the server's last position from the client is where the descent starts (no jump
+back by the network delay; the server's move-vehicle packet at the hand-over is then a no-op). Manual flight collides
+with blocks and landed ships exactly like the server's movement check (a hull that is already stuck may still move
+freely), so touching down rests on the ground instead of fighting the server. In a spacecraft seat the take-off and
+land keys win over a vanilla key on the same physical key. `lerpTargetYRot` keeps a pending turn; the landed message
+uses `%2$s`. No saved data changed (data version 4, no migration).
+
+**After the fix (dev server + dev client).**
+| run | latency each way | hover | open | fast | turn | pad | shift | moon | orbit |
+|---|---|---|---|---|---|---|---|---|---|
+| baseline (0.5.0) | 100 ± 40 ms | FAIL 12.4 | FAIL 66.9 | FAIL 59.0 | FAIL 74.1 | FAIL 15.3 | FAIL (562 move-backs, never landed) | FAIL 49.5 | error 66.9 while descending |
+| fixed | 100 ± 40 ms | PASS | PASS | PASS | PASS | PASS | harness let go of Shift too late* | PASS | PASS |
+| fixed150 | 150 ± 60 ms | PASS | PASS | PASS | PASS | PASS | PASS (3 move-backs) | PASS | PASS |
+PASS = landed, client within 0.05 of the server at the end, eye moved < 0.5 blocks in the 15 s after landing, client
+never more than 0.5 off the server while both say LANDED, and while descending never more than one network trip of
+movement off (max seen 0.25 straight down, 0.6 onto a pad, 1.7 while turning at 150 ms). Baseline numbers are the
+largest client–server distance in blocks. With the fix, L went to the land key with Advancements still on L (no
+Advancements screen in either run). *In `fixed` the ship did touch down and land on the server with 2 move-backs; the
+harness held Shift on the landed ship, which (as designed) steps the pilot out, so it never saw LANDED from the seat;
+the harness now lets go of Shift once the hull rests, as a player does.
+
+PROD_RESULTS_PLACEHOLDER
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 

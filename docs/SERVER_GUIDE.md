@@ -10,7 +10,7 @@ the same Starhaven version (the client and server exchange Starhaven packets and
 | Java | 21 (Temurin or any OpenJDK 21) |
 | Fabric Loader | 0.16.x or newer (developed and tested on 0.19.2) |
 | Fabric API | 0.116.x for 1.21.1 (tested: 0.116.18+1.21.1) |
-| Starhaven | `release/starhaven-0.5.0-stage5.jar` (this release) |
+| Starhaven | `release/starhaven-0.5.1-stage5.jar` (this release; hotfix of 0.5.0) |
 
 Optional on clients only: Sodium (tested 0.8.x), Iris (tested 1.8.x) and the Starhaven Shaders pack
 (`release/StarhavenShaders-0.5.0-stage5.zip`, see `docs/SHADERS.md`). Do not put client-only mods in the server's
@@ -19,7 +19,7 @@ Optional on clients only: Sodium (tested 0.8.x), Iris (tested 1.8.x) and the Sta
 ## Install
 1. Download the Fabric server launcher for 1.21.1 from fabricmc.net (or run the installer with `server -downloadMinecraft`).
 2. Start it once to create the folders, accept `eula.txt`.
-3. Put `fabric-api-0.116.x+1.21.1.jar` and `starhaven-0.5.0-stage5.jar` into `mods/`.
+3. Put `fabric-api-0.116.x+1.21.1.jar` and `starhaven-0.5.1-stage5.jar` into `mods/`.
 4. Start: `java -Xms4G -Xmx8G -jar fabric-server-launch.jar nogui`.
 
 On first start Starhaven writes `config/starhaven.properties` (oxygen balance: suit tiers, tanks, vehicle and ship
@@ -69,6 +69,15 @@ Keep at least the backup taken right before every Starhaven update.
    `[migrate] ship … v0 -> v4: cabin reservoir initialised to 1800 O2`.
 4. Each world records which Starhaven versions opened it (`starhaven_world.dat`); older data upgrades as it loads,
    once — chunks and players nobody visits keep their old data until they are next loaded, and convert then.
+
+### What the 0.5.1 hotfix changes
+0.5.1-stage5 is a **drop-in replacement** for 0.5.0-stage5: swap the JAR on the server and on every client (players
+must use the same version), nothing else. No saved data changed meaning (data version stays 4, no `[migrate]` lines),
+no ids changed; the world's history gains `0.5.1-stage5 (data 4)`. Rolling back to 0.5.0 is safe. What players notice:
+- Landing in local flight (L, or touching down by hand) no longer shakes the camera, puts the view under the ground or
+  makes the world lag until a relog; pressing L stops the ship where it is, then it descends.
+- L lands even when vanilla's Advancements key is also on L (while seated in a spacecraft the flight keys win).
+- The Fabricator turns Salvaged Components into circuit boards (3 → 2) or iron ingots (2 → 3) once wreckage is scanned.
 
 ### What the 0.5.0 (Stage 5) update changes in existing worlds
 Nothing is converted: no saved data changed meaning (the data version stays 4, so there are no `[migrate]` lines),

@@ -13,6 +13,15 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
 - Every Stage 4 screen at GUI scales 1–4.
 - Long sessions on each destination for performance with several players spread across many dimensions.
 
+## Hotfix 0.5.1-stage5 — ✅ released (drop-in replacement for 0.5.0, no world changes)
+- ✅ Landing in local flight no longer shakes the camera or puts the ship (and the view) in the wrong place on a
+  multiplayer server: after manual flight the client's position base is re-synced at every hand-over; pressing L holds
+  the ship still until the server takes over; manual touchdown collides with the ground and pads like the server's
+  check. Root causes and the latency-proxy test matrix: `TESTING.md` (Hotfix 0.5.1).
+- ✅ L lands even with vanilla's Advancements key also on L (flight keys win while seated in a spacecraft).
+- ✅ Salvaged Components have uses (Fabricator, after scanning wreckage): 3 → 2 circuit boards, 2 → 3 iron ingots.
+- 🛠 Still worth a real multiplayer session: landing several ships on neighbouring pads at once, with real players.
+
 ## Reported for Stage 5 — ✅ fixed in 0.5.0
 - Shipyard Console: every upgrade has its text; the module list scrolls (▲▼, "1–6 / 10"); shortened rows show the full
   name and effect on hover. Real-client screenshots at GUI scale 2 and 3: `docs/screenshots/stage5/s5_shipyard_*`.

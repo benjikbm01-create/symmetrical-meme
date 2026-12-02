@@ -95,7 +95,22 @@ public final class LandRepro implements ModInitializer {
         if (ship != null && !ship.isRemoved()) ship.discard();
         p.setGameMode(GameType.SURVIVAL);
         p.teleportTo(l, sx + 3, y0, sz, 90, 0);
-        SkylarkEntity s = ModEntities.SKYLARK.create(l);
+        if (scenario.startsWith("cockpit")) {
+            // a server that has run a while: entity ids past 32767 (menu data travels as 16-bit shorts)
+            try {
+                for (var f : net.minecraft.world.entity.Entity.class.getDeclaredFields()) {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == java.util.concurrent.atomic.AtomicInteger.class) {
+                        f.setAccessible(true);
+                        java.util.concurrent.atomic.AtomicInteger counter = (java.util.concurrent.atomic.AtomicInteger) f.get(null);
+                        if (counter.get() < 40_000) counter.addAndGet(40_000);
+                        Starhaven.LOG.info("[landsrv] entity id counter now {}", counter.get());
+                    }
+                }
+            } catch (ReflectiveOperationException e) {
+                Starhaven.LOG.error("[landsrv] cannot raise the entity id counter", e);
+            }
+        }
+        SkylarkEntity s = (scenario.contains("kestrel") ? ModEntities.KESTREL : ModEntities.SKYLARK).create(l);
         s.moveTo(sx, y0, sz, 270, 0);   // nose towards +x
         l.addFreshEntity(s);
         s.setFuel(1000);

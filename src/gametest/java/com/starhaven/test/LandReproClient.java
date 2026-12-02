@@ -170,6 +170,11 @@ public final class LandReproClient implements ClientModInitializer {
             mc.stop();
             return;
         }
+        if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen onboarding && clientTick > 40) {
+            Starhaven.LOG.info("[landcli] dismissing the first-run accessibility screen");
+            mc.options.onboardAccessibility = false;
+            onboarding.onClose();
+        }
         if (mc.player == null || mc.level == null) return;
         if (clientTick > 20 * 60 * 40) {
             Starhaven.LOG.error("[landcli] giving up after 25 minutes");
@@ -177,7 +182,7 @@ public final class LandReproClient implements ClientModInitializer {
             return;
         }
         phaseTicks++;
-        if (mc.screen != null && !phase.equals("join")) {
+        if (mc.screen != null && !phase.equals("join") && !phase.startsWith("cockpit")) {
             Starhaven.LOG.warn("[landcli] ct={} closing screen {}", clientTick, mc.screen.getClass().getSimpleName());
             mc.setScreen(null);
         }
@@ -242,6 +247,58 @@ public final class LandReproClient implements ClientModInitializer {
                 if (phaseTicks == 200) shot("landed_10s");
                 if (phaseTicks >= 300) {
                     summary(mc, ship);
+                    if (name().startsWith("cockpit")) phase("cockpit_open");
+                    else next(mc);
+                }
+            }
+            case "cockpit_open", "cockpit_open2" -> {
+                // what pressing jump in a landed ship does: the server opens the cockpit screen
+                if (phaseTicks == 5) ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.OpenCockpit());
+                if (mc.screen instanceof com.starhaven.client.screen.CockpitScreen cs) {
+                    var menu = cs.getMenu();
+                    var e = mc.level.getEntity(menu.shipId());
+                    boolean seated = e != null && e.hasPassenger(mc.player);   // exactly CockpitScreen.seated()
+                    String when = phase.equals("cockpit_open") ? "after local-flight landing" : "after journey arrival";
+                    Starhaven.LOG.info("[landsum] {} cockpit {}: {} (menu ship id {}, riding id {}, screen says {})", name(), when,
+                        seated && ship != null && menu.shipId() == ship.getId() ? "PASS" : "FAIL", menu.shipId(),
+                        ship == null ? -1 : ship.getId(), seated ? "Navigation enabled" : "sit in the pilot seat");
+                    shot(phase.equals("cockpit_open") ? "cockpit_landed" : "cockpit_arrived");
+                    if (phase.equals("cockpit_open")) phase("cockpit_nav");
+                    else {
+                        mc.setScreen(null);
+                        next(mc);
+                    }
+                } else if (phaseTicks > 400) {
+                    Starhaven.LOG.error("[landsum] {} FAIL: the cockpit screen did not open", name());
+                    next(mc);
+                }
+            }
+            case "cockpit_nav" -> {
+                // the cockpit's Navigation button, then Launch to the Moon (what NavigationScreen sends)
+                if (phaseTicks == 10) ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.OpenNavigation());
+                if (phaseTicks > 10 && mc.screen instanceof com.starhaven.client.screen.NavigationScreen && ship != null) {
+                    net.minecraft.nbt.CompoundTag ref = new net.minecraft.nbt.CompoundTag();
+                    ref.putInt("ship", ship.getId());
+                    ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.PanelAction(com.starhaven.space.Panels.NAV, ref, "launch",
+                        com.starhaven.space.Destination.surface(com.starhaven.world.Planets.MOON).encode()));
+                    Starhaven.LOG.info("[landcli] ct={} launch to the Moon sent from Navigation", clientTick);
+                    phase("cockpit_journey");
+                } else if (phaseTicks > 400) {
+                    Starhaven.LOG.error("[landsum] {} FAIL: Navigation did not open", name());
+                    next(mc);
+                }
+            }
+            case "cockpit_journey" -> {
+                if (mc.screen != null && phaseTicks % 20 == 0) mc.setScreen(null);
+                if (phaseTicks == 200 && (ship == null || ship.state() == SkylarkEntity.State.LANDED)) {
+                    Starhaven.LOG.error("[landsum] {} FAIL: did not launch", name());
+                }
+                if (ship != null && ship.state() == SkylarkEntity.State.LANDED && phaseTicks > 300
+                    && mc.level.dimension().equals(com.starhaven.world.Planets.MOON_KEY)) {
+                    Starhaven.LOG.info("[landcli] ct={} arrived on the Moon in ship id {}", clientTick, ship.getId());
+                    phase("cockpit_open2");
+                } else if (phaseTicks > 20 * 60 * 6) {
+                    Starhaven.LOG.error("[landsum] {} FAIL: no arrival", name());
                     next(mc);
                 }
             }

@@ -215,7 +215,9 @@ tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRun
 // (build/libs/starhaven-<version>-landrepro.jar; put it next to the release JAR on a dedicated server started with
 // -Dstarhaven.landrepro=server), and a production client that joins through tools/check/latency_proxy.py.
 tasks.register('landreproDevJar', Jar) {
-    from sourceSets.gametest.output
+    // only the harness, as its own small mod (production Fabric API has no GameTest module)
+    from(sourceSets.gametest.output) { include 'com/starhaven/test/LandRepro*' }
+    from('tools/check/landrepro.fabric.mod.json') { rename { 'fabric.mod.json' } }
     archiveClassifier = 'landrepro-dev'
     destinationDirectory = layout.buildDirectory.dir('devlibs')
 }
