@@ -209,7 +209,7 @@ public class DeepSpaceObservatory extends PoweredBlockEntity implements WorldlyC
             if (!calibrated.contains(t.id())) consumeCalibration(t);   // the sample is spent once, when the survey begins
             grid.draw(POWER);
             status = "working";
-            int p = progressOf(t) + 1;
+            int p = progressOf(t) + com.starhaven.infra.Projects.observatoryStep(level, pos);   // Stage 6I: the Comms Array doubles it
             progress.put(t.id(), p);
             if (p >= t.scaledTicks()) charted(level, pos, t);
             if (level.getGameTime() % 100 == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.35f, 1.6f);

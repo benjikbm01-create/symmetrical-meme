@@ -116,6 +116,7 @@ public final class Panels {
             case ENGINEERING -> engineering(player, ref);
             case CREW -> crew(player);
             case com.starhaven.odyssey.OdysseyPanels.KIND -> com.starhaven.odyssey.OdysseyPanels.build(player, ref);
+            case com.starhaven.infra.InfraPanels.KIND -> com.starhaven.infra.InfraPanels.build(player, ref);   // Stage 6I
             default -> null;
         };
     }
@@ -407,6 +408,10 @@ public final class Panels {
     public static void act(ServerPlayer player, String kind, CompoundTag ref, String action, String arg) {
         if (kind.equals(com.starhaven.odyssey.OdysseyPanels.KIND)) {
             com.starhaven.odyssey.OdysseyPanels.act(player, ref, action, arg);
+            return;
+        }
+        if (kind.equals(com.starhaven.infra.InfraPanels.KIND)) {   // Stage 6I: fusion reactor, hub, project consoles
+            com.starhaven.infra.InfraPanels.act(player, ref, action, arg);
             return;
         }
         Component result = switch (kind) {

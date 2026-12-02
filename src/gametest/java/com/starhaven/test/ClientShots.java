@@ -74,6 +74,7 @@ public final class ClientShots implements ClientModInitializer {
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
         if (NyxShots.active()) return;            // Stage 6G: the Nyx plan runs on its own (NyxShots)
+        if (InfraShots.active()) return;          // Stage 6I: the infrastructure plan runs on its own (InfraShots)
         if (DeepSpaceShots.active()) return;      // Stage 6H: the deep-space plan runs on its own (DeepSpaceShots)
         // Stage 6F: the Obsidian system has its own plan and step queue (ObsidianShots)
         if (java.nio.file.Files.exists(java.nio.file.Path.of("obsidian-shots"))) {
@@ -89,6 +90,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage4-shots"))) planStage4();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("kestrel-shots"))) planKestrelShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("transit-shots"))) planTransitShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("dock-landing"))) planDockLanding();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
@@ -672,7 +674,8 @@ public final class ClientShots implements ClientModInitializer {
 
     // ------------------------------------------------------------------ cockpit views (Stage 3A)
 
-    /** Turns the camera player's head relative to the vehicle it sits in (client side, as the mouse would). */
+    /** Turns the camera player's head relative to the vehicle it sits in (client side, as the mouse would): a positive
+     *  yaw offset turns to the right (starboard), a negative one to the left. */
     private static void look(float yawOffset, float pitch) {
         var pl = Minecraft.getInstance().player;
         if (pl == null) return;
@@ -1623,6 +1626,215 @@ public final class ClientShots implements ClientModInitializer {
             });
         }
         then(5, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    // ------------------------------------------------------------------ 0.5.1: Kestrel (and Condor) cabin seats
+
+    private static final List<net.minecraft.client.player.RemotePlayer> STAND_INS = new java.util.ArrayList<>();
+
+    private static SkylarkEntity clientShip(com.starhaven.space.ShipClass cls) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return null;
+        return mc.level.getEntitiesOfClass(SkylarkEntity.class, mc.player.getBoundingBox().inflate(64), s -> s.shipClass() == cls)
+            .stream().min(java.util.Comparator.comparingDouble(s -> s.distanceToSqr(mc.player))).orElse(null);
+    }
+
+    /**
+     * Fills every seat of a ship on this client: the camera player in seat {@code self} (0 = pilot, -1 = standing
+     * outside) and suited stand-in players (client-only RemotePlayers) everywhere else, in boarding order, so the real
+     * passenger code ({@code getPassengerAttachmentPoint} on the client) places them exactly as it places other players.
+     */
+    private static void seatCrew(com.starhaven.space.ShipClass cls, int self) {
+        var mc = Minecraft.getInstance();
+        SkylarkEntity ship = clientShip(cls);
+        if (ship == null) {
+            Starhaven.LOG.error("[clientshot] no {} near the camera", cls);
+            return;
+        }
+        for (var r : STAND_INS) {
+            if (r.getVehicle() != null && r.getVehicle() != ship) continue;    // stand-ins of another ship stay seated
+            r.stopRiding();
+            mc.level.removeEntity(r.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
+        STAND_INS.removeIf(net.minecraft.world.entity.Entity::isRemoved);
+        ship.ejectPassengers();
+        for (int i = 0; i < ship.seats(); i++) {
+            if (i == self) {
+                mc.player.startRiding(ship, true);
+                continue;
+            }
+            var r = new net.minecraft.client.player.RemotePlayer(mc.level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("starhaven-crew-" + cls + i).getBytes()), "Crew" + i));
+            r.setId(-4200 - 10 * cls.ordinal() - i);
+            r.moveTo(ship.getX(), ship.getY(), ship.getZ(), ship.getYRot(), 0);
+            r.setYHeadRot(ship.getYRot() + (i % 2 == 0 ? 12 : -12));
+            r.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            r.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            r.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            r.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            mc.level.addEntity(r);
+            r.startRiding(ship, true);
+            STAND_INS.add(r);
+        }
+        Starhaven.LOG.info("[clientshot] {} crew seated, camera in seat {}: {}", cls, self, ship.getPassengers().stream()
+            .map(e -> e.getName().getString() + "@" + String.format("%.2f,%.2f,%.2f", e.getX() - ship.getX(), e.getY() - ship.getY(), e.getZ() - ship.getZ()))
+            .toList());
+    }
+
+    /** Where the stand-ins really are (logged a moment after seating, once the vehicle has positioned them). */
+    private static void logCrew() {
+        var mc = Minecraft.getInstance();
+        java.util.Set<net.minecraft.world.entity.Entity> drawn = new java.util.HashSet<>();
+        mc.level.entitiesForRendering().forEach(drawn::add);
+        for (var r : STAND_INS) {
+            var v = r.getVehicle();
+            Starhaven.LOG.info("[clientshot] stand-in {} removed={} ticks={} inLevel={} vehicle={} rel={} bodyYaw={} invisible={}",
+                r.getName().getString(), r.isRemoved(), r.tickCount, drawn.contains(r), v == null ? null : v.getType(),
+                v == null ? null : r.position().subtract(v.position()), r.yBodyRot, r.isInvisible());
+        }
+    }
+
+    /** Puts the (flying, creative) camera at a point and aims it at a target. */
+    private static void viewFrom(ServerPlayer p, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - y, dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        p.teleportTo(p.serverLevel(), x, y, z, yaw, pitch);
+    }
+
+    /**
+     * 0.5.1 cabin check (marker {@code kestrel-shots}): a Kestrel and a Condor on a flat pad, every seat filled; the
+     * landed ships from outside, first and third person from the pilot's and the passengers' seats, then the Kestrel
+     * in transit. Runs on any world (it builds its own pad at 6000, 6000).
+     */
+    private void planKestrelShots() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        var K = com.starhaven.space.ShipClass.KESTREL;
+        var C = com.starhaven.space.ShipClass.CONDOR;
+        int X = 6000, Z = 6000;
+        int[] y0 = new int[1];
+        SkylarkEntity[] ships = new SkylarkEntity[2];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.setDayTime(5000);
+            l.setWeatherParameters(20000, 0, false, false);
+            for (int cx = -2; cx <= 3; cx++) for (int cz = -2; cz <= 2; cz++) l.getChunk((X >> 4) + cx, (Z >> 4) + cz);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 1;
+            for (int dx = -14; dx <= 32; dx++) for (int dz = -14; dz <= 14; dz++) {
+                var floor = Math.floorMod(dx + dz, 7) == 0 ? net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE
+                    : net.minecraft.world.level.block.Blocks.SMOOTH_STONE;
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), floor.defaultBlockState(), 2);
+                for (int dy = 0; dy < 24; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            SkylarkEntity k = com.starhaven.registry.ModEntities.KESTREL.create(l);
+            k.moveTo(X + 0.5, y0[0], Z + 0.5, 0, 0);
+            l.addFreshEntity(k);
+            k.setFuel(2000);
+            k.putOxygen(k.oxygenCapacity());
+            SkylarkEntity c = com.starhaven.registry.ModEntities.CONDOR.create(l);
+            c.moveTo(X + 18.5, y0[0], Z + 0.5, 0, 0);
+            l.addFreshEntity(c);
+            ships[0] = k;
+            ships[1] = c;
+            target = new int[]{X + 8, Z + 1};
+            targetDim = Level.OVERWORLD;
+            p.teleportTo(l, X + 8.5, y0[0] + 2, Z + 0.5, 90, 10);
+        }));
+        // --- landed, from outside: both seats taken (the nose points south, +z; the port side is +x)
+        then(80, () -> arrived() && chunksAround(), () -> { gui(false); camera(CameraType.FIRST_PERSON); seatCrew(K, -1); });
+        then(20, inWorld, ClientShots::logCrew);
+        double[][] kViews = {{7.5, 1.6, 0.5}, {6.5, 3.2, 8.5}, {-5.5, 4.5, -7.5}, {-6.5, 2.2, 3.5}, {1.5, 7.0, 6.5}, {0.5, 1.4, 10.5}};
+        String[] kNames = {"port_side", "front_quarter_high", "aft_quarter_high", "starboard", "above_canopy", "head_on"};
+        for (int i = 0; i < kViews.length; i++) {
+            double[] v = kViews[i];
+            String n = kNames[i];
+            then(5, inWorld, () -> onServer(p -> viewFrom(p, X + v[0], y0[0] + v[1], Z + v[2], X + 0.5, y0[0] + 1.6, Z + 0.3)));
+            then(25, inWorld, () -> shot("kc_kestrel_landed_" + n));
+        }
+        // --- seated: the camera as pilot (a stand-in passenger behind), then as the passenger (a stand-in pilot ahead)
+        then(5, inWorld, () -> onServer(p -> p.startRiding(ships[0], true)));
+        then(30, inWorld, () -> { seatCrew(K, 0); camera(CameraType.FIRST_PERSON); look(0, 6); });
+        then(20, inWorld, () -> shot("kc_kestrel_pilot_fp_forward"));
+        then(5, inWorld, () -> look(75, 6));
+        then(15, inWorld, () -> shot("kc_kestrel_pilot_fp_right"));
+        then(5, inWorld, () -> look(-150, 10));
+        then(15, inWorld, () -> shot("kc_kestrel_pilot_fp_behind_passenger"));
+        then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 15); });
+        then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_back"));
+        then(5, inWorld, () -> look(90, 20));
+        then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_side_head_turned_right"));
+        then(5, inWorld, () -> look(-130, 25));
+        then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_front_quarter"));
+        then(5, inWorld, () -> { seatCrew(K, 1); camera(CameraType.FIRST_PERSON); look(0, 8); });
+        then(20, inWorld, ClientShots::logCrew);
+        then(1, inWorld, () -> shot("kc_kestrel_passenger_fp_forward"));
+        then(5, inWorld, () -> look(22, 6));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_ahead_right"));
+        then(5, inWorld, () -> look(80, 6));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_right"));
+        then(5, inWorld, () -> look(-80, 6));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_left"));
+        then(5, inWorld, () -> look(0, 50));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_down"));
+        then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(-60, 20); });
+        then(20, inWorld, () -> shot("kc_kestrel_passenger_3p_quarter"));
+        then(5, inWorld, () -> look(100, 12));
+        then(20, inWorld, () -> shot("kc_kestrel_passenger_3p_side"));
+        // --- the Condor: a pilot and five passengers, from outside and from the seats
+        then(5, inWorld, () -> onServer(p -> {
+            p.stopRiding();
+            viewFrom(p, X + 27.5, y0[0] + 3.5, Z + 7.5, X + 18.5, y0[0] + 1.8, Z + 0.5);
+        }));
+        then(30, inWorld, () -> { camera(CameraType.FIRST_PERSON); seatCrew(K, -1); seatCrew(C, -1); });
+        double[][] cViews = {{27.5, 3.5, 7.5}, {9.5, 5.0, -8.5}, {18.5, 9.5, 2.5}, {26.5, 2.4, 0.5}};
+        String[] cNames = {"front_quarter", "aft_quarter_high", "above", "port_side"};
+        for (int i = 0; i < cViews.length; i++) {
+            double[] v = cViews[i];
+            String n = cNames[i];
+            then(5, inWorld, () -> onServer(p -> viewFrom(p, X + v[0], y0[0] + v[1], Z + v[2], X + 18.5, y0[0] + 1.8, Z + 0.5)));
+            then(25, inWorld, () -> shot("kc_condor_landed_" + n));
+        }
+        then(5, inWorld, () -> onServer(p -> p.startRiding(ships[1], true)));
+        int[][] cSeats = {{1, 0}, {3, 0}, {5, 0}, {4, 80}};
+        for (int[] cs : cSeats) {
+            then(30, inWorld, () -> { seatCrew(C, cs[0]); camera(CameraType.FIRST_PERSON); look(cs[1], 6); });
+            then(20, inWorld, () -> shot("kc_condor_pax" + cs[0] + "_fp_" + (cs[1] == 0 ? "forward" : "right")));
+        }
+        then(5, inWorld, () -> { seatCrew(C, 3); camera(CameraType.THIRD_PERSON_BACK); look(-40, 25); });
+        then(20, inWorld, () -> shot("kc_condor_pax3_3p_quarter"));
+        then(5, inWorld, () -> look(90, 15));
+        then(20, inWorld, () -> shot("kc_condor_pax3_3p_side"));
+        // --- the Kestrel in transit (the player's report: the passenger in the wall on the way to orbit)
+        then(5, inWorld, () -> onServer(p -> {
+            p.stopRiding();
+            p.setGameMode(GameType.SURVIVAL);
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.startRiding(ships[0], true);
+            ships[0].launch(com.starhaven.space.Destination.surface(Planets.MOON));
+        }));
+        then(20, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && s.state() == SkylarkEntity.State.TRANSIT, () -> Minecraft.getInstance().setScreen(null));
+        then(40, inWorld, () -> { Minecraft.getInstance().setScreen(null); seatCrew(K, 0); camera(CameraType.THIRD_PERSON_BACK); look(0, 15); });
+        then(20, inWorld, () -> shot("kc_kestrel_transit_3p_back"));
+        then(5, inWorld, () -> look(110, 18));
+        then(20, inWorld, () -> shot("kc_kestrel_transit_3p_side"));
+        then(5, inWorld, () -> look(-150, 20));
+        then(20, inWorld, () -> shot("kc_kestrel_transit_3p_front_quarter"));
+        then(5, inWorld, () -> { seatCrew(K, 1); camera(CameraType.FIRST_PERSON); look(15, 6); });
+        then(20, inWorld, () -> shot("kc_kestrel_transit_passenger_fp"));
+        then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(70, 15); });
+        then(20, inWorld, () -> shot("kc_kestrel_transit_passenger_3p"));
+        then(10, inWorld, () -> Minecraft.getInstance().stop());
     }
 
     /** Stage 5: riding a Skylark through the transit lane (the ship must be visible around you). */

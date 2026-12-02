@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:fusion_reactor"
+    },
+    "title": {
+      "translate": "advancements.starhaven.fusion_power.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.fusion_power.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:obsidian_arrival"
+}

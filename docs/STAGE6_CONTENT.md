@@ -119,3 +119,23 @@ Details: `STAGE6_PROPULSION.md`. Never rename these ids.
 | `engines` | Odyssey panel page (`OdysseyPanels.ENGINES`); `galaxy` a client-handled bridge button | |
 
 Saved data: none (plans are per player while the server runs). No data version change.
+
+## Stage 6I infrastructure (workstream Infrastructure) ✅
+Details: `STAGE6_INFRA.md`. Never rename these ids.
+
+| id | kind | notes |
+|---|---|---|
+| `fusion_reactor` | machine block (facing, lit) + item + block entity | up to 800 E/t following the load; pellets; 2+ faces of water/ice; Fabricator (Thermal Engineering) |
+| `hub_console` | machine block + item + block entity | makes a station a transportation hub; Odyssey mooring 40 blocks out; service from the station's tanks/grid; Fabricator (Deep-Space Propulsion) |
+| `project_console` | machine block + item + block entity | one long-term science project; Fabricator (Deep-Space Propulsion) |
+| `fusion_fuel_pellet`, `cryo_fusion_pellet` | items | 4,000,000 / 10,000,000 E |
+| `gene_therapy_kit` | item | reward blueprint of the Bio-Genome Archive |
+| `upgrade_fuel_recycler` | item (`UpgradeItem`), `Upgrade.FUEL_RECYCLER` (appended) | any craft, ×0.85 journey fuel; reward blueprint of the Advanced Propulsion Lab |
+| `starhaven:fusion_coolant`, `starhaven:hub_seats` | block tags | |
+| `starhaven_infra` | SavedData | hubs (versioned) |
+| `research_project_comms_array`, `research_project_gravity_observatory`, `research_project_genome_archive`, `research_project_propulsion_lab` | research ids (rewards) | crew-shared |
+| `fusion_power`, `transport_hub`, `project_comms_array`, `project_gravity_observatory`, `project_genome_archive`, `project_propulsion_lab`, `gene_therapy` | advancements | |
+| `fusion_reactor`, `transport_hub`, `hub_mooring`, `science_project` | hints | |
+| `fusion_power`, `transport_hubs`, `science_projects` | PDA handbook chapters | |
+| `infra` | panel kind (pages `fusion`, `hub`, `project`) | |
+

@@ -39,7 +39,12 @@ public enum Upgrade {
      * Stage 6D: the Fold Drive Mk II (advanced interstellar drive), rebuilt from an Interstellar Drive with Elysian
      * materials: between stars ×0.65 time and ×0.3 fuel, for a fold charge from the battery. Vessels only.
      */
-    FOLD_DRIVE(() -> com.starhaven.propulsion.PropulsionContent.UPGRADE_FOLD_DRIVE, false, true);
+    FOLD_DRIVE(() -> com.starhaven.propulsion.PropulsionContent.UPGRADE_FOLD_DRIVE, false, true),
+    /**
+     * Stage 6I: the Fuel Recycler from the Advanced Propulsion Lab: recovers unburnt propellant, every journey takes
+     * 15 % less fuel. Any craft. See {@code infra.Projects}.
+     */
+    FUEL_RECYCLER(() -> com.starhaven.infra.InfraItems.UPGRADE_FUEL_RECYCLER, true, true);
 
     private final Supplier<Item> item;
     private final boolean shuttles, vessel;

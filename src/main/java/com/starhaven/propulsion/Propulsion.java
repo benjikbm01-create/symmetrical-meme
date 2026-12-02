@@ -214,6 +214,7 @@ public final class Propulsion {
         } else if (s.has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) {
             factor *= DEEP_SPACE;
         }
+        if (s.has(Upgrade.FUEL_RECYCLER)) factor *= com.starhaven.infra.Projects.RECYCLER_FUEL;   // Stage 6I
         return factor;
     }
 

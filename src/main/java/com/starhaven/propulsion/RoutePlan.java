@@ -175,6 +175,7 @@ public final class RoutePlan {
             out.add(Component.translatable("propulsion.starhaven.plan.pad_fuel", st == null ? d.name : st.name + " — " + d.name,
                 String.format("%,d", d.fuelSeen)));
         }
+        out.addAll(com.starhaven.infra.Hubs.refuel(player, p));   // Stage 6I: transportation hubs (fuel as last seen)
         String source = FUEL_SOURCES.get(p.id());
         if (source != null) out.add(Component.translatable(source));
         return out;

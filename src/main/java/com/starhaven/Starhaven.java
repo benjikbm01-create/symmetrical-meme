@@ -56,6 +56,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.obsidian.ObsidianContent.init();   // Stage 6F
         com.starhaven.nyx.NyxContent.init();      // Stage 6G: the Nyx system
         com.starhaven.propulsion.PropulsionContent.init();   // Stage 6D: engines, route plans
+        com.starhaven.infra.InfraContent.init();   // Stage 6I: fusion power, transportation hubs, science projects
         com.starhaven.deepspace.DeepSpaceContent.init();   // Stage 6H: deep space
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();

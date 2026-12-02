@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:gene_therapy_kit"
+    },
+    "title": {
+      "translate": "advancements.starhaven.gene_therapy.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.gene_therapy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:project_genome_archive"
+}

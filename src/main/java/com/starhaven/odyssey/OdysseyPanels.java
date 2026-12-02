@@ -81,13 +81,13 @@ public final class OdysseyPanels {
 
     // ------------------------------------------------------------------ page building
 
-    /** Lines and buttons of one page. */
-    static final class Page {
-        final CompoundTag tag = new CompoundTag();
+    /** Lines and buttons of one page (Stage 6I: public, the infrastructure panels use the same screen). */
+    public static final class Page {
+        public final CompoundTag tag = new CompoundTag();
         final ListTag lines = new ListTag(), buttons = new ListTag(), tabs = new ListTag();
-        final ServerPlayer player;
+        public final ServerPlayer player;
 
-        Page(ServerPlayer player, Component title, String page) {
+        public Page(ServerPlayer player, Component title, String page) {
             this.player = player;
             tag.putString("title", json(title));
             tag.putString("page", page);
@@ -96,11 +96,11 @@ public final class OdysseyPanels {
             tag.put("tabs", tabs);
         }
 
-        String json(Component c) {
+        public String json(Component c) {
             return Component.Serializer.toJson(c, player.registryAccess());
         }
 
-        CompoundTag line(Component text, int colour) {
+        public CompoundTag line(Component text, int colour) {
             CompoundTag l = new CompoundTag();
             l.putString("t", json(text));
             l.putInt("c", colour);
@@ -108,17 +108,17 @@ public final class OdysseyPanels {
             return l;
         }
 
-        void head(Component text) {
+        public void head(Component text) {
             line(text, CYAN).putBoolean("h", true);
         }
 
-        void bar(Component text, double fill, int colour) {
+        public void bar(Component text, double fill, int colour) {
             CompoundTag l = line(text, TEXT);
             l.putFloat("bar", (float) Math.max(0, Math.min(1, fill)));
             l.putInt("bc", colour);
         }
 
-        CompoundTag rowButton(CompoundTag line, String action, String arg, Component label, boolean active) {
+        public CompoundTag rowButton(CompoundTag line, String action, String arg, Component label, boolean active) {
             String k = line.contains("a") ? "2" : "";
             line.putString("a" + k, action);
             line.putString("g" + k, arg);
@@ -127,7 +127,7 @@ public final class OdysseyPanels {
             return line;
         }
 
-        void button(String action, String arg, Component label, boolean active) {
+        public void button(String action, String arg, Component label, boolean active) {
             CompoundTag b = new CompoundTag();
             b.putString("a", action);
             b.putString("g", arg);
@@ -136,14 +136,14 @@ public final class OdysseyPanels {
             buttons.add(b);
         }
 
-        void tab(String page, Component label) {
+        public void tab(String page, Component label) {
             CompoundTag t = new CompoundTag();
             t.putString("k", page);
             t.putString("l", json(label));
             tabs.add(t);
         }
 
-        void input(String action, Component hint, String value) {
+        public void input(String action, Component hint, String value) {
             CompoundTag i = new CompoundTag();
             i.putString("a", action);
             i.putString("l", json(hint));
@@ -251,6 +251,8 @@ public final class OdysseyPanels {
                 String[] s = a.split("\\|", 2);
                 p.line(Component.translatable("odyssey.starhaven.check_docked", s[1], s[0]), DIM);
             }
+            Component moor = com.starhaven.infra.Hubs.routeNote(server, v.owner, target);   // Stage 6I: a hub to moor at
+            if (moor != null) p.line(moor, CYAN);
             if (c.problem() != null) p.line(c.problem(), NO_GO);
             else if (c.needsConfirm()) p.line(Component.translatable("odyssey.starhaven.check_confirm"), ORANGE);
             else p.line(Component.translatable("odyssey.starhaven.check_ready"), GO);
@@ -269,6 +271,8 @@ public final class OdysseyPanels {
             CompoundTag l = p.line(text, r.problem() == null ? TEXT : DIM);
             p.rowButton(l, "plot", r.planet().id(), Component.translatable("odyssey.starhaven.plot"), fly);
             if (r.problem() != null) p.line(Component.literal("   ").append(r.problem()), ORANGE);
+            Component hub = com.starhaven.infra.Hubs.routeNote(server, v.owner, r.planet());   // Stage 6I
+            if (hub != null) p.line(Component.literal("   ").append(hub), CYAN);
         }
     }
 
@@ -384,6 +388,10 @@ public final class OdysseyPanels {
                 : Component.literal(v.names.getOrDefault(who, "?"))), who == null ? DIM : TEXT);
         }
         p.line(Component.translatable("odyssey.starhaven.roles_help"), DIM);
+        if (owner) {   // Stage 6I: the owner names (and renames) the ship
+            p.input("rename", Component.translatable("infra.starhaven.ship_name"), "");
+            p.button("rename", "$input", Component.translatable("infra.starhaven.rename_ship"), true);
+        }
     }
 
     private static Role next(Role r, boolean owner) {
@@ -543,6 +551,16 @@ public final class OdysseyPanels {
                     return Component.translatable("odyssey.starhaven.departing_short", to.displayName()).withStyle(ChatFormatting.AQUA);
                 }
                 return why;
+            }
+            case "rename" -> {   // Stage 6I: the owner renames the ship (shell, panels, bays follow the record)
+                if (!player.getUUID().equals(v.owner)) return Component.translatable("infra.starhaven.owner_only").withStyle(ChatFormatting.GOLD);
+                String n = arg == null ? "" : arg.trim();
+                if (n.isEmpty()) return null;
+                String old = v.name;
+                v.name = n.substring(0, Math.min(32, n.length()));
+                SpaceData.get(server).touch();
+                com.starhaven.Starhaven.LOG.info("[odyssey] '{}' renamed '{}' by its owner", old, v.name);
+                return Component.translatable("infra.starhaven.ship_renamed", old, v.name).withStyle(ChatFormatting.GREEN);
             }
             case "public" -> {
                 if (!role.canManage()) return Component.translatable("odyssey.starhaven.captain_only").withStyle(ChatFormatting.GOLD);

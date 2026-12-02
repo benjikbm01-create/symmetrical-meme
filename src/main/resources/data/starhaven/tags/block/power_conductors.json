@@ -63,6 +63,9 @@
     "starhaven:fissure_tap",
     "starhaven:deep_cryo_plant",
     "starhaven:gravimetric_generator",
+    "starhaven:fusion_reactor",
+    "starhaven:hub_console",
+    "starhaven:project_console",
     "starhaven:nebula_gas_collector",
     "starhaven:horizon_array"
   ]

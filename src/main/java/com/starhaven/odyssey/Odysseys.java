@@ -251,6 +251,20 @@ public final class Odysseys {
         level.addFreshEntity(shell);
     }
 
+    /**
+     * Stage 6I: moves a parked Odyssey to another free point of the same orbit (a hub's mooring): the record changes,
+     * the shell is replaced at the new point. Nothing else moves (the interior, its people and shuttles stay put).
+     */
+    public static void relocate(ServerLevel level, VesselRecord v, Vec3 at, float yaw) {
+        removeShell(level.getServer(), v);
+        v.ground = at;
+        v.yaw = yaw;
+        Travel.holdArrival(level, at);
+        spawnShell(level, v);
+        SpaceData.get(level.getServer()).touch();
+        level.playSound(null, at.x, at.y, at.z, ModSounds.DOCKING_CLAMP, SoundSource.NEUTRAL, 4f, 0.6f);
+    }
+
     static void removeShell(MinecraftServer server, VesselRecord v) {
         if (v.shell == null) return;
         ServerLevel level = server.getLevel(v.dimension);
@@ -503,6 +517,17 @@ public final class Odysseys {
         if (level == null) return;
         v.dimension = level.dimension();
         Vec3 preferred = com.starhaven.deepspace.DeepSpaceContent.arrivalPoint(level, arrivalPoint(v));   // Stage 6H: near the sites
+        // Stage 6I: a transportation hub in this orbit that the ship may use: moor beside its station instead
+        var mooring = com.starhaven.infra.Hubs.mooringFor(server, v, level);
+        if (mooring != null) {
+            preferred = mooring.at();
+            v.yaw = mooring.yaw();
+            for (ServerPlayer p : crew) {
+                p.displayClientMessage(Component.translatable("infra.starhaven.arrive_hub", mooring.hub().name).withStyle(ChatFormatting.AQUA), false);
+                Hints.show(p, "hub_mooring");
+            }
+            Starhaven.LOG.info("[odyssey] '{}' moors at hub '{}' in {}", v.name, mooring.hub().name, level.dimension().location());
+        }
         Vec3 at = findParking(level, preferred, v.yaw, v);
         if (at == null) at = preferred.add(0, 0, 2400);   // a crowded orbit: well beyond every slot (never on a structure: checked again below)
         if (!at.equals(preferred)) for (ServerPlayer p : crew) {

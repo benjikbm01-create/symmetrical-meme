@@ -239,6 +239,62 @@ Details and ids: `docs/STAGE6_ELYSIAN.md`.
 - Not tested here: the production JAR on a dedicated server, migration, the Stage 1–5 self-test chain, Sodium/Iris,
   multiplayer, sound, frame rate on real hardware; the route research to Elysian (6D) is not learnable yet.
 
+## 0.5.1 hotfix: Kestrel cabin (passenger in the wall), 2026-12-02 (this sandbox: 4 cores, load average 18–31, no GPU)
+Branch `fix/kestrel-cabin` from `3ec46ac` (0.5.0-stage5). Player report: in a Kestrel "in transit to Earth orbit" the
+passenger sat inside the cabin wall; make the Kestrel bigger. Details and trade-offs: DECISIONS 62 (52 on the 0.5.1 branch).
+
+**Root cause.** The Kestrel model had a one-seat cockpit (bulkhead at z −16). `SkylarkEntity.getPassengerAttachmentPoint`
+put passenger 1 at `KESTREL_FORWARD − 1.1` blocks, z −8.4 texels: behind the bulkhead, inside the fuselage and the aft
+fairing. Re-checked with the new whole-body check against the 0.5.0 geometry: eye 0.00 texels from `cabin_fairing`,
+head 5.1 texels into it, torso 6.1 texels into `fuselage`, legs into `belly` and the bulkhead, no view out.
+
+**Generator (`python3 tools/art/generate_ship_textures.py`)** — new `check_occupants` (pilot and every passenger: eye
+clearance, head, torso, arms, legs vs every hull and glass box but the occupant's own seat, occupants vs each other,
+passenger side views, the Kestrel passenger's view ahead past the pilot). Real output:
+- Skylark: pilot body clear (legs touch the side console, within the 0.25-texel tolerance), eye 3.1.
+- Kestrel: pilot clear (nearest: right arm 0.3 from the side console), eye 3.1, head top y 37.4 under the roof at 43;
+  passenger clear (nearest 0.9 from the cabin step), eye 3.1, head top 40.4; side view 91 % / 91 %, ahead past the
+  pilot 100 %. `check_cockpit` (pilot view) still passes: 41 % of the upper sphere visible.
+- Condor: pilot and all 5 passengers clear (nearest 1.8 texels from the walls); side views 30–100 %. The 0.5.0 layout
+  failed: passengers 3 and 5 had arms 1.25 texels in the cabin walls and the row of three overlapped each other; now
+  rows 2 + 2 + 1.
+- Planetary vehicles (`generate_vehicle_models.py`, run report-only): the rover, exosuit and submersible drivers graze
+  their dash screens/side consoles by 0.3–2.3 texels (the submersible's legs also cross its own seat box). Not changed
+  in this hotfix (their models stay byte-identical); recorded as follow-up work.
+- Re-running both generators reproduces the committed textures, `ShipGeometry`, `CockpitSeats`, `VehicleGeometry` and
+  `VehicleSeats` byte for byte.
+
+**GameTests** — `./gradlew build runGametest`: **98/98 passed** on commit `02f91b4` (the 97 earlier + new
+`passengersSitInTheirGeneratedSeats`: boards every seat of a Kestrel and a Condor with mock players and checks each
+passenger's riding position equals its generated seat and its body faces the nose; also the Kestrel's 4 × 7 footprint).
+The first run that day failed `alienCropsGrowOnTraysAndSoil` (60 random ticks, no growth; passed on the rerun). After the
+glass render-type change (client-only, not loaded by the GameTest server) two more runs gave 97/98: both times only
+`marsRegionsAndTerrain`'s CPU timing assertion (27.4 and 23.9 ms per chunk against a 15 ms budget, load average 24–31 on
+4 cores); this branch changes no Mars or world-generation code.
+
+**Real client (Xvfb, dev client, `-Xmx1400m`, own run dir `build/kestrelshots`, marker `kestrel-shots`, a copy of the
+GameTest world)** — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runKestrelShots`: 34 screenshots, saved as
+`docs/screenshots/kestrel_cabin/*.jpg`. A Kestrel and a Condor on a flat pad with every seat filled: the camera player in
+one seat, client-side stand-in players (suited `RemotePlayer`s, positioned by the real client passenger code) in the
+others. The log confirms the stand-ins sit on the generated seats (pilot 0.4625 up / 1.375 forward, passenger 0.65 up /
+0.0625 forward; seat surface − 0.6 player attachment).
+- Kestrel landed: port, starboard, front quarter, aft quarter, above, head-on; pilot first person (ahead, right,
+  looking back), passenger first person (ahead, ahead-right, left, right, down), third person from both seats with the
+  head turned. Kestrel in the transit lane (Overworld → Moon): third person back/side/front quarter, passenger first
+  and third person. Condor: four exterior views, first person from passengers 1, 3, 4, 5, third person from seat 3.
+- Inspected: nobody clips in any of them. Heads stay under the roofs, legs inside the cabins, the pilot's suited
+  shoulders show either side of the seat back from the passenger seat, Condor passengers sit one per window.
+- **Second bug found by these shots and fixed**: from outside, occupants drawn after the ship were invisible behind the
+  glass (`entityTranslucentCull` is flushed with depth writes before the next entity draws; whether a player showed
+  depended on entity order). Glass now uses `ShipGlassRenderType` (same state, no depth write); the rover, exosuit and
+  submersible glass too. Before the fix the stand-ins were missing from every exterior shot; after it they all show.
+- The first run labelled sideways looks mirrored (`look(+80)` turns right); labels fixed and files renamed.
+
+**Not tested here**: production JAR on a dedicated server and a production client (the coordinator's 0.5.1 release
+step); Sodium/Iris with the new glass render type; a world from 0.5.0 with a Kestrel parked (seat positions are computed
+live and the registry ids, entity size and pad footprint are unchanged, so no migration is needed, but it was not run).
+Two real players were not available: the passenger seats were filled with client-side stand-ins.
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 
@@ -1310,3 +1366,63 @@ workstreams); `--max-workers=2`, one server/client at a time.
   journey and checks the charge; the journey code itself is unchanged); the Condor's fusion fuel only in GameTests;
   no production-server or Sodium/Iris run in this workstream (lead, at the merge). At GUI scale 3 the planner's
   smaller map puts Sol under the legend (the existing galaxy map layout).
+
+## Stage 6I — Infrastructure (fusion power, transportation hubs, science projects) (2026-12-02)
+Worktree of workstream Infrastructure (branch `stage6-infra`) from `claude/bold-maxwell-qebtye` d4ce9de, merged with its
+latest head ee79792 (Kestrel cabin fix) before the final runs. Machine shared with other workstreams (4 cores):
+`--max-workers=2`, one server/client at a time.
+
+- `./gradlew build --max-workers=2` ✅ on the merged branch (`starhaven-0.6.0-stage6.jar`, 85 MB; not committed: the
+  lead rebuilds). `tools/check/check_lang.py` ✅ 0 missing keys.
+- `runGametest` ✅ **169/169** on the merged branch. New `InfraGameTests` (10):
+  `fusionReactorFollowsTheLoadAndConservesEnergy` (an empty Battery Bank takes the full 800 E/t; pellet energy = plasma
+  left + made; when the bank is full the reactor is on standby; **made 120,000 E, stored 120,000 E, lost 0**),
+  `fusionReactorStopsWithoutCoolantOrFuel` (no coolant: shut down, no pellet used; no fuel; water on two faces runs; a
+  cryo pellet holds 10,000,000 E; coolant removed while running → shut down, nothing more made, the block stays),
+  `fusionReactorStateSurvivesSaving`, `hubServicesOnlyFromTheStationsTanksAndGrid` (service off: nothing moves; on:
+  exactly the depot's 120 fuel, the air store's 500 O₂ and the bank's 6,000 E reach the moored ship; empty tanks: nothing
+  more), `hubRecognisedWithEveryFacilityAndOnePerStation` (81 cargo slots, 4 seats, a dock, mooring → recognised; a
+  second console on the same station is refused; crew-only access; a broken console leaves the register),
+  `projectDeliveriesAreAtomicAndTheRunTeachesTheReward` (wrong world refused; partial delivery takes only what is needed;
+  nothing counted twice; no power → the run waits; power drawn only while it advances (exactly 5 × 200 E); completion
+  teaches the reward and unlocks the Gene-Therapy Kit blueprint), `abandonedOrBrokenProjectsGiveEverythingBack`,
+  `everyProjectPartIsObtainable` (every project, reactor and reward material is a Fabricator result, a recipe result, a
+  loot-table drop, or a registered machine's product — only `cryogenic_core` needed the machine list),
+  `projectRewardsTakeEffect` (Fuel Recycler ×0.85 fuel on every class; observatory ×2 and survey scanner ×2 / 40 finds
+  only with a knower near; Gene-Therapy Kit heals, clears poison and the radiation dose), `infraTextAndDataExist`.
+  Earlier runs on the branch: one failed only the known timing test `stage3gametests.marsregionsandterrain` (23–32 ms per
+  chunk under load); two failed hub tests found real test-isolation problems (a neighbouring test's chests within 12
+  blocks; the GameTest world keeps the hub register between runs → stand-in station ids are now unique per run).
+- `runInfraCheck` (dev **dedicated server**, fresh world `build/infracheck`, port 25750) ✅ **23 PASS, 0 FAIL**, RESULT ALL
+  PASSED, 85 s: a station founded with the kit's own code in Earth orbit; a Hub Console registered (2 fuel tanks 4,000
+  fuel, 2 oxygen tanks 8,000 O₂, 81 cargo slots, 4 seats, the station's dock, mooring clear); a real Odyssey commissioned
+  900 blocks away (interior built in 121 ticks), then its crossing ended through `Odysseys.arrive`: it **moored at the
+  hub** (0.5, 95, 46.5 = the mooring point, lying alongside) after 141 ticks; 20 s of service moved +1,000 fuel and
+  +6,000 O₂ out of the station's tanks (exactly what they lost, ≤ 50 fuel/s) and +40,000 E from the grid, while the
+  Fusion Reactor followed that load at 100 E/t (reactor 279,200 E made = ship 40,000 + banks 240,000 − 800 still in the
+  pool); recognised hub; the mooring hop from the console (25 fuel); releasing the station's chunks unloaded them after
+  601 ticks: 15 s unloaded → no service, the reactor came back exactly as saved (one tick apart, not the 30,000 E a
+  catch-up would have made) and resumed with the service. On Mercury the Gravitational Observatory finished its last 100
+  ticks with nobody near; its starter (elsewhere) learned the result at completion and a second player who visited later
+  learned it too. Report: `build/infracheck/infra-report.txt` (not committed).
+- Real client (Xvfb 1280×720, dev client `-Xmx1400m`, software GL) `runInfraShots` on a copy of that world: **8
+  screenshots** in `docs/screenshots/stage6_infra/`, inspected: `infra_fusion_facility` (the station deck: reactor lit,
+  packed/blue ice on three faces, battery banks, the hub console, tanks, chests and chairs over Earth),
+  `infra_hub_moored_wide` (the Odyssey alongside the station from outside), `infra_hub_moored_deck` (the hull 40 blocks
+  out from the deck, the reactor in the foreground), `infra_fusion_panel` (fusing at 800/800 E/t, coolant 3 of 6, 5
+  pellets, 24 min left at full output), `infra_hub_panel` (all six facilities ticked, Venture moored, service on; the
+  service/board buttons disabled for a player who is not the ship's crew), `infra_project_list` (a new console's four
+  projects, Start disabled off their worlds), `infra_project_observatory` (the finished Mercury project) and
+  `infra_project_console_mercury`. The scene for the fusion facility empties the two banks first so the reactor has a
+  load to show (a staged photo; conservation is what runInfraCheck measured).
+- Fixed from the screenshots: the first run's plan raced with `ClientShots`' default plan (both active; the first shot
+  landed in the Overworld) → `ClientShots` now steps aside for the `infra-shots` marker; long panel lines were cut off
+  → shorter texts (full text still on hover).
+- Contact sheet `docs/art/contact_sheet_stage6_infra.png` inspected (machines off/on, faces at 7×, items at 8×); the
+  pellet and the injector were redrawn after the first sheet (they read as sticks).
+- **Not tested**: the production JAR on a real dedicated server and a production client (lead, at the release); the
+  Comms Array, Bio-Genome Archive and Propulsion Lab runs on their real worlds (the GameTest runs the archive with a
+  stand-in site; runInfraCheck runs the observatory on real Mercury); a full player journey ending at a hub (the arrival
+  code ran for real, the departure was simulated by setting the record's crossing to end); the survey-scanner and
+  observatory boosts on a real orbit (GameTest only); hoppers feeding the reactor; multiplayer crew sharing of rewards
+  beyond the starter and a visitor (uses the existing crew research sharing).

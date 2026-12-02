@@ -93,6 +93,11 @@ python3 tools/data/generate_stage6_nyx_data.py                       # Stage 6G 
 python3 tools/art/generate_textures_stage6_nyx.py                   # Nyx blocks/items/machines + contact_sheet_stage6_nyx.png (then generate_textures_ores.py)
 python3 tools/art/generate_creatures_nyx.py                         # Nyx creature models + NyxCreatureGeometry.java + contact_sheet_creatures_nyx.png
 python3 tools/art/generate_sky_textures_nyx.py                      # Nyx sky bodies, the Veil nebula + contact_sheet_sky_nyx.png
+# ---- Stage 6I: infrastructure (fusion power, transportation hubs, science projects) — docs/STAGE6_INFRA.md ----
+python3 tools/data/generate_stage6_infra_data.py                     # 6I text, advancements, handbook chapters, tags, loot tables
+python3 tools/art/generate_textures_stage6_infra.py                  # 6I machines/items + contact_sheet_stage6_infra.png
+./gradlew runInfraCheck         # 6I on a dedicated server: hub + real Odyssey arrival/mooring/service, fusion, unload, Mercury project (build/infracheck, port 25750)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runInfraShots      # 6I screenshots (copy build/infracheck/world to build/infrashots/saves/infra, marker infra-shots)
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 

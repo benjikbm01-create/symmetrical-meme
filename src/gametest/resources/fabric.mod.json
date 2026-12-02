@@ -26,6 +26,7 @@
       "com.starhaven.test.ObsidianGameTests",
       "com.starhaven.test.NyxGameTests",
       "com.starhaven.test.PropulsionGameTests",
+      "com.starhaven.test.InfraGameTests",
       "com.starhaven.test.DeepSpaceGameTests"
     ],
     "main": [
@@ -36,6 +37,7 @@
       "com.starhaven.test.ElysianWorldCheck",
       "com.starhaven.test.ObsidianWorldCheck",
       "com.starhaven.test.NyxWorldCheck",
+      "com.starhaven.test.InfraWorldCheck",
       "com.starhaven.test.DeepSpaceWorldCheck"
     ],
     "client": [
@@ -46,8 +48,9 @@
       "com.starhaven.test.OdysseyLiveShots",
       "com.starhaven.test.JourneyShots",
       "com.starhaven.test.NyxShots",
-      "com.starhaven.test.DeepSpaceShots",
-      "com.starhaven.test.PropulsionShots"
+      "com.starhaven.test.PropulsionShots",
+      "com.starhaven.test.InfraShots",
+      "com.starhaven.test.DeepSpaceShots"
     ]
   },
   "depends": {

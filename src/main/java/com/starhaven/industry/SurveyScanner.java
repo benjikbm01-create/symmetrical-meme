@@ -148,14 +148,15 @@ public class SurveyScanner extends ProcessMachine {
             status = "wrong_place";
         } else if (target == null) {
             status = "nothing_below";
-        } else if (finds >= MAX_FINDS) {
+        } else if (finds >= com.starhaven.infra.Projects.scannerFinds(level, pos, MAX_FINDS)) {   // Stage 6I: 40 with the Gravitational Observatory
             status = "done";
         } else if (!grid.canDraw(POWER)) {
             status = "no_power";
         } else {
             grid.draw(POWER);
             status = "working";
-            if (++progress >= TICKS) {
+            progress += com.starhaven.infra.Projects.scannerStep(level, pos);   // Stage 6I: twice as fast with the Gravitational Observatory
+            if (progress >= TICKS) {
                 progress = 0;
                 reveal(level, pos, target);
             }

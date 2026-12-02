@@ -387,6 +387,8 @@ public final class FabricatorRecipes {
         com.starhaven.obsidian.ObsidianScience.recipes(ALL);
         // ---- Stage 6G: the Nyx system (com.starhaven.nyx.NyxContent) ----
         ALL.addAll(com.starhaven.nyx.NyxContent.fabricatorRecipes());
+        // ---- Stage 6I: infrastructure (com.starhaven.infra.InfraContent) ----
+        com.starhaven.infra.InfraContent.recipes(ALL);
         // ---- Stage 6H: deep space (com.starhaven.deepspace.DeepSpaceContent) ----
         ALL.addAll(com.starhaven.deepspace.DeepSpaceContent.fabricatorRecipes());
     }
