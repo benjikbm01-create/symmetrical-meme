@@ -468,6 +468,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Travel.Option option = level() instanceof ServerLevel server ? Travel.validate(server.getServer(), travelInfo(), to) : null;
         int cost = option == null ? 0 : option.fuel();
         setFuel(fuel() - cost);
+        if (option != null) {   // Stage 6D: first fusion journey (a Condor pays its containment as fuel, already in the cost)
+            java.util.List<net.minecraft.server.level.ServerPlayer> riders = new java.util.ArrayList<>();
+            for (Entity e : getPassengers()) if (e instanceof net.minecraft.server.level.ServerPlayer p) riders.add(p);
+            com.starhaven.propulsion.PropulsionEvents.departed(riders, stats(), planet(), to.planetOrEarth(), 0);
+        }
         setCondition(condition() - stats().wear(planet()));
         if (dockedAt < 0 && !Planets.isInterior(level())) landingSites.put(planet().id(), blockPosition());
         if (level() instanceof ServerLevel sl) {   // Stage 6: leaving an Odyssey's hangar: the carrier tracks it as away

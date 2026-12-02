@@ -9,7 +9,7 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 | 6A | Audit, star table (`Planets.Star`), route research per star, version bump | lead |
 | 6B | ✅ Odyssey interior and exterior art (two decks, 26 handcrafted rooms, 12 berths, 3 bays, decor, deck maps, model), merged with O-sys | workstream **O-art** |
 | 6B/6C | ✅ Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests (O-sys branch; stubs of the O-art files until the merge) | workstream **O-sys** |
-| 6D | Galaxy map, star discovery (observatory), propulsion tiers, multi-stop plans | after O-sys merges |
+| 6D | Galaxy map, star discovery (observatory) ✅ (`STAGE6_GALAXY.md`); propulsion (Fusion Drive, Fold Drive Mk II, engine page), multi-stop route plans ✅ (`STAGE6_PROPULSION.md`) | workstreams **Galaxy**, **Propulsion** |
 | 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
 | 6F / 6G | Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) | after Elysian sets the pattern |
 | 6H | Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies | later |

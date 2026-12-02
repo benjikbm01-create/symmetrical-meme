@@ -24,7 +24,8 @@
       "com.starhaven.test.OdysseyGameTests",
       "com.starhaven.test.JourneySkyGameTests",
       "com.starhaven.test.ObsidianGameTests",
-      "com.starhaven.test.NyxGameTests"
+      "com.starhaven.test.NyxGameTests",
+      "com.starhaven.test.PropulsionGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -42,7 +43,8 @@
       "com.starhaven.test.OdysseyShots",
       "com.starhaven.test.OdysseyLiveShots",
       "com.starhaven.test.JourneyShots",
-      "com.starhaven.test.NyxShots"
+      "com.starhaven.test.NyxShots",
+      "com.starhaven.test.PropulsionShots"
     ]
   },
   "depends": {

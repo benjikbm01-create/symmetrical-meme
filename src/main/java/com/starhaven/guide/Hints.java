@@ -29,7 +29,9 @@ public final class Hints {
         // Stage 6D: the galaxy
         "deep_space_observatory", "new_star_charted",
         // Stage 6G: Nyx
-        "arrive_nyx_orbit", "arrive_noctis", "arrive_glacius", "arrive_umbra", "glacius_deep_cold", "gravity_well");
+        "arrive_nyx_orbit", "arrive_noctis", "arrive_glacius", "arrive_umbra", "glacius_deep_cold", "gravity_well",
+        // Stage 6D: propulsion and route plans
+        "route_plan", "fusion_journey", "fold_journey");
 
     private Hints() {}
 

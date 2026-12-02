@@ -27,15 +27,30 @@ public enum Upgrade {
     /** Stage 5: superconducting ion engine: every journey takes 45 % less time. */
     ION_DRIVE(() -> ModItems.UPGRADE_ION_DRIVE, true, true),
     /** Stage 5: the fold-field drive for the 40-light-year jump to Halcyon. Vessels only (the Wayfarer, the Odyssey). */
-    INTERSTELLAR_DRIVE(() -> ModItems.UPGRADE_INTERSTELLAR_DRIVE, false, true);
+    INTERSTELLAR_DRIVE(() -> ModItems.UPGRADE_INTERSTELLAR_DRIVE, false, true),
+    /**
+     * Stage 6D: a fusion torch for the cruise between planets (cruise time ×0.35) that needs ignition fuel and draws a
+     * containment charge from the battery (the Condor, without a battery, pays it as fuel). Wayfarer, Condor and
+     * Odyssey only: the Skylark and the Kestrel have no room for the reactor. See {@code propulsion.Propulsion}.
+     */
+    FUSION_DRIVE(() -> com.starhaven.propulsion.PropulsionContent.UPGRADE_FUSION_DRIVE, true, true,
+        ShipClass.WAYFARER, ShipClass.CONDOR, ShipClass.ODYSSEY),
+    /**
+     * Stage 6D: the Fold Drive Mk II (advanced interstellar drive), rebuilt from an Interstellar Drive with Elysian
+     * materials: between stars ×0.65 time and ×0.3 fuel, for a fold charge from the battery. Vessels only.
+     */
+    FOLD_DRIVE(() -> com.starhaven.propulsion.PropulsionContent.UPGRADE_FOLD_DRIVE, false, true);
 
     private final Supplier<Item> item;
     private final boolean shuttles, vessel;
+    /** Stage 6D: when set, exactly these classes take the module (otherwise: by shuttle / vessel). */
+    private final java.util.Set<ShipClass> only;
 
-    Upgrade(Supplier<Item> item, boolean shuttles, boolean vessel) {
+    Upgrade(Supplier<Item> item, boolean shuttles, boolean vessel, ShipClass... only) {
         this.item = item;
         this.shuttles = shuttles;
         this.vessel = vessel;
+        this.only = only.length == 0 ? null : java.util.Set.of(only);
     }
 
     public Item item() {
@@ -43,6 +58,7 @@ public enum Upgrade {
     }
 
     public boolean fits(ShipClass ship) {
+        if (only != null) return only.contains(ship);
         return ship.vessel() ? vessel : shuttles;
     }
 

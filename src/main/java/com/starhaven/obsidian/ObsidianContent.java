@@ -45,6 +45,9 @@ public final class ObsidianContent {
     public static void init() {
         ObsidianBlocks.init();
         ObsidianItems.init();
+        // Infernite lines the fusion torch instead of Halcyon rhenium (a second Fusion Drive blueprint; same item and effect)
+        com.starhaven.propulsion.PropulsionRecipes.registerThermalLining("upgrade_fusion_drive_infernite",
+            () -> ObsidianItems.INFERNITE_INGOT, 3, "research_thermal_engineering");
         DEEP_DRILL_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id("deep_drill"),
             BlockEntityType.Builder.of(DeepDrill::new, ObsidianBlocks.DEEP_DRILL).build(null));
         LIGHTNING_HARVESTER_BE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id("lightning_harvester"),
