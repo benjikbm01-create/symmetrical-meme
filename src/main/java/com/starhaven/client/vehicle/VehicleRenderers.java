@@ -84,7 +84,7 @@ public final class VehicleRenderers {
             int overlay = OverlayTexture.NO_OVERLAY;
             var cutout = buffers.getBuffer(RenderType.entityCutoutNoCull(texture));
             for (String part : solids(entity)) root.getChild(part).render(pose, cutout, light, overlay);
-            root.getChild("glass").render(pose, buffers.getBuffer(RenderType.entityTranslucentCull(texture)), light, overlay);
+            root.getChild("glass").render(pose, buffers.getBuffer(com.starhaven.client.ship.ShipGlassRenderType.of(texture)), light, overlay);
             // glowing displays and lamps; headlights only while switched on
             var eyes = buffers.getBuffer(RenderType.eyes(lights));
             root.getChild(entity instanceof ExosuitEntity ? "torso" : "body").render(pose, eyes, LightTexture.FULL_BRIGHT, overlay);

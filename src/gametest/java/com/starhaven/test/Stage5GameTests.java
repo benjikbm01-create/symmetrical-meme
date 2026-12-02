@@ -399,6 +399,47 @@ public final class Stage5GameTests implements FabricGameTest {
         h.succeed();
     }
 
+    /**
+     * 0.5.1: every passenger sits in a seat generated with the model (the Kestrel's used to be computed 1.1 blocks
+     * behind the pilot, inside the hull), in the cabin, facing the nose; the Kestrel still fits its 4 x 7 pad.
+     */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void passengersSitInTheirGeneratedSeats(GameTestHelper h) {
+        check(com.starhaven.space.ShipClass.KESTREL.width == 4 && com.starhaven.space.ShipClass.KESTREL.length == 7,
+            "Kestrel pad footprint unchanged");
+        Object[][] ships = {{com.starhaven.registry.ModEntities.KESTREL, com.starhaven.ship.CockpitSeats.KESTREL_SEATS},
+            {com.starhaven.registry.ModEntities.CONDOR, com.starhaven.ship.CockpitSeats.CONDOR_SEATS}};
+        for (Object[] row : ships) {
+            @SuppressWarnings("unchecked") var type = (net.minecraft.world.entity.EntityType<com.starhaven.ship.SkylarkEntity>) row[0];
+            double[][] table = (double[][]) row[1];
+            com.starhaven.ship.SkylarkEntity ship = type.create(h.getLevel());
+            var at = h.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 2, 1.5));
+            ship.moveTo(at.x, at.y, at.z, 90, 0);   // nose to the west: forward is -x, the pilot's right is -z
+            h.getLevel().addFreshEntity(ship);
+            check(ship.seats() == 1 + table.length, ship.shipClass() + " seats " + ship.seats());
+            java.util.List<net.minecraft.world.entity.player.Player> crew = new java.util.ArrayList<>();
+            for (int i = 0; i < ship.seats(); i++) {
+                var p = h.makeMockPlayer(GameType.SURVIVAL);
+                check(p.startRiding(ship, true), ship.shipClass() + " seat " + i + " boards");
+                crew.add(p);
+            }
+            for (int i = 1; i < crew.size(); i++) {
+                var rel = ship.getPassengerRidingPosition(crew.get(i)).subtract(ship.position());
+                double[] seat = table[i - 1];
+                // forward = -x, starboard (the pilot's right, + in the table) = -z when the nose points west
+                check(Math.abs(-rel.x - seat[1]) < 1e-4 && Math.abs(-rel.z - seat[2]) < 1e-4 && Math.abs(rel.y - seat[0]) < 1e-4,
+                    ship.shipClass() + " passenger " + i + " at its generated seat: " + rel);
+                crew.get(i).setYBodyRot(0);
+                crew.get(i).setYHeadRot(0);
+                ship.onPassengerTurned(crew.get(i));
+                check(Math.abs(crew.get(i).yBodyRot - ship.getYRot()) < 1e-3, "body faces the nose");
+            }
+            for (var p : crew) p.stopRiding();
+            ship.discard();
+        }
+        h.succeed();
+    }
+
     /** The road to Halcyon: a 20-minute jump (16 with an Ion Drive), only for a Wayfarer, cheaper with the drive. */
     @GameTest(template = EMPTY_STRUCTURE)
     public void interstellarJumpFollowsItsRules(GameTestHelper h) {

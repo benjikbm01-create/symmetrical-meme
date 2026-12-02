@@ -1881,6 +1881,8 @@ def main():
         out = preview(v, tex, emiss, POSES[v.key])
         print(f'{v.key}: {len(v.cubes())} boxes, atlas {v.tex_w}x{v.tex_h}, preview {os.path.relpath(out, ROOT)}')
         print(f'  {check_cockpit(v)}')
+        # the seated driver's whole body (0.5.1): reported, not yet enforced for the planetary vehicles
+        print(f'  {gst.check_occupants(v, strict=False)}')
         for w in visible_warnings(v):
             print(f'  z-fight: {w}')
     for v, _ in built:
