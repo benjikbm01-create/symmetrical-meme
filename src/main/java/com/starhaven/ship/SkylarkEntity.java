@@ -259,7 +259,12 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
         // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
         // copies drift apart and fight (a shaking camera and lag until a relog).
-        if (old != state && (old == State.FLYING || state == State.FLYING)) syncPilot();
+        if (old != state && (old == State.FLYING || state == State.FLYING) && !level().isClientSide()) {
+            syncPilot();
+            // Hotfix 0.5.1: every client's position base for the ship is stale after manual flight (see TrackerSync);
+            // the tracker's next update sends the absolute position, before the new state, so both sides agree again
+            TrackerSync.absoluteNext(this);
+        }
     }
 
     /** Sends the ship's exact server position to everyone aboard (applied by a client that is steering it). */
@@ -274,7 +279,24 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         // client: leaving manual flight, the ship stops where the server says - no left-over flight momentum
-        if (key == STATE && level().isClientSide() && state() != State.FLYING) setDeltaMovement(Vec3.ZERO);
+        if (key == STATE && level().isClientSide() && state() != State.FLYING) {
+            setDeltaMovement(Vec3.ZERO);
+            landRequestedAt = -1;
+        }
+    }
+
+    /** Client tick the pilot pressed "land" (-1: not asked). Until the server takes over, the ship holds still. */
+    private int landRequestedAt = -1;
+
+    /**
+     * Client, the pilot's own: "land" was just sent. The ship stops where it is, so the last position the server gets
+     * from this client before the command is exactly where the descent starts (no jump back by the network delay).
+     */
+    public void landingRequested() {
+        if (level().isClientSide() && state() == State.FLYING && isControlledByLocalInstance()) {
+            landRequestedAt = tickCount;
+            setDeltaMovement(Vec3.ZERO);
+        }
     }
 
     @Nullable
@@ -569,6 +591,12 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         return lerpSteps > 0 ? lerpZ : getZ();
     }
 
+    @Override
+    public float lerpTargetYRot() {
+        // a position-only update in the same tick keeps a pending turn (bunched packets lost the parking yaw)
+        return lerpSteps > 0 ? lerpYRot : getYRot();
+    }
+
     private void tickLerp() {
         if (isControlledByLocalInstance()) {
             // the pilot's own client moves the ship in manual flight - but first take the server's last position
@@ -616,6 +644,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private void flyClient() {
         Player pilot = getFirstPassenger() instanceof Player p ? p : null;
         if (pilot == null) return;
+        if (landRequestedAt >= 0 && tickCount - landRequestedAt < 60) {
+            setDeltaMovement(Vec3.ZERO);   // waiting for the server to take over the landing
+            return;
+        }
+        landRequestedAt = -1;
         com.starhaven.vehicle.VehicleControls.Input in = com.starhaven.vehicle.VehicleControls.input();
         setYRot(com.starhaven.vehicle.VehicleEntity.steerToward(getYRot(), pilot.getYRot(), 8f, 70f, 5f));
         float yaw = getYRot() * Mth.DEG_TO_RAD;
@@ -631,8 +664,14 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         double vy = v.y * 0.85 + up * 0.15;
         // near the build ceiling the ship tops out (no leaving the world by flying)
         if (getY() > level().getMaxBuildHeight() - 12 && vy > 0) vy = 0;
-        setDeltaMovement(vx, vy, vz);
-        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        // The server refuses a move that takes the hull from free space into blocks (or another landed ship) and sends
+        // the ship back: flying into the ground or a pad bounced the camera every tick. Stop at what is in the way
+        // instead (the same rule as the server's: a hull that is already stuck may move freely until it is clear).
+        Vec3 want = new Vec3(vx, vy, vz);
+        Vec3 allowed = !level().noCollision(this, getBoundingBox().deflate(0.0625)) ? want
+            : collideBoundingBox(this, want, getBoundingBox(), level(), level().getEntityCollisions(this, getBoundingBox().expandTowards(want)));
+        setDeltaMovement(allowed.x == want.x ? vx : 0, allowed.y == want.y ? vy : 0, allowed.z == want.z ? vz : 0);
+        move(net.minecraft.world.entity.MoverType.SELF, allowed);
         hangarClamp();
     }
 

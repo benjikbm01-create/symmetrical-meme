@@ -33,6 +33,10 @@ value.SHADOW_FILTER.2=Medium (8)
 value.SHADOW_FILTER.3=High (16)
 option.SHADOW_SOFTNESS=Shadow Softness
 option.SHADOW_SOFTNESS.comment=Width of the soft shadow edge. 0 gives crisp pixel-art shadows.
+option.DH_SHADOWS=Distant Horizons Shadows
+option.DH_SHADOWS.comment=With the Distant Horizons mod: let far LOD terrain cast into the shadow map too. Costs an extra LOD pass; only tall far mountains ever reach the shadow distance. No effect without Distant Horizons.
+value.DH_SHADOWS.0=Off
+value.DH_SHADOWS.1=On
 
 option.AO_STRENGTH=Ambient Occlusion
 option.AO_STRENGTH.comment=Strength of the soft darkening in corners and under overhangs.

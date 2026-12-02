@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "starhaven_landrepro",
+  "version": "1.0.0",
+  "name": "Starhaven landing repro harness (test only)",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.starhaven.test.LandRepro"],
+    "client": ["com.starhaven.test.LandReproClient"]
+  },
+  "depends": {
+    "starhaven": "*",
+    "fabric-api": "*"
+  }
+}

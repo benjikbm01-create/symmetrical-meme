@@ -52,11 +52,10 @@ void main() {
 #endif
 #include "/lib/shadows.glsl"
 #include "/lib/lighting.glsl"
+#include "/lib/distant.glsl"
 
 uniform sampler2D gtexture;
 uniform vec3 cameraPosition;
-uniform float fogStart;
-uniform float fogEnd;
 
 in vec2 texcoord;
 in vec2 lmcoord;
@@ -183,7 +182,7 @@ void main() {
     // surface data for the composite pass (the game's fog at this point), replacing what lies behind
     vec3 fogPos = mat3(gbufferModelViewInverse) * viewPos;
     float fogDist = max(length(fogPos.xz), abs(fogPos.y));
-    float gameFog = fogEnd > fogStart ? smoothstep(fogStart, fogEnd, fogDist) : 0.0;
+    float gameFog = gameFogAmount(fogDist);
 #if PROGRAM_KIND == KIND_HAND_WATER
     gameFog = 0.0;
 #endif

@@ -1,5 +1,24 @@
 # Testing
 
+## Hotfix 0.5.1 fixes ported to Stage 6 (landing shake, cockpit seat, L key) — 2026-12-02
+Full analysis, root causes with log evidence and the production-server latency matrix: `docs/TESTING.md` on
+`hotfix/0.5.1` (section "Hotfix 0.5.1-stage5"). In short: after manual flight the client's position base for the ship was
+stale (vanilla drops relative moves for a vehicle the client steers without updating the base), so an L landing put
+ship and camera back where the flight began until the 20-s teleport or a relog; manual touchdown fought the server's
+"into blocks" check every tick; L also opened Advancements; the cockpit cut the ship id to 16 bits ("sit in the pilot
+seat" once entity ids pass 32767). Ported here: `TrackerSync` + tracker accessors, L holds the ship still until the
+server takes over, client flight collides (also with the hangar walls, before `hangarClamp`), flight keys win in a seat,
+`CockpitMenu` id in two halves, `lerpTargetYRot`, `%2$s` in the landed message.
+- **GameTests** (dev server): **172/172 passed** (169 + `FlightSyncGameTests` ×3).
+- **Latency repro on this branch** (dev dedicated server + dev client through `tools/check/latency_proxy.py`,
+  100 ± 40 ms each way, `tools/check/run_landrepro.sh stage6`): hover, open, shift (manual touchdown), Kestrel cockpit
+  after an L landing and after a journey to the Moon with entity ids > 40 000 — **4/4 PASS** (client within 0.25 of the
+  server while descending, 0 after landing, eye still for 15 s; cockpit names the ridden ship, Navigation enabled).
+- **Odyssey hangar: code review only.** Shuttles in a hangar land with L through the same `command("land")` →
+  `setState(DESCENDING)` path (now with the tracker resync); the hangar's bays are picked as before; client flight
+  now stops at hangar walls instead of the server sending it back, and `hangarClamp` still bounds both sides. Not
+  flown in a real Odyssey hangar under latency.
+
 ## Odyssey merge (O-art interior + O-sys systems) — 2026-12-01/02, this sandbox (4 cores and 16 GB shared with four other workstreams; load average 20–36 during the runs)
 The real handcrafted interior (63 × 19 × 120, two decks, 26 room ids, 12 berths, 3 bays) replaced the O-sys stubs.
 Dev dedicated servers and the dev client (Xvfb, software GL) only; no production-JAR run, no Sodium/Iris run.
@@ -117,6 +136,21 @@ placement, size-weighted settling, the body tip and the separate arrival light.
 - The shuttle's side canopy shows mostly hull from the seat, so its "looking back" views are third-person.
 - First run attempts were killed by the kernel's out-of-memory killer (shared cgroup); the client now runs with
   `-Xmx1280m` and a small Gradle daemon.
+
+## Starhaven Shaders 0.6.0 — Distant Horizons support, 2026-12-02 (this sandbox: 4 shared cores, no GPU)
+Details: `docs/SHADERS.md` (*Distant Horizons* and *Testing*). Production client `./gradlew prodClientDH`: Starhaven
+0.6.0-stage6 + Fabric API 0.116.18 + Sodium 0.8.13 + Iris 1.8.14-beta.1 + **Distant Horizons 3.3.3-1.21.1** (Modrinth),
+`release/StarhavenShaders-0.6.0-stage6.zip`, Balanced, Mesa llvmpipe, 3 GB heap.
+- `python3 tools/shaders/package_shaderpack.py`: lint OK (new checks: DH programs present, DH-only uniforms guarded
+  by `DISTANT_HORIZONS`, depth passes merge DH depth); zip 1208 entries, 417 KiB.
+- DH LOD generation (dedicated server, `dh pregen` radius 32) on all 19 Starhaven dimensions of the test world plus
+  the overworld: all completed, no error, no crash. Stage 6 worlds not in the test world: not tested.
+- Client with DH + pack in Overworld, Moon, Mars, Earth orbit: 0 shader errors; LODs lit and fogged consistently
+  with near terrain, no seams, z-fighting, black/white LODs or sky bleeding (`docs/screenshots/stage6_shaders_dh/`).
+- Same views without DH (`prodClientShaders`): unchanged behaviour, 0 errors.
+- Problems: DH with ≤2.5 GB heap was killed by the shared memory limit or never finished loading LODs; DH's renderer
+  toggle via its config file did not apply in a running client (no-DH shots taken with a separate launch).
+- Not tested: Venus/Titan/Halcyon with DH in the client, DH shadows, Nether/End, real GPU, macOS.
 
 ## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
 - **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:

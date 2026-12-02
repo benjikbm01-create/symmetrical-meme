@@ -236,6 +236,27 @@ loom {
             runDir 'build/infrashots'
             source sourceSets.gametest
         }
+        // Hotfix 0.5.1 landing-shake reproduction: a dedicated server (fresh world in build/landrepro, port from its
+        // server.properties) and a client that joins it, ideally through tools/check/latency_proxy.py
+        // (-PreproAddr=localhost:25782), flies each scenario with G / L and logs client vs server every tick.
+        landreproServer {
+            server()
+            name 'Landing repro server'
+            vmArg '-Dstarhaven.landrepro=server'
+            vmArg '-Xmx1200M'
+            runDir 'build/landrepro'
+            source sourceSets.gametest
+        }
+        landreproClient {
+            client()
+            name 'Landing repro client'
+            vmArg '-Dstarhaven.landrepro=client'
+            vmArg '-Xmx1500M'
+            programArgs '--quickPlayMultiplayer', (project.findProperty('reproAddr') ?: 'localhost:25782'), '--username', 'Pilot1',
+                '--width', '960', '--height', '540'
+            runDir 'build/landreproclient'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()
@@ -350,6 +371,16 @@ tasks.register('prodClientShaders', net.fabricmc.loom.task.prod.ClientProduction
     programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
 }
 
+// The same with Distant Horizons too (its JAR in build/compat-dh/, see docs/SHADERS.md, "Distant Horizons").
+tasks.register('prodClientDH', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(fileTree('build/compat') { include '*.jar' })
+    mods.from(fileTree('build/compat-dh') { include '*.jar' })
+    // Distant Horizons wants more heap than the 2 GB default (it suggests 4 GB); -PdhHeap=1G for a small machine
+    jvmArgs.add('-Xmx' + (project.findProperty('dhHeap') ?: '3G'))
+    programArgs.addAll('--quickPlaySingleplayer', project.findProperty('shaderWorld') ?: 'compat', '--width', '1280', '--height', '720')
+}
+
 // Joins a dedicated server on localhost:25599 with the production JAR (migration and multiplayer tests).
 // -PjoinName=Pilot1 picks the offline player name.
 tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
@@ -357,4 +388,32 @@ tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRun
     mods.from(fileTree('build/compat') { include 'fabric-api.jar' })
     programArgs.addAll('--quickPlayMultiplayer', 'localhost:25599', '--username', project.findProperty('joinName') ?: 'Pilot1',
         '--width', '1280', '--height', '720')
+}
+
+// Hotfix 0.5.1 landing-shake reproduction with production builds: the test source set remapped to a mod JAR
+// (build/libs/starhaven-<version>-landrepro.jar; put it next to the release JAR on a dedicated server started with
+// -Dstarhaven.landrepro=server), and a production client that joins through tools/check/latency_proxy.py.
+tasks.register('landreproDevJar', Jar) {
+    // only the harness, as its own small mod (production Fabric API has no GameTest module)
+    from(sourceSets.gametest.output) { include 'com/starhaven/test/LandRepro*' }
+    from('tools/check/landrepro.fabric.mod.json') { rename { 'fabric.mod.json' } }
+    archiveClassifier = 'landrepro-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapLandreproJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn 'landreproDevJar'
+    inputFile = tasks.named('landreproDevJar').flatMap { it.archiveFile }
+    archiveClassifier = 'landrepro'
+    addNestedDependencies = false
+    // the harness calls inherited Minecraft methods on Starhaven classes: the remapper needs their hierarchy
+    classpath.from(sourceSets.main.output)
+}
+tasks.register('prodClientLandrepro', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(remapLandreproJar)
+    mods.from(fileTree('build/compat') { include 'fabric-api.jar' })
+    jvmArgs.addAll('-Dstarhaven.landrepro=client', '-Xmx1500M')
+    runDir = layout.projectDirectory.dir('build/landreproprod-client')
+    programArgs.addAll('--quickPlayMultiplayer', (project.findProperty('reproAddr') ?: 'localhost:25782'), '--username', 'Pilot1',
+        '--width', '960', '--height', '540')
 }
