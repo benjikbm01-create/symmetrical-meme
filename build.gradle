@@ -194,6 +194,27 @@ loom {
             runDir 'build/nyxclient'
             source sourceSets.gametest
         }
+        // Stage 6I: infrastructure on a dedicated server (fresh world in build/infracheck, port 25750): a station hub with
+        // a real Odyssey arriving and mooring, its service, a Fusion Reactor, unloading and resuming, a Mercury project
+        infraCheck {
+            server()
+            name 'Infrastructure check (fresh world in build/infracheck)'
+            vmArg '-Dstarhaven.infracheck=true'
+            vmArg '-Xmx1300M'
+            runDir 'build/infracheck'
+            source sourceSets.gametest
+        }
+        // Stage 6I: real client screenshots of the fusion facility, the hub with the moored Odyssey and the project screens
+        // (marker infra-shots; a copy of build/infracheck/world in build/infrashots/saves/infra)
+        infraShots {
+            client()
+            name 'Infrastructure client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'infra', '--width', '1280', '--height', '720'
+            runDir 'build/infrashots'
+            source sourceSets.gametest
+        }
         // Real client under Xvfb: loads a copy of the self-test world and captures screenshots.
         clientshots {
             client()

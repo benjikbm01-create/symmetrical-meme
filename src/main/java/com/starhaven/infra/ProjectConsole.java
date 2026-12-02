@@ -82,6 +82,12 @@ public class ProjectConsole extends PoweredBlockEntity {
         return p != null && !complete && stage >= p.stages().size();
     }
 
+    /** GameTests: jump the run close to its end (the run itself is still ticked and powered for real). */
+    public void setProgressForTest(int ticks) {
+        progress = ticks;
+        setChanged();
+    }
+
     private static int[][] fresh(Projects.Project p) {
         int[][] d = new int[p.stages().size()][];
         for (int i = 0; i < d.length; i++) d[i] = new int[p.stages().get(i).parts().size()];

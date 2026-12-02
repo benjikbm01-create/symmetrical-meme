@@ -115,12 +115,15 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
             planned = 0;
             status = "no_fuel";
         } else {
-            long others = Math.max(0, grid.generation() - lastOutput);
-            long demand = grid.consumption() + Math.max(0, grid.capacity() - grid.stored()) - others;
+            // this tick's generation (others + ours) is still in the grid's pool: what the machines do not use of it
+            // charges the batteries next tick, so it is subtracted from their room (no fuel burnt for energy that
+            // would find no room)
+            long others = Math.max(0, grid.generation() - lastOutput), used = grid.consumption();
+            long pending = Math.max(0, others + lastOutput - used);
+            long demand = used + Math.max(0, grid.capacity() - grid.stored()) - others - pending;
             planned = Math.max(0, Math.min(MAX_OUTPUT, demand));
             status = planned > 0 || lastOutput > 0 ? "running" : "standby";
         }
-        if (planned == 0 && level.getGameTime() % 20 == 0) lastOutput = 0;   // nothing asked for: the plasma idles
         if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(status.equals("running"));
         if (status.equals("running") && (level.getGameTime() + pos.asLong()) % 100 == 0) {
             ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.5f, 0.55f);
