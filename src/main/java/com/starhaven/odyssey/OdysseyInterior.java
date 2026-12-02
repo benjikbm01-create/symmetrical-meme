@@ -1,101 +1,199 @@
 package com.starhaven.odyssey;
 
-import com.starhaven.registry.ModBlocks;
+import com.starhaven.Starhaven;
 import com.starhaven.space.SpaceData;
 import com.starhaven.space.VesselRecord;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.zip.GZIPInputStream;
 
 /**
- * STUB (workstream O-sys) — replaced at the merge by O-art's interior build, which keeps this public API.
- * <p>
- * Builds an Odyssey's walkable interior once, in its own cell of the interiors dimension: structure and decor first,
- * every {@link OdysseyLayout} anchor left as air, then {@link #FITOUT} once to place the functional blocks. This stub
- * builds a plain two-deck box (permanent vessel hull, floors, an open hangar at the stern, a ladder between decks) in
- * one go; the real build may spread over several ticks and sets {@code interiorBuilt} when it is done.
+ * Builds the Odyssey's walkable interior in its cell of {@code starhaven:vessel_interiors}, once.
+ *
+ * <p>The design is data: {@code data/starhaven/odyssey/interior.gz} (palette + run-length slices, generated with
+ * {@link OdysseyLayout} by {@code tools/art/generate_odyssey.py}). {@link #ensure} queues a build that places one z-slice
+ * ({@value #SLICES_PER_TICK} per server tick, about 1,200 blocks each, loading only the chunks of that slice), then calls
+ * {@link #FITOUT} once (O-sys places its functional blocks at the layout's anchors) and sets
+ * {@code VesselRecord.interiorBuilt}. A build interrupted by a server stop simply starts again from the bow the next time
+ * {@code ensure} is called: it places the same blocks, so it is idempotent, and nothing runs once {@code interiorBuilt}
+ * is true, so player changes are never touched.
  */
 public final class OdysseyInterior {
 
-    /** Places the functional blocks at the anchors (set by {@link OdysseyFitout}; the origin is the cell origin). */
+    /** Set by O-sys: places functional blocks (helm, taps, bay ports, plaques...) at the anchors. Called once per build. */
     public static BiConsumer<ServerLevel, BlockPos> FITOUT = (level, origin) -> {};
+
+    public static final int SLICES_PER_TICK = 1;
+    /** Placement: send to clients, skip neighbour shape updates (attachments are placed with their supports). */
+    private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    private static Design design;
+    private static final Map<Long, Job> JOBS = new LinkedHashMap<>();
 
     private OdysseyInterior() {}
 
-    /** Builds the interior if it was never built (never rebuilds: players' changes are theirs to keep). */
+    private static final class Job {
+        final ServerLevel level;
+        final VesselRecord record;
+        final BlockPos origin;
+        int next;
+
+        Job(ServerLevel level, VesselRecord record, BlockPos origin) {
+            this.level = level;
+            this.record = record;
+            this.origin = origin;
+        }
+    }
+
+    static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(OdysseyInterior::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> JOBS.clear());
+    }
+
+    /**
+     * Makes sure the vessel's interior exists: does nothing once {@code interiorBuilt} is true, otherwise queues (or
+     * keeps) the build. Safe to call every tick.
+     */
     public static void ensure(ServerLevel level, VesselRecord v) {
         if (v.interiorBuilt) return;
         BlockPos origin = v.cellOrigin();
-        buildAt(level, origin);
-        FITOUT.accept(level, origin);
-        v.interiorBuilt = true;
-        SpaceData.get(level.getServer()).touch();
+        JOBS.computeIfAbsent(origin.asLong(), k -> {
+            Starhaven.LOG.info("[odyssey] building the interior of '{}' at {} ({} slices)", v.name, origin, OdysseyLayout.L);
+            return new Job(level, v, origin);
+        });
     }
 
-    /** The structure alone (no fit-out), at {@code origin}. */
+    /** Whether a build for this vessel is queued or running. */
+    public static boolean building(VesselRecord v) {
+        return !v.interiorBuilt && JOBS.containsKey(v.cellOrigin().asLong());
+    }
+
+    /** Build progress 0..1 (1 once built, 0 if not queued). */
+    public static float progress(VesselRecord v) {
+        if (v.interiorBuilt) return 1f;
+        Job job = JOBS.get(v.cellOrigin().asLong());
+        return job == null ? 0f : job.next / (float) OdysseyLayout.L;
+    }
+
+    /** Builds the whole interior at {@code origin} right now (tests, screenshots) and calls {@link #FITOUT}. */
     public static void buildAt(ServerLevel level, BlockPos origin) {
-        int W = OdysseyLayout.W, H = OdysseyLayout.H, L = OdysseyLayout.L;
-        for (int cx = origin.getX() >> 4; cx <= (origin.getX() + W) >> 4; cx++) {
-            for (int cz = origin.getZ() >> 4; cz <= (origin.getZ() + L) >> 4; cz++) level.getChunk(cx, cz);
-        }
-        Set<Long> anchors = new HashSet<>();
-        for (OdysseyLayout.Anchor a : all()) anchors.add(BlockPos.asLong(a.x(), a.y(), a.z()));
-        BlockState hull = ModBlocks.VESSEL_HULL.defaultBlockState(), floor = ModBlocks.VESSEL_FLOOR.defaultBlockState();
-        BlockState glass = ModBlocks.VESSEL_WINDOW.defaultBlockState(), light = ModBlocks.VESSEL_LIGHT.defaultBlockState();
-        BlockState air = Blocks.AIR.defaultBlockState();
-        int upper = OdysseyLayout.DECK_FLOOR_Y[1];
-        int hangarStart = 80;
-        for (int x = 0; x < W; x++) for (int y = 0; y < H; y++) for (int z = 0; z < L; z++) {
-            boolean wall = x == 0 || x == W - 1 || z == 0 || z == L - 1;
-            boolean hangar = z >= hangarStart;
-            BlockState s;
-            if (y == 0) s = floor;
-            else if (y == H - 1) s = hangar && !wall ? air : (x % 6 == 3 && z % 8 == 4 ? light : hull);   // hangar: open to space
-            else if (y == upper && !wall) s = hangar ? air : (x == 1 && z == 20 ? air : (z == hangarStart - 1 ? hull : floor));
-            else if (wall) s = (y == 3 || y == 11) && z % 6 < 3 && !hangar ? glass : hull;
-            else if (z == hangarStart - 1 && y < upper && !(x >= 22 && x <= 25 && y <= 3)) s = hull;    // hangar bulkhead, door
-            else if (z == hangarStart - 1 && y > upper) s = hull;
-            else s = air;
-            if (anchors.contains(BlockPos.asLong(x, y, z))) s = air;
-            level.setBlock(origin.offset(x, y, z), s, Block.UPDATE_CLIENTS);
-        }
-        // bow panorama
-        for (int x = 14; x <= 33; x++) for (int y = upper + 2; y <= upper + 5; y++) level.setBlock(origin.offset(x, y, 0), glass, Block.UPDATE_CLIENTS);
-        // ladder from the lower deck to the upper deck (starboard, z 20)
-        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.EAST);
-        for (int y = 1; y <= upper + 1; y++) level.setBlock(origin.offset(1, y, 20), ladder, Block.UPDATE_CLIENTS);
+        Design d = design();
+        for (int z = 0; z < OdysseyLayout.L; z++) placeSlice(level, origin, d, z);
+        FITOUT.accept(level, origin);
     }
 
-    /** Every fit-out anchor (left as air by the build). */
-    public static java.util.List<OdysseyLayout.Anchor> all() {
-        java.util.List<OdysseyLayout.Anchor> out = new java.util.ArrayList<>();
-        out.add(OdysseyLayout.HELM);
-        out.add(OdysseyLayout.NAV_TABLE);
-        out.add(OdysseyLayout.COMMS);
-        out.add(OdysseyLayout.ENGINEERING);
-        out.add(OdysseyLayout.LIFE_SUPPORT);
-        out.add(OdysseyLayout.REACTOR);
-        out.add(OdysseyLayout.LAB);
-        out.add(OdysseyLayout.MEDICAL);
-        out.addAll(OdysseyLayout.AIRLOCKS);
-        out.addAll(OdysseyLayout.POWER_TAPS);
-        out.addAll(OdysseyLayout.OXYGEN_TAPS);
-        out.addAll(OdysseyLayout.STATUS_DISPLAYS);
-        out.addAll(OdysseyLayout.VEHICLE_PADS);
-        for (OdysseyLayout.Bay b : OdysseyLayout.BAYS) out.add(b.port());
-        for (OdysseyLayout.Berth b : OdysseyLayout.BERTHS) {
-            out.add(b.bunk());
-            out.add(b.locker());
-            out.add(b.plaque());
+    private static void tick(MinecraftServer server) {
+        if (JOBS.isEmpty()) return;
+        Job job = JOBS.values().iterator().next();
+        Design d = design();
+        for (int i = 0; i < SLICES_PER_TICK && job.next < OdysseyLayout.L; i++) placeSlice(job.level, job.origin, d, job.next++);
+        if (job.next >= OdysseyLayout.L) {
+            JOBS.remove(job.origin.asLong());
+            FITOUT.accept(job.level, job.origin);
+            job.record.interiorBuilt = true;
+            SpaceData.get(server).touch();
+            Starhaven.LOG.info("[odyssey] interior of '{}' built", job.record.name);
         }
-        return out;
+    }
+
+    private static void placeSlice(ServerLevel level, BlockPos origin, Design d, int z) {
+        int wz = origin.getZ() + z;
+        for (int cx = origin.getX() >> 4; cx <= (origin.getX() + OdysseyLayout.W - 1) >> 4; cx++) level.getChunk(cx, wz >> 4);
+        int[] cells = d.slices[z];
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int i = 0;
+        for (int y = 0; y < OdysseyLayout.H; y++) {
+            for (int x = 0; x < OdysseyLayout.W; x++) {
+                BlockState s = d.palette[cells[i++]];
+                pos.set(origin.getX() + x, origin.getY() + y, wz);
+                if (level.getBlockState(pos) != s) level.setBlock(pos, s, FLAGS);
+            }
+        }
+    }
+
+    /** The designed block at a local position (tests compare the world with this). */
+    public static BlockState designed(int x, int y, int z) {
+        Design d = design();
+        return d.palette[d.slices[z][y * OdysseyLayout.W + x]];
+    }
+
+    /** Palette entries that did not parse (should be empty; checked by a GameTest). */
+    public static List<String> problems() {
+        return design().problems;
+    }
+
+    // ---------------------------------------------------------------- design data
+
+    private static final class Design {
+        BlockState[] palette;
+        int[][] slices;
+        final List<String> problems = new ArrayList<>();
+    }
+
+    private static synchronized Design design() {
+        if (design == null) design = load();
+        return design;
+    }
+
+    private static Design load() {
+        Design d = new Design();
+        try (InputStream raw = OdysseyInterior.class.getResourceAsStream("/data/starhaven/odyssey/interior.gz")) {
+            if (raw == null) throw new IOException("missing data/starhaven/odyssey/interior.gz");
+            BufferedReader in = new BufferedReader(new InputStreamReader(new GZIPInputStream(raw), StandardCharsets.UTF_8));
+            String[] head = in.readLine().split(" ");
+            int w = Integer.parseInt(head[2]), h = Integer.parseInt(head[3]), l = Integer.parseInt(head[4]);
+            if (w != OdysseyLayout.W || h != OdysseyLayout.H || l != OdysseyLayout.L) {
+                throw new IOException("interior.gz is " + w + "x" + h + "x" + l + ", OdysseyLayout says otherwise: rerun generate_odyssey.py");
+            }
+            int n = Integer.parseInt(in.readLine().split(" ")[1]);
+            d.palette = new BlockState[n];
+            for (int i = 0; i < n; i++) d.palette[i] = parse(in.readLine(), d.problems);
+            in.readLine(); // SLICES
+            d.slices = new int[l][];
+            for (int z = 0; z < l; z++) {
+                int[] cells = new int[w * h];
+                int i = 0;
+                for (String run : in.readLine().split(" ")) {
+                    int star = run.indexOf('*');
+                    int idx = Integer.parseInt(star < 0 ? run : run.substring(0, star));
+                    int count = star < 0 ? 1 : Integer.parseInt(run.substring(star + 1));
+                    for (int k = 0; k < count; k++) cells[i++] = idx;
+                }
+                if (i != cells.length) throw new IOException("slice " + z + " has " + i + " cells");
+                d.slices[z] = cells;
+            }
+        } catch (IOException | RuntimeException e) {
+            throw new IllegalStateException("Odyssey interior data could not be read", e);
+        }
+        return d;
+    }
+
+    private static BlockState parse(String text, List<String> problems) {
+        try {
+            return BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), text, false).blockState();
+        } catch (Exception e) {
+            problems.add(text + ": " + e.getMessage());
+            Starhaven.LOG.error("[odyssey] unknown block state in the interior design: {}", text);
+            return Blocks.AIR.defaultBlockState();
+        }
     }
 }

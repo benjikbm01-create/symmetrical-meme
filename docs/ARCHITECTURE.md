@@ -173,9 +173,19 @@ Europa, night vision from its lights, sonar pings, air kept for the pilot under 
 which vehicle an upgrade fits.
 
 ## Stage 6: the Odyssey
-Package `com.starhaven.odyssey` (common) and `com.starhaven.client.odyssey` (client); workstream O-sys owns the
-systems, O-art the generated interior (`OdysseyLayout`, `OdysseyInterior`) and exterior (`OdysseyRenderer` + model),
-which replace O-sys's stubs at the merge (same API).
+Package `com.starhaven.odyssey` (common) and `com.starhaven.client.odyssey` (client); workstream O-sys built the
+systems, O-art the generated interior (`OdysseyLayout`, `OdysseyInterior`, `OdysseyDecor`) and exterior
+(`OdysseyRenderer` + `OdysseyGeometry`); merged (the O-sys stubs are gone).
+- **Interior** (O-art): `tools/art/generate_odyssey.py` writes one design as data — `data/starhaven/odyssey/interior.gz`
+  (palette of block states + run-length z-slices, 63 × 19 × 120) — and `OdysseyLayout` (anchors, rooms, berths, bays,
+  lifts, `roomAt`) from it. `OdysseyInterior.ensure` queues a build that a server-tick handler (registered from
+  `OdysseyDecor.init`) runs one z-slice a tick (about 1,200 blocks, loading only that slice's chunks), then calls
+  `FITOUT` once and sets `interiorBuilt`; boarding is refused until then. Never rebuilt once built; a build cut short by
+  a stop restarts from the bow (same blocks). The protected `odyssey_deck` carries power and oxygen, so each deck is
+  one grid; `odyssey_conduit` never bridges the decks.
+- **Client** (`OdysseyClient`): the shell renderer and its `STATE` hook, translucent layers for viewport and hangar
+  field, the deck-map hook (`OdysseyDecor.openDeckMap` → `DeckMapScreen`, static data), the room-acoustics hook
+  (`AudioHooks.ODYSSEY_ROOM` → `OdysseyLayout.roomAt`).
 - **Record**: `ShipClass.ODYSSEY` in a `VesselRecord` (`SpaceData`): place, journey state, fuel, battery, air, water,
   upgrades (8 slots), plus Stage 6 fields: roles and names, berth and locker claims, public boarding, journey number
   and participants, bay service set, shuttles away, reactor switch. One record per ship, one cell per ship.
@@ -194,14 +204,18 @@ which replace O-sys's stubs at the merge (same API).
 - **Bays**: docking ports registered with `Dock.vessel`/`bay` by `OdysseyFitout`; `Odysseys.placeOf` gives their travel
   place; `Travel.options` lists them as "Odyssey *name* · Bay n" (not from inside the same ship, not while it travels,
   not for craft wider than the bay); `Travel.arrive` lands on the bay, another bay of that ship, or the orbit's docks.
-  `BayService` moves fuel/air from the record into a docked craft at 10 fuel and 60 O₂ a second when switched on.
+  `BayService` moves fuel/air from the record into a docked craft at 10 fuel and 60 O₂ a second when switched on; a
+  bay's port skips the ordinary docking-port air refill from its oxygen network (that network is the ship's air), and
+  "unload" returns a craft's fuel to the record first.
   `SkylarkEntity` resolves its planet from the carrier while in a hangar, refuses lift-off while the carrier travels,
   keeps local flight inside the hangar volume, and reports lift-offs/arrivals so the record tracks shuttles away.
 - **Construction**: `FlagshipYardBlockEntity` (order, atomic deliveries per `FlagshipYard.STAGES`, build ticks only with
   a player within 64 blocks, commission via `Odysseys.create` beside the yard, drops deliveries if broken).
 - **Fit-out**: `OdysseyFitout` (installed as `OdysseyInterior.FITOUT`) places helm, nav table, comms, engineering,
-  life-support core, reactor, lab (research station), medical station, hatches, taps, status displays, vehicle pads,
-  bunks/lockers/plaques and bay ports at the layout's anchors and registers the bays.
+  life-support core, reactor, lab (research station), medical station, the 4 power and 3 oxygen taps, the 12 berth
+  plaques and the 3 bay ports at the layout's anchors (an anchor's facing is the block's front) and registers the bays
+  (one dock per bay, also if the fit-out runs again after an interrupted build). Hatches, status displays, vehicle
+  pads, bunks, lockers and deck maps are part of the interior design itself.
 - **Protection and events** (`OdysseyEvents`, `BlockItemPlaceMixin`): building/breaking for crew and up, system blocks
   and bay ports unbreakable in survival, private lockers/berths, transit display on rejoin, berth respawn rule.
 - **Screens**: panel kind `odyssey` (`OdysseyPanels`): bridge, people, engineering, life support, yard — one generic

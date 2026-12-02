@@ -22,7 +22,9 @@ import java.util.Map;
  * Hangar bay service: while a bay's service is switched on, its docking port moves fuel and breathing air from the
  * Odyssey's reserves into the craft docked there, at {@link Odysseys#BAY_FUEL_PER_SECOND} fuel and
  * {@link Odysseys#BAY_OXYGEN_PER_SECOND} O₂ a second: moved, never made, never "full for free". A craft can also return
- * its fuel to the ship's tanks ("unload" at a bay without fuel tanks of its own).
+ * its fuel to the ship's tanks ("unload"; only what the ship cannot take goes to Fuel Storage Tanks beside the bay). The
+ * bay's port does not fill a docked craft's air from the deck's oxygen network by itself (that network is the ship's
+ * air through its oxygen taps): air reaches a craft in a bay only through this service, while it is switched on.
  */
 public final class BayService {
 
@@ -97,11 +99,13 @@ public final class BayService {
                     .withStyle(ChatFormatting.GREEN);
             }
             case "unload" -> {
-                if (!Docks.tanks(level, pos).isEmpty()) return null;   // the bay's own fuel tanks take it (ordinary port)
+                // into the ship's own tanks first (its reserves are what journeys and bay service use); only what the
+                // ship cannot take goes to Fuel Storage Tanks beside the bay (the ordinary port)
                 SkylarkEntity ship = Docks.shuttleAt(level, d);
-                if (ship == null) return Component.translatable("dock.starhaven.no_ship").withStyle(ChatFormatting.GOLD);
+                if (ship == null) return null;
                 int moved = Math.min(ship.fuel(), v.stats().fuelCapacity() - v.fuel);
-                if (moved <= 0) return Component.translatable("dock.starhaven.tanks_full").withStyle(ChatFormatting.GOLD);
+                if (moved <= 0) return Docks.tanks(level, pos).isEmpty()
+                    ? Component.translatable("dock.starhaven.tanks_full").withStyle(ChatFormatting.GOLD) : null;
                 ship.setFuel(ship.fuel() - moved);
                 v.fuel += moved;
                 SpaceData.get(player.server).touch();

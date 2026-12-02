@@ -54,6 +54,8 @@
     "starhaven:flagship_yard",
     "starhaven:deep_space_observatory",
     "starhaven:updraft_turbine",
-    "starhaven:wave_generator"
+    "starhaven:wave_generator",
+    "starhaven:odyssey_deck",
+    "starhaven:odyssey_conduit"
   ]
 }

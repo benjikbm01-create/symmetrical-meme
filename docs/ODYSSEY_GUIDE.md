@@ -5,8 +5,9 @@ orbit (and between stars with an Interstellar Drive); it never lands. Its shuttl
 below and back to its hangar. Numbers below are the defaults (a server can change `odyssey.build_seconds` and the
 travel time percentage).
 
-> Note on the interior: the room layout described here follows the Stage 6 contract (bridge, berths, engineering,
-> hangar with four bays). The exact rooms and decor come from the interior art; the systems are the same.
+The ship is about 135 blocks long outside; inside it is 63 blocks across, 120 long and two decks high (rooms 6 blocks
+high, the Bridge 8, the Observation Lounge's dome 10, the Hangar and Engineering open through both decks). Its plans:
+`docs/art/odyssey_deck_lower.png`, `docs/art/odyssey_deck_upper.png`; aboard, any deck-map terminal shows them.
 
 ## 1. Before you start
 - Research **Deep-Space Propulsion** (the same research as the Interstellar Navigation Array).
@@ -40,10 +41,52 @@ Totals for one ship: 16 Structural Truss, 16 Flagship Hull Plating, 2 Reactor Co
 5. The Odyssey appears beside the yard with a quarter-charged battery (125,000 E) and empty fuel, air and water.
 
 ## 4. Boarding
-- From a spacewalk, right-click the hull to go aboard (sneak-click shows its status). You arrive in the boarding hall.
+- From a spacewalk, right-click the hull to go aboard (sneak-click shows its status). You arrive in **Embarkation &
+  Airlocks**, at the bow of the lower deck, facing the ship.
+- A newly commissioned ship's rooms are put together over about six seconds (one slice of the ship a tick); until
+  then the hull says the ship is still being fitted out and nobody can board.
 - Or fly a shuttle into one of its hangar bays (see 10).
 - Only the ship's people may board, unless a captain opens boarding to everyone (visitors then count as guests).
-- The airlock hatch takes you outside, beside the hull, while the ship is parked.
+- The two airlock hatches (either side of Embarkation) take you outside, beside the hull, while the ship is parked.
+
+## 4a. The ship, deck by deck
+Upper deck — command and living (bow to stern):
+| Room | What is there |
+|---|---|
+| **Bridge** | the **helm** in the flight pit under stepped panoramic windows and skylights, navigation and status stations, the captain's chair on a dais, two rows of passenger stations |
+| **Navigation** | the **Navigation Table** on a round dais (opens the bridge screen as well), chart consoles |
+| **Forward Hall** | the stairs down to the Central Hall, a lift, a deck map |
+| **Communications** | the **Comms Console** (people, roles, boarding), operator stations |
+| **Science Lab** | a **Research Station** (the lab anchor) and more research stations, lab benches, a glass clean room |
+| **Main Corridor** | the upper deck's spine, glass walls into the lab and the medical bay |
+| **Medical Bay** | the **Medical Station**, a five-bed ward, the upper deck's **power tap** and **oxygen tap** |
+| **Observation Lounge** | full-height windows on both sides, a stepped glass dome, sofas and telescopes, a window down into the hangar |
+| **Crew Quarters (starboard / port)** | six berths each (berths 1–6 starboard, 7–12 port): bunk, locker, desk, window, plaque |
+| **Starboard / Port Gallery** | corridors along the hangar with windows down into it; a lift at each aft end |
+| **Common Room & Galley** | kitchen, dining tables, lounge corner; a lift down to the Reactor room |
+| **Engineering** (catwalk) | the **engineering console** over the drives (upgrades, fuel, the reactor switch) |
+
+Lower deck — industry:
+| Room | What is there |
+|---|---|
+| **Embarkation & Airlocks** | where you board; two airlock hatches, suit racks, lockers, refill stations |
+| **Cargo Bay** | lockers two high, barrels and chests |
+| **Central Hall** | the stairs up to the Forward Hall and a lift |
+| **Fabrication Workshop** | two Fabricators, benches, battery banks |
+| **Hydroponics** | six rows of hydroponic trays under grow lights |
+| **Main Corridor** | the lower deck's spine |
+| **Life Support** | the **Life-Support Core**, oxygen generators, tanks, a **power tap** and an **oxygen tap** |
+| **Vehicle Bay** | three vehicle charging pads (rover, exosuit, submersible) and a Garage Console |
+| **Fuel Storage** | rows of Fuel Storage Tanks along the starboard side of the hangar |
+| **Hangar Stores & Prep** | suit racks, refill stations, battery banks; a **power tap** and an **oxygen tap** |
+| **Hangar** | two decks high, three bays under the hangar field (see 11) |
+| **Reactor & Main Power** | the **Reactor** in its glass drum, battery banks, a **power tap** |
+| **Engineering** | the drive nacelles; stairs up to the catwalk |
+
+Getting around: the stairs from the Central Hall to the Forward Hall, and four **lifts** (Elevator Pads; jump to go
+up, sneak to go down): Central Hall ↔ Forward Hall, Fuel Storage ↔ Starboard Gallery, Hangar Stores ↔ Port Gallery,
+Reactor room ↔ Galley. Room signs mark every door; **deck-map terminals** (eleven, in every main space) open a map of
+both decks with the room list and a blinking "you are here".
 
 ## 5. Inviting people and roles
 The **Comms Console** lists the ship's people.
@@ -67,7 +110,10 @@ ship's life support is online; otherwise you wake at the world spawn. Sneak-clic
 - **Reactor** (Engineering page): burns up to **2 fuel a second into 400 E** (200 E per fuel) while switched on,
   while someone is aboard and while the battery has room for a whole unit.
 - **Ship Power Tap**: puts the battery on the interior power grid it touches (up to 400 E a tick each way): machines
-  aboard draw the ship's energy; solar panels and generators aboard charge it.
+  aboard draw the ship's energy; solar panels and generators aboard charge it. The deck floor carries power (and
+  oxygen), so anything standing on a deck is on that deck's grid; the two decks are separate grids, each with its own
+  taps (three power taps on the lower deck: Life Support, Hangar Stores, Reactor room; one on the upper deck: Medical
+  Bay).
 - **Medical Station**: heals up to 10 health at 250 E per point.
 - Vehicle charging pads in the hangar draw from the ship's battery.
 
@@ -78,15 +124,18 @@ ship's life support is online; otherwise you wake at the world spawn. Sneak-clic
 - Air capacity 86,400 O₂ (eight people for three hours). The ship starts with none.
 - **Load water** at the Life-Support Core (water buckets give 4 units, Water Canisters 1 per fill; tank 1,024). The
   electrolyser splits each unit into 240 O₂, up to 20 O₂ a second at 40 E each; it pauses while the battery is below a tenth (that power is kept for life support).
-- **Ship Oxygen Tap**: oxygen generators on its network push their output into the ship's air; refill stations,
-  distributors and docking ports on it draw from the ship's air; sneak-click it to also fill the network's storage
-  tanks. Up to 200 O₂ a second each way.
+- **Ship Oxygen Tap**: oxygen generators on its network push their output into the ship's air; refill stations and
+  distributors on it draw from the ship's air; sneak-click it to also fill the network's storage tanks. Up to 200 O₂
+  a second each way. Oxygen taps: Life Support and Hangar Stores (lower deck), Medical Bay (upper deck).
+- The hangar bays' ports never take air from the deck by themselves: a docked craft gets the ship's air only through
+  bay service (see 11), while it is switched on.
 
 ## 9. Refuelling
 Fuel capacity 30,000 (45,000 with a Fuel Pod). Fuel reaches the ship's tanks by:
 - **Load fuel** on the Engineering page: Fuel Canisters in your inventory (100 each) and Fuel Storage Tanks within 8
   blocks of where you stand.
-- A shuttle **unloading** in a hangar bay without fuel tanks of its own (its fuel goes into the ship).
+- A shuttle **unloading** in a hangar bay: its fuel goes into the ship's tanks (only what they cannot take goes into
+  the Fuel Storage Tanks beside the bay).
 The bridge lists, for every orbit, its fuel depots (stations' docks with fuel tanks): ferry fuel up with a shuttle.
 
 ## 10. The bridge, destinations and journeys
@@ -103,14 +152,19 @@ The bridge lists, for every orbit, its fuel depots (stations' docks with fuel ta
   structure).
 
 ## 11. Docking and launching shuttles
-- Each bay is a docking port with an open field above it. A shuttle in a bay travels with the ship.
+- The Hangar has three bays under the **hangar field**, a translucent membrane open to space: craft pass through it,
+  a person on foot (or on a jetpack) meets a solid surface. A shuttle in a bay travels with the ship.
+  | Bay | Where | Takes |
+  |---|---|---|
+  | 1 | starboard, port facing east | up to 7 blocks wide (Skylark, Kestrel, Condor) |
+  | 2 | port side, forward | up to 4 blocks wide (Skylark, Kestrel) |
+  | 3 | port side, aft | up to 4 blocks wide (Skylark, Kestrel) |
 - **Launching**: sit in the shuttle, open Navigation, choose a destination. It lifts off through the open field.
   Nothing lifts off while the Odyssey is under way, and the Odyssey does not depart while a shuttle is moving in its
   hangar.
 - **Returning**: from the same orbit or any other place, Navigation lists **"Odyssey *name* · Bay n"** while the ship
   is parked and you may board it. Choose it: the journey ends on the pad (assisted docking). If that bay is taken you
-  are sent to the ship's next free bay; if the ship has left, to the orbit's own docks. A bay takes ships up to
-  9 blocks wide (Skylark, Kestrel, Condor).
+  are sent to the ship's next free bay that takes your craft; if the ship has left, to the orbit's own docks.
 - Inside the hangar you can also fly (G) and land (L): landing picks a free bay of this ship.
 - **Bay service**: on the Docking Port screen, crew switch a bay's **Service** on; the bay then moves up to
   **10 fuel and 60 O₂ a second** from the ship's reserves into the docked craft. Nothing is filled for free.
@@ -126,8 +180,12 @@ Drive and the Interstellar Drive (other stars; you also need the route). Removin
 Pod is refused while it would throw away what the bigger tank holds.
 
 ## 14. Customising
-Everything inside except the hull, windows, hangar field and the ship's systems is ordinary blocks: crew may rebuild
-and decorate. Machines aboard (fabricator, research station, hydroponics, oxygen generators, batteries) run on the
+Everything inside except the hull, the deck floors, the windows, the hangar field and the ship's systems is ordinary
+blocks: crew may rebuild and decorate (partitions included). The ship's own decor blocks are made at a Fabricator
+(Habitat category, no research): wall panels (light, dark, wainscot), floor tiles, grates and carpet, vents, frames,
+ceiling lights and light strips, tanks, beams, conduits (they carry power and air like the deck), counters, consoles,
+sofas, the captain's chair, railings, room signs (18 pictograms; sneak-right-click changes one), arrow signs and
+deck-map terminals. Machines aboard (fabricator, research station, hydroponics, oxygen generators, batteries) run on the
 ship's power through the taps. The ship's system blocks (helm, consoles, reactor, life-support core, taps, plaques,
 hatches, bay ports) cannot be broken in survival.
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/odyssey_railing"
+    },
+    "facing=east": {
+      "model": "starhaven:block/odyssey_railing",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/odyssey_railing",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/odyssey_railing",
+      "y": 270
+    }
+  }
+}

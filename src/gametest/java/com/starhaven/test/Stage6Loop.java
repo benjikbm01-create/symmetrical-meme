@@ -85,8 +85,8 @@ import static com.starhaven.test.WorldSelfTest.give;
  * Harness shortcuts (all reported in the report): materials are handed over (raw materials for one of each recipe,
  * then the remaining components); research is unlocked directly; a Skylark is parked on the yard deck as the
  * spacewalkers' tether anchor (as in play: you arrive by shuttle); the Kestrel is created in bay 1 (in play it is
- * flown in or built); water and Fuel Canisters are given; the generator test places a second power tap beside the
- * generator (in play the ship's taps feed cables); the build period, travel times and capstones run at the test
+ * flown in or built); water and Fuel Canisters are given; the generator test places an oxygen generator beside the
+ * first oxygen tap, on the lower deck's grid (its power taps feed it through the deck); the build period, travel times and capstones run at the test
  * config's percentages (config/starhaven.properties in build/selftest8).
  */
 final class Stage6Loop {
@@ -111,6 +111,7 @@ final class Stage6Loop {
 
     Stage6Loop(WorldSelfTest t) {
         this.t = t;
+        installTimer();
     }
 
     private ServerLevel orbit() {
@@ -150,6 +151,52 @@ final class Stage6Loop {
         r.put("pos", NbtUtils.writeBlockPos(pos));
         if (page != null) r.putString("page", page);
         return r;
+    }
+
+    // server tick time while the interior is built (START to END of each server tick, nanoseconds)
+    private static final java.util.List<Long> TICKS = new java.util.ArrayList<>();
+    private static boolean measuring, timerInstalled;
+    private static long tickStart;
+    private int buildStart, buildTicks;
+
+    private static void installTimer() {
+        if (timerInstalled) return;
+        timerInstalled = true;
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.START_SERVER_TICK.register(s -> tickStart = System.nanoTime());
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(s -> {
+            if (measuring) TICKS.add(System.nanoTime() - tickStart);
+        });
+    }
+
+    private static String tickStats() {
+        if (TICKS.isEmpty()) return "no ticks";
+        java.util.List<Long> sorted = new java.util.ArrayList<>(TICKS);
+        java.util.Collections.sort(sorted);
+        double mean = sorted.stream().mapToLong(Long::longValue).average().orElse(0) / 1e6;
+        double p95 = sorted.get((int) Math.min(sorted.size() - 1, Math.round(sorted.size() * 0.95))) / 1e6;
+        double max = sorted.get(sorted.size() - 1) / 1e6;
+        return String.format(java.util.Locale.ROOT, "%d ticks, mean %.2f ms, p95 %.2f ms, max %.2f ms", sorted.size(), mean, p95, max);
+    }
+
+    /** The anchors the fit-out fills (everything else at an anchor is placed by the interior build). */
+    private static java.util.List<OdysseyLayout.Anchor> fitoutAnchors() {
+        java.util.List<OdysseyLayout.Anchor> out = new java.util.ArrayList<>(java.util.List.of(OdysseyLayout.HELM, OdysseyLayout.NAV_TABLE,
+            OdysseyLayout.COMMS, OdysseyLayout.ENGINEERING, OdysseyLayout.LIFE_SUPPORT, OdysseyLayout.REACTOR, OdysseyLayout.LAB, OdysseyLayout.MEDICAL));
+        out.addAll(OdysseyLayout.POWER_TAPS);
+        out.addAll(OdysseyLayout.OXYGEN_TAPS);
+        for (OdysseyLayout.Bay b : OdysseyLayout.BAYS) out.add(b.port());
+        for (OdysseyLayout.Berth b : OdysseyLayout.BERTHS) out.add(b.plaque());
+        return out;
+    }
+
+    /** Energy the lower deck's power taps moved out of the ship in the last tick. */
+    private long lowerTapsOut() {
+        long sum = 0;
+        for (OdysseyLayout.Anchor an : OdysseyLayout.POWER_TAPS) {
+            if (an.y() > OdysseyLayout.DECK_FLOOR_Y[1]) continue;
+            if (interiors().getBlockEntity(anchor(an)) instanceof PowerTapBlockEntity tap) sum += tap.lastOut();
+        }
+        return sum;
     }
 
     private BlockPos anchor(OdysseyLayout.Anchor an) {
@@ -285,15 +332,46 @@ final class Stage6Loop {
                 check(ship.dimension.equals(Planets.EARTH_ORBIT_KEY) && ship.state == VesselRecord.State.LANDED, "parked in Earth orbit");
                 check(orbit().getEntity(ship.shell) instanceof OdysseyEntity, "the hull is outside");
                 check(Odysseys.clear(orbit(), ship.ground, ship.yaw, ship), "parked clear of every structure");
-                check(ship.interiorBuilt && interiors().getBlockState(anchor(OdysseyLayout.HELM)).is(ModBlocks.HELM_CONSOLE), "interior fitted: helm");
-                check(interiors().getBlockState(anchor(OdysseyLayout.REACTOR)).is(OdysseyBlocks.REACTOR)
-                    && interiors().getBlockState(anchor(OdysseyLayout.POWER_TAPS.get(0))).is(OdysseyBlocks.POWER_TAP), "reactor and taps");
-                check(Odysseys.bays(t.server, ship).size() == OdysseyLayout.BAYS.size(), "bays registered: " + Odysseys.bays(t.server, ship).size());
                 check(advancement(a, "odyssey_commissioned") && advancement(b, "odyssey_commissioned"), "commissioned: owner and contributor");
                 check(ship.energy == (int) (ship.stats().energyCapacity() * Odysseys.COMMISSION_CHARGE) && ship.fuel == 0 && ship.oxygen == 0, "battery a quarter, tanks empty");
+                check(ship.interiorBuilt || com.starhaven.odyssey.OdysseyInterior.building(ship), "the interior build is queued");
+                buildStart = t.server.getTickCount();
+                TICKS.clear();
+                measuring = true;
                 t.note("'Aurora' vessel " + ship.id + ", cell " + ship.cell + ", parked at " + BlockPos.containing(ship.ground) + " yaw " + ship.yaw
                     + "; battery " + ship.energy + " E");
             });
+        t.run("boarding waits for the interior build", () -> {
+            if (ship.interiorBuilt) return;
+            Odysseys.board(a, ship);
+            check(!aboard(a), "not aboard while the interior is still being built ("
+                + Math.round(com.starhaven.odyssey.OdysseyInterior.progress(ship) * 100) + "%)");
+        });
+        t.await("  ... the interior is built slice by slice and fitted", () -> ship.interiorBuilt, OdysseyLayout.L * 4 + 200, () -> {
+            measuring = false;
+            buildTicks = t.server.getTickCount() - buildStart;
+            String during = tickStats();
+            check(interiors().getBlockState(anchor(OdysseyLayout.HELM)).is(ModBlocks.HELM_CONSOLE), "interior fitted: helm");
+            check(interiors().getBlockState(anchor(OdysseyLayout.REACTOR)).is(OdysseyBlocks.REACTOR)
+                && interiors().getBlockState(anchor(OdysseyLayout.POWER_TAPS.get(0))).is(OdysseyBlocks.POWER_TAP), "reactor and taps");
+            check(Odysseys.bays(t.server, ship).size() == OdysseyLayout.BAYS.size(), "bays registered: " + Odysseys.bays(t.server, ship).size());
+            int fitted = 0, expected = 0;
+            for (OdysseyLayout.Anchor an : fitoutAnchors()) {
+                expected++;
+                if (!interiors().getBlockState(anchor(an)).isAir()) fitted++;
+            }
+            check(fitted == expected, "every fit-out anchor filled: " + fitted + "/" + expected);
+            check(interiors().getBlockState(anchor(OdysseyLayout.AIRLOCKS.get(0))).is(ModBlocks.VESSEL_HATCH)
+                && interiors().getBlockState(anchor(OdysseyLayout.BERTHS.get(0).bunk())).is(ModBlocks.BUNK)
+                && interiors().getBlockState(anchor(OdysseyLayout.BERTHS.get(0).locker())).is(ModBlocks.LOCKER), "the build's own hatches, bunks and lockers");
+            TICKS.clear();
+            measuring = true;
+            t.note("interior built in " + buildTicks + " ticks (" + OdysseyLayout.L + " slices); server tick time while building: " + during);
+        });
+        t.await("  ... 100 ticks after the build (tick time for comparison)", () -> t.waited >= 100, 140, () -> {
+            measuring = false;
+            t.note("server tick time after the build: " + tickStats());
+        });
 
         t.run("!boarding: the owner goes aboard, the crewmate is turned away until invited", () -> {
             Odysseys.board(a, ship);
@@ -336,8 +414,9 @@ final class Stage6Loop {
             BlockPos o2tap = anchor(OdysseyLayout.OXYGEN_TAPS.get(0));
             Direction f = OdysseyLayout.OXYGEN_TAPS.get(0).facing();
             BlockPos gen = o2tap.relative(f), station = o2tap.relative(f.getClockWise());
+            check(in.getBlockState(gen).isAir() && in.getBlockState(station).isAir(), "room beside the oxygen tap");
+            // the generator stands on the protected deck, which carries this deck's power grid: the deck's power taps feed it
             in.setBlockAndUpdate(gen, ModBlocks.OXYGEN_GENERATOR.defaultBlockState());
-            in.setBlockAndUpdate(gen.relative(f), OdysseyBlocks.POWER_TAP.defaultBlockState());   // harness: a second power tap beside it
             in.setBlockAndUpdate(station, ModBlocks.OXYGEN_REFILL_STATION.defaultBlockState());
             ((com.starhaven.machine.OxygenGeneratorBlockEntity) in.getBlockEntity(gen)).setItem(0, new ItemStack(Items.WATER_BUCKET));
             // the refill station tops up the crewmate's suit from the ship's air: exactly what the suit gains leaves the ship
@@ -350,17 +429,15 @@ final class Stage6Loop {
             t.note("refill station on the oxygen tap: suit +" + gained + " O2 = ship -" + lost + " O2 (" + drain + " were missing)");
             frozenTicks = ship.oxygen;
         });
-        t.await("  ... the generator runs on the ship's power through a tap and its oxygen reaches the ship through the other", () -> {
-            var tapE = (PowerTapBlockEntity) interiors().getBlockEntity(anchor(OdysseyLayout.OXYGEN_TAPS.get(0))
-                .relative(OdysseyLayout.OXYGEN_TAPS.get(0).facing(), 2));
+        t.await("  ... the generator runs on the ship's power through the deck's taps and its oxygen reaches the ship through the oxygen tap", () -> {
             var tapO = (OxygenTapBlockEntity) interiors().getBlockEntity(anchor(OdysseyLayout.OXYGEN_TAPS.get(0)));
             var gen = (com.starhaven.machine.OxygenGeneratorBlockEntity) interiors().getBlockEntity(anchor(OdysseyLayout.OXYGEN_TAPS.get(0))
                 .relative(OdysseyLayout.OXYGEN_TAPS.get(0).facing()));
-            return tapE.lastOut() > 0 && tapO.lastIn() > 0 && gen.status() == com.starhaven.machine.OxygenGeneratorBlockEntity.Status.RUNNING;
+            return lowerTapsOut() > 0 && tapO.lastIn() > 0 && gen.status() == com.starhaven.machine.OxygenGeneratorBlockEntity.Status.RUNNING;
         }, 400, () -> {
-            var tapE = (PowerTapBlockEntity) interiors().getBlockEntity(anchor(OdysseyLayout.OXYGEN_TAPS.get(0)).relative(OdysseyLayout.OXYGEN_TAPS.get(0).facing(), 2));
             var tapO = (OxygenTapBlockEntity) interiors().getBlockEntity(anchor(OdysseyLayout.OXYGEN_TAPS.get(0)));
-            t.note("power tap out " + tapE.lastOut() + " E/t to the generator; oxygen tap in " + tapO.lastIn() + " O2/s from it; " + tapO.statusLine().getString());
+            t.note("lower-deck power taps out " + lowerTapsOut() + " E/t to the deck grid (the generator among its machines); oxygen tap in "
+                + tapO.lastIn() + " O2/s from it; " + tapO.statusLine().getString());
         });
 
         t.run("!a Kestrel in bay 1; bay service refuels it from the ship (fuel conserved exactly)", () -> {
@@ -556,7 +633,8 @@ final class Stage6Loop {
         t.run("!berths: claimed at plaque and bunk, one each; a locker is its claimant's", () -> {
             ServerLevel in = interiors();
             OdysseyLayout.Berth one = OdysseyLayout.BERTHS.get(0), two = OdysseyLayout.BERTHS.get(1);
-            t.moveTo(a, in, anchor(one.plaque()).getX() + 0.5, anchor(one.plaque()).getY(), anchor(one.plaque()).getZ() + 0.5, 0);
+            BlockPos atPlaque = anchor(one.plaque()).relative(one.plaque().facing());   // on the deck in front of the plaque
+            t.moveTo(a, in, atPlaque.getX() + 0.5, ship.cellOrigin().getY() + OdysseyLayout.DECK_FLOOR_Y[1] + 1, atPlaque.getZ() + 0.5, 0);
             a.getInventory().selected = 8;
             a.getInventory().items.set(8, ItemStack.EMPTY);
             use(a, anchor(one.plaque()));
@@ -569,10 +647,11 @@ final class Stage6Loop {
             check(b.getRespawnDimension().equals(Planets.INTERIORS_KEY), "resting set the crewmate's respawn aboard");
             use(b, anchor(one.bunk()));
             check(PILOT_ID.equals(ship.berths.get(one.number())), "someone else's berth stays theirs");
-            t.moveTo(b, in, anchor(one.locker()).getX() + 0.5, anchor(one.locker()).getY(), anchor(one.locker()).getZ() + 1.5, 0);
+            BlockPos front = anchor(one.locker()).relative(one.locker().facing());   // in front of the locker
+            t.moveTo(b, in, front.getX() + 0.5, front.getY(), front.getZ() + 0.5, 0);
             use(b, anchor(one.locker()));
             check(b.containerMenu == b.inventoryMenu, "the owner's locker does not open for the crewmate");
-            t.moveTo(a, in, anchor(one.locker()).getX() + 0.5, anchor(one.locker()).getY(), anchor(one.locker()).getZ() + 1.5, 0);
+            t.moveTo(a, in, front.getX() + 0.5, front.getY(), front.getZ() + 0.5, 0);
             use(a, anchor(one.locker()));
             check(a.containerMenu != a.inventoryMenu, "it opens for its claimant");
             a.closeContainer();

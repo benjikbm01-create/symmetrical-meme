@@ -132,6 +132,27 @@
     "starhaven:aurora_emerald_ore",
     "starhaven:aurora_lapis_ore",
     "starhaven:pelagia_copper_ore",
-    "starhaven:pelagia_gold_ore"
+    "starhaven:pelagia_gold_ore",
+    "starhaven:odyssey_wall_panel",
+    "starhaven:odyssey_wall_panel_dark",
+    "starhaven:odyssey_wainscot",
+    "starhaven:odyssey_floor_tile",
+    "starhaven:odyssey_floor_grate",
+    "starhaven:odyssey_carpet",
+    "starhaven:odyssey_vent",
+    "starhaven:odyssey_frame",
+    "starhaven:odyssey_ceiling_light",
+    "starhaven:odyssey_light_strip",
+    "starhaven:odyssey_tank",
+    "starhaven:odyssey_beam",
+    "starhaven:odyssey_conduit",
+    "starhaven:odyssey_counter",
+    "starhaven:odyssey_console",
+    "starhaven:odyssey_sofa",
+    "starhaven:odyssey_captain_chair",
+    "starhaven:odyssey_railing",
+    "starhaven:odyssey_sign",
+    "starhaven:odyssey_arrow_sign",
+    "starhaven:deck_map_terminal"
   ]
 }

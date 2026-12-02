@@ -369,7 +369,9 @@ public final class OdysseyPanels {
         boolean crew = Odysseys.role(v, p.player.getUUID()).canModify();
         status(p, v, aboard.size());
         p.head(Component.translatable("odyssey.starhaven.life_head"));
-        p.line(Component.translatable(v.lifeSupportOnline() ? "engineering.starhaven.life_ok" : "engineering.starhaven.life_off"), v.lifeSupportOnline() ? GO : NO_GO);
+        // offline: say why (no power, or power but no air to breathe)
+        String off = v.energy <= 0 ? "engineering.starhaven.life_off" : "odyssey.starhaven.life_off_air";
+        p.line(Component.translatable(v.lifeSupportOnline() ? "engineering.starhaven.life_ok" : off), v.lifeSupportOnline() ? GO : NO_GO);
         long air = Odysseys.airSeconds(v, n);
         p.line(Component.translatable("odyssey.starhaven.life_hours", aboard.size(), String.format("%.1f", air / 3600.0),
             com.starhaven.survival.Oxygen.time((int) Math.min(Integer.MAX_VALUE, air))), air < 600 ? ORANGE : TEXT);
@@ -377,6 +379,9 @@ public final class OdysseyPanels {
         p.bar(Component.translatable("odyssey.starhaven.water_line", v.water, v.waterCapacity(), com.starhaven.config.StarhavenConfig.WATER_TO_OXYGEN.get()),
             v.water / (double) v.waterCapacity(), 0xFF4FA3D6);
         p.line(Component.translatable("odyssey.starhaven.electrolyser", Odysseys.ELECTROLYSIS_RATE, Odysseys.ELECTROLYSIS_ENERGY), DIM);
+        if (v.water > 0 && v.energy < Odysseys.electrolysisReserve(v)) {
+            p.line(Component.translatable("odyssey.starhaven.electrolyser_paused", String.format("%,d", Odysseys.electrolysisReserve(v))), ORANGE);
+        }
         p.line(Component.translatable("odyssey.starhaven.taps_help", PowerTapBlockEntity.RATE, OxygenTapBlockEntity.RATE), DIM);
         p.button("water", "", Component.translatable("engineering.starhaven.load_water"), crew && v.water < v.waterCapacity());
     }
