@@ -540,6 +540,12 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         return lerpSteps > 0 ? lerpZ : getZ();
     }
 
+    @Override
+    public float lerpTargetYRot() {
+        // a position-only update in the same tick keeps a pending turn (bunched packets lost the parking yaw)
+        return lerpSteps > 0 ? lerpYRot : getYRot();
+    }
+
     private void tickLerp() {
         if (isControlledByLocalInstance()) {
             // the pilot's own client moves the ship in manual flight - but first take the server's last position

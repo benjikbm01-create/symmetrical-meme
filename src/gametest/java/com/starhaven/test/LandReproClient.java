@@ -60,6 +60,7 @@ public final class LandReproClient implements ClientModInitializer {
     private int pktVehicle, pktTeleport, pktMove;
     private double maxErrAfterLand, maxErrDescent;
     private int prevShip = -1;
+    private boolean touched;
 
     @Override
     public void onInitializeClient() {
@@ -260,7 +261,9 @@ public final class LandReproClient implements ClientModInitializer {
         if (n.startsWith("turn") && t > 25 + 60) mc.player.setYRot(mc.player.getYRot() + 5);
         if (n.startsWith("shift")) {
             // no L: fly down onto the ground with Shift (the manual touchdown)
-            key(o.keyShift, t > 25 + cruise);
+            // the pilot lets go of Shift once the hull rests on the ground (holding it on a landed ship = step out)
+            if (ship != null && t > 25 + cruise + 5 && ship.getDeltaMovement().y == 0 && ship.isControlledByLocalInstance()) touched = true;
+            key(o.keyShift, t > 25 + cruise && !touched);
             if (ship != null && ship.state() == SkylarkEntity.State.LANDED) {
                 landPressedAt = clientTick;
                 phase("landing");
@@ -319,6 +322,7 @@ public final class LandReproClient implements ClientModInitializer {
         pktVehicle = pktTeleport = pktMove = 0;
         maxErrAfterLand = 0;
         maxErrDescent = 0;
+        touched = false;
         if (scenario >= SCENARIOS.length) {
             Starhaven.LOG.info("[landsum] all scenarios done");
             mc.stop();

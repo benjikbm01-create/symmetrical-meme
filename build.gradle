@@ -210,3 +210,27 @@ tasks.register('prodClientJoin', net.fabricmc.loom.task.prod.ClientProductionRun
     programArgs.addAll('--quickPlayMultiplayer', 'localhost:25599', '--username', project.findProperty('joinName') ?: 'Pilot1',
         '--width', '1280', '--height', '720')
 }
+
+// Hotfix 0.5.1 landing-shake reproduction with production builds: the test source set remapped to a mod JAR
+// (build/libs/starhaven-<version>-landrepro.jar; put it next to the release JAR on a dedicated server started with
+// -Dstarhaven.landrepro=server), and a production client that joins through tools/check/latency_proxy.py.
+tasks.register('landreproDevJar', Jar) {
+    from sourceSets.gametest.output
+    archiveClassifier = 'landrepro-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+tasks.register('remapLandreproJar', net.fabricmc.loom.task.RemapJarTask) {
+    dependsOn 'landreproDevJar'
+    inputFile = tasks.named('landreproDevJar').flatMap { it.archiveFile }
+    archiveClassifier = 'landrepro'
+    addNestedDependencies = false
+}
+tasks.register('prodClientLandrepro', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    mods.from(remapJar)
+    mods.from(remapLandreproJar)
+    mods.from(fileTree('build/compat') { include 'fabric-api.jar' })
+    jvmArgs.addAll('-Dstarhaven.landrepro=client', '-Xmx1500M')
+    runDir = layout.projectDirectory.dir('build/landreproprod-client')
+    programArgs.addAll('--quickPlayMultiplayer', (project.findProperty('reproAddr') ?: 'localhost:25782'), '--username', 'Pilot1',
+        '--width', '960', '--height', '540')
+}
