@@ -169,6 +169,7 @@ loom {
             client()
             name 'Obsidian client screenshots'
             vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'     // the machine is shared: keep the client small
             programArgs '--quickPlaySingleplayer', 'obsidian', '--width', '1280', '--height', '720'
             runDir 'build/obsidianshots'
             source sourceSets.gametest

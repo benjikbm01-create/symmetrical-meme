@@ -1088,3 +1088,8 @@ Details in `STAGE6_GALAXY.md`.
 - Production dedicated server: the built `starhaven-0.6.0-stage6.jar` + Fabric API, fresh world, `nogui`, port 25750:
   "Galaxy ready: Deep-Space Observatory, 3 survey targets", `Done (9.8 s)`, clean stop. No client joined it.
 - Not tested: a person playing; a full-length survey; multiplayer with real players; GUI scale 4.
+
+## Stage 6F — the Obsidian system (2026-12-02)
+GameTests 131/132 (only the load-dependent `marsRegionsAndTerrain` timing failed, 17.9 ms > 15 at load 20+);
+`runObsidianCheck` 160/160 checks (worlds, biomes, ores, plants, sites, natural wildlife, Deep Drill / Lightning
+Harvester / Fissure Tap in the generated worlds); 35 real-client screenshots. Full numbers: `docs/STAGE6_OBSIDIAN.md`.

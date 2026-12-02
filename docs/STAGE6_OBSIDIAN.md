@@ -145,4 +145,69 @@ Creative tab `starhaven:obsidian`.
 No saved meaning changed: new block entities write `StarhavenDataVersion` (`DataVersions.write`) with safe defaults
 when fields are absent; research enum values only appended; no migration.
 
-TEST_RESULTS_PLACEHOLDER
+## Test results (2026-12-02, after merging Elysian; 4-core machine shared with other workstreams, load 15–30)
+
+### GameTests ✅ — `./gradlew build runGametest`: 132 run, 131 passed
+`ObsidianGameTests` (9, all pass): `obsidianPlacesAndTravel` (Skylark fuel orbit↔surface: Ferrus 720 / 370, Tempest
+500 / 320, Infernum 560 / 350; route id `research_route_obsidian`; Obsidian farther than Halcyon),
+`obsidianWorldsLoadWithSaneTerrain` (sampled from the real noise settings, seed 20261201: Ferrus surface 67..133,
+origin 69, caverns 23/400 deep samples; Tempest 44..96, origin 71, valley columns 70/900; Infernum 59..104, origin 63,
+caverns 19/400), `obsidianContentRegisteredAndNamed`, `lightningHarvesterOnlyGainsFromStrikes` (0 E with no strike and
+after a strike on open ground; 100,000 E after a strike on the rod; 80 ticks later harvester 0 + Storm Capacitor
+100,000 = conserved), `fissureTapOnlyWorksOnAFissure` (0 / 90 / 180 E/t for 0 / 1 / 3 fissure blocks),
+`deepDrillNeedsALodeAndPower` (3 lodes + power: 3 raw iron + 1 by-product in 260 ticks; no lode: nothing and no power
+drawn; lode without power: nothing), `tempestStormScheduleAndShelter` (ramps, 45 s warning, 4 of 12 minutes, countdowns,
+roof shelter, a rod column taller than you protects, strikes seek the column top), `infernumRadiantHeatAndTheShield`
+(burned without the module, unhurt with it), `obsidianSpeciesSpawnRules` (all six: own ground/feed rules, never on
+Earth), `salvageSitesHoldSuppliesAndRecorders`. `OreGameTests` extended (35 world ores, 3 new world tests). The one
+failure is the pre-existing wall-clock check `marsRegionsAndTerrain` (17.9 ms per chunk > 15 under load 20+; it failed
+the same way in Stage 5 runs on a loaded machine; nothing here touches Mars).
+
+### Dedicated-server world check ✅ — `./gradlew runObsidianCheck` (fresh world, port 25731): 160 checks, ALL PASSED
+Generation of 11×11 chunks per world: orbit 2.3 s, Ferrus 4.3 s, Tempest 2.7 s, Infernum 3.0 s. Counted in the 9×9
+chunks around each origin:
+
+| world | biomes over 2×2 km (1024 samples) | own blocks | ores (blocks, per chunk) | plants | site |
+|---|---|---|---|---|---|
+| Ferrus | dark plains 481, dunes 320, mountains 223 | ferrite ore 2,881, lodes 330, magnetite (formations), ironstone, rust sand | iron 9,641 (119), copper 7,165 (88.5), gold 3,192 (39.4) | metal lichen ~2,100, rustcap ~224, wireweed ~145 | cache + recorder ✓ |
+| Tempest | plains 659, highlands 198, valleys 167 | spire rock 1,599, fulgurite 141, turf 56,474 | redstone 5,390 (66.5), copper 8,131 (100.4) | storm grass 1,020, ion reed 225, static bloom 201 | ✓ |
+| Infernum | fissure fields 723, ash basins 171, peaks 130 | magma fissure ~2,040, infernite 1,070, lava 93,046 (caverns) | gold 3,073 (37.9), diamond 1,347 (16.6), redstone 2,932 (36.2) | pyre cap 256, glass thorn 151, thermal bloom 136 | ✓ |
+
+Natural spawning (creative watcher at each origin, nothing spawned by the harness): Ferrus (60 s) 10 Ore Grazers + 15
+Ferrowings; Tempest (90 s, storm forced) 16 Storm Skimmers + 5 Coil Snails; Infernum (60 s) 6 Slag Beetles + 6 Ember
+Rays; every flier in its band, every walker on its own ground, none in lava; server 2.9–5.3 ms/tick.
+Machines in the generated worlds: a Deep Drill placed on a found lode brought up 17 raw iron + 5 raw copper in 60 s
+(18 lode blocks in reach, 3 count); the forced Tempest storm threw 36 bolts in 90 s and 6 harvesters under spire
+columns caught 15 real strikes (1,000,000 E stored — capped at 300,000 each, no batteries attached, nothing created);
+surface fulgurite 141 → 143; a Fissure Tap on a found fissure gave 180 E/t. (Earlier runs: 138 and 160 checks passed;
+the first run's only failures were biome checks over too small an area, fixed by sampling 2×2 km.)
+
+### Real client screenshots ✅ — `runObsidianShots` (Xvfb, 1280×720), 35 shots in `docs/screenshots/stage6_obsidian/`
+Orbit (Ferrus with its debris ring; Tempest and Infernum discs), each world's terrain by day and wide, Ferrus' night sky,
+formations, lodes, the Deep Drill, Tempest spires, valley, storm (deck darkened, fog closed, flashes lighting the deck:
+`o_tempest_storm_flash0..2`), the HUD storm interference, the Lightning Harvester columns, Infernum fissures, the Fissure
+Tap, Infernum night, the three salvage sites, and the six species (staged, AI off). Inspected; fixed from earlier runs:
+garish turf and basalt textures, fissure texture reading as scattered crosses, too many magnetite formations, terrace
+stairs too regular, lichen crust, orbit bodies out of view, camera inside terrain, creatures facing away, flash timing.
+Not caught in frame: a forked sky bolt or a vanilla bolt close up (a real bolt shows faintly by the storm station in
+`o_site_tempest`). The client run was OOM-killed twice by the shared machine; the plan is resumable (skips existing shots).
+
+### Not tested / limitations
+- No production-JAR dedicated server or migration run for this workstream (the lead's release step); no Sodium/Iris run.
+- No player walked the worlds in survival: hazards were tested in GameTests and by code paths, not by play.
+- Lightning harvest balance (100,000 E per strike, ~10–15 strikes per storm near a well-placed rod) was measured once.
+- Wildlife counts are single samples; Coil Snails and Ember Rays are the scarcest.
+- Sounds reuse existing kit/vanilla events; music borrowed (no new audio by design).
+
+## Merge notes (shared files touched, each in a marked "Stage 6F" block)
+`Planets` (ALL, climb/descent/star distance cases), `WorldOres` (8 ores; tab chosen by the ore's star system:
+`OWN_TABS` halcyon/elysian/obsidian), `Research` (3 entries appended after Elysian's), `FabricatorRecipes`
+(`ObsidianScience.recipes(ALL)`), `Discoveries` (scan targets, creature icons), `CreatureSpecies.ALL_WORLDS`,
+`EnvironmentGenerator.windDensity` (+ storms), `Starhaven`/`StarhavenClient` init lines, `FogRendererMixin` (one hook),
+`ProcessScreen` (KEYS/STATUS_LISTS registry for package machines), `CreatureRenderers` (register/layer public),
+`CreatureAnimations` (helpers public + glow hook), `SkyProfile`/`CelestialRenderer` (+ `Lightning`, cloud-light clamp),
+`ClientShots` (obsidian-shots dispatch), `OreGameTests`, gametest `fabric.mod.json`, `build.gradle`
+(obsidianCheck/obsidianShots), `tools/data/vanilla_ores.py`, `tools/art/generate_creatures.py` (imports
+`creatures_obsidian.py`), CLAUDE.md, CREATURES.md. Generated shared data (tags, lang, handbook, ore textures) is rewritten
+by `generate_stage6_obsidian_data.py`, `generate_stage6_obsidian_worlds.py`, `generate_ore_data.py` and
+`generate_textures_ores.py` (run the Obsidian data generator before the ore generator: ore tooltips need the host names).

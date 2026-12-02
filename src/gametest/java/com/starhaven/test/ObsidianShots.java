@@ -150,7 +150,13 @@ final class ObsidianShots {
         pl.xRotO = pitch;
     }
 
+    /** Resumable runs (the shared machine may kill the client): a scene whose screenshot exists is skipped. */
+    private static boolean done(String name) {
+        return java.nio.file.Files.exists(java.nio.file.Path.of("screenshots", name + ".png"));
+    }
+
     private static void scene(String name, ResourceKey<Level> dim, int x, int z, int up, float yaw, float pitch, long time) {
+        if (done(name)) return;
         go(dim, x, z, up, yaw, pitch, time);
         then(30, ObsidianShots::inWorld, () -> shot(name));
     }
@@ -162,6 +168,7 @@ final class ObsidianShots {
 
     /** As above, searching around {@code center} (x, z; read when the step runs). */
     private static void framed(String name, ResourceKey<Level> dim, Predicate<BlockState> what, int r, int back, int up, long time, int[] center) {
+        if (done(name)) return;
         int[] where = new int[3];
         then(5, ObsidianShots::inWorld, () -> onServer(p -> {
             ServerLevel l = p.server.getLevel(dim);
@@ -209,6 +216,7 @@ final class ObsidianShots {
 
     /** Stages a species on its ground near the world's origin, 4 blocks in front of the camera, and photographs it. */
     private static void creature(Species sp, ResourceKey<Level> dim, Block ground, Block feed, int hover) {
+        if (done("o_creature_" + sp.id())) return;
         int x = 6, z = 6;
         go(dim, x, z, 2, 180, 15, 6000);
         then(10, ObsidianShots::inWorld, () -> onServer(p -> {
@@ -270,8 +278,7 @@ final class ObsidianShots {
         then(20, ObsidianShots::inWorld, () -> gui(false));
         // ---- orbit
         scene("o_orbit_ferrus_below", O, 0, 0, 120, 180, 24, 6000);
-        then(5, ObsidianShots::inWorld, () -> face(180, -4));
-        then(20, ObsidianShots::inWorld, () -> shot("o_orbit_tempest_infernum"));
+        scene("o_orbit_tempest_infernum", O, 0, 0, 120, 180, -4, 6000);
         // ---- Ferrus
         scene("o_ferrus_plains", F, 0, 0, 3, 30, 5, 5000);
         scene("o_ferrus_wide", F, 0, 0, 30, 220, 12, 4000);
@@ -285,28 +292,30 @@ final class ObsidianShots {
         scene("o_tempest_wide", T, 0, 0, 30, 200, 15, 5000);
         framed("o_tempest_spire", T, s -> s.is(ObsidianBlocks.SPIRE_ROCK), 80, 14, 6, 5000);
         framed("o_tempest_valley", T, s -> s.is(ObsidianBlocks.ION_REED), 80, 6, 10, 5000);
-        then(5, ObsidianShots::inWorld, () -> TempestStorms.forced = 1f);
-        scene("o_tempest_storm", T, 0, 0, 3, 45, 0, 5000);
-        // the sky's lightning: wait for a bright flash (same deterministic schedule the renderer draws)
-        for (int k = 0; k < 3; k++) {
-            int kk = k;
-            then(0, ObsidianShots::flashNow, () -> shot("o_tempest_storm_flash" + kk));
-            then(20, ObsidianShots::inWorld, () -> {});
+        if (!done("o_tempest_storm_hud")) {      // the storm set runs as one piece
+            then(5, ObsidianShots::inWorld, () -> TempestStorms.forced = 1f);
+            scene("o_tempest_storm", T, 0, 0, 3, 45, 0, 5000);
+            // the sky's lightning: wait for a bright flash (same deterministic schedule the renderer draws)
+            for (int k = 0; k < 3; k++) {
+                int kk = k;
+                then(0, ObsidianShots::flashNow, () -> shot("o_tempest_storm_flash" + kk));
+                then(20, ObsidianShots::inWorld, () -> {});
+            }
+            // a real strike on a conductive spire in view (harness-triggered, so it is in frame)
+            then(5, ObsidianShots::inWorld, () -> onServer(p -> {
+                ServerLevel l = (ServerLevel) p.level();
+                var top = TempestStorms.conductorTop(l, p.blockPosition().offset(-16, 0, 16), 24);   // in front (yaw 45)
+                if (top != null) TempestStorms.strike(l, top);
+                Starhaven.LOG.info("[obsidian-shot] triggered strike at {}", top);
+            }));
+            then(2, ObsidianShots::inWorld, () -> shot("o_tempest_strike"));
+            then(3, ObsidianShots::inWorld, () -> shot("o_tempest_strike_b"));
+            then(10, ObsidianShots::inWorld, () -> gui(true));
+            then(20, ObsidianShots::inWorld, () -> shot("o_tempest_storm_hud"));
+            then(5, ObsidianShots::inWorld, () -> gui(false));
         }
-        // a real strike on a conductive spire in view (harness-triggered, so it is in frame)
-        then(5, ObsidianShots::inWorld, () -> onServer(p -> {
-            ServerLevel l = (ServerLevel) p.level();
-            var top = TempestStorms.conductorTop(l, p.blockPosition().offset(-16, 0, 16), 24);   // in front (yaw 45)
-            if (top != null) TempestStorms.strike(l, top);
-            Starhaven.LOG.info("[obsidian-shot] triggered strike at {}", top);
-        }));
-        then(2, ObsidianShots::inWorld, () -> shot("o_tempest_strike"));
-        then(3, ObsidianShots::inWorld, () -> shot("o_tempest_strike_b"));
-        then(10, ObsidianShots::inWorld, () -> gui(true));
-        then(20, ObsidianShots::inWorld, () -> shot("o_tempest_storm_hud"));
-        then(5, ObsidianShots::inWorld, () -> gui(false));
         framed("o_tempest_harvesters", T, s -> s.is(net.minecraft.world.level.block.Blocks.LIGHTNING_ROD), 60, 14, -5, 5000);
-        then(40, ObsidianShots::inWorld, () -> shot("o_tempest_harvesters_b"));
+        if (!done("o_tempest_harvesters_b")) then(40, ObsidianShots::inWorld, () -> shot("o_tempest_harvesters_b"));
         then(5, ObsidianShots::inWorld, () -> TempestStorms.forced = null);
         // ---- Infernum
         scene("o_infernum_day", I, 0, 0, 3, 60, 4, 5000);

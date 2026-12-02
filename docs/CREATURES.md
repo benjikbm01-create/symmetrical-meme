@@ -47,8 +47,8 @@ so per "small and polished" nothing half-useful was registered. XP 1 (Deepwing 1
 | **Slag Beetle** (`slag_beetle`) — cat-sized beetle with volcanic-glass wing cases split by a glowing seam | Infernum fissure fields/basins, within 8 of a fissure | Warms itself at the fissures; skittish; heat-proof | axolotls (own cap), 10, 1–3 | 6 within 20 |
 | **Ember Ray** (`ember_ray`) — charcoal ray whose wing edges glow like embers, whip tail with a coal tip | Infernum, 3–18 over the ground within 16 of a fissure | Soars in the thermals with slow wingbeats; heat-proof | ambient, 8, 1–2 | 4 within 40 |
 
-Real natural spawning (`runObsidianCheck`, 60–90 s watches at each origin, see `STAGE6_OBSIDIAN.md`): Ferrus 3 Ore
-Grazers + 14 Ferrowings, Tempest 16 Storm Skimmers + 5 Coil Snails, Infernum 6 Slag Beetles + 7 Ember Rays; every
+Real natural spawning (`runObsidianCheck`, 60–90 s watches at each origin, see `STAGE6_OBSIDIAN.md`): Ferrus 10 Ore
+Grazers + 15 Ferrowings, Tempest 16 Storm Skimmers + 5 Coil Snails, Infernum 6 Slag Beetles + 6 Ember Rays; every
 flier in its band, every walker on its own ground, none in lava.
 
 ## Europa species ✅ (Stage 5C, `creature.CreatureSpecies`)
