@@ -8,13 +8,13 @@ the pack.
 All GLSL, properties and language files were written for Starhaven from scratch; no code from other shader packs was
 used (see `shaderpacks/StarhavenShaders/LICENSE`).
 
-Status: ✅ implemented and tested on Linux with software OpenGL (see *Testing*). 🛠 Not tested on a real GPU, on
+Status: ✅ implemented and tested on Linux with software OpenGL, with and without Distant Horizons (see *Testing*). 🛠 Not tested on a real GPU, on
 Windows or on macOS.
 
 ## Install
 1. Install Fabric for Minecraft 1.21.1 with Fabric API, Starhaven, **Sodium** (tested 0.8.13) and **Iris** (tested
    1.8.14-beta.1).
-2. Copy `release/StarhavenShaders-<version>.zip` (for this release `StarhavenShaders-0.5.0-stage5.zip`) into
+2. Copy `release/StarhavenShaders-<version>.zip` (for this release `StarhavenShaders-0.6.0-stage6.zip`; the 0.5.0 zip stays for older installs) into
    `.minecraft/shaderpacks/`. Do not unzip it.
 3. In game: *Options → Video Settings → Shader Packs*, select **StarhavenShaders**, *Apply*.
 4. Pick a preset with the **Shader Pack Settings** button (Low / Balanced / Ultra), or tune each setting.
@@ -134,6 +134,55 @@ fails if a Starhaven dimension in `src/main/resources/data/starhaven/dimension/`
 - Programs are OpenGL 3.3 (`#version 330 compatibility`), no compute shaders, no SSBOs, no image load/store, no
   geometry shaders, no GLSL extensions (`package_shaderpack.py` refuses them).
 
+## Distant Horizons
+✅ The pack supports [Distant Horizons](https://modrinth.com/mod/distanthorizons) (DH) level-of-detail terrain, tested
+in a real client in the Overworld, on the Moon and on Mars (see *Testing*). Without DH installed nothing changes: Iris
+defines `DISTANT_HORIZONS` only when DH is present, and every DH-specific line is behind that guard (the packager
+refuses DH uniforms outside it).
+
+**Requirements:** Fabric 1.21.1, Sodium 0.8.x, Iris 1.8.x (Iris needs DH 2.0.4 / DH API 1.1.0 or newer), Distant
+Horizons for 1.21.1 Fabric. Versions used here: **DH 3.3.3-1.21.1** (Modrinth, `DistantHorizons-3.3.3-1.21.1-fabric-neoforge.jar`,
+SHA-512 checked), **Iris 1.8.14-beta.1**, **Sodium 0.8.13**, Fabric API 0.116.18, Fabric Loader 0.19.2. DH asks for
+at least 4 GB of heap (see *Known issues*).
+
+**What the pack does with DH**
+- `dh_terrain`, `dh_water`, `dh_generic` (`program/dh.glsl`): LOD terrain gets the same lighting as near terrain past
+  the shadow distance (sun/moon from the sky-light level, profile sky light, block light, the readability floor), DH's
+  material ids for leaves (light wraps around them), lava and glowing blocks (emission), and the same game-fog amount
+  in `colortex1` as near terrain. LOD water gets the stylized sky reflection (no screen-space reflections: its depth is
+  not in the vanilla depth buffer). LOD fragments inside the vanilla view distance are discarded with a dithered band
+  so real chunks and LODs do not overlap or z-fight.
+- `dh_shadow` (`program/shadow.glsl`, kind 1): LODs can cast into the shadow map. Off by default
+  (*Distant Horizons Shadows*, `DH_SHADOWS`, on the Shadows screen; it only switches DH's shadow pass on, which Iris
+  enables through `dhShadow.enabled` in `shaders.properties`): LODs lie beyond the shadow distance and it costs a
+  full extra LOD pass.
+- `lib/distant.glsl`: every pass that tests depth (`composite` fog/haze/light shafts/reflections, `composite1` bloom
+  sky mask, `final` sky grading) reads vanilla depth and, where that is empty, `dhDepthTex0` with
+  `dhProjectionInverse`, so far LOD terrain is fogged as terrain, never treated as sky.
+- Fog: the game's normal view-distance fog is moved out to `dhRenderDistance` (otherwise near terrain fades out in
+  front of visible LODs). Short special fogs keep their block distances (Mars dust storms, Venus/Titan haze, lava,
+  powder snow, blindness), so they hide far LODs as they hide near terrain. The pack's atmospheric haze is a function
+  of distance and height, so Venus/Titan/Mars haze thickens over LOD distances by itself; vacuum profiles (Moon,
+  orbits, Mercury, belt) have no haze and stay clear to the LOD edge.
+- Uniforms used: `dhRenderDistance`, `dhNearPlane`, `dhFarPlane`, `dhDepthTex0`, `dhProjectionInverse` (Iris also
+  provides `dhProjection`, `dhPreviousProjection`, `dhDepthTex1`; the pack does not need them).
+
+**LOD generation on Starhaven's dimensions (DH 3.3.3, dedicated server, `dh pregen start <dim> 0 0 32`):** every
+Starhaven dimension that exists in the mod generated LODs without an error or crash: overworld, Moon, Mars, Venus,
+Europa, Titan, Mercury, Enceladus, asteroid belt, Earth/lunar/Mars/Jupiter/Saturn orbit, vessel interiors, Halcyon
+orbit, Viridia, Neridia, Aetheris, Vulkar (DH's database per dimension: 0.2–4.8 MB; void orbits ~0.2 MB, as expected
+for mostly empty space). Stage 6 worlds added after this test (Elysian, Obsidian, Nyx) were not in the test world.
+
+**Known issues / not verified**
+- DH needs memory: with the 2 GB default heap (and even 1.5 GB) the client was killed or LODs never finished loading
+  on the 4-core software-rendered sandbox; with **3 GB** they loaded in about 5–6 minutes (`prodClientDH` defaults to
+  3 GB, `-PdhHeap=…` changes it). DH itself recommends 4 GB.
+- Right after a shader reload Sodium rebuilds vanilla chunks; until it has, LODs show where real chunks should be
+  (they are hidden there once real chunks are back). Seen on llvmpipe only because rebuilding is slow there.
+- DH disables vanilla clouds while it is active (DH's own setting), on top of the pack's cloud limitation.
+- Not tested: DH in the Nether/End, *Distant Horizons Shadows* on, LOD water up close (no large water body in the
+  test views besides the Overworld river), DH on macOS, DH with a real GPU.
+
 ## Known limitations
 - **Vanilla overworld clouds do not render** with the pack in the tested setup (Iris 1.8.14 + Sodium 0.8.13, also on the
   Stage 5 build with Starhaven's Overworld sky): the
@@ -179,8 +228,7 @@ runs this procedure:
 6. Report the log, a screenshot per place and the FPS shown by F3 for each preset.
 
 ## Testing (this release)
-Recorded here because this pack is a separate deliverable; *TODO for the integrator:* add a short *Stage 5 —
-Starhaven Shaders* entry to `docs/TESTING.md` pointing at this section.
+Summary entries are in `docs/TESTING.md`.
 
 ### What ran for real (2026-12-01)
 Second session (sun fix): the same setup on the **Stage 5 build** (`claude/bold-maxwell-qebtye` merged, JAR
@@ -209,6 +257,31 @@ presets were switched by writing Iris' option file and reloading the pack (R), *
   lights, Phobos, ringed/planet bodies and sun glare are visible in every space shot; no black or missing sky. Two
   bugs found and fixed on the way: sky layers were blown out (per-channel inverse tone mapping of pale texels) and the
   galactic band was cut ragged by Iris' default alpha test on sky programs.
+
+### Distant Horizons (0.6.0, 2026-12-02)
+Setup: Stage 6 build (`starhaven-0.6.0-stage6.jar`, merged `claude/bold-maxwell-qebtye`), production client
+`./gradlew prodClientDH` (Fabric Loader 0.19.2, Fabric API 0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1,
+**Distant Horizons 3.3.3-1.21.1** from Modrinth in `build/compat-dh/`, 3 GB heap), Mesa llvmpipe (software OpenGL 4.5),
+4 shared cores, vanilla render distance 4, DH LOD radius 32 chunks, `StarhavenShaders-0.6.0-stage6.zip` (the release
+zip, byte-identical) on the Balanced preset. Test world: a copy of the `compat` world.
+
+- **LOD generation on Starhaven dimensions** (dedicated server with the 0.6.0 JAR + DH, `dh pregen start <dim> 0 0 32`):
+  overworld, Moon, Mars, Venus, Europa, Titan, Mercury, Enceladus, asteroid belt, Earth/lunar/Mars/Jupiter/Saturn
+  orbit, vessel interiors, Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar: every one completed with no error or
+  crash (8–141 s each). The Stage 6 worlds (Elysian, Obsidian, Nyx) did not exist in the test world (DH: *Unknown
+  dimension*) and were not tested. No mod-side compatibility problem found.
+- **Client, DH + pack:** Overworld, Moon, Mars, Earth orbit: zero shader compile/link errors (5 pipeline creations
+  per scene). LOD terrain is lit, coloured and fogged like near terrain: no black or white LODs, no seam or z-fighting
+  at the hand-over, no sky showing through LODs, far LODs fade into the sky colour (Overworld haze, Mars dust),
+  the Moon stays crisp black vacuum to the LOD edge, Earth orbit (void) is unchanged. Screenshots in
+  `docs/screenshots/stage6_shaders_dh/` (`<scene>_compare.jpg`: DH+shaders / DH only / shaders only / neither;
+  `overworld_dh_debug_lods_loaded.jpg`: DH's F3 panel with LODs loaded).
+- **Without DH** (`prodClientShaders`, same views): the pack loads and renders as before, no errors.
+- Not working / caveats: with 1.5–2.5 GB heap the client was killed by the machine's memory limit (other workstreams
+  were running) or DH never finished loading LODs; 3 GB worked. Switching DH off through its config file in a running
+  client did not take effect, so the "no DH" shots come from a separate launch without the DH JAR.
+- Not tested: Venus, Titan and the Halcyon worlds with DH in the client (LODs generated on the server only), DH
+  shadows, the Nether/End, a real GPU, macOS.
 
 ### Fix: Overworld sun (0.5.0, after the Stage 5 Overworld sky)
 Report: with the pack the midday sun showed a large pale disc with a hard edge and long, strong white rays; without it,
