@@ -1366,3 +1366,63 @@ workstreams); `--max-workers=2`, one server/client at a time.
   journey and checks the charge; the journey code itself is unchanged); the Condor's fusion fuel only in GameTests;
   no production-server or Sodium/Iris run in this workstream (lead, at the merge). At GUI scale 3 the planner's
   smaller map puts Sol under the legend (the existing galaxy map layout).
+
+## Stage 6I — Infrastructure (fusion power, transportation hubs, science projects) (2026-12-02)
+Worktree of workstream Infrastructure (branch `stage6-infra`) from `claude/bold-maxwell-qebtye` d4ce9de, merged with its
+latest head ee79792 (Kestrel cabin fix) before the final runs. Machine shared with other workstreams (4 cores):
+`--max-workers=2`, one server/client at a time.
+
+- `./gradlew build --max-workers=2` ✅ on the merged branch (`starhaven-0.6.0-stage6.jar`, 85 MB; not committed: the
+  lead rebuilds). `tools/check/check_lang.py` ✅ 0 missing keys.
+- `runGametest` ✅ **169/169** on the merged branch. New `InfraGameTests` (10):
+  `fusionReactorFollowsTheLoadAndConservesEnergy` (an empty Battery Bank takes the full 800 E/t; pellet energy = plasma
+  left + made; when the bank is full the reactor is on standby; **made 120,000 E, stored 120,000 E, lost 0**),
+  `fusionReactorStopsWithoutCoolantOrFuel` (no coolant: shut down, no pellet used; no fuel; water on two faces runs; a
+  cryo pellet holds 10,000,000 E; coolant removed while running → shut down, nothing more made, the block stays),
+  `fusionReactorStateSurvivesSaving`, `hubServicesOnlyFromTheStationsTanksAndGrid` (service off: nothing moves; on:
+  exactly the depot's 120 fuel, the air store's 500 O₂ and the bank's 6,000 E reach the moored ship; empty tanks: nothing
+  more), `hubRecognisedWithEveryFacilityAndOnePerStation` (81 cargo slots, 4 seats, a dock, mooring → recognised; a
+  second console on the same station is refused; crew-only access; a broken console leaves the register),
+  `projectDeliveriesAreAtomicAndTheRunTeachesTheReward` (wrong world refused; partial delivery takes only what is needed;
+  nothing counted twice; no power → the run waits; power drawn only while it advances (exactly 5 × 200 E); completion
+  teaches the reward and unlocks the Gene-Therapy Kit blueprint), `abandonedOrBrokenProjectsGiveEverythingBack`,
+  `everyProjectPartIsObtainable` (every project, reactor and reward material is a Fabricator result, a recipe result, a
+  loot-table drop, or a registered machine's product — only `cryogenic_core` needed the machine list),
+  `projectRewardsTakeEffect` (Fuel Recycler ×0.85 fuel on every class; observatory ×2 and survey scanner ×2 / 40 finds
+  only with a knower near; Gene-Therapy Kit heals, clears poison and the radiation dose), `infraTextAndDataExist`.
+  Earlier runs on the branch: one failed only the known timing test `stage3gametests.marsregionsandterrain` (23–32 ms per
+  chunk under load); two failed hub tests found real test-isolation problems (a neighbouring test's chests within 12
+  blocks; the GameTest world keeps the hub register between runs → stand-in station ids are now unique per run).
+- `runInfraCheck` (dev **dedicated server**, fresh world `build/infracheck`, port 25750) ✅ **23 PASS, 0 FAIL**, RESULT ALL
+  PASSED, 85 s: a station founded with the kit's own code in Earth orbit; a Hub Console registered (2 fuel tanks 4,000
+  fuel, 2 oxygen tanks 8,000 O₂, 81 cargo slots, 4 seats, the station's dock, mooring clear); a real Odyssey commissioned
+  900 blocks away (interior built in 121 ticks), then its crossing ended through `Odysseys.arrive`: it **moored at the
+  hub** (0.5, 95, 46.5 = the mooring point, lying alongside) after 141 ticks; 20 s of service moved +1,000 fuel and
+  +6,000 O₂ out of the station's tanks (exactly what they lost, ≤ 50 fuel/s) and +40,000 E from the grid, while the
+  Fusion Reactor followed that load at 100 E/t (reactor 279,200 E made = ship 40,000 + banks 240,000 − 800 still in the
+  pool); recognised hub; the mooring hop from the console (25 fuel); releasing the station's chunks unloaded them after
+  601 ticks: 15 s unloaded → no service, the reactor came back exactly as saved (one tick apart, not the 30,000 E a
+  catch-up would have made) and resumed with the service. On Mercury the Gravitational Observatory finished its last 100
+  ticks with nobody near; its starter (elsewhere) learned the result at completion and a second player who visited later
+  learned it too. Report: `build/infracheck/infra-report.txt` (not committed).
+- Real client (Xvfb 1280×720, dev client `-Xmx1400m`, software GL) `runInfraShots` on a copy of that world: **8
+  screenshots** in `docs/screenshots/stage6_infra/`, inspected: `infra_fusion_facility` (the station deck: reactor lit,
+  packed/blue ice on three faces, battery banks, the hub console, tanks, chests and chairs over Earth),
+  `infra_hub_moored_wide` (the Odyssey alongside the station from outside), `infra_hub_moored_deck` (the hull 40 blocks
+  out from the deck, the reactor in the foreground), `infra_fusion_panel` (fusing at 800/800 E/t, coolant 3 of 6, 5
+  pellets, 24 min left at full output), `infra_hub_panel` (all six facilities ticked, Venture moored, service on; the
+  service/board buttons disabled for a player who is not the ship's crew), `infra_project_list` (a new console's four
+  projects, Start disabled off their worlds), `infra_project_observatory` (the finished Mercury project) and
+  `infra_project_console_mercury`. The scene for the fusion facility empties the two banks first so the reactor has a
+  load to show (a staged photo; conservation is what runInfraCheck measured).
+- Fixed from the screenshots: the first run's plan raced with `ClientShots`' default plan (both active; the first shot
+  landed in the Overworld) → `ClientShots` now steps aside for the `infra-shots` marker; long panel lines were cut off
+  → shorter texts (full text still on hover).
+- Contact sheet `docs/art/contact_sheet_stage6_infra.png` inspected (machines off/on, faces at 7×, items at 8×); the
+  pellet and the injector were redrawn after the first sheet (they read as sticks).
+- **Not tested**: the production JAR on a real dedicated server and a production client (lead, at the release); the
+  Comms Array, Bio-Genome Archive and Propulsion Lab runs on their real worlds (the GameTest runs the archive with a
+  stand-in site; runInfraCheck runs the observatory on real Mercury); a full player journey ending at a hub (the arrival
+  code ran for real, the departure was simulated by setting the record's crossing to end); the survey-scanner and
+  observatory boosts on a real orbit (GameTest only); hoppers feeding the reactor; multiplayer crew sharing of rewards
+  beyond the starter and a visitor (uses the existing crew research sharing).
