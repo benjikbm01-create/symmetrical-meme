@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:project_console"
+    },
+    "title": {
+      "translate": "advancements.starhaven.project_comms_array.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.project_comms_array.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:jupiter"
+}

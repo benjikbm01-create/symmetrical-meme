@@ -62,6 +62,9 @@
     "starhaven:storm_capacitor",
     "starhaven:fissure_tap",
     "starhaven:deep_cryo_plant",
-    "starhaven:gravimetric_generator"
+    "starhaven:gravimetric_generator",
+    "starhaven:fusion_reactor",
+    "starhaven:hub_console",
+    "starhaven:project_console"
   ]
 }

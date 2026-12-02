@@ -89,6 +89,9 @@
     "place_glacius",
     "place_umbra",
     "nyx_equipment",
-    "propulsion"
+    "propulsion",
+    "fusion_power",
+    "transport_hubs",
+    "science_projects"
   ]
 }

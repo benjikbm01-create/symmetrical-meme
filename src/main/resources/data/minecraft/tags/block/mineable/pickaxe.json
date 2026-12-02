@@ -194,6 +194,9 @@
     "starhaven:glacius_iron_ore",
     "starhaven:glacius_emerald_ore",
     "starhaven:umbra_diamond_ore",
-    "starhaven:umbra_redstone_ore"
+    "starhaven:umbra_redstone_ore",
+    "starhaven:fusion_reactor",
+    "starhaven:hub_console",
+    "starhaven:project_console"
   ]
 }

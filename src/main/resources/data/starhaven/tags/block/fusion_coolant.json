@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ice",
+    "minecraft:packed_ice",
+    "minecraft:blue_ice",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "starhaven:lunar_ice",
+    "starhaven:polar_ice",
+    "starhaven:subsurface_ice",
+    "starhaven:asteroid_ice",
+    "starhaven:ring_ice",
+    "starhaven:europa_ice",
+    "starhaven:europa_chaos_ice",
+    "starhaven:enceladus_ice",
+    "starhaven:tiger_stripe_ice",
+    "starhaven:titan_bedrock_ice",
+    "starhaven:glacial_ice",
+    "starhaven:deep_ice",
+    "starhaven:rime_snow",
+    "starhaven:rime_crystal"
+  ]
+}
