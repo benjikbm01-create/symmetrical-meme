@@ -230,9 +230,14 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         return transitTicks;
     }
 
-    /** Seats: the Skylark is a one-person shuttle, the Kestrel carries a pilot and a passenger. */
+    /** Seats: the Skylark is a one-person shuttle, the Kestrel carries a pilot and a passenger, the Condor five. */
     public int seats() {
-        return switch (shipClass()) { case KESTREL -> 2; case CONDOR -> 1 + CockpitSeats.CONDOR_SEATS.length; default -> 1; };
+        return 1 + passengerSeats(shipClass()).length;
+    }
+
+    /** Passenger seats {up, forward, side} of a class, generated with its model (see {@link CockpitSeats}). */
+    static double[][] passengerSeats(ShipClass c) {
+        return switch (c) { case KESTREL -> CockpitSeats.KESTREL_SEATS; case CONDOR -> CockpitSeats.CONDOR_SEATS; default -> new double[0][]; };
     }
 
     /** Planet id the ship left while it crosses the transit lane (empty otherwise). */
@@ -386,21 +391,43 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         double up = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_UP : c == ShipClass.CONDOR ? CockpitSeats.CONDOR_UP : CockpitSeats.SKYLARK_UP;
         double forward = c == ShipClass.KESTREL ? CockpitSeats.KESTREL_FORWARD : c == ShipClass.CONDOR ? CockpitSeats.CONDOR_FORWARD : CockpitSeats.SKYLARK_FORWARD;
         double side = 0;
-        // passengers sit in the cabin behind the pilot (the Condor's seats are generated with its model)
+        // Passengers sit in their own seats inside the cabin, generated with the model and checked there against the
+        // whole seated body (check_occupants). Until 0.5.0 the Kestrel's passenger was put 1.1 blocks behind the
+        // pilot, which is inside the hull behind its one-seat cockpit.
         int index = getPassengers().indexOf(passenger);
-        if (index > 0 && c == ShipClass.CONDOR) {
-            double[] seat = CockpitSeats.CONDOR_SEATS[Math.min(index - 1, CockpitSeats.CONDOR_SEATS.length - 1)];
+        double[][] seats = passengerSeats(c);
+        if (index > 0 && seats.length > 0) {
+            double[] seat = seats[Math.min(index - 1, seats.length - 1)];
             up = seat[0];
             forward = seat[1];
             side = -seat[2];   // + is starboard (the pilot's right), which is -x when facing +z
-        } else if (index > 0) {
-            forward -= 1.1 * index;
         }
         double pitch = Math.toRadians(flightPitch(state(), stateTicks(), c.flightPitch()));
         double py = up - c.pitchPivot();
         double y = py * Math.cos(pitch) + forward * Math.sin(pitch) + c.pitchPivot();
         double z = forward * Math.cos(pitch) - py * Math.sin(pitch);
         return new Vec3(side, y, z).yRot(-getYRot() * Mth.DEG_TO_RAD);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        super.positionRider(passenger, move);
+        faceTheNose(passenger);
+    }
+
+    @Override
+    public void onPassengerTurned(Entity passenger) {
+        faceTheNose(passenger);
+    }
+
+    /**
+     * Seated occupants keep their body (and legs) pointing at the nose, the way the seat is built; only the head turns
+     * to look around. Otherwise a body swinging after the head would push the legs through the cabin walls.
+     */
+    private void faceTheNose(Entity passenger) {
+        if (passenger instanceof LivingEntity living) {
+            living.setYBodyRot(getYRot());
+        }
     }
 
     /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this). */

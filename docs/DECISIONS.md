@@ -301,3 +301,27 @@ The galaxy map's planning mode is the same map in another mode, opened from the 
 bridge (no second navigation UI). A plan is up to five stops held per player while the server runs (a screen
 selection, not saved); every figure is computed on the server with the ship's real engines and the pilot's knowledge.
 "Go" selects a destination in Navigation (plots it on the bridge); the pilot launches every leg. No automation.
+
+## 62. Every seat is generated and checked with a whole seated body; the Kestrel grows inside its pad (0.5.1)
+A player reported the Kestrel's passenger sitting in the wall. The Kestrel's model had a one-seat cockpit and
+`SkylarkEntity` put passenger 1 a fixed 1.1 blocks behind the pilot: inside the fuselage and the fairing behind the
+bulkhead. Seats are now data for every passenger, as they already were for the Condor: the ship generator writes
+`CockpitSeats.KESTREL_SEATS` / `CONDOR_SEATS` and the entity only reads them. `check_occupants` (next to
+`check_cockpit`) models the seated player the way the client draws it (15/16 scale, feet 0.6 below the seat, riding
+pose: legs 81° forward and splayed, arms 36° forward with the idle sway) and refuses a ship where any occupant's head,
+torso, arms or legs enter hull or glass other than that occupant's own seat, where two occupants overlap, or where a
+passenger cannot see out. Seated bodies are held facing the nose (only the head turns), because a body swinging
+after the head would sweep the legs through the walls.
+
+The Kestrel was rebuilt bigger *within* its 4 × 7 pad footprint (`ShipClass.KESTREL` unchanged): until 0.5.0 the
+model used 3.75 × 6.5 blocks and its nose overhung the pad by 5 texels; now it fills 4.0 × 6.9 blocks exactly (x ±32,
+z −56..55) and stands 2.94 blocks tall (was 2.69), under the pads' 3-block clearance. Its cabin grew from 22 to 26
+texels wide and from 28 to 48 long, a tandem two-seater (pilot ahead, passenger 21 texels behind on a 3-texel step so
+the passenger sees past the pilot's headrest). Growing the footprint was rejected: `padClear` tests the footprint
+box, so a larger Kestrel would stop fitting pads (and Odyssey bays) that take it today. The check also found the
+Condor's rear row of three passengers elbow to elbow inside each other and the outer two in the cabin walls: its five
+passenger seats are now three rows of 2 + 2 + 1 (one row per window span; still five seats). The pilots' side
+consoles were lowered so a resting hand stays above them. Seat positions are computed live, so existing ships and
+worlds need no migration. Cockpit glass no longer writes depth (`ShipGlassRenderType`): drawn with vanilla's
+translucent entity type, it hid any occupant the client happened to draw after the ship. The planetary vehicles'
+drivers are checked report-only for now (they graze their consoles by up to 2.3 texels): follow-up work.

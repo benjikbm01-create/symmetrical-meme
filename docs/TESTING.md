@@ -239,6 +239,62 @@ Details and ids: `docs/STAGE6_ELYSIAN.md`.
 - Not tested here: the production JAR on a dedicated server, migration, the Stage 1–5 self-test chain, Sodium/Iris,
   multiplayer, sound, frame rate on real hardware; the route research to Elysian (6D) is not learnable yet.
 
+## 0.5.1 hotfix: Kestrel cabin (passenger in the wall), 2026-12-02 (this sandbox: 4 cores, load average 18–31, no GPU)
+Branch `fix/kestrel-cabin` from `3ec46ac` (0.5.0-stage5). Player report: in a Kestrel "in transit to Earth orbit" the
+passenger sat inside the cabin wall; make the Kestrel bigger. Details and trade-offs: DECISIONS 62 (52 on the 0.5.1 branch).
+
+**Root cause.** The Kestrel model had a one-seat cockpit (bulkhead at z −16). `SkylarkEntity.getPassengerAttachmentPoint`
+put passenger 1 at `KESTREL_FORWARD − 1.1` blocks, z −8.4 texels: behind the bulkhead, inside the fuselage and the aft
+fairing. Re-checked with the new whole-body check against the 0.5.0 geometry: eye 0.00 texels from `cabin_fairing`,
+head 5.1 texels into it, torso 6.1 texels into `fuselage`, legs into `belly` and the bulkhead, no view out.
+
+**Generator (`python3 tools/art/generate_ship_textures.py`)** — new `check_occupants` (pilot and every passenger: eye
+clearance, head, torso, arms, legs vs every hull and glass box but the occupant's own seat, occupants vs each other,
+passenger side views, the Kestrel passenger's view ahead past the pilot). Real output:
+- Skylark: pilot body clear (legs touch the side console, within the 0.25-texel tolerance), eye 3.1.
+- Kestrel: pilot clear (nearest: right arm 0.3 from the side console), eye 3.1, head top y 37.4 under the roof at 43;
+  passenger clear (nearest 0.9 from the cabin step), eye 3.1, head top 40.4; side view 91 % / 91 %, ahead past the
+  pilot 100 %. `check_cockpit` (pilot view) still passes: 41 % of the upper sphere visible.
+- Condor: pilot and all 5 passengers clear (nearest 1.8 texels from the walls); side views 30–100 %. The 0.5.0 layout
+  failed: passengers 3 and 5 had arms 1.25 texels in the cabin walls and the row of three overlapped each other; now
+  rows 2 + 2 + 1.
+- Planetary vehicles (`generate_vehicle_models.py`, run report-only): the rover, exosuit and submersible drivers graze
+  their dash screens/side consoles by 0.3–2.3 texels (the submersible's legs also cross its own seat box). Not changed
+  in this hotfix (their models stay byte-identical); recorded as follow-up work.
+- Re-running both generators reproduces the committed textures, `ShipGeometry`, `CockpitSeats`, `VehicleGeometry` and
+  `VehicleSeats` byte for byte.
+
+**GameTests** — `./gradlew build runGametest`: **98/98 passed** on commit `02f91b4` (the 97 earlier + new
+`passengersSitInTheirGeneratedSeats`: boards every seat of a Kestrel and a Condor with mock players and checks each
+passenger's riding position equals its generated seat and its body faces the nose; also the Kestrel's 4 × 7 footprint).
+The first run that day failed `alienCropsGrowOnTraysAndSoil` (60 random ticks, no growth; passed on the rerun). After the
+glass render-type change (client-only, not loaded by the GameTest server) two more runs gave 97/98: both times only
+`marsRegionsAndTerrain`'s CPU timing assertion (27.4 and 23.9 ms per chunk against a 15 ms budget, load average 24–31 on
+4 cores); this branch changes no Mars or world-generation code.
+
+**Real client (Xvfb, dev client, `-Xmx1400m`, own run dir `build/kestrelshots`, marker `kestrel-shots`, a copy of the
+GameTest world)** — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runKestrelShots`: 34 screenshots, saved as
+`docs/screenshots/kestrel_cabin/*.jpg`. A Kestrel and a Condor on a flat pad with every seat filled: the camera player in
+one seat, client-side stand-in players (suited `RemotePlayer`s, positioned by the real client passenger code) in the
+others. The log confirms the stand-ins sit on the generated seats (pilot 0.4625 up / 1.375 forward, passenger 0.65 up /
+0.0625 forward; seat surface − 0.6 player attachment).
+- Kestrel landed: port, starboard, front quarter, aft quarter, above, head-on; pilot first person (ahead, right,
+  looking back), passenger first person (ahead, ahead-right, left, right, down), third person from both seats with the
+  head turned. Kestrel in the transit lane (Overworld → Moon): third person back/side/front quarter, passenger first
+  and third person. Condor: four exterior views, first person from passengers 1, 3, 4, 5, third person from seat 3.
+- Inspected: nobody clips in any of them. Heads stay under the roofs, legs inside the cabins, the pilot's suited
+  shoulders show either side of the seat back from the passenger seat, Condor passengers sit one per window.
+- **Second bug found by these shots and fixed**: from outside, occupants drawn after the ship were invisible behind the
+  glass (`entityTranslucentCull` is flushed with depth writes before the next entity draws; whether a player showed
+  depended on entity order). Glass now uses `ShipGlassRenderType` (same state, no depth write); the rover, exosuit and
+  submersible glass too. Before the fix the stand-ins were missing from every exterior shot; after it they all show.
+- The first run labelled sideways looks mirrored (`look(+80)` turns right); labels fixed and files renamed.
+
+**Not tested here**: production JAR on a dedicated server and a production client (the coordinator's 0.5.1 release
+step); Sodium/Iris with the new glass render type; a world from 0.5.0 with a Kestrel parked (seat positions are computed
+live and the registry ids, entity size and pad footprint are unchanged, so no migration is needed, but it was not run).
+Two real players were not available: the passenger seats were filled with client-side stand-ins.
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 
