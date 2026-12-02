@@ -48,7 +48,7 @@ planks, ice, snow, tool tiers.
 
 ## Ores ✅ (the world-ore system, `tools/data/vanilla_ores.py`, `WorldOres`)
 Vanilla drops, fortune/silk touch/explosion decay, vanilla XP and tool tiers, textures from each host stone
-(`generate_textures_ores.py`), creative tab Nyx (`WorldOres.ownTab`: a Stage 6 star's ores go to its own tab). Orbit: none.
+(`generate_textures_ores.py`), creative tab Nyx (`WorldOres.tab` returns `nyx` for the Nyx host stones; WorldOres lists each ore beside its host). Orbit: none.
 
 | world | ore (block = item = feature) | host | vein × count, heights | measured (runNyxCheck, 81 chunks, every block) |
 |---|---|---|---|---|
@@ -147,7 +147,7 @@ cryo plant rules, deep-cold line + geothermal pool, creature spawn rules, statio
 
 ## Merge notes (shared files touched, each in a marked block)
 `Planets` (keys, entries, ALL, climb/descent/moon cases), `Starhaven` (one init line), `StarhavenClient` (one line),
-`WorldOres` (6 ores + `ownTab`), `vanilla_ores.py` (Nyx block + `NYX`), `Research` (3 entries), `FabricatorRecipes`
+`WorldOres` (6 ores; `tab()` + the `nyx` tab name), `vanilla_ores.py` (Nyx block + `NYX`), `Research` (3 entries), `FabricatorRecipes`
 (one line), `Discoveries` (icons + `NyxContent.DISCOVERIES`), `CreatureSpecies.ALL_WORLDS`, `CreatureGoals`
 (territory message/light), `CreatureRenderers`/`CreatureAnimations` (public hooks), `ProcessScreen.EXTRA` (machine
 screens by registration), `EnvironmentGenerator.windDensity`, `SurveyScanner` (Nyx sites), `Hints.ALL`,

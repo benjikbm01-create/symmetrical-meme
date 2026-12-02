@@ -142,7 +142,13 @@ public final class NyxShots implements ClientModInitializer {
 
     /** One scene: where, when (overworld clock), how to find the camera spot, an optional setup, then the shot. */
     private void scene(String name, ResourceKey<Level> dim, long time, Locator where, java.util.function.BiConsumer<ServerLevel, Cam> setup) {
+        // resumable: a scene whose screenshot exists already is skipped (the shared sandbox may kill a long run)
+        if (Files.exists(Path.of("screenshots", "nyx_" + name + ".png"))) return;
         Cam[] cam = new Cam[1];
+        then(5, NyxShots::inWorld, () -> {
+            target = null;                     // until the server has placed the camera (no stale "arrived")
+            targetDim = dim;
+        });
         then(5, NyxShots::inWorld, () -> onServer(p -> {
             ServerLevel l = p.server.getLevel(dim);
             p.server.overworld().setDayTime(time);
@@ -165,7 +171,7 @@ public final class NyxShots implements ClientModInitializer {
             if (setup != null) setup.accept(l, c);
             Starhaven.LOG.info("[nyxshot] {} at {} yaw {} pitch {}", name, c.pos(), c.yaw(), c.pitch());
         }));
-        then(140, () -> arrived() && chunksAround(), () -> {
+        then(220, () -> arrived() && chunksAround(), () -> {
             var pl = Minecraft.getInstance().player;
             pl.setYRot(cam[0].yaw());
             pl.setXRot(cam[0].pitch());
@@ -239,6 +245,25 @@ public final class NyxShots implements ClientModInitializer {
         return null;
     }
 
+    /** Over a lumen-valley lake: 15 blocks above a starwort bed, looking down along the valley floor. */
+    private static Cam valley(ServerLevel l, float pitchUp) {
+        BlockPos w = nearest(l, NyxBlocks.STARWORT, 0, 0, 160, 12);
+        if (w == null) return null;
+        int top = l.getHeight(Heightmap.Types.MOTION_BLOCKING, w.getX(), w.getZ());
+        // look the way the open water runs (the longest stretch of water among four directions)
+        float bestYaw = 0;
+        int bestRun = -1;
+        for (int k = 0; k < 4; k++) {
+            int dx = k == 1 ? 1 : k == 3 ? -1 : 0, dz = k == 0 ? 1 : k == 2 ? -1 : 0, run = 0;
+            while (run < 40 && l.getHeight(Heightmap.Types.MOTION_BLOCKING, w.getX() + dx * run, w.getZ() + dz * run) <= top + 1) run++;
+            if (run > bestRun) {
+                bestRun = run;
+                bestYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            }
+        }
+        return new Cam(new Vec3(w.getX() + 0.5, top + 15, w.getZ() + 0.5), bestYaw, 38 - pitchUp);
+    }
+
     private static void animals(ServerLevel l, Cam c, Species sp, int n, double dist, double up, int display) {
         Vec3 look = Vec3.directionFromRotation(0, c.yaw());
         for (int i = 0; i < n; i++) {
@@ -268,16 +293,13 @@ public final class NyxShots implements ClientModInitializer {
         var G = Planets.GLACIUS_KEY;
         var U = Planets.UMBRA_KEY;
         // ---- Nyx orbit
-        scene("orbit_noctis_below", Planets.NYX_ORBIT_KEY, 6000, l -> new Cam(new Vec3(0.5, 140, 0.5), 0, 35), null);
+        scene("orbit_noctis_below", Planets.NYX_ORBIT_KEY, 6000, l -> new Cam(new Vec3(0.5, 140, 0.5), 215, 25), null);
         scene("orbit_veil", Planets.NYX_ORBIT_KEY, 6000, l -> new Cam(new Vec3(0.5, 140, 0.5), 230, -30), null);
         // ---- Noctis (eternal dusk)
         scene("noctis_landing", N, 6000, l -> surface(l, 0, 0, 3, 200, 8), null);
         scene("noctis_landing_b", N, 6000, l -> surface(l, 6, 6, 3, 40, 5), null);
         scene("noctis_sky", N, 6000, l -> surface(l, 0, 0, 3, 100, -45), null);
-        scene("noctis_lumen_valley", N, 6000, l -> {
-            BlockPos w = nearest(l, NyxBlocks.STARWORT, 0, 0, 160, 12);
-            return w == null ? null : lookAt(w, 14, 9);
-        }, null);
+        scene("noctis_lumen_valley", N, 6000, l -> valley(l, 0f), null);
         scene("noctis_fungal_reach", N, 6000, l -> {
             BlockPos c = nearest(l, NyxBlocks.LUMICAP, 40, -40, 160, 6);
             return c == null ? null : lookAt(c.below(4), 12, 3);
@@ -305,10 +327,7 @@ public final class NyxShots implements ClientModInitializer {
         });
         scene("noctis_gloomstalker_warning", N, 6000, l -> surface(l, -5, 4, 2, 90, 15), (l, c) ->
             animals(l, c, NyxSpecies.GLOOMSTALKER, 1, 4, 0, 90));
-        scene("noctis_nocturne", N, 6000, l -> {
-            BlockPos w = nearest(l, NyxBlocks.STARWORT, 0, 0, 160, 12);
-            return w == null ? null : lookAt(w, 16, 7);
-        }, (l, c) -> animals(l, c, NyxSpecies.NOCTURNE, 1, 12, 4, 0));
+        scene("noctis_nocturne", N, 6000, l -> valley(l, 20f), (l, c) -> animals(l, c, NyxSpecies.NOCTURNE, 1, 10, -6, 0));
         scene("noctis_infrastructure", N, 6000, l -> surface(l, 10, 10, 2, 135, 10), (l, c) -> {
             // a small outpost: lamps, a wind turbine on a mast, a battery
             BlockPos base = BlockPos.containing(c.pos().add(Vec3.directionFromRotation(0, c.yaw()).scale(7)));

@@ -168,6 +168,7 @@ loom {
             client()
             name 'Nyx client screenshots'
             vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1500M'
             programArgs '--quickPlaySingleplayer', 'nyx', '--width', '1280', '--height', '720'
             runDir 'build/nyxclient'
             source sourceSets.gametest

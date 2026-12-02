@@ -48,13 +48,13 @@ def gen_noctis():
         gl, gn = great_circle(rng.uniform(-70, 70), rng.uniform(0, 360), rng.uniform(0, 360), rng.uniform(20, 70))
         keep = rng.random(len(gl)) < 0.9
         plot(valley, gl[keep], gn[keep], 1)
-    lakes = (land < -0.9)
+    lakes = (land < -1.35)
     idx = np.where(valley, 6, idx)
     idx = np.where(lakes, 5, idx)
     save_idx('px_noctis.png', idx, NOC)
     # night map: the valleys and lakes glow (fringe dimmer), scattered glow of the fungal reaches
     fung = dmask(clamp01((fbm(sph.p, 4.0, 2, seed=6103) - 0.9) * 1.5))
-    glow = np.where(valley, 1.0, np.where(lakes, 0.8, np.where(fung, 0.45, 0.0))).astype(np.float32)
+    glow = np.where(valley, 0.9, np.where(lakes, 0.55, np.where(fung, 0.3, 0.0))).astype(np.float32)
     nidx = np.where(valley & np.roll(valley, 1, 1), 8, np.where(valley | lakes, 7, 6))
     save_idx('px_noctis_night.png', nidx, NOC, alpha=glow)
 
