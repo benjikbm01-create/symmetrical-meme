@@ -184,6 +184,27 @@ loom {
             runDir 'build/nyxcheck'
             source sourceSets.gametest
         }
+        // Stage 6H: the deep-space places generated for real on a dedicated server (fresh world in build/deepspacecheck,
+        // port 25800): every site block-checked against its plan, loot tables, scenery, the anomalies cycling, MSPT
+        deepSpaceCheck {
+            server()
+            name 'Deep space world check (fresh world in build/deepspacecheck)'
+            vmArg '-Dstarhaven.deepspacecheck=true'
+            vmArg '-Xmx1300M'
+            runDir 'build/deepspacecheck'
+            source sourceSets.gametest
+        }
+        // Stage 6H: real client screenshots of the deep-space places (marker deepspace-shots; world copied from
+        // build/deepspacecheck to build/deepspaceclient/saves/deepspace)
+        deepspaceClientshots {
+            client()
+            name 'Deep space client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'deepspace', '--width', '1280', '--height', '720'
+            runDir 'build/deepspaceclient'
+            source sourceSets.gametest
+        }
         // Stage 6G: real client screenshots of the Nyx worlds (marker nyx-shots; world copied from build/nyxcheck)
         nyxClientshots {
             client()

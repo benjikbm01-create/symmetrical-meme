@@ -138,7 +138,7 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         check(Planets.fuelCost(Planets.NYX_ORBIT, DeepSpacePlaces.EREBUS) > 0 && !Planets.interstellar(Planets.NYX_ORBIT, DeepSpacePlaces.EREBUS),
             "Erebus is a hop from Nyx orbit");
         int belt = Planets.fuelCost(Planets.SATURN_ORBIT, DeepSpacePlaces.DERELICT_FIELD);
-        check(belt > 2000 && belt < 4000, "Saturn orbit to the outer belt: " + belt + " base fuel");
+        check(belt > 900 && belt < 2000, "Saturn orbit to the outer belt: " + belt + " base fuel");
         check(Travel.ticks(Planets.SATURN_ORBIT, DeepSpacePlaces.DERELICT_FIELD) > 20 * 60 * 4, "a long journey out to the belt");
         h.succeed();
     }

@@ -43,9 +43,9 @@ public final class DeepSpacePlaces {
 
     // Orbit places: zero gravity, never breathable. "au" for the outer belt is its distance from the Sun; inside another
     // star's system it is the place's distance from that star (only used for in-system distances).
-    /** The Outer Belt Graveyard: 32 au out, where an old gravitational eddy gathered two lost ships. Dim sunlight. */
+    /** The Outer Belt Graveyard: 11 au out, beyond Saturn, where an old gravitational eddy gathered two lost ships. Dim sunlight. */
     public static final Planet DERELICT_FIELD = new Planet("derelict_field", "morrow", true, DERELICT_FIELD_KEY, false, 0.0, 6,
-        0x8C93A0, OUTER_BELT, 32.0, EnumSet.of(Planet.Hazard.DARK));
+        0x8C93A0, OUTER_BELT, 11.0, EnumSet.of(Planet.Hazard.DARK));
     /** Threshold Station: an abandoned research station above Tarrow, Halcyon's outermost giant. */
     public static final Planet ABANDONED_STATION = new Planet("abandoned_station", "tarrow", true, ABANDONED_STATION_KEY, false, 0.0, 45,
         0x9FB4B8, "halcyon", 3.4, EnumSet.of(Planet.Hazard.RADIATION));

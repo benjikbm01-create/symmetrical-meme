@@ -27,7 +27,7 @@ def write(path, obj):
 
 PLACES = {
     'derelict_field': ('Outer Belt Graveyard',
-                       'Thirty-two astronomical units out, beyond Saturn, a knot of bent space has gathered two lost ships: '
+                       'Eleven astronomical units out, beyond Saturn, a knot of bent space has gathered two lost ships: '
                        'the freighter Brightwater and the survey ship Lantern. The Sun is only a bright star here. Salvage, '
                        'flight recorders and a gravitational anomaly. Found by a Deep-Space Observatory survey.'),
     'abandoned_station': ('Threshold Station',
@@ -288,7 +288,7 @@ CHAPTERS = {
         'Radiation Shielding for the station, power for the machines. Near a site your suit tether holds, as near a station.',
         'Log terminals in the wrecks and stations tell what happened — reading them is never required.']),
     'place_derelict_field': ('Outer Belt Graveyard', [
-        'Where: the Sun\'s outer belt, 32 au out (an interplanetary journey from Saturn). Dim sunlight, the dark dwarf world '
+        'Where: the Sun\'s outer belt, 11 au out (an interplanetary journey from Saturn). Dim sunlight, the dark dwarf world '
         'Morrow below.',
         'What: the bulk freighter Brightwater (bridge, crew deck, two cargo holds — one torn open — engineering) and the survey '
         'ship Lantern (sensor dome, labs; its stern broke off and drifts nearby). Ice and rock drift between them.',
