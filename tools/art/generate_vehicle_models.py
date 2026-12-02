@@ -564,7 +564,8 @@ def build_rover():
     B = 'body'
     # --- cab: hollow pressurised cockpit; the seated eye at y 26.3 is 8 texels over the sill
     build_cockpit(s, floor=(5, 8), sill=18, roof=(33, 35), half=11, wall=2, z_front=-30, z_back=-6,
-                  seat=(0, 10, -14), dash=(-28, -23, 14), windshield_top_z=-23, roof_front=-25)
+                  seat=(0, 10, -14), dash=(-28, -23, 14), windshield_top_z=-23, roof_front=-25,
+                  low_console=True, console_w=3, screen_setback=1)
     CABINS['rover'] = dict(sill=18, hatch_top=29, lamp_y=24)
     for side in (1, -1):
         s.box(B, 'c_pillar', (9 if side > 0 else -11, 18, -7), (2, 15, 1), 'hull')
@@ -833,7 +834,8 @@ def build_exosuit():
     T = 'torso'
     # --- pod: hollow cockpit; eye at y 34.3, seven texels above the sill, a raked canopy in front
     build_cockpit(s, floor=(13, 16), sill=27, roof=(41, 43), half=10, wall=2, z_front=-16, z_back=5,
-                  seat=(0, 18, -1), dash=(-14, -9, 24), windshield_top_z=-9, roof_front=-10)
+                  seat=(0, 18, -1), dash=(-14, -9, 24), windshield_top_z=-9, roof_front=-10,
+                  low_console=True, console_w=2, screen_setback=2)
     CABINS['exosuit'] = dict(sill=27, hatch_top=37, lamp_y=31)
     for side in (1, -1):
         s.box(T, 'c_pillar', (8 if side > 0 else -10, 27, 4), (2, 14, 1), 'hull')
@@ -1006,22 +1008,25 @@ def build_submarine():
     CABINS['submarine'] = SUB_CABIN
     build_bubble(s)
     # --- cabin shell under the bubble: floor slab, low side walls up to the sill, chin, rear bulkhead
-    s.box(B, 'cabin_floor', (-SUB_X, 2, -31), (2 * SUB_X, f1 - 2, 17), 'cabin', ext='belly')
+    # (the chin's back face stands at z -32, a texel ahead of the seated pilot's boots; see check_occupants)
+    s.box(B, 'cabin_floor', (-SUB_X, 2, -32), (2 * SUB_X, f1 - 2, 18), 'cabin', ext='belly')
     for side in (1, -1):
-        s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -31), (2, SUB_SILL - f1, 16), 'cabin', ext='hull')
-    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 6), 'cabin', ext='nose')
+        s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -32), (2, SUB_SILL - f1, 17), 'cabin', ext='hull')
+    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 5), 'cabin', ext='nose')
     s.box(B, 'bulkhead', (-SUB_X, f1, SUB_BACK - 1), (2 * SUB_X, SUB_SILL - f1, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-10, SUB_SILL, SUB_BACK - 1), (20, 16, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-7.5, 25, SUB_BACK - 1), (15, 2, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-5.5, 27, SUB_BACK - 1), (11, 2, 1), 'cabin', ext='hull')
-    # --- cockpit furniture: seat, low dashboard on the chin with tilted displays, side consoles
-    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat')
-    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat')
-    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat')
-    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 4), 'dash')
-    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -31), rot=(35, 0, 0))
-    s.box(B, 'side_console', (-9, f1, sz - 8), (3, 5, 8), 'console')
-    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 6, 5), 'o2rack')
+    # --- cockpit furniture: seat, low dashboard on the chin with tilted displays, side consoles. The seat is the
+    # pilot's own (occ=0: the seated legs rest in the cushion); the console and the O2 rack stay under the resting
+    # forearms (4 texels high) and the console ends ahead of the splayed knees (check_occupants)
+    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat', occ=0)
+    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat', occ=0)
+    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat', occ=0)
+    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 3), 'dash')
+    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -32), rot=(35, 0, 0))
+    s.box(B, 'side_console', (-9, f1, sz - 7), (3, 4, 7), 'console')
+    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 4, 5), 'o2rack')
     # --- hull: a white teardrop behind the collar (narrower than the ring), stepped down toward the tail
     s.box(B, 'hull', (-10, 5, -13), (20, 19, 27), 'hull')
     s.box(B, 'hull_low', (-9, 2, SUB_BACK), (18, 3, 28), 'belly')
@@ -1042,7 +1047,7 @@ def build_submarine():
     s.box(B, 'sonar_base', (-4, 1, -33), (8, 1, 6), 'sonar')
     s.box(B, 'sonar_dome', (-3, 0, -32), (6, 1, 4), 'sonar')
     # --- sample arm folded on the starboard cheek (fixed): shoulder drum, upper arm, forearm, two-finger claw
-    arm = s.frame(body, 'sample_arm', pivot=(-11.5, 5.5, -33), rot=(0, 0, 0))
+    arm = s.frame(body, 'sample_arm', pivot=(-12, 5.5, -33), rot=(0, 0, 0))   # drum against the wall's outer face
     s.box(arm, 'arm_shoulder', (-1, -1.5, -1.5), (2, 3, 3), 'joint')
     s.box(arm, 'arm_upper', (-1.5, -1, -6), (2, 2, 5), 'armor')
     s.box(arm, 'arm_elbow', (-2, -2.5, -7.5), (3, 3, 2), 'joint')
@@ -1881,8 +1886,8 @@ def main():
         out = preview(v, tex, emiss, POSES[v.key])
         print(f'{v.key}: {len(v.cubes())} boxes, atlas {v.tex_w}x{v.tex_h}, preview {os.path.relpath(out, ROOT)}')
         print(f'  {check_cockpit(v)}')
-        # the seated driver's whole body (0.5.1): reported, not yet enforced for the planetary vehicles
-        print(f'  {gst.check_occupants(v, strict=False)}')
+        # the seated driver's whole body (head, torso, arms, legs) clear of everything but their own seat
+        print(f'  {gst.check_occupants(v)}')
         for w in visible_warnings(v):
             print(f'  z-fight: {w}')
     for v, _ in built:

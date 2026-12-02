@@ -299,6 +299,17 @@ loom {
             runDir 'build/kestrelshots'
             source sourceSets.gametest
         }
+        // 0.6: a seated driver in the rover, exosuit and submersible, third person (own run dir build/vehicleshots with a
+        // "vehicle-seat-shots" marker and any world as saves/vehicles; the plan builds its own pad and pool)
+        vehicleShots {
+            client()
+            name 'Vehicle seat screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'vehicles', '--width', '1280', '--height', '720'
+            runDir 'build/vehicleshots'
+            source sourceSets.gametest
+        }
     }
 }
 

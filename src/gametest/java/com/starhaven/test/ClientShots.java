@@ -90,6 +90,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("kestrel-shots"))) planKestrelShots();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("vehicle-seat-shots"))) planVehicleSeatShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("transit-shots"))) planTransitShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("dock-landing"))) planDockLanding();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
@@ -1833,6 +1834,101 @@ public final class ClientShots implements ClientModInitializer {
         then(20, inWorld, () -> shot("kc_kestrel_transit_passenger_fp"));
         then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(70, 15); });
         then(20, inWorld, () -> shot("kc_kestrel_transit_passenger_3p"));
+        then(10, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * 0.6 vehicle cabins (marker {@code vehicle-seat-shots}): the camera player, suited, drives the Pathfinder Rover,
+     * the Strider Exosuit and the Selkie Submersible (once parked on the pad, once submerged in a pool) and is shot in
+     * third person from behind, the side, the front quarter and the front, plus a first-person look down at the legs:
+     * the seated body must stay clear of the dash screens, side console, O2 rack and chin (check_occupants). Runs on
+     * any world (it builds its own pad at 7000, 7000).
+     */
+    private void planVehicleSeatShots() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        int X = 7000, Z = 7000;
+        int[] y0 = new int[1];
+        net.minecraft.world.entity.Entity[] rides = new net.minecraft.world.entity.Entity[4];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.setDayTime(5000);
+            l.setWeatherParameters(20000, 0, false, false);
+            for (int cx = -2; cx <= 4; cx++) for (int cz = -2; cz <= 2; cz++) l.getChunk((X >> 4) + cx, (Z >> 4) + cz);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 1;
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            for (int dx = -10; dx <= 46; dx++) for (int dz = -12; dz <= 12; dz++) {
+                var floor = Math.floorMod(dx + dz, 7) == 0 ? net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE
+                    : net.minecraft.world.level.block.Blocks.SMOOTH_STONE;
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), floor.defaultBlockState(), 2);
+                for (int dy = 0; dy < 20; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), air, 2);
+            }
+            // a clear pool for the submerged Selkie: 13 x 13, 7 deep, glass floor and walls under the pad
+            for (int dx = 28; dx <= 42; dx++) for (int dz = -7; dz <= 7; dz++) for (int dy = -9; dy <= -1; dy++) {
+                boolean wall = dx == 28 || dx == 42 || dz == -7 || dz == 7 || dy == -9;
+                l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), wall ? net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState()
+                    : net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            var rover = com.starhaven.registry.ModEntities.ROVER.create(l);
+            rover.moveTo(X + 0.5, y0[0], Z + 0.5, 0, 0);
+            l.addFreshEntity(rover);
+            rover.setEnergy(rover.capacity() / 2);
+            var exo = com.starhaven.registry.ModEntities.EXOSUIT.create(l);
+            exo.moveTo(X + 10.5, y0[0], Z + 0.5, 0, 0);
+            l.addFreshEntity(exo);
+            exo.setEnergy(exo.capacity() / 2);
+            var dry = com.starhaven.registry.ModEntities.SUBMERSIBLE.create(l);
+            dry.moveTo(X + 20.5, y0[0], Z + 0.5, 0, 0);
+            l.addFreshEntity(dry);
+            dry.setEnergy(dry.capacity() / 2);
+            var wet = com.starhaven.registry.ModEntities.SUBMERSIBLE.create(l);
+            wet.moveTo(X + 35.5, y0[0] - 6, Z + 0.5, 0, 0);
+            l.addFreshEntity(wet);
+            wet.setEnergy(wet.capacity() / 2);
+            rides[0] = rover;
+            rides[1] = exo;
+            rides[2] = dry;
+            rides[3] = wet;
+            target = new int[]{X + 18, Z};
+            targetDim = Level.OVERWORLD;
+            p.teleportTo(l, X + 18.5, y0[0] + 6, Z - 12.5, 0, 20);
+        }));
+        then(80, () -> arrived() && chunksAround(), () -> { gui(false); camera(CameraType.FIRST_PERSON); });
+        then(20, inWorld, () -> shot("vs_00_lineup"));
+        String[] names = {"rover", "exosuit", "submersible_parked", "submersible_submerged"};
+        for (int i = 0; i < rides.length; i++) {
+            int k = i;
+            String n = "vs_" + (i + 1) + "_" + names[i];
+            then(5, inWorld, () -> onServer(p -> { p.stopRiding(); p.startRiding(rides[k], true); }));
+            then(40, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() != null, () -> {
+                var pl = Minecraft.getInstance().player;
+                var v = pl.getVehicle();
+                Starhaven.LOG.info("[clientshot] {}: driver at {} relative to the vehicle, body yaw {} (vehicle {})", n,
+                    pl.position().subtract(v.position()), pl.yBodyRot, v.getYRot());
+                camera(CameraType.THIRD_PERSON_BACK);
+                look(0, 15);
+            });
+            then(20, inWorld, () -> shot(n + "_3p_back"));
+            then(5, inWorld, () -> look(-90, 15));
+            then(20, inWorld, () -> shot(n + "_3p_side_starboard"));
+            then(5, inWorld, () -> look(90, 15));
+            then(20, inWorld, () -> shot(n + "_3p_side_port"));
+            then(5, inWorld, () -> look(-150, 22));
+            then(20, inWorld, () -> shot(n + "_3p_front_quarter"));
+            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_FRONT); look(0, 10); });
+            then(20, inWorld, () -> shot(n + "_3p_front"));
+            then(5, inWorld, () -> { camera(CameraType.FIRST_PERSON); look(0, 60); });
+            then(20, inWorld, () -> shot(n + "_fp_down"));
+        }
+        then(5, inWorld, () -> onServer(p -> p.stopRiding()));
         then(10, inWorld, () -> Minecraft.getInstance().stop());
     }
 
