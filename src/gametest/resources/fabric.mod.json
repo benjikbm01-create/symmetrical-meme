@@ -22,10 +22,12 @@
       "com.starhaven.test.WorldSelfTest",
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
-      "com.starhaven.test.OreWorldCheck"
+      "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.LandRepro"
     ],
     "client": [
-      "com.starhaven.test.ClientShots"
+      "com.starhaven.test.ClientShots",
+      "com.starhaven.test.LandReproClient"
     ]
   },
   "depends": {
