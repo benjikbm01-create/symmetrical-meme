@@ -303,6 +303,8 @@ selection, not saved); every figure is computed on the server with the ship's re
 "Go" selects a destination in Navigation (plots it on the bridge); the pilot launches every leg. No automation.
 
 ## 62. Every seat is generated and checked with a whole seated body; the Kestrel grows inside its pad (0.5.1)
+*(Numbered 52 on the `hotfix/0.5.1` branch, which split off before decisions 52–61 were written; on the main line
+it is 62, and this file is the one consistent sequence 1–71.)*
 A player reported the Kestrel's passenger sitting in the wall. The Kestrel's model had a one-seat cockpit and
 `SkylarkEntity` put passenger 1 a fixed 1.1 blocks behind the pilot: inside the fuselage and the fairing behind the
 bulkhead. Seats are now data for every passenger, as they already were for the Condor: the ship generator writes
@@ -373,3 +375,31 @@ designs built as whole plans and placed chunk by chunk, so ships can be 70-100 b
 anchors. Hazards are blocks with a stated radius and a warning ring wider than it; the black hole's danger is a marked
 wall in space (x 320) with a warning band before it. The lensing of Erebus is a texture (a camera-facing halo) and an
 emissive ring, two small data fields in the sky profile, not a simulation.
+
+## 68. Release audits are tests, not lists (Stage 6J)
+Progression and conservation were audited by GameTests rather than by reading recipes: `ProgressionGameTests` builds a
+fixpoint over the real game data (vanilla survival as the start, the travel rules of `Travel.routeProblem`, world blocks
+from the dimensions' own generators and features, drops with real tools, loot tables rolled, vanilla and Fabricator
+recipes, research, scanner discoveries, shipyard, Flagship Yard, capstones, observatory surveys, projects, machine
+products) and fails on any survival item without a source and on any circular step (the Odyssey and every new star's
+route must come from Sol and Halcyon alone). Blocks that only Java features place are listed with their world-check
+evidence. The id contract is generated from the registries (`registryIdsAreListed` + `tools/check/check_ids.py`, which
+also proves no id of 0.1.0 … 0.5.1 disappeared). A hand list would drift; a test does not.
+
+## 69. Natural fixtures are not survival items
+Hydrothermal vents, geyser vents and Ferrus lodes keep their block items (creative building, old ids) but mining one
+yields its rock or ore, never the fixture: the machines that need them (Vent Generator, Geyser Tap, Deep Drill) must be
+built where the world provides them. Carrying a vent home would undo each world's reason to build there
+(`PLANETARY_PURPOSES.md`). The Odyssey's protected structure blocks are likewise creative-only.
+
+## 70. Richer, not unlimited: Infernum's diamonds stay inside the world-ore rarity guard
+The release ore check (`runOreCheck`, every world generated for real) found Infernum's diamond ore at 16.6 blocks per
+chunk, beyond the guard of 12 per chunk that keeps diamonds and emeralds rare on every Starhaven world. Infernum keeps
+its purpose as the richest diamond world (8.4 per chunk after the fix, Umbra 6.2, the asteroid belt 0.9, vanilla about
+4) with 3 vein attempts a chunk instead of 6. Infernum is new in 0.6.0, so no existing world has the old density.
+
+## 71. Every dimension has its own shader profile
+The 0.6.0 shader ZIP was packed before the Elysian, Obsidian, Nyx and deep-space places were merged, so those 17
+dimensions fell back to the Overworld profile (Overworld haze and light in vacuum). The packager's lint (every Starhaven
+dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
+light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).

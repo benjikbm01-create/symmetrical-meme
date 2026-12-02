@@ -10,37 +10,45 @@ the same Starhaven version (the client and server exchange Starhaven packets and
 | Java | 21 (Temurin or any OpenJDK 21) |
 | Fabric Loader | 0.16.x or newer (developed and tested on 0.19.2) |
 | Fabric API | 0.116.x for 1.21.1 (tested: 0.116.18+1.21.1) |
-| Starhaven | `release/starhaven-0.5.0-stage5.jar` (this release) |
+| Starhaven | `release/starhaven-0.6.0-stage6.jar` (this release; 0.5.1 and 0.5.0 are kept in `release/` for rollback) |
 
 Optional on clients only: Sodium (tested 0.8.x), Iris (tested 1.8.x) and the Starhaven Shaders pack
-(`release/StarhavenShaders-0.5.0-stage5.zip`, see `docs/SHADERS.md`). Do not put client-only mods in the server's
+(`release/StarhavenShaders-0.6.0-stage6.zip`, see `docs/SHADERS.md`). Do not put client-only mods in the server's
 `mods/` folder.
 
 ## Install
 1. Download the Fabric server launcher for 1.21.1 from fabricmc.net (or run the installer with `server -downloadMinecraft`).
 2. Start it once to create the folders, accept `eula.txt`.
-3. Put `fabric-api-0.116.x+1.21.1.jar` and `starhaven-0.5.0-stage5.jar` into `mods/`.
+3. Put `fabric-api-0.116.x+1.21.1.jar` and `starhaven-0.6.0-stage6.jar` into `mods/`.
 4. Start: `java -Xms4G -Xmx8G -jar fabric-server-launch.jar nogui`.
 
 On first start Starhaven writes `config/starhaven.properties` (oxygen balance: suit tiers, tanks, vehicle and ship
 reservoirs, generator rate, storage tank sizes, refill rates; Stage 5: `travel.time_percent` (journey length, 100 =
-the real 20 s … 20 min), `capstone.time_percent`, `oxygen.habitat.breathable_percent` (30), `client.overworld_sky`). Edit and restart to change them; clients receive the
+the real 20 s … 20 min), `capstone.time_percent`, `oxygen.habitat.breathable_percent` (30), `client.overworld_sky`; Stage 6:
+`oxygen.ship.odyssey` (86,400) and `odyssey.build_seconds` (1,200)). Edit and restart to change them; clients receive the
 server's values when they join, so their HUD and tooltips always match.
 
 ## Memory and performance
-- Starhaven adds 19 places (Earth orbit, the Moon and its orbit, Mars and its orbit, Mercury, Venus, the asteroid
-  belt, Jupiter orbit, Europa, Saturn orbit, Titan, Enceladus; Stage 5: Halcyon orbit, Viridia, Neridia, Aetheris,
-  Vulkar) plus `vessel_interiors` (Wayfarer interiors and the transit lane ships cross during journeys). A dimension only uses memory and CPU while a player
-  (or a ship's short arrival ticket) keeps chunks loaded there; nothing is loaded permanently.
-- Machines, habitats and vessels pause when their chunks unload (no offline production).
+- Starhaven adds 36 places: Earth orbit, the Moon and its orbit, Mars and its orbit, Mercury, Venus, the asteroid belt,
+  Jupiter orbit, Europa, Saturn orbit, Titan, Enceladus; Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar (Stage 5);
+  the Elysian, Obsidian and Nyx systems (an orbit and three worlds each) and five deep-space places (Stage 6); plus
+  `vessel_interiors` (Wayfarer and Odyssey interiors, the transit lane). A dimension only uses memory and CPU while a
+  player (or a ship's short arrival ticket) keeps chunks loaded there; nothing is loaded permanently. A dimension that
+  nobody has visited is not created on disk.
+- Machines, habitats and vessels pause when their chunks unload (no offline production). An Odyssey's journey, reactor
+  and life support run only while someone is aboard and online.
 - Recommended heap: **4 GB** for 1–4 players, **6–8 GB** for 5–15 players exploring different worlds at once,
   **10 GB** if you pregenerate large areas or host 20+ players.
-- Measured on 4 cores (`docs/TESTING.md`):
-  - Terrain generation: 10–57 ms per chunk on every Starhaven world (Mars 40). Vanilla's Overworld on the same
-    machine: about 50.
-  - Heap: 0.6–1.8 GB while one player's worth of areas generated across all destinations.
-  - Start-up: about 3 s.
-  - The figures for many players are an estimate, not a measurement.
+- Measured on 4 cores (`docs/TESTING.md`, Stage 6 release; production server, `-Xmx4G`, two production clients on the
+  same machine, so these are pessimistic):
+  - Two players aboard an Odyssey in transit (reactor, life support, electrolyser, a shuttle docked): mean 6.9 ms a
+    tick (P95 9.3 ms), 0.4 GB heap used, 1.6 GB process.
+  - One player aboard, one generating new terrain on Noctis, small areas force-loaded in three more worlds: mean
+    9.5–9.8 ms (P95 18 ms), 0.6–0.7 GB heap used, 1.8–1.9 GB process.
+  - Nobody online: 1.5 ms. Start-up 2.5–4.2 s.
+  - Terrain generation: 10–57 ms per chunk on the Stage 4–5 worlds (Mars 40; vanilla's Overworld about 50); Stage 6
+    worlds 18–45 ms per chunk; deep-space sites 6–35 ms per chunk.
+  - Several players spread over many dimensions for a long session: not measured (estimate only).
 - Use `view-distance=10` and `simulation-distance=8` (or lower) for larger groups; new worlds generate more chunks than
   Earth because players spread across many planets.
 
@@ -55,11 +63,19 @@ origin, so a radius of 500 already covers the first expedition.
 ## Backups
 Stop the server (or run `save-off` then `save-all flush`) and copy the **whole world folder** — Starhaven keeps data in
 several places that must stay together:
-- `world/data/starhaven_world.dat` (versions that opened the world), `starhaven_space.dat` (stations, docks, vessels),
+- `world/data/starhaven_world.dat` (versions that opened the world), `starhaven_space.dat` (stations, docks, vessels:
+  Wayfarers and Odysseys with their fuel, battery, air, water, roles and berths), `starhaven_infra.dat` (Stage 6 hubs),
 - `world/dimensions/starhaven/*/data/starhaven_habitats.dat` (habitats per dimension),
 - the dimensions themselves under `world/dimensions/starhaven/`,
 - player data (`world/playerdata`, Starhaven's attachments live inside it).
 Keep at least the backup taken right before every Starhaven update.
+
+**For maintainers — the test copies used for migration tests** (never test on the only copy): Stage 4 world
+`build/selftest-prev-0917` and `build/stage4-world-copy-prod` (main checkout); Stage 5 (0.5.0) worlds `build/selftest/world`
+(end of phases 1–6), `build/selftest7/world` (grand tour, Wayfarer, Halcyon) and `build/selftest-final-prev-160815`
+(main checkout); a 0.5.1 world in the hotfix worktree's `build/selftest7h/world`. The 6J release tested copies of the
+three Stage 5 / 0.5.1 worlds (`docs/TESTING.md`); pristine copies of their Starhaven data are in the 6J worktree's
+`build/migr-originals/{A,B,C}` for `tools/check/world_summary.py` comparisons.
 
 ## Updating Starhaven
 1. **Back up first** (above). Keep that copy until you are sure the update is good.
@@ -69,6 +85,24 @@ Keep at least the backup taken right before every Starhaven update.
    `[migrate] ship … v0 -> v4: cabin reservoir initialised to 1800 O2`.
 4. Each world records which Starhaven versions opened it (`starhaven_world.dat`); older data upgrades as it loads,
    once — chunks and players nobody visits keep their old data until they are next loaded, and convert then.
+
+### What the 0.6.0 (Stage 6) update changes in existing worlds (from 0.5.0 or 0.5.1)
+Nothing is converted: no saved data changed meaning, the data version stays **4**, so there are **no `[migrate]`
+lines**; the world's history gains `0.6.0-stage6 (data 4)`. Tested on copies of a 0.5.0 survival world, a 0.5.0
+grand-tour world (Wayfarer, Halcyon) and a 0.5.1 world, on a dev server and on a production server with production
+clients (`docs/TESTING.md`, Stage 6 release). What players notice:
+- 17 new places (the Elysian, Obsidian and Nyx systems, five deep-space places) are created on first visit; existing
+  dimensions, terrain, sites, ships (the Wayfarer and its interior), docks, stations, habitats, research, inventories
+  and reservoirs are untouched. New stars appear in navigation once a pilot knows their route (a Deep-Space Observatory
+  survey); deep-space places once surveyed.
+- A broken **Battery Bank** now keeps its charge in the item (it was lost before); existing banks are unchanged.
+- Ships keep their upgrades; the new Fusion Drive and Fold Drive Mk II are new items, the old drives work as before.
+- Server owners: the Odyssey's `oxygen.ship.odyssey` and `odyssey.build_seconds` are new config keys (defaults written).
+
+**Do not open a world saved by 0.6.0 with 0.5.x again.** The data version is the same (4), so 0.5.x shows no warning
+box, but it does not know the Stage 6 blocks, items, entities and dimensions (tested on a copy: 0.5.1 starts and logs
+`Failed to decode value … starhaven:<place>` for the 17 Stage 6 dimensions); their content would be dropped from every
+chunk and inventory it loads. Keep the backup made before updating and roll back with it (below).
 
 ### What the 0.5.0 (Stage 5) update changes in existing worlds
 Nothing is converted: no saved data changed meaning (the data version stays 4, so there are no `[migrate]` lines),
@@ -100,7 +134,9 @@ Players should build a Distributor and a Refill Station in their bases soon afte
 ## Rollback
 Starhaven never lowers a world's recorded data version. If a world was opened by a **newer** Starhaven and you start an
 older one, the log shows a large error box telling you to restore your backup — downgrading is not supported and
-can lose data (for example oxygen counted in the new units would be read as old ticks). To roll back:
+can lose data (for example oxygen counted in the new units would be read as old ticks). 0.6.0 → 0.5.x shows **no** box
+(both write data version 4), yet 0.5.x drops everything of Stage 6 it meets — roll back only with the backup. To roll
+back:
 1. Stop the server.
 2. Replace the world folder with the backup you made before updating.
 3. Put the old Starhaven JAR back in `mods/`.

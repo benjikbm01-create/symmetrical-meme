@@ -1,5 +1,172 @@
 # Testing
 
+## Stage 6 (0.6.0-stage6) — The Deep Space Update, release testing (6J), 2026-12-02
+Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb), no sound device; the other workstreams had finished, so the
+machine was quiet for the GameTests (load average about 1) and shared only with this round's own parallel runs (load
+3–10). Branch `claude/bold-maxwell-qebtye` at 3c382ba plus this round's commits. Three kinds of evidence, kept apart:
+**automated** (GameTests; dev dedicated-server self-tests and world checks with fake players), **real production runs**
+(the release JAR on a plain Fabric server, production clients driven by console commands and synthesized keyboard
+input), **real-client screenshots**. Nothing here was played by a person.
+
+### GameTests — `./gradlew runGametest`
+- At the start of the round: **187/187** (load average 1.1). `stage3gametests.marsregionsandterrain` passed at
+  **6.18 ms per chunk** (limit 15; it had failed only under 3–5 parallel builds, 18–25 ms).
+- Added this round: `progressiongametests.everysurvivalitemisobtainable`, `progressiongametests.registryidsarelisted`,
+  `conservationgametests.storagekeepsexactlywhatitheldwhenbroken`. Final run on the release code: **190/190**, twice
+  in a row (Mars terrain 3.9 ms per chunk). One earlier run of the 190 had `halcyongametests.aliencropsgrowontraysandsoil`
+  fail ("the sunpod grew on the tray: age 0"; it had also failed once in the Odyssey merge round): the test ticked the
+  crop right after placing it, while the asynchronous light engine could still report the new blocks as dark. The test
+  was fixed (it waits one second for the light), not the game.
+
+### Survival self-tests on fresh worlds (dev dedicated server; `travel.time_percent=20`)
+| Run | Result |
+|---|---|
+| Phases 1–6 (`build/selftest`, chained) | **149/149** (41, 8, 43, 8, 44, 5) |
+| Phase 7, grand tour + road to Halcyon (`build/selftest7`) | **105/105** (19 min) |
+| Phase 7h, road to Halcyon alone (`build/selftest7h`, `capstone.time_percent=5`) | **16/16** |
+| Phase 8, Odyssey expedition loop, two players (`build/selftest8`, port 25715) | **35/35** (interior built in 120 ticks; server tick while building mean 3.27 ms, p95 11.4, max 31.5) |
+| Phase 8b, the same world after a restart | **4/4** (journey resumed where it stopped, fuel not charged again) |
+| Phase 8 again (`build/selftest8mp`, for the multiplayer world below) | **35/35** |
+All 15 dev-server stops saved within 1–8 s (the old "shutdown spin" was not seen).
+
+### World checks (dev dedicated server, fresh worlds)
+| Check | Result |
+|---|---|
+| `runElysianCheck` | **148 PASS, 0 FAIL** (wildlife within 128 blocks: Zephyria 24, Aurora 12 by day / 30 at night, Pelagia 42) |
+| `runObsidianCheck` | **188 PASS, 0 FAIL** (twice: before and after the Infernum fix; Ferrus 26, Tempest in a storm 21, Infernum 21 animals; 11×11 chunks in 2.2–5.5 s per world) |
+| `runNyxCheck` | **227 PASS, 0 FAIL** (Noctis 26, Glacius 28, Umbra 15 animals; a real gravity well) |
+| `runDeepSpaceCheck` | **55 PASS, 0 FAIL** (every site block-compared with its plan; anomalies cycled) |
+| `runInfraCheck` | **23 PASS, 0 FAIL** (a real Odyssey moored at a hub and serviced; fusion; a project) |
+| `runOreCheck` | first run: the server watchdog killed it (one 60-s tick generating 30 worlds; its run dir still had the Stage 5 `max-tick-time=60000`, every other check runs with `-1`) → fixed in the run config; second run **110/111**: `infernum_diamond_ore stays rare: 1347 in 81 chunks` (16.6 per chunk, the guard is 12) → **fixed** (3 vein attempts instead of 6, DECISIONS 70); third run **111/111** (Infernum 8.4 per chunk) |
+| `runHalcyonCheck` | **23 PASS, 0 FAIL** |
+
+### Progression audit (§115, §140) — `ProgressionGameTests` ✅
+A fixpoint over the real game data (DECISIONS 68): **475 survival items, 0 unobtainable**; 921 rules (271 world blocks
+with their real drops, 40 chest loot tables rolled 200 times, 128 vanilla recipes, 221 Fabricator blueprints, 41
+research, the scanner discoveries, shipyard, Flagship Yard stages, capstones, 8 observatory surveys, 4 projects, 15
+machine products), 16 rounds. Every place, every research, every star route, every deep-space survey and every project
+is reached; the Odyssey in round 12, Erebus in round 14. With every Stage 6 place removed the Odyssey, the Flagship
+Yard, the observatory, the Fusion Drive, the three routes and the first deep-space survey are still reached: **no
+circular progression**. Not survival items by design (8): the retired Recovery Beacon, the Odyssey's four protected
+structure blocks, hydrothermal and geyser vents and Ferrus lodes (DECISIONS 69). The first runs found nothing missing
+in the game itself; they found gaps in the audit's own model (Java-placed plants, machine products), each closed with
+its source. Report: `build/gametest/progression-report.txt`.
+
+### Resource conservation audit ✅
+| Situation | Fuel | Oxygen | Energy | Water | Cargo | Covered by |
+|---|---|---|---|---|---|---|
+| Boarding / living aboard (Wayfarer, Odyssey) | — | breathed 1/s per person, only while powered | life support 60 + 20/person | electrolysis water counted as the O₂ it holds | — | `odysseyConservation`, phase 8 ("both walk the decks"), 7h |
+| Exiting (hatch, spacewalk) | — | suit only, no refill outside | — | — | — | Stage 4 `oxygenSuitThenTanksThenRefill`, phase 1 |
+| Docking / bay service / hub service | moved ship→craft exactly | moved exactly | grid only | — | — | `odysseyConservation`, `hubServicesOnlyFromTheStationsTanksAndGrid`, phase 8 |
+| Undocking / unloading | craft fuel back to the ship's tanks first | — | — | — | 17/17 items | phase 8 |
+| Travel | charged once at departure | drawn while aboard | drive charges from the battery | — | travels with the cell | `driveChargeLeavesTheBatteryConserved`, phase 8/8b, multiplayer run below |
+| Restart | kept | kept | kept | kept | kept | phases 2, 4, 6, 8b, `shuttleJourneySurvivesReload`, `fusionReactorStateSurvivesSaving` |
+| Destruction | shuttles and vehicles cannot be destroyed (no loss); packing keeps battery/fuel/cargo | storage tanks keep exactly | batteries **and now battery banks** keep exactly | — | yard/projects give everything back | **new** `storageKeepsExactlyWhatItHeldWhenBroken`, `roverChargingPackingPersistence`, `abandonedOrBrokenProjectsGiveEverythingBack`, `flagshipYardDeliveryAtomic` |
+**Bug found and fixed**: a broken **Battery Bank** dropped an empty item: its loot table never copied the stored energy
+(since Stage 3; the generator's comment said it should). The new test failed on the old table ("battery_bank placed
+again holds 0, it held 120000") and passes on the fixed one.
+
+### Id contract
+`registryIdsAreListed` + `tools/check/check_ids.py` against every release JAR 0.1.0 … 0.5.1: **every id ever shipped
+is still registered**; new since 0.5.1: 186 blocks, 219 items (56 not block items), 24 entities, 60 sounds, 17
+dimensions. `check_lang.py`: 0 missing translation keys.
+
+### Migration (copies only; the originals stay in the main checkout and the hotfix worktree)
+| Copy | Run | Result |
+|---|---|---|
+| A: the 0.5.0 release world at the end of phases 1–6 (`build/selftest/world`) | dev server: phase 6 checks, then `migr6` | **5/5** and **7/7**; history `0.5.0-stage5 (data 4)`, `0.6.0-stage6 (data 4)`; 0 `[migrate]` lines; Wayfarer "Nautilus" (2,960 fuel, 10,800 O₂, 60,000 E, interior built), 2 stations, 4 docks, the pilot's 28 discoveries and 19 inventory stacks unchanged (`world_summary.py` before/after: only the history and the 3 routes the check taught changed) |
+| B: the 0.5.1 hotfix world (road to Halcyon, `selftest7h`, history `0.5.1-stage5`) | dev server `migr6` | first run 6/7: the harness asked for more than 10 discoveries, this pilot has 3 (a harness assumption, not a loss: before/after identical) → threshold fixed → **7/7** |
+| C: the 0.5.0 grand-tour world (Wayfarer "Long Reach" at Earth, Halcyon visited) | **production server** (`release` JAR + Fabric API 0.116.18, loader 0.16.14, `nogui`) | started in 4.2 s, **0 `[migrate]` lines, 0 errors**; a production client joined (Pilot1) and was put aboard the old Wayfarer: the cabin, its HUD ("Long Reach · Earth · landed", vessel air 2:48:26) — `docs/screenshots/stage6_final/prod_migrated_05_wayfarer_interior.jpg`; stop saved all 36 dimensions; restarted in 2.6 s and stopped cleanly |
+In A and B every one of the 17 Stage 6 places was created and its origin chunk generated on first use (115–1,518 ms for
+the first chunk, the noise setup included); with a Wayfarer + Interstellar Drive at Saturn orbit, each new star's
+worlds were listed with "needs the route" and became ready once the pilot learned it; deep space stayed hidden.
+**Downgrade** (a copy of a 0.6.0 world opened by `starhaven-0.5.1-stage5.jar` on the production server): it starts
+without any warning box (same data version), logs `Failed to decode value` for the 17 Stage 6 dimensions and would
+drop their content — `SERVER_GUIDE.md` now says plainly not to do this and to restore the backup instead.
+
+### Production dedicated server and two production clients (multiplayer) — real runs, driven by scripts
+World: a copy of a fresh phase-8 world (the Odyssey "Aurora" commissioned through the Flagship Yard, Kestrel "Scout"
+docked in bay 1, the Odyssey on a journey lunar orbit → Earth orbit). Test setup, edited in the save before starting
+(reported): the journey stretched from 240 to 6,000 ticks, the ship's air and battery topped up to 40,000 O₂ and
+300,000 E. Server: the release JAR + Fabric API on Fabric Loader 0.16.14, `nogui`, `-Xmx4G`, offline mode. Clients: two
+production clients (`Pilot1`, `Pilot2`; the built JAR + Fabric API; 1.5 GB heap each; separate Xvfb displays) on the
+same 4-core machine as the server. Console teleports stand in for boarding from a spacewalk; walking was real client
+movement from synthesized keyboard input (xdotool). No person played.
+| Step | Result |
+|---|---|
+| Both join; both put aboard the same Odyssey | both in `vessel_interiors` at the boarding hall; Pilot2's client shows Pilot1 aboard with Earth through the windows (`prod_mp_pilot2_sees_pilot1_aboard_in_transit.jpg`) |
+| Walking during the journey | Pilot1 walked 11 blocks, Pilot2 9; the journey advanced 718 ticks in 36 s (20/s) while both were aboard |
+| Pilot2 disconnects | the journey keeps advancing with Pilot1 aboard (1,260 → 1,559) |
+| Pilot2 reconnects | back aboard at exactly the position he left (38.19, 65, 3.34); HUD "En route to Earth Orbit · 3 min 10 s left" (`prod_mp_pilot2_reconnected_aboard.jpg`) |
+| Both offline for 40 s | journey **paused** (StateTicks 2,354 → 2,354), air and battery unchanged (no unattended life support) |
+| Pilot1 reconnects | aboard where he left; the journey resumes (2,354 → 2,930) |
+| Arrival | `'Aurora' arrived in starhaven:earth_orbit … (journey 2, 1 aboard)`; fuel 3,130 before and after (charged at departure, never again) |
+| Stop | saved all dimensions; 0 errors in the server log |
+
+### Performance (the same production session; `tick query` = mean and percentiles of the last 100 ticks, heap from `jcmd GC.heap_info`)
+| Situation | Mean MSPT | P50 / P95 / P99 | Heap used | Process RSS |
+|---|---|---|---|---|
+| World loaded, nobody online | 0.0 | 0.0 / 0.0 / 0.0 | 541 MB | 1.16 GB |
+| 2 players aboard the Odyssey in transit, reactor/life support/electrolyser running, Scout docked | 6.9 | 3.5 / 9.3 / 250* | 409 MB | 1.56 GB |
+| Nobody online (journey paused) | 1.5 | 0.6 / 0.8 / 89.5* | 372 MB | 1.58 GB |
+| Pilot1 aboard (journey); Pilot2 on Noctis generating terrain; 6×6 chunks force-loaded in Mars, Viridia, Ferrus | 9.8 | 9.4 / 17.7 / 18.4 | 610 MB | 1.82 GB |
+| Pilot2 600 blocks further on Noctis (new terrain) | 9.5 | 9.0 / 17.9 / 23.3 | 696 MB | 1.85 GB |
+| After arrival, both aboard | 5.2 | 3.2 / 9.4 / 114.8* | 651 MB | 1.88 GB |
+\* the 100-tick window contained a `save-all flush` issued by the test script just before.
+Conditions: the two production clients rendered in software on the same four cores as the server (load average about
+5), so these are pessimistic for a real server. Natural wildlife around Pilot2 on Noctis after 2 minutes: 17
+Lumenflies, 5 Gloomstalkers (Duskhorns and Nocturnes: 0 in that spot). Worldgen elsewhere in this round: Stage 6 worlds
+11×11 chunks in 2.2–5.5 s (18–45 ms per chunk) in the Obsidian check, deep-space sites 6–35 ms per chunk, Mars columns
+6.2 ms per chunk (GameTest). Not measured: many players, long sessions, several players spread over many dimensions.
+
+### Production client compatibility (Sodium 0.8.13, Iris 1.8.14-beta.1, Fabric API 0.116.18, loader 0.19.2)
+`prodClientCompat` with the 0.6.0 JAR on a copy of the `compat` world, driven through four Stage 6 places by chat
+commands typed with xdotool: Tempest during a storm (the storm sky and HUD interference), Aurora by day, Noctis, Erebus.
+No errors (`prod_sodium_iris_noshaders_*.jpg`). Erebus re-shot with the camera turned to the black hole (+X): the disk, ring and lensing draw without shaders too (`prod_sodium_iris_noshaders_erebus.jpg`).
+
+### Shaders (`prodClientShaders`, Starhaven Shaders 0.6.0, Balanced)
+- First run with the ZIP as shipped by the shader workstream: 0 shader errors; Aurora, Tempest (storm), Noctis and
+  Erebus (the black hole with its disk and lensing) render (`prod_shaders_balanced_*.jpg`). But the packager's lint
+  **failed** on the current sources: none of the 17 Stage 6 dimensions had a profile (they fell back to the Overworld
+  look). **Fixed**: a profile for each (DECISIONS 71), lint OK, ZIP rebuilt (2,126 entries, 39 dimension folders).
+- Second run with the rebuilt ZIP: **0 shader errors**, `Profile: BALANCED`, `Using shaderpack: StarhavenShaders-0.6.0-stage6.zip`. Aurora (teal forest air), Tempest in a storm, Noctis (dusk and glow), Ferrus (rust haze, orange sun), Glacius (frost haze over ice and a lava pool), Elysian orbit (black vacuum), Erebus — `prod_shaders_stage6_profiles_*.jpg`; the first run's shots are kept as `prod_shaders_overworld_fallback_*.jpg` for comparison. Ferrus' sky shows banding in its gradient on software rendering.
+
+### Real-client screenshots: the Odyssey between the stars (dev client, `runClientshotsOdyssey`, marker `odyssey-live-part3`)
+World: a copy of the phase 8b world (the Odyssey "Aurora" back at Earth orbit) in `build/clientrun-odyssey/saves/odyssey`,
+`travel.time_percent=100`, singleplayer. Harness (reported in the log): the camera player is made captain, the
+Interstellar Drive goes into a free upgrade slot, tanks and battery are filled, the captain learns the Elysian route;
+the **departure is the real bridge action** (`depart_confirm` → Elysian orbit, checks passed: 33,674-tick crossing = 28
+min, fuel 30,000 → 25,803). The harness then set the crossing's progress to 10, 50, 90 and 99.5 % and the server ran on
+from there; the Odyssey arrived and parked in `starhaven:elysian_orbit`. **19 shots**, all looked at,
+`docs/screenshots/stage6_final/odyssey_*.jpg`:
+- in transit (`odyssey_interstellar_{10,50,90}_{bridge,dome,lounge,observation}`): star streaks across the bridge
+  windows and the lounge's dome, the Elysian nebula drifting; at 90 % Aurora appears ahead through the bridge windows;
+- in Elysian orbit: Aurora below the bridge windows, the dome, the lounge; the hull from a spacewalk beside, ahead
+  (Aurora behind the bow) and from below (`odyssey_exterior_elysian_orbit_{side,bow,below}`).
+Seen and not fixed (cosmetic): the observation-lounge view along its 30-block width shows mostly the lounge, the
+windows small at the far end; the viewport glass's diagonal glint marks still read a little like rain.
+
+### Final checks on the release build
+- `./gradlew build` → `build/libs/starhaven-0.6.0-stage6.jar` (85,789,250 bytes, 4,732 entries, remapped to intermediary
+  names: the production JAR), copied to `release/starhaven-0.6.0-stage6.jar`, sha256
+  `acbb6153d816ab0b560fda6521f8ce5128b4a41ec626019abfbfffb31e0207a5`.
+- That exact JAR on the production server (world C, already migrated): started in 2.5 s, a production client joined,
+  was sent to Aurora and rendered it (`prod_release_jar_aurora.jpg`), mean tick 4.3 ms; stop saved everything; 0 errors.
+- The earlier production runs used builds of the same Java code: migration C ran before both data fixes of this round
+  (Infernum ore count, battery-bank loot table), the multiplayer server before the battery-bank fix; the Sodium/Iris and
+  shader clients ran builds with both.
+- `release/StarhavenShaders-0.6.0-stage6.zip` rebuilt by the packager (lint OK), sha256
+  `1ad70ce0ba74d02a0a394e9303592060ef83eae900296382135c3c5f0a8e44a0`.
+
+### Not tested (honestly)
+- Nothing was **heard** (no sound device).
+- **Several people on separate machines**: the multiplayer run used two production clients on one machine, driven by
+  scripts; no latency, no real players, no roles handed out on a real client, no shared shuttle expedition.
+- A whole interstellar journey at 100 % travel time with a client watching (progress was set by the harness).
+- A shuttle flown into a real Odyssey hangar under latency (code review and GameTests only).
+- Shaders on a real GPU, macOS or Windows; Distant Horizons LODs of the Stage 6 worlds in a client.
+- GUI scales 1 and 4; balance (costs, times, yields) by a player.
+
 ## Hotfix 0.5.1 fixes ported to Stage 6 (landing shake, cockpit seat, L key) — 2026-12-02
 Full analysis, root causes with log evidence and the production-server latency matrix: `docs/TESTING.md` on
 `hotfix/0.5.1` (section "Hotfix 0.5.1-stage5"). In short: after manual flight the client's position base for the ship was

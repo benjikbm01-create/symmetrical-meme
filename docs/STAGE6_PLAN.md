@@ -6,15 +6,15 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 ## Checkpoints
 | | Checkpoint | Owner |
 |---|---|---|
-| 6A | Audit, star table (`Planets.Star`), route research per star, version bump | lead |
+| 6A | ✅ Audit, star table (`Planets.Star`), route research per star, version bump | lead |
 | 6B | ✅ Odyssey interior and exterior art (two decks, 26 handcrafted rooms, 12 berths, 3 bays, decor, deck maps, model), merged with O-sys | workstream **O-art** |
 | 6B/6C | ✅ Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests (O-sys branch; stubs of the O-art files until the merge) | workstream **O-sys** |
 | 6D | Galaxy map, star discovery (observatory) ✅ (`STAGE6_GALAXY.md`); propulsion (Fusion Drive, Fold Drive Mk II, engine page), multi-stop route plans ✅ (`STAGE6_PROPULSION.md`) | workstreams **Galaxy**, **Propulsion** |
 | 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
-| 6F / 6G | Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) | after Elysian sets the pattern |
-| 6H | Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies | later |
+| 6F / 6G | ✅ Obsidian (Ferrus, Tempest, Infernum), Nyx (Noctis, Glacius, Umbra) (`STAGE6_OBSIDIAN.md`, `STAGE6_NYX.md`) | workstreams **Obsidian**, **Nyx** |
+| 6H | ✅ Deep space: derelicts, abandoned station, nebula, black-hole observation zone, anomalies (`STAGE6_DEEPSPACE.md`) | workstream **Deep Space** |
 | 6I | ✅ Infrastructure: Fusion Reactor, orbital transportation hubs (Odyssey mooring, station service), four science projects, planetary purposes audit (`STAGE6_INFRA.md`, `PLANETARY_PURPOSES.md`) | workstream **Infrastructure** |
-| 6J | Audio, music, shader profiles, PDA, full testing, production packages | lead |
+| 6J | ✅ Audio, music, journey sky, shader profiles, full release testing, production packages (`TESTING.md`, `STAGE6_REPORT.md`) | lead |
 
 ## Architecture decisions (also in DECISIONS.md)
 

@@ -270,6 +270,31 @@ systems, O-art the generated interior (`OdysseyLayout`, `OdysseyInterior`, `Odys
 - **Screens**: panel kind `odyssey` (`OdysseyPanels`): bridge, people, engineering, life support, yard — one generic
   server-driven `OdysseyScreen` (lines, bars, row buttons, tabs, an input). The Docking Port screen shows bay service.
 
+## Stage 6 packages (the other workstreams)
+| Package (common / client) | What | Details |
+|---|---|---|
+| `galaxy` / `client.galaxy` | Deep-Space Observatory (block entity, surveys as `SurveyTarget`s, `SurveyTargets.register` for later kinds), galaxy map screen, `galaxy_request`/`galaxy_info` payloads | `STAGE6_GALAXY.md` |
+| `propulsion` | `Propulsion` (phases, cruise engine per leg, departure charges), `RoutePlan` + `PlanNet`, engine page | `STAGE6_PROPULSION.md` |
+| `elysian`, `obsidian`, `nyx` / `client.elysian`, `client.nyx`, `client.creature.*` | one package per star system: places (appended to `Planets.ALL`), terrain density functions, Java growth/site features, blocks, items, machines, species on the shared creature architecture, research, hazards | `STAGE6_ELYSIAN.md`, `STAGE6_OBSIDIAN.md`, `STAGE6_NYX.md` |
+| `deepspace` | `DeepSpacePlaces` (orbit places hidden until surveyed), `Designs` + `SitePlan` (whole-site plans placed chunk by chunk by `DeepSpaceSites`), `Hazards`, `Anomalies`, `TidalZone`, Nebula Gas Collector, Horizon Array | `STAGE6_DEEPSPACE.md` |
+| `infra` | Fusion Reactor, hubs (`Hubs`, `InfraData` SavedData, versioned), science projects (`Projects`, `ProjectConsole`) | `STAGE6_INFRA.md` |
+| `client.sky` (journey sky) | `JourneyView`: during any timed journey the sky draws the place left and the destination from `VesselStatus`/transit progress | "Journey sky" above |
+
+Every system hooks into shared code through small marked edits ("Stage 6E/F/G/H/I" comments): `Planets.ALL`,
+`Research` (appended, ordinals kept), `FabricatorRecipes`, `Discoveries`, `CreatureSpecies.ALL_WORLDS`, `WorldOres`
+(`tools/data/vanilla_ores.py`), the music director's pools and the sky profiles.
+
+## Release checks (Stage 6J)
+- `ProgressionGameTests.everySurvivalItemIsObtainable`: a fixpoint over the real game data (see DECISIONS 68); writes
+  `build/gametest/progression-report.txt` (the order things become obtainable, and why anything is not).
+- `ProgressionGameTests.registryIdsAreListed`: every Starhaven registry id to `build/gametest/registry-ids.txt`;
+  `tools/check/check_ids.py` compares it with older release JARs (no id may disappear).
+- `ConservationGameTests`: storage blocks keep exactly what they held when broken and placed again.
+- `MigrationCheck` (`-Dstarhaven.selftest=migr6` on a copy of an older world): history, old vessels/docks/research,
+  every new dimension generating on first use, routes listing the new stars once known, deep space hidden.
+- `tools/check/world_summary.py`: reads a world's Starhaven data (history, vessels and reserves, docks, players) for
+  before/after comparisons of migrations; never writes.
+
 ## Single authoritative state
 - **Player progress**: one `PlayerData` attachment on the player (persistent, copied on death, synced to its owner).
 - **Shuttle**: exactly one `SkylarkEntity`. Travelling creates the copy in the destination dimension and discards the

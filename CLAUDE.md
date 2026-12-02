@@ -106,6 +106,21 @@ python3 tools/data/generate_stage6_infra_data.py                     # 6I text, 
 python3 tools/art/generate_textures_stage6_infra.py                  # 6I machines/items + contact_sheet_stage6_infra.png
 ./gradlew runInfraCheck         # 6I on a dedicated server: hub + real Odyssey arrival/mooring/service, fusion, unload, Mercury project (build/infracheck, port 25750)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runInfraShots      # 6I screenshots (copy build/infracheck/world to build/infrashots/saves/infra, marker infra-shots)
+# ---- Stage 6 screenshot sets and production runs (each needs its world copy + marker; see docs/TESTING.md) ----
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runGalaxyshots       # galaxy map + observatory (build/galaxyshots, marker galaxy-shots)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runPropulsionshots   # engine page, route planner (build/propulsionshots, marker propulsion-shots)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runJourneyshots      # journey sky (build/journeyshots, marker journey-sky-shots)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runKestrelShots      # Kestrel/Condor cabins (build/kestrelshots, marker kestrel-shots)
+                                # runClientshotsOdyssey: + marker odyssey-live-part2 (journey to lunar orbit) or
+                                # odyssey-live-part3 (interstellar journey to Elysian, lounge + the ship in Elysian orbit)
+xvfb-run -a ./gradlew prodClientShaders -PshaderWorld=compat         # production client + Sodium/Iris + the shader ZIP in run/shaderpacks
+xvfb-run -a ./gradlew prodClientDH                                   # the same with Distant Horizons (build/compat-dh)
+# ---- Stage 6J release checks ----
+./gradlew runSelftestMigr -PmigrPhase=migr6   # on a COPY of a 0.5.x world in build/selftest-migr: history, old vessels/docks/research,
+                                # every Stage 6 dimension generating on first use, new routes listed once known
+python3 tools/check/check_ids.py build/gametest/registry-ids.txt release/starhaven-0.5.1-stage5.jar  # no id ever removed
+                                # (registry-ids.txt and progression-report.txt are written by runGametest)
+python3 tools/check/world_summary.py <world> [<world after>]        # a world's Starhaven data, before/after a migration
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 
@@ -165,4 +180,7 @@ Record every result in `docs/TESTING.md` (real numbers, date, what was skipped a
 ## Docs
 `docs/MASTER_DESIGN.md`, `ARCHITECTURE.md`, `PROGRESS.md`, `TESTING.md`, `NEXT_STEPS.md`, `DECISIONS.md`,
 `SERVER_GUIDE.md` (dedicated servers, backups, updates, rollback), the Creative test guides, and the id contracts
-`STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`, `STAGE4_CONTENT.md`, `STAGE5_CONTENT.md`; `AUDIO.md`, `CREATURES.md`, `SHADERS.md`.
+`STAGE2_CONTENT.md`, `STAGE3_CONTENT.md`, `STAGE4_CONTENT.md`, `STAGE5_CONTENT.md`, `STAGE6_CONTENT.md`; `AUDIO.md`, `CREATURES.md`, `SHADERS.md`.
+Stage 6: `STAGE6_REPORT.md` (completion report), `STAGE6_PLAN.md`, `ODYSSEY_GUIDE.md`, `STAGE6_CREATIVE_TEST.md`,
+`PLANETARY_PURPOSES.md` and one file per workstream (`STAGE6_ODYSSEY_INTERIOR`, `_GALAXY`, `_PROPULSION`, `_ELYSIAN`,
+`_OBSIDIAN`, `_NYX`, `_DEEPSPACE`, `_INFRA`, `_AUDIT`).

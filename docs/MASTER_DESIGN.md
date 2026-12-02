@@ -107,6 +107,24 @@ Every world earns a base, journeys take time, friends travel together, and the f
 | Living | Honest habitat air (breathable from 30 %), a first-habitat guide, Elevator Pads, Space Rations, a 54-chapter PDA handbook. |
 | Sense | Breathing, vacuum muffling, ambience and a continuous music director (31 tracks); an Overworld sky; an optional Iris shader pack. |
 
+## Stage 6 — The Deep Space Update (✅ implemented, see PROGRESS.md and STAGE6_REPORT.md)
+A crew's home among the stars: a flagship to live aboard, three new star systems, and the strange places between them.
+| System | Design |
+|---|---|
+| The Odyssey | An expedition flagship built co-operatively at an orbital Flagship Yard (six stages of Sol and Halcyon components, then a build period that runs only while someone is near). One authoritative record (`VesselRecord`); a handcrafted walkable interior of two decks (bridge, labs, medical, observation lounge, 12 berths, galley, workshop, hydroponics, life support, reactor, a three-bay hangar); it never lands: shuttles carry people down. Its reserves (fuel, battery, air, water) feed ordinary machines aboard through power and oxygen taps; nothing is free. |
+| Travel | Destination-based and timed as before: the Odyssey travels orbit to orbit and between stars; journeys wait while nobody aboard is online; the bridge's departure check names who is away. The sky during a journey shows the place left receding and the destination growing. |
+| Discovery | The galaxy map; the Deep-Space Observatory charts the routes to the new stars (calibrated with samples from the previous star) and, later, reveals deep-space places one survey at a time. No luck, no circularity. |
+| Propulsion | The Fusion Drive (interplanetary cruise) and the Fold Drive Mk II (between stars), each paying its charge from the battery at departure; an engine page with real example journeys; multi-stop route plans that never fly themselves. |
+| New stars | **Elysian** (Zephyria's layered sky, Aurora's breathable glowing forest, Pelagia's reefs), **Obsidian** (Ferrus' metal, Tempest's storms, Infernum's fissures), **Nyx** (Noctis' eternal dusk, Glacius' ice, Umbra's gravity wells). Each world: its own terrain, plants, wildlife, ores, a site near the landing, research, a machine that only works there, a hazard, a sky, music. |
+| Deep space | Derelict ships, an abandoned station, a seed ark, an emission nebula and a black hole: explorable sites with logs, bounded telegraphed hazards and anomalies, salvage and research that lead to the next place. |
+| Infrastructure | A Fusion Reactor that follows the load, stations that become transportation hubs (Odyssey mooring and service from the station's own tanks), four long science projects whose rewards are knowledge. |
+| Life | 23 new species (40 in all), 39 new plants (58 alien plants in all), all on the shared creature architecture: scannable, harmless or warning-first, never kept unloaded. |
+| Sense | 60 new sound events and 10 music tracks; a sky profile for every place; a shader profile for every dimension; Distant Horizons supported by the shader pack. |
+
+Rules kept: no NPC crew, no automated transport or remote management, no unloaded production, no permanent chunk loading,
+no manual interplanetary piloting, no mandatory story; every resource moved, never created.
+
 ## Later stages (🛠, not started)
-Ship hangars, an expedition cruiser, more species and plants (the Stage 5 target was 25–35 / 40–60), Uranus, Neptune,
-Triton and Pluto. Stage 6 only when the user starts it.
+Stage 7 is not started and is only begun when the user asks. Candidates noted in `NEXT_STEPS.md`: more stars or worlds,
+Uranus/Neptune/Triton/Pluto (4G), more species per world, a second flagship class, and whatever real players ask for
+after playing 0.6.0.

@@ -1,6 +1,6 @@
 # Progress
 
-Version **0.5.0-stage5** (Stage 4: 0.4.0-stage4, Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3, Stage 3.5: 0.3.5-stage3.5). ✅ = implemented and exercised by a test in `TESTING.md`;
+Version **0.6.0-stage6** (Stage 5: 0.5.0-stage5 and the 0.5.1 hotfix, Stage 4: 0.4.0-stage4, Stage 1: 0.1.0-stage1, Stage 2: 0.2.0-stage2, Stage 3: 0.3.0-stage3, Stage 3.5: 0.3.5-stage3.5). ✅ = implemented and exercised by a test in `TESTING.md`;
 🛠 = planned, not in the game.
 
 ## Checkpoints
@@ -226,13 +226,45 @@ Raw Rhenium · Rhenium Ingot · Survey Probe Log.
 
 **New places**: Halcyon orbit, Viridia, Neridia, Aetheris, Vulkar.
 
+## Stage 6 (0.6.0-stage6) — The Deep Space Update
+| | Checkpoint | State |
+|---|---|---|
+| 6A | Audit of the Stage 5 build (`STAGE6_AUDIT.md`), star table (`Planets.Star`: Sol, Halcyon, Elysian, Obsidian, Nyx), route research per star, version bump | ✅ |
+| 6B/6C | **The Odyssey**: Flagship Yard + six components (co-operative stages, build only while someone is near), one `VesselRecord` authority, a handcrafted two-deck interior 63 × 19 × 120 (26 room ids, 12 berths, 3 hangar bays, 4 lifts, 11 deck-map terminals), reactor, life support, power and oxygen taps, roles, berths and lockers, bridge with departure check, journeys that wait for someone aboard, hangar bays with assisted docking and bay service, exterior model (219 boxes) | ✅ (`ODYSSEY_GUIDE.md`, `STAGE6_ODYSSEY_INTERIOR.md`) |
+| 6D | Galaxy map + Deep-Space Observatory (routes to Elysian, Obsidian, Nyx); Fusion Drive, Fold Drive Mk II, engine page, multi-stop route plans | ✅ (`STAGE6_GALAXY.md`, `STAGE6_PROPULSION.md`) |
+| 6E | **Elysian**: orbit + Zephyria (layered sky world), Aurora (breathable glowing forest), Pelagia (tropical ocean); 10 species, 18 plants, 3 research | ✅ (`STAGE6_ELYSIAN.md`) |
+| 6F | **Obsidian**: orbit + Ferrus (metal, Deep Drill), Tempest (storms, Lightning Harvester), Infernum (fissures, radiant heat, Fissure Tap); 6 species, 9 plants, 3 research | ✅ (`STAGE6_OBSIDIAN.md`) |
+| 6G | **Nyx**: orbit + Noctis (eternal dusk, living light), Glacius (ice, Deep Cryo Plant, deep cold), Umbra (gravity wells, Gravimetric Generator); 7 species, 12 plants, 3 research | ✅ (`STAGE6_NYX.md`) |
+| 6H | **Deep space**: Outer Belt Graveyard (freighter Brightwater, survey ship Lantern), Threshold Station, the ark Amaranth, the Ember Nebula, the black hole Erebus; hazards, four anomalies, Nebula Gas Collector, Horizon Array, 5 research, discovery by observatory surveys | ✅ (`STAGE6_DEEPSPACE.md`) |
+| 6I | Infrastructure: Fusion Reactor, transportation hubs (Odyssey mooring, station service), four long science projects, planetary-purposes audit | ✅ (`STAGE6_INFRA.md`, `PLANETARY_PURPOSES.md`) |
+| 6J | Journey sky (the place left recedes, the destination grows, star streaks between stars), Stage 6 audio (60 events, 10 music tracks), shader profiles for every new dimension, Distant Horizons support in the shader pack, full release testing, production packages | ✅ (`TESTING.md`, `STAGE6_REPORT.md`) |
+
+**Counts** (from the registries of the built game, `registry-ids.txt`, against 0.5.1): 186 new blocks (163 with an item),
+56 new non-block items, 24 new entities (the Odyssey and 23 species), 17 new dimensions (36 Starhaven places in all),
+60 new sound events (213 in all), 10 new music tracks (41, 121 min), 51 new advancements (86), 48 new hint cards (135),
+1,859 new translation keys (3,836). Every id of 0.1.0 … 0.5.1 is still registered (`tools/check/check_ids.py`).
+
+**Fixes in the 6J release round** (found by the release tests): a broken Battery Bank lost its stored charge (its loot
+table never copied it, since Stage 3); Infernum generated diamond ore at 16.6 blocks a chunk, beyond the world-ore
+rarity guard (now 8.4); the shader ZIP mapped none of the 17 Stage 6 dimensions (they fell back to the Overworld look);
+the ore world check's single long server tick hit the watchdog with 30 worlds (harness: watchdog off, as for every other
+world check).
+
+**Progression** (`ProgressionGameTests`): all 475 survival items obtainable from a fresh survival start; the Odyssey,
+every star's route and every deep-space place are reached; nothing of a Stage 6 world is needed for the Odyssey or the
+routes (no circularity). Eight registered items are not survival items by design (the retired Recovery Beacon, the
+Odyssey's four protected structure blocks, three natural fixtures: DECISIONS 69).
+
 ## Known limitations
 - Moon craters follow a fixed layout, identical in every world (not seeded).
 - No camera shake or countdown on launch.
 - The Moon shares Earth's day/night cycle (solar panels stop at night; batteries carry you through); orbits are
   always sunlit.
 - Destinations: Earth, Earth orbit, Moon, lunar orbit, Mars, Mars orbit, Mercury, Venus, the asteroid belt, Jupiter
-  orbit, Europa, Saturn orbit, Titan, Enceladus. Uranus, Neptune, Triton and Pluto are not in the game.
+  orbit, Europa, Saturn orbit, Titan, Enceladus; Halcyon (orbit, Viridia, Neridia, Aetheris, Vulkar); Elysian, Obsidian
+  and Nyx (an orbit and three worlds each); five deep-space places. Uranus, Neptune, Triton and Pluto are not in the game.
+- The Odyssey never lands and travels only between orbits; its hangar bays take shuttles up to 7 (bay 1) or 4 blocks wide.
+- Five stars can be reached (Sol, Halcyon, Elysian, Obsidian, Nyx).
 - Europa and the outer moons get almost no sunlight: bases there run on Fuel Cells, Vent Generators (Europa's sea
   floor) or Geyser Taps (Enceladus).
 - Asteroids are generated as rounded rocks; ships "land" on the top of the nearest one (no zero-g docking to rocks).

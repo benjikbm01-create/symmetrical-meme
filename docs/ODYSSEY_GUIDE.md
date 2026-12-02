@@ -192,6 +192,22 @@ crossing times and fuel to every charted star and place, and a plan of up to 5 s
 the flagship never lands). The bridge then lists the plan leg by leg (time, fuel, charge, refuelling at each stop,
 dangers, the way back) with a **Plot** button per leg. Nothing departs by itself: the pilot plots and departs each leg.
 
+## 13a. Stations that serve the Odyssey (hubs) and far places
+- A **Hub Console** on your orbital station makes it a transportation hub: an arriving Odyssey **moors 40 blocks out**
+  from the console's front ("Mooring at …"); from the console a parked Odyssey in the same orbit can hop to the mooring
+  (25 fuel). With **Service** switched on by the ship's crew the hub moves up to 50 fuel and 300 O₂ a second from the
+  station's own Fuel and Oxygen Storage Tanks within 8 blocks, and 100 E a tick from the station's grid; nothing is made
+  from nothing. The bridge lists each orbit's hubs; **Board** on the console takes a permitted player aboard.
+  Details: `STAGE6_INFRA.md`.
+- **Other stars**: fit the Interstellar Drive (or the Fold Drive Mk II); the captain must know the star's route (a
+  Deep-Space Observatory survey, `STAGE6_GALAXY.md`). Crossings take about 20–40 minutes at standard drive (the Fold
+  Drive Mk II cuts that by a third) and wait, like
+  every journey, while nobody aboard is online. From the Observation Lounge you see the place you left recede, the stars
+  streak between the stars, and the new star's world grow ahead.
+- **Deep space**: the Outer Belt Graveyard, Threshold Station, the ark Amaranth, the Ember Nebula and Erebus are orbits
+  the bridge lists once an observatory survey has revealed them; the Odyssey berths above each site, shuttles take you
+  across (`STAGE6_DEEPSPACE.md`).
+
 ## 14. Customising
 Everything inside except the hull, the deck floors, the windows, the hangar field and the ship's systems is ordinary
 blocks: crew may rebuild and decorate (partitions included). The ship's own decor blocks are made at a Fabricator

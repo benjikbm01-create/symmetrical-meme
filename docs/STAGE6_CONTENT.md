@@ -1,9 +1,38 @@
-# Stage 6 content contract — The Deep Space Update (the Odyssey: systems and art)
+# Stage 6 content contract — The Deep Space Update (0.6.0-stage6)
 
-Exact identifiers (namespace `starhaven`) added in Stage 6 (0.6.0-stage6) by workstreams O-sys (systems) and O-art
-(interior, decor, exterior), merged. Same rules as the earlier contracts: these ids are permanent (never renamed or
-removed; retired things stay registered). ✅ = registered and covered by a test (GameTests `Stage6OdysseyGameTests`,
-`OdysseyGameTests` and/or the phase 8/8b self-test on the real interior), 🛠 = planned.
+Exact identifiers (namespace `starhaven`) added in Stage 6, across every workstream. Same rules as the earlier
+contracts: these ids are permanent (never renamed or removed; retired things stay registered). ✅ = registered and
+covered by a test, 🛠 = planned.
+
+**Where each part is specified** (the detailed tables of each workstream; all ✅):
+| Part | Contract |
+|---|---|
+| The Odyssey: systems (O-sys) and interior, decor, exterior (O-art) | Part 1 below; `ODYSSEY_GUIDE.md`, `STAGE6_ODYSSEY_INTERIOR.md` |
+| Galaxy map, Deep-Space Observatory, star routes | `STAGE6_GALAXY.md` ("Ids") |
+| Propulsion: Fusion Drive, Fold Drive Mk II, route plans | Part 1, "Stage 6D propulsion"; `STAGE6_PROPULSION.md` |
+| Elysian system (Zephyria, Aurora, Pelagia) | `STAGE6_ELYSIAN.md` |
+| Obsidian system (Ferrus, Tempest, Infernum) | `STAGE6_OBSIDIAN.md` |
+| Nyx system (Noctis, Glacius, Umbra) | `STAGE6_NYX.md` |
+| Deep space (Outer Belt Graveyard, Threshold Station, the ark Amaranth, Ember Nebula, Erebus) | `STAGE6_DEEPSPACE.md` ("Ids") |
+| Infrastructure (Fusion Reactor, hubs, science projects) | Part 1, "Stage 6I infrastructure"; `STAGE6_INFRA.md` |
+| Audio (60 new sound events, 10 new music tracks) | `AUDIO.md` |
+| Journey sky (no ids: data and client code) | `ARCHITECTURE.md` ("Journey sky") |
+| Shader profiles of the 17 new dimensions (Starhaven Shaders 0.6.0) | `SHADERS.md` |
+
+**Complete list**: "Every new id" at the end of this file, generated at the 6J release from the registries of the built
+game (GameTest `progressiongametests.registryidsarelisted` writes `registry-ids.txt`) and compared with the 0.5.1 JAR
+by `tools/check/check_ids.py`, which also confirms that **every id shipped in 0.1.0 … 0.5.1 is still registered**.
+
+Saved data: Stage 6 changed no saved meaning; the data version stays **4** (`data/DataVersions`), so an update prints
+no `[migrate]` lines. New stores and fields default safely when absent (see each contract). A world opened by 0.6.0
+must not be opened with 0.5.x again (its new blocks, entities and dimensions would be lost; `SERVER_GUIDE.md`).
+
+The Odyssey's four protected-structure blocks (`odyssey_hull`, `odyssey_deck`, `odyssey_hangar_field`,
+`odyssey_viewport`) do have block items (creative building only; unbreakable in survival, no loot): the progression audit
+lists them as not survival items by design.
+
+---
+# Part 1 — the Odyssey (workstreams O-sys and O-art)
 
 ## Ship class
 | id | what | notes |
@@ -34,7 +63,7 @@ Reused at the anchors (existing ids). Placed by the fit-out (`OdysseyFitout`): `
 `status_display` (25), `vehicle_charging_pad` (3), `bunk` and `locker` (one of each per berth), `deck_map_terminal` (11).
 
 ## Decor blocks (workstream O-art, `odyssey.OdysseyDecor`) ✅
-Protected structure (unbreakable in survival, no drops, no item, not in the Fabricator):
+Protected structure (unbreakable in survival, no drops, not in the Fabricator; block items exist for creative building only):
 | id | states | notes |
 |---|---|---|
 | `odyssey_hull` | `style` = panel, trim, rib, dark, vent, ceiling, window_frame, light | walls, roof; `light` gives light 15 |
@@ -138,4 +167,41 @@ Details: `STAGE6_INFRA.md`. Never rename these ids.
 | `fusion_reactor`, `transport_hub`, `hub_mooring`, `science_project` | hints | |
 | `fusion_power`, `transport_hubs`, `science_projects` | PDA handbook chapters | |
 | `infra` | panel kind (pages `fusion`, `hub`, `project`) | |
+
+---
+# Every new id (0.6.0 against 0.5.1, generated)
+Kinds that cannot be read back from the 0.5.1 JAR (block entity types, menus, data components, creative tabs, features)
+are listed complete.
+
+### Blocks (186 new; 23 of them without an item)
+`aerolith`, `arc_conduit`, `aurora_emerald_ore`, `aurora_lapis_ore`, `aurora_lily`, `aurora_soil`, `aurora_stone`, `aurora_turf`, `berth_plaque`, `biolume_lamp`, `brightkelp`, `broken_machinery`, `cascade_fern`, `cliffbell`, `cloudwood`, `cloudwood_planks`, `comms_console`, `coralstone`, `coralstone_bricks`, `cracked_viewport`, `cryo_pod`, `dead_console`, `deck_map_terminal`, `deep_cryo_plant`, `deep_drill`, `deep_ice`, `deep_space_observatory`, `derelict_hull`, `drift_moss`, `duskbloom_leaves`, `duskfern`, `ember_rock`, `emergency_light`, `ferrite_ore`, `ferrite_plating`, `ferrus_copper_ore`, `ferrus_gold_ore`, `ferrus_iron_ore`, `ferrus_lode`, `ferrus_rock`, `fissure_tap`, `flagship_yard`, `frostbloom`, `fulgurite`, `fusion_reactor`, `geothermal_rock`, `glacial_ice`, `glacius_emerald_ore`, `glacius_iron_ore`, `glacius_rock`, `glass_thorn`, `glimmershroom`, `gloomwood_canopy`, `gloomwood_log`, `gloomwood_planks`, `glowcap`, `glowwood`, `glowwood_leaves`, `glowwood_planks`, `gossamer_crop`, `gossamer_puff`, `gravimetric_generator`, `graviton_crystal`, `gravity_eddy`, `gravity_well_core`, `horizon_array`, `hub_console`, `hull_breach`, `infernite_ore`, `infernum_basalt`, `infernum_diamond_ore`, `infernum_gold_ore`, `infernum_redstone_ore`, `ion_reed`, `ironstone`, `lantern_pod`, `leaking_reactor_core`, `life_support_core`, `lightning_harvester`, `livery_hull`, `lumen_fern`, `lumicap`, `lumicap_lantern`, `lumicap_stem`, `magma_fissure`, `magnetite`, `medical_station`, `metal_lichen`, `mistreed`, `nav_table`, `nebula_gas_collector`, `noctis_coal_ore`, `noctis_lapis_ore`, `noctis_moss`, `noctis_soil`, `noctis_stone`, `odyssey_arrow_sign`, `odyssey_beam`, `odyssey_captain_chair`, `odyssey_carpet`, `odyssey_ceiling_light`, `odyssey_conduit`, `odyssey_console`, `odyssey_counter`, `odyssey_deck`, `odyssey_floor_grate`, `odyssey_floor_tile`, `odyssey_frame`, `odyssey_hangar_field`, `odyssey_hull`, `odyssey_light_strip`, `odyssey_railing`, `odyssey_reactor`, `odyssey_sign`, `odyssey_sofa`, `odyssey_tank`, `odyssey_vent`, `odyssey_viewport`, `odyssey_wainscot`, `odyssey_wall_panel`, `odyssey_wall_panel_dark`, `pelagia_copper_ore`, `pelagia_gold_ore`, `pelagia_sand`, `pelagia_soil`, `pelagia_tuff`, `plasma_lattice`, `plume_leaves`, `prism_grass`, `project_console`, `pyre_cap`, `pyroclast`, `rime_crystal`, `rime_lichen`, `rime_snow`, `rust_sand`, `rustcap`, `rusted_grating`, `scorched_hull`, `seagrape_crop`, `shadebloom`, `ship_log`, `ship_oxygen_tap`, `ship_power_tap`, `signal_source`, `skyblossom`, `spiralpalm`, `spiralpalm_fronds`, `spire_rock`, `starwort`, `static_bloom`, `storm_capacitor`, `storm_grass`, `strange_object`, `sunfrond`, `sunreef_coral`, `sweetglow_crop`, `tempest_copper_ore`, `tempest_redstone_ore`, `tempest_stone`, `tempest_turf`, `thermal_bloom`, `thermal_moss`, `tidal_buoy`, `tidebloom`, `umbra_diamond_ore`, `umbra_redstone_ore`, `umbra_regolith`, `umbra_stone`, `umbral_thistle`, `updraft_turbine`, `veilgrass`, `vitalis_crop`, `voidbloom`, `wave_generator`, `weathered_floor`, `weathered_panel`, `windglass`, `wireweed`, `zephyr_cloud`, `zephyr_grass`, `zephyr_soil`, `zephyr_stone`, `zephyr_turf`, `zephyria_coal_ore`, `zephyria_copper_ore`
+
+Without an item (structure, fixtures, crops, system blocks placed by code): `arc_conduit`, `berth_plaque`, `comms_console`, `gossamer_crop`, `gravity_eddy`, `hull_breach`, `leaking_reactor_core`, `life_support_core`, `magma_fissure`, `medical_station`, `nav_table`, `odyssey_reactor`, `plasma_lattice`, `seagrape_crop`, `ship_log`, `ship_oxygen_tap`, `ship_power_tap`, `signal_source`, `strange_object`, `sweetglow_crop`, `tidal_buoy`, `vitalis_crop`, `zephyr_cloud`
+
+### Items that are not block items (56 new)
+`aerostat_log`, `arc_coil`, `ark_seed_core`, `biolens`, `biolume`, `biosurvey_sample`, `cryo_crystal`, `cryo_fusion_pellet`, `cryogenic_core`, `ferrite_ingot`, `flagship_drive_assembly`, `flagship_hull_plating`, `flight_recorder`, `fulgurite_shard`, `fusion_fuel_pellet`, `gene_therapy_kit`, `gossamer_glider`, `gossamer_seeds`, `gossamer_silk`, `gravimeter`, `gravimetric_log`, `graviton_lattice`, `graviton_shard`, `hangar_systems`, `ice_core_sample`, `infernite_ingot`, `life_support_module`, `lumicap_gel`, `mining_rig_log`, `nebular_gas`, `noctis_specimen`, `photophore_extract`, `raw_ferrite`, `raw_infernite`, `reactor_core`, `reef_survey_core`, `reef_tonic`, `seagrape`, `seagrape_cutting`, `singularity_dataset`, `station_archive`, `storm_cell`, `storm_station_log`, `structural_truss`, `suit_radiant_shield`, `sweetglow_berry`, `sweetglow_seeds`, `thermal_nozzle`, `thermal_probe_core`, `upgrade_fold_drive`, `upgrade_fuel_recycler`, `upgrade_fusion_drive`, `vitalis_root`, `vitalis_salve`, `vitalis_seeds`, `windglass_shard`
+
+### Entities (24 new)
+`coil_snail`, `duskhorn`, `ember_ray`, `ferrowing`, `glimmerkit`, `gloomstalker`, `icewisp`, `lumenfly`, `nightwisp`, `nocturne`, `odyssey`, `ore_grazer`, `pearlback`, `plumehorn`, `puffkin`, `rimeback`, `shimmerhorn`, `shore_strider`, `slag_beetle`, `storm_skimmer`, `sunskipper`, `thornmaw`, `voidskate`, `windray`
+
+### Sound events (60 new)
+`ambient.aurora`, `ambient.black_hole`, `ambient.derelict`, `ambient.derelict_creak`, `ambient.ferrus`, `ambient.glacius`, `ambient.glow_chirp`, `ambient.gravity_pulse`, `ambient.ice_groan`, `ambient.infernum`, `ambient.lightning`, `ambient.magma_burst`, `ambient.metal_groan`, `ambient.nebula`, `ambient.noctis`, `ambient.pelagia`, `ambient.static_burst`, `ambient.tempest`, `ambient.umbra`, `ambient.zephyria`, `drive.arrival`, `drive.disengage`, `drive.engage`, `drive.interstellar`, `drive.spool_up`, `music.deep_space`, `music.derelict`, `music.elysian`, `music.interstellar`, `music.nyx`, `music.obsidian`, `music.odyssey`, `music.odyssey_departure`, `music.track.aurora_veil`, `music.track.black_glass`, `music.track.deep_field`, `music.track.ghost_ship`, `music.track.hearth_of_stars`, `music.track.homeward`, `music.track.light_years`, `music.track.nyx_nocturne`, `music.track.odyssey`, `music.track.zephyr_isles`, `odyssey.announce`, `odyssey.announce_done`, `odyssey.bridge`, `odyssey.docking`, `odyssey.docking_clamps`, `odyssey.door_close`, `odyssey.door_open`, `odyssey.engine_deep`, `odyssey.hangar_field`, `odyssey.hangar_mechanism`, `odyssey.life_support`, `odyssey.life_support_detail`, `odyssey.nav_beep`, `odyssey.reactor`, `odyssey.room_tone`, `odyssey.ventilation`, `odyssey.vibration`
+
+### Dimensions (17 new; each with its dimension type and sky profile of the same id)
+`abandoned_station`, `aurora`, `derelict_field`, `elysian_derelict`, `elysian_orbit`, `ember_nebula`, `erebus_black_hole`, `ferrus`, `glacius`, `infernum`, `noctis`, `nyx_orbit`, `obsidian_orbit`, `pelagia`, `tempest`, `umbra`, `zephyria`
+
+### Block entity types (all 55 registered in 0.6.0)
+`advanced_solar_panel`, `arc_furnace`, `asteroid_drill`, `atmospheric_collector`, `atmospheric_processor`, `battery`, `battery_bank`, `cryo_condenser`, `deep_cryo_plant`, `deep_drill`, `deep_space_emitter`, `deep_space_observatory`, `deep_space_relay`, `docking_port`, `fissure_tap`, `flagship_yard`, `fuel_cell_generator`, `fuel_refinery`, `fuel_storage_tank`, `fusion_reactor`, `geothermal_generator`, `geyser_tap`, `geyser_vent`, `gravimetric_generator`, `gravity_well_core`, `horizon_array`, `hub_console`, `interstellar_nav_array`, `lightning_harvester`, `locker`, `methane_harvester`, `nebula_gas_collector`, `orbital_crystallizer`, `oxygen_distributor`, `oxygen_generator`, `oxygen_refill_station`, `oxygen_storage_tank`, `project_console`, `regolith_processor`, `research_station`, `shelter_core`, `ship_oxygen_tap`, `ship_power_tap`, `shipyard_console`, `solar_panel`, `storm_capacitor`, `survey_beacon`, `survey_scanner`, `tidal_generator`, `updraft_turbine`, `vehicle_charging_pad`, `vent_generator`, `water_extractor`, `wave_generator`, `wind_turbine`
+
+### Menus (all 23 registered in 0.6.0)
+`arc_furnace`, `asteroid_drill`, `atmospheric_collector`, `atmospheric_processor`, `cockpit`, `cryo_condenser`, `deep_cryo_plant`, `deep_drill`, `deep_space_observatory`, `deep_space_relay`, `fuel_cell_generator`, `fuel_refinery`, `horizon_array`, `interstellar_nav_array`, `methane_harvester`, `nebula_gas_collector`, `orbital_crystallizer`, `oxygen_generator`, `regolith_processor`, `research_station`, `survey_scanner`, `vehicle`, `water_extractor`
+
+### Data components (all 10 registered in 0.6.0)
+`builder_turn`, `detector_target`, `energy`, `fuel`, `jetpack_fuel`, `o2`, `oxygen`, `selected_module`, `suit_modules`, `water`
+
+### Creative tabs (all 7 registered in 0.6.0)
+`deep_space`, `elysian`, `halcyon`, `main`, `nyx`, `obsidian`, `odyssey`
+
+### Features (all 28 registered in 0.6.0)
+`aetheris_growth`, `aurora_cave_life`, `aurora_growth`, `crater_ice`, `deep_space_site`, `destination_site`, `elysian_site`, `ferrus_growth`, `geyser_field`, `glacius_growth`, `halcyon_probe_site`, `infernum_growth`, `lunar_site`, `mars_boulders`, `mars_site`, `neridia_growth`, `noctis_growth`, `nyx_site`, `obsidian_salvage_site`, `pelagia_growth`, `ring_debris`, `tempest_growth`, `umbra_gravity_well`, `umbra_growth`, `vent_field`, `viridia_growth`, `vulkar_growth`, `zephyria_growth`
 

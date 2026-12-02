@@ -219,14 +219,14 @@ Music/ambience: borrowed existing pools per dimension (`MusicDirector`, `Ambienc
   frozen in front of the camera for the picture.
 
 ## Not done / honest gaps 🛠
-- No new music or sounds (borrowed pools; the audio pass comes later). No Elysian saplings: tree wood is finite
+- ✅ since the merge: music and world sounds came with the Stage 6 audio workstream (`AUDIO.md`). No Elysian saplings: tree wood is finite
   (cloudwood planks also come from spiral palms); gossamer/vitalis/sweetglow/seagrape/glowcap/brightkelp are renewable.
-- The route research `research_route_elysian` is not learnable yet (6D); nothing here grants it.
+- ✅ since the merge: `research_route_elysian` is learned from a Deep-Space Observatory survey (`STAGE6_GALAXY.md`).
 - Waterfalls are placed as rim springs at generation and flow when their chunk first ticks; the dev-server check
   generates without ticking those chunks, so it counts 0 flowing water above y 90 — the screenshots show them.
 - Under water the far view fades to the bright horizon colour of the Haze effect (a turquoise wall in the reef
   screenshot); acceptable for clear tropical water but not tuned. The nebulae show strongly from orbit and only
   faintly from the surfaces.
-- Not tested: a production dedicated server with the built JAR, a migration copy, the full Stage 5 self-test chain,
-  Sodium/Iris, multiplayer (lead's integration pass). No migration is needed: only new chunks of new dimensions get
-  content; no saved data changed (`DataVersions.CURRENT` unchanged).
+- ✅ at the 6J release (`TESTING.md`): the production JAR on a dedicated server, migration copies (the Elysian worlds
+  generate on first use in old worlds), the full self-test chain, Sodium/Iris and the shader pack on Aurora. Still not
+  tested: several players on these worlds. No migration is needed: no saved data changed (`DataVersions.CURRENT` 4).
