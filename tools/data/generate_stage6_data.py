@@ -63,7 +63,7 @@ LANG = {
     'itemGroup.starhaven.odyssey': 'Starhaven: Odyssey',
     'ship.starhaven.odyssey': 'Odyssey',
     'ship.starhaven.odyssey.role': 'Expedition flagship · live aboard',
-    'ship.starhaven.odyssey.desc': 'A mobile home for a whole crew: two decks, berths, a hangar with four bays. Travels orbit to orbit (and between stars with an Interstellar Drive) while its shuttles carry people down. 30,000 fuel, 500,000 E battery, 86,400 O₂ of air, 8 upgrade slots. Built at a Flagship Yard in orbit.',
+    'ship.starhaven.odyssey.desc': 'A mobile home for a whole crew: two decks, twelve berths, a hangar with three bays. Travels orbit to orbit (and between stars with an Interstellar Drive) while its shuttles carry people down. 30,000 fuel, 500,000 E battery, 86,400 O₂ of air, 8 upgrade slots. Built at a Flagship Yard in orbit.',
     # ---------------------------------------------------------------- tooltips
     'tooltip.starhaven.flagship_yard': 'Place in an orbit with open space beside it. Order an Odyssey, then anyone delivers its six stages of components.',
     'tooltip.starhaven.structural_truss': 'Flagship component: the keel (12) and the hull (4).',
@@ -234,6 +234,8 @@ LANG = {
     'odyssey.starhaven.service_on': 'Bay %s service on: docked craft take fuel and air from the ship.',
     'odyssey.starhaven.service_off': 'Bay %s service off.',
     'odyssey.starhaven.unloaded_to_ship': '%s fuel returned to %s\'s tanks.',
+    'odyssey.starhaven.life_off_air': 'Life support OFFLINE: no air! Load water or feed a tap.',
+    'odyssey.starhaven.electrolyser_paused': 'Electrolyser paused: battery below %s E (run the reactor).',
     'odyssey.starhaven.shuttle_home': '%s is back aboard %s.',
     # ---------------------------------------------------------------- the yard
     'odyssey.starhaven.yard_orbit_only': 'A Flagship Yard works only in an orbit.',
@@ -297,7 +299,7 @@ LANG = {
 # The PDA handbook's Odyssey section (chapter id -> title, text)
 HANDBOOK = [
     ('odyssey', 'The Odyssey',
-     'The Odyssey is an expedition flagship that a whole crew lives aboard: two decks with a bridge, berths, a lab and a medical bay, engineering and a hangar with four bays. It never lands. It travels from orbit to orbit (and between stars with an Interstellar Drive), and its shuttles carry people down and back.\n'
+     'The Odyssey is an expedition flagship that a whole crew lives aboard: two decks with a bridge, twelve berths, a lab and a medical bay, an observation lounge, engineering and a hangar with three bays. It never lands. It travels from orbit to orbit (and between stars with an Interstellar Drive), and its shuttles carry people down and back.\n'
      'Everything about the ship lives in one record: where it is, its fuel, battery, air and water, its upgrades and who belongs aboard. The hull outside and the rooms inside show that record; there is only ever one of each ship.'),
     ('odyssey_construction', 'Building an Odyssey',
      '1. Research Deep-Space Propulsion.\n2. Fabricate a Flagship Yard (16 Titanium Ingots, 8 Circuit Boards, 8 Structural Panels, a Docking Port) and place it in an orbit. About 46 × 126 blocks in front of its console must be free of structures: the ship is commissioned 40 blocks out.\n'
@@ -305,8 +307,10 @@ HANDBOOK = [
      '5. The yard then builds, but only while someone is within 64 blocks. The ship is commissioned beside it with a quarter-charged battery and empty tanks, air and water.\n'
      'Components (Fabricator): Structural Truss ×2 = 4 Titanium, 4 Iron, 2 Structural Panels. Hull Plating ×2 = 3 Titanium, 2 Ceramic Composite, 1 Advanced Polymer. Reactor Core = 4 Energy Cells, 2 Superconductors, 4 Iridium, 4 Circuit Boards. Life-Support Module = an Oxygen Generator, an Oxygen Storage Tank, 2 Advanced Polymer, 2 Circuit Boards. Flagship Drive Assembly = 2 Rocket Engines, 4 Superconductors, 4 Rhenium Ingots, 2 Aether Crystals. Hangar Systems = a Docking Port, 4 Conductive Alloy, 4 Titanium, 3 Circuit Boards.'),
     ('odyssey_layout', 'Layout and rooms',
-     'Board by right-clicking the hull from a spacewalk (sneak-click shows its status) or by docking a shuttle in a bay. The bridge holds the helm and the Navigation Table, the Comms Console manages people, engineering holds the Reactor, the Life-Support Core, the engineering console and the ship taps. The Medical Station heals with the ship\'s power. The airlock hatch takes you outside, beside the hull, whenever the ship is parked.\n'
-     'Deck maps show where you are. Status displays show the ship\'s reserves.'),
+     'Board by right-clicking the hull from a spacewalk (sneak-click shows its status) or by docking a shuttle in a bay. You arrive in Embarkation & Airlocks at the bow of the lower deck; its two airlock hatches take you outside, beside the hull, whenever the ship is parked.\n'
+     'Upper deck (command and living), bow to stern: the Bridge (the helm under the panoramic windows); Navigation (the Navigation Table), the Forward Hall and Communications (the Comms Console); the Science Lab (a research station), the Main Corridor and the Medical Bay (the Medical Station); the Observation Lounge under the glass dome; Crew Quarters (starboard) and (port), six berths each, along the Starboard and Port Galleries over the hangar; the Common Room & Galley. Engineering (the engineering console) is the catwalk over the drives at the stern.\n'
+     'Lower deck (industry): Embarkation & Airlocks; the Cargo Bay, the Central Hall and the Fabrication Workshop; Hydroponics, the Main Corridor and Life Support (the Life-Support Core); the Vehicle Bay; Fuel Storage and Hangar Stores & Prep either side of the two-deck Hangar with its three bays; Reactor & Main Power (the Reactor); Engineering.\n'
+     'Getting around: the stairs from the Central Hall up to the Forward Hall, and four lifts (Elevator Pads: jump to go up, sneak to go down) by the Forward Hall, at the aft ends of both galleries and in the Galley. Deck-map terminals show both decks and where you are; status displays show the ship\'s reserves. Each deck is its own power and oxygen network with its own ship taps (three power and two oxygen taps below, one of each above).'),
     ('odyssey_life_support', 'Life support',
      'Everyone aboard breathes the ship\'s air: one O₂ per person a second, while the battery has power. Life support uses 60 E a second plus 20 per person. Air is never made for free: load water at the Life-Support Core (64 units a tank of the canister kind; each unit splits into 240 O₂ at 40 E each, up to 20 O₂ a second, pausing while the battery is below a tenth), or connect Oxygen Generators (water and power) to a Ship Oxygen Tap. The core shows how many hours the air lasts with the people aboard now.'),
     ('odyssey_power', 'Power',
@@ -319,12 +323,12 @@ HANDBOOK = [
      'Owner, captain, pilot, crew and guest. Crew and up may build and break inside the ship; pilots, captains and the owner fly it; captains manage people (only the owner names captains). Guests may walk and use shared rooms. The Comms Console lists everyone, invites online players as guests or crew, and turns your whole crew into the ship\'s crew in one click. Boarding is for the ship\'s people unless a captain makes it public.\n'
      'Berths: right-click a berth\'s plaque or bunk to claim it (one per person per ship); its bunk and locker are then yours alone. Resting on your own bunk sets your respawn point there, used only while life support is online.'),
     ('odyssey_docking', 'Hangar bays and docking',
-     'Each bay is a docking port open to space above. A shuttle in a bay travels with the ship. From the same orbit or any other place, a shuttle\'s navigation lists "Odyssey name · Bay n" while the ship is parked: choose it and the journey ends on the pad. A busy bay sends you to the ship\'s next free bay; a ship that has left sends you to the orbit\'s own docks. Inside the hangar you can also fly (G) and land (L) onto a free bay.\n'
+     'Each bay is a docking port open to space above through the hangar field (craft pass through it, people on foot do not). Bay 1 (starboard) takes craft up to 7 blocks wide (Condor); Bays 2 and 3 (port) up to 4 (Skylark, Kestrel). A shuttle in a bay travels with the ship. From the same orbit or any other place, a shuttle\'s navigation lists "Odyssey name · Bay n" while the ship is parked: choose it and the journey ends on the pad. A busy bay sends you to the ship\'s next free bay; a ship that has left sends you to the orbit\'s own docks. Inside the hangar you can also fly (G) and land (L) onto a free bay.\n'
      'Nothing lifts off while the ship is under way, and the ship does not depart while a shuttle is moving in the hangar.'),
     ('odyssey_expeditions', 'Shuttle expeditions',
      'Travel to a planet\'s orbit aboard the Odyssey, prepare aboard, board a shuttle in a bay and launch to the surface. Explore, then fly back to the ship\'s bay. Unload the hold, switch on bay service to refuel and refill the shuttle from the ship (10 fuel and 60 O₂ a second), and continue. The bridge shows every shuttle that left a bay and has not come back.'),
     ('odyssey_cargo', 'Cargo and fuel',
-     'The ship has no cargo hold of its own: build storage aboard (lockers, chests). Fuel reaches the ship\'s tanks from Fuel Canisters or Fuel Storage Tanks near the engineering console (Load fuel), or from a shuttle that unloads in a bay without tanks of its own. The bridge lists fuel depots in each orbit: ferry fuel up with a shuttle.'),
+     'The ship has no cargo hold of its own: build storage aboard (lockers, chests). Fuel reaches the ship\'s tanks from Fuel Canisters or Fuel Storage Tanks near the engineering console (Load fuel), or from a shuttle that unloads in a bay (into the ship\'s tanks; only what they cannot take goes to the Fuel Storage Tanks beside the bay). The bridge lists fuel depots in each orbit: ferry fuel up with a shuttle.'),
     ('odyssey_engines', 'Engine upgrades',
      'The Odyssey has 8 upgrade slots, fitted by a captain at the engineering console (it never docks at a Shipyard): Fuel Pod, Efficient Engine, Battery Pack, Oxygen Tanks, shielding, Deep-Space Drive, Ion Drive and, for other stars, the Interstellar Drive. It burns three times a shuttle\'s base fuel on each route.'),
     ('odyssey_emergencies', 'Emergencies',

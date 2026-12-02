@@ -20,6 +20,8 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runSelftest7          # Stage 4 grand tour on a FRESH world (runDir build/selftest7): every destination
 ./gradlew runSelftest7h         # Stage 5: the road to Halcyon alone (relay, route, Wayfarer jump, home) on a fresh world
 ./gradlew runSelftestMigr       # phase 6 checks on a COPY of an older world in build/selftest-migr (migration test)
+./gradlew runSelftest8          # Stage 6: the Odyssey expedition loop on a FRESH world (build/selftest8, port 25715)
+./gradlew runSelftest8b         # Stage 6: the same world after a restart (journey resumes, claims, the shuttle in its bay)
 ./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
 ./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
 ./gradlew runOreCheck           # vanilla-resource ores generated on every world, counted (fresh world, build/orecheck)
@@ -66,6 +68,15 @@ python3 tools/data/generate_stage6_elysian_data.py                   # Stage 6E 
 python3 tools/art/generate_textures_stage6_elysian.py               # Stage 6E blocks/items + contact_sheet_stage6_elysian.png
 python3 tools/art/generate_sky_textures_stage6_elysian.py           # Stage 6E sky bodies + nebulae + contact_sheet_sky_stage6_elysian.png
 python3 tools/art/generate_creatures_elysian.py                     # Stage 6E wildlife models + ElysianCreatureGeometry.java
+python3 tools/art/generate_odyssey_decor.py                         # Stage 6 Odyssey decor blocks + contact_sheet_odyssey.png
+python3 tools/art/generate_odyssey.py                               # Odyssey interior (interior.gz), OdysseyLayout.java, deck plans
+python3 tools/art/generate_odyssey_exterior.py                      # Odyssey exterior model (OdysseyGeometry.java + textures)
+python3 tools/data/generate_odyssey_decor_data.py                    # Odyssey decor lang, loot tables, tags
+python3 tools/art/generate_textures_stage6.py                       # Stage 6 Odyssey system blocks/items + contact_sheet_stage6.png
+python3 tools/data/generate_stage6_data.py                           # Stage 6 Odyssey blockstates, loot, tags, lang, PDA chapters
+python3 tools/data/generate_stage6_core.py                           # Stage 6 shared text (star names)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshotsOdyssey  # live Odyssey shots: phase 8b world in
+                                # build/clientrun-odyssey/saves/odyssey + marker odyssey-live-shots (OdysseyLiveShots)
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 # ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
 python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags

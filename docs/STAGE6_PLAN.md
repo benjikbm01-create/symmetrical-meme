@@ -7,7 +7,7 @@ It is updated as checkpoints land; the final state is in `PROGRESS.md` and `STAG
 | | Checkpoint | Owner |
 |---|---|---|
 | 6A | Audit, star table (`Planets.Star`), route research per star, version bump | lead |
-| 6B | Odyssey interior and exterior art (two decks, handcrafted rooms, deck-map data, model) | workstream **O-art** |
+| 6B | ✅ Odyssey interior and exterior art (two decks, 26 handcrafted rooms, 12 berths, 3 bays, decor, deck maps, model), merged with O-sys | workstream **O-art** |
 | 6B/6C | ✅ Odyssey systems: construction, record, journeys, hangar bays, resource taps, roles, tests (O-sys branch; stubs of the O-art files until the merge) | workstream **O-sys** |
 | 6D | Galaxy map, star discovery (observatory), propulsion tiers, multi-stop plans | after O-sys merges |
 | 6E | Elysian: Zephyria, Aurora, Pelagia ✅ (`STAGE6_ELYSIAN.md`) | workstream **Elysian** |
@@ -56,8 +56,15 @@ is a cell of `starhaven:vessel_interiors` (`x = cell × 128`, `y = 64`, `z = 0`)
   hangar bays (travel place, assisted docking, diversion, bay service, hangar local flight), roles, berths and lockers,
   protection, PDA chapters, hints, advancements. Tests: GameTests `Stage6OdysseyGameTests` and self-test phases 8/8b
   (see TESTING.md). Details: `STAGE6_CONTENT.md`, `ODYSSEY_GUIDE.md`, DECISIONS 52–57.
-- 🛠 At the merge: O-art's generated `OdysseyLayout`, `OdysseyInterior`, `OdysseyRenderer` replace the O-sys stubs;
-  rerun `generate_stage6_data.py`, the GameTests and phases 8/8b on the real layout.
+- ✅ Merged with O-art: O-art's generated `OdysseyLayout`, `OdysseyInterior` (ticked build from `interior.gz`),
+  `OdysseyRenderer` + `OdysseyGeometry` replaced the stubs; `OdysseyClient` combines both sides; the fit-out fills only
+  the functional anchors; GameTests (both Odyssey suites), phases 8/8b and live-client screenshots re-run on the real
+  interior (TESTING.md, "Odyssey merge").
+
+### O-art status
+- ✅ Interior 63 × 19 × 120 (two decks, 26 room ids, 12 berths, 3 bays, 4 lifts), decor blocks, deck-map terminals
+  and screen, the exterior model and renderer, generators (`generate_odyssey*.py`, `generate_odyssey_decor_data.py`).
+  Details: `STAGE6_ODYSSEY_INTERIOR.md`, ids in `STAGE6_CONTENT.md`.
 
 ### Workstream contract: O-art ↔ O-sys
 Both create classes in `com.starhaven.odyssey` (common) and `com.starhaven.client.odyssey` (client). To merge cleanly:

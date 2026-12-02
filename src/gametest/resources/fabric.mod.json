@@ -21,6 +21,7 @@
       "com.starhaven.test.Stage6OdysseyGameTests",
       "com.starhaven.test.GalaxyGameTests",
       "com.starhaven.test.ElysianGameTests",
+      "com.starhaven.test.OdysseyGameTests",
       "com.starhaven.test.ObsidianGameTests"
     ],
     "main": [
@@ -34,7 +35,9 @@
     "client": [
       "com.starhaven.test.ClientShots",
       "com.starhaven.test.GalaxyShots",
-      "com.starhaven.test.ElysianShots"
+      "com.starhaven.test.ElysianShots",
+      "com.starhaven.test.OdysseyShots",
+      "com.starhaven.test.OdysseyLiveShots"
     ]
   },
   "depends": {

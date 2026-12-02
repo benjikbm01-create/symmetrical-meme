@@ -22,7 +22,8 @@ import java.util.List;
  * Oxygen Distributor: the only way air gets into a habitat. Placed inside (or in the wall of) a habitat on an oxygen
  * network, it releases up to 40 O₂ a second from the network into the habitat's air until the habitat is full. A
  * sealed room alone holds no air: without a distributor (and something feeding it) a new habitat stays a vacuum.
- * Valves close while the habitat is breached or venting, so the network is not emptied into space. Needs 4 E/t.
+ * Valves close while the habitat is breached or venting, so the network is not emptied into space. Needs 4 E/t while it
+ * serves a habitat (none outside one).
  */
 public class OxygenDistributorBlockEntity extends PoweredBlockEntity implements OxygenNode {
 
@@ -53,7 +54,8 @@ public class OxygenDistributorBlockEntity extends PoweredBlockEntity implements 
         OxygenGrid o2 = OxygenGrids.of(level).gridAt(level, pos);
         o2.beginTick(level.getGameTime());
         boolean powered = grid.canDraw(POWER_PER_TICK);
-        if (powered) grid.draw(POWER_PER_TICK);
+        // no habitat to serve (last second): the valves are closed and the fans off, so nothing is drawn
+        if (powered && status != Status.NOT_IN_HABITAT) grid.draw(POWER_PER_TICK);
         if ((level.getGameTime() + pos.asLong()) % 20 != 0) return;
         HabitatManager habitats = HabitatManager.get(level);
         HabitatModule module = habitatFor(habitats, pos);
