@@ -199,6 +199,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
                 case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
                 case com.starhaven.odyssey.OdysseyPanels.KIND -> new com.starhaven.client.odyssey.OdysseyScreen(p.data());
+                case com.starhaven.infra.InfraPanels.KIND -> new com.starhaven.client.infra.InfraScreen(p.data());   // Stage 6I
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

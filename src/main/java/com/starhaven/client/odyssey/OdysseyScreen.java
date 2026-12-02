@@ -23,7 +23,12 @@ public class OdysseyScreen extends PanelScreen {
     private EditBox input;
 
     public OdysseyScreen(CompoundTag data) {
-        super(Component.empty(), OdysseyPanels.KIND, data, W, H);
+        this(OdysseyPanels.KIND, data);
+    }
+
+    /** Stage 6I: the same screen under another panel kind (the infrastructure panels). */
+    protected OdysseyScreen(String kind, CompoundTag data) {
+        super(Component.empty(), kind, data, W, H);
     }
 
     @Override
