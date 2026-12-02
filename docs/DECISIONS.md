@@ -324,7 +324,8 @@ passenger seats are now three rows of 2 + 2 + 1 (one row per window span; still 
 consoles were lowered so a resting hand stays above them. Seat positions are computed live, so existing ships and
 worlds need no migration. Cockpit glass no longer writes depth (`ShipGlassRenderType`): drawn with vanilla's
 translucent entity type, it hid any occupant the client happened to draw after the ship. The planetary vehicles'
-drivers are checked report-only for now (they graze their consoles by up to 2.3 texels): follow-up work.
+drivers are checked report-only for now (they graze their consoles by up to 2.3 texels): follow-up work (done in
+0.6, DECISIONS 67).
 
 ## 63. The Fusion Reactor follows the load and stores nothing (Stage 6I infrastructure)
 A fusion plant that ran flat out would either waste pellets (surplus with nowhere to go is lost in a full grid) or
@@ -362,3 +363,16 @@ required for anything.
 The owner can rename the Odyssey from its People page (the record's name; the shell, panels and bays follow). Berth
 colour variants, a name-plate block and hangar lighting variants were not added: the existing O-art decor already
 covers the berths' looks, and a text-rendering name plate would need a new block-entity renderer for little gain.
+
+## 67. The planetary vehicles' drivers sit clear of their cabins too (0.6)
+`check_occupants` (DECISIONS 62) now fails generation for the rover, exosuit and submersible as it does for the
+spacecraft. The furniture moved, not the seats: the seats, eyes and `VehicleSeats` stay where they were (no change for
+players, no migration), and the first-person views still pass `check_cockpit`. Rover and exosuit get the spacecraft's
+low side console (top 2 texels over the seat, under the resting hand), narrowed to 3 and 2 texels so the splayed knees
+pass it in the narrower cabins, and their tilted dash screens stand 1 and 2 texels further forward, out of the
+forearms (`build_cockpit(console_w, screen_setback)`; the defaults keep the spacecraft byte-identical). The
+submersible builds its own seat, which is now tagged as the pilot's own (`occ=0`; the legs rest in the cushion as in
+every other seat); its side console and O2 rack are 4 texels high (under the forearms) and the console ends ahead of
+the knees; the chin and dashboard end at z −32 instead of −31, a texel ahead of the boots (floor and walls extended to
+meet them, the folded sample arm's drum moved half a texel out against the wall). Moving the seat back was rejected:
+the headrest would have entered the bulkhead and every seat constant would have changed.

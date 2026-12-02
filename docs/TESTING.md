@@ -1,5 +1,53 @@
 # Testing
 
+## Vehicle cabins: the seated driver clears the furniture (rover, exosuit, submersible) — 2026-12-02, this sandbox (4 cores, no GPU)
+Follow-up to the 0.5.1 Kestrel fix: `check_occupants` was report-only for the planetary vehicles. Details: DECISIONS 67.
+
+**Generator (`python3 tools/art/generate_vehicle_models.py`)** — before the change (report-only, reproduced here):
+rover arms in `dash_screens` by 0.68 texels, right arm in `side_console` by 2.25, legs in it by up to 0.91; exosuit
+arms in `dash_screens` by 0.70, right arm in `side_console` by 2.25, legs in it by up to 1.64; submersible right arm
+in `side_console` by 0.69, left arm in `o2_rack` by 1.69, legs in its own untagged `seat`/`seat_back` by 1.17 and in
+`chin`/`dashboard` by 0.44. After (the vehicle call is now strict, `check_occupants(v)`; real output):
+- rover: seats OK, pilot body clear (nearest: legs 0.0 from `cabin_floor`, within the 0.25-texel tolerance), eye 3.1,
+  head top y 30.4; cockpit OK, 32 % of the upper sphere visible.
+- exosuit: seats OK (nearest: right arm 0.0 from `cabin_wall_2`, within tolerance), eye 3.1, head top y 38.4; cockpit
+  OK, 31 % visible (was 32 %).
+- submersible: seats OK (nearest: legs 0.0 from `cabin_floor`), eye 3.9, head top y 26.4; cockpit OK, 70 % visible.
+- `check_animation` and `check_submarine` pass (propeller reach 2.59 < duct 3.0; extent 2.44 × 1.95 × 4.50 blocks,
+  unchanged). No z-fight warnings (a first try left the sample arm's drum coplanar with the extended wall; moved).
+- Seats unchanged: `VehicleSeats.java` byte-identical (UP/FORWARD 0.625/0.875, 1.125/0.0625, 0.375/1.25).
+  `VehicleGeometry.java` and the three atlases regenerated (same atlas sizes; boxes repacked).
+- `generate_ship_textures.py` rerun after the `build_cockpit` change: `ShipGeometry`, `CockpitSeats`, ship textures and
+  previews byte-identical (the new `console_w`/`screen_setback` default to the old values).
+
+**Build + GameTests** — `./gradlew build runGametest` (dev server): **172/172 required tests passed**. (The first two
+attempts stopped before compiling: the Parchment mappings redirect to `ldtteam.jfrog.io`, which this environment did not
+allow until the host was added; then Maven Central answered 429 once.) JAR: `release/starhaven-0.6.0-stage6.jar`.
+
+**Real client (Xvfb, dev client, software GL, `-Xmx1400m`, own run dir `build/vehicleshots`, marker
+`vehicle-seat-shots`, a copy of the GameTest world as `saves/vehicles`)** —
+`xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runVehicleShots`: 37 screenshots, all in
+`docs/screenshots/vehicle_cabins/` (`contact_sheet.jpg` = the 16 close-ups). The plan builds a pad and a 13 × 13
+glass-walled pool at 7000, 7000 and places a rover, an exosuit, a submersible parked on the pad and one submerged.
+1. The suited camera player boards each vehicle (server `startRiding` → true for all four; logged rider offset from
+   the vehicle (0, 0.025, 0.875) for the rover = seat 0.625 − the 0.6 attachment, body yaw = vehicle yaw) and is shot
+   in third person from behind, the port and starboard quarters and the front (`vs_<n>_<vehicle>_3p_*`; the vehicle
+   camera sits far back, so the driver is small in these), plus a first-person look down (`_fp_down`: the floor, the
+   lowered console and the screens from the driver's eye; vanilla draws no body of your own in first person).
+2. A suited stand-in (client-only RemotePlayer, placed by the vehicle's own passenger code; offsets logged: rover
+   (0, 0.025, 0.875), exosuit (0, 0.525, 0.0625), submersible (0, −0.225, 1.25) both parked and submerged) in each
+   seat, the camera at eye level 2–3 blocks away: port, starboard, front quarter, front
+   (`vs_<n>_<vehicle>_seated_*`). Looked at: in all four the head sits under the roof/bubble, the forearms rest above
+   the lowered consoles and the O2 rack and behind the dash screens, the legs stay inside the cabin and the
+   submersible's boots stop short of the chin; nothing pokes through glass or hull. Underwater the bubble and driver
+   read clearly through the water fog.
+- Run quirks, fixed in the plan, no game change: the integrated client's entity ids differ from the server's, so the
+  client-side seat link (the same workaround `seatCrew` uses for the ships) finds the vehicle by type and place; the
+  first run's arrival check pointed 12.5 blocks off and was skipped after 1500 ticks.
+- Not tested: the production JAR on a dedicated server, a real (non-dev) client, Sodium/Iris, multiplayer (another
+  player watching a driver), the first-person views in the real client beyond `fp_down` (the eye did not move;
+  `check_cockpit` passes), and the vehicles in motion (walk cycle, rover roll) with a driver aboard.
+
 ## Hotfix 0.5.1 fixes ported to Stage 6 (landing shake, cockpit seat, L key) — 2026-12-02
 Full analysis, root causes with log evidence and the production-server latency matrix: `docs/TESTING.md` on
 `hotfix/0.5.1` (section "Hotfix 0.5.1-stage5"). In short: after manual flight the client's position base for the ship was

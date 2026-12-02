@@ -1897,18 +1897,47 @@ public final class ClientShots implements ClientModInitializer {
             rides[1] = exo;
             rides[2] = dry;
             rides[3] = wet;
-            target = new int[]{X + 18, Z};
+            target = new int[]{X + 18, Z - 12};
             targetDim = Level.OVERWORLD;
             p.teleportTo(l, X + 18.5, y0[0] + 6, Z - 12.5, 0, 20);
         }));
         then(80, () -> arrived() && chunksAround(), () -> { gui(false); camera(CameraType.FIRST_PERSON); });
-        then(20, inWorld, () -> shot("vs_00_lineup"));
+        then(20, inWorld, () -> { gui(false); shot("vs_00_lineup"); });
         String[] names = {"rover", "exosuit", "submersible_parked", "submersible_submerged"};
+        // vehicle centres relative to (X, y0, Z) as placed above; the noses point south (+z), the port side is +x
+        double[][] at = {{0.5, 0, 0.5}, {10.5, 0, 0.5}, {20.5, 0, 0.5}, {35.5, -6, 0.5}};
+        double[] seatUp = {com.starhaven.vehicle.VehicleSeats.ROVER_UP, com.starhaven.vehicle.VehicleSeats.EXOSUIT_UP,
+            com.starhaven.vehicle.VehicleSeats.SUBMARINE_UP, com.starhaven.vehicle.VehicleSeats.SUBMARINE_UP};
+        double[] seatFwd = {com.starhaven.vehicle.VehicleSeats.ROVER_FORWARD, com.starhaven.vehicle.VehicleSeats.EXOSUIT_FORWARD,
+            com.starhaven.vehicle.VehicleSeats.SUBMARINE_FORWARD, com.starhaven.vehicle.VehicleSeats.SUBMARINE_FORWARD};
+        // the client copy of vehicle k (client entity ids differ from the server's, so it is found by type and place)
+        java.util.function.IntFunction<com.starhaven.vehicle.VehicleEntity> clientRide = k -> {
+            var mc = Minecraft.getInstance();
+            var c = new net.minecraft.world.phys.Vec3(X + at[k][0], y0[0] + at[k][1], Z + at[k][2]);
+            var type = rides[k].getType();
+            return mc.level.getEntitiesOfClass(com.starhaven.vehicle.VehicleEntity.class, new AABB(c, c).inflate(4),
+                    e -> e.getType() == type).stream()
+                .min(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(c))).orElse(null);
+        };
+        // --- 1. the camera player drives each vehicle: third person around the driver, and a first-person look down
         for (int i = 0; i < rides.length; i++) {
             int k = i;
             String n = "vs_" + (i + 1) + "_" + names[i];
-            then(5, inWorld, () -> onServer(p -> { p.stopRiding(); p.startRiding(rides[k], true); }));
-            then(40, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() != null, () -> {
+            then(5, inWorld, () -> onServer(p -> {
+                p.stopRiding();
+                Starhaven.LOG.info("[clientshot] {}: server boards {} -> {}", n, rides[k].getType(), p.startRiding(rides[k], true));
+            }));
+            // the client links the rider too (as seatCrew does for the ships): the server's teleport into the seat can
+            // arrive before the passenger packet, leaving the camera player standing in the cockpit
+            then(30, inWorld, () -> {
+                var mc = Minecraft.getInstance();
+                var v = clientRide.apply(k);
+                if (mc.player.getVehicle() != null && mc.player.getVehicle() != v) mc.player.stopRiding();
+                boolean linked = v != null && (mc.player.getVehicle() == v || mc.player.startRiding(v, true));
+                Starhaven.LOG.info("[clientshot] {}: client vehicle {} (server id {}), linked {}, riding {}", n,
+                    v == null ? null : v.getId(), rides[k].getId(), linked, mc.player.getVehicle());
+            });
+            then(20, () -> Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() != null, () -> {
                 var pl = Minecraft.getInstance().player;
                 var v = pl.getVehicle();
                 Starhaven.LOG.info("[clientshot] {}: driver at {} relative to the vehicle, body yaw {} (vehicle {})", n,
@@ -1917,18 +1946,58 @@ public final class ClientShots implements ClientModInitializer {
                 look(0, 15);
             });
             then(20, inWorld, () -> shot(n + "_3p_back"));
-            then(5, inWorld, () -> look(-90, 15));
-            then(20, inWorld, () -> shot(n + "_3p_side_starboard"));
-            then(5, inWorld, () -> look(90, 15));
-            then(20, inWorld, () -> shot(n + "_3p_side_port"));
-            then(5, inWorld, () -> look(-150, 22));
-            then(20, inWorld, () -> shot(n + "_3p_front_quarter"));
-            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_FRONT); look(0, 10); });
+            then(5, inWorld, () -> look(-100, 20));
+            then(20, inWorld, () -> shot(n + "_3p_from_port"));
+            then(5, inWorld, () -> look(100, 20));
+            then(20, inWorld, () -> shot(n + "_3p_from_starboard"));
+            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_FRONT); look(0, 20); });
             then(20, inWorld, () -> shot(n + "_3p_front"));
             then(5, inWorld, () -> { camera(CameraType.FIRST_PERSON); look(0, 60); });
             then(20, inWorld, () -> shot(n + "_fp_down"));
         }
+        // --- 2. a suited stand-in (client-only RemotePlayer, placed by the vehicle's own passenger code) in every seat,
+        // the camera close by: port, starboard, front quarter from above, and straight down into the cabin
         then(5, inWorld, () -> onServer(p -> p.stopRiding()));
+        then(20, inWorld, () -> {
+            var mc = Minecraft.getInstance();
+            mc.player.stopRiding();
+            camera(CameraType.FIRST_PERSON);
+            for (int k = 0; k < rides.length; k++) {
+                var v = clientRide.apply(k);
+                if (v == null) {
+                    Starhaven.LOG.error("[clientshot] no client copy of {}", names[k]);
+                    continue;
+                }
+                var r = new net.minecraft.client.player.RemotePlayer(mc.level,
+                    new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("starhaven-driver-" + k).getBytes()), "Driver" + k));
+                r.setId(-4300 - k);
+                r.moveTo(v.getX(), v.getY(), v.getZ(), v.getYRot(), 0);
+                r.setYHeadRot(v.getYRot());
+                r.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+                r.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+                r.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+                r.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+                mc.level.addEntity(r);
+                r.startRiding(v, true);
+                STAND_INS.add(r);
+            }
+        });
+        then(20, inWorld, ClientShots::logCrew);
+        // camera EYE offsets from the seat surface (dx, dy, dz; the feet go 1.62 lower), level with the side windows
+        double[][] views = {{2.8, 0.9, 0.2}, {-2.8, 0.9, 0.2}, {2.0, 1.5, 2.4}, {0.0, 1.1, 3.0}};
+        String[] viewNames = {"port", "starboard", "front_quarter_high", "front"};
+        for (int i = 0; i < rides.length; i++) {
+            int k = i;
+            for (int j = 0; j < views.length; j++) {
+                double[] o = views[j];
+                String n = "vs_" + (i + 1) + "_" + names[i] + "_seated_" + viewNames[j];
+                then(5, inWorld, () -> onServer(p -> {
+                    double sx = X + at[k][0], sy = y0[0] + at[k][1] + seatUp[k], sz = Z + at[k][2] + seatFwd[k];
+                    viewFrom(p, sx + o[0], sy + o[1] - 1.62, sz + o[2], sx, sy + 0.45 - 1.62, sz + 0.1);
+                }));
+                then(25, inWorld, () -> shot(n));
+            }
+        }
         then(10, inWorld, () -> Minecraft.getInstance().stop());
     }
 
