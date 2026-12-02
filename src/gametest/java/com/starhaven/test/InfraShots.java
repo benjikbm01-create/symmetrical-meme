@@ -78,7 +78,7 @@ public final class InfraShots implements ClientModInitializer {
         if (steps.isEmpty()) return;
         Step step = steps.peek();
         if (!step.ready().getAsBoolean()) {
-            if (++stuck > 1500) {
+            if (++stuck > 3000) {
                 Starhaven.LOG.error("[infrashot] step never became ready; skipped");
                 steps.poll();
                 stuck = 0;
@@ -190,7 +190,7 @@ public final class InfraShots implements ClientModInitializer {
         scene("fusion_facility", EO, p -> {
             BlockPos r = hub(p).pos.east(2);
             return look(Vec3.atCenterOf(r).add(3.5, 2.6, 6.5), Vec3.atCenterOf(r).add(-1.0, -0.2, 0));
-        }, null, false);
+        }, InfraShots::drainBanks, true);
         // the hub from outside: the station deck and the Odyssey moored alongside, 40 blocks out
         scene("hub_moored_wide", EO, p -> {
             InfraData.Hub h = hub(p);
@@ -206,7 +206,10 @@ public final class InfraShots implements ClientModInitializer {
         scene("fusion_panel", EO, p -> {
             BlockPos r = hub(p).pos.east(2);
             return look(Vec3.atCenterOf(r).add(0, 1, 3), Vec3.atCenterOf(r));
-        }, p -> InfraPanels.open(p, hub(p).pos.east(2), InfraPanels.FUSION), true);
+        }, p -> {
+            drainBanks(p);
+            InfraPanels.open(p, hub(p).pos.east(2), InfraPanels.FUSION);
+        }, true);
         scene("hub_panel", EO, p -> look(Vec3.atCenterOf(hub(p).pos).add(0, 1, 3), Vec3.atCenterOf(hub(p).pos)),
             p -> InfraPanels.open(p, hub(p).pos, InfraPanels.HUB), true);
         // a new Project Console on the station deck: the list of projects (none belongs in Earth orbit)
@@ -223,9 +226,21 @@ public final class InfraShots implements ClientModInitializer {
         }, p -> InfraPanels.open(p, projectConsole(p), InfraPanels.PROJECT), true);
         scene("project_console_mercury", Planets.MERCURY_KEY, p -> {
             BlockPos c = projectConsole(p);
-            return look(Vec3.atCenterOf(c).add(2.5, 2.2, -4.5), Vec3.atCenterOf(c));
+            return look(Vec3.atCenterOf(c).add(1.6, 1.4, -2.6), Vec3.atCenterOf(c));
         }, null, false);
         then(10, InfraShots::inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * Empties the station's two battery banks beside the reactor: the reactor then has a load to follow and runs (lit) for
+     * the photo. The energy is not moved anywhere: a staged scene, the conservation is tested by runInfraCheck.
+     */
+    private static void drainBanks(ServerPlayer p) {
+        ServerLevel l = p.server.getLevel(Planets.EARTH_ORBIT_KEY);
+        BlockPos h = hub(p).pos;
+        for (BlockPos b : new BlockPos[]{h.west(), h.east()}) {
+            if (l.getBlockEntity(b) instanceof com.starhaven.machine.BatteryBlockEntity bank) bank.setStored(0);
+        }
     }
 
     /** The project console runInfraCheck placed on Mercury (x 40, z 40, on the surface). */
