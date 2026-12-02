@@ -115,6 +115,18 @@ density, exposure, underwater colour/density, colour grade, saturation, block-li
 | `starhaven:vessel_interiors` | lamp-lit rooms, hard sunlight through windows |
 | `starhaven:halcyon_orbit` | vacuum, golden Halcyon sunlight |
 | `starhaven:viridia`, `neridia`, `aetheris`, `vulkar` | lush teal, sea blue, pastel violet, ember haze (tuned from their sky profiles, not seen in game with the pack yet) |
+| `starhaven:elysian_orbit`, `elysian_derelict` (0.6.0) | vacuum under the blue-white Elysian star |
+| `starhaven:zephyria` / `aurora` / `pelagia` (0.6.0) | bright high air with pale cloud haze / teal-green forest air / tropical sea air, clear turquoise water |
+| `starhaven:obsidian_orbit` (0.6.0) | vacuum, hot amber light |
+| `starhaven:ferrus` / `tempest` / `infernum` (0.6.0) | rust haze under a big orange sun / steel-blue overcast, soft shadows / smoke lit by fissures |
+| `starhaven:nyx_orbit`, `erebus_black_hole` (0.6.0) | vacuum, faint violet light, black sky |
+| `starhaven:noctis` / `glacius` / `umbra` (0.6.0) | eternal violet dusk / pale lilac light on ice, frost haze / dark, thin-aired, sharp shadows |
+| `starhaven:derelict_field`, `abandoned_station`, `ember_nebula` (0.6.0) | vacuum 11 au from the Sun / golden Halcyon light / warm ember haze far out |
+The 0.6.0 profiles were added at the 6J release: the ZIP built before the Elysian, Obsidian, Nyx and deep-space merges
+mapped none of these 17 dimensions (they fell back to the Overworld profile) and the lint caught it (DECISIONS 71).
+Seen in a production client with Sodium + Iris on software rendering (Aurora, Tempest in a storm, Noctis, Ferrus,
+Glacius, Elysian orbit, Erebus): `docs/screenshots/stage6_final/prod_shaders_stage6_profiles_*.jpg`; the others are
+tuned from their sky profiles only.
 
 **Adding a destination:** add a `#define PROFILE_<NAME> <n>` and a `#elif DIM_PROFILE == PROFILE_<NAME>` entry in
 `lib/profiles.glsl`, add one line to `DIMENSIONS` in `tools/shaders/package_shaderpack.py`, run the script. The lint

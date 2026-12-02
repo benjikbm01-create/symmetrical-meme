@@ -50,6 +50,24 @@ DIMENSIONS = [
     ("neridia",           "PROFILE_NERIDIA",       ["starhaven:neridia"]),
     ("aetheris",          "PROFILE_AETHERIS",      ["starhaven:aetheris"]),
     ("vulkar",            "PROFILE_VULKAR",        ["starhaven:vulkar"]),
+    # Stage 6 (0.6.0): Elysian, Obsidian, Nyx and the deep-space places
+    ("elysian_orbit",     "PROFILE_ELYSIAN_ORBIT", ["starhaven:elysian_orbit"]),
+    ("zephyria",          "PROFILE_ZEPHYRIA",      ["starhaven:zephyria"]),
+    ("aurora",            "PROFILE_AURORA",        ["starhaven:aurora"]),
+    ("pelagia",           "PROFILE_PELAGIA",       ["starhaven:pelagia"]),
+    ("obsidian_orbit",    "PROFILE_OBSIDIAN_ORBIT", ["starhaven:obsidian_orbit"]),
+    ("ferrus",            "PROFILE_FERRUS",        ["starhaven:ferrus"]),
+    ("tempest",           "PROFILE_TEMPEST",       ["starhaven:tempest"]),
+    ("infernum",          "PROFILE_INFERNUM",      ["starhaven:infernum"]),
+    ("nyx_orbit",         "PROFILE_NYX_ORBIT",     ["starhaven:nyx_orbit"]),
+    ("noctis",            "PROFILE_NOCTIS",        ["starhaven:noctis"]),
+    ("glacius",           "PROFILE_GLACIUS",       ["starhaven:glacius"]),
+    ("umbra",             "PROFILE_UMBRA",         ["starhaven:umbra"]),
+    ("derelict_field",    "PROFILE_DEEP_SOL",      ["starhaven:derelict_field"]),
+    ("abandoned_station", "PROFILE_DEEP_HALCYON",  ["starhaven:abandoned_station"]),
+    ("elysian_derelict",  "PROFILE_DEEP_ELYSIAN",  ["starhaven:elysian_derelict"]),
+    ("ember_nebula",      "PROFILE_EMBER_NEBULA",  ["starhaven:ember_nebula"]),
+    ("erebus_black_hole", "PROFILE_EREBUS",        ["starhaven:erebus_black_hole"]),
 ]
 
 # Every Starhaven dimension that exists in the mod's data must be mapped (checked against src/main/resources).
