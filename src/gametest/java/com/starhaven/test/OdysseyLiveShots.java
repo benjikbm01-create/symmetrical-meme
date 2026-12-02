@@ -161,21 +161,27 @@ public final class OdysseyLiveShots implements ClientModInitializer {
 
     /** Stand aboard at a local position looking at another local position. */
     private void aboard(String name, double x, double y, double z, double tx, double ty, double tz, boolean withGui) {
-        then(5, () -> true, () -> onServer(p -> {
+        then(5, () -> true, () -> {
+            gui(withGui);
+            Minecraft.getInstance().gui.getChat().clearMessages(false);
+            Minecraft.getInstance().getToasts().clear();
+        });
+        then(1, () -> true, () -> onServer(p -> {
             Vec3 from = local(x, y, z);
             float[] l = look(from.add(0, 1.62, 0), local(tx, ty, tz));
             p.teleportTo(p.server.getLevel(Planets.INTERIORS_KEY), from.x, from.y, from.z, l[0], l[1]);
         }));
         then(60, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == Planets.INTERIORS_KEY
-            && Minecraft.getInstance().screen == null, () -> {
-            gui(withGui);
-            shot(name);
-        });
+            && Minecraft.getInstance().screen == null, () -> shot(name));
     }
 
     /** Float in the ship's orbit at {@code side} blocks to its right, {@code ahead} ahead of its keel and {@code up} above. */
     private void outside(String name, double ahead, double side, double up) {
-        then(5, () -> true, () -> onServer(p -> {
+        then(5, () -> true, () -> {
+            gui(false);
+            Minecraft.getInstance().getToasts().clear();
+        });
+        then(1, () -> true, () -> onServer(p -> {
             ServerLevel orbit = p.server.getLevel(ship.dimension);
             Vec3 nose = Vec3.directionFromRotation(0, ship.yaw);
             Vec3 right = new Vec3(-nose.z, 0, nose.x);
@@ -186,10 +192,7 @@ public final class OdysseyLiveShots implements ClientModInitializer {
             p.teleportTo(orbit, from.x, from.y, from.z, l[0], l[1]);
         }));
         then(140, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.dimension() == ship.dimension
-            && Minecraft.getInstance().screen == null, () -> {
-            gui(false);
-            shot(name);
-        });
+            && Minecraft.getInstance().screen == null, () -> shot(name));
     }
 
     private static ServerPlayer join(MinecraftServer server, UUID id, String name) {
@@ -240,13 +243,20 @@ public final class OdysseyLiveShots implements ClientModInitializer {
         });
         then(20, () -> ship != null, () -> {});
 
+        // Two parts (the sandbox's memory is shared, so a shorter client run is less likely to be stopped): part 1 (default)
+        // = Earth orbit, the hangar, Scout's departure, the panels and the rooms; part 2 (marker odyssey-live-part2 in
+        // the run directory, on a fresh copy of the same world) = the journey to lunar orbit and the shots there.
+        if (Files.exists(Path.of("odyssey-live-part2"))) {
+            planJourney(playing);
+            return;
+        }
         // ---- Earth orbit: the hull from a spacewalk, then aboard
         outside("exterior_earth_orbit_side", -10, 105, 22);
-        outside("exterior_earth_orbit_bow", 125, 55, 18);
+        outside("exterior_earth_orbit_bow", 85, 45, 14);
         outside("exterior_earth_orbit_stern", -125, -45, 30);
-        aboard("bridge_earth_orbit", 31.5, 8, 13.5, 31.5, 12, 0, false);
+        aboard("bridge_earth_orbit", 24.5, 9, 14.5, 33.5, 11, 1, false);
         aboard("bridge_helm", 27.5, 8, 9.5, 31.5, 8.5, 4.5, false);
-        aboard("hangar_kestrel_bay1", 36.5, 8, 60.5, 20.5, 2, 70.5, false);
+        aboard("hangar_kestrel_bay1", 29.5, 3, 63.5, 20.5, 2.5, 70.5, false);
         aboard("hangar_floor", 31.5, 1, 87.5, 22, 3, 70.5, false);
 
         // ---- Scout leaves the hangar through the field (the owner flies, the camera watches from the floor)
@@ -259,6 +269,9 @@ public final class OdysseyLiveShots implements ClientModInitializer {
                 Starhaven.LOG.error("[liveshot] no shuttle in bay 1");
                 return;
             }
+            int moved = 0;
+            for (int i = 0; i < 30; i++) moved += com.starhaven.odyssey.BayService.service(ship, scout)[0];   // 30 s of bay service
+            Starhaven.LOG.info("[liveshot] bay service moved {} fuel from the ship into Scout (ship now {})", moved, ship.fuel);
             Vec3 from = local(30.5, 1, 78.5);
             float[] l = look(from.add(0, 1.62, 0), scout.position().add(0, 6, 0));
             p.teleportTo(in, from.x, from.y, from.z, l[0], l[1]);
@@ -269,38 +282,31 @@ public final class OdysseyLiveShots implements ClientModInitializer {
             Panels.act(owner, Panels.NAV, nref, "launch", Destination.surface(Planets.MOON).encode());
             Starhaven.LOG.info("[liveshot] Scout {} with {} fuel: state {}", scout.getUUID(), scout.fuel(), scout.state());
         }));
-        then(20, playing, () -> {
-            gui(false);
-            shot("shuttle_departing_1");
-        });
-        then(25, playing, () -> shot("shuttle_departing_2"));
-        then(30, playing, () -> shot("shuttle_departing_3"));
+        then(30, playing, () -> shot("shuttle_departing_1"));
+        then(30, playing, () -> shot("shuttle_departing_2"));
+        then(40, playing, () -> shot("shuttle_departing_3"));
 
         // ---- the bridge: plot lunar orbit; the departure check warns (the owner and Scout are away)
         aboard("bridge_stations", 40.5, 8, 14.5, 31.5, 9, 3.5, false);
         then(5, playing, () -> onServer(p -> {
+            Minecraft.getInstance().execute(() -> gui(true));
             Vec3 at = local(31.5, 8, 6.5);
             p.teleportTo(p.server.getLevel(Planets.INTERIORS_KEY), at.x, at.y, at.z, 180, 20);
             OdysseyPanels.act(p, ref(OdysseyPanels.BRIDGE), "plot", "lunar_orbit");
             OdysseyPanels.open(p, OdysseyPanels.BRIDGE);
         }));
-        then(40, () -> Minecraft.getInstance().screen != null, () -> {
-            gui(true);
-            shot("bridge_panel_departure_check");
-        });
+        then(40, () -> Minecraft.getInstance().screen != null, () -> shot("bridge_panel_departure_check"));
         then(5, () -> true, () -> Minecraft.getInstance().setScreen(null));
 
         // ---- life support: the room and the core's panel
-        aboard("life_support_room", 38.5, 1, 42.5, 50, 2, 34, false);
+        aboard("life_support_room", 53.5, 1, 35.8, 48.5, 1.6, 37.5, false);
         then(5, playing, () -> onServer(p -> {
+            Minecraft.getInstance().execute(() -> gui(true));
             Vec3 at = local(48.5, 1, 39.5);
             p.teleportTo(p.server.getLevel(Planets.INTERIORS_KEY), at.x, at.y, at.z, 180, 25);
             OdysseyPanels.open(p, OdysseyPanels.LIFE);
         }));
-        then(40, () -> Minecraft.getInstance().screen != null, () -> {
-            gui(true);
-            shot("life_support_panel");
-        });
+        then(40, () -> Minecraft.getInstance().screen != null, () -> shot("life_support_panel"));
         then(5, () -> true, () -> Minecraft.getInstance().setScreen(null));
 
         // ---- while parked: the lower corridor and rooms with their machines
@@ -310,11 +316,26 @@ public final class OdysseyLiveShots implements ClientModInitializer {
         aboard("hydroponics", 26.5, 1, 44.5, 10, 1.5, 33, false);
         aboard("workshop", 41.5, 1, 27.5, 52, 2, 19, false);
         aboard("reactor", 21.5, 1, 93.5, 31.5, 3, 96.5, false);
-        aboard("engineering", 31.5, 8, 103.5, 31.5, 5, 112, false);
+        aboard("engineering", 37.5, 8, 103.5, 28, 3, 112, false);
         aboard("galley", 22.5, 8, 101.5, 45, 9, 94, false);
-        aboard("berth", 7.5, 8, 62.5, 1.5, 8.5, 64.5, false);
+        aboard("berth", 6.5, 8, 62.5, 1.5, 9.5, 60, false);
         aboard("embarkation", 31.5, 1, 16.5, 31.5, 2, 3, false);
+        then(20, () -> true, () -> {
+            Starhaven.LOG.info("[liveshot] part 1 done");
+            Minecraft.getInstance().stop();
+        });
+    }
 
+    private void planJourney(BooleanSupplier playing) {
+        aboard("helm_before_departure", 27.5, 8, 9.5, 31.5, 8.5, 4.5, false);   // aboard, on the bridge, before departing
+        then(5, playing, () -> onServer(p -> {
+            // harness: the phase 8b ship arrives with its battery below a tenth (electrolyser paused, air running out);
+            // the camera switches the reactor on (real) and the harness charges the battery to 150,000 E (reported)
+            OdysseyPanels.act(p, ref(OdysseyPanels.REACTOR), "reactor", "");
+            ship.energy = Math.max(ship.energy, 150_000);
+            Starhaven.LOG.info("[liveshot] harness: battery set to {} E, reactor on {}; air {}", ship.energy, ship.reactorOn, ship.oxygen);
+        }));
+        then(100, playing, () -> Starhaven.LOG.info("[liveshot] air {} O2, battery {} E before departure", ship.oxygen, ship.energy));
         // ---- depart for lunar orbit (confirmed); the observation lounge, the upper corridor and the deck map in transit
         then(10, playing, () -> onServer(p -> {
             OdysseyPanels.act(p, ref(OdysseyPanels.BRIDGE), "depart_confirm", "lunar_orbit");
@@ -339,10 +360,10 @@ public final class OdysseyLiveShots implements ClientModInitializer {
         // ---- lunar orbit: the bridge with the Moon outside, then the hull from a spacewalk
         then(20, () -> ship.state == VesselRecord.State.LANDED && ship.dimension.equals(Planets.LUNAR_ORBIT_KEY),
             () -> Starhaven.LOG.info("[liveshot] arrived in lunar orbit at {}", ship.ground));
-        aboard("bridge_lunar_orbit", 31.5, 8, 13.5, 31.5, 12, 0, false);
+        aboard("bridge_lunar_orbit", 24.5, 9, 14.5, 33.5, 11, 1, false);
         aboard("observation_lunar_orbit", 31.5, 8, 51.5, 62, 11, 51.5, false);
         outside("exterior_lunar_orbit_side", -10, -105, 22);
-        outside("exterior_lunar_orbit_bow", 125, -55, 18);
+        outside("exterior_lunar_orbit_bow", 85, -45, 14);
         then(20, () -> true, () -> {
             Starhaven.LOG.info("[liveshot] done");
             Minecraft.getInstance().stop();

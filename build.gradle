@@ -151,6 +151,7 @@ loom {
             client()
             name 'Client screenshots: live Odyssey'
             vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx2G'
             programArgs '--quickPlaySingleplayer', 'odyssey', '--width', '1280', '--height', '720'
             runDir 'build/clientrun-odyssey'
             source sourceSets.gametest

@@ -2413,5 +2413,7 @@
   "gui.starhaven.deck_map.legend": "Green rings: lifts (jump to go up, sneak to go down). Grey ramps: stairs.",
   "gui.starhaven.deck_map.not_aboard": "You are not aboard an Odyssey: this is the flagship's standard plan.",
   "block.starhaven.odyssey_viewport": "Odyssey Viewport",
-  "tooltip.starhaven.odyssey_viewport": "The flagship's window glass. Part of the ship: it cannot be broken."
+  "tooltip.starhaven.odyssey_viewport": "The flagship's window glass. Part of the ship: it cannot be broken.",
+  "odyssey.starhaven.life_off_air": "Life support OFFLINE: no air! Load water or feed a tap.",
+  "odyssey.starhaven.electrolyser_paused": "Electrolyser paused: battery below %s E (run the reactor)."
 }

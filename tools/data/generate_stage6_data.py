@@ -234,6 +234,8 @@ LANG = {
     'odyssey.starhaven.service_on': 'Bay %s service on: docked craft take fuel and air from the ship.',
     'odyssey.starhaven.service_off': 'Bay %s service off.',
     'odyssey.starhaven.unloaded_to_ship': '%s fuel returned to %s\'s tanks.',
+    'odyssey.starhaven.life_off_air': 'Life support OFFLINE: no air! Load water or feed a tap.',
+    'odyssey.starhaven.electrolyser_paused': 'Electrolyser paused: battery below %s E (run the reactor).',
     'odyssey.starhaven.shuttle_home': '%s is back aboard %s.',
     # ---------------------------------------------------------------- the yard
     'odyssey.starhaven.yard_orbit_only': 'A Flagship Yard works only in an orbit.',
