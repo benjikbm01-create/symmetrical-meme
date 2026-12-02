@@ -45,6 +45,12 @@ WORLDS = {
     'neridia': ('neridia', 'Neridia', 'neridia_basalt', [('lapis', 7, 3, -60, 32), ('copper', 10, 12, -60, 60)]),
     'aetheris': ('aetheris', 'Aetheris', 'skystone', [('diamond', 5, 10, 40, 170)]),
     'vulkar': ('vulkar', 'Vulkar', 'vulkar_basalt', [('gold', 9, 3, -60, 40), ('redstone', 8, 5, -60, 24)]),
+    # Stage 6E: Elysian. Zephyria's veins run through the ground and the floating landmasses alike (most attempts
+    # land in the open air between the levels, hence the many); Aurora's lapis lies deep, its emeralds in the hills;
+    # Pelagia's copper and gold are in the volcanic tuff under the reefs and inside the islands.
+    'zephyria': ('zephyria', 'Zephyria', 'zephyr_stone', [('coal', 17, 14, -20, 170), ('copper', 10, 16, -40, 160)]),
+    'aurora': ('aurora', 'Aurora', 'aurora_stone', [('emerald', 3, 8, -16, 140), ('lapis', 7, 4, -60, 48)]),
+    'pelagia': ('pelagia', 'Pelagia', 'pelagia_tuff', [('copper', 10, 12, -60, 70), ('gold', 9, 4, -60, 60)]),
     # ---- Stage 6G: Nyx (generate_stage6_nyx_worlds.py). Noctis: a forest world rich in coal, lapis in the deep rock;
     # Glacius: iron under the ice (the rock begins below y 30), rare emerald deep down; Umbra: diamonds and redstone in
     # the dark stone, diamond rarer than in the asteroid belt.
@@ -61,6 +67,8 @@ HOST_TEXTURE = {'vulkar_basalt': 'vulkar_basalt_side'}
 
 # Halcyon worlds (their ores go into the Halcyon creative tab)
 HALCYON = {'viridia', 'neridia', 'aetheris', 'vulkar'}
+# Elysian worlds (their ores go into the Elysian creative tab)
+ELYSIAN = {'zephyria', 'aurora', 'pelagia'}
 # Stage 6G: Nyx worlds (their ores go into the Nyx creative tab)
 NYX = {'noctis', 'glacius', 'umbra'}
 

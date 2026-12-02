@@ -1,5 +1,126 @@
 # Testing
 
+## Stage 6 audio (workstream Audio6) — 2026-12-01, this sandbox (4 cores shared with other workstreams, no audio device)
+- **Assets** (`python3 tools/audio/generate_audio_stage6.py --verify`, after generating everything with `--jobs 2`:
+  effects ≈ 1 min, ten tracks ≈ 9 min) → STAGE 6 VERIFY OK and the shared check VERIFY OK (all 216 effect files and
+  41 tracks decode, effects mono, no peak above −1 dBFS, no late starts, `sounds.json` ↔ files one to one). First runs
+  found seven late starts (swelling sounds; fixed with a real onset) and one loop seam (`odyssey.engine_deep`, jump
+  1.40: codec edge error on an almost pure sub-bass loop; fixed by starting every loop at its quietest 10 ms); now all
+  20 Stage 6 loops pass (jump ≤ 0.51, HF/max ≤ 0.74, spectral ≤ 0.98). Music: 10 tracks, 2,002 s; EBU R128 −17.3 …
+  −19.0 LUFS against −17.6 … −18.6 for the Stage 5 reference tracks; peaks −3.1 … −5.4 dBFS. Size: effects +2.23 MB,
+  music +15.0 MB; the built JAR is 80.8 MB (Stage 5 release 63.2 MB).
+- **Build and GameTests**: `./gradlew build --max-workers=2` OK; `./gradlew runGametest` → All 98 required tests
+  passed (new: `stage6audiogametests.everysoundhasdefinitionandfiles`). `tools/check/check_lang.py`: 0 missing keys.
+- **Client audio walk** (`xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshots` with the `audio6-walk`
+  marker in `build/clientrun`, a copy of the shots world; `[audio]` log). OpenAL has no device here, so this shows the
+  managers' decisions, not playback. Harness: the Odyssey does not exist on this branch, so the walk sets
+  `AudioHooks.ODYSSEY_ROOM` to a stand-in cell (rooms "engineering_reactor" x 0–15, "corridor_lower" 16–23,
+  "crew_quarters_2" 24–44), drives a journey Earth → Viridia through the client's transit fields, and makes the Moon a
+  "derelict" with `DEEP_SPACE_SITE`. Results, all as intended: in engineering `engineering=0.85`; in the corridor
+  `corridor=0.55 engineering=0.21` (the reactor bleeds through from 8 blocks); in the far quarters `quarters=0.70`, the
+  others fade to 0 and are released after the linger time; music context `odyssey` (Safe Harbour). The journey:
+  `journey earth -> viridia (35 s): interstellar`, spool-up, music context `interstellar` (urgent, Deep Field), engage
+  after 6 s, `interstellar() = true`, disengage 4 s before the end, loop released, arrival phrase, music back to
+  `odyssey` (Homeward). The derelict: ambience `starhaven:moon@derelict|open` with `ambient.derelict` and creaks
+  (muffled by the vacuum filter), music `derelict:derelict` (Ghost Ship). Found and changed: walking back after
+  exactly 10 s restarted the corridor and reactor loops (linger was 10 s); the linger is now 15 s.
+- **Not tested**: listening (no device); the hull bed aboard the Odyssey (needs the server to report air = vessel in
+  a real Odyssey cell); the Odyssey's departure announcement and cue (needs a real Odyssey journey); the real room
+  layout, the nine worlds and the deep-space sites (other workstreams); a dedicated server with the production JAR
+  (only the sound registry and one NBT field in common code changed; GameTests ran on the dev server).
+
+## Stage 6 workstream O-sys (checkpoint, not a release) — the Odyssey's systems, 2026-12-01 (this sandbox: 4 cores, two other workstreams building in parallel)
+Branch of workstream O-sys with **stubs** of O-art's `OdysseyLayout` (a plain two-deck box with the contract's anchors),
+`OdysseyInterior` and `OdysseyRenderer`. Everything below ran against the stubs; it must be rerun after the merge with
+O-art's generated interior. Dev dedicated servers only (no production JAR run, no real client, no screenshots).
+
+### GameTests — `./gradlew runGametest` → **103/103 passed**
+`Stage6OdysseyGameTests` (6): record round trip with every new field, and a Stage 5 Wayfarer record (no Stage 6 keys)
+loading with safe defaults and saving byte-identically (also an ordinary dock); roles (owner fixed, only the owner names
+captains, crew cannot manage, removal releases the berth, public boarding makes visitors guests); conservation of the
+power tap (400 E/t, never past capacity), oxygen tap (200 O₂/s, never below empty), reactor (2 fuel → 400 E, no burn
+without room for a whole unit), life support with 3 people (air incl. water's O₂ drops by exactly 3, energy by 60 +
+3×20 + 20×40), no power → offline and nothing made, bay service (10 fuel + 60 O₂ a second, sums unchanged, capped by the
+craft's room, nothing from empty reserves); Flagship Yard delivery atomicity (5 + 7 trusses of 25 accounted for, partial
+hull delivery, empty-handed delivery changes nothing, a broken yard drops all 16 trusses and 3 plates); bays (place =
+ship's place, listed from the Moon as "Odyssey Harbour · Bay 1" at the Moon → Earth-orbit fuel, no bay-to-bay journeys,
+an occupied bay diverts the second ship to bay 2, a travelling ship's bays vanish and its hangar refuses launches, an
+arrival for a departed carrier lands elsewhere); two Odysseys independent (cells, bays, places, hangar state, reserves,
+roles). The GameTest server has no Starhaven dimensions, so these tests use records and bays registered in the test
+level; the interior cell, taps on real networks and journeys are covered by the self-test below. All Stage 1–5 tests
+still pass (97).
+
+### Self-test phase 8 / 8b (`runSelftest8`, `runSelftest8b`; fresh world in `build/selftest8`, port 25715) → **32/32 and 4/4 passed**
+Config in `build/selftest8/config/starhaven.properties`: `odyssey.build_seconds=30`, `travel.time_percent=20`.
+Two joined server-side players (pilot = owner, crewmate). Real code paths: Fabricator crafting, block placement from the
+item, the yard/bridge/people/engineering/life-support screens' actions (`Panels.act`), Docking Port screen actions,
+shuttle navigation and launch, block use through `ServerPlayerGameMode.useItemOn` (berths, lockers), block breaking.
+- One of each recipe fabricated (yard ×1, truss ×2, plating ×2, core, module, drive, hangar systems); the yard placed
+  from its item in Earth orbit (advancement), ordered as "Aurora" by the pilot.
+- Deliveries: the pilot keel + hull + reactor, the crewmate life support + drive + fit-out; the crewmate's spare module
+  stays in the inventory; both credited. Build period 600 ticks: **held at 61 ticks for 100 ticks** while both were on
+  Earth, then commissioned (539 ticks): vessel 1, cell 0, hull at (3040, 94, 3000), clear of the deck, interior fitted
+  (helm, reactor, taps, 4 bays), battery 125,000 E, tanks empty; advancement for owner and contributor.
+- Boarding: owner aboard; the crewmate refused until invited as crew from the comms screen.
+- 16 water buckets → 64 water; 48 Fuel Canisters → 4,800 fuel; crew cannot open boarding; reactor burned 10 fuel in
+  5 s (≤ 2/s); air made from water; both breathe the ship's air.
+- Taps on real networks: a refill station on the oxygen tap gave the crewmate's suit **+27 O₂ = ship −27 O₂**; an Oxygen
+  Generator between a power tap and the oxygen tap ran on **12 E/t from the ship** and pushed **20 O₂/s into the ship**.
+- Bay service into a Kestrel ("Scout", created in bay 1 by the harness): 300 fuel and 1,021 O₂ in 593 ticks, **ship +
+  Scout fuel constant** (4,790 = 4,490 + 300).
+- Journey Earth orbit → lunar orbit: crew refused at the helm; departure check 2 aboard, nobody away, Scout docked;
+  **750 fuel charged once**; no hull while crossing; both walked the decks breathing ship air; the crewmate disconnected
+  (journey advanced with the owner aboard), then the owner too (**paused for 40 ticks**), both reconnected **aboard in the
+  same cell, the crewmate within 2 blocks of where they left**; arrival at a free point (1344, 140, 6144), fuel 3,740 =
+  4,490 − 750; first-voyage and co-operative-expedition advancements; Scout came along in bay 1.
+- Expedition: Scout (300 fuel) launched from bay 1 through the open hangar to the Moon (64 fuel); the carrier tracked it
+  as away (moon), the departure check then demanded confirmation and refused without it; lunar basalt mined into the hold
+  (+16 regolith handed over); back via **"Odyssey Aurora · Bay 1"** in navigation, assisted docking into bay 1 (345 ticks),
+  no longer away, docking advancement, **cargo intact (17/17)**, unloaded; bay service refuelled it with **ship + Scout
+  fuel constant**, then "unload" returned all its fuel to the ship.
+- Berths: claimed at the plaque (pilot, with locker) and on the bunk (crewmate, respawn set aboard); someone else's bunk
+  stays theirs; the pilot's locker does not open for the crewmate and opens for the pilot; crew built a block aboard;
+  the reactor could not be broken.
+- Journey home started (Earth orbit, 750 fuel), both logged out aboard at transit tick 40 of 240, server stopped.
+- **Phase 8b after the restart**: record, journey (tick 40, fuel 3,130), roles, berths, lockers, participants, bays
+  persisted; both reconnected aboard; interior systems, the crew's block and the generator still there; Scout (same UUID)
+  in bay 1; the journey **resumed and arrived in Earth orbit with no second fuel charge (3,130)**, the hull in Earth orbit,
+  no stale hull in lunar orbit, both still aboard, life support online (44,100 E).
+- Found and fixed by these runs: the arrival glide spawned the hull 600 blocks out in an unloaded chunk (it never ticked);
+  the electrolyser could drain the battery to zero and take life support offline (it now keeps a tenth); entity references
+  across a cell unload in the harness.
+- Harness shortcuts (reported in the report too): raw materials and the remaining components handed over; research
+  unlocked directly; a Skylark parked on the yard deck as the tether anchor; the Kestrel created in bay 1; a second power
+  tap placed beside the test generator; time-scaled build and travel.
+
+### Not tested here
+Production JAR on a plain Fabric server, real clients (screens, renderer stub, transit HUD aboard, hangar local flight
+by hand), Sodium/Iris, migration on a copy of a Stage 5 world (no saved meaning changed; the record round trip is the
+GameTest evidence), phases 1–7 except 7h.
+
+### Wayfarer regression — `runSelftest7h` (fresh world, port 25716, `travel.time_percent=20`, `capstone.time_percent=5`) → **16/16 passed**
+Relay, route, Wayfarer jump Saturn orbit → Viridia and home to Earth, unchanged by the shared `ShipClass`/`Travel`/
+`Vessels`/`Upgrade` edits.
+## Stage 6E (workstream checkpoint, not a release) — the Elysian system, 2026-12-01 (this sandbox: 4 cores, 15 GB shared with two other workstreams, no GPU, no sound)
+Details and ids: `docs/STAGE6_ELYSIAN.md`.
+- `./gradlew build runGametest --max-workers=2`: **106/106 passed** (6 new `ElysianGameTests`; `OreGameTests` now 27 ores
+  and three more world tests). Terrain cost 5.4 ms per chunk-sample (three shapes); Elysian crossing 28 min, 3,497 fuel.
+- `./gradlew runElysianCheck` (dev dedicated server, port 25720, fresh world each run, 11×11 chunks per world generated
+  and every block counted, then 60 s natural-spawning watches): **3 runs, all passed**; the numbers of the final run
+  (after the screenshot fixes) are in `STAGE6_ELYSIAN.md`. Bugs found by the runs and screenshots and fixed: glowcap
+  cave life scanned only below y 50 while the carver's caves are y 50–100 (182 → 716 glowcaps per 121 chunks);
+  plume trees in a landmass's shadow rendered black (now only under open sky); one-block waterfalls looked like poles
+  (now three wide); the puffkin model's feeler parts were misnamed (client model crash, caught by the first client run);
+  over-busy turf textures; lagoon water fog too bright.
+- `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runElysianShots`: 27 screenshots of the final world in
+  `docs/screenshots/stage6_elysian/` (terrain of every world, day/sunset/night skies, Aurora's aurora, a glowcap cave,
+  the reef under water, the three Pathfinder sites and the orbit relay, an Updraft Turbine on a rim, a Wave Generator
+  on the sea; the wildlife pictures are posed: animals placed and frozen in front of the camera — natural spawning is
+  measured by runElysianCheck). The client was killed twice by the kernel for lack of memory while other workstreams'
+  servers ran, so the set was shot in three runs on the same world (`elysian-shots` marker lists scene prefixes).
+- Not tested here: the production JAR on a dedicated server, migration, the Stage 1–5 self-test chain, Sodium/Iris,
+  multiplayer, sound, frame rate on real hardware; the route research to Elysian (6D) is not learnable yet.
+
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
 21 new ore blocks (ids and veins in `STAGE5_CONTENT.md`). Evidence, kept apart:
 
@@ -948,3 +1069,22 @@ GPU, any real GPU, Windows/macOS, rain/storms; Viridia with Balanced/Ultra (the 
 
 ## Stage 6A (2026-12-01)
 GameTests on the 6A foundation (star table, distance-scaled crossings, route research per star): 97/97 pass.
+
+## Stage 6 merge: Odyssey systems + audio (2026-12-01)
+Merged branch, dev server GameTests: run 1 103/104 (`halcyongametests.aliencropsgrowontraysandsoil`: "the sunpod grew
+on the tray: age 0" — random-tick growth inside the test window), run 2 104/104 on the same code. Flaky, not caused
+by the merge; noted for 6J. `check_lang`: 0 missing. The Odyssey still runs on the stub interior here; the real
+interior (O-art) is merged next and phase 8/8b rerun on it.
+## Stage 6D part 1 — Galaxy (Deep-Space Observatory, galaxy map) (2026-12-01)
+Details in `STAGE6_GALAXY.md`.
+- `./gradlew build --max-workers=2`: OK; `check_lang`: 0 missing keys.
+- GameTests: **103/103** pass (6 new in `GalaxyGameTests`: site/sky/sample/power gating, pause without power, route
+  taught to nearby players and their crew (not to a stranger; a later visitor learns it), chain gating, sample consumed
+  once, crossing figures and private pads). GameTests cannot create an orbit: those tests flag their position as a test
+  site (`DeepSpaceObservatory.TEST_SITES`); the Overworld itself is proven `wrong_place`.
+- Real client (Xvfb, software rendering, `runGalaxyshots` on a copy of the self-test world): 22 screenshots in
+  `docs/screenshots/stage6_galaxy/`, inspected; a real observatory in Earth orbit charted Elysian on the integrated
+  server (survey length skipped), taught the route, awarded the advancement. Five layout problems found and fixed.
+- Production dedicated server: the built `starhaven-0.6.0-stage6.jar` + Fabric API, fresh world, `nogui`, port 25750:
+  "Galaxy ready: Deep-Space Observatory, 3 survey targets", `Done (9.8 s)`, clean stop. No client joined it.
+- Not tested: a person playing; a full-length survey; multiplayer with real players; GUI scale 4.

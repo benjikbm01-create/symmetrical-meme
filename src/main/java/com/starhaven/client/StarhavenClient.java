@@ -129,6 +129,9 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.destination.DestinationEffects.init();
         com.starhaven.client.destination.DestinationSkies.init();
         com.starhaven.client.halcyon.HalcyonClient.init();
+        com.starhaven.client.odyssey.OdysseyClient.init();
+        com.starhaven.client.galaxy.GalaxyClient.init();
+        com.starhaven.client.elysian.ElysianClient.init();
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.audio.StarhavenAudio.init();
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
@@ -193,6 +196,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.DOCK -> new com.starhaven.client.screen.DockScreen(p.data());
                 case com.starhaven.space.Panels.SHIPYARD -> new com.starhaven.client.screen.ShipyardScreen(p.data());
                 case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
+                case com.starhaven.odyssey.OdysseyPanels.KIND -> new com.starhaven.client.odyssey.OdysseyScreen(p.data());
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

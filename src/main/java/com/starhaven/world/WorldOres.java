@@ -90,6 +90,13 @@ public final class WorldOres {
         ore("aetheris", "aetheris", Mineral.DIAMOND, HalcyonBlocks.SKYSTONE);
         ore("vulkar", "vulkar", Mineral.GOLD, HalcyonBlocks.VULKAR_BASALT);
         ore("vulkar", "vulkar", Mineral.REDSTONE, HalcyonBlocks.VULKAR_BASALT);
+        // Stage 6E: the Elysian worlds
+        ore("zephyria", "zephyria", Mineral.COAL, com.starhaven.elysian.ElysianBlocks.ZEPHYR_STONE);
+        ore("zephyria", "zephyria", Mineral.COPPER, com.starhaven.elysian.ElysianBlocks.ZEPHYR_STONE);
+        ore("aurora", "aurora", Mineral.EMERALD, com.starhaven.elysian.ElysianBlocks.AURORA_STONE);
+        ore("aurora", "aurora", Mineral.LAPIS, com.starhaven.elysian.ElysianBlocks.AURORA_STONE);
+        ore("pelagia", "pelagia", Mineral.COPPER, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
+        ore("pelagia", "pelagia", Mineral.GOLD, com.starhaven.elysian.ElysianBlocks.PELAGIA_TUFF);
         // Stage 6G: Nyx (creative tab starhaven:nyx, see NyxContent)
         ore("noctis", "noctis", Mineral.LAPIS, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
         ore("noctis", "noctis", Mineral.COAL, com.starhaven.nyx.NyxBlocks.NOCTIS_STONE);
@@ -117,20 +124,23 @@ public final class WorldOres {
 
     /** Registers the creative tab entries (each ore beside its host stone). Called once, after the Halcyon content. */
     public static void init() {
-        for (boolean halcyon : new boolean[] {false, true}) {
-            ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Starhaven.id(halcyon ? "halcyon" : "main"));
+        for (String name : new String[] {"main", "halcyon", "elysian", "nyx"}) {
+            ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Starhaven.id(name));
             ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
                 for (int i = ORES.size() - 1; i >= 0; i--) {      // backwards: each world's ores stay in table order
                     Ore ore = ORES.get(i);
-                    if (ore.halcyon() == halcyon && !ownTab(ore)) entries.addAfter(ore.host().asItem(), ore.item());
+                    if (tab(ore).equals(name)) entries.addAfter(ore.host().asItem(), ore.item());
                 }
             });
         }
     }
 
-    /** Stage 6: the ores of a Stage 6 star's worlds go into that system's own creative tab (added by its content). */
-    public static boolean ownTab(Ore ore) {
-        return Planets.byId(ore.world()).map(p -> !Planets.star(p).equals(Planets.SOL) && !p.system().equals(Planets.HALCYON)).orElse(false);
+    /** The creative tab an ore is listed in, beside its host: Sol worlds "main", then each star system's own tab. */
+    public static String tab(Ore ore) {
+        if (ore.halcyon()) return "halcyon";
+        String host = BuiltInRegistries.BLOCK.getKey(ore.host()).getPath();
+        if (host.matches("noctis_stone|glacius_rock|umbra_stone")) return "nyx";      // Stage 6G
+        return host.matches("zephyr_stone|aurora_stone|pelagia_tuff") ? "elysian" : "main";
     }
 
     public static List<Ore> of(String world) {

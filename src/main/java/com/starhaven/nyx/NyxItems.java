@@ -27,14 +27,14 @@ public final class NyxItems {
     public static final Item GLOOMWOOD_CANOPY = block(NyxBlocks.GLOOMWOOD_CANOPY);
     public static final Item LUMICAP = block(NyxBlocks.LUMICAP);
     public static final Item LUMICAP_STEM = block(NyxBlocks.LUMICAP_STEM);
-    public static final Item LUMENFERN = block(NyxBlocks.LUMENFERN);
+    public static final Item DUSKFERN = block(NyxBlocks.DUSKFERN);
     public static final Item SHADEBLOOM = block(NyxBlocks.SHADEBLOOM);
     public static final Item GLIMMERSHROOM = block(NyxBlocks.GLIMMERSHROOM);
     public static final Item VEILGRASS = block(NyxBlocks.VEILGRASS);
     public static final Item LANTERN_POD = block(NyxBlocks.LANTERN_POD);
     public static final Item STARWORT = block(NyxBlocks.STARWORT);
-    public static final Item BIOLUME_LAMP = block(NyxBlocks.BIOLUME_LAMP);
-    public static final Item BIOLUME_GEL = simple("biolume_gel", new Item.Properties());
+    public static final Item LUMICAP_LANTERN = block(NyxBlocks.LUMICAP_LANTERN);
+    public static final Item LUMICAP_GEL = simple("lumicap_gel", new Item.Properties());
     public static final Item PHOTOPHORE_EXTRACT = simple("photophore_extract", new Item.Properties());
     public static final Item BIOLENS = simple("biolens", new Item.Properties().rarity(Rarity.UNCOMMON));
     /** Research sample (Noctis Ecology), from the bioluminescence observatories. */

@@ -24,6 +24,10 @@ public final class Hints {
         "rover_kit", "rover", "charging", "garage", "vehicle_transport", "exosuit",
         // Stage 5: the first-habitat guide (step 7 is the refill station's own hint)
         "ls_sealed", "ls_power", "ls_water", "ls_generator", "ls_storage", "ls_distributor", "refill_station", "ls_reserve", "local_flight", "jovian_storm", "geyser_danger", "interstellar_route", "elevator",
+        // Stage 6: the Odyssey flagship
+        "odyssey_yard", "odyssey_aboard", "odyssey_life_support", "odyssey_bridge", "odyssey_journey", "odyssey_bays", "odyssey_berth",
+        // Stage 6D: the galaxy
+        "deep_space_observatory", "new_star_charted",
         // Stage 6G: Nyx
         "arrive_nyx_orbit", "arrive_noctis", "arrive_glacius", "arrive_umbra", "glacius_deep_cold", "gravity_well");
 

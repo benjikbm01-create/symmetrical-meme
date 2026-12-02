@@ -95,6 +95,8 @@ public class SurveyScanner extends ProcessMachine {
         if (p == Planets.MARS) return com.starhaven.mars.MarsSites.CELL;
         var halcyon = com.starhaven.halcyon.HalcyonSites.worldOf(p.dimension());
         if (halcyon != null) return com.starhaven.halcyon.HalcyonSites.cell(halcyon);
+        var elysian = com.starhaven.elysian.ElysianSites.worldOf(p.dimension());
+        if (elysian != null) return com.starhaven.elysian.ElysianSites.cell(elysian);
         var nyx = com.starhaven.nyx.NyxSites.worldOf(p.dimension());       // Stage 6G
         if (nyx != null) return com.starhaven.nyx.NyxSites.cell(nyx);
         var kind = com.starhaven.destination.DestinationSites.kindOf(p.dimension());
@@ -115,6 +117,11 @@ public class SurveyScanner extends ProcessMachine {
         if (halcyon != null) {   // Stage 5: Halcyon orbit looks down on Viridia's survey-probe wrecks
             var h = com.starhaven.halcyon.HalcyonSites.siteOf(seed, halcyon, cx, cz);
             return new int[]{h.x(), h.z()};
+        }
+        var elysian = com.starhaven.elysian.ElysianSites.worldOf(p.dimension());
+        if (elysian != null) {   // Stage 6E: Elysian orbit looks down on Aurora's Pathfinder sites
+            var e = com.starhaven.elysian.ElysianSites.siteOf(seed, elysian, cx, cz);
+            return new int[]{e.x(), e.z()};
         }
         var nyx = com.starhaven.nyx.NyxSites.worldOf(p.dimension());       // Stage 6G: Nyx orbit looks down on Noctis
         if (nyx != null) {

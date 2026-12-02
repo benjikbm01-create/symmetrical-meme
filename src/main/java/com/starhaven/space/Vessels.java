@@ -127,8 +127,10 @@ public final class Vessels {
         }
         ServerLevel level = player.server.getLevel(v.dimension);
         if (level == null) return;
-        Vec3 side = new Vec3(ShipClass.WAYFARER.width / 2.0 + 1.5, 0, 0).yRot(-v.yaw * Mth.DEG_TO_RAD);
-        Vec3 at = v.ground.add(side);
+        boolean odyssey = com.starhaven.odyssey.Odysseys.is(v);
+        double out = odyssey ? com.starhaven.odyssey.Odysseys.HULL_WIDTH / 2.0 + 2 : ShipClass.WAYFARER.width / 2.0 + 1.5;
+        Vec3 side = new Vec3(out, 0, 0).yRot(-v.yaw * Mth.DEG_TO_RAD);
+        Vec3 at = v.ground.add(side).add(0, odyssey ? 6 : 0, 0);   // the Odyssey's airlock opens to space, mid-hull
         level.getChunk(BlockPos.containing(at));
         player.level().playSound(null, player.blockPosition(), ModSounds.HATCH, SoundSource.BLOCKS, 1, 1);
         player.teleportTo(level, at.x, at.y, at.z, v.yaw + 90, 0);
@@ -189,6 +191,10 @@ public final class Vessels {
     }
 
     private static void tick(MinecraftServer server, SpaceData data, VesselRecord v) {
+        if (com.starhaven.odyssey.Odysseys.is(v)) {   // Stage 6: the flagship's own journeys and life support
+            com.starhaven.odyssey.Odysseys.tick(server, data, v);
+            return;
+        }
         List<ServerPlayer> crew = server.getTickCount() % 20 == 0 || v.state != VesselRecord.State.LANDED ? aboard(server, v) : List.of();
         // a journey only advances while someone is aboard and online (no offline travel)
         if (v.state != VesselRecord.State.TRANSIT || !crew.isEmpty()) v.stateTicks++;
@@ -327,11 +333,11 @@ public final class Vessels {
     public static Component loadWater(ServerPlayer player, VesselRecord v) {
         int loaded = 0;
         var inv = player.getInventory();
-        for (int i = 0; i < inv.items.size() && v.water < VesselRecord.WATER_TANK; i++) {
+        for (int i = 0; i < inv.items.size() && v.water < v.waterCapacity(); i++) {
             ItemStack s = inv.items.get(i);
-            while (v.water < VesselRecord.WATER_TANK) {
+            while (v.water < v.waterCapacity()) {
                 int value = com.starhaven.machine.OxygenGeneratorBlockEntity.waterValue(s);
-                if (value <= 0 || v.water + value > VesselRecord.WATER_TANK) break;
+                if (value <= 0 || v.water + value > v.waterCapacity()) break;
                 if (s.is(ModItems.WATER_CANISTER)) {
                     com.starhaven.item.WaterCanisterItem.setWater(s, com.starhaven.item.WaterCanisterItem.water(s) - 1);
                 } else if (s.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
@@ -346,7 +352,7 @@ public final class Vessels {
         }
         if (loaded == 0) return Component.translatable("message.starhaven.vessel_no_water").withStyle(ChatFormatting.GOLD);
         SpaceData.get(player.server).touch();
-        return Component.translatable("message.starhaven.vessel_water_loaded", loaded, v.water, VesselRecord.WATER_TANK).withStyle(ChatFormatting.GREEN);
+        return Component.translatable("message.starhaven.vessel_water_loaded", loaded, v.water, v.waterCapacity()).withStyle(ChatFormatting.GREEN);
     }
 
     /** The upgrade slots read the vessel's capacity; keep fuel/energy inside it after a change. */

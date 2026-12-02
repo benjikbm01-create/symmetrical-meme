@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:cloudwood"
+    }
+  ],
+  "result": {
+    "id": "starhaven:cloudwood_planks",
+    "count": 4
+  }
+}

@@ -57,13 +57,13 @@ public final class NyxSpecies {
 
     // ================================================================== Noctis
 
-    /** Glowing insect analogue: drifting swarms that circle the lumenferns and gather at lamps. */
+    /** Glowing insect analogue: drifting swarms that circle the duskferns and gather at lamps. */
     public static final Species LUMENFLY = Species.builder("lumenfly")
         .world("noctis", Planets.NOCTIS_KEY, NOCTIS)
         .habitat(Medium.AIR, Habitat.AIRSPACE)
         .traits(Trait.SCHOOLING, Trait.LIGHT_ATTRACTED)
-        .feeds(s -> s.is(NyxBlocks.LUMENFERN) || s.is(NyxBlocks.SHADEBLOOM), 8, 4, true)
-        .perch(s -> s.is(NyxBlocks.LUMENFERN), false)
+        .feeds(s -> s.is(NyxBlocks.DUSKFERN) || s.is(NyxBlocks.SHADEBLOOM), 8, 4, true)
+        .perch(s -> s.is(NyxBlocks.DUSKFERN), false)
         .size(0.35f, 0.3f, 0.3f)
         .body(3, 0, 0.11, 14, 40)
         .spawns(MobCategory.AMBIENT, 12, 3, 6)

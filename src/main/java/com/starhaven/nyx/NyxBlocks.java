@@ -19,7 +19,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Every block of the Nyx system (Stage 6G): terrain, resources and plants of Noctis, Glacius and Umbra, the gravity
- * well core, the Bioluminescent Lamp and the two machines. Ids are a contract (docs/STAGE6_NYX.md): never rename.
+ * well core, the Lumicap Lantern and the two machines. Ids are a contract (docs/STAGE6_NYX.md): never rename.
  */
 public final class NyxBlocks {
 
@@ -32,12 +32,12 @@ public final class NyxBlocks {
     /** The dense, dark crown of a gloomwood: soft, flammable, a few glowing seed pods (light 4). */
     public static final Block GLOOMWOOD_CANOPY = register("gloomwood_canopy", new Block(BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_PURPLE).strength(0.4f).sound(SoundType.AZALEA_LEAVES).lightLevel(s -> 4).ignitedByLava()));
-    /** The glowing cap of a giant lumicap fungus: Noctis' main light (12) and the source of Biolume Gel. */
+    /** The glowing cap of a giant lumicap fungus: Noctis' main light (12) and the source of Lumicap Gel. */
     public static final Block LUMICAP = register("lumicap", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
         .strength(0.8f).sound(SoundType.WART_BLOCK).lightLevel(s -> 12)));
     public static final Block LUMICAP_STEM = register("lumicap_stem", new RotatedPillarBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.TERRACOTTA_WHITE).strength(0.8f).sound(SoundType.STEM)));
-    public static final Block LUMENFERN = register("lumenfern", new NyxFlora.Plant(plant(MapColor.COLOR_CYAN).lightLevel(s -> 7), true,
+    public static final Block DUSKFERN = register("duskfern", new NyxFlora.Plant(plant(MapColor.COLOR_CYAN).lightLevel(s -> 7), true,
         () -> ParticleTypes.GLOW, 50, false));
     public static final Block SHADEBLOOM = register("shadebloom", new NyxFlora.Plant(plant(MapColor.COLOR_MAGENTA).lightLevel(s -> 5), false,
         null, 1, false));
@@ -46,8 +46,8 @@ public final class NyxBlocks {
     public static final Block VEILGRASS = register("veilgrass", new NyxFlora.Plant(plant(MapColor.COLOR_PURPLE), true, null, 1, false));
     public static final Block LANTERN_POD = register("lantern_pod", new HalcyonFlora.Hanging(still(MapColor.GOLD).lightLevel(s -> 13)));
     public static final Block STARWORT = register("starwort", new HalcyonFlora.Underwater(waterPlant(MapColor.COLOR_LIGHT_BLUE).lightLevel(s -> 11)));
-    /** Bioluminescent Lamp: crafted from Biolume Gel; the brightest light Starhaven has (15), cool and steady. */
-    public static final Block BIOLUME_LAMP = register("biolume_lamp", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
+    /** Lumicap Lantern: crafted from Lumicap Gel; the brightest light Starhaven has (15), cool and steady. */
+    public static final Block LUMICAP_LANTERN = register("lumicap_lantern", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN)
         .strength(0.5f).sound(SoundType.GLASS).lightLevel(s -> 15)));
 
     // ---------------------------------------------------------------- Glacius: the frozen world

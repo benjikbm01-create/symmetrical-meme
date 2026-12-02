@@ -22,7 +22,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "starhaven:biolume_gel",
+          "name": "starhaven:lumicap_gel",
           "weight": 10,
           "functions": [
             {

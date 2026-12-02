@@ -186,12 +186,12 @@ public final class NyxWorldCheck implements ModInitializer {
                 check(biomes.size() >= 2, name + ": at least two biomes near the origin: " + biomes.keySet());
                 check(all.containsKey("noctis_moss") && all.containsKey("noctis_stone"), name + ": moss and stone");
                 check(all.containsKey("gloomwood_log") && all.containsKey("gloomwood_canopy"), name + ": gloomwood trees");
-                for (String p : List.of("lumenfern", "veilgrass", "shadebloom", "glimmershroom", "lumicap")) {
+                for (String p : List.of("duskfern", "veilgrass", "shadebloom", "glimmershroom", "lumicap")) {
                     int n = count(level, BuiltInRegistries.BLOCK.get(Starhaven.id(p)), 4);
                     report.add("  " + p + " within 4 chunks: " + n);
                     plants += n;
                 }
-                int lights = count(level, NyxBlocks.LUMENFERN, 4) + count(level, NyxBlocks.LUMICAP, 4) + count(level, NyxBlocks.LANTERN_POD, 4)
+                int lights = count(level, NyxBlocks.DUSKFERN, 4) + count(level, NyxBlocks.LUMICAP, 4) + count(level, NyxBlocks.LANTERN_POD, 4)
                     + count(level, NyxBlocks.GLIMMERSHROOM, 4) + count(level, NyxBlocks.STARWORT, 4);
                 report.add("  natural light sources (life) within 4 chunks: " + lights);
                 check(lights > 200, name + ": plenty of living light near the landing area (" + lights + ")");

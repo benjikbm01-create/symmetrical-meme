@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:updraft_turbine"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian_updraft.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian_updraft.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:zephyria"
+}

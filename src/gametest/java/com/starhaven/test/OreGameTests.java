@@ -68,6 +68,9 @@ public final class OreGameTests implements FabricGameTest {
         "venus_gold_ore", "venus_redstone_ore", "asteroid_diamond_ore", "asteroid_gold_ore", "europa_lapis_ore",
         "europa_copper_ore", "titan_coal_ore", "enceladus_emerald_ore", "viridia_coal_ore", "viridia_emerald_ore",
         "neridia_lapis_ore", "neridia_copper_ore", "aetheris_diamond_ore", "vulkar_gold_ore", "vulkar_redstone_ore",
+        // Stage 6E: Elysian
+        "zephyria_coal_ore", "zephyria_copper_ore", "aurora_emerald_ore", "aurora_lapis_ore", "pelagia_copper_ore",
+        "pelagia_gold_ore",
         // Stage 6G: Nyx
         "noctis_lapis_ore", "noctis_coal_ore", "glacius_iron_ore", "glacius_emerald_ore", "umbra_diamond_ore", "umbra_redstone_ore");
 
@@ -85,6 +88,9 @@ public final class OreGameTests implements FabricGameTest {
         Map.entry("neridia", List.of("neridia_isles", "neridia_reefs", "neridia_deep")),
         Map.entry("aetheris", List.of("aetheris_skyreach", "aetheris_crystal_drifts")),
         Map.entry("vulkar", List.of("vulkar_basalt_plains", "vulkar_ash_wastes")),
+        Map.entry("zephyria", List.of("zephyria_highmeadows", "zephyria_cascade_vales", "zephyria_cloudveil")),
+        Map.entry("aurora", List.of("aurora_glowwood", "aurora_prism_meadows", "aurora_mistvales")),
+        Map.entry("pelagia", List.of("pelagia_isles", "pelagia_shallows", "pelagia_deep")),
         // Stage 6G: Nyx
         Map.entry("noctis", List.of("noctis_gloomwood", "noctis_lumen_valley", "noctis_fungal_reach")),
         Map.entry("glacius", List.of("glacius_frozen_plains", "glacius_ice_peaks", "glacius_geothermal_vale")),
@@ -228,6 +234,9 @@ public final class OreGameTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateNeridia(GameTestHelper h) { world(h, "neridia"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAetheris(GameTestHelper h) { world(h, "aetheris"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateVulkar(GameTestHelper h) { world(h, "vulkar"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateZephyria(GameTestHelper h) { world(h, "zephyria"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateAurora(GameTestHelper h) { world(h, "aurora"); }
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGeneratePelagia(GameTestHelper h) { world(h, "pelagia"); }
     // Stage 6G: Nyx
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateNoctis(GameTestHelper h) { world(h, "noctis"); }
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200) public void oresGenerateGlacius(GameTestHelper h) { world(h, "glacius"); }

@@ -36,7 +36,17 @@ public final class MusicTracks {
         Map.entry("abyssal", 206.0f),
         Map.entry("prism_choir", 180.0f),
         Map.entry("vulkar_forge", 170.0f),
-        Map.entry("rust_and_stars", 190.0f));
+        Map.entry("rust_and_stars", 190.0f),
+        Map.entry("odyssey", 200.0f),
+        Map.entry("light_years", 226.0f),
+        Map.entry("deep_field", 216.0f),
+        Map.entry("zephyr_isles", 180.0f),
+        Map.entry("aurora_veil", 204.0f),
+        Map.entry("black_glass", 178.0f),
+        Map.entry("nyx_nocturne", 218.0f),
+        Map.entry("ghost_ship", 192.0f),
+        Map.entry("homeward", 190.0f),
+        Map.entry("hearth_of_stars", 198.0f));
 
     private MusicTracks() {}
 

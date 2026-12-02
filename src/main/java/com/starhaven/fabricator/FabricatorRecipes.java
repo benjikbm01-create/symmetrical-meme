@@ -68,6 +68,11 @@ public final class FabricatorRecipes {
         // Electronics
         add("circuit_board", Category.ELECTRONICS, ModItems.CIRCUIT_BOARD, 2, null,
             p(Items.COPPER_INGOT, 2), p(Items.REDSTONE, 2), p(Items.GOLD_NUGGET, 1));
+        // Stage 6: salvage from wrecks is worth carrying home (unlocked by scanning wreckage)
+        add("circuit_board_from_salvage", Category.ELECTRONICS, ModItems.CIRCUIT_BOARD, 2, "wreckage",
+            p(ModItems.SALVAGED_COMPONENTS, 3));
+        add("salvage_recycling", Category.ELECTRONICS, Items.IRON_INGOT, 3, "wreckage",
+            p(ModItems.SALVAGED_COMPONENTS, 2));
         add("solar_panel", Category.ELECTRONICS, ModItems.SOLAR_PANEL, 1, null,
             p(Items.GLASS, 3), p(Items.COPPER_INGOT, 2), p(Items.IRON_INGOT, 1), p(ModItems.CIRCUIT_BOARD, 1));
         add("battery", Category.ELECTRONICS, ModItems.BATTERY, 1, null,
@@ -327,6 +332,10 @@ public final class FabricatorRecipes {
         add("interstellar_nav_array", Category.SPACECRAFT, ModItems.INTERSTELLAR_NAV_ARRAY, 1, "research_deep_space_propulsion",
             p(ModItems.PHOTONIC_CRYSTAL, 8), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.CIRCUIT_BOARD, 12), p(ModItems.ADVANCED_POLYMER, 4),
             p(Items.GLASS, 4));
+        // Stage 6D: the Deep-Space Observatory charts the routes to further stars (same research as the array)
+        add("deep_space_observatory", Category.SPACECRAFT, com.starhaven.galaxy.GalaxyContent.DEEP_SPACE_OBSERVATORY_ITEM, 1,
+            "research_deep_space_propulsion", p(ModItems.PHOTONIC_CRYSTAL, 6), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.TITANIUM_INGOT, 12),
+            p(ModItems.CIRCUIT_BOARD, 10), p(ModItems.ENERGY_CELL, 2), p(Items.GLASS, 8));
         add("upgrade_interstellar_drive", Category.SPACECRAFT, ModItems.UPGRADE_INTERSTELLAR_DRIVE, 1, cryo,
             p(ModItems.SUPERCONDUCTOR, 8), p(ModItems.ENERGY_CELL, 6), p(ModItems.IRIDIUM_INGOT, 6), p(ModItems.ROCKET_ENGINE, 2),
             p(ModItems.PHOTONIC_CRYSTAL, 4));
@@ -353,6 +362,25 @@ public final class FabricatorRecipes {
         add("habitat_insulation_fibre", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, null,
             p(com.starhaven.halcyon.HalcyonItems.THREADLEAF_FIBRE, 6), p(ModItems.STRUCTURAL_PANEL, 2));
 
+        // ---- Stage 6: the Odyssey flagship (Flagship Yard and its six components; Sol and Halcyon materials only) ----
+        String flagship = com.starhaven.odyssey.FlagshipYard.RESEARCH;
+        add("flagship_yard", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_YARD, 1, flagship,
+            p(ModItems.TITANIUM_INGOT, 16), p(ModItems.CIRCUIT_BOARD, 8), p(ModItems.STRUCTURAL_PANEL, 8), p(ModItems.DOCKING_PORT, 1));
+        add("structural_truss", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.STRUCTURAL_TRUSS, 2, flagship,
+            p(ModItems.TITANIUM_INGOT, 4), p(Items.IRON_INGOT, 4), p(ModItems.STRUCTURAL_PANEL, 2));
+        add("flagship_hull_plating", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_HULL_PLATING, 2, flagship,
+            p(ModItems.TITANIUM_INGOT, 3), p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.ADVANCED_POLYMER, 1));
+        add("reactor_core", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.REACTOR_CORE, 1, flagship,
+            p(ModItems.ENERGY_CELL, 4), p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.IRIDIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 4));
+        add("life_support_module", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.LIFE_SUPPORT_MODULE, 1, flagship,
+            p(ModItems.OXYGEN_GENERATOR, 1), p(ModItems.OXYGEN_STORAGE_TANK, 1), p(ModItems.ADVANCED_POLYMER, 2), p(ModItems.CIRCUIT_BOARD, 2));
+        add("flagship_drive_assembly", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.FLAGSHIP_DRIVE_ASSEMBLY, 1, flagship,
+            p(ModItems.ROCKET_ENGINE, 2), p(ModItems.SUPERCONDUCTOR, 4), p(com.starhaven.halcyon.HalcyonItems.RHENIUM_INGOT, 4),
+            p(com.starhaven.halcyon.HalcyonItems.AETHER_CRYSTAL, 2));
+        add("hangar_systems", Category.SPACECRAFT, com.starhaven.odyssey.OdysseyItems.HANGAR_SYSTEMS, 1, flagship,
+            p(ModItems.DOCKING_PORT, 1), p(ModItems.CONDUCTIVE_ALLOY, 4), p(ModItems.TITANIUM_INGOT, 4), p(ModItems.CIRCUIT_BOARD, 3));
+        // ---- Stage 6E: the Elysian system (com.starhaven.elysian.ElysianRecipes)
+        com.starhaven.elysian.ElysianRecipes.addTo(ALL);
         // ---- Stage 6G: the Nyx system (com.starhaven.nyx.NyxContent) ----
         ALL.addAll(com.starhaven.nyx.NyxContent.fabricatorRecipes());
     }

@@ -2,7 +2,6 @@ package com.starhaven.nyx;
 
 import com.starhaven.Starhaven;
 import com.starhaven.advancement.Milestones;
-import com.starhaven.creature.AquaticCreature;
 import com.starhaven.creature.Creatures;
 import com.starhaven.creature.FlyingCreature;
 import com.starhaven.creature.LandCreature;
@@ -17,7 +16,6 @@ import com.starhaven.machine.ProcessMenu;
 import com.starhaven.registry.ModItems;
 import com.starhaven.survival.Suits;
 import com.starhaven.world.Planets;
-import com.starhaven.world.WorldOres;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -103,12 +101,7 @@ public final class NyxContent {
         TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Starhaven.id("nyx"), FabricItemGroup.builder()
             .title(Component.translatable("itemGroup.starhaven.nyx"))
             .icon(() -> new ItemStack(NyxItems.LUMICAP))
-            .displayItems((params, out) -> {
-                for (Item item : NyxItems.TAB) {
-                    out.accept(item);
-                    for (WorldOres.Ore ore : WorldOres.ORES) if (ore.host().asItem() == item && WorldOres.ownTab(ore)) out.accept(ore.item());
-                }
-            })
+            .displayItems((params, out) -> NyxItems.TAB.forEach(out::accept))      // WorldOres adds each ore beside its host
             .build());
         NyxTerrain.init();
         NyxFeatures.init();
@@ -125,7 +118,7 @@ public final class NyxContent {
         FlammableBlockRegistry.getDefaultInstance().add(NyxBlocks.GLOOMWOOD_LOG, 5, 5);
         FlammableBlockRegistry.getDefaultInstance().add(NyxBlocks.GLOOMWOOD_PLANKS, 5, 20);
         FlammableBlockRegistry.getDefaultInstance().add(NyxBlocks.GLOOMWOOD_CANOPY, 30, 60);
-        CompostingChanceRegistry.INSTANCE.add(NyxItems.LUMENFERN, 0.5f);
+        CompostingChanceRegistry.INSTANCE.add(NyxItems.DUSKFERN, 0.5f);
         CompostingChanceRegistry.INSTANCE.add(NyxItems.VEILGRASS, 0.3f);
         CompostingChanceRegistry.INSTANCE.add(NyxItems.GLOOMWOOD_CANOPY, 0.3f);
 
@@ -205,11 +198,11 @@ public final class NyxContent {
         List<FabricatorRecipe> out = new ArrayList<>();
         // Noctis Ecology: optics and light
         out.add(r("biolens", Category.ELECTRONICS, NyxItems.BIOLENS, 1, NOCTIS_ECOLOGY,
-            p(NyxItems.PHOTOPHORE_EXTRACT, 2), p(NyxItems.BIOLUME_GEL, 2), p(Items.GLASS, 2), p(ModItems.CIRCUIT_BOARD, 1)));
-        out.add(r("biolume_lamp_bulk", Category.HABITAT, NyxItems.BIOLUME_LAMP, 8, NOCTIS_ECOLOGY,
-            p(NyxItems.BIOLUME_GEL, 6), p(Items.GLASS, 4), p(Items.IRON_INGOT, 1)));
+            p(NyxItems.PHOTOPHORE_EXTRACT, 2), p(NyxItems.LUMICAP_GEL, 2), p(Items.GLASS, 2), p(ModItems.CIRCUIT_BOARD, 1)));
+        out.add(r("lumicap_lantern_bulk", Category.HABITAT, NyxItems.LUMICAP_LANTERN, 8, NOCTIS_ECOLOGY,
+            p(NyxItems.LUMICAP_GEL, 6), p(Items.GLASS, 4), p(Items.IRON_INGOT, 1)));
         out.add(r("suit_helmet_lamp_bio", Category.EQUIPMENT, ModItems.SUIT_HELMET_LAMP, 1, NOCTIS_ECOLOGY,
-            p(NyxItems.BIOLENS, 1), p(NyxItems.BIOLUME_GEL, 2), p(Items.IRON_INGOT, 2)));
+            p(NyxItems.BIOLENS, 1), p(NyxItems.LUMICAP_GEL, 2), p(Items.IRON_INGOT, 2)));
         out.add(r("telescope_biolens", Category.SPACECRAFT, ModItems.TELESCOPE, 1, NOCTIS_ECOLOGY,
             p(NyxItems.BIOLENS, 2), p(Items.IRON_INGOT, 4), p(Items.COPPER_INGOT, 2)));
         // Glacial Cryogeology: cooling

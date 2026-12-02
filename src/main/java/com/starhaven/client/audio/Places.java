@@ -27,7 +27,8 @@ public final class Places {
     }
 
     public static boolean airless(String dim) {
-        return AIRLESS.contains(dim) || dim.startsWith("starhaven:") && dim.endsWith("_orbit");
+        return AIRLESS.contains(dim) || dim.startsWith("starhaven:") && dim.endsWith("_orbit")
+            || AudioHooks.site(dim, null) != null;                     // Stage 6 deep-space sites
     }
 
     public static boolean starhaven(String dim) {

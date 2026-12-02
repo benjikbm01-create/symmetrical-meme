@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:biosurvey_sample"
+    },
+    "title": {
+      "translate": "advancements.starhaven.elysian_survey.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.elysian_survey.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:elysian"
+}

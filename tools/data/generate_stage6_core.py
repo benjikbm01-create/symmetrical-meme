@@ -13,6 +13,11 @@ KEYS = {
     'star.starhaven.elysian': 'Elysian',
     'star.starhaven.obsidian': 'Obsidian',
     'star.starhaven.nyx': 'Nyx',
+    # Stage 6: uses for salvaged components
+    'fabricator.starhaven.desc.circuit_board_from_salvage': 'Makes two from salvaged wreck electronics.',
+    'fabricator.starhaven.desc.salvage_recycling': 'Strips salvaged components into three iron ingots.',
+    'tooltip.starhaven.salvaged_components': 'Parts recovered from wreckage. Fabricator: 3 make two circuit boards, 2 recycle into three iron ingots (scan wreckage first).',
+    'discovery.starhaven.wreckage.text': 'Hull panels scoured by decades of micrometeorites. Someone was here before you. Break debris for salvaged components (the Fabricator turns them into circuit boards or iron), and look nearby for a terminal.',
 }
 
 

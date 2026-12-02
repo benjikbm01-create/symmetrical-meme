@@ -142,12 +142,72 @@ public final class ModSounds {
     public static final Holder.Reference<SoundEvent> MUSIC_NERIDIA = registerHolder("music.neridia");
     public static final Holder.Reference<SoundEvent> MUSIC_AETHERIS = registerHolder("music.aetheris");
     public static final Holder.Reference<SoundEvent> MUSIC_VULKAR = registerHolder("music.vulkar");
+
+    // Stage 6 audio (tools/audio/generate_audio_stage6.py, docs/AUDIO.md "Stage 6"). Append only: ids are permanent.
+    // The Odyssey: room loops (steered by the client's OdysseyAcoustics) ...
+    public static final SoundEvent ODYSSEY_ENGINE_DEEP = register("odyssey.engine_deep");
+    public static final SoundEvent ODYSSEY_REACTOR = register("odyssey.reactor");
+    public static final SoundEvent ODYSSEY_VENTILATION = register("odyssey.ventilation");
+    public static final SoundEvent ODYSSEY_LIFE_SUPPORT = register("odyssey.life_support");
+    public static final SoundEvent ODYSSEY_HANGAR_FIELD = register("odyssey.hangar_field");
+    public static final SoundEvent ODYSSEY_BRIDGE = register("odyssey.bridge");
+    public static final SoundEvent ODYSSEY_ROOM_TONE = register("odyssey.room_tone");
+    // ... and one-shots (doors, hangar and docking are for the Odyssey's blocks to play, server side)
+    public static final SoundEvent ODYSSEY_VIBRATION = register("odyssey.vibration");
+    public static final SoundEvent ODYSSEY_DOOR_OPEN = register("odyssey.door_open");
+    public static final SoundEvent ODYSSEY_DOOR_CLOSE = register("odyssey.door_close");
+    public static final SoundEvent ODYSSEY_HANGAR_MECHANISM = register("odyssey.hangar_mechanism");
+    public static final SoundEvent ODYSSEY_DOCKING_CLAMPS = register("odyssey.docking_clamps");
+    public static final SoundEvent ODYSSEY_DOCKING = register("odyssey.docking");
+    public static final SoundEvent ODYSSEY_NAV_BEEP = register("odyssey.nav_beep");
+    public static final SoundEvent ODYSSEY_ANNOUNCE = register("odyssey.announce");
+    public static final SoundEvent ODYSSEY_ANNOUNCE_DONE = register("odyssey.announce_done");
+    public static final SoundEvent ODYSSEY_LIFE_SUPPORT_DETAIL = register("odyssey.life_support_detail");
+    // the interstellar drive
+    public static final SoundEvent DRIVE_SPOOL_UP = register("drive.spool_up");
+    public static final SoundEvent DRIVE_ENGAGE = register("drive.engage");
+    public static final SoundEvent DRIVE_INTERSTELLAR = register("drive.interstellar");
+    public static final SoundEvent DRIVE_DISENGAGE = register("drive.disengage");
+    public static final SoundEvent DRIVE_ARRIVAL = register("drive.arrival");
+    // the worlds of Elysian, Obsidian and Nyx, and deep space
+    public static final SoundEvent AMBIENT_ZEPHYRIA = register("ambient.zephyria");
+    public static final SoundEvent AMBIENT_AURORA = register("ambient.aurora");
+    public static final SoundEvent AMBIENT_PELAGIA = register("ambient.pelagia");
+    public static final SoundEvent AMBIENT_FERRUS = register("ambient.ferrus");
+    public static final SoundEvent AMBIENT_TEMPEST = register("ambient.tempest");
+    public static final SoundEvent AMBIENT_INFERNUM = register("ambient.infernum");
+    public static final SoundEvent AMBIENT_NOCTIS = register("ambient.noctis");
+    public static final SoundEvent AMBIENT_GLACIUS = register("ambient.glacius");
+    public static final SoundEvent AMBIENT_UMBRA = register("ambient.umbra");
+    public static final SoundEvent AMBIENT_DERELICT = register("ambient.derelict");
+    public static final SoundEvent AMBIENT_NEBULA = register("ambient.nebula");
+    public static final SoundEvent AMBIENT_BLACK_HOLE = register("ambient.black_hole");
+    public static final SoundEvent AMBIENT_LIGHTNING = register("ambient.lightning");
+    public static final SoundEvent AMBIENT_STATIC_BURST = register("ambient.static_burst");
+    public static final SoundEvent AMBIENT_ICE_GROAN = register("ambient.ice_groan");
+    public static final SoundEvent AMBIENT_METAL_GROAN = register("ambient.metal_groan");
+    public static final SoundEvent AMBIENT_GRAVITY_PULSE = register("ambient.gravity_pulse");
+    public static final SoundEvent AMBIENT_MAGMA_BURST = register("ambient.magma_burst");
+    public static final SoundEvent AMBIENT_GLOW_CHIRP = register("ambient.glow_chirp");
+    public static final SoundEvent AMBIENT_DERELICT_CREAK = register("ambient.derelict_creak");
+    // music pools (for biome "music" fields of the new worlds and other data)
+    public static final Holder.Reference<SoundEvent> MUSIC_ODYSSEY = registerHolder("music.odyssey");
+    public static final Holder.Reference<SoundEvent> MUSIC_ODYSSEY_DEPARTURE = registerHolder("music.odyssey_departure");
+    public static final Holder.Reference<SoundEvent> MUSIC_INTERSTELLAR = registerHolder("music.interstellar");
+    public static final Holder.Reference<SoundEvent> MUSIC_DEEP_SPACE = registerHolder("music.deep_space");
+    public static final Holder.Reference<SoundEvent> MUSIC_DERELICT = registerHolder("music.derelict");
+    public static final Holder.Reference<SoundEvent> MUSIC_ELYSIAN = registerHolder("music.elysian");
+    public static final Holder.Reference<SoundEvent> MUSIC_OBSIDIAN = registerHolder("music.obsidian");
+    public static final Holder.Reference<SoundEvent> MUSIC_NYX = registerHolder("music.nyx");
     /** ... and one event per track, music.track.&lt;name&gt;, so the client's music director can choose a track. */
     public static final String[] MUSIC_TRACK_NAMES = {
         "regolith", "earthrise", "low_orbit", "station_lights", "wayfarer", "between_worlds", "red_horizon", "dust_front",
         "hearthlight", "quicksilver", "sulphur_veil", "drift_field", "banded_giant", "glass_shell", "under_the_ice",
         "ringlight", "amber_haze", "snowlight", "home_ground", "long_summer", "tranquility", "safe_harbour", "ignition",
-        "long_haul", "first_signal", "pressure_drop", "canopy", "abyssal", "prism_choir", "vulkar_forge", "rust_and_stars"};
+        "long_haul", "first_signal", "pressure_drop", "canopy", "abyssal", "prism_choir", "vulkar_forge", "rust_and_stars",
+        // Stage 6
+        "odyssey", "light_years", "deep_field", "zephyr_isles", "aurora_veil", "black_glass", "nyx_nocturne", "ghost_ship",
+        "homeward", "hearth_of_stars"};
     public static final java.util.Map<String, SoundEvent> MUSIC_TRACKS = registerTracks();
 
     private static java.util.Map<String, SoundEvent> registerTracks() {

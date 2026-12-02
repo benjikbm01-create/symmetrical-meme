@@ -22,7 +22,7 @@ import java.util.function.Consumer;
  * The living surface of the Nyx worlds, one decoration feature per world (listed by every biome of that world in the
  * same place, so the feature order stays global), plus Umbra's gravity wells:
  * <ul>
- * <li>Noctis: gloomwood trees with glowing seed pods and hanging lantern pods, giant glowing lumicaps, lumenferns,
+ * <li>Noctis: gloomwood trees with glowing seed pods and hanging lantern pods, giant glowing lumicaps, duskferns,
  *     shadeblooms and veilgrass, starwort carpeting the lake beds (the lakes glow) and glimmershrooms in the caverns;</li>
  * <li>Glacius: frostblooms and rime lichen on the snow, cryo crystals in the deep ice caves, and in the geothermal
  *     vales steaming lava pools ringed by warm rock and thermal moss (the world's power answer);</li>
@@ -104,7 +104,7 @@ public final class NyxFeatures {
         }
         // the undergrowth: ferns light the forest floor, veilgrass between them, shadeblooms in the valleys
         int ferns = wood ? 9 : valley ? 10 : 6;
-        for (int i = 0; i < ferns; i++) plant(level, o, r, NyxBlocks.LUMENFERN.defaultBlockState());
+        for (int i = 0; i < ferns; i++) plant(level, o, r, NyxBlocks.DUSKFERN.defaultBlockState());
         int grass = wood ? 10 : 4;
         for (int i = 0; i < grass; i++) plant(level, o, r, NyxBlocks.VEILGRASS.defaultBlockState());
         int blooms = valley ? 7 : fungal ? 3 : 2;
@@ -125,8 +125,8 @@ public final class NyxFeatures {
             for (int y = topY; y > NyxTerrain.NOCTIS_CAVE_MIN; y--) {
                 p.setY(y);
                 if (level.isEmptyBlock(p) && level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) {
-                    BlockState s = (r.nextInt(4) == 0 ? NyxBlocks.LUMENFERN : NyxBlocks.GLIMMERSHROOM).defaultBlockState();
-                    if (level.getBlockState(p.below()).is(NyxBlocks.NOCTIS_STONE) && s.is(NyxBlocks.LUMENFERN)) s = NyxBlocks.GLIMMERSHROOM.defaultBlockState();
+                    BlockState s = (r.nextInt(4) == 0 ? NyxBlocks.DUSKFERN : NyxBlocks.GLIMMERSHROOM).defaultBlockState();
+                    if (level.getBlockState(p.below()).is(NyxBlocks.NOCTIS_STONE) && s.is(NyxBlocks.DUSKFERN)) s = NyxBlocks.GLIMMERSHROOM.defaultBlockState();
                     plantAt(level, p.immutable(), s);
                     break;
                 }

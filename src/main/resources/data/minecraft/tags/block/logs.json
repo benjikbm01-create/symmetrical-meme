@@ -2,6 +2,9 @@
   "replace": false,
   "values": [
     "starhaven:sporewood",
+    "starhaven:cloudwood",
+    "starhaven:glowwood",
+    "starhaven:spiralpalm",
     "starhaven:gloomwood_log"
   ]
 }

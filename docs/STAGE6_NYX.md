@@ -37,13 +37,13 @@ Features (one global order, `generate_stage6_nyx_worlds.py`): `noctis_growth`, `
 ## Blocks and items ✅ (`nyx.NyxBlocks`, `nyx.NyxItems`; creative tab `starhaven:nyx`)
 | world | terrain / resources | plants & fungi | items |
 |---|---|---|---|
-| Noctis | `noctis_moss`, `noctis_soil`, `noctis_stone`, `gloomwood_log`, `gloomwood_planks`, `gloomwood_canopy` (light 4), `lumicap` (light 12, drops `biolume_gel` 1–3), `lumicap_stem`, `biolume_lamp` (light 15) | `lumenfern` (7), `shadebloom` (5), `glimmershroom` (9, also on bare stone: the caves glow), `veilgrass`, `lantern_pod` (13, hanging), `starwort` (11, under water: the lakes glow) — 6 | `biolume_gel`, `photophore_extract`, `biolens`, `noctis_specimen` |
+| Noctis | `noctis_moss`, `noctis_soil`, `noctis_stone`, `gloomwood_log`, `gloomwood_planks`, `gloomwood_canopy` (light 4), `lumicap` (light 12, drops `lumicap_gel` 1–3), `lumicap_stem`, `lumicap_lantern` (light 15) | `duskfern` (7), `shadebloom` (5), `glimmershroom` (9, also on bare stone: the caves glow), `veilgrass`, `lantern_pod` (13, hanging), `starwort` (11, under water: the lakes glow) — 6 | `lumicap_gel`, `photophore_extract`, `biolens`, `noctis_specimen` |
 | Glacius | `rime_snow`, `glacial_ice`, `deep_ice` (slightly slippery, pickaxe), `glacius_rock`, `rime_crystal` (light 6, drops `cryo_crystal`, iron pickaxe), `geothermal_rock` (steams, light 3) | `frostbloom` (3), `rime_lichen` (carpet), `thermal_moss` (carpet, 5, by the vents) — 3 | `cryo_crystal`, `cryogenic_core`, `ice_core_sample` |
 | Umbra | `umbra_regolith`, `umbra_stone`, `graviton_crystal` (light 9, drops `graviton_shard`, iron pickaxe), `gravity_well_core` (light 15, iron pickaxe, movable) | `voidbloom` (6), `umbral_thistle`, `drift_moss` (carpet, 2) — 3 | `graviton_shard`, `graviton_lattice`, `gravimeter`, `gravimetric_log` |
 | machines | `deep_cryo_plant`, `gravimetric_generator` (+ block entities of the same ids, block entity `gravity_well_core`, menu `deep_cryo_plant`) | | |
 
 Crafting: gloomwood planks (4 from a log), `photophore_extract` (2 glimmershrooms + shadebloom + glass bottle),
-`biolume_lamp` (4 gel + glass → 2), dyes from six plants. Tags: `starhaven:nyx_plantable`, power conductors, logs,
+`lumicap_lantern` (4 gel + glass → 2), dyes from six plants. Tags: `starhaven:nyx_plantable`, power conductors, logs,
 planks, ice, snow, tool tiers.
 
 ## Ores ✅ (the world-ore system, `tools/data/vanilla_ores.py`, `WorldOres`)
@@ -83,7 +83,7 @@ Vanilla drops, fortune/silk touch/explosion decay, vanilla XP and tool tiers, te
 One per 320-block cell, one always 96–160 blocks from the landing point (orbit: 512 / 230). Each holds a barrel with
 loot `starhaven:chests/nyx_site_<world>` = its research sample + 3–5 supplies.
 - Noctis: **bioluminescence observatory** — a 9-wide glass dome (one sector cracked open) over a hull floor, a telescope,
-  specimen lamps still glowing, overgrown with lumenferns (sample `noctis_specimen`).
+  specimen lamps still glowing, overgrown with duskferns (sample `noctis_specimen`).
 - Glacius: **ice-core drill station** — a derrick over a shaft drilled into the ice with the chain hanging into it, a hut,
   a rack of ice cores (sample `ice_core_sample`).
 - Umbra: **gravimetric array** — six instrument pylons in a ring around a gravity well with floating rocks, and an
@@ -100,7 +100,7 @@ Research (`science.Research`, appended): `research_noctis_ecology` (Noctis Speci
 Fabricator blueprints (`NyxContent.fabricatorRecipes`, appended to `FabricatorRecipes`):
 | research | blueprints |
 |---|---|
-| Noctis Ecology | `biolens`, `biolume_lamp_bulk` (8 lamps), `suit_helmet_lamp_bio`, `telescope_biolens` |
+| Noctis Ecology | `biolens`, `lumicap_lantern_bulk` (8 lamps), `suit_helmet_lamp_bio`, `telescope_biolens` |
 | Glacial Cryogeology | `deep_cryo_plant`, `suit_thermal_lining_cryo`, `habitat_insulation_cryo` (4), `upgrade_interstellar_drive_cryo` |
 | Umbra Gravimetry | `gravimeter`, `gravimetric_generator`, `graviton_lattice`, `upgrade_ion_drive_graviton` |
 
@@ -111,7 +111,7 @@ drive component; graviton shards → exotic-science projects.
 ## Wildlife ✅ (`nyx.NyxSpecies`, client `client.nyx.NyxCreatures`, models `tools/art/generate_creatures_nyx.py`)
 | species | world | behaviour | spawning (category, weight, group) | cap |
 |---|---|---|---|---|
-| Lumenfly `lumenfly` | Noctis, all biomes | glowing swarms over lumenferns/shadeblooms; drawn to lights | ambient, 12, 3–6 | 12 / 20 |
+| Lumenfly `lumenfly` | Noctis, all biomes | glowing swarms over duskferns/shadeblooms; drawn to lights | ambient, 12, 3–6 | 12 / 20 |
 | Duskhorn `duskhorn` | Gloomwood, Lumen Valley | NOCTURNAL herd grazer (always out in the eternal dusk), LIGHT_REPELLED | creature, 10, 2–4 | 6 / 32 |
 | Gloomstalker `gloomstalker` | Gloomwood, Fungal Reach | the predator that warns: TERRITORIAL — within 6 blocks it raises and strobes its rose frill and rattles (action-bar warning); only after ~3.5 s within 4.5 blocks, on foot and **without a light**, it nips once (2 damage), then backs off. A light in hand or a helmet lamp keeps it off (LIGHT_REPELLED; it breaks off when a lamp comes out) | axolotls (own cap), 6, 1 | 1 / 48 |
 | Nocturne `nocturne` | Lumen Valley, over starwort lakes | the rare giant: a translucent drifting bell with a glowing core; RARE (one region in three, 1 in 8 attempts, 10-min cooldown) | underground water creature, 3, 1 | 1 / 128 |

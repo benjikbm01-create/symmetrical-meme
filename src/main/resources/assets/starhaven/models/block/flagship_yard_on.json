@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/flagship_yard_front_on",
+    "side": "starhaven:block/flagship_yard_side",
+    "top": "starhaven:block/flagship_yard_top"
+  }
+}

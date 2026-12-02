@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Starhaven Stage 6G art: the Nyx system. Terrain, resources and plants of Noctis, Glacius and Umbra, the gravity well
-core, the Bioluminescent Lamp, the Deep Cryo Plant and the Gravimetric Generator, and the Nyx items - textures,
+core, the Lumicap Lantern, the Deep Cryo Plant and the Gravimetric Generator, and the Nyx items - textures,
 block/item models, blockstates and the review sheet docs/art/contact_sheet_stage6_nyx.png.
 (Loot tables and tags: tools/data/generate_stage6_nyx_worlds.py; text: generate_stage6_nyx_data.py.)
 
@@ -264,7 +264,7 @@ def lumicap_stem_top():
     return c
 
 
-def lumenfern():
+def duskfern():
     """Three curling fern fronds, violet at the base, cyan glowing pinnae and bright crozier tips."""
     return spr([
         '.43..........34.',
@@ -396,7 +396,7 @@ def starwort():
     ], {'4': BLU[4], '3': BLU[3], '2': BLU[2], '1': BLU[1]})
 
 
-def biolume_lamp():
+def lumicap_lantern():
     """Glowing cyan gel in a graphite cage: a lit gel core with brighter bubbles, cage bars and corner caps."""
     c = Canvas(fill=GLO[2])
     for y in range(16):
@@ -791,7 +791,7 @@ def gravimetric_generator_top():
 OUT = hexc('0b0d10')
 
 
-def biolume_gel():
+def lumicap_gel():
     """A glob of glowing cyan gel with bright highlights."""
     return spr([
         '................', '................', '................', '......oooo......',
@@ -930,28 +930,28 @@ def gravimetric_log():
 # ============================================================================================ registry of outputs
 BLOCK_TEX = [(f.__name__, f) for f in (
     noctis_moss_top, noctis_moss_side, noctis_soil, noctis_stone, gloomwood_log, gloomwood_log_top, gloomwood_planks,
-    gloomwood_canopy, lumicap_top, lumicap_side, lumicap_bottom, lumicap_stem, lumicap_stem_top, lumenfern, shadebloom,
-    glimmershroom, veilgrass, lantern_pod, starwort, biolume_lamp,
+    gloomwood_canopy, lumicap_top, lumicap_side, lumicap_bottom, lumicap_stem, lumicap_stem_top, duskfern, shadebloom,
+    glimmershroom, veilgrass, lantern_pod, starwort, lumicap_lantern,
     rime_snow, glacial_ice, deep_ice, glacius_rock, rime_crystal, geothermal_rock, frostbloom, rime_lichen, thermal_moss,
     umbra_regolith, umbra_stone, graviton_crystal, gravity_well_core_top, gravity_well_core_side, voidbloom,
     umbral_thistle, drift_moss,
     deep_cryo_plant_front, deep_cryo_plant_front_on, deep_cryo_plant_side, deep_cryo_plant_top,
     gravimetric_generator_front, gravimetric_generator_front_on, gravimetric_generator_side, gravimetric_generator_top)]
-ITEM_TEX = [(f.__name__, f) for f in (biolume_gel, photophore_extract, biolens, noctis_specimen, cryo_crystal,
+ITEM_TEX = [(f.__name__, f) for f in (lumicap_gel, photophore_extract, biolens, noctis_specimen, cryo_crystal,
                                        cryogenic_core, ice_core_sample, graviton_shard, graviton_lattice, gravimeter,
                                        gravimetric_log)]
 
 CUBE = {   # block -> 'all' texture, or (top, side, bottom)
     'noctis_moss': ('noctis_moss_top', 'noctis_moss_side', 'noctis_soil'), 'noctis_soil': 'noctis_soil',
     'noctis_stone': 'noctis_stone', 'gloomwood_planks': 'gloomwood_planks', 'gloomwood_canopy': 'gloomwood_canopy',
-    'lumicap': ('lumicap_top', 'lumicap_side', 'lumicap_bottom'), 'biolume_lamp': 'biolume_lamp',
+    'lumicap': ('lumicap_top', 'lumicap_side', 'lumicap_bottom'), 'lumicap_lantern': 'lumicap_lantern',
     'rime_snow': 'rime_snow', 'glacial_ice': 'glacial_ice', 'deep_ice': 'deep_ice', 'glacius_rock': 'glacius_rock',
     'rime_crystal': 'rime_crystal', 'geothermal_rock': 'geothermal_rock',
     'umbra_regolith': 'umbra_regolith', 'umbra_stone': 'umbra_stone', 'graviton_crystal': 'graviton_crystal',
     'gravity_well_core': ('gravity_well_core_top', 'gravity_well_core_side', 'umbra_stone'),
 }
 PILLARS = {'gloomwood_log': ('gloomwood_log_top', 'gloomwood_log'), 'lumicap_stem': ('lumicap_stem_top', 'lumicap_stem')}
-CROSS = ['lumenfern', 'shadebloom', 'glimmershroom', 'veilgrass', 'lantern_pod', 'starwort', 'frostbloom', 'voidbloom',
+CROSS = ['duskfern', 'shadebloom', 'glimmershroom', 'veilgrass', 'lantern_pod', 'starwort', 'frostbloom', 'voidbloom',
          'umbral_thistle']
 CARPETS = ['rime_lichen', 'thermal_moss', 'drift_moss']
 MACHINES = ['deep_cryo_plant', 'gravimetric_generator']
@@ -1030,11 +1030,11 @@ WORLDS = [   # title, tagline, textures, ramps, (plant, soil), block renders
     ('Noctis', 'the dark world where life makes the light: indigo moss, black gloomwood, glowing lumicaps, cyan ferns',
      ['noctis_moss_top', 'noctis_moss_side', 'noctis_soil', 'noctis_stone', 'gloomwood_log', 'gloomwood_log_top',
       'gloomwood_planks', 'gloomwood_canopy', 'lumicap_top', 'lumicap_side', 'lumicap_bottom', 'lumicap_stem',
-      'biolume_lamp'],
+      'lumicap_lantern'],
      [NM, NSO, NST, GW, GP, CAN, LUM, LST, GLO, MGT, BLU, GLD],
-     [('lumenfern', 'noctis_moss'), ('shadebloom', 'noctis_moss'), ('glimmershroom', 'noctis_stone'),
+     [('duskfern', 'noctis_moss'), ('shadebloom', 'noctis_moss'), ('glimmershroom', 'noctis_stone'),
       ('veilgrass', 'noctis_moss'), ('lantern_pod', None), ('starwort', 'noctis_soil')],
-     ['noctis_moss', 'noctis_stone', 'gloomwood_log', 'gloomwood_canopy', 'lumicap', 'lumicap_stem', 'biolume_lamp']),
+     ['noctis_moss', 'noctis_stone', 'gloomwood_log', 'gloomwood_canopy', 'lumicap', 'lumicap_stem', 'lumicap_lantern']),
     ('Glacius', 'the frozen world: wind-packed snow, pale glacial ice, ink-blue deep ice, crystals, warm vent rock',
      ['rime_snow', 'glacial_ice', 'deep_ice', 'glacius_rock', 'rime_crystal', 'geothermal_rock', 'rime_lichen', 'thermal_moss'],
      [SNW, GIC, DIC, GRK, CRY, GEO, HOT, LIC],

@@ -273,16 +273,16 @@ def worlds():
 
 # ================================================================== blocks: tags and loot
 SELF_DROP = ['noctis_moss', 'noctis_soil', 'noctis_stone', 'gloomwood_log', 'gloomwood_planks', 'lumicap_stem',
-             'lumenfern', 'shadebloom', 'glimmershroom', 'veilgrass', 'lantern_pod', 'starwort', 'biolume_lamp',
+             'duskfern', 'shadebloom', 'glimmershroom', 'veilgrass', 'lantern_pod', 'starwort', 'lumicap_lantern',
              'rime_snow', 'glacial_ice', 'deep_ice', 'glacius_rock', 'geothermal_rock', 'frostbloom', 'rime_lichen', 'thermal_moss',
              'umbra_regolith', 'umbra_stone', 'gravity_well_core', 'voidbloom', 'umbral_thistle', 'drift_moss',
              'deep_cryo_plant', 'gravimetric_generator']
 # canopy: drops itself only with shears or silk touch (see canopy_drop)
 SILK_ONLY = []
 # block -> (item, min, max) with silk touch for the block, fortune bonus (ore-style)
-ORE_STYLE = {'rime_crystal': ('cryo_crystal', 1, 2), 'graviton_crystal': ('graviton_shard', 1, 2), 'lumicap': ('biolume_gel', 1, 3)}
+ORE_STYLE = {'rime_crystal': ('cryo_crystal', 1, 2), 'graviton_crystal': ('graviton_shard', 1, 2), 'lumicap': ('lumicap_gel', 1, 3)}
 PICKAXE = ['noctis_stone', 'glacial_ice', 'deep_ice', 'glacius_rock', 'rime_crystal', 'geothermal_rock', 'umbra_stone',
-           'graviton_crystal', 'gravity_well_core', 'deep_cryo_plant', 'gravimetric_generator', 'biolume_lamp']
+           'graviton_crystal', 'gravity_well_core', 'deep_cryo_plant', 'gravimetric_generator', 'lumicap_lantern']
 SHOVEL = ['noctis_moss', 'noctis_soil', 'rime_snow', 'umbra_regolith']
 AXE = ['gloomwood_log', 'gloomwood_planks', 'lumicap', 'lumicap_stem']
 HOE = ['gloomwood_canopy', 'lumicap']
@@ -374,14 +374,14 @@ def entry(item, weight, lo=1, hi=1):
 
 SAMPLES = {'noctis': 'noctis_specimen', 'glacius': 'ice_core_sample', 'umbra': 'gravimetric_log'}
 CACHES = {   # world -> supplies useful there (the research sample is always in the first pool)
-    'noctis': [entry(R + 'biolume_gel', 10, 2, 5), entry(R + 'photophore_extract', 6, 1, 2), entry(R + 'suit_helmet_lamp', 2),
+    'noctis': [entry(R + 'lumicap_gel', 10, 2, 5), entry(R + 'photophore_extract', 6, 1, 2), entry(R + 'suit_helmet_lamp', 2),
                entry(R + 'oxygen_candle', 6), entry(R + 'circuit_board', 6, 1, 2), entry(R + 'battery', 4)],
     'glacius': [entry(R + 'cryo_crystal', 10, 2, 4), entry(R + 'suit_thermal_lining', 3), entry(R + 'oxygen_candle', 8),
                 entry(R + 'titanium_ingot', 8, 2, 4), entry(R + 'superconductor', 3), entry(R + 'circuit_board', 5, 1, 2)],
     'umbra': [entry(R + 'graviton_shard', 8, 1, 3), entry(R + 'oxygen_candle', 8), entry(R + 'energy_cell', 3),
               entry(R + 'titanium_ingot', 8, 2, 4), entry(R + 'jetpack', 1), entry(R + 'circuit_board', 5, 1, 2)],
     'orbit': [entry(R + 'circuit_board', 8, 1, 3), entry(R + 'structural_panel', 8, 2, 4), entry(R + 'oxygen_candle', 6),
-              entry(R + 'energy_cell', 3), entry(R + 'biolume_gel', 4, 1, 3), entry(R + 'cryo_crystal', 4, 1, 2)],
+              entry(R + 'energy_cell', 3), entry(R + 'lumicap_gel', 4, 1, 3), entry(R + 'cryo_crystal', 4, 1, 2)],
 }
 
 
@@ -406,7 +406,7 @@ def shaped(name, pattern, key, result, count=1, category='building'):
                                   'key': {k: {'item': v} for k, v in key.items()}, 'result': {'id': result, 'count': count}})
 
 
-DYES = {'lumenfern': 'cyan', 'shadebloom': 'magenta', 'glimmershroom': 'light_blue', 'frostbloom': 'white',
+DYES = {'duskfern': 'cyan', 'shadebloom': 'magenta', 'glimmershroom': 'light_blue', 'frostbloom': 'white',
         'voidbloom': 'purple', 'umbral_thistle': 'gray'}
 
 
@@ -414,7 +414,7 @@ def recipes():
     shapeless('gloomwood_planks_from_log', [R + 'gloomwood_log'], R + 'gloomwood_planks', 4, 'building')
     shapeless('photophore_extract', [R + 'glimmershroom', R + 'glimmershroom', R + 'shadebloom', 'minecraft:glass_bottle'],
               R + 'photophore_extract')
-    shaped('biolume_lamp', [' g ', 'gGg', ' g '], {'g': R + 'biolume_gel', 'G': 'minecraft:glass'}, R + 'biolume_lamp', 2)
+    shaped('lumicap_lantern', [' g ', 'gGg', ' g '], {'g': R + 'lumicap_gel', 'G': 'minecraft:glass'}, R + 'lumicap_lantern', 2)
     for plant, dye in DYES.items():
         shapeless(f'{dye}_dye_from_{plant}', [R + plant], f'minecraft:{dye}_dye')
 

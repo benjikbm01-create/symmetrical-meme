@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * that went quiet. No story and nobody inside; each is a small place to explore with its instruments still standing
  * and a sealed sample cache (a barrel) holding that world's research sample and supplies:
  * <ul>
- * <li>Noctis: a <b>bioluminescence observatory</b> — a cracked glass dome over a lab floor, overgrown with lumenferns,
+ * <li>Noctis: a <b>bioluminescence observatory</b> — a cracked glass dome over a lab floor, overgrown with duskferns,
  *     a telescope aimed at the canopy, specimen lights (sample: Noctis Specimen);</li>
  * <li>Glacius: an <b>ice-core drill station</b> — a derrick over a shaft drilled into the ice, a hut, a rack of ice
  *     cores (sample: Ice Core Sample);</li>
@@ -224,10 +224,10 @@ public final class NyxSites {
         b.set(0, 1, 4, AIR);
         BlockPos cache = b.cache(-2, 0, -2);
         b.set(-3, 0, -2, ModBlocks.TELESCOPE.defaultBlockState());          // aimed at the canopy through the dome
-        b.set(-2, 0, 2, NyxBlocks.BIOLUME_LAMP.defaultBlockState());        // specimen lights, still glowing
-        b.set(2, 0, 2, NyxBlocks.BIOLUME_LAMP.defaultBlockState());
+        b.set(-2, 0, 2, NyxBlocks.LUMICAP_LANTERN.defaultBlockState());        // specimen lights, still glowing
+        b.set(2, 0, 2, NyxBlocks.LUMICAP_LANTERN.defaultBlockState());
         b.set(-1, 0, -3, DEBRIS);
-        for (int[] p : new int[][]{{1, 0, -1}, {3, 0, 0}, {-3, 0, 1}, {0, 0, 2}}) b.set(p[0], p[1], p[2], NyxBlocks.LUMENFERN.defaultBlockState());
+        for (int[] p : new int[][]{{1, 0, -1}, {3, 0, 0}, {-3, 0, 1}, {0, 0, 2}}) b.set(p[0], p[1], p[2], NyxBlocks.DUSKFERN.defaultBlockState());
         b.set(2, 0, -2, NyxBlocks.GLIMMERSHROOM.defaultBlockState());
         b.set(3, 0, -3, NyxBlocks.SHADEBLOOM.defaultBlockState());
         return cache;
@@ -311,7 +311,7 @@ public final class NyxSites {
         b.fill(-1, 3, 1, 1, 3, 1, BARS);
         for (int x = 2; x <= 6; x++) b.set(x, 0, 0, PANEL);
         for (int x = -6; x <= -2; x++) b.set(x, 0, 0, PANEL);
-        b.set(0, -2, 0, NyxBlocks.BIOLUME_LAMP.defaultBlockState());          // the beacon lamp, still lit
+        b.set(0, -2, 0, NyxBlocks.LUMICAP_LANTERN.defaultBlockState());          // the beacon lamp, still lit
         return cache;
     }
 }

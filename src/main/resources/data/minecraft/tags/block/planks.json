@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "starhaven:halcyon_planks",
+    "starhaven:cloudwood_planks",
+    "starhaven:glowwood_planks",
     "starhaven:gloomwood_planks"
   ]
 }

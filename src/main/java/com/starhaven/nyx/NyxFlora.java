@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 /**
  * The plants of the Nyx worlds, on the Halcyon plant behaviours (ground plants, hanging pods, water plants): Noctis'
- * lumenferns, shadeblooms, glimmershrooms and veilgrass, Glacius' frostblooms and Umbra's voidblooms and thistles grow on
+ * duskferns, shadeblooms, glimmershrooms and veilgrass, Glacius' frostblooms and Umbra's voidblooms and thistles grow on
  * their worlds' own ground (block tag {@code starhaven:nyx_plantable}) or ordinary dirt; glimmershrooms also on bare
  * stone, so the caverns glow too.
  */

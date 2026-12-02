@@ -274,7 +274,7 @@ public final class CreatureGoals {
             linger = 0;
             strike = 0;
             if (intruder instanceof ServerPlayer sp && intruder.getVehicle() == null) {
-                sp.displayClientMessage(Component.translatable("message.starhaven.creature." + this.sp.id() + "_warning")
+                sp.displayClientMessage(Component.translatable("message.starhaven.creature." + w.species().id() + "_warning")
                     .withStyle(ChatFormatting.LIGHT_PURPLE), true);
             }
         }

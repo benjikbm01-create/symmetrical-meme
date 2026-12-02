@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "building",
   "pattern": [
-    " g ",
-    "gGg",
-    " g "
+    " # ",
+    "#G#",
+    " # "
   ],
   "key": {
-    "g": {
-      "item": "starhaven:biolume_gel"
+    "#": {
+      "item": "starhaven:biolume"
     },
     "G": {
       "item": "minecraft:glass"
@@ -16,6 +16,6 @@
   },
   "result": {
     "id": "starhaven:biolume_lamp",
-    "count": 2
+    "count": 1
   }
 }

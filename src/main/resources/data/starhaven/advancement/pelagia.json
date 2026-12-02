@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:sunreef_coral"
+    },
+    "title": {
+      "translate": "advancements.starhaven.pelagia.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.pelagia.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:elysian"
+}

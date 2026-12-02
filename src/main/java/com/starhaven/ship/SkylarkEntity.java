@@ -195,6 +195,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         if (!transitFrom.isEmpty() && Planets.isInterior(level())) {
             for (Planet p : Planets.ALL) if (p.id().equals(transitFrom)) return p;
         }
+        // Stage 6: in an Odyssey's hangar the shuttle is wherever the Odyssey is
+        if (Planets.isInterior(level()) && level() instanceof ServerLevel sl) {
+            var carrier = com.starhaven.odyssey.Odysseys.at(sl, blockPosition());
+            if (carrier != null) return carrier.planet();
+        }
         return Planets.of(level().dimension()).orElse(Planets.EARTH);
     }
 
@@ -419,6 +424,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Travel.Option option = Travel.validate(server.getServer(), travelInfo(), to);
         if (option == null) return Component.translatable("nav.starhaven.unavailable");
         if (option.problem() != null) return option.problem();
+        Component sealed = com.starhaven.odyssey.Odysseys.hangarProblem(this);   // Stage 6: no launch while the Odyssey travels
+        if (sealed != null) return sealed;
         BlockPos top = blockPosition().above(3);
         for (int dy = 0; dy < 24; dy++) {
             if (!level().getBlockState(top.above(dy)).getCollisionShape(level(), top.above(dy)).isEmpty()) {
@@ -440,7 +447,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         int cost = option == null ? 0 : option.fuel();
         setFuel(fuel() - cost);
         setCondition(condition() - stats().wear(planet()));
-        if (dockedAt < 0) landingSites.put(planet().id(), blockPosition());
+        if (dockedAt < 0 && !Planets.isInterior(level())) landingSites.put(planet().id(), blockPosition());
+        if (level() instanceof ServerLevel sl) {   // Stage 6: leaving an Odyssey's hangar: the carrier tracks it as away
+            var carrier = com.starhaven.odyssey.Odysseys.at(sl, blockPosition());
+            if (carrier != null) com.starhaven.odyssey.Odysseys.shuttleLeft(this, carrier, sl.getGameTime());
+        }
         if (to.newStation()) {
             // The kit leaves the cargo hold now: it becomes the station on arrival.
             for (int i = 0; i < cargo.getContainerSize(); i++) {
@@ -568,10 +579,28 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         if (getY() > level().getMaxBuildHeight() - 12 && vy > 0) vy = 0;
         setDeltaMovement(vx, vy, vz);
         move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        hangarClamp();
+    }
+
+    /** Stage 6: local flight inside an Odyssey's hangar stays inside the hangar (and the open field above it). */
+    private void hangarClamp() {
+        if (!Planets.isInterior(level()) || getX() < 0) return;
+        BlockPos origin = new BlockPos(Math.floorDiv((int) Math.floor(getX()), 128) * 128, 64, 0);
+        AABB box = com.starhaven.odyssey.Odysseys.flightBox(origin);
+        double x = Mth.clamp(getX(), box.minX, box.maxX), y = Mth.clamp(getY(), box.minY, box.maxY), z = Mth.clamp(getZ(), box.minZ, box.maxZ);
+        if (x != getX() || y != getY() || z != getZ()) {
+            setPos(x, y, z);
+            setDeltaMovement(getDeltaMovement().multiply(x != getX() ? 0 : 1, y != getY() ? 0 : 1, z != getZ() ? 0 : 1));
+        }
     }
 
     /** Server: what flight costs, the no-fuel fallback, touching down. Runs every tick while FLYING. */
     private void flyServer(ServerLevel level) {
+        if (Planets.isInterior(level)) {
+            Vec3 before = position();
+            hangarClamp();
+            if (!before.equals(position())) syncPilot();
+        }
         Vec3 moved = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
         double speed = moved.horizontalDistance() + Math.abs(moved.y);
         double factor = stats().has(com.starhaven.space.Upgrade.EFFICIENT_ENGINE) ? 0.8 : 1.0;
@@ -636,8 +665,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         dockedAt = dock;
         autoLandDock = -1;
         setState(State.LANDED);
-        if (dock < 0) landingSites.put(planet().id(), blockPosition());
+        if (dock < 0 && !Planets.isInterior(level)) landingSites.put(planet().id(), blockPosition());
         level.playSound(null, blockPosition(), dock >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 1.5f, 1f);
+        com.starhaven.odyssey.Odysseys.shuttleSettled(this, level, dock);
         for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
             var d = dock >= 0 ? SpaceData.get(level.getServer()).dock(dock) : null;
             p.displayClientMessage(Component.translatable(d != null ? "message.starhaven.flight_docked" : "message.starhaven.flight_landed",
@@ -672,8 +702,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         switch (cmd) {
             case "takeoff" -> {
                 if (state() != State.LANDED) return;
-                Component why = Planets.isInterior(level) ? Component.translatable("message.starhaven.flight_not_here")
-                    : fuel() < 10 ? Component.translatable("message.starhaven.flight_low_fuel", fuel()) : null;
+                var carrier = com.starhaven.odyssey.Odysseys.at(level, blockPosition());
+                Component why = Planets.isInterior(level) && carrier == null ? Component.translatable("message.starhaven.flight_not_here")
+                    : carrier != null ? com.starhaven.odyssey.Odysseys.hangarProblem(this)   // Stage 6: hangar flight while parked
+                    : null;
+                if (why == null && fuel() < 10) why = Component.translatable("message.starhaven.flight_low_fuel", fuel());
                 if (why != null) {
                     player.displayClientMessage(why.copy().withStyle(ChatFormatting.GOLD), true);
                     return;
@@ -692,8 +725,10 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 // a registered pad you may use, free, within 48 blocks: assisted landing onto it
                 com.starhaven.space.Dock best = null;
                 double bestD = 48 * 48;
+                var carrier = com.starhaven.odyssey.Odysseys.at(level, blockPosition());
                 for (com.starhaven.space.Dock d : SpaceData.get(level.getServer()).docks()) {
                     if (!d.dimension.equals(level.dimension()) || !d.allows(player)) continue;
+                    if (Planets.isInterior(level) && (carrier == null || d.vessel != carrier.id)) continue;   // only this hangar's bays
                     Vec3 park = com.starhaven.space.Docks.park(d.pos, d.facing, shipClass());
                     double dist = park.distanceToSqr(position());
                     if (dist < bestD && com.starhaven.space.Docks.padClear(level, d, shipClass(), this)) {
@@ -878,8 +913,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         setPos(groundPos);
         setState(State.LANDED);
         Planet here = planet();
-        if (dockedAt < 0) landingSites.put(here.id(), blockPosition());
+        if (dockedAt < 0 && !Planets.isInterior(level)) landingSites.put(here.id(), blockPosition());
         level.playSound(null, blockPosition(), dockedAt >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 2, 1f);
+        com.starhaven.odyssey.Odysseys.shuttleSettled(this, level, dockedAt);
         ServerPlayer pilot = pilot();
         if (pilot != null) {
             Component where = dockedAt >= 0 && SpaceData.get(level.getServer()).dock(dockedAt) != null

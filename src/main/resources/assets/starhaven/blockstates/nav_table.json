@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/nav_table"
+    },
+    "facing=east": {
+      "model": "starhaven:block/nav_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/nav_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/nav_table",
+      "y": 270
+    }
+  }
+}

@@ -41,6 +41,11 @@ public enum Research {
     CRYOGENICS(() -> ModItems.PLUME_CRYSTAL, 1, List.of()),
     // Stage 5D: Halcyon. Every survey-probe wreck in the system holds a log (one always near where a ship comes in).
     HALCYON_SURVEY(() -> com.starhaven.halcyon.HalcyonItems.SURVEY_PROBE_LOG, 1, List.of()),
+    // Stage 6E: Elysian. Each world's Pathfinder research site holds its world's sample (one site per 320-block cell,
+    // always one 96-160 blocks from where ships come in).
+    ZEPHYRIAN_AEROLOGY(() -> com.starhaven.elysian.ElysianItems.AEROSTAT_LOG, 1, List.of()),
+    AURORA_BIOLOGY(() -> com.starhaven.elysian.ElysianItems.BIOSURVEY_SAMPLE, 1, List.of()),
+    PELAGIC_ECOLOGY(() -> com.starhaven.elysian.ElysianItems.REEF_SURVEY_CORE, 1, List.of()),
     // Stage 6G: Nyx. Each world's Deep Survey station holds its sample (one always near where a ship comes in).
     NOCTIS_ECOLOGY(() -> com.starhaven.nyx.NyxItems.NOCTIS_SPECIMEN, 1, List.of()),
     GLACIAL_CRYOGEOLOGY(() -> com.starhaven.nyx.NyxItems.ICE_CORE_SAMPLE, 1, List.of()),

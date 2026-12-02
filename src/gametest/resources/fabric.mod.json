@@ -17,6 +17,10 @@
       "com.starhaven.test.HalcyonCreatureGameTests",
       "com.starhaven.test.CreatureGameTests",
       "com.starhaven.test.OreGameTests",
+      "com.starhaven.test.Stage6AudioGameTests",
+      "com.starhaven.test.Stage6OdysseyGameTests",
+      "com.starhaven.test.GalaxyGameTests",
+      "com.starhaven.test.ElysianGameTests",
       "com.starhaven.test.NyxGameTests"
     ],
     "main": [
@@ -24,10 +28,13 @@
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
       "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.ElysianWorldCheck",
       "com.starhaven.test.NyxWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
+      "com.starhaven.test.GalaxyShots",
+      "com.starhaven.test.ElysianShots",
       "com.starhaven.test.NyxShots"
     ]
   },

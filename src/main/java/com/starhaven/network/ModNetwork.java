@@ -310,6 +310,7 @@ public final class ModNetwork {
         t.putString("name", v.name);
         t.putString("planet", v.planet().id());
         t.putString("state", v.state.name());
+        t.putString("class", v.shipClass.id());   // the client's audio tells the Odyssey from other vessels
         t.putInt("fuel", v.fuel);
         t.putInt("capacity", v.stats().fuelCapacity());
         t.putInt("energy", v.energy);

@@ -340,7 +340,7 @@ public final class NyxGameTests implements FabricGameTest {
         check(CreatureSpawning.habitatAllows(NyxSpecies.DUSKHORN, l, onMoss), "duskhorns stand on Noctis moss");
         check(!CreatureSpawning.habitatAllows(NyxSpecies.DUSKHORN, l, onStone), "not on Umbra stone");
         check(!CreatureSpawning.habitatAllows(NyxSpecies.LUMENFLY, l, h.absolutePos(new BlockPos(3, 4, 3))), "lumenflies need ferns near");
-        h.setBlock(new BlockPos(1, 2, 1), NyxBlocks.LUMENFERN);
+        h.setBlock(new BlockPos(1, 2, 1), NyxBlocks.DUSKFERN);
         check(CreatureSpawning.habitatAllows(NyxSpecies.LUMENFLY, l, h.absolutePos(new BlockPos(3, 4, 3))), "lumenflies over the ferns");
         check(!CreatureSpawning.habitatAllows(NyxSpecies.LUMENFLY, l, h.absolutePos(new BlockPos(3, 30, 3))), "never high over nothing");
         BlockPos skate = h.absolutePos(new BlockPos(6, 5, 6));
@@ -394,11 +394,11 @@ public final class NyxGameTests implements FabricGameTest {
             .anyMatch(r -> r.parts().stream().anyMatch(p -> p.item() == item));
         java.util.function.Predicate<Item> crafting = item -> recipes.getRecipes().stream()
             .anyMatch(r -> r.value().getIngredients().stream().anyMatch(i -> i.test(new ItemStack(item))));
-        for (Item item : List.of(NyxItems.BIOLUME_GEL, NyxItems.PHOTOPHORE_EXTRACT, NyxItems.BIOLENS, NyxItems.CRYO_CRYSTAL,
+        for (Item item : List.of(NyxItems.LUMICAP_GEL, NyxItems.PHOTOPHORE_EXTRACT, NyxItems.BIOLENS, NyxItems.CRYO_CRYSTAL,
                 NyxItems.CRYOGENIC_CORE, NyxItems.GRAVITON_SHARD, NyxItems.GRAVITON_LATTICE)) {
             check(fabricator.test(item), item + " is used by a Fabricator blueprint");
         }
-        for (Item item : List.of(NyxItems.GLIMMERSHROOM, NyxItems.SHADEBLOOM, NyxItems.BIOLUME_GEL, NyxItems.GLOOMWOOD_LOG, NyxItems.LUMENFERN,
+        for (Item item : List.of(NyxItems.GLIMMERSHROOM, NyxItems.SHADEBLOOM, NyxItems.LUMICAP_GEL, NyxItems.GLOOMWOOD_LOG, NyxItems.DUSKFERN,
                 NyxItems.FROSTBLOOM, NyxItems.VOIDBLOOM)) {
             check(crafting.test(item), item + " is used by a crafting recipe");
         }
@@ -413,7 +413,7 @@ public final class NyxGameTests implements FabricGameTest {
         }
         check(FabricatorRecipes.byId("deep_cryo_plant").orElseThrow().result() == NyxItems.DEEP_CRYO_PLANT, "Deep Cryo Plant blueprint");
         check(new ItemStack(NyxItems.GLOOMWOOD_PLANKS).is(net.minecraft.tags.ItemTags.PLANKS), "gloomwood planks are planks");
-        check(NyxBlocks.BIOLUME_LAMP.defaultBlockState().getLightEmission() == 15 && NyxBlocks.LUMICAP.defaultBlockState().getLightEmission() == 12,
+        check(NyxBlocks.LUMICAP_LANTERN.defaultBlockState().getLightEmission() == 15 && NyxBlocks.LUMICAP.defaultBlockState().getLightEmission() == 12,
             "the lamp is a full light, lumicaps light Noctis");
         check(NyxContent.DISCOVERIES.size() >= 8 && NyxContent.DISCOVERIES.stream().allMatch(d -> com.starhaven.discovery.Discoveries.byId(d.id()).isPresent()),
             "Nyx scan targets are known to the scanner");

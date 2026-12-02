@@ -1,0 +1,40 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 0,
+    "fog_color": 0,
+    "water_color": 5691622,
+    "water_fog_color": 936538,
+    "music": {
+      "sound": "starhaven:music.saturn",
+      "min_delay": 300,
+      "max_delay": 1200,
+      "replace_current_music": true
+    }
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "starhaven:zephyria_coal_ore",
+      "starhaven:zephyria_copper_ore"
+    ],
+    [],
+    [],
+    [
+      "starhaven:zephyria_growth"
+    ],
+    [
+      "starhaven:elysian_site"
+    ]
+  ]
+}

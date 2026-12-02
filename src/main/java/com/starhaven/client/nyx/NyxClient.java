@@ -37,7 +37,7 @@ public final class NyxClient {
             DimensionRenderingRegistry.registerCloudRenderer(p.dimension(), c -> {});
             DimensionRenderingRegistry.registerWeatherRenderer(p.dimension(), c -> {});
         }
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), NyxBlocks.LUMENFERN, NyxBlocks.SHADEBLOOM, NyxBlocks.GLIMMERSHROOM,
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), NyxBlocks.DUSKFERN, NyxBlocks.SHADEBLOOM, NyxBlocks.GLIMMERSHROOM,
             NyxBlocks.VEILGRASS, NyxBlocks.LANTERN_POD, NyxBlocks.STARWORT, NyxBlocks.FROSTBLOOM, NyxBlocks.RIME_LICHEN,
             NyxBlocks.THERMAL_MOSS, NyxBlocks.VOIDBLOOM, NyxBlocks.UMBRAL_THISTLE, NyxBlocks.DRIFT_MOSS);
         MenuScreens.register(NyxContent.DEEP_CRYO_PLANT_MENU, ProcessScreen::new);

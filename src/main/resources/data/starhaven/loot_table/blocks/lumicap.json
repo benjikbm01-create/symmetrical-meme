@@ -31,7 +31,7 @@
             },
             {
               "type": "minecraft:item",
-              "name": "starhaven:biolume_gel",
+              "name": "starhaven:lumicap_gel",
               "functions": [
                 {
                   "function": "minecraft:set_count",

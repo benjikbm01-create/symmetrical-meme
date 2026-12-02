@@ -131,7 +131,7 @@ public final class CreatureSpecies {
 
     /** Every species of every world (Europa, then Halcyon): what the PDA and the scanner know about. */
     public static final List<Species> ALL_WORLDS = java.util.stream.Stream.of(ALL, HalcyonSpecies.ALL,
-        com.starhaven.nyx.NyxSpecies.ALL).flatMap(List::stream).toList();   // Stage 6G: + Nyx
+        com.starhaven.elysian.ElysianCreatures.ALL, com.starhaven.nyx.NyxSpecies.ALL).flatMap(List::stream).toList();   // + Elysian, Nyx
 
     private CreatureSpecies() {}
 

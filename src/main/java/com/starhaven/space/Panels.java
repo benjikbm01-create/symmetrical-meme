@@ -72,6 +72,10 @@ public final class Panels {
     public static void openHelm(ServerPlayer player) {
         VesselRecord v = Vessels.of(player);
         if (v == null) return;
+        if (com.starhaven.odyssey.Odysseys.is(v)) {   // Stage 6: the flagship's bridge (orbits only, departure check)
+            com.starhaven.odyssey.OdysseyPanels.open(player, com.starhaven.odyssey.OdysseyPanels.BRIDGE);
+            return;
+        }
         CompoundTag ref = new CompoundTag();
         ref.putInt("vessel", v.id);
         send(player, NAV, ref, true);
@@ -81,6 +85,10 @@ public final class Panels {
     public static void openEngineering(ServerPlayer player) {
         VesselRecord v = Vessels.of(player);
         if (v == null) return;
+        if (com.starhaven.odyssey.Odysseys.is(v)) {
+            com.starhaven.odyssey.OdysseyPanels.open(player, com.starhaven.odyssey.OdysseyPanels.REACTOR);
+            return;
+        }
         CompoundTag ref = new CompoundTag();
         ref.putInt("vessel", v.id);
         send(player, ENGINEERING, ref, true);
@@ -107,6 +115,7 @@ public final class Panels {
             case SHIPYARD -> shipyard(player, ref);
             case ENGINEERING -> engineering(player, ref);
             case CREW -> crew(player);
+            case com.starhaven.odyssey.OdysseyPanels.KIND -> com.starhaven.odyssey.OdysseyPanels.build(player, ref);
             default -> null;
         };
     }
@@ -200,6 +209,7 @@ public final class Panels {
         SkylarkEntity s = shuttle(player, ref);
         VesselRecord v = vessel(player, ref);
         if (s == null && v == null) return null;
+        if (s == null && com.starhaven.odyssey.Odysseys.is(v)) return null;   // the flagship has its own bridge
         Travel.Ship ship = s != null ? s.travelInfo() : Vessels.travelInfo(v, player);
         CompoundTag t = new CompoundTag();
         t.putString("name", s != null ? s.getDisplayName().getString() : v.name);
@@ -263,7 +273,9 @@ public final class Panels {
         t.putBoolean("manageable", d.manageable(player));
         Station st = d.station >= 0 ? SpaceData.get(player.server).station(d.station) : null;
         t.putString("station", st == null ? "" : st.name);
-        t.putString("planet", Planets.of(level.dimension()).map(p -> p.id()).orElse("earth"));
+        com.starhaven.world.Planet place = com.starhaven.odyssey.Odysseys.placeOf(player.server, d);
+        t.putString("planet", place == null ? "earth" : place.id());
+        if (d.vessel >= 0) t.put("bay", com.starhaven.odyssey.BayService.tag(player, d, port));
         var tanks = Docks.tanks(level, pos);
         int fuel = Docks.fuelIn(tanks), room = 0;
         for (FuelTankBlockEntity tank : tanks) room += tank.room();
@@ -273,7 +285,7 @@ public final class Panels {
         t.putLong("gen", port.gridGeneration());
         t.putLong("use", port.gridUse());
         t.putBoolean("charging", port.charging());
-        for (ShipClass c : ShipClass.values()) t.putBoolean("clear_" + c.id(), Docks.padClear(level, d, c, null));
+        for (ShipClass c : ShipClass.values()) if (c != ShipClass.ODYSSEY) t.putBoolean("clear_" + c.id(), Docks.padClear(level, d, c, null));
         Object ship = Docks.vesselAt(level, d);
         if (ship == null) ship = Docks.shuttleAt(level, d);
         if (ship != null) t.put("ship", shipTag(player, ship));
@@ -384,13 +396,17 @@ public final class Panels {
         t.putInt("oxygen", v.oxygen);
         t.putInt("oxygenCapacity", v.oxygenCapacity());
         t.putInt("water", v.water);
-        t.putInt("waterCapacity", VesselRecord.WATER_TANK);
+        t.putInt("waterCapacity", v.waterCapacity());
         return t;
     }
 
     // ------------------------------------------------------------------ actions
 
     public static void act(ServerPlayer player, String kind, CompoundTag ref, String action, String arg) {
+        if (kind.equals(com.starhaven.odyssey.OdysseyPanels.KIND)) {
+            com.starhaven.odyssey.OdysseyPanels.act(player, ref, action, arg);
+            return;
+        }
         Component result = switch (kind) {
             case NAV -> navAction(player, ref, action, arg);
             case DOCK -> dockAction(player, ref, action, arg);
@@ -423,7 +439,7 @@ public final class Panels {
             return Component.translatable("message.starhaven.launching", dest.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA);
         }
         VesselRecord v = vessel(player, ref);
-        if (v == null) return null;
+        if (v == null || com.starhaven.odyssey.Odysseys.is(v)) return null;
         Component problem = Vessels.launchProblem(player.server, v, dest, player);
         if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
         Vessels.launch(player.server, v, dest, player);
@@ -439,6 +455,10 @@ public final class Panels {
         SpaceData data = SpaceData.get(player.server);
         if ((action.equals("rename") || action.equals("rename_station") || action.equals("access")) && !d.manageable(player)) {
             return Component.translatable("dock.starhaven.owner_only", d.ownerName).withStyle(ChatFormatting.GOLD);
+        }
+        if (d.vessel >= 0 && (action.equals("access") || action.equals("service") || action.equals("unload"))) {
+            Component c = com.starhaven.odyssey.BayService.action(player, d, level, pos, action);
+            if (c != null) return c;
         }
         switch (action) {
             case "access" -> {

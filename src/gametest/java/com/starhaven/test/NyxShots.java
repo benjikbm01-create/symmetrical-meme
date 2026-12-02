@@ -316,8 +316,8 @@ public final class NyxShots implements ClientModInitializer {
             BlockPos g = new BlockPos(base.getX(), y, base.getZ());
             for (int i = 0; i < 4; i++) l.setBlockAndUpdate(g.above(i).east(2), ModBlocks.WEATHERED_HULL.defaultBlockState());
             l.setBlockAndUpdate(g.above(4).east(2), ModBlocks.WIND_TURBINE.defaultBlockState());
-            l.setBlockAndUpdate(g.west(2), NyxBlocks.BIOLUME_LAMP.defaultBlockState());
-            l.setBlockAndUpdate(g.north(2), NyxBlocks.BIOLUME_LAMP.defaultBlockState());
+            l.setBlockAndUpdate(g.west(2), NyxBlocks.LUMICAP_LANTERN.defaultBlockState());
+            l.setBlockAndUpdate(g.north(2), NyxBlocks.LUMICAP_LANTERN.defaultBlockState());
             l.setBlockAndUpdate(g, ModBlocks.BATTERY.defaultBlockState());
         });
         // ---- Glacius
