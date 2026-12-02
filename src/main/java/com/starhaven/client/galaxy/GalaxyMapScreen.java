@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -55,6 +56,39 @@ public class GalaxyMapScreen extends Screen {
     public GalaxyMapScreen(@Nullable Screen parent) {
         super(Component.translatable("galaxy.starhaven.title"));
         this.parent = parent;
+        this.planRef = null;
+        this.planOdyssey = false;
+    }
+
+    // ------------------------------------------------------------------ Stage 6D: planning mode
+
+    /** The ship being planned for (the screen reference of the Navigation or bridge it came from); null: the plain map. */
+    @Nullable
+    private final CompoundTag planRef;
+    private final boolean planOdyssey;
+    /** The side panel shows the plan (true) or the selected star's places (false). */
+    private boolean planTab;
+    private int planScroll, planHeight;
+    /** Clickable areas drawn this frame ({x0, y0, x1, y1}) and what they do. */
+    private final List<int[]> hits = new ArrayList<>();
+    private final List<Runnable> hitActions = new ArrayList<>();
+    /** Full wording of shortened texts drawn this frame: {x0, y0, x1, y1} → text. */
+    private final List<Object[]> clippedTips = new ArrayList<>();
+
+    /**
+     * The map in planning mode for one ship (Stage 6D): route lines carry this ship's real crossing time and fuel, the
+     * side panel lists places with their cost from here and builds a multi-stop plan, and "Go" returns to the
+     * Navigation (or the bridge) with a destination selected.
+     */
+    public GalaxyMapScreen(@Nullable Screen parent, CompoundTag shipRef, boolean odyssey) {
+        super(Component.translatable("propulsion.starhaven.planner_title"));
+        this.parent = parent;
+        this.planRef = shipRef.copy();
+        this.planOdyssey = odyssey;
+    }
+
+    public boolean planning() {
+        return planRef != null;
     }
 
     // ------------------------------------------------------------------ layout and view
@@ -65,7 +99,7 @@ public class GalaxyMapScreen extends Screen {
         frameY = 4;
         frameW = width - 8;
         frameH = height - 8;
-        sideW = Mth.clamp(width / 3, 112, 172);
+        sideW = planning() ? Mth.clamp(width * 2 / 5, 150, 220) : Mth.clamp(width / 3, 112, 172);
         mapX = frameX + 5;
         mapY = frameY + 20;
         mapW = frameW - 10 - sideW - 4;
@@ -90,6 +124,10 @@ public class GalaxyMapScreen extends Screen {
         if (!requested) {
             requested = true;
             GalaxyClient.request();
+            if (planning()) {
+                com.starhaven.client.propulsion.PlanClient.info = new CompoundTag();
+                com.starhaven.client.propulsion.PlanClient.request(planRef, null);
+            }
         }
     }
 
@@ -136,6 +174,7 @@ public class GalaxyMapScreen extends Screen {
 
     /** Where the player is: the server's answer (it knows vessels), else the client's own dimension. */
     private Planet herePlace() {
+        if (planning() && plan().contains("here")) return Planets.byId(plan().getString("here")).orElse(Planets.EARTH);   // the ship's place
         if (GalaxyClient.fresh && GalaxyClient.info.contains("here")) {
             return Planets.byId(GalaxyClient.info.getString("here")).orElse(Planets.EARTH);
         }
@@ -169,6 +208,8 @@ public class GalaxyMapScreen extends Screen {
     }
 
     private Component crossing(Planets.Star from, Planets.Star to) {
+        CompoundTag reach = planning() && from.equals(here()) ? starReach(to) : null;
+        if (reach != null) return shipFigures(reach);
         return Component.translatable("galaxy.starhaven.crossing", Travel.duration(Galaxy.crossingTicks(from, to)),
             String.format("%,d", Galaxy.crossingFuel(from, to)));
     }
@@ -185,9 +226,13 @@ public class GalaxyMapScreen extends Screen {
         UiTheme.frame(g, frameX, frameY, frameW, frameH);
         UiTheme.title(g, font, frameX, frameY, Math.max(60, font.width(title) + 20), title);
         hovered = null;
+        hits.clear();
+        hitActions.clear();
+        clippedTips.clear();
         long time = minecraft.level == null ? 0 : minecraft.level.getGameTime();
         drawMap(g, mouseX, mouseY, time + partialTick);
-        drawSide(g);
+        if (planning()) drawPlanSide(g, mouseX, mouseY);
+        else drawSide(g);
     }
 
     private void drawMap(GuiGraphics g, int mouseX, int mouseY, float time) {
@@ -215,21 +260,26 @@ public class GalaxyMapScreen extends Screen {
             String label = Component.translatable("galaxy.starhaven.ring", r).getString();
             if (hy - pr - 10 > mapY + 14) g.drawString(font, label, hx - font.width(label) / 2, hy - pr - 10, 0xFF3A5670, false);
         }
-        // route lines from here to every charted star, with the standard crossing and base fuel
+        // route lines from here to every charted star, with the standard crossing and base fuel (planning: this ship's own)
         for (Planets.Star s : Planets.STARS) {
             if (s.equals(here) || known(s) != Known.CHARTED) continue;
             int x2 = sx(s.x()), y2 = sy(s.y());
-            dashedLine(g, hx, hy, x2, y2, 0xFF3FB6C0, (int) (time / 2));
-            Component label = Component.translatable("galaxy.starhaven.route_label", Travel.duration(Galaxy.crossingTicks(here, s)),
-                String.format("%,d", Galaxy.crossingFuel(here, s)));
+            CompoundTag reach = planning() ? starReach(s) : null;
+            boolean blocked = reach != null && reach.contains("problem");
+            dashedLine(g, hx, hy, x2, y2, blocked ? 0xFFB8742E : 0xFF3FB6C0, (int) (time / 2));
+            Component label = reach != null
+                ? Component.translatable("galaxy.starhaven.route_label", Travel.duration(reach.getInt("ticks")), String.format("%,d", reach.getInt("fuel")))
+                : Component.translatable("galaxy.starhaven.route_label", Travel.duration(Galaxy.crossingTicks(here, s)),
+                    String.format("%,d", Galaxy.crossingFuel(here, s)));
             int lw = font.width(label);
             double len = Math.hypot(x2 - hx, y2 - hy);
             if (len > lw + 14) {
                 int mx = (hx + x2) / 2 - lw / 2, my = (hy + y2) / 2 - 4;
                 g.fill(mx - 2, my - 2, mx + lw + 2, my + 10, 0xC0081420);
-                g.drawString(font, label, mx, my, 0xFF8FDCE4, false);
+                g.drawString(font, label, mx, my, blocked ? UiTheme.ORANGE : 0xFF8FDCE4, false);
             }
         }
+        if (planning()) drawPlanPath(g);
         g.flush();
         // glows first (additive), then cores, markers and labels on top
         for (Planets.Star s : Planets.STARS) {
@@ -486,6 +536,12 @@ public class GalaxyMapScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        for (Object[] c : clippedTips) {   // planning: full wording of a shortened line
+            if (mouseX >= (int) c[0] && mouseX < (int) c[2] && mouseY >= (int) c[1] && mouseY < (int) c[3]) {
+                g.renderTooltip(font, font.split(Component.literal((String) c[4]), 220), mouseX, mouseY);
+                return;
+            }
+        }
         if (hovered != null && !dragging) {
             Planets.Star s = hovered, here = here();
             List<Component> tip = new ArrayList<>();
@@ -565,6 +621,16 @@ public class GalaxyMapScreen extends Screen {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (super.mouseClicked(mx, my, button)) return true;
+        if (button == 0) {
+            for (int i = 0; i < hits.size(); i++) {
+                int[] h = hits.get(i);
+                if (mx >= h[0] && mx < h[2] && my >= h[1] && my < h[3]) {
+                    click();
+                    hitActions.get(i).run();
+                    return true;
+                }
+            }
+        }
         if (button == 0 && inMap(mx, my)) {
             dragging = true;
             dragDistance = 0;
@@ -621,6 +687,11 @@ public class GalaxyMapScreen extends Screen {
             return true;
         }
         if (mx >= sideX && mx < sideX + sideW) {
+            if (planning()) {
+                int visible = mapH - 17 - (planTab ? 15 : 2);
+                planScroll = Mth.clamp(planScroll - (int) (dy * 12), 0, Math.max(0, planHeight - visible));
+                return true;
+            }
             sideScroll = Mth.clamp(sideScroll - (int) (dy * 12), 0, Math.max(0, sideHeight - (mapH - 6)));
             return true;
         }
@@ -661,5 +732,317 @@ public class GalaxyMapScreen extends Screen {
     public void select(@Nullable Planets.Star star) {
         selected = star;
         sideScroll = 0;
+        planScroll = 0;
+    }
+
+    // ------------------------------------------------------------------ Stage 6D: planning mode (figures from the server)
+
+    private static CompoundTag plan() {
+        return com.starhaven.client.propulsion.PlanClient.info;
+    }
+
+    private static boolean planReady() {
+        return plan().getBoolean("ok");
+    }
+
+    /** This ship's figures to a star (its first orbit), or null if not known (yet). */
+    @Nullable
+    private CompoundTag starReach(Planets.Star s) {
+        for (Tag t : plan().getList("stars", Tag.TAG_COMPOUND)) if (((CompoundTag) t).getString("star").equals(s.id())) return (CompoundTag) t;
+        return null;
+    }
+
+    @Nullable
+    private CompoundTag placeReach(Planet p) {
+        for (Tag t : plan().getList("places", Tag.TAG_COMPOUND)) if (((CompoundTag) t).getString("id").equals(p.id())) return (CompoundTag) t;
+        return null;
+    }
+
+    private Component json(String json) {
+        if (json == null || json.isEmpty()) return Component.empty();
+        try {
+            Component c = Component.Serializer.fromJson(json, minecraft.level.registryAccess());
+            return c == null ? Component.empty() : c;
+        } catch (Exception e) {
+            return Component.literal(json);
+        }
+    }
+
+    /** "This ship: 16 m 0 s · 1,536 fuel · 24,000 E", or why it cannot go. */
+    private Component shipFigures(CompoundTag reach) {
+        if (reach.contains("problem")) return json(reach.getString("problem"));
+        Component energy = reach.getInt("energy") > 0
+            ? Component.translatable("propulsion.starhaven.example_energy", String.format("%,d", reach.getInt("energy"))) : Component.empty();
+        return Component.translatable("propulsion.starhaven.planner.this_ship", Travel.duration(reach.getInt("ticks")),
+            String.format("%,d", reach.getInt("fuel")), energy);
+    }
+
+    private List<String> stops() {
+        List<String> out = new ArrayList<>();
+        for (Tag t : plan().getList("stops", Tag.TAG_STRING)) out.add(t.getAsString());
+        return out;
+    }
+
+    private void click() {
+        minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+            net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0f));
+    }
+
+    /** Adds a stop at the end of the plan (the Odyssey plans the place's orbit: it never lands). */
+    public void addStop(Planet p) {
+        List<String> list = stops();
+        if (list.size() >= com.starhaven.propulsion.RoutePlan.MAX_LEGS) return;
+        list.add((planOdyssey && !p.orbit() ? Planets.orbitOf(p) : p).id());
+        com.starhaven.client.propulsion.PlanClient.request(planRef, list);
+    }
+
+    private void removeLast() {
+        List<String> list = stops();
+        if (list.isEmpty()) return;
+        list.removeLast();
+        com.starhaven.client.propulsion.PlanClient.request(planRef, list);
+    }
+
+    private void clearPlan() {
+        com.starhaven.client.propulsion.PlanClient.request(planRef, List.of());
+    }
+
+    /** Back to the Navigation (or the bridge) with this destination selected; the pilot still launches it. */
+    public void go(Planet p) {
+        if (parent instanceof com.starhaven.client.screen.NavigationScreen nav) nav.selectPlace(p.id());
+        else if (parent instanceof com.starhaven.client.odyssey.OdysseyScreen bridge) bridge.plot((p.orbit() ? p : Planets.orbitOf(p)).id());
+        minecraft.setScreen(parent);
+    }
+
+    /** For tests and screenshots: show the plan (true) or the places (false). */
+    public void showPlan(boolean plan) {
+        planTab = plan;
+        planScroll = 0;
+    }
+
+    /** A small flat button drawn in the side panel; registers its click area. Returns its width. */
+    private int smallButton(GuiGraphics g, int x, int y, Component label, boolean active, int mouseX, int mouseY, Runnable action) {
+        int w = font.width(label) + 8;
+        boolean hover = active && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 11;
+        g.fill(x, y, x + w, y + 11, !active ? 0xFF1A2A38 : hover ? 0xFF2FC4B6 : 0xFF1E7F78);
+        g.fill(x, y + 10, x + w, y + 11, 0xFF0A141E);
+        g.drawString(font, label, x + 4, y + 2, active ? 0xFFFFFFFF : 0xFF6C7A88, false);
+        if (active) {
+            hits.add(new int[]{x, y, x + w, y + 11});
+            hitActions.add(action);
+        }
+        return w;
+    }
+
+    /** A tab: the open one is lit (teal, white text, not clickable), the other one a dark button. Returns its width. */
+    private int tab(GuiGraphics g, int x, int y, Component label, boolean open, int mouseX, int mouseY, Runnable action) {
+        if (!open) return smallButton(g, x, y, label, true, mouseX, mouseY, action) ;
+        int w = font.width(label) + 8;
+        g.fill(x, y, x + w, y + 11, UiTheme.TEAL);
+        g.drawString(font, label, x + 4, y + 2, 0xFFFFFFFF, false);
+        return w;
+    }
+
+    private void fitLine(GuiGraphics g, Component text, int x, int y, int w, int colour) {
+        String full = text.getString(), shown = UiTheme.fit(font, full, w);
+        g.drawString(font, shown, x, y, colour, false);
+        if (!shown.equals(full)) clippedTips.add(new Object[]{x, y - 1, x + w, y + 9, full});
+    }
+
+    /** The plan's route across the map: solid orange lines between the stars of consecutive stops, numbered. */
+    private void drawPlanPath(GuiGraphics g) {
+        Planets.Star prev = here();
+        java.util.Map<Planets.Star, StringBuilder> numbers = new java.util.LinkedHashMap<>();
+        int i = 1;
+        for (Tag t : plan().getList("legs", Tag.TAG_COMPOUND)) {
+            Planet to = Planets.byId(((CompoundTag) t).getString("to")).orElse(null);
+            if (to == null) continue;
+            Planets.Star s = Planets.star(to);
+            if (!s.equals(prev)) {
+                int x1 = sx(prev.x()), y1 = sy(prev.y()), x2 = sx(s.x()), y2 = sy(s.y());
+                int steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1));
+                for (int k = 0; k <= steps; k++) {
+                    int x = x1 + (x2 - x1) * k / Math.max(1, steps), y = y1 + (y2 - y1) * k / Math.max(1, steps);
+                    g.fill(x, y, x + 2, y + 2, ((CompoundTag) t).contains("problem") ? UiTheme.NO_GO : UiTheme.ORANGE);
+                }
+            }
+            StringBuilder sb = numbers.computeIfAbsent(s, k -> new StringBuilder());
+            if (!sb.isEmpty()) sb.append(',');
+            sb.append(i);
+            prev = s;
+            i++;
+        }
+        for (var e : numbers.entrySet()) {
+            String label = e.getValue().toString();
+            int x = sx(e.getKey().x()) + 8, y = sy(e.getKey().y()) - 14;
+            int w = font.width(label);
+            g.fill(x - 2, y - 2, x + w + 2, y + 9, 0xE0301808);
+            g.drawString(font, label, x, y, UiTheme.ORANGE, false);
+        }
+    }
+
+    private void drawPlanSide(GuiGraphics g, int mouseX, int mouseY) {
+        UiTheme.display(g, sideX, mapY - 1, sideW, mapH + 2);
+        int x = sideX + 5, w = sideW - 10;
+        // tabs: the selected star's places / the plan
+        int n = plan().getList("legs", Tag.TAG_COMPOUND).size();
+        int tx = sideX + 3;
+        tx += tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_places"), !planTab, mouseX, mouseY, () -> showPlan(false)) + 3;
+        tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_plan", n, com.starhaven.propulsion.RoutePlan.MAX_LEGS),
+            planTab, mouseX, mouseY, () -> showPlan(true));
+        g.fill(sideX + 3, mapY + 13, sideX + sideW - 3, mapY + 14, UiTheme.TEAL_DIM);
+        int top = mapY + 17, bottom = mapY + mapH - (planTab ? 15 : 2);
+        if (planTab && planReady()) {
+            // the plan's own buttons, at the bottom of the panel
+            int bx = sideX + 3, by = mapY + mapH - 13;
+            boolean any = n > 0;
+            String first = any ? plan().getList("legs", Tag.TAG_COMPOUND).getCompound(0).getString("to") : "";
+            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.go_first"), any, mouseX, mouseY,
+                () -> Planets.byId(first).ifPresent(this::go)) + 3;
+            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.remove_last"), any, mouseX, mouseY, this::removeLast) + 3;
+            smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.clear"), any, mouseX, mouseY, this::clearPlan);
+        }
+        g.enableScissor(sideX + 1, top, sideX + sideW - 1, bottom);
+        int hitsBefore = hits.size();
+        int y = top + 2 - planScroll;
+        if (!planReady()) {
+            y = UiTheme.paragraph(g, font, Component.translatable(com.starhaven.client.propulsion.PlanClient.fresh
+                ? "propulsion.starhaven.planner.unavailable" : "galaxy.starhaven.loading"), x, y, w, UiTheme.TEXT_DIM);
+        } else if (planTab) {
+            y = drawPlanList(g, x, y, w);
+        } else {
+            y = drawPlaces(g, x, y, w, mouseX, mouseY);
+        }
+        planHeight = y + planScroll - top;
+        g.disableScissor();
+        // clicks only count inside the visible part of the list
+        for (int i = hits.size() - 1; i >= hitsBefore; i--) {
+            int[] h = hits.get(i);
+            if (h[1] < top || h[3] > bottom) {
+                hits.remove(i);
+                hitActions.remove(i);
+            }
+        }
+        int visible = bottom - top;
+        if (planHeight > visible) {
+            int barH = Math.max(10, visible * visible / planHeight);
+            int barY = top + (visible - barH) * planScroll / Math.max(1, planHeight - visible);
+            g.fill(sideX + sideW - 3, barY, sideX + sideW - 1, barY + barH, UiTheme.TEAL);
+        }
+    }
+
+    /** The selected star (or the current one): this ship's crossing, then every known place with + (add) and Go. */
+    private int drawPlaces(GuiGraphics g, int x, int y, int w, int mouseX, int mouseY) {
+        Planets.Star s = selected != null ? selected : here();
+        Known k = known(s);
+        UiTheme.disc(g, x + 3, y + 4, 3, k == Known.UNKNOWN ? 0xFF5E7080 : 0xFF000000 | s.colour());
+        g.drawString(font, UiTheme.fit(font, name(s).getString(), w - 10), x + 10, y, UiTheme.CYAN, false);
+        y += 11;
+        g.fill(x, y, x + w, y + 1, UiTheme.TEAL_DIM);
+        y += 4;
+        Component who = Component.translatable("propulsion.starhaven.planner.ship_line", plan().getString("name"),
+            Component.translatable("ship.starhaven." + plan().getString("class")));
+        fitLine(g, who, x, y, w, UiTheme.TEXT_DIM);
+        y += 10;
+        if (s.equals(here())) {
+            y = UiTheme.paragraph(g, font, Component.translatable("galaxy.starhaven.you_are_at", herePlace().displayName()), x, y, w, UiTheme.ORANGE);
+        } else if (k == Known.CHARTED) {
+            CompoundTag reach = starReach(s);
+            if (reach != null) y = UiTheme.paragraph(g, font, shipFigures(reach), x, y, w, reach.contains("problem") ? UiTheme.ORANGE : UiTheme.GO);
+        }
+        if (k != Known.CHARTED) return UiTheme.paragraph(g, font, statusOf(s), x, y + 2, w, UiTheme.TEXT_DIM);
+        y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.places_help"), x, y + 3, w, UiTheme.TEXT_DIM) + 2;
+        boolean full = stops().size() >= com.starhaven.propulsion.RoutePlan.MAX_LEGS;
+        Planet at = herePlace();
+        for (Planet p : Planets.aroundStar(s)) {
+            CompoundTag reach = placeReach(p);
+            boolean here = p.equals(at);
+            // right side: [+] [Go]
+            Component goLabel = Component.translatable("propulsion.starhaven.planner.go");
+            int goW = font.width(goLabel) + 8, plusW = font.width("+") + 8;
+            int bx = x + w - goW - 3 - plusW;
+            smallButton(g, bx, y - 1, Component.literal("+"), !here && !full, mouseX, mouseY, () -> addStop(p));
+            smallButton(g, bx + plusW + 3, y - 1, goLabel, !here, mouseX, mouseY, () -> go(p));
+            fitLine(g, Component.literal((here ? "▶ " : "• ") + p.displayName().getString()), x, y, bx - x - 3,
+                here ? UiTheme.ORANGE : Galaxy.visited(minecraft.player, p) ? UiTheme.TEXT : UiTheme.TEXT_DIM);
+            y += 11;
+            if (reach != null && !here) {
+                Component line = reach.contains("problem") ? json(reach.getString("problem")) : shipFigures(reach);
+                fitLine(g, Component.literal("  ").append(line), x, y, w, reach.contains("problem") ? UiTheme.ORANGE : UiTheme.TEXT_DIM);
+                y += 10;
+            }
+            y += 2;
+        }
+        return y;
+    }
+
+    /** The plan, leg by leg: time, fuel, charge, fuel left, refuelling at the stop, dangers, problems; the way back. */
+    private int drawPlanList(GuiGraphics g, int x, int y, int w) {
+        CompoundTag info = plan();
+        y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.ship_line", info.getString("name"),
+            Component.translatable("ship.starhaven." + info.getString("class"))), x, y, w, UiTheme.CYAN);
+        int energy = info.getInt("energy");
+        y = UiTheme.paragraph(g, font, energy >= 0 && info.getInt("energyCapacity") > 0
+            ? Component.translatable("propulsion.starhaven.planner.reserves", String.format("%,d", info.getInt("fuel")), String.format("%,d", info.getInt("capacity")),
+                String.format("%,d", energy), String.format("%,d", info.getInt("energyCapacity")))
+            : Component.translatable("propulsion.starhaven.planner.fuel_only", String.format("%,d", info.getInt("fuel")), String.format("%,d", info.getInt("capacity"))),
+            x, y, w, UiTheme.TEXT_DIM);
+        y = UiTheme.paragraph(g, font, info.getString("engines").isEmpty() ? Component.translatable("propulsion.starhaven.fitted_none")
+            : Component.translatable("propulsion.starhaven.planner.engines", info.getString("engines")), x, y, w, UiTheme.TEXT_DIM) + 3;
+        ListTag legs = info.getList("legs", Tag.TAG_COMPOUND);
+        if (legs.isEmpty()) {
+            return UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.empty", com.starhaven.propulsion.RoutePlan.MAX_LEGS),
+                x, y, w, UiTheme.TEXT_DIM);
+        }
+        int i = 1;
+        for (Tag t : legs) {
+            CompoundTag l = (CompoundTag) t;
+            y = legLines(g, l, Component.translatable("propulsion.starhaven.planner.leg_head", i, place(l.getString("from")), place(l.getString("to"))), x, y, w) + 3;
+            i++;
+        }
+        if (info.contains("back")) {
+            CompoundTag b = info.getCompound("back");
+            y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.back", place(b.getString("to")), Travel.duration(b.getInt("ticks")),
+                String.format("%,d", b.getInt("fuel"))), x, y, w, b.contains("problem") ? UiTheme.ORANGE : UiTheme.TEXT);
+            if (b.contains("problem")) y = UiTheme.paragraph(g, font, json(b.getString("problem")), x + 6, y, w - 6, UiTheme.ORANGE);
+            y += 3;
+        }
+        int te = info.getInt("totalEnergy");
+        y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.total", Travel.duration(info.getInt("totalTicks")),
+            String.format("%,d", info.getInt("totalFuel")), te > 0 ? Component.translatable("propulsion.starhaven.example_energy", String.format("%,d", te)) : Component.empty()),
+            x, y, w, UiTheme.CYAN);
+        return UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.plan.advisory"), x, y + 2, w, UiTheme.TEXT_DIM);
+    }
+
+    private Component place(String id) {
+        return Planets.byId(id).map(Planet::displayName).orElse(Component.literal(id));
+    }
+
+    private int legLines(GuiGraphics g, CompoundTag l, Component head, int x, int y, int w) {
+        y = UiTheme.paragraph(g, font, head, x, y, w, l.contains("problem") ? UiTheme.NO_GO : UiTheme.CYAN);
+        int e = l.getInt("energy");
+        y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.leg_figures", Travel.duration(l.getInt("ticks")),
+            String.format("%,d", l.getInt("fuel")), e > 0 ? Component.translatable("propulsion.starhaven.example_energy", String.format("%,d", e)) : Component.empty(),
+            json(l.getString("engine"))), x + 6, y, w - 6, UiTheme.TEXT);
+        y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.planner.fuel_left", String.format("%,d", l.getInt("fuelAfter"))),
+            x + 6, y, w - 6, UiTheme.TEXT_DIM);
+        if (l.contains("warning")) y = UiTheme.paragraph(g, font, json(l.getString("warning")), x + 6, y, w - 6, UiTheme.ORANGE);
+        if (l.contains("problem")) y = UiTheme.paragraph(g, font, json(l.getString("problem")), x + 6, y, w - 6, UiTheme.NO_GO);
+        ListTag refuel = l.getList("refuel", Tag.TAG_STRING), dangers = l.getList("dangers", Tag.TAG_STRING);
+        y = UiTheme.paragraph(g, font, refuel.isEmpty() ? Component.translatable("propulsion.starhaven.planner.no_refuel")
+            : Component.translatable("propulsion.starhaven.plan.refuel", joined(refuel)), x + 6, y, w - 6, refuel.isEmpty() ? UiTheme.TEXT_DIM : UiTheme.CYAN);
+        if (!dangers.isEmpty()) {
+            y = UiTheme.paragraph(g, font, Component.translatable("propulsion.starhaven.plan.dangers", joined(dangers)), x + 6, y, w - 6, 0xFFE0B070);
+        }
+        return y;
+    }
+
+    private Component joined(ListTag list) {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < list.size(); i++) {
+            if (i > 0) out.append(", ");
+            out.append(json(list.getString(i)));
+        }
+        return out;
     }
 }

@@ -179,6 +179,19 @@ Engine, Battery Pack, Oxygen Tanks, Thermal / Radiation Shielding, Pressure Hull
 Drive and the Interstellar Drive (other stars; you also need the route). Removing a Battery Pack, Oxygen Tanks or Fuel
 Pod is refused while it would throw away what the bigger tank holds.
 
+**Stage 6D engines** ✅ (details and numbers: `STAGE6_PROPULSION.md`). The Odyssey also takes the **Fusion Drive**
+(cruise between planets ×0.35; 750 ignition fuel and **400 E per second of cruise** from the battery each time it is
+lit: Earth orbit → Saturn orbit in 4 m 27 s instead of 11 m 29 s for about 91,000 E) and the **Fold Drive Mk II**
+(between stars ×0.65 time and ×0.3 fuel for a fold charge of **3,000 E per light year**: Halcyon 120,000 E). The charge
+leaves the battery at departure; the departure check adds it to the life-support energy, so keep the reactor running
+or the battery charged. The **Engines** tab (fifth page) compares every engine the flagship can take with real
+example journeys; each part of a journey runs on the best engine fitted (climb on the Ion Drive, cruise on fusion).
+
+**Route plans** ✅: the bridge's **Galaxy…** button opens the galaxy map in planning mode for the Odyssey: its real
+crossing times and fuel to every charted star and place, and a plan of up to 5 stops (surfaces become their orbits:
+the flagship never lands). The bridge then lists the plan leg by leg (time, fuel, charge, refuelling at each stop,
+dangers, the way back) with a **Plot** button per leg. Nothing departs by itself: the pilot plots and departs each leg.
+
 ## 14. Customising
 Everything inside except the hull, the deck floors, the windows, the hangar field and the ship's systems is ordinary
 blocks: crew may rebuild and decorate (partitions included). The ship's own decor blocks are made at a Fabricator

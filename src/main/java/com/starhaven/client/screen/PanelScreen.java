@@ -42,6 +42,11 @@ public abstract class PanelScreen extends Screen {
         return kind;
     }
 
+    /** The server's reference for this screen (which ship, block or page it shows). */
+    public CompoundTag ref() {
+        return data.getCompound("ref");
+    }
+
     protected void act(String action, String arg) {
         ClientPlayNetworking.send(new ModNetwork.PanelAction(kind, data.getCompound("ref"), action, arg));
     }

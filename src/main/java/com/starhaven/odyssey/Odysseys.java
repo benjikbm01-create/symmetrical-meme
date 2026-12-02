@@ -366,7 +366,9 @@ public final class Odysseys {
         }
         int seconds = (route.ticks() + DEPART_TICKS + ARRIVE_TICKS) / 20;
         int people0 = Math.max(1, here.size());
-        int energyNeeded = seconds * (LIFE_SUPPORT_BASE + LIFE_SUPPORT_PER_PERSON * people0);
+        // Stage 6D: plus the drive's charge (fusion containment, fold charge), taken from the battery at departure
+        int energyNeeded = seconds * (LIFE_SUPPORT_BASE + LIFE_SUPPORT_PER_PERSON * people0)
+            + com.starhaven.propulsion.Propulsion.batteryEnergy(v.stats(), v.planet(), to);
         int oxygenNeeded = seconds * people0;
         boolean fuelOk = v.fuel >= route.fuel();
         int reactorReserve = v.reactorOn ? Math.max(0, v.fuel - route.fuel()) * ENERGY_PER_FUEL : 0;
@@ -406,6 +408,9 @@ public final class Odysseys {
         if (c.problem() != null) return c.problem().copy().withStyle(ChatFormatting.RED);
         if (c.needsConfirm() && !confirmed) return Component.translatable("odyssey.starhaven.confirm_needed").withStyle(ChatFormatting.GOLD);
         v.fuel -= c.route().fuel();
+        int charge = com.starhaven.propulsion.Propulsion.batteryEnergy(v.stats(), v.planet(), to);   // Stage 6D: drive charge
+        v.energy = Math.max(0, v.energy - charge);
+        com.starhaven.propulsion.PropulsionEvents.departed(aboard(server, v), v.stats(), v.planet(), to, charge);
         v.condition = Math.max(0, v.condition - v.stats().wear(v.planet()));
         v.destination = Destination.surface(to);
         v.state = VesselRecord.State.LAUNCHING;

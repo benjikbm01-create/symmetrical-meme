@@ -50,18 +50,19 @@ public record ShipStats(ShipClass ship, Set<Upgrade> upgrades) {
     }
 
     public double fuelFactor() {
-        return ship.fuelFactor * (has(Upgrade.EFFICIENT_ENGINE) ? 0.8 : 1.0);
+        return ship.fuelFactor * (has(Upgrade.EFFICIENT_ENGINE) ? com.starhaven.propulsion.Propulsion.EFFICIENT_FUEL : 1.0);
     }
 
-    /** Fuel a journey costs, or -1 for no route. */
+    /**
+     * Fuel a journey costs, or -1 for no route: the base route fuel times the ship's and its drives' factors (the
+     * Interstellar Drive's fold field does most of the work between stars, the Fold Drive Mk II more), plus what a lit
+     * fusion torch burns (Stage 6D, {@link com.starhaven.propulsion.Propulsion#driveFuel}).
+     */
     public int fuelCost(Planet from, Planet to) {
         int base = Planets.fuelCost(from, to);
         if (base < 0) return -1;
-        double factor = fuelFactor();
-        if (Planets.interstellar(from, to)) {
-            if (has(Upgrade.INTERSTELLAR_DRIVE)) factor *= 0.4;   // the fold field does most of the work
-        } else if (has(Upgrade.DEEP_SPACE_DRIVE) && !from.system().equals(to.system())) factor *= 0.75;
-        return (int) Math.ceil(base * factor - 1e-6);
+        double factor = com.starhaven.propulsion.Propulsion.legFuelFactor(this, from, to);
+        return (int) Math.ceil(base * factor - 1e-6) + com.starhaven.propulsion.Propulsion.driveFuel(this, from, to);
     }
 
     /** Hull integrity lost by departing from {@code from}. */

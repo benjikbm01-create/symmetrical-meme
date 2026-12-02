@@ -270,3 +270,34 @@ O-sys ships stubs of `OdysseyLayout` (anchors), `OdysseyInterior` (`ensure`, `bu
 `client.odyssey.OdysseyRenderer` (constructor + `STATE` hook) with the exact contract API; every system finds its
 blocks only through the layout's anchors and `OdysseyFitout` fills them, so O-art's generated files replace the stubs
 at the merge without code changes.
+
+## 58. Journeys have a phase and a cruise; interplanetary time follows the distance shown (Stage 6D propulsion)
+A journey is a climb-out/approach (*phase*) plus a deep-space *cruise*; each part runs on the best installed engine
+that works there, and engines never multiply. Between planets the standard time is 40 s + 200 s × Δau^0.55 instead of
+Stage 5's log of the distance ratio, which made Mars → Mercury (169 M km) longer than Mars → Jupiter (550 M km). Mars
+(3 min) and Jupiter (8 min) are kept; Saturn 11 m 29 s (was 10 m 27 s), Mercury from Earth 3 m 12 s (was 5 m 8 s).
+Hops inside a planetary system stay fixed short hops (20 s, Earth ↔ Moon 60 s, 45 s), stars unchanged. Fuel is
+unchanged. Saved journeys keep their stored transit ticks, so nothing in flight changes. Checked per origin for every
+engine set (GameTest `durationsGrowWithDistance`).
+
+## 59. No engine module changes its effect; new engines are new ids
+The Efficient Engine, Deep-Space Drive, Ion Drive and Interstellar Drive keep exactly their Stage 2–5 effects on every
+class (GameTest over every class × module set × route). The Ion Drive therefore stays a fast engine with no running
+cost; the trade-offs live in the new modules: the **Fusion Drive** (`upgrade_fusion_drive`; Wayfarer, Condor, Odyssey)
+is the fastest cruise between planets but is never lit inside a system, burns ignition fuel and takes a containment
+charge from the battery (the Condor, without a battery, pays it as fuel); the **Fold Drive Mk II**
+(`upgrade_fold_drive`, vessels) is the fastest and most frugal crossing between stars for a fold charge per light year.
+Both are appended to `Upgrade`; no id was renamed, no data version changed (nothing saved changes meaning).
+
+## 60. Drive charges are taken at departure, like fuel
+The fusion containment and the fold charge leave the battery once, when the journey starts, and a vessel without the
+charge (plus, for the Wayfarer, the crossing's life support) is refused with the amount and the ways to get it. This
+keeps journeys a single server-side transaction (no half-charged states to resume after a restart) and the numbers
+checkable (GameTest `driveChargeLeavesTheBatteryConserved`). Energy only ever comes from the battery, which docks,
+generators and the reactor fill from fuel or power.
+
+## 61. Route plans are advisory and per player
+The galaxy map's planning mode is the same map in another mode, opened from the ship's Navigation or the Odyssey's
+bridge (no second navigation UI). A plan is up to five stops held per player while the server runs (a screen
+selection, not saved); every figure is computed on the server with the ship's real engines and the pilot's knowledge.
+"Go" selects a destination in Navigation (plots it on the bridge); the pilot launches every leg. No automation.

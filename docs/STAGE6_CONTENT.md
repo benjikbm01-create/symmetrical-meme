@@ -104,3 +104,18 @@ fitout 2 hangar systems + 1 module; then `odyssey.build_seconds` (default 1,200 
 ## Panels
 Panel kind `odyssey` (pages `bridge`, `roles`, `reactor`, `life`, `yard`) — one generic server-driven screen
 (`client.odyssey.OdysseyScreen`). The Docking Port screen shows a bay's ship reserves and the service switch.
+
+## Stage 6D propulsion (workstream Propulsion) ✅
+Details: `STAGE6_PROPULSION.md`. Never rename these ids.
+
+| id | kind | notes |
+|---|---|---|
+| `starhaven:upgrade_fusion_drive` | item (`UpgradeItem`), `Upgrade.FUSION_DRIVE` (appended) | Wayfarer, Condor, Odyssey; Fabricator `upgrade_fusion_drive` (Halcyon Survey) |
+| `starhaven:upgrade_fold_drive` | item (`UpgradeItem`), `Upgrade.FOLD_DRIVE` (appended) | "Fold Drive Mk II", vessels; Fabricator `upgrade_fold_drive` (Zephyrian Aerology) |
+| `starhaven:first_fusion_journey` | advancement "Star in a Bottle" (parent `interstellar_route`) | awarded on departure on a lit fusion torch |
+| `route_plan`, `fusion_journey`, `fold_journey` | hints | |
+| `propulsion` | PDA handbook chapter (after `galaxy`) | engines compared |
+| `starhaven:route_plan_request` / `starhaven:route_plan_info` | network payloads (`PlanNet`) | the planner's round trip |
+| `engines` | Odyssey panel page (`OdysseyPanels.ENGINES`); `galaxy` a client-handled bridge button | |
+
+Saved data: none (plans are per player while the server runs). No data version change.

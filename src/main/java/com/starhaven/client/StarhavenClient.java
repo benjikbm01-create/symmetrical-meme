@@ -131,6 +131,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.halcyon.HalcyonClient.init();
         com.starhaven.client.odyssey.OdysseyClient.init();
         com.starhaven.client.galaxy.GalaxyClient.init();
+        com.starhaven.client.propulsion.PlanClient.init();   // Stage 6D: route plans on the galaxy map
         com.starhaven.client.elysian.ElysianClient.init();
         com.starhaven.client.obsidian.ObsidianClient.init();   // Stage 6F
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
