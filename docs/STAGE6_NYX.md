@@ -48,16 +48,16 @@ planks, ice, snow, tool tiers.
 
 ## Ores ✅ (the world-ore system, `tools/data/vanilla_ores.py`, `WorldOres`)
 Vanilla drops, fortune/silk touch/explosion decay, vanilla XP and tool tiers, textures from each host stone
-(`generate_textures_ores.py`), creative tab Nyx (`WorldOres.tab` returns `nyx` for the Nyx host stones; WorldOres lists each ore beside its host). Orbit: none.
+(`generate_textures_ores.py`), creative tab Nyx (`nyx` is in `WorldOres.OWN_TABS`, so the generic `tab()` files the Nyx ores there; WorldOres lists each ore beside its host). Orbit: none.
 
 | world | ore (block = item = feature) | host | vein × count, heights | measured (runNyxCheck, 81 chunks, every block) |
 |---|---|---|---|---|
-| Noctis | `noctis_coal_ore` (abundant: a forest world) | noctis_stone | 17×12, y 0..128 | see TESTING / below |
-| Noctis | `noctis_lapis_ore` | noctis_stone | 7×3, y −60..50 | |
-| Glacius | `glacius_iron_ore` | glacius_rock (below the ice, from y 30 down) | 9×14, y −60..60 | |
-| Glacius | `glacius_emerald_ore` (rare) | glacius_rock | 3×6, y −50..30 | |
-| Umbra | `umbra_diamond_ore` (rarer than the belt's) | umbra_stone | 5×2, y −60..30 | |
-| Umbra | `umbra_redstone_ore` | umbra_stone | 8×5, y −60..40 | |
+| Noctis | `noctis_coal_ore` (abundant: a forest world) | noctis_stone | 17×12, y 0..128 | 167.7 / chunk |
+| Noctis | `noctis_lapis_ore` | noctis_stone | 7×3, y −60..50 | 14.6 / chunk |
+| Glacius | `glacius_iron_ore` | glacius_rock (below the ice, from y 30 down) | 9×14, y −60..60 | 63.4 / chunk |
+| Glacius | `glacius_emerald_ore` (rare) | glacius_rock | 3×6, y −50..30 | 2.4 / chunk |
+| Umbra | `umbra_diamond_ore` (rarer than the belt's) | umbra_stone | 5×2, y −60..30 | 6.2 / chunk |
+| Umbra | `umbra_redstone_ore` | umbra_stone | 8×5, y −60..40 | 27.8 / chunk |
 
 ## Base advantages, power and hazards ✅
 - **Noctis**: light everywhere (living light: lumicaps, ferns, pods, starwort, glimmershrooms); optics (biolens).
@@ -147,11 +147,17 @@ cryo plant rules, deep-cold line + geothermal pool, creature spawn rules, statio
 
 ## Merge notes (shared files touched, each in a marked block)
 `Planets` (keys, entries, ALL, climb/descent/moon cases), `Starhaven` (one init line), `StarhavenClient` (one line),
-`WorldOres` (6 ores; `tab()` + the `nyx` tab name), `vanilla_ores.py` (Nyx block + `NYX`), `Research` (3 entries), `FabricatorRecipes`
+`WorldOres` (6 ores after Obsidian's; `"nyx"` added to `OWN_TABS`), `vanilla_ores.py` (Nyx block + `NYX`), `Research` (3 entries after Obsidian's, keep this enum order), `FabricatorRecipes`
 (one line), `Discoveries` (icons + `NyxContent.DISCOVERIES`), `CreatureSpecies.ALL_WORLDS`, `CreatureGoals`
-(territory message/light), `CreatureRenderers`/`CreatureAnimations` (public hooks), `ProcessScreen.EXTRA` (machine
-screens by registration), `EnvironmentGenerator.windDensity`, `SurveyScanner` (Nyx sites), `Hints.ALL`,
+(territory message/light), `CreatureRenderers`/`CreatureAnimations` (public hooks), `ProcessScreen.KEYS`/`STATUS_LISTS`
+(the Deep Cryo Plant screen registers there from `NyxClient`; `ProcessScreen` itself is untouched), `EnvironmentGenerator.windDensity`, `SurveyScanner` (Nyx sites), `Hints.ALL`,
 `OreGameTests`, `ClientShots` (one early return), gametest `fabric.mod.json`, `build.gradle` (`nyxCheck`,
-`nyxClientshots`), `CLAUDE.md` commands. Run order after a merge: `generate_stage6_nyx_worlds.py`,
+`nyxClientshots`), `CLAUDE.md` commands. Every Nyx entry in a shared list comes after Obsidian's. Run order after a merge (the
+`generate_stage6_*_data.py` generators before `generate_ore_data.py`): `generate_stage6_nyx_worlds.py`,
 `generate_stage6_nyx_data.py`, `generate_ore_data.py`, `generate_textures_stage6_nyx.py`, `generate_textures_ores.py`,
 `generate_creatures_nyx.py`, `generate_sky_textures_nyx.py`.
+
+Ids renamed before release (they clashed with or read like Elysian's; never shipped, so no migration): `biolume_lamp` →
+`lumicap_lantern` (recipe `lumicap_lantern_bulk`), `biolume_gel` → `lumicap_gel`, `lumenfern` → `duskfern`.
+The branch is merged with `claude/bold-maxwell-qebtye` at 5d79b0d (Elysian, Obsidian, Odyssey, galaxy, journey sky) and
+fast-forwards onto it.

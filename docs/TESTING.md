@@ -1219,3 +1219,57 @@ GameTests 136/136 on the branch merged with the Odyssey integration and the jour
 `marsRegionsAndTerrain` timing and once the random-tick `alienCropsGrowOnTraysAndSoil` failed, both unrelated);
 `runObsidianCheck` 160/160 checks (worlds, biomes, ores, plants, sites, natural wildlife, Deep Drill / Lightning
 Harvester / Fissure Tap in the generated worlds); 35 real-client screenshots. Full numbers: `docs/STAGE6_OBSIDIAN.md`.
+
+## Stage 6G — the Nyx system (workstream Nyx), 2026-12-01/02, this sandbox (4 cores and 15 GB shared with other workstreams, no GPU, no audio)
+Details and ids: `docs/STAGE6_NYX.md`.
+
+### GameTests — `./gradlew runGametest --max-workers=1` → **149/149 passed** on the branch merged with
+`claude/bold-maxwell-qebtye` at 5d79b0d (Elysian, Obsidian, Odyssey, galaxy, journey sky), 2026-12-02
+- Earlier: 131/132 after the Elysian merge (the one failure was the load-dependent Mars timing check, below).
+- Every Nyx test passed: `NyxGameTests` (worlds/environments/fuel/route/wind, terrain heights + caves + cost, feature
+  order, gravity-well bounds and effects, gravimetric generator off Umbra, deep cryo plant rules, deep-cold line +
+  geothermal pool, creature spawn rules, stations hold their samples, every resource has a use) and
+  `OreGameTests.oresGenerateNoctis/Glacius/Umbra` + the shared ore-table checks (41 world ores after the Obsidian merge).
+- The failure in the earlier run was `stage3gametests.marsRegionsAndTerrain`'s timing assertion ("Mars column heights cost 28.3 ms per
+  chunk", limit 15): a CPU-cost check that failed only under the sandbox's contention (several other workstreams'
+  servers and clients running); it is intermittent (it failed in one earlier run of this branch and passed in the two
+  after it, 110/110) and Mars terrain is not touched by Nyx.
+- Sampled terrain (seed 987654321): Noctis surface 41..108 (5 %–95 %), 26/196 points below the lake level (valleys,
+  lakes), caves 66/1664 sampled solid-depth points air, 0.28 ms per sampled chunk; Glacius 74..131, peaks above 150
+  present, caves 154/1664, 0.20 ms; Umbra 24..94, rifts 29/196 below y 50, no caves, 0.04 ms.
+
+### Real server — `./gradlew runNyxCheck` (fresh world, dev dedicated server, port 25740) → **226 PASS, 0 FAIL**
+Run on the build merged with Elysian (2026-12-02; not rerun after the Obsidian merge, which touched no Nyx world code; earlier runs on the unmerged branch also all passed — numbers below are the merged
+run, a random seed). 81 chunks around each origin generated and counted, then 60 s of natural spawning per world with
+a creative watcher (nothing spawned by the harness):
+| | Noctis | Glacius | Umbra | Nyx orbit |
+|---|---|---|---|---|
+| biomes near the origin | gloomwood 991, lumen valley 266, fungal reach 39 (samples) | frozen plains 1292, ice peaks 4 | shadow plains 933, drift fields 363 | nyx_orbit |
+| surface y | 45..131 | 77..155 | 80..122 (rifts elsewhere: 21..105 in another seed) | empty (relay buoy only) |
+| ores per chunk (every block) | coal 167.7, lapis 14.6 | iron 63.4, emerald 2.4 | diamond 6.2, redstone 27.8 | none |
+| plants / features | duskfern 626, veilgrass 597, shadeblooms 162, glimmershrooms 152, lumicaps 880 (4 chunks); 3,236 living light sources | rime crystals 1,255 (6 chunks), frostbloom + lichen 512, geothermal rock 7 (the drill station's pool) | 29 gravity-well cores (8 chunks), 97 graviton crystals, 487 plants | — |
+| station (cache, loot table) | observatory, `nyx_site_noctis` | drill station, `nyx_site_glacius` | gravimetric array, `nyx_site_umbra` | relay buoy, `nyx_site_orbit` |
+| wildlife in 60 s (within 128 blocks) | lumenfly 18, duskhorn 10, gloomstalker 5, nocturne 0 (rare: seen 1 in the first run) | rimeback 5, icewisp 15 | voidskate 16 | — |
+| server tick | 3.3 ms | 3.4 ms | 2.6 ms | |
+All walkers stood on their own ground (Noctis 15/15, Glacius 1/1 on the ground at count time), no animal in lava, every
+flier in its band, the Gloomstalker/Nocturne density caps held. Umbra: the watcher (switched to survival) stepped into
+the gravimetric array's real gravity well at (88, 85, −88): in the zone, Slow Falling and Jump Boost applied by the
+core's block entity — PASS.
+Earlier runs on the same code also measured: Noctis nocturne 1 (y 61, over a lake), Glacius rimebacks 4–8; a run
+before the vale/station-pool fix found no geothermal rock within 16 chunks of the Glacius origin (fixed: a pool beside
+every drill station; vales widened). Several runs were killed by the sandbox's shared-memory OOM killer (exit 137) and
+rerun; the server heap is now capped at 1.3 GB.
+
+### Real client — `xvfb-run ./gradlew runNyxClientshots` (dev client, software rendering) on a copy of that world
+Screenshots in `docs/screenshots/stage6_nyx/` (listed in STAGE6_NYX.md). The plan is resumable (a scene whose file
+exists is skipped) because the shared sandbox's OOM killer stopped the client several times; it took 7 runs. Wildlife
+scenes place animals with their AI off in front of the camera (harness-placed, for the photo).
+
+### Not tested (honestly)
+- Production JAR on a production dedicated server and a production/Sodium/Iris client: not run for this workstream (the
+  lead rebuilds and runs the release workflow after merging); no `release/*.jar` committed (contract).
+- Multiplayer, migration (no saved meaning changed; nothing to migrate), the route-to-Nyx discovery (6D's job; GameTests
+  check the id), a full ship journey to Nyx (the Stage 5 journey code is unchanged; fuel/time come from the star table).
+- The Deep Cryo Plant and Gravimetric Generator producing for real on Glacius/Umbra: their rules are GameTested
+  (pure functions + the blocks idling with the right reason in the test level, which is the Overworld) and the gravity
+  well is tested for real on the server; a powered production run in the real dimensions was not scripted.
