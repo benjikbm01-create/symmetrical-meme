@@ -47,6 +47,8 @@ public final class VesselRecord {
     public State state = State.LANDED;
     public int stateTicks;
     public int transitTicks;
+    /** Stage 6 (journey sky): the place left on the current journey ("" when unknown, e.g. a record from before). */
+    public String transitFrom = "";
     public Destination destination;
     /** Dock the vessel is parked at, or -1. */
     public int dockedAt = -1;
@@ -128,7 +130,7 @@ public final class VesselRecord {
         return new BlockPos(cell * 128, 64, 0);
     }
 
-    CompoundTag save(HolderLookup.Provider registries) {
+    public CompoundTag save(HolderLookup.Provider registries) {
         CompoundTag t = new CompoundTag();
         t.putInt("Id", id);
         t.putString("Name", name);
@@ -143,6 +145,7 @@ public final class VesselRecord {
         t.putInt("State", state.ordinal());
         t.putInt("StateTicks", stateTicks);
         t.putInt("TransitTicks", transitTicks);
+        if (!transitFrom.isEmpty()) t.putString("TransitFrom", transitFrom);
         if (destination != null) t.putString("Destination", destination.encode());
         t.putInt("DockedAt", dockedAt);
         t.putInt("Fuel", fuel);
@@ -168,7 +171,7 @@ public final class VesselRecord {
         return t;
     }
 
-    static VesselRecord load(CompoundTag t, HolderLookup.Provider registries) {
+    public static VesselRecord load(CompoundTag t, HolderLookup.Provider registries) {
         VesselRecord v = new VesselRecord(t.getInt("Id"), t.getString("Name"), ShipClass.byId(t.getString("Class")), t.getInt("Cell"));
         if (t.hasUUID("Owner")) v.owner = t.getUUID("Owner");
         v.dimension = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(t.getString("Dimension")));
@@ -177,6 +180,7 @@ public final class VesselRecord {
         v.state = State.values()[Math.max(0, Math.min(3, t.getInt("State")))];
         v.stateTicks = t.getInt("StateTicks");
         v.transitTicks = t.getInt("TransitTicks");
+        v.transitFrom = t.getString("TransitFrom");   // absent in older records: unknown (the sky then shows only the destination)
         v.destination = Destination.decode(t.getString("Destination"));
         v.dockedAt = t.contains("DockedAt") ? t.getInt("DockedAt") : -1;
         v.fuel = t.getInt("Fuel");

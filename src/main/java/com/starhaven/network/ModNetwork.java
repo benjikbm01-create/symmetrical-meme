@@ -317,6 +317,15 @@ public final class ModNetwork {
         t.putInt("condition", v.condition);
         var dock = v.dockedAt >= 0 ? data.dock(v.dockedAt) : null;
         t.putString("dock", dock == null ? "" : dock.name);
+        // Stage 6 (journey sky): where the journey goes from and to, and how far along it is (the windows show the
+        // place left receding and the destination approaching; the client interpolates between these updates)
+        if (v.state != com.starhaven.space.VesselRecord.State.LANDED) {
+            boolean leaving = v.state == com.starhaven.space.VesselRecord.State.LAUNCHING;
+            t.putString("from", leaving ? v.planet().id() : v.transitFrom);
+            t.putString("to", leaving ? (v.destination == null ? v.planet() : v.destination.planetOrEarth()).id() : v.planet().id());
+            t.putInt("elapsed", v.stateTicks);
+            t.putInt("total", v.transitTicks);
+        }
         ServerPlayNetworking.send(player, new VesselStatus(t));
     }
 

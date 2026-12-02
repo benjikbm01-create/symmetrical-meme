@@ -150,9 +150,18 @@ public final class LandReproClient implements ClientModInitializer {
         KeyMapping.click(KeyBindingHelper.getBoundKeyOf(k));
     }
 
+    private int screenTicks;
+
     private void phase(String p) {
         phase = p;
         phaseTicks = 0;
+        screenTicks = 0;
+    }
+
+    /** The ship the server set up for this scenario (not one left seated from an earlier run of the world). */
+    private static boolean isProbedShip(SkylarkEntity ship) {
+        LandRepro.Probe p = probe;
+        return p != null && ship.position().distanceTo(new Vec3(p.x(), p.y(), p.z())) < 1;
     }
 
     private String name() {
@@ -200,7 +209,7 @@ public final class LandReproClient implements ClientModInitializer {
                 if (phaseTicks > 100) next(mc);
             }
             case "setup" -> {
-                if (ship != null && ship.getId() != prevShip && ship.state() == SkylarkEntity.State.LANDED && phaseTicks > 20) {
+                if (ship != null && ship.getId() != prevShip && ship.state() == SkylarkEntity.State.LANDED && phaseTicks > 20 && isProbedShip(ship)) {
                     if (mc.screen != null) mc.setScreen(null);
                     prevShip = ship.getId();
                     // yaw 270 faces +x (away from everything); for "pad" 90 faces the pad (20 blocks west of the ship)
@@ -254,7 +263,7 @@ public final class LandReproClient implements ClientModInitializer {
             case "cockpit_open", "cockpit_open2" -> {
                 // what pressing jump in a landed ship does: the server opens the cockpit screen
                 if (phaseTicks == 5) ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.OpenCockpit());
-                if (mc.screen instanceof com.starhaven.client.screen.CockpitScreen cs) {
+                if (mc.screen instanceof com.starhaven.client.screen.CockpitScreen cs && ++screenTicks > 10) {   // as a player sees it, after the menu data arrived
                     var menu = cs.getMenu();
                     var e = mc.level.getEntity(menu.shipId());
                     boolean seated = e != null && e.hasPassenger(mc.player);   // exactly CockpitScreen.seated()

@@ -17,7 +17,8 @@
       "com.starhaven.test.HalcyonCreatureGameTests",
       "com.starhaven.test.CreatureGameTests",
       "com.starhaven.test.OreGameTests",
-      "com.starhaven.test.FlightSyncGameTests"
+      "com.starhaven.test.FlightSyncGameTests",
+      "com.starhaven.test.JourneySkyGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -28,7 +29,8 @@
     ],
     "client": [
       "com.starhaven.test.ClientShots",
-      "com.starhaven.test.LandReproClient"
+      "com.starhaven.test.LandReproClient",
+      "com.starhaven.test.JourneyShots"
     ]
   },
   "depends": {

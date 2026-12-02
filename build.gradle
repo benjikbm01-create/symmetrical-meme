@@ -151,6 +151,17 @@ loom {
             runDir 'build/clientrun'
             source sourceSets.gametest
         }
+        // Journey sky (0.5.1 backport of Stage 6): the sky during timed journeys, the place left receding and the destination approaching
+        // (needs the journey-sky-shots marker file in build/journeyshots and a world copy in build/journeyshots/saves/journey)
+        journeyshots {
+            client()
+            name 'Journey sky screenshots'
+            vmArg '-Dstarhaven.journeyshot=true'
+            vmArg '-Xmx1280m'
+            programArgs '--quickPlaySingleplayer', 'journey', '--width', '1280', '--height', '720'
+            runDir 'build/journeyshots'
+            source sourceSets.gametest
+        }
     }
 }
 

@@ -252,6 +252,7 @@ public final class Vessels {
         v.yaw = arrival.yaw();
         v.dockedAt = arrival.dock();
         v.transitTicks = Travel.ticks(from, Planets.of(v.dimension).orElse(to), v.stats());
+        v.transitFrom = from.id();
         v.state = VesselRecord.State.TRANSIT;
         v.stateTicks = 0;
         spawnShell(arrival.level(), v);
