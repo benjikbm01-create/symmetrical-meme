@@ -117,7 +117,7 @@ public final class LandRepro implements ModInitializer {
         s.putOxygen(s.oxygenCapacity());
         ship = s;
         pilot = p;
-        mountIn = 40;
+        mountIn = 2;   // seated at once: nobody waits outside in vacuum or over the void
         last = null;
         Starhaven.LOG.info("[landsrv] setup {} in {} at {} {} {} (ship id {})", scenario, dim.location(), sx, y0, sz, s.getId());
     }

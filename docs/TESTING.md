@@ -44,9 +44,13 @@ Also found: with bunched packets a position-only update in the same tick dropped
 approach yaw after parking until the 20-s teleport), and "Landed. %s fuel left." printed an empty string instead of
 the fuel (wrong argument).
 
-**Fix (`SkylarkEntity`, `StarhavenClient`, `mixin/client/KeyMapping*`).** At every hand-over into or out of manual
-flight the server, on its next tick (after the tracker has sent the new state), broadcasts one absolute
-`ClientboundTeleportEntityPacket`, which resets every client's position base. Pressing L holds the ship still on the
+**Fix (`SkylarkEntity`, `ship/TrackerSync`, `StarhavenClient`, `mixin/client/KeyMapping*`, tracker accessors).** At
+every hand-over into or out of manual flight the ship's vanilla tracker is told to send its next update as an absolute
+position (its own `ClientboundTeleportEntityPacket`, which sets the position base on the server's side and on every
+client), ordered before the state that hands control over, and sent even when the ship is not ticking that moment.
+(The first version sent the packet from the ship's next server tick: it passed every dev run, but on the production
+server the ship stopped ticking for ~200 ticks after L on the Moon — chunks still loading on an overloaded machine — and
+a periodic relative packet in between was decoded from the stale base again, 49 blocks off; see `prod-part2` below.) Pressing L holds the ship still on the
 client until the server takes over, so the server's last position from the client is where the descent starts (no jump
 back by the network delay; the server's move-vehicle packet at the hand-over is then a no-op). Manual flight collides
 with blocks and landed ships exactly like the server's movement check (a hull that is already stuck may still move
@@ -86,8 +90,8 @@ the menu data through a short exactly as the network does, for ids 7 … 1 234 5
 separately: "right after logging in while seated" — the same id path; a relog gives the ship a new id like any reload.
 
 **GameTests** — `./gradlew runGametest` → **102/102 passed** (97 earlier + `FlightSyncGameTests` ×3:
-`cockpitMenuCarriesLargeShipIds`, `landingHandOverResyncsTrackers` (take-off and L each mark one absolute resync, sent
-on the next tick; the server steers the descent; the pilot is still seated after landing),
+`cockpitMenuCarriesLargeShipIds`, `landingHandOverResyncsTrackers` (take-off and L each make the tracker's next update
+absolute, sent by the next update; the server steers the descent; the pilot is still seated after landing),
 `positionUpdateKeepsPendingTurn`; + the backported `JourneySkyGameTests` ×2).
 
 **Journey sky (backport of Stage 6 4b4cafe + e571ae5, without the Odyssey and galaxy parts).** `JourneySkyGameTests`

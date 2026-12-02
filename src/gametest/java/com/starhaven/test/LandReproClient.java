@@ -174,6 +174,16 @@ public final class LandReproClient implements ClientModInitializer {
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (clientTick % 200 == 0) Starhaven.LOG.info("[landcli] ct={} screen {} player {}", clientTick,
             mc.screen == null ? "none" : mc.screen.getClass().getSimpleName(), mc.player != null);
+        if (mc.screen instanceof net.minecraft.client.gui.screens.DeathScreen && mc.player != null) {
+            Starhaven.LOG.error("[landsum] {} the pilot died (harness set-up); respawning and repeating the scenario",
+                scenario >= 0 && scenario < SCENARIOS.length ? name() : "?");
+            mc.player.respawn();
+            mc.setScreen(null);
+            if (scenario >= 0) scenario--;
+            phase("join");
+            phaseTicks = 60;
+            return;
+        }
         if (mc.screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen) {
             Starhaven.LOG.error("[landsum] disconnected; stopping");
             mc.stop();
