@@ -63,8 +63,8 @@ public class FlightSyncGameTests implements FabricGameTest {
     }
 
     /**
-     * Landing with L hands the ship from the pilot's client to the server: the server must re-send the ship's absolute
-     * position on its next tick (resets every client's position base), once.
+     * Landing with L hands the ship from the pilot's client to the server: the ship's tracker must send its absolute
+     * position on its next update (resets every client's position base), once.
      */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void landingHandOverResyncsTrackers(GameTestHelper h) {
@@ -80,15 +80,15 @@ public class FlightSyncGameTests implements FabricGameTest {
         check(ship.hasPassenger(pilot), "pilot seated");
         ship.command(pilot, "takeoff");
         check(ship.state() == SkylarkEntity.State.FLYING, "take-off: " + ship.state());
-        check(resyncPending(ship), "take-off marks a resync");
+        check(resyncPending(ship), "take-off asks the tracker for an absolute position");
         h.runAfterDelay(2, () -> {
-            check(!resyncPending(ship), "resync sent on the next tick");
+            check(!resyncPending(ship), "sent on the next tracker update");
             ship.command(pilot, "land");
             check(ship.state() == SkylarkEntity.State.DESCENDING, "land: " + ship.state());
-            check(resyncPending(ship), "landing marks a resync");
+            check(resyncPending(ship), "landing asks the tracker for an absolute position");
             check(ship.getControllingPassenger() == null, "the server steers the descent");
         });
-        h.runAfterDelay(4, () -> check(!resyncPending(ship), "landing resync sent"));
+        h.runAfterDelay(4, () -> check(!resyncPending(ship), "sent on the next tracker update"));
         h.succeedWhen(() -> {
             check(ship.state() == SkylarkEntity.State.LANDED, "landed: " + ship.state());
             check(ship.hasPassenger(pilot), "pilot still seated after landing");
@@ -97,13 +97,7 @@ public class FlightSyncGameTests implements FabricGameTest {
     }
 
     private static boolean resyncPending(SkylarkEntity ship) {
-        try {
-            var f = SkylarkEntity.class.getDeclaredField("resyncTrackers");
-            f.setAccessible(true);
-            return f.getBoolean(ship);
-        } catch (ReflectiveOperationException e) {
-            throw new GameTestAssertException("resyncTrackers: " + e);
-        }
+        return com.starhaven.ship.TrackerSync.absolutePending(ship);
     }
 
     /** Bunched updates: a position-only update in the same tick must not drop a pending turn (the parking yaw). */

@@ -5,7 +5,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CropBlockMixin",
-    "PlayerRidingMixin"
+    "PlayerRidingMixin",
+    "ChunkMapAccessor",
+    "TrackedEntityAccessor",
+    "ServerEntityAccessor"
   ],
   "client": [
     "client.CameraMixin",

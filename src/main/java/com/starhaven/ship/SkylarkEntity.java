@@ -249,26 +249,12 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
         // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
         // copies drift apart and fight (a shaking camera and lag until a relog).
-        if (old != state && (old == State.FLYING || state == State.FLYING)) {
+        if (old != state && (old == State.FLYING || state == State.FLYING) && !level().isClientSide()) {
             syncPilot();
-            resyncTrackers = true;
+            // Hotfix 0.5.1: every client's position base for the ship is stale after manual flight (see TrackerSync);
+            // the tracker's next update sends the absolute position, before the new state, so both sides agree again
+            TrackerSync.absoluteNext(this);
         }
-    }
-
-    /**
-     * Set at every hand-over of control. While the pilot's client steers the ship (FLYING), vanilla's client drops the
-     * server's relative move packets for it without updating its position codec, so after a flight the client decodes
-     * every later move relative to a stale base (where the flight started, or the last periodic teleport packet): on
-     * landing the ship and the camera jumped back there and shook between the two places. The next server tick (after
-     * the tracker has sent the new state) sends one absolute position to everyone tracking the ship, so both sides
-     * start from the same base again.
-     */
-    private boolean resyncTrackers;
-
-    private void resyncTrackers(ServerLevel level) {
-        if (!resyncTrackers) return;
-        resyncTrackers = false;
-        level.getChunkSource().broadcast(this, new net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket(this));
     }
 
     /** Sends the ship's exact server position to everyone aboard (applied by a client that is steering it). */
@@ -794,7 +780,6 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             clientEffects();
             return;
         }
-        resyncTrackers((ServerLevel) level());
         boolean anyoneAboard = getPassengers().stream().anyMatch(e -> e instanceof Player);
         // a journey only advances while someone aboard is online (no offline travel); everything else just runs
         int t = state() == State.TRANSIT && !anyoneAboard ? stateTicks() : stateTicks() + 1;
