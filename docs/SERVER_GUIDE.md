@@ -83,6 +83,8 @@ no ids changed; the world's history gains `0.5.1-stage5 (data 4)`. Rolling back 
   Wayfarer records gain an optional `TransitFrom` key; records without it (from 0.5.0) simply show the destination only
   until their next journey.
 - The Fabricator turns Salvaged Components into circuit boards (3 → 2) or iron ingots (2 → 3) once wreckage is scanned.
+- The Kestrel is a little bigger with a real passenger seat (no more passenger inside the cabin wall); crews show through
+  ship glass. Same entity, size class and pad footprint, so parked Kestrels need nothing.
 
 ### What the 0.5.0 (Stage 5) update changes in existing worlds
 Nothing is converted: no saved data changed meaning (the data version stays 4, so there are no `[migrate]` lines),

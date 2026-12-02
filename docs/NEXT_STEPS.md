@@ -24,6 +24,7 @@ Nothing below is in the game (🛠). Real test results and what was *not* tested
 - ✅ Journey sky (backported from Stage 6): during timed journeys the place left recedes and the destination approaches
   in the canopy and the Wayfarer's windows.
 - ✅ Salvaged Components have uses (Fabricator, after scanning wreckage): 3 → 2 circuit boards, 2 → 3 iron ingots.
+- ✅ Kestrel cabin: bigger two-seat hull, the passenger sits in a generated seat (branch `fix/kestrel-cabin`, merged).
 - 🛠 Still worth a real multiplayer session: landing several ships on neighbouring pads at once, with real players.
 
 ## Reported for Stage 5 — ✅ fixed in 0.5.0
