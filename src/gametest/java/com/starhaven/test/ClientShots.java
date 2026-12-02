@@ -590,7 +590,8 @@ public final class ClientShots implements ClientModInitializer {
 
     // ------------------------------------------------------------------ cockpit views (Stage 3A)
 
-    /** Turns the camera player's head relative to the vehicle it sits in (client side, as the mouse would). */
+    /** Turns the camera player's head relative to the vehicle it sits in (client side, as the mouse would): a positive
+     *  yaw offset turns to the right (starboard), a negative one to the left. */
     private static void look(float yawOffset, float pitch) {
         var pl = Minecraft.getInstance().player;
         if (pl == null) return;
@@ -1596,6 +1597,19 @@ public final class ClientShots implements ClientModInitializer {
             .toList());
     }
 
+    /** Where the stand-ins really are (logged a moment after seating, once the vehicle has positioned them). */
+    private static void logCrew() {
+        var mc = Minecraft.getInstance();
+        java.util.Set<net.minecraft.world.entity.Entity> drawn = new java.util.HashSet<>();
+        mc.level.entitiesForRendering().forEach(drawn::add);
+        for (var r : STAND_INS) {
+            var v = r.getVehicle();
+            Starhaven.LOG.info("[clientshot] stand-in {} removed={} ticks={} inLevel={} vehicle={} rel={} bodyYaw={} invisible={}",
+                r.getName().getString(), r.isRemoved(), r.tickCount, drawn.contains(r), v == null ? null : v.getType(),
+                v == null ? null : r.position().subtract(v.position()), r.yBodyRot, r.isInvisible());
+        }
+    }
+
     /** Puts the (flying, creative) camera at a point and aims it at a target. */
     private static void viewFrom(ServerPlayer p, double x, double y, double z, double tx, double ty, double tz) {
         double dx = tx - x, dy = ty - y, dz = tz - z;
@@ -1653,6 +1667,7 @@ public final class ClientShots implements ClientModInitializer {
         }));
         // --- landed, from outside: both seats taken (the nose points south, +z; the port side is +x)
         then(80, () -> arrived() && chunksAround(), () -> { gui(false); camera(CameraType.FIRST_PERSON); seatCrew(K, -1); });
+        then(20, inWorld, ClientShots::logCrew);
         double[][] kViews = {{7.5, 1.6, 0.5}, {6.5, 3.2, 8.5}, {-5.5, 4.5, -7.5}, {-6.5, 2.2, 3.5}, {1.5, 7.0, 6.5}, {0.5, 1.4, 10.5}};
         String[] kNames = {"port_side", "front_quarter_high", "aft_quarter_high", "starboard", "above_canopy", "head_on"};
         for (int i = 0; i < kViews.length; i++) {
@@ -1666,23 +1681,24 @@ public final class ClientShots implements ClientModInitializer {
         then(30, inWorld, () -> { seatCrew(K, 0); camera(CameraType.FIRST_PERSON); look(0, 6); });
         then(20, inWorld, () -> shot("kc_kestrel_pilot_fp_forward"));
         then(5, inWorld, () -> look(75, 6));
-        then(15, inWorld, () -> shot("kc_kestrel_pilot_fp_left"));
+        then(15, inWorld, () -> shot("kc_kestrel_pilot_fp_right"));
         then(5, inWorld, () -> look(-150, 10));
         then(15, inWorld, () -> shot("kc_kestrel_pilot_fp_behind_passenger"));
         then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 15); });
         then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_back"));
         then(5, inWorld, () -> look(90, 20));
-        then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_side_head_turned"));
+        then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_side_head_turned_right"));
         then(5, inWorld, () -> look(-130, 25));
         then(20, inWorld, () -> shot("kc_kestrel_pilot_3p_front_quarter"));
         then(5, inWorld, () -> { seatCrew(K, 1); camera(CameraType.FIRST_PERSON); look(0, 8); });
-        then(20, inWorld, () -> shot("kc_kestrel_passenger_fp_forward"));
+        then(20, inWorld, ClientShots::logCrew);
+        then(1, inWorld, () -> shot("kc_kestrel_passenger_fp_forward"));
         then(5, inWorld, () -> look(22, 6));
-        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_ahead_left"));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_ahead_right"));
         then(5, inWorld, () -> look(80, 6));
-        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_left"));
-        then(5, inWorld, () -> look(-80, 6));
         then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_right"));
+        then(5, inWorld, () -> look(-80, 6));
+        then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_left"));
         then(5, inWorld, () -> look(0, 50));
         then(15, inWorld, () -> shot("kc_kestrel_passenger_fp_down"));
         then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(-60, 20); });
@@ -1707,7 +1723,7 @@ public final class ClientShots implements ClientModInitializer {
         int[][] cSeats = {{1, 0}, {3, 0}, {5, 0}, {4, 80}};
         for (int[] cs : cSeats) {
             then(30, inWorld, () -> { seatCrew(C, cs[0]); camera(CameraType.FIRST_PERSON); look(cs[1], 6); });
-            then(20, inWorld, () -> shot("kc_condor_pax" + cs[0] + "_fp_" + (cs[1] == 0 ? "forward" : "left")));
+            then(20, inWorld, () -> shot("kc_condor_pax" + cs[0] + "_fp_" + (cs[1] == 0 ? "forward" : "right")));
         }
         then(5, inWorld, () -> { seatCrew(C, 3); camera(CameraType.THIRD_PERSON_BACK); look(-40, 25); });
         then(20, inWorld, () -> shot("kc_condor_pax3_3p_quarter"));

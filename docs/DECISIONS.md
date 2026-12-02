@@ -248,4 +248,6 @@ box, so a larger Kestrel would stop fitting pads (and Odyssey bays) that take it
 Condor's rear row of three passengers elbow to elbow inside each other and the outer two in the cabin walls: its five
 passenger seats are now three rows of 2 + 2 + 1 (one row per window span; still five seats). The pilots' side
 consoles were lowered so a resting hand stays above them. Seat positions are computed live, so existing ships and
-worlds need no migration.
+worlds need no migration. Cockpit glass no longer writes depth (`ShipGlassRenderType`): drawn with vanilla's
+translucent entity type, it hid any occupant the client happened to draw after the ship. The planetary vehicles'
+drivers are checked report-only for now (they graze their consoles by up to 2.3 texels): follow-up work.

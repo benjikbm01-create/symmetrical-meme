@@ -119,8 +119,9 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
         if (state == SkylarkEntity.State.TRANSIT) packedLight = net.minecraft.client.renderer.LightTexture.FULL_BRIGHT;
         model.renderToBuffer(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(style.texture())), packedLight,
             overlay, -1);
-        // Cockpit glass: translucent with back-face culling, so from inside and outside you look through one pane.
-        model.renderGlass(poseStack, buffers.getBuffer(RenderType.entityTranslucentCull(style.texture())), packedLight,
+        // Cockpit glass: translucent with back-face culling, so from inside and outside you look through one pane; no
+        // depth writes, so the crew in the seats stays visible whatever order the entities are drawn in.
+        model.renderGlass(poseStack, buffers.getBuffer(ShipGlassRenderType.of(style.texture())), packedLight,
             overlay, -1);
 
         // Steady lights: full strength at night, softer in daylight so lit glass does not look washed out.
