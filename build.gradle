@@ -237,6 +237,8 @@ tasks.register('remapLandreproJar', net.fabricmc.loom.task.RemapJarTask) {
     inputFile = tasks.named('landreproDevJar').flatMap { it.archiveFile }
     archiveClassifier = 'landrepro'
     addNestedDependencies = false
+    // the harness calls inherited Minecraft methods on Starhaven classes: the remapper needs their hierarchy
+    classpath.from(sourceSets.main.output)
 }
 tasks.register('prodClientLandrepro', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     mods.from(remapJar)

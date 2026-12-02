@@ -18,7 +18,8 @@ echo "$SCEN" > "$CLI/scenarios.txt"
 # no first-run accessibility screen, no multiplayer warning (it would block the scripted join)
 [ -f "$CLI/options.txt" ] || printf 'version:3955\nonboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\npauseOnLostFocus:false\nrenderDistance:6\nsoundCategory_master:0.0\ntutorialStep:none\n' > "$CLI/options.txt"
 rm -f "$CLI/unbind-advancements" "$SRV/logs/latest.log" "$CLI/logs/latest.log"
-(cd "$SRV" && timeout 3000 java -Xmx1200M -Dstarhaven.landrepro=server -jar fabric-server-launch.jar nogui > server-console.log 2>&1) &
+[ -f "$SRV/landrepro-server-launch.jar" ] || cp "$SRV/fabric-server-launch.jar" "$SRV/landrepro-server-launch.jar"   # own name: other jobs on a shared machine stop servers by the launcher name
+(cd "$SRV" && timeout 3000 java -Xmx1200M -Dstarhaven.landrepro=server -jar landrepro-server-launch.jar nogui > server-console.log 2>&1) &
 SERVER=$!
 until grep -q "Done (" "$SRV/logs/latest.log" 2>/dev/null; do
   sleep 3
@@ -28,7 +29,7 @@ python3 tools/check/latency_proxy.py --listen 25782 --target 25781 --delay "$DEL
 PROXY=$!
 timeout 2700 xvfb-run -a ./gradlew prodClientLandrepro --max-workers=2 > "$OUT/client-gradle.log" 2>&1
 kill $PROXY 2>/dev/null
-pkill -f "landrepro=server -jar fabric-server-launch.jar" 2>/dev/null
+pkill -f "landrepro=server -jar landrepro-server-launch.jar" 2>/dev/null
 wait $SERVER 2>/dev/null
 cp "$SRV/logs/latest.log" "$OUT/server.log"
 cp "$CLI/logs/latest.log" "$OUT/client.log"
