@@ -90,6 +90,20 @@ separately: "right after logging in while seated" — the same id path; a relog 
 on the next tick; the server steers the descent; the pilot is still seated after landing),
 `positionUpdateKeepsPendingTurn`; + the backported `JourneySkyGameTests` ×2).
 
+**Journey sky (backport of Stage 6 4b4cafe + e571ae5, without the Odyssey and galaxy parts).** `JourneySkyGameTests`
+2/2 (in the 102 above). Real-client screenshots, `runJourneyshots` on a copy of this release's phase-7h world
+(dev client, Xvfb, software rendering, 1280×720): 29 shots of four journeys, the drawn sizes logged per shot —
+Skylark Earth → Moon at 12/52/92 %: Earth 53.9° → 17.1° → 8.0°, Moon 8.5° → 18.7° → 64.1°; Wayfarer Saturn orbit →
+Halcyon orbit (between stars) at 10/50/90/97 %: Saturn 5.0° → 0.2° → gone, Viridia 0 → 0.3° → 6.4° → 19.5° — the same
+numbers as on Stage 6. Eight of them in `docs/screenshots/journey_sky_0.5.1/`.
+
+**Regression self-test** — `runSelftest7h` (road to Halcyon, fresh world, `capstone.time_percent=5`,
+`travel.time_percent=20`): **16/16 passed** (relay aligned in 600 ticks, route charted in 1,199, Wayfarer jump Saturn
+orbit → Viridia with 1,607 fuel and 240 s, walk out on Viridia, home with 5,537 fuel). Two earlier attempts did not
+finish: the first had the default capstone length in its fresh config (relay timeout after 12,600 ticks — test
+config, not a bug); the second was stopped by another job's `gradlew --stop` on this shared machine; the passing run
+started the same JVM without Gradle (`tools/check/capture_run.sh`).
+
 PROD_RESULTS_PLACEHOLDER
 
 ## Stage 5 addition — everyday-resource ores, 2026-12-01 (this sandbox: 4 cores, no GPU)
