@@ -1,5 +1,51 @@
 # Testing
 
+## Vehicle cockpits: the driver's whole body in the rover, exosuit and submersible, 2026-12-03 (this sandbox: 4 cores, no GPU, load average 1–3)
+Follow-up to the 0.5.1 Kestrel cabin work (DECISIONS 72). The planetary vehicles' drivers were checked report-only; now
+`check_occupants` is enforced for them (`generate_vehicle_models.py` calls it strict) and the three cockpits were changed
+so the seated driver clears everything but their own seat. The seats themselves did not move: `VehicleSeats.java` is
+byte-identical, so are the first-person eyes.
+
+**Generator** — before (report-only, 0.6.0 geometry): rover arms in `dash_screens` 0.68 and `side_console` 2.25, legs
+in `side_console` 0.91; exosuit arms in `dash_screens` 0.70 and `side_console` 2.25, legs in `side_console` 1.64;
+submersible right arm in `side_console` 0.69, left arm in `o2_rack` 1.69, legs in its own untagged `seat`/`seat_back`
+and the `chin`/`dashboard` 0.44 (texels). After, `python3 tools/art/generate_vehicle_models.py` (exit 0):
+- rover, exosuit, submersible: `seats OK`, eye 3.1 / 3.1 / 3.9 texels from the nearest surface, head tops 30.4 / 38.4 /
+  26.4 under their roofs. `check_cockpit` still passes; the share of the upper view sphere that is clear went from 32 % to 30 %
+  (rover) and 32 % to 31 % (exosuit), and stayed at 70 % (submersible). `check_animation`, `check_submarine` pass, no z-fight
+  warnings.
+- Clearance from the unshrunk body boxes to the changed parts: rover screens 2.10, exosuit screens 1.10, submersible
+  screens 1.58, chin and dashboard 0.56 (toes), console 0.31 (right hand), O2 rack 0.09 (knee). The rover's and exosuit's
+  knees touch their side consoles by 0.07 texel, inside the check's 0.25-texel tolerance (the Skylark's legs do the same).
+- `python3 tools/art/generate_ship_textures.py`: Skylark, Kestrel, Wayfarer, Condor textures, `ShipGeometry` and
+  `CockpitSeats` reproduced byte for byte (`build_cockpit`'s new options default to the old geometry).
+
+**Build and GameTests** — `./gradlew build` and `./gradlew runGametest`: **190/190 required tests passed**
+(`build/gametest/junit.xml`). Maven Central answered 429 to Gradle's user agent from this sandbox for about half an hour
+(curl's and Java's user agents got 200); the build went through on a later retry with one worker.
+
+**Real client (Xvfb, dev client, `-Xmx1400m`, run dir `build/vehicleseatshots`, marker `vehicle-seat-shots`, a copy of
+the GameTest world as `saves/vehicles`, an `options.txt` with `onboardAccessibility:false`)** —
+`xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runVehicleSeatShots` (new, `ClientShots.planVehicleSeatShots`): 30
+screenshots, saved as `docs/screenshots/vehicle_seats/*.jpg`. A rover, an exosuit and a submersible on a flat pad (the
+submersible on dry ground so the glass shows the driver; not in water). For each: a suited client-side stand-in in the
+driver's seat (placed by the real passenger code) from the port side, front quarter, starboard front quarter, starboard
+aft and above; then the camera player driving it in third person (back, front, side with the head turned 110° right) and
+first person (down, ahead).
+- The log puts the stand-ins exactly on the generated seats: rover 0.025 up / 0.875 forward, exosuit 0.525 / 0.0625,
+  submersible −0.225 / 1.25 blocks (seat surface − 0.6 player attachment); the camera player rides at the same offsets;
+  vehicle yaw 0 on client and server in every third-person shot.
+- Inspected: no clipping in any shot. Heads stay under the roofs and inside the bubble, hands rest short of the moved
+  displays and above the lowered consoles/O2 rack, knees stay inside the cabs, the drivers show through the glass from
+  outside.
+- First two runs, fixed in the harness before the recorded run: a fresh client run dir stops at the accessibility
+  onboarding screen (now an `options.txt`), and the rover's chunk unloaded and reloaded right after it was spawned, so it
+  came back with a new entity id and its stand-in was skipped (vehicles are now found by position).
+
+**Not tested here**: the production JAR on a dedicated server and a production client, Sodium/Iris, the submersible
+under water, two real players. No migration was needed or run: no ids, entity sizes or saved data changed, only the
+models. `release/starhaven-0.6.0-stage6.jar` was left as the published 0.6.0 build; this change is not in a release JAR.
+
 ## Stage 6 (0.6.0-stage6) — The Deep Space Update, release testing (6J), 2026-12-02
 Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb), no sound device; the other workstreams had finished, so the
 machine was quiet for the GameTests (load average about 1) and shared only with this round's own parallel runs (load

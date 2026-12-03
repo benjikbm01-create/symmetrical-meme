@@ -111,6 +111,8 @@ xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runGalaxyshots       # galaxy m
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runPropulsionshots   # engine page, route planner (build/propulsionshots, marker propulsion-shots)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runJourneyshots      # journey sky (build/journeyshots, marker journey-sky-shots)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runKestrelShots      # Kestrel/Condor cabins (build/kestrelshots, marker kestrel-shots)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runVehicleSeatShots # seated drivers: rover, exosuit, submersible (build/vehicleseatshots,
+                                # marker vehicle-seat-shots, any world as saves/vehicles, options.txt onboardAccessibility:false)
                                 # runClientshotsOdyssey: + marker odyssey-live-part2 (journey to lunar orbit) or
                                 # odyssey-live-part3 (interstellar journey to Elysian, lounge + the ship in Elysian orbit)
 xvfb-run -a ./gradlew prodClientShaders -PshaderWorld=compat         # production client + Sodium/Iris + the shader ZIP in run/shaderpacks

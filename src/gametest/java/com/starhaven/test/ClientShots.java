@@ -1882,9 +1882,11 @@ public final class ClientShots implements ClientModInitializer {
             for (int i = 0; i < 3; i++) {
                 com.starhaven.vehicle.VehicleEntity v = types.get(i).create(l);
                 v.moveTo(X + xs[i], y0[0], Z + 0.5, 0, 0);
-                l.addFreshEntity(v);
+                boolean added = l.addFreshEntity(v);
                 v.setEnergy(v.capacity() / 2);
                 vs[i] = v;
+                Starhaven.LOG.info("[clientshot] spawned {} id {} added {} removed {} at {}", names[i], v.getId(), added,
+                    v.getRemovalReason(), v.position());
             }
             target = new int[]{X + 10, Z + 1};
             targetDim = Level.OVERWORLD;
@@ -1894,26 +1896,39 @@ public final class ClientShots implements ClientModInitializer {
         for (int i = 0; i < 3; i++) {
             int k = i;
             double cx = X + xs[k], cz = Z + 0.5, up = seatUp[k], fw = seatFwd[k];
-            // a stand-in driver, seen from outside (the camera flies around the vehicle; nose +z, port side +x)
-            then(10, inWorld, () -> seatStandIn(vs[k].getId(), k));
+            // a stand-in driver, seen from outside (the camera flies around the vehicle; nose +z, port side +x). The
+            // offsets place the camera's eye relative to the seat; the camera looks at the driver's chest.
+            then(10, () -> inWorld.getAsBoolean() && clientVehicle(cx, cz) != null, () -> seatStandIn(clientVehicle(cx, cz), k));
             then(20, inWorld, ClientShots::logCrew);
-            double[][] views = {{4.6, 1.5, 0.4}, {3.2, 2.8, 4.6}, {-3.6, 2.4, 3.8}, {-4.4, 1.6, -1.0}, {0.6, 5.0, 1.0}};
+            double[][] views = {{2.9, 0.5, 0.3}, {2.0, 1.3, 2.7}, {-2.3, 0.8, 2.3}, {-2.5, 1.1, -1.7}, {0.4, 3.0, 0.6}};
             String[] vn = {"port_side", "front_quarter_high", "starboard_front_quarter", "starboard_aft", "above"};
             for (int j = 0; j < views.length; j++) {
                 double[] v = views[j];
                 String n = vn[j];
-                then(5, inWorld, () -> onServer(p -> viewFrom(p, cx + v[0], y0[0] + up + v[1], cz + fw + v[2],
-                    cx, y0[0] + up + 0.5, cz + fw)));
+                then(5, inWorld, () -> onServer(p -> viewFrom(p, cx + v[0], y0[0] + up + v[1] + 0.4 - 1.62, cz + fw + v[2],
+                    cx, y0[0] + up + 0.4 + 0.1, cz + fw)));
                 then(25, inWorld, () -> shot("vs_" + names[k] + "_driver_" + n));
             }
-            // the camera player drives: third person back and front, first person down at the hands and knees
-            then(5, inWorld, () -> { clearStandIns(); onServer(p -> p.startRiding(vs[k], true)); });
+            // the camera player drives: third person back, front and side, first person down at the hands and knees
+            then(5, inWorld, () -> {
+                clearStandIns();
+                onServer(p -> {
+                    var found = p.serverLevel().getEntitiesOfClass(com.starhaven.vehicle.VehicleEntity.class,
+                        new AABB(cx - 1.5, y0[0] - 4, cz - 1.5, cx + 1.5, y0[0] + 4, cz + 1.5));
+                    Starhaven.LOG.info("[clientshot] {} on the server: {} (spawned id {}, removed {})", names[k],
+                        found.stream().map(e -> e.getId() + "@" + e.position()).toList(), vs[k].getId(), vs[k].getRemovalReason());
+                    if (found.isEmpty()) return;
+                    var v = found.getFirst();
+                    p.teleportTo(p.serverLevel(), v.getX(), v.getY() + 1, v.getZ(), v.getYRot(), 15);
+                    p.startRiding(v, true);
+                });
+            });
             then(30, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 15); });
-            then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_back"));
-            then(5, inWorld, () -> look(0, 15));
-            then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_FRONT));
+            then(5, inWorld, () -> { look(0, 15); logYaw(names[k]); });
+            then(15, inWorld, () -> shot("vs_" + names[k] + "_3p_back"));
+            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_FRONT); look(0, 15); logYaw(names[k]); });
             then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_front"));
-            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(110, 20); });
+            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(110, 20); logYaw(names[k]); });
             then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_side_head_turned_right"));
             then(5, inWorld, () -> { camera(CameraType.FIRST_PERSON); look(0, 55); });
             then(20, inWorld, () -> shot("vs_" + names[k] + "_fp_down"));
@@ -1929,13 +1944,9 @@ public final class ClientShots implements ClientModInitializer {
     }
 
     /** A suited client-side stand-in player in the driver's seat of a vehicle (positioned by the real passenger code). */
-    private static void seatStandIn(int vehicleId, int k) {
+    private static void seatStandIn(com.starhaven.vehicle.VehicleEntity v, int k) {
         var mc = Minecraft.getInstance();
         clearStandIns();
-        if (!(mc.level.getEntity(vehicleId) instanceof com.starhaven.vehicle.VehicleEntity v)) {
-            Starhaven.LOG.error("[clientshot] vehicle {} not on the client", vehicleId);
-            return;
-        }
         var r = new net.minecraft.client.player.RemotePlayer(mc.level,
             new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("starhaven-driver-" + k).getBytes()), "Driver" + k));
         r.setId(-4300 - k);
@@ -1950,6 +1961,25 @@ public final class ClientShots implements ClientModInitializer {
         STAND_INS.add(r);
         Starhaven.LOG.info("[clientshot] {} driver seated at {}", v.getType().toShortString(),
             String.format("%.3f,%.3f,%.3f", r.getX() - v.getX(), r.getY() - v.getY(), r.getZ() - v.getZ()));
+    }
+
+    /** The vehicle standing at (x, z) on this client, if it has arrived. */
+    private static com.starhaven.vehicle.VehicleEntity clientVehicle(double x, double z) {
+        var level = Minecraft.getInstance().level;
+        var found = level.getEntitiesOfClass(com.starhaven.vehicle.VehicleEntity.class,
+            new AABB(x - 1.5, level.getMinBuildHeight(), z - 1.5, x + 1.5, level.getMaxBuildHeight(), z + 1.5));
+        return found.isEmpty() ? null : found.getFirst();
+    }
+
+    /** The camera player's and its vehicle's yaw on the client and the vehicle's on the server (a shot's real facing). */
+    private static void logYaw(String what) {
+        var pl = Minecraft.getInstance().player;
+        var v = pl.getVehicle();
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        var sv = v == null ? null : server.overworld().getEntity(v.getId());
+        Starhaven.LOG.info("[clientshot] {}: player yaw {} head {}, vehicle {} yaw {} (server {}), seat offset {}", what,
+            pl.getYRot(), pl.getYHeadRot(), v == null ? null : v.getType().toShortString(), v == null ? null : v.getYRot(),
+            sv == null ? null : sv.getYRot(), v == null ? null : pl.position().subtract(v.position()));
     }
 
     private static void clearStandIns() {
