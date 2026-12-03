@@ -1,5 +1,44 @@
 # Testing
 
+## Stage 4 origin sites at negative coordinates — check of the Stage 5 fix, 2026-12-03
+This sandbox: 4 cores, no GPU. Branch `claude/determined-bohr-syrobj`.
+- **Finding.** The fix was already in place: `DestinationSites.SiteFeature.place` has checked the origin cell's site by
+  itself since the Halcyon follow-ups (8e30906, Stage 5), as `HalcyonSites` does. It had no test of its own. The rule
+  now lives in one method, `DestinationSites.siteIn(seed, kind, chunkX, chunkZ)`, which `place` calls; behaviour is
+  unchanged. `science/Sites` (Moon) and `mars/MarsSites` don't have the pattern: a cell's site never leaves its own cell.
+  `ElysianSites`, `ObsidianSites` and `NyxSites` already use the Halcyon form. `DeepSpaceSites` uses fixed plans with
+  bounding boxes, not cells.
+- **GameTests** (`./gradlew build runGametest`): **191/191 passed**, including the new
+  `stage4worldgametests.originsiteisbuiltwhereveritlies`. It covers 250 seeds × 8 destinations: the origin site is
+  chosen in its own chunk, and the sites of the 24 cells around it stay inside their cells and are still chosen in their
+  chunks. 2000 origin sites checked; **1510 lie at negative x or z**. The Stage 4 rule would have built **490 of 2000
+  (24.5 %)**.
+- **Real generation** (`./gradlew runSiteCheck`, new `SiteWorldCheck`, dev dedicated server, fresh world in
+  `build/sitecheck`, port 25642, seed 20261203, `max-tick-time=-1`): for each Stage 4 destination, the 5×5 chunks
+  around `siteOf(seed, kind, 0, 0)` were generated, and the site was searched for a data terminal of its own kind,
+  unlooted → **ALL PASSED, 11.2 s**. A `[sites] … placed at` line was logged for every origin site. 7 of the 8 lie at
+  negative x or z, and the Stage 4 rule would have built none of those 7:
+
+| world | origin site | Stage 4 rule | terminal found |
+|---|---|---|---|
+| mercury | −104, −72 | missed | −104, 85, −70 |
+| venus | −72, 104 | missed | −72, 75, 103 |
+| asteroid_belt | 136, −8 | missed | 132, 111, −10 (on the camp's own rock) |
+| jupiter_orbit | 168, −168 | missed | 168, 127, −172 |
+| europa | 104, −72 | missed | 101, −7, −72 (sea floor) |
+| saturn_orbit | 200, 120 | built | 199, 96, 120 |
+| titan | −120, −56 | missed | −122, 63, −51 |
+| enceladus | −88, 88 | missed | −85, 74, 86 |
+
+  The positions match an independent Python port of `siteOf` exactly.
+- **Observation (not changed).** When the origin site moves into a neighbouring cell, that cell's own site can lie close
+  to it. With this seed: Titan's cell (−1,−1) rig is at −136, −40, 22 blocks from the origin rig. Enceladus's cell
+  (−1,0) observatory is 36 blocks away, and Mercury's cell (−1,−1) bunker 45. Each terminal is a separate site with its
+  own discovery id, so nothing breaks; two wrecks just stand close together.
+- Not tested: worlds generated before the Stage 5 fix. Their already-generated origin chunks stay without a site
+  (features never re-run), as `DestinationSites` says. The production JAR on a separate server was not run for this
+  change (the rule is unchanged from 0.6.0).
+
 ## Stage 6 (0.6.0-stage6) — The Deep Space Update, release testing (6J), 2026-12-02
 Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb), no sound device; the other workstreams had finished, so the
 machine was quiet for the GameTests (load average about 1) and shared only with this round's own parallel runs (load
@@ -714,7 +753,8 @@ were building in parallel (load average 8–16 on 4 cores: 18.6–24.9 ms); on a
   methane seeps within 6 chunks of the origin, abyssal nodules, reefs and a trench vent; Aetheris 53 % empty columns
   between islands and nothing below y 0; Vulkar basalt with 7 % lava surface, obsidian shores and rhenium ore; the
   probe wreck nearest the origin found with its loot table in every dimension. This run found that the origin cell's
-  wreck was never generated when it lay at negative x/z (fixed; Stage 4's `DestinationSites` has the same pattern).
+  wreck was never generated when it lay at negative x/z (fixed; Stage 4's `DestinationSites` had the same pattern, fixed
+  in the Stage 5 follow-ups and checked by `runSiteCheck` on 2026-12-03).
 - Not tested: the production JAR on a separate Fabric server, a real client (no screenshots of the new skies or
   blocks yet — the sky contact sheet uses the Python mock of the renderer), travel to Halcyon (the interstellar route
   is the lead's work), music (each biome borrows an existing Starhaven track).
