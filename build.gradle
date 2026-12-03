@@ -136,6 +136,14 @@ loom {
             runDir 'build/orecheck'
             source sourceSets.gametest
         }
+        // Stage 4 sites: the abandoned site near the origin of each Stage 4 destination generated for real (fresh world, port 25642)
+        siteCheck {
+            server()
+            name 'Stage 4 site check (fresh world in build/sitecheck)'
+            vmArg '-Dstarhaven.sitecheck=true'
+            runDir 'build/sitecheck'
+            source sourceSets.gametest
+        }
         // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)
         elysianCheck {
             server()

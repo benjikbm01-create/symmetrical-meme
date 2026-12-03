@@ -37,6 +37,7 @@
       "com.starhaven.test.HalcyonWorldCheck",
       "com.starhaven.test.HalcyonCreatureCheck",
       "com.starhaven.test.OreWorldCheck",
+      "com.starhaven.test.SiteWorldCheck",
       "com.starhaven.test.ElysianWorldCheck",
       "com.starhaven.test.ObsidianWorldCheck",
       "com.starhaven.test.NyxWorldCheck",

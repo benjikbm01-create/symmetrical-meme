@@ -165,4 +165,41 @@ public final class Stage4WorldGameTests implements FabricGameTest {
         }
         h.succeed();
     }
+
+    /**
+     * The site near the origin is built wherever it lies, also at negative x or z (inside a neighbouring cell's area),
+     * and every other cell's site is still built in its own chunk. Over 250 seeds × 8 destinations, against the Stage 4
+     * rule (only the chunk's own cell looked up), which built the origin site only in the +x/+z quarter.
+     */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void originSiteIsBuiltWhereverItLies(GameTestHelper h) {
+        int total = 0, negative = 0, oldRuleBuilt = 0;
+        for (SiteKind kind : new SiteKind[]{SiteKind.HELIOS, SiteKind.VENERA, SiteKind.PROSPECTOR, SiteKind.MAGNETOSPHERE, SiteKind.ABYSSAL,
+                SiteKind.RING_BUOY, SiteKind.METHANE_RIG, SiteKind.PLUME}) {
+            int cell = DestinationSites.cell(kind);
+            for (long seed = 0; seed < 250; seed++) {
+                long sd = seed * 0x9E3779B97F4A7C15L + 20261203L;
+                var origin = DestinationSites.siteOf(sd, kind, 0, 0);
+                int ocx = Math.floorDiv(origin.x(), 16), ocz = Math.floorDiv(origin.z(), 16);
+                total++;
+                if (origin.x() < 0 || origin.z() < 0) negative++;
+                check(origin.equals(DestinationSites.siteIn(sd, kind, ocx, ocz)),
+                    kind + " seed " + sd + ": the origin site at " + origin.x() + ", " + origin.z() + " is built in its chunk");
+                if (origin.equals(DestinationSites.siteOf(sd, kind, Math.floorDiv(origin.x(), cell), Math.floorDiv(origin.z(), cell)))) oldRuleBuilt++;
+                // the cells around: each one's own site is built in its chunk, unless the origin site took that very chunk
+                for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) {
+                    if (cx == 0 && cz == 0) continue;
+                    var s = DestinationSites.siteOf(sd, kind, cx, cz);
+                    check(Math.floorDiv(s.x(), cell) == cx && Math.floorDiv(s.z(), cell) == cz, kind + " cell " + cx + "," + cz + ": its site stays inside it");
+                    int scx = Math.floorDiv(s.x(), 16), scz = Math.floorDiv(s.z(), 16);
+                    if (scx == ocx && scz == ocz) continue;
+                    check(s.equals(DestinationSites.siteIn(sd, kind, scx, scz)), kind + " seed " + sd + ": cell " + cx + "," + cz + "'s site is built");
+                }
+            }
+        }
+        Starhaven.LOG.info("[sites-test] origin sites: {} checked, {} at negative x or z (all built); the Stage 4 rule would have built {}",
+            total, negative, oldRuleBuilt);
+        check(negative > total / 2, "most origin sites lie at negative x or z, so this test means something: " + negative + "/" + total);
+        h.succeed();
+    }
 }

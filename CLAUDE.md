@@ -25,6 +25,7 @@ The previous project (Starbound Frontier, an Ad Astra addon) was abandoned; it i
 ./gradlew runHalcyonCheck       # Halcyon worlds generated on a dev server, counted (fresh world, build/halcyoncheck)
 ./gradlew runCreatureCheck      # natural wildlife spawning on a dev server (fresh world, build/creaturecheck)
 ./gradlew runOreCheck           # vanilla-resource ores generated on every world, counted (fresh world, build/orecheck)
+./gradlew runSiteCheck          # Stage 4: each destination's origin site generated for real, terminal found (fresh world, build/sitecheck)
 ./gradlew runElysianCheck       # Stage 6E: Elysian worlds generated + wildlife spawned, counted (fresh world, build/elysiancheck)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runElysianShots  # Elysian screenshots (copy build/elysiancheck/world to
                                 # build/elysianshots/saves/elysian, marker file build/elysianshots/elysian-shots)
