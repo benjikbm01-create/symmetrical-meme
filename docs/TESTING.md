@@ -1678,3 +1678,12 @@ Sandbox: 4 cores and 15 GB shared with other workstreams (load 10-27 during the 
   survey or 15-minute observation in real time (progress skipped in GameTests); the tidal zone on a craft in local flight
   (GameTest on a player only); audio (no audio device; the keyword hooks select the Stage 6 sets by dimension id);
   multiplayer crews sharing the discoveries (uses the existing research pooling).
+
+## Showcase screenshots (2026-12-02/03)
+Real dev client under Xvfb at 1920×1080 (`runShowcaseShots`, `ShowcaseShots` command script), no shaders, Fancy
+graphics, render distance 12; each camera move waited for every chunk within 10 chunks, all sections compiled and
+60+ ticks of light settling. About 230 candidates shot across four world copies (Odyssey world, elysiancheck,
+obsidiancheck, nyxcheck); the ten chosen are in `docs/screenshots/showcase/` with what was staged (README there).
+Observed for real along the way: the Odyssey's bridge departures Elysian orbit → Earth orbit → lunar orbit → Saturn
+orbit → Elysian orbit (crossings fast-forwarded by the harness); a departure while the captain stood outside the hull
+and one to Saturn without the Deep-Space Drive were correctly refused. Not tried: shader alternates (Sodium/Iris).
