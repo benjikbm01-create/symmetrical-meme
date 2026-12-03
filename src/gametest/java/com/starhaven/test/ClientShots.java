@@ -91,6 +91,7 @@ public final class ClientShots implements ClientModInitializer {
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("earth-sky-shots"))) planEarthSky();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("halcyon-shots"))) planHalcyonShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("kestrel-shots"))) planKestrelShots();
+        else if (java.nio.file.Files.exists(java.nio.file.Path.of("vehicle-seat-shots"))) planVehicleSeatShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("transit-shots"))) planTransitShots();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("dock-landing"))) planDockLanding();
         else if (java.nio.file.Files.exists(java.nio.file.Path.of("stage5-screens"))) planStage5Screens();
@@ -1835,6 +1836,129 @@ public final class ClientShots implements ClientModInitializer {
         then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(70, 15); });
         then(20, inWorld, () -> shot("kc_kestrel_transit_passenger_3p"));
         then(10, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /**
+     * Planetary vehicle cockpits (marker {@code vehicle-seat-shots}): a rover, an exosuit and a submersible on a flat pad,
+     * each with a suited driver in the seat, seen from outside (the driver a client-side stand-in placed by the real
+     * passenger code), then the camera player driving each one in third person (back and front) and first person
+     * (looking down at the hands and knees). Confirms the whole-body seat check (check_occupants) in the real renderer.
+     * Runs on any world (it builds its own pad at 7000, 7000).
+     */
+    private void planVehicleSeatShots() {
+        BooleanSupplier inWorld = () -> Minecraft.getInstance().player != null && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().getSingleplayerServer() != null;
+        int X = 7000, Z = 7000;
+        int[] y0 = new int[1];
+        String[] names = {"rover", "exosuit", "submersible"};
+        double[] xs = {0.5, 10.5, 21.5};
+        double[] seatUp = {com.starhaven.vehicle.VehicleSeats.ROVER_UP, com.starhaven.vehicle.VehicleSeats.EXOSUIT_UP,
+            com.starhaven.vehicle.VehicleSeats.SUBMARINE_UP};
+        double[] seatFwd = {com.starhaven.vehicle.VehicleSeats.ROVER_FORWARD, com.starhaven.vehicle.VehicleSeats.EXOSUIT_FORWARD,
+            com.starhaven.vehicle.VehicleSeats.SUBMARINE_FORWARD};
+        com.starhaven.vehicle.VehicleEntity[] vs = new com.starhaven.vehicle.VehicleEntity[3];
+        then(60, inWorld, () -> onServer(p -> {
+            ServerLevel l = p.server.overworld();
+            l.setDayTime(5000);
+            l.setWeatherParameters(20000, 0, false, false);
+            for (int cx = -2; cx <= 3; cx++) for (int cz = -2; cz <= 2; cz++) l.getChunk((X >> 4) + cx, (Z >> 4) + cz);
+            y0[0] = l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, X, Z) + 1;
+            for (int dx = -12; dx <= 34; dx++) for (int dz = -12; dz <= 14; dz++) {
+                var floor = Math.floorMod(dx + dz, 7) == 0 ? net.minecraft.world.level.block.Blocks.POLISHED_ANDESITE
+                    : net.minecraft.world.level.block.Blocks.SMOOTH_STONE;
+                l.setBlock(new BlockPos(X + dx, y0[0] - 1, Z + dz), floor.defaultBlockState(), 2);
+                for (int dy = 0; dy < 20; dy++) l.setBlock(new BlockPos(X + dx, y0[0] + dy, Z + dz), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            }
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.getAbilities().invulnerable = true;
+            p.onUpdateAbilities();
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+            var types = List.of(com.starhaven.registry.ModEntities.ROVER, com.starhaven.registry.ModEntities.EXOSUIT,
+                com.starhaven.registry.ModEntities.SUBMERSIBLE);
+            for (int i = 0; i < 3; i++) {
+                com.starhaven.vehicle.VehicleEntity v = types.get(i).create(l);
+                v.moveTo(X + xs[i], y0[0], Z + 0.5, 0, 0);
+                l.addFreshEntity(v);
+                v.setEnergy(v.capacity() / 2);
+                vs[i] = v;
+            }
+            target = new int[]{X + 10, Z + 1};
+            targetDim = Level.OVERWORLD;
+            p.teleportTo(l, X + 10.5, y0[0] + 3, Z + 6.5, 180, 15);
+        }));
+        then(80, () -> arrived() && chunksAround(), () -> { gui(false); camera(CameraType.FIRST_PERSON); });
+        for (int i = 0; i < 3; i++) {
+            int k = i;
+            double cx = X + xs[k], cz = Z + 0.5, up = seatUp[k], fw = seatFwd[k];
+            // a stand-in driver, seen from outside (the camera flies around the vehicle; nose +z, port side +x)
+            then(10, inWorld, () -> seatStandIn(vs[k].getId(), k));
+            then(20, inWorld, ClientShots::logCrew);
+            double[][] views = {{4.6, 1.5, 0.4}, {3.2, 2.8, 4.6}, {-3.6, 2.4, 3.8}, {-4.4, 1.6, -1.0}, {0.6, 5.0, 1.0}};
+            String[] vn = {"port_side", "front_quarter_high", "starboard_front_quarter", "starboard_aft", "above"};
+            for (int j = 0; j < views.length; j++) {
+                double[] v = views[j];
+                String n = vn[j];
+                then(5, inWorld, () -> onServer(p -> viewFrom(p, cx + v[0], y0[0] + up + v[1], cz + fw + v[2],
+                    cx, y0[0] + up + 0.5, cz + fw)));
+                then(25, inWorld, () -> shot("vs_" + names[k] + "_driver_" + n));
+            }
+            // the camera player drives: third person back and front, first person down at the hands and knees
+            then(5, inWorld, () -> { clearStandIns(); onServer(p -> p.startRiding(vs[k], true)); });
+            then(30, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(0, 15); });
+            then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_back"));
+            then(5, inWorld, () -> look(0, 15));
+            then(5, inWorld, () -> camera(CameraType.THIRD_PERSON_FRONT));
+            then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_front"));
+            then(5, inWorld, () -> { camera(CameraType.THIRD_PERSON_BACK); look(110, 20); });
+            then(20, inWorld, () -> shot("vs_" + names[k] + "_3p_side_head_turned_right"));
+            then(5, inWorld, () -> { camera(CameraType.FIRST_PERSON); look(0, 55); });
+            then(20, inWorld, () -> shot("vs_" + names[k] + "_fp_down"));
+            then(5, inWorld, () -> look(0, 6));
+            then(15, inWorld, () -> shot("vs_" + names[k] + "_fp_forward"));
+            then(5, inWorld, () -> onServer(p -> {
+                p.stopRiding();
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            }));
+        }
+        then(10, inWorld, () -> Minecraft.getInstance().stop());
+    }
+
+    /** A suited client-side stand-in player in the driver's seat of a vehicle (positioned by the real passenger code). */
+    private static void seatStandIn(int vehicleId, int k) {
+        var mc = Minecraft.getInstance();
+        clearStandIns();
+        if (!(mc.level.getEntity(vehicleId) instanceof com.starhaven.vehicle.VehicleEntity v)) {
+            Starhaven.LOG.error("[clientshot] vehicle {} not on the client", vehicleId);
+            return;
+        }
+        var r = new net.minecraft.client.player.RemotePlayer(mc.level,
+            new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(("starhaven-driver-" + k).getBytes()), "Driver" + k));
+        r.setId(-4300 - k);
+        r.moveTo(v.getX(), v.getY(), v.getZ(), v.getYRot(), 0);
+        r.setYHeadRot(v.getYRot() + 10);
+        r.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+        r.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+        r.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+        r.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+        mc.level.addEntity(r);
+        r.startRiding(v, true);
+        STAND_INS.add(r);
+        Starhaven.LOG.info("[clientshot] {} driver seated at {}", v.getType().toShortString(),
+            String.format("%.3f,%.3f,%.3f", r.getX() - v.getX(), r.getY() - v.getY(), r.getZ() - v.getZ()));
+    }
+
+    private static void clearStandIns() {
+        var mc = Minecraft.getInstance();
+        for (var r : STAND_INS) {
+            r.stopRiding();
+            mc.level.removeEntity(r.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        }
+        STAND_INS.clear();
     }
 
     /** Stage 5: riding a Skylark through the transit lane (the ship must be visible around you). */

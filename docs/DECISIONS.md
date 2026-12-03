@@ -403,3 +403,14 @@ The 0.6.0 shader ZIP was packed before the Elysian, Obsidian, Nyx and deep-space
 dimensions fell back to the Overworld profile (Overworld haze and light in vacuum). The packager's lint (every Starhaven
 dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
 light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).
+
+## 72. The planetary vehicles' drivers are body-checked like the spacecraft crews
+The 0.5.1 whole-body seat check (`check_occupants`) ran report-only on the rover, exosuit and submersible: their drivers'
+hands sat in the dash screens and side consoles and their knees in the consoles (up to 2.3 texels). It is now enforced
+for them too, and the cockpits were adjusted rather than the seats moved (the seat positions, `VehicleSeats` and every
+first-person eye stay exactly where players know them): the low side console the spacecraft got in 0.5.1, the tilted
+displays stood 3 texels further forward on the dashboard, and a narrower console in the narrow cabs (3 texels in the
+rover, 2 in the exosuit). The submersible's own seat is tagged as the driver's; its console and O2 bottles are 4 texels
+tall (were 5 and 6, under the resting hands), its console 2 wide, and its chin 1 texel shorter so the toes clear it.
+`build_cockpit`'s new `screen_inset` / `console_width` default to the old values, so the spacecraft models are
+byte-for-byte unchanged. Model-only change: no ids, entity sizes or saved data change, so no migration.

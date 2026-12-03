@@ -589,15 +589,17 @@ def seat_boxes(s, prefix, seat, floor_y, occ):
 
 
 def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash, windshield_top_z, roof_front,
-                  aft_fairing=None, console=True, door=None, low_console=False):
+                  aft_fairing=None, console=True, door=None, low_console=False, screen_inset=0, console_width=4):
     """A hollow cockpit the pilot really sits in (shared by every crewed vehicle; see check_cockpit).
 
     Opaque: floor slab, walls below the sill, the lower front wall, a rear bulkhead, the roof, the seat and the
     dashboard. Glass (translucent 'glass' group): the sloped windshield and the side windows from the sill to the roof.
     ``seat`` is the seat surface under the pilot's hips (ship space); the eye ends up EYE_ABOVE_SEAT above it.
     ``door`` = (half width, height) opens a doorway in the rear bulkhead (a cabin behind the cockpit).
-    ``low_console`` puts the side console's top two texels over the seat, under the resting hand (the spacecraft,
-    0.5.1); the planetary vehicles keep their 7-texel console."""
+    ``low_console`` puts the side console's top two texels over the seat, under the resting hand (every cockpit,
+    spacecraft and planetary vehicles). ``screen_inset`` stands the tilted displays that many texels forward of the dashboard's back edge and
+    ``console_width`` narrows the side console, for the short, narrow cabs of the planetary vehicles (check_occupants:
+    the seated driver's hands and knees stay clear of both)."""
     H = 'hull'
     f0, f1 = floor
     r0, r1 = roof
@@ -628,11 +630,11 @@ def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash,
     # dashboard across the nose, its top at the sill, with a tilted display panel facing the pilot
     dz0, dz1, dyb = dash
     s.box(H, 'dashboard', (-inner, dyb, dz0), (2 * inner, sill - dyb, dz1 - dz0), 'dash')
-    s.box(H, 'dash_screens', (-(inner - 2), 0, -1), (2 * (inner - 2), 5, 1), 'screen', pivot=(0, sill, dz1),
+    s.box(H, 'dash_screens', (-(inner - 2), 0, -1), (2 * (inner - 2), 5, 1), 'screen', pivot=(0, sill, dz1 - screen_inset),
           rot=(35, 0, 0))
     if console:
         # side console at the pilot's right hand (starboard = -x): throttle and navigation keys
-        s.box(H, 'side_console', (-inner, f1, sz - 7), (4, sy + 2 - f1 if low_console else 7, 9), 'console')
+        s.box(H, 'side_console', (-inner, f1, sz - 7), (console_width, sy + 2 - f1 if low_console else 7, 9), 'console')
     # windshield: one sloped pane from the front wall to the roof, thin frame posts at its edges
     d = windshield_top_z - (z_front + 1)
     h = r0 - sill

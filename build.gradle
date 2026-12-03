@@ -332,6 +332,17 @@ loom {
             runDir 'build/kestrelshots'
             source sourceSets.gametest
         }
+        // Planetary vehicle cockpits: a seated driver in the rover, exosuit and submersible (own run dir
+        // build/vehicleseatshots with a "vehicle-seat-shots" marker and any world as saves/vehicles; the plan builds its pad).
+        vehicleSeatShots {
+            client()
+            name 'Vehicle seat screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'vehicles', '--width', '1280', '--height', '720'
+            runDir 'build/vehicleseatshots'
+            source sourceSets.gametest
+        }
     }
 }
 

@@ -12,7 +12,8 @@ and src/main/java/com/starhaven/vehicle/VehicleSeats.java, and renders previews 
 (the submarine's sheet adds six perspective views from the pilot's eye, render_fp).
 Outputs: textures/entity/rover.png, rover_lights.png, exosuit.png, exosuit_lights.png, submarine.png,
 submarine_lights.png (lights = emissive pass for RenderType.eyes, transparent elsewhere). The rover and exosuit
-cockpits are built with build_cockpit, the submarine's glass bubble with build_bubble; all must pass check_cockpit.
+cockpits are built with build_cockpit, the submarine's glass bubble with build_bubble; all must pass check_cockpit
+and gst.check_occupants (the seated driver's head, torso, arms and legs clear of everything but their own seat).
 
 PART HIERARCHY AND ANIMATION AXES (Java model space: x = left, -y = up, -z = forward; angles are ModelPart radians;
 the renderer should call resetPose() on every part each frame and ADD its animation to the generated rest pose)
@@ -564,7 +565,8 @@ def build_rover():
     B = 'body'
     # --- cab: hollow pressurised cockpit; the seated eye at y 26.3 is 8 texels over the sill
     build_cockpit(s, floor=(5, 8), sill=18, roof=(33, 35), half=11, wall=2, z_front=-30, z_back=-6,
-                  seat=(0, 10, -14), dash=(-28, -23, 14), windshield_top_z=-23, roof_front=-25)
+                  seat=(0, 10, -14), dash=(-28, -23, 14), windshield_top_z=-23, roof_front=-25, low_console=True,
+                  screen_inset=3, console_width=3)
     CABINS['rover'] = dict(sill=18, hatch_top=29, lamp_y=24)
     for side in (1, -1):
         s.box(B, 'c_pillar', (9 if side > 0 else -11, 18, -7), (2, 15, 1), 'hull')
@@ -833,7 +835,8 @@ def build_exosuit():
     T = 'torso'
     # --- pod: hollow cockpit; eye at y 34.3, seven texels above the sill, a raked canopy in front
     build_cockpit(s, floor=(13, 16), sill=27, roof=(41, 43), half=10, wall=2, z_front=-16, z_back=5,
-                  seat=(0, 18, -1), dash=(-14, -9, 24), windshield_top_z=-9, roof_front=-10)
+                  seat=(0, 18, -1), dash=(-14, -9, 24), windshield_top_z=-9, roof_front=-10, low_console=True,
+                  screen_inset=3, console_width=2)
     CABINS['exosuit'] = dict(sill=27, hatch_top=37, lamp_y=31)
     for side in (1, -1):
         s.box(T, 'c_pillar', (8 if side > 0 else -10, 27, 4), (2, 14, 1), 'hull')
@@ -1006,22 +1009,25 @@ def build_submarine():
     CABINS['submarine'] = SUB_CABIN
     build_bubble(s)
     # --- cabin shell under the bubble: floor slab, low side walls up to the sill, chin, rear bulkhead
-    s.box(B, 'cabin_floor', (-SUB_X, 2, -31), (2 * SUB_X, f1 - 2, 17), 'cabin', ext='belly')
+    # (the chin's back face at z -32 leaves the seated pilot's toes, which reach z -31.4, half a texel of room)
+    s.box(B, 'cabin_floor', (-SUB_X, 2, -32), (2 * SUB_X, f1 - 2, 18), 'cabin', ext='belly')
     for side in (1, -1):
-        s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -31), (2, SUB_SILL - f1, 16), 'cabin', ext='hull')
-    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 6), 'cabin', ext='nose')
+        s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -32), (2, SUB_SILL - f1, 17), 'cabin', ext='hull')
+    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 5), 'cabin', ext='nose')
     s.box(B, 'bulkhead', (-SUB_X, f1, SUB_BACK - 1), (2 * SUB_X, SUB_SILL - f1, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-10, SUB_SILL, SUB_BACK - 1), (20, 16, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-7.5, 25, SUB_BACK - 1), (15, 2, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-5.5, 27, SUB_BACK - 1), (11, 2, 1), 'cabin', ext='hull')
     # --- cockpit furniture: seat, low dashboard on the chin with tilted displays, side consoles
-    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat')
-    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat')
-    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat')
-    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 4), 'dash')
-    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -31), rot=(35, 0, 0))
-    s.box(B, 'side_console', (-9, f1, sz - 8), (3, 5, 8), 'console')
-    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 6, 5), 'o2rack')
+    # (occ=0: the pilot's own seat, the only boxes the seated body may touch; see gst.check_occupants)
+    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat', occ=0)
+    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat', occ=0)
+    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat', occ=0)
+    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 3), 'dash')
+    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -32), rot=(35, 0, 0))
+    # console and O2 rack stay under the resting hands (top 2 texels over the seat) and outside the splayed knees
+    s.box(B, 'side_console', (-9, f1, sz - 8), (2, 4, 8), 'console')
+    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 4, 5), 'o2rack')
     # --- hull: a white teardrop behind the collar (narrower than the ring), stepped down toward the tail
     s.box(B, 'hull', (-10, 5, -13), (20, 19, 27), 'hull')
     s.box(B, 'hull_low', (-9, 2, SUB_BACK), (18, 3, 28), 'belly')
@@ -1363,11 +1369,14 @@ def with_rot(part, d):
 gst.HIDDEN_COPLANAR.update({('pillar', 'shoulder'), ('pillar_2', 'shoulder_2')})
 # Submarine: the collar ring is five overlapping white boxes of one colour (top bar, side bars, chamfer bars), so their
 # shared front/back planes cannot show; the bulkhead's top corners and the bubble's chamfer panes meet at z -14, where
-# both faces look into the collar; the dashboard and the cheek panes both stand on the chin (bottom faces hidden).
+# both faces look into the collar; the dashboard and the cheek panes both stand on the chin (bottom faces hidden); the
+# sample arm's shoulder drum and the starboard cabin wall both rest on the cabin floor slab at y 4 (x -11..-10.5,
+# z -32..-31.5), so their downward faces lie on its top.
 gst.HIDDEN_COPLANAR.update({(a, b) for a in ('collar', 'collar_2', 'collar_4') for b in ('collar_3', 'collar_5')} |
                            {(a, b) for a in ('bulkhead_2', 'bulkhead_3', 'bulkhead_4')
                             for b in ('bubble_shoulder', 'bubble_shoulder_2')} |
-                           {('dashboard', 'bubble_cheek'), ('dashboard', 'bubble_cheek_2')})
+                           {('dashboard', 'bubble_cheek'), ('dashboard', 'bubble_cheek_2'),
+                            ('cabin_wall_2', 'arm_shoulder')})
 
 
 def visible_warnings(v):
@@ -1881,8 +1890,8 @@ def main():
         out = preview(v, tex, emiss, POSES[v.key])
         print(f'{v.key}: {len(v.cubes())} boxes, atlas {v.tex_w}x{v.tex_h}, preview {os.path.relpath(out, ROOT)}')
         print(f'  {check_cockpit(v)}')
-        # the seated driver's whole body (0.5.1): reported, not yet enforced for the planetary vehicles
-        print(f'  {gst.check_occupants(v, strict=False)}')
+        # the seated driver's whole body: head, torso, arms and legs clear of everything but their own seat (enforced)
+        print(f'  {gst.check_occupants(v)}')
         for w in visible_warnings(v):
             print(f'  z-fight: {w}')
     for v, _ in built:
