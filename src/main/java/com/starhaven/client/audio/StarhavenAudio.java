@@ -12,8 +12,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Client audio entry point (registered from {@code StarhavenClient}): one tick in a fixed order (mixer, breathing,
- * oxygen cues, craft, ambience, music), clean stops on dimension change, death and leaving the world, the PDA's
+ * Client audio entry point (registered from {@code StarhavenClient}): one tick in a fixed order (mixer, oxygen cues,
+ * craft, ambience, music), clean stops on dimension change, death and leaving the world, the PDA's
  * "Audio" button and the navigation computer's beeps. Everything here is client-only; common code never sees it.
  */
 public final class StarhavenAudio {
@@ -79,7 +79,6 @@ public final class StarhavenAudio {
         }
         if (!dead) {
             if (settle == 0) {
-                BreathingSounds.tick(mc);
                 OxygenCues.tick(mc);
                 Ambience.tick(mc);
                 OdysseyAcoustics.tick(mc);
@@ -90,9 +89,12 @@ public final class StarhavenAudio {
         MusicDirector.tick(mc);
     }
 
-    /** Breathing, oxygen loops, craft and ambience stop at once (music has its own rules). */
+    /**
+     * Oxygen loops, craft and ambience stop at once (music has its own rules). Stage 7: so do any breathing sounds an
+     * older version may have left playing (breathing was removed; see {@link RetiredSounds}).
+     */
     public static void stopWorldSounds() {
-        BreathingSounds.stop();
+        RetiredSounds.stopAll();
         OxygenCues.stopAll();
         VehicleSounds.stopAll();
         Ambience.stopAll();

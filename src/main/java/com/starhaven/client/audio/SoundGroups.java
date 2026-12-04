@@ -27,8 +27,8 @@ public final class SoundGroups {
 
     static AudioSettings.Group classify(String p) {
         if (p.startsWith("music.")) return AudioSettings.Group.MUSIC;
-        if (p.startsWith("breath.") || p.equals("oxygen.suit_pressurise") || p.equals("oxygen.refill")
-            || p.equals("ambient.suit") || p.equals("ambient.suit_detail")) return AudioSettings.Group.BREATHING;
+        if (p.equals("oxygen.suit_pressurise") || p.equals("oxygen.refill")
+            || p.equals("ambient.suit") || p.equals("ambient.suit_detail")) return AudioSettings.Group.SUIT;
         if (p.equals("oxygen_low") || p.equals("oxygen_critical") || p.equals("oxygen.reserve") || p.equals("oxygen.tank_depleted")
             || p.equals("oxygen.escape") || p.equals("oxygen.hiss_leak") || p.equals("ship.fuel_warning")
             || p.equals("storm.warning")) return AudioSettings.Group.WARNINGS;
@@ -53,13 +53,13 @@ public final class SoundGroups {
 
     /**
      * Sounds vacuum never muffles: music, non-positional and listener-relative sounds (UI, the helmet), and Starhaven's
-     * breathing, suit and warning sounds.
+     * suit and warning sounds.
      */
     public static boolean protectedFromVacuum(SoundInstance s) {
         SoundSource src = s.getSource();
         if (src == SoundSource.MUSIC || src == SoundSource.MASTER || src == SoundSource.VOICE || src == SoundSource.RECORDS) return true;
         if (s.isRelative() || s.getAttenuation() == SoundInstance.Attenuation.NONE) return true;
         AudioSettings.Group g = of(s.getLocation());
-        return g == AudioSettings.Group.BREATHING || g == AudioSettings.Group.WARNINGS || g == AudioSettings.Group.MUSIC;
+        return g == AudioSettings.Group.SUIT || g == AudioSettings.Group.WARNINGS || g == AudioSettings.Group.MUSIC;
     }
 }

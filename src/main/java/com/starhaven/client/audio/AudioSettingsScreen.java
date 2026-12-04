@@ -33,7 +33,7 @@ public class AudioSettingsScreen extends Screen {
         this.parent = parent;
         this.rows = List.of(
             slider("music", AudioSettings.Group.MUSIC),
-            slider("breathing", AudioSettings.Group.BREATHING),
+            slider("suit", AudioSettings.Group.SUIT),
             slider("ambience", AudioSettings.Group.AMBIENCE),
             slider("machinery", AudioSettings.Group.MACHINERY),
             slider("vehicles", AudioSettings.Group.VEHICLES),

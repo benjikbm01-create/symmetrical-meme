@@ -80,7 +80,8 @@ public class ExosuitEntity extends VehicleEntity {
         boostTicks = 3;
         fallDistance = 0;
         if (driver() != null) driver().fallDistance = 0;
-        if (tickCount % 6 == 0) level().playSound(null, blockPosition(), ModSounds.EXOSUIT_JETS, SoundSource.NEUTRAL, 0.5f, 1.0f);
+        // Stage 7 mix: once a second (a 1.5 s take every 6 ticks stacked five copies, +7 dB over the music)
+        if (tickCount % 20 == 0) level().playSound(null, blockPosition(), ModSounds.EXOSUIT_JETS, SoundSource.NEUTRAL, 0.45f, 1.0f);
     }
 
     public boolean boosting() {

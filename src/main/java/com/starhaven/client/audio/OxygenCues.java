@@ -45,13 +45,19 @@ public final class OxygenCues {
 
     private OxygenCues() {}
 
+    /** Whether the helmet is sealed: the full suit on, with no breathable air around you. */
+    static boolean sealed(LocalPlayer p) {
+        return p != null && p.isAlive() && !p.isSpectator() && ClientState.air == Breathing.Air.VACUUM
+            && Oxygen.wearsFullSuit(p);
+    }
+
     public static void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
         if (p == null || mc.level == null || !p.isAlive()) return;
         long now = mc.level.getGameTime();
         ticks++;
         Breathing.Air air = ClientState.air;
-        boolean sealed = BreathingSounds.sealed(p);
+        boolean sealed = sealed(p);
         if (sealed && !lastSealed && lastAir != Breathing.Air.VACUUM && now - pressuriseAt > 100) {
             pressuriseAt = now;
             Sfx.play(Sfx.head(ModSounds.OXYGEN_SUIT_PRESSURISE, SoundSource.PLAYERS, 0.7f, 1f));

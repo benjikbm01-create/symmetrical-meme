@@ -1018,12 +1018,9 @@ def sfx_cr_large_death(r, k):
 # event -> (file stem under sounds/sfx, builder(r, variant), level dB, seamless loop, subtitle or None, takes, range)
 # range: attenuation distance in blocks for positional sounds (None = the default 16).
 SFX5 = {
-    # breathing (non-positional; no subtitles except the gasp, which tells you something)
-    'breath.inhale': ('breath/inhale', sfx_inhale, -8.0, False, None, 6, None),
-    'breath.exhale': ('breath/exhale', sfx_exhale, -8.0, False, None, 6, None),
-    'breath.inhale_heavy': ('breath/inhale_heavy', sfx_inhale_heavy, -5.0, False, None, 4, None),
-    'breath.exhale_heavy': ('breath/exhale_heavy', sfx_exhale_heavy, -5.0, False, None, 4, None),
-    'breath.gasp': ('breath/gasp', sfx_gasp, -3.0, False, 'You gasp for air', 4, None),
+    # Stage 7: the helmet breathing (breath.inhale, .exhale, .inhale_heavy, .exhale_heavy, .gasp) was removed at
+    # players' request. The events stay registered (ids are permanent) and point at one silent file (RETIRED5 below);
+    # the client never plays them. Their builders above are kept only as a record of what Stage 5 shipped.
     # oxygen
     'oxygen.tank_depleted': ('oxygen/tank_depleted', sfx_tank_depleted, -3.0, False, 'Oxygen tank empty', 1, None),
     'oxygen.suit_pressurise': ('oxygen/suit_pressurise', sfx_suit_pressurise, -4.0, False, 'Suit pressurises', 1, None),
@@ -1091,6 +1088,15 @@ SFX5 = {
 }
 
 
+# Retired events: registered for ever, never played (client veto: RetiredSounds), one tiny silent file for all.
+RETIRED5 = ['breath.inhale', 'breath.exhale', 'breath.inhale_heavy', 'breath.exhale_heavy', 'breath.gasp']
+SILENCE = 'retired/silence'
+
+
+def write_silence():
+    encode(np.zeros(ns(0.05)), os.path.join(SOUNDS, 'sfx', SILENCE + '.ogg'), ga.SFX_QUALITY)
+
+
 def sfx_files(event):
     stem, _fn, _lv, _loop, _sub, count, _rng = SFX5[event]
     return [stem] if count == 1 else [f'{stem}_{k}' for k in range(1, count + 1)]
@@ -1137,6 +1143,8 @@ def write_sounds_json():
         if sub:
             spec = {'subtitle': f'subtitles.starhaven.{event}', 'sounds': sounds}
         data[event] = spec
+    for event in RETIRED5:
+        data[event] = {'sounds': [{'name': f'starhaven:sfx/{SILENCE}'}]}
     mus = music_module()
     for event, tracks in mus.MUSIC_EVENTS5.items():
         data[event] = {'sounds': [{'name': f'starhaven:music/{t}', 'stream': True} for t in tracks]}
@@ -1178,7 +1186,7 @@ def verify():
     mus = music_module()
     with open(os.path.join(ASSETS, 'sounds.json')) as fh:
         events = json.load(fh)
-    wanted = list(SFX5) + list(mus.MUSIC_EVENTS5) + [f'music.track.{t}' for t in mus.all_tracks()]
+    wanted = list(SFX5) + RETIRED5 + list(mus.MUSIC_EVENTS5) + [f'music.track.{t}' for t in mus.all_tracks()]
     missing = [e for e in wanted if e not in events]
     if missing:
         print('MISSING EVENTS', missing)
@@ -1188,6 +1196,11 @@ def verify():
             if not os.path.isfile(os.path.join(SOUNDS, 'sfx', f + '.ogg')):
                 print('MISSING FILE', f)
                 ok = False
+    for event in RETIRED5:
+        names = [s['name'] for s in events.get(event, {}).get('sounds', [])]
+        if names != [f'starhaven:sfx/{SILENCE}'] or 'subtitle' in events.get(event, {}):
+            print('RETIRED EVENT NOT SILENT', event, names)
+            ok = False
     with open(SUBTITLES_JSON) as fh:
         subs = json.load(fh)
     lang = json.load(open(os.path.join(ASSETS, 'lang', 'en_us.json')))
@@ -1258,6 +1271,7 @@ def main():
         with Pool(a.jobs) as pool:
             for name, secs in pool.imap_unordered(build, jobs):
                 print(f'  wrote {name} ({secs:.1f} s)', flush=True)
+        write_silence()
         write_sounds_json()
         write_subtitles()
         write_java_tracks()
