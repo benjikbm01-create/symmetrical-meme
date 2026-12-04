@@ -323,6 +323,17 @@ loom {
         }
         // 0.5.1: Kestrel and Condor cabin screenshots, every seat filled (own run dir build/kestrelshots with a
         // "kestrel-shots" marker and any world as saves/kestrel; the plan builds its own pad). Heap capped for small machines.
+        // Stage 7A: vehicle seats and cameras (own run dir build/vehicleshots with a "vehicle-shots" marker and any
+        // world as saves/vehicles; the plan builds its own test ground at 7000, 7000 and really drives each vehicle)
+        vehicleShots {
+            client()
+            name 'Vehicle seat screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'vehicles', '--width', '1280', '--height', '720'
+            runDir 'build/vehicleshots'
+            source sourceSets.gametest
+        }
         kestrelShots {
             client()
             name 'Kestrel cabin screenshots'

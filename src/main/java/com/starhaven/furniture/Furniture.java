@@ -22,13 +22,21 @@ public final class Furniture {
 
     private Furniture() {}
 
-    /** Chairs: sit down (sneak to stand up). */
-    public static void sit(ServerPlayer player, BlockPos pos, double height) {
+    /**
+     * Chairs: sit down (sneak to stand up). {@code cushion} is the top of the seat cushion in blocks above the block's
+     * floor; the sitter's hips rest on it (the seat surface of the vehicle seats), facing the way the chair faces, the
+     * body held that way so the legs never swing through the backrest (Stage 7; until then the hips sat 2.4 to 3.2
+     * texels inside the cushion and the body turned with the head).
+     */
+    public static void sit(ServerPlayer player, BlockPos pos, double cushion) {
         if (player.isPassenger()) return;
         ServerLevel level = player.serverLevel();
         SeatEntity seat = ModEntities.SEAT.create(level);
         if (seat == null) return;
-        seat.moveTo(pos.getX() + 0.5, pos.getY() + height - 0.25, pos.getZ() + 0.5, 0, 0);
+        BlockState state = level.getBlockState(pos);
+        float yaw = state.hasProperty(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING)
+            ? state.getValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING).toYRot() : player.getYRot();
+        seat.moveTo(pos.getX() + 0.5, pos.getY() + cushion - SeatEntity.ATTACH, pos.getZ() + 0.5, yaw, 0);
         level.addFreshEntity(seat);
         player.startRiding(seat, true);
     }

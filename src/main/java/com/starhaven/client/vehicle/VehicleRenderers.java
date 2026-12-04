@@ -68,17 +68,11 @@ public final class VehicleRenderers {
             }
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - Mth.rotLerp(partial, entity.yRotO, entity.getYRot())));
-            if (entity instanceof RoverEntity rover) {
-                // suspension: the body follows the ground under its wheels and bobs on rough ground
-                pose.translate(0, Mth.lerp(partial, rover.bobO, rover.bob), 0);
-                pose.mulPose(Axis.XP.rotationDegrees(-Mth.lerp(partial, rover.bodyPitchO, rover.bodyPitch)));
-                pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, rover.bodyRollO, rover.bodyRoll)));
-            } else if (entity instanceof ExosuitEntity exo) {
-                // the torso rises and sways a little with each step
-                float phase = Mth.lerp(partial, exo.walkPhaseO, exo.walkPhase);
-                pose.translate(0, Math.abs(Mth.sin(phase)) * 0.07f * exo.walkAmount, 0);
-                pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(phase) * 2.5f * exo.walkAmount));
-            }
+            // the rover's suspension (pitch and roll over its wheels, a bob on rough ground) and the exosuit's stride (the
+            // torso rises and sways with each step); the seated driver is carried by exactly this motion (CockpitVehicle)
+            pose.translate(0, entity.riderLift(partial), 0);
+            pose.mulPose(Axis.XP.rotationDegrees(entity.riderPitch(partial)));
+            pose.mulPose(Axis.ZP.rotationDegrees(entity.riderRoll(partial)));
             if (entity.headlights() && entity.energy() > 0) beams(entity, pose, buffers);
             pose.scale(-1.0F, -1.0F, 1.0F);
             int overlay = OverlayTexture.NO_OVERLAY;

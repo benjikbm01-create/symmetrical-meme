@@ -46,6 +46,11 @@ public class ExosuitEntity extends VehicleEntity {
     @Override public double cameraDistance() { return 5.0; }
     @Override protected double seatUp() { return VehicleSeats.EXOSUIT_UP; }
     @Override protected double seatForward() { return VehicleSeats.EXOSUIT_FORWARD; }
+    @Override protected double[] hull() { return new double[]{VehicleSeats.EXOSUIT_NOSE, VehicleSeats.EXOSUIT_TAIL, VehicleSeats.EXOSUIT_HALF_WIDTH, VehicleSeats.EXOSUIT_HEIGHT}; }
+
+    // the stride as drawn (client): the torso rises and sways a little with each step; the pilot rides along
+    @Override public float riderRoll(float partial) { return Mth.sin(Mth.lerp(partial, walkPhaseO, walkPhase)) * 2.5f * walkAmount; }
+    @Override public float riderLift(float partial) { return Math.abs(Mth.sin(Mth.lerp(partial, walkPhaseO, walkPhase))) * 0.07f * walkAmount; }
 
     @Override
     public float maxUpStep() {

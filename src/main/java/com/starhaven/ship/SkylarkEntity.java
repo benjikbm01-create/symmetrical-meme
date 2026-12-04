@@ -452,6 +452,15 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         }
     }
 
+    /**
+     * The climb-out pitch as drawn (Stage 7): the seats already pitch with it (getPassengerAttachmentPoint); now the
+     * seated bodies and the first-person eye do too, so an upright body no longer leans 3 texels into the windshield.
+     */
+    @Override
+    public float riderPitch(float partial) {
+        return flightPitch(state(), stateTicks() + partial, shipClass().flightPitch());
+    }
+
     /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this). */
     public static float flightPitch(State state, float ticks, double maxPitch) {
         if (state != State.LAUNCHING || maxPitch == 0) return 0;

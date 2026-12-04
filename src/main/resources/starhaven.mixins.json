@@ -13,6 +13,7 @@
   ],
   "client": [
     "client.CameraMixin",
+    "client.LivingEntityRendererMixin",
     "client.FogRendererMixin",
     "client.MinecraftMusicMixin",
     "client.WorldOpenFlowsMixin",

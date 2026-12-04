@@ -37,6 +37,13 @@ public class RoverEntity extends VehicleEntity {
     @Override public double cameraDistance() { return 6.5; }
     @Override protected double seatUp() { return VehicleSeats.ROVER_UP; }
     @Override protected double seatForward() { return VehicleSeats.ROVER_FORWARD; }
+    @Override protected double[] hull() { return new double[]{VehicleSeats.ROVER_NOSE, VehicleSeats.ROVER_TAIL, VehicleSeats.ROVER_HALF_WIDTH, VehicleSeats.ROVER_HEIGHT}; }
+    @Override protected void hullBlocked() { speed = 0; }
+
+    // the suspension as drawn (client): the body pitches and rolls over its wheels and bobs; the driver rides along
+    @Override public float riderPitch(float partial) { return -Mth.lerp(partial, bodyPitchO, bodyPitch); }
+    @Override public float riderRoll(float partial) { return Mth.lerp(partial, bodyRollO, bodyRoll); }
+    @Override public float riderLift(float partial) { return Mth.lerp(partial, bobO, bob); }
 
     @Override
     public float maxUpStep() {
