@@ -403,3 +403,25 @@ The 0.6.0 shader ZIP was packed before the Elysian, Obsidian, Nyx and deep-space
 dimensions fell back to the Overworld profile (Overworld haze and light in vacuum). The packager's lint (every Starhaven
 dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
 light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).
+
+## 72. Riders ride the drawn cab; seats hold the body; hulls longer than their hitbox probe for walls (Stage 7A)
+*(Workstream 7A-vehicles; renumber at the merge if another Stage 7 decision took 72.)* Decision 62 left the planetary
+vehicles' drivers report-only. They are now held to the same hard `check_occupants` as the spacecraft, and the models
+were changed rather than the check: dashboards moved forward (rover 1, exosuit 2 texels) so the hands clear the tilted
+displays, side consoles are low and beside the hips (the splayed legs pass in front of them), the Selkie's chin stops a
+texel short of the feet over a footwell, its consoles are low and its seat is the pilot's own. Three rules follow:
+- **The seated body faces the nose** in every seat (vehicles, spacecraft, chairs); only the head turns.
+- **Riders ride the drawn body.** The rover's suspension, the exosuit's stride and a spacecraft's climb-out tilt the
+  model while it is drawn; the seat, the seated body (drawn tilted about the seat) and the first-person eye follow
+  exactly that motion (`CockpitVehicle.riderPitch/riderRoll`, `VehicleEntity.riderLift`), so the occupant stays where the
+  generator checked them. The view direction stays the player's (no camera roll). It is client drawing state: a
+  dedicated server uses the generated seat. Rejected: clamping the suspension (it is what makes the rover read as a
+  vehicle on steps) and leaving the driver upright (up to a third of a block off the seat on a 1-block step).
+- **A model longer than its square hitbox probes for walls.** Vanilla collision is a square box; the rover's nose is a
+  block ahead of it and the Selkie's bubble 1.4 blocks (its pilot's eye could reach a wall's face). Thin columns along
+  the nose and tail (generated hull extents, `VehicleSeats.*_NOSE/TAIL`) refuse the turn or move that would put them in
+  a block above the climbable height; a step the hitbox is about to climb raises that height, so steps and staircases
+  still work, and a ground vehicle always falls (never hangs by its overhang). Rejected: a hitbox as long as the model
+  (4 blocks wide sideways too: the rover would stop fitting 3-wide tunnels and garages).
+Exits never put you in a block or the vehicle; under water a spot with the head in air wins. Chairs seat the hips on the
+cushion top (they sat 2.4–3.2 texels inside it). No ids, saved data or controls changed; no migration.

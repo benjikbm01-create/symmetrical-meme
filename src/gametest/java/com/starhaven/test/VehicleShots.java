@@ -104,7 +104,9 @@ public final class VehicleShots implements ClientModInitializer {
         if (steps.isEmpty()) return;
         Step step = steps.peek();
         if (!step.ready().getAsBoolean()) {
-            if (++stuck > 900) {
+            if (++stuck % 200 == 0) Starhaven.LOG.warn("[vehicleshot] waiting {} ticks; screen {}, level {}", stuck,
+                mc.screen == null ? "none" : mc.screen.getClass().getName(), mc.level == null ? "none" : mc.level.dimension().location());
+            if (stuck > 900) {
                 Starhaven.LOG.error("[vehicleshot] step never became ready; skipped");
                 steps.poll();
                 stuck = 0;
@@ -319,13 +321,13 @@ public final class VehicleShots implements ClientModInitializer {
     private void plan() {
         then(60, () -> onServer(VehicleShots::build));
         then(60, VehicleShots::ready, () -> { gui(false); camera(CameraType.FIRST_PERSON); });
-        vehicle("rover", RoverEntity.class, new double[]{0.5, 1.5}, 8.0, new double[][]{{5.5, 2.2, -3.5}, {-4.5, 3.5, 6.5}, {0.5, 1.8, -5.5}});
-        drive("rover", RoverEntity.class, 0, new double[]{8.3, 15.2, 16.3}, new String[]{"first_step", "stairs_1", "stairs_2"}, 24 - 2.4);
+        vehicle("rover", RoverEntity.class, new double[]{0.5, 1.4, 2.4}, new double[][]{{3.4, 2.7, 5.2}, {3.9, 1.9, 2.3}, {0.5, 3.7, 4.6}, {-3.0, 2.4, -1.0}});
+        drive("rover", RoverEntity.class, 0, new double[]{6.9, 13.9, 14.9}, new String[]{"first_step", "stairs_1", "stairs_2"}, 24 - 2.4);
         exit("rover", RoverEntity.class);
-        vehicle("exosuit", ExosuitEntity.class, new double[]{11.5, 1.5}, 8.0, new double[][]{{15.5, 3.2, -1.5}, {7.0, 4.0, 5.5}, {11.5, 2.5, -3.5}});
-        drive("exosuit", ExosuitEntity.class, 11.5, new double[]{6.2, 10.2}, new String[]{"first_step", "second_step"}, 16 - 1.3);
+        vehicle("exosuit", ExosuitEntity.class, new double[]{11.5, 2.0, 1.6}, new double[][]{{13.6, 2.9, 3.9}, {14.2, 2.2, 1.6}, {11.5, 3.8, 3.6}, {9.0, 2.6, 4.0}});
+        drive("exosuit", ExosuitEntity.class, 11.5, new double[]{5.3, 9.3}, new String[]{"first_step", "second_step"}, 16 - 1.3);
         exit("exosuit", ExosuitEntity.class);
-        vehicle("selkie", SubmersibleEntity.class, new double[]{-15, 5.5}, -5.5, new double[][]{{-11.5, -4.5, 0.5}, {-18.5, -3.5, 10.5}, {-15, -4.8, 0.2}});
+        vehicle("selkie", SubmersibleEntity.class, new double[]{-15, -5.0, 6.75}, new double[][]{{-12.6, -4.0, 9.6}, {-12.3, -4.8, 6.75}, {-15, -2.8, 9.2}, {-17.6, -4.4, 2.0}});
         drive("selkie", SubmersibleEntity.class, -15, new double[]{12.0}, new String[]{"cruising"}, 25 - 2.7);
         exit("selkie", SubmersibleEntity.class);
         chairs();
@@ -337,12 +339,12 @@ public final class VehicleShots implements ClientModInitializer {
     }
 
     /** Outside with a stand-in driver, then seated: first person all round and third person. */
-    private void vehicle(String n, Class<? extends Entity> type, double[] at, double lookY, double[][] views) {
+    private void vehicle(String n, Class<? extends Entity> type, double[] cab, double[][] views) {
         then(5, () -> standIn(client(type)));
         for (int i = 0; i < views.length; i++) {
             double[] v = views[i];
             int k = i;
-            then(5, () -> onServer(p -> viewFrom(p, v[0], v[1], v[2], at[0], lookY < 0 ? lookY + 1.0 : 1.4, at[1])));
+            then(5, () -> onServer(p -> viewFrom(p, v[0], v[1], v[2], cab[0], cab[1], cab[2])));
             then(40, () -> shot(n + "_outside_driver_" + (k + 1)));
         }
         then(5, () -> { clearStandIns(); ride(type); });
@@ -369,7 +371,18 @@ public final class VehicleShots implements ClientModInitializer {
 
     /** Hold W and shoot (first and third person) as the vehicle crosses each mark, then again against the wall. */
     private void drive(String n, Class<? extends Entity> type, double x, double[] marks, String[] names, double wallStop) {
-        then(5, () -> { camera(CameraType.FIRST_PERSON); look(0, 8); Glue.start(n); key(Minecraft.getInstance().options.keyUp, true); });
+        then(5, () -> {
+            // head straight down the lane first: the exosuit and the Selkie steer toward the view, and the head-turn
+            // shots before this swung them round
+            Entity v = client(type);
+            if (v != null) {
+                v.setYRot(0);
+                v.yRotO = 0;
+            }
+            camera(CameraType.FIRST_PERSON);
+            look(0, 8);
+        });
+        then(10, () -> { look(0, 8); Glue.start(n); key(Minecraft.getInstance().options.keyUp, true); });
         for (int i = 0; i < marks.length; i++) {
             double m = marks[i];
             String name = names[i];
