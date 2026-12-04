@@ -22,7 +22,10 @@
     "client.ChannelAccessor",
     "client.MusicManagerMixin",
     "client.KeyMappingMixin",
-    "client.KeyMappingAccessor"
+    "client.KeyMappingAccessor",
+    "client.SlotAccessor",
+    "client.GuiGraphicsAuditMixin",
+    "client.ScreenAuditMixin"
   ],
   "injectors": {
     "defaultRequire": 1

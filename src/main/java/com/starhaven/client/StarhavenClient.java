@@ -192,7 +192,7 @@ public final class StarhavenClient implements ClientModInitializer {
     }
 
     private static void openPanel(Minecraft mc, ModNetwork.PanelData p) {
-        if (mc.screen instanceof com.starhaven.client.screen.PanelScreen open && open.kind().equals(p.kind())) {
+        if (mc.screen instanceof com.starhaven.client.screen.PanelView open && open.kind().equals(p.kind())) {
             open.update(p.data());
         } else if (p.open()) {
             mc.setScreen(switch (p.kind()) {

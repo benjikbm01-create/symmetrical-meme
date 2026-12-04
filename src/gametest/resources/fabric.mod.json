@@ -56,7 +56,8 @@
       "com.starhaven.test.InfraShots",
       "com.starhaven.test.LandReproClient",
       "com.starhaven.test.DeepSpaceShots",
-      "com.starhaven.test.ShowcaseShots"
+      "com.starhaven.test.ShowcaseShots",
+      "com.starhaven.test.GuiShots"
     ]
   },
   "depends": {

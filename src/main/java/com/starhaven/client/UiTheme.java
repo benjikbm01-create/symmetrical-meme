@@ -33,8 +33,27 @@ public final class UiTheme {
 
     private UiTheme() {}
 
+    /** Stage 7 text rule for scrolling panels: only lines wholly inside this band are drawn (none cut by the clip). */
+    private static int bandTop = Integer.MIN_VALUE, bandBottom = Integer.MAX_VALUE;
+
+    public static void band(int top, int bottom) {
+        bandTop = top;
+        bandBottom = bottom;
+    }
+
+    public static void noBand() {
+        bandTop = Integer.MIN_VALUE;
+        bandBottom = Integer.MAX_VALUE;
+    }
+
+    /** Whether a text line at y is wholly inside the current band. */
+    public static boolean lineVisible(int y) {
+        return y >= bandTop && y + 9 <= bandBottom;
+    }
+
     /** White frame with a soft bevel. */
     public static void frame(GuiGraphics g, int x, int y, int w, int h) {
+        com.starhaven.client.ui.TextAudit.box(x, y, w, h);
         g.fill(x, y, x + w, y + h, FRAME_DARK);
         g.fill(x, y, x + w - 1, y + h - 1, 0xFFFFFFFF);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, FRAME);
@@ -49,6 +68,7 @@ public final class UiTheme {
     }
 
     public static void display(GuiGraphics g, int x, int y, int w, int h) {
+        com.starhaven.client.ui.TextAudit.box(x, y, w, h);
         g.fill(x, y, x + w, y + h, 0xFFFFFFFF);
         g.fill(x, y, x + w - 1, y + h - 1, DISPLAY_EDGE);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, DISPLAY);
@@ -77,7 +97,7 @@ public final class UiTheme {
     public static int paragraph(GuiGraphics g, Font font, Component text, int x, int y, int width, int color) {
         List<FormattedCharSequence> lines = font.split(text, width);
         for (FormattedCharSequence line : lines) {
-            g.drawString(font, line, x, y, color, false);
+            if (lineVisible(y)) g.drawString(font, line, x, y, color, false);
             y += 10;
         }
         return y;
