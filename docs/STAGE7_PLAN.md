@@ -1,0 +1,33 @@
+# Stage 7 — The Exploration & Discovery Update: plan
+
+Version `0.7.0-stage7`. Brief: depth, exploration, equipment and visual quality on the existing five star systems.
+No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Final state goes to `STAGE7_REPORT.md`.
+
+## Rules that hold for every workstream
+- Everything in CLAUDE.md (finite oxygen/fuel/power, no unloaded/offline production, no permanent chunk loading, no
+  remote management, no automated interplanetary transport, common code never touches client classes, never rename or
+  remove registry ids, versioned migrations tested on copies, original assets, honest testing).
+- Stage 7 exclusions: no new planets/star systems, no new major spacecraft, no NPC crews, no living civilizations,
+  merchants or settlements, no companions, no taming or rideable creatures, no mandatory quests/story, no artifact
+  slots, no energy guns, no final boss, no strict planet order, no spacecraft maintenance or breakdowns.
+- **Spoiler policy:** boss appearances and attacks, secret rooms, puzzle solutions, rare structure designs and locations,
+  unique boss rewards and hidden outcomes are never written in public docs, reports or the public screenshot set.
+  They live only in `docs/spoilers/STAGE7_SPOILERS.md` (clearly marked) and `docs/screenshots/spoilers/`.
+- **GUI rule:** every new or redesigned screen follows `docs/STAGE7_GUI.md` (full-screen, adjusted to GUI scale, text
+  never unreadable and never leaves its box, checked automatically).
+- **Model rule:** machines follow `docs/STAGE7_MACHINE_MODELS.md`; representative models approved in-game first.
+- Commit locally; the lead pushes only with the user's authorization.
+
+## Checkpoints
+| | Checkpoint | Scope |
+|---|---|---|
+| 7A | Fixes and balancing | audit, critical bugs, breathing sounds removed, audio mix, Complementary, Distant Horizons fixes, vehicle seats/cameras, survival balance |
+| 7B | Visual overhaul | representative models (Battery Bank, Oxygen Generator, Fusion Reactor, Wind Turbine, Fabricator) reviewed in-game, then every machine; textures; animations tied to real state; collisions/placement; GUI redesign pilot then all screens |
+| 7C | Planetary purposes | destination audit, weak destinations (Enceladus, staging orbits), geology, mining variety, renewables, orbital specialisation |
+| 7D | Equipment | 5–8 families (tools, vanilla-style weapons, armor), abilities, enchantments, spacesuit integration, recipes, repair |
+| 7E | Ancient exploration | ruins of three sizes, puzzles, guardians, traps, protection, rewards, 3–5 bosses, multiplayer (spoiler policy) |
+| 7F | Wildlife, farming, cooking | creature audit and balance of temperaments, drops, Overworld alien farming, foods, galley, potions, discovery log |
+| 7G | Industry and automation | Overworld-useful machines, farming/mining automation, manufacturing, storage, exploit tests |
+| 7H | Habitats and stations | construction components, modular stations, station purposes, environmental events, furniture, minor Odyssey customisation |
+| 7I | Progression and usability | recipe unlocking, searchable guide, advancements, discovery tracking, in-game config (Mod Menu) |
+| 7J | Integration and release | survival progression, dedicated server, migration, compatibility, balance, release |
