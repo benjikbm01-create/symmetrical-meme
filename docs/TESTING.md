@@ -1,5 +1,43 @@
 # Testing
 
+## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
+Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
+the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.
+- **Build** `./gradlew build --max-workers=2` ✅ (`starhaven-0.7.0-stage7.jar`, 85.5 MB).
+- **GameTests** `./gradlew runGametest` — final run **192/192** ✅. New: `Stage6AudioGameTests.breathingSoundsRetired`
+  (the five `breath.*` ids registered, defined, pointing only at the silent placeholder, no subtitle, no old take
+  shipped) and `BalanceReport.balanceReport` (writes `build/balance-report.txt`; asserts every place is connected to
+  Earth both ways). Earlier runs of the round: 190/191 (`halcyongametests.aliencropsgrowontraysandsoil`, "age 0, light
+  12": the known-flaky one, ≈ 10 % with 60 random ticks → now 300 ticks), 191/192 (the first `BalanceReport` asserted
+  that every *direct* leg is flyable; Saturn orbit/Titan → Venus are not, by design: the assertion now checks staged
+  connectivity), then 192/192 three times.
+- **Progression** (`ProgressionGameTests`, same runs): 483 Starhaven items, 475 survival items, **0 unobtainable**.
+  `check_ids.py` against `starhaven-0.6.0-stage6.jar` and `0.5.1`: every id still registered. `check_lang.py`: 0 missing.
+- **Audio verify** `generate_audio_stage5.py --verify` → VERIFY OK / STAGE 5 VERIFY OK (the silent placeholder is exempt
+  from the QUIET/LATE-START flags; sounds folder 64.0 MB, 213 events).
+- **Self-tests after the changes** (dedicated dev servers, fresh worlds, ports 25814/25815 to stay clear of the other
+  workstreams): `runSelftest7h` (capstone 5 %, travel 20 %) **16/16** ✅ · `runSelftest8` (Odyssey expedition, two
+  players, build 30 s, travel 20 %) **35/35** ✅ · `runSelftest8b` (after a restart) **4/4** ✅.
+- **Real client: no breathing** (`audio7-walk` marker in `build/clientrun`, a copy of the main checkout's self-test
+  world, `xvfb-run … runClientshots`, `AudioWalk7`, audio log on). Full suit and two tanks on the Moon far from any
+  habitat; 10 s walking (forward key held), 6 s sprinting and jumping, 5 s standing; a rover driven 10 s; a Skylark sat
+  in 10 s; `/playsound starhaven:breath.gasp`, `breath.inhale`, `breath.exhale_heavy` and (control) `oxygen.refill`
+  sent by the server to the player; tanks emptied and the suit set to 65 then 23 O₂; Earth and back. Every Starhaven
+  sound the client tried to start (final run): `oxygen_critical` 9 (+4 vetoed as repeats, by design), `rover.suspension`
+  6, `oxygen.suit_pressurise` 2, `ambient.suit` 2, `ambient.earth` 2, `oxygen_low` 1, `oxygen.tank_depleted` 1,
+  `oxygen.reserve` 1, `oxygen.refill` 1 (the control), `rover.motor` 1, `rover.wheels` 1, `ship.engine_start` 1,
+  `ship.engine_idle` 1, `ship.fuel_warning` 1, `ship.shutdown` 1, `ambient.suit_detail` 1, two music tracks.
+  **`breath.*` started: 0**; the three server-sent `breath.*` were **vetoed** ("breathing sounds were removed"). The
+  settings file that held `audio.breathing=0.80` now holds `audio.suit=0.80` and no `audio.breathing`. Three runs: the
+  first (before the `/playsound` step used the player's position) showed the same with no breath sound; the second was
+  killed by the sandbox (exit 137) after `oxygen_low`; the third is the one counted above. Nothing was heard (no audio
+  device): this proves what the client starts, not what a speaker plays.
+- **Oxygen warnings by time left**: covered by the walk at the plain rate (low at 60, critical at 20); the faster-rate
+  path (heat, cold, storms) was code-reviewed only, not run in a real world.
+- **Mix**: EBU R128 measurements of the files (`tools/audio/mix_review.py`), table in `AUDIO.md`. Not heard.
+- **Not run in 7A**: worldgen/ore/wildlife checks (no worldgen change), production server/client, Sodium/Iris, migration
+  (nothing saved changed meaning: no data version bump).
+
 ## Stage 6 (0.6.0-stage6) — The Deep Space Update, release testing (6J), 2026-12-02
 Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb), no sound device; the other workstreams had finished, so the
 machine was quiet for the GameTests (load average about 1) and shared only with this round's own parallel runs (load
