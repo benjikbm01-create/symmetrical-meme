@@ -403,3 +403,32 @@ The 0.6.0 shader ZIP was packed before the Elysian, Obsidian, Nyx and deep-space
 dimensions fell back to the Overworld profile (Overworld haze and light in vacuum). The packager's lint (every Starhaven
 dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
 light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).
+
+## 72. Breathing is removed, its sound ids stay (Stage 7A)
+Players asked for the recurring helmet breathing to go completely. The client manager (`BreathingSounds`) is deleted,
+but registry ids are permanent: `breath.inhale`, `breath.exhale`, `breath.inhale_heavy`, `breath.exhale_heavy` and
+`breath.gasp` stay registered and defined, all pointing at one 50 ms silent file (24 takes, 344 KB, deleted), without
+subtitles. Two guards keep them silent whatever plays them: `AudioMixer.veto` drops any `breath.*` before it starts
+(a server, `/playsound`, a datapack, an old client) and `RetiredSounds.stopAll` stops any still playing on every world
+change, death and disconnect. The "Breathing & suit" volume became "Suit" (`audio.suit`); the old key is ignored and
+dropped on the next save, every other key is kept. Oxygen use, warnings, suit cues and the danger music are unchanged.
+
+## 73. The mix is fixed where a sound is played, not in the group defaults (Stage 7A)
+The review (EBU R128 of the files × the volume each sound is played at; `tools/audio/mix_review.py`, AUDIO.md) found
+repetitive sources too close to or over the music (−17.6 … −19 LUFS). Before → after: exosuit jump jets every 6 ticks
+at 0.5 (five 1.5 s takes overlapping, ≈ −14.7 LUFS) → every 20 ticks at 0.45 (≈ −22.6); the rover driver's motor loop
+0.08 + 0.55·speed and wheels 0.15 + 0.6·speed (together −21.5) → 0.06 + 0.42·speed and 0.1 + 0.45·speed (−24.1); the
+server's rover motor for others 0.6 → 0.45; asteroid drill 0.5 → 0.35, Deep Drill 0.6 → 0.4 (heard for hours at a
+base); exosuit drill loop 0.7 → 0.55. Group defaults stay 1.0 (suit 0.8): every client wrote its defaults to its
+settings file on first start, so a new default would only reach players who never opened the settings, while a source
+volume reaches everyone. Nobody has listened: this is measurement, not ears.
+
+## 74. Oxygen warnings follow the time left, not the units left (Stage 7A)
+The warnings promised "60 seconds" and "20 seconds" but fired at 60 and 20 O₂. Where breathing is faster (heat or cold
+without Thermal Lining 2/s, a Mars dust storm ×1.5, both 2.5/s) the low warning came with 30 or 24 seconds left and the
+critical one with 10 or 8; a player who stepped into a cold crater with 100 O₂ (already under the new 120-unit line)
+heard nothing until the critical crossing. Before: thresholds 60 / 20 O₂, fired only on a crossing. After: thresholds
+`ceil(60 × rate)` / `ceil(20 × rate)` O₂ at the second's average rate, fired whenever the level is worse than the last
+warning the player heard (a transient per-player value, cleared on disconnect: nothing saved), and the message shows the
+real time left (`after / rate`). Consumption itself is unchanged. The HUD readout still counts units as seconds (open,
+GUI workstream; BALANCE.md §9).

@@ -30,7 +30,8 @@
       "com.starhaven.test.FlightSyncGameTests",
       "com.starhaven.test.DeepSpaceGameTests",
       "com.starhaven.test.ProgressionGameTests",
-      "com.starhaven.test.ConservationGameTests"
+      "com.starhaven.test.ConservationGameTests",
+      "com.starhaven.test.BalanceReport"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
