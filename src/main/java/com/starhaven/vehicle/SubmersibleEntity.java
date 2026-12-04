@@ -53,6 +53,7 @@ public class SubmersibleEntity extends VehicleEntity {
     @Override public double cameraDistance() { return 6.0; }
     @Override protected double seatUp() { return VehicleSeats.SUBMARINE_UP; }
     @Override protected double seatForward() { return VehicleSeats.SUBMARINE_FORWARD; }
+    @Override protected double[] hull() { return new double[]{VehicleSeats.SUBMARINE_NOSE, VehicleSeats.SUBMARINE_TAIL, VehicleSeats.SUBMARINE_HALF_WIDTH, VehicleSeats.SUBMARINE_HEIGHT}; }
 
     public boolean submerged() {
         return isInWater() || level().getFluidState(BlockPos.containing(getX(), getY() + 0.6, getZ())).is(FluidTags.WATER);

@@ -102,6 +102,25 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
 
     protected abstract double seatForward();
 
+    /** The rigid hull (generated with the model, {@link VehicleSeats}): {nose, tail, half width, height} in blocks. */
+    protected abstract double[] hull();
+
+    /**
+     * Height above the entity position below which the hull may overhang an obstacle: what the vehicle can climb
+     * (its step height) for ground vehicles; a hand's breadth for the submersible, which does not climb.
+     */
+    protected double hullClearance() {
+        return maxUpStep() + 0.05;
+    }
+
+    /** Drawn vertical bob of the body at this partial tick, blocks (riders ride it, see {@link CockpitVehicle}). */
+    public float riderLift(float partial) {
+        return 0;
+    }
+
+    /** The hull probe stopped this tick's movement (client, driver): ground vehicles lose their speed. */
+    protected void hullBlocked() {}
+
     /** Client-side movement for the driver's input (only runs where the vehicle is controlled locally). */
     protected abstract void drive(VehicleControls.Input input);
 
@@ -321,7 +340,15 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, net.minecraft.world.entity.EntityDimensions dimensions, float scale) {
-        return new Vec3(0, seatUp(), seatForward()).yRot(-getYRot() * Mth.DEG_TO_RAD);
+        // The generated seat, carried by the drawn body (Stage 7): on a client the rover's suspension and the exosuit's
+        // stride tilt and lift the model about the entity position, and the seat goes with it, so the driver stays where
+        // check_occupants put them in the cab. Values of this tick: the rider's own position is interpolated per frame.
+        // (Servers draw nothing: there the tilt is 0 and this is exactly the generated seat.)
+        float yawFrame = (180.0F - getYRot()) * Mth.DEG_TO_RAD;
+        org.joml.Vector3f seat = new org.joml.Vector3f(0, (float) seatUp(), (float) -seatForward());
+        new org.joml.Quaternionf().rotateX(riderPitch(1) * Mth.DEG_TO_RAD).rotateZ(riderRoll(1) * Mth.DEG_TO_RAD).transform(seat);
+        seat.add(0, riderLift(1), 0).rotateY(yawFrame);
+        return new Vec3(seat.x, seat.y, seat.z);
     }
 
     @Override
@@ -330,23 +357,133 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
         // Turning the vehicle turns the driver with it (like a boat); the driver can still look around freely.
         passenger.setYRot(passenger.getYRot() + deltaYaw);
         passenger.setYHeadRot(passenger.getYHeadRot() + deltaYaw);
+        faceTheNose(passenger);
+    }
+
+    @Override
+    public void onPassengerTurned(Entity passenger) {
+        faceTheNose(passenger);
+    }
+
+    /**
+     * The seated body keeps pointing at the nose, the way the seat is built (Stage 7, as in the spacecraft since 0.5.1);
+     * only the head turns to look around. A body swinging after the head swept the legs through the dashboard and the
+     * cab walls.
+     */
+    private void faceTheNose(Entity passenger) {
+        if (passenger instanceof LivingEntity living) {
+            living.setYBodyRot(getYRot());
+        }
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        // Beside the vehicle, then in front and behind, each at the nearest standing spot that is not inside a block or
+        // this vehicle. Under water (the submersible) a spot with the head in air wins (the surface right above or
+        // beside the sub); otherwise any free spot in the water will do (the suit and the air you came out with).
         float yaw = -getYRot() * Mth.DEG_TO_RAD;
         double side = getBbWidth() / 2 + 0.9;
-        Vec3[] offsets = {new Vec3(side, 0, 0), new Vec3(-side, 0, 0), new Vec3(0, 0, -side - 0.6), new Vec3(0, 0, side + 0.6)};
+        double[] h = hull();
+        Vec3[] offsets = {new Vec3(side, 0, 0), new Vec3(-side, 0, 0), new Vec3(0, 0, h[0] + 0.7), new Vec3(0, 0, -h[1] - 0.7),
+            new Vec3(side + 1, 0, 0), new Vec3(-side - 1, 0, 0)};
+        Vec3 wet = null;
+        boolean water = isInWater();
         for (Vec3 o : offsets) {
             Vec3 at = position().add(o.yRot(yaw));
-            for (double dy : new double[]{0, 1, -1, 2}) {
-                Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), BlockPos.containing(at.x, at.y + dy, at.z), true);
-                if (safe == null) continue;
-                AABB box = passenger.getDimensions(Pose.STANDING).makeBoundingBox(safe);
-                if (!box.intersects(getBoundingBox()) && level().noCollision(passenger, box)) return safe;
+            for (double dy : water ? new double[]{0, 1, 2, 3, 4, -1} : new double[]{0, 1, -1, 2}) {
+                BlockPos pos = BlockPos.containing(at.x, at.y + dy, at.z);
+                Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), pos, true);
+                if (safe == null && water) safe = new Vec3(at.x, pos.getY(), at.z);      // floating: no floor needed
+                if (safe == null || !freeStandingSpot(passenger, safe)) continue;
+                if (!water || !headUnderWater(passenger, safe)) return safe;
+                if (wet == null) wet = safe;
             }
         }
+        if (wet != null) return wet;
+        for (int up = 0; up <= 6; up++) {                     // last resort: on top, never inside a ceiling
+            Vec3 top = new Vec3(getX(), getBoundingBox().maxY + up, getZ());
+            if (freeStandingSpot(passenger, top)) return top;
+        }
         return new Vec3(getX(), getBoundingBox().maxY, getZ());
+    }
+
+    /** A standing player fits here: no block, not inside this vehicle. */
+    public boolean freeStandingSpot(LivingEntity passenger, Vec3 at) {
+        AABB box = passenger.getDimensions(Pose.STANDING).makeBoundingBox(at);
+        return !box.intersects(getBoundingBox()) && level().noCollision(passenger, box);
+    }
+
+    private boolean headUnderWater(LivingEntity passenger, Vec3 at) {
+        BlockPos eye = BlockPos.containing(at.x, at.y + passenger.getDimensions(Pose.STANDING).eyeHeight(), at.z);
+        return level().getFluidState(eye).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    // ------------------------------------------------------------------ hull probe
+
+    /**
+     * Would the rigid hull, placed at {@code pos} facing {@code yaw}, reach into a block outside the square hitbox?
+     * The models are longer than the hitbox (the rover's nose is a block ahead of it, the submersible's bubble 1.4), so
+     * vanilla collision alone let them drive their noses into walls (and the Selkie pilot's eye through them). Thin
+     * columns along the nose and the tail are tested above {@link #hullClearance()}; where the ground just past the
+     * hitbox is a step the vehicle will climb, the columns start that much higher, so steps and slopes still work.
+     */
+    public boolean hullHits(Vec3 pos, float yaw) {
+        double[] h = hull();
+        double half = getBbWidth() / 2.0, clear = hullClearance(), top = h[3];
+        Vec3 fwd = Vec3.directionFromRotation(0, yaw), right = new Vec3(-fwd.z, 0, fwd.x);
+        for (int end = -1; end <= 1; end += 2) {
+            double reach = end > 0 ? h[0] : h[1];
+            for (int k = -2; k <= 2; k++) {
+                double lateral = k * (h[2] - 0.15) / 2;
+                double rise = stepAhead(pos, fwd.scale(end), right.scale(lateral), half);
+                double y0 = pos.y + clear + rise;
+                if (y0 >= pos.y + top) continue;
+                for (double depth : new double[]{reach - 0.1, reach - 0.6}) {
+                    Vec3 p = pos.add(fwd.scale(end * depth)).add(right.scale(lateral));
+                    if (Math.abs(p.x - pos.x) < half - 0.1 && Math.abs(p.z - pos.z) < half - 0.1) continue;   // the hitbox's job
+                    AABB column = new AABB(p.x - 0.1, y0, p.z - 0.1, p.x + 0.1, pos.y + top, p.z + 0.1);
+                    if (level().getBlockCollisions(this, column).iterator().hasNext()) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** How high the ground rises just past the hitbox (a step the vehicle will climb), 0 if it cannot be climbed. */
+    private double stepAhead(Vec3 pos, Vec3 dir, Vec3 side, double half) {
+        double step = maxUpStep();
+        if (step <= 0) return 0;
+        Vec3 p = pos.add(dir.scale(half + 0.3)).add(side);
+        AABB probe = new AABB(p.x - 0.1, pos.y + 0.01, p.z - 0.1, p.x + 0.1, pos.y + step, p.z + 0.1);
+        double rise = 0;
+        for (var shape : level().getBlockCollisions(this, probe)) rise = Math.max(rise, shape.max(net.minecraft.core.Direction.Axis.Y) - pos.y);
+        return rise <= step ? rise : 0;
+    }
+
+    /** Client, driver: drops the part of this tick's turn or movement that would put the hull into a wall. */
+    private void keepHullOutOfWalls(float yawBefore) {
+        if (hullHits(position(), yawBefore)) return;          // already touching (placed or pushed there): let it get out
+        Vec3 m = getDeltaMovement();
+        float yaw = getYRot();
+        boolean blocked = false;
+        if (yaw != yawBefore && hullHits(position(), yaw)) {
+            setYRot(yaw = yawBefore);
+            blocked = true;
+        }
+        if ((m.x != 0 || m.z != 0) && hullHits(position().add(m.x, 0, m.z), yaw)) {
+            m = new Vec3(0, m.y, 0);
+            blocked = true;
+        }
+        // vertically only upward (jump jets under an overhang) or for the submersible: a ground vehicle always falls,
+        // it never hangs off a ledge by its overhang
+        if ((m.y > 0 || m.y < 0 && maxUpStep() <= 0) && hullHits(position().add(m), yaw)) {
+            m = new Vec3(m.x, 0, m.z);
+            blocked = true;
+        }
+        if (blocked) {
+            setDeltaMovement(m);
+            hullBlocked();
+        }
     }
 
     // ------------------------------------------------------------------ movement
@@ -397,6 +534,7 @@ public abstract class VehicleEntity extends Entity implements CockpitVehicle, Ha
             clientThrottle = input.forward();
             clientSteer = input.strafe();
             drive(input);
+            keepHullOutOfWalls(yawBefore);
             move(MoverType.SELF, getDeltaMovement());
         } else {
             setDeltaMovement(Vec3.ZERO);

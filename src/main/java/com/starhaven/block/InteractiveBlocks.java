@@ -75,7 +75,7 @@ public final class InteractiveBlocks {
 
     public static Block chair(Block.Properties p) {
         VoxelShape seat = Shapes.or(Block.box(2, 0, 2, 14, 8, 14), Block.box(2, 8, 12, 14, 16, 14));
-        return new UsableFacing(p, seat, (pl, pos, s) -> Furniture.sit(pl, pos, 0.45));
+        return new UsableFacing(p, seat, (pl, pos, s) -> Furniture.sit(pl, pos, 0.5));      // cushion top 8 px
     }
 
     public static Block bunk(Block.Properties p) {
