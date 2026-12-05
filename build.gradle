@@ -146,6 +146,8 @@ loom {
             vmArg '-Dstarhaven.geologystats=true'
             vmArg '-Xmx1300M'
             if (project.hasProperty('geologyOff')) vmArg '-Dstarhaven.geology=off'
+            // an older world copied in (migration check): put the area where it has never been (-PgeologyCentre=<chunk>)
+            if (project.hasProperty('geologyCentre')) vmArg "-Dstarhaven.geologycentre=${project.property('geologyCentre')}"
             runDir 'build/geologycheck'
             source sourceSets.gametest
         }

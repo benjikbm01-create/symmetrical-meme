@@ -40,7 +40,7 @@ import java.util.TreeMap;
  */
 public final class GeologyWorldCheck implements ModInitializer {
 
-    static final int CENTRE = 40, RADIUS = 7;
+    static final int CENTRE = Integer.getInteger("starhaven.geologycentre", 40), RADIUS = 7;
 
     private final List<String> report = new ArrayList<>();
     private final List<String> positions = new ArrayList<>();

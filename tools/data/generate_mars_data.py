@@ -167,7 +167,7 @@ write('dimension/mars.json', {
 write('dimension/mars_orbit.json', {
     'type': 'starhaven:mars_orbit',
     # Stage 7C: the void noise generator of the other staging orbits (a flat void never decorates, and the orbit's small
-    # derelict satellites are a feature); worlds created before keep their stored flat generator
+    # derelict satellites are a feature); an existing world's level.dat takes this definition on loading
     'generator': {'type': 'minecraft:noise', 'settings': 'starhaven:orbit_void',
                   'biome_source': {'type': 'minecraft:fixed', 'biome': 'starhaven:mars_orbit'}},
 })

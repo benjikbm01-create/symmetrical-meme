@@ -477,6 +477,7 @@ helium-3, Phobos dust, Io's sulfur, ring and comet ice, Ferrus' debris ring, Nyx
 veins floating in space. The catch is slow (1–3 min per item at 40 E/t), loaded-only and capped at one stack, so it is
 infrastructure, not a farm. Helium-3 is the only new material, and it has three uses. Small derelict satellites are a
 feature of the orbit biomes; lunar and Mars orbit used a flat void generator, which never decorates a non-void biome, so
-their dimension files now use `starhaven:orbit_void` like the other staging orbits. A world keeps the generator stored in
-its `level.dat`, so in worlds created before 0.7 those two orbits get the Collector but no wrecks (said in
-PLANETARY_PURPOSES.md); nothing else differs between the generators (both are empty space).
+their dimension files now use `starhaven:orbit_void` like the other staging orbits. On loading an existing world the
+game takes the mod's dimension definition and rewrites the copy in `level.dat` (checked on a copy of a 0.5.0 world), so
+old worlds get wrecks in those orbits' new chunks too; existing chunks are untouched and both generators are empty
+space, so nothing else changes.

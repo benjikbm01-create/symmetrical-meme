@@ -5,8 +5,8 @@ designs and locations, hidden rewards. Each workstream adds its own section.
 
 ## 7C — the staging orbits' derelict satellites (`geology.OrbitalWreck`)
 - **Where**: lunar, Mars, Halcyon, Elysian, Obsidian and Nyx orbit; one try per chunk at 1 in 48 (`rarity_filter`), never
-  within 96 blocks of the line of station slots (x = n × 2048, z = 0); height station level ± 50 (y 50..150). Lunar and
-  Mars orbit only in worlds created with 0.7 or later (their old flat generator is stored in an existing world).
+  within 96 blocks of the line of station slots (x = n × 2048, z = 0); height station level ± 50 (y 50..150). In old worlds
+  too (their new chunks).
   Measured: 7 wrecks per 361 generated chunks in each orbit (`runGeologyCheck`).
 - **Design**: a 3×3×3 bus of derelict hull with corner panels in the orbit's accent (lunar/Halcyon weathered panel, Mars and
   Obsidian scorched hull, Elysian livery hull, Nyx derelict hull), one face blown open (2 blocks), a barrel inside facing
