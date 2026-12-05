@@ -430,6 +430,33 @@ ENGLISH = {
 }
 
 
+HANDBOOK = os.path.join(os.path.dirname(__file__), 'handbook_en.json')
+CHAPTER = ('ancient_ruins', 'Ancient Ruins', [
+    'Someone built across every star system long before us, and vanished. Their ruins stand on many worlds and drift in '
+    'some orbits: small shrines, towers and broken machines; buried halls under ruined entrances; sunken temples on deep '
+    'sea floors; larger vaults; and a few great sites, rare and guarded.',
+    'Nothing points the way to them. Look for silhouettes on the horizon, odd stone breaking the ground, exhaust stacks '
+    'of buried halls, a lamp burning in the dark. Ruins only rise in land never seen before: on an old world, travel '
+    'past the places you know.',
+    'Some chambers are warded: they cannot be mined, built in or blown up until their mechanism is solved or their '
+    'guardian defeated. The way out is never closed. The ruins explain their puzzles to those who look: carved marks '
+    'number things, tones repeat, dead sockets wait for power.',
+    'Reliquaries give every player their own share, once. Ancient stone is building material once mined; 4 Ancient Alloy '
+    'Scrap and 2 titanium make an Ancient Alloy Ingot; Ancient Power Cells light glyph lamps and conduits.'])
+
+
+def handbook(lang):
+    book = json.load(open(HANDBOOK, encoding='utf-8'))
+    cid, title, paras = CHAPTER
+    if cid not in book['chapters']:
+        book['chapters'].append(cid)
+    book['text'][f'handbook.starhaven.{cid}.title'] = title
+    book['text'][f'handbook.starhaven.{cid}.text'] = '\n'.join(paras)
+    write(HANDBOOK, book)
+    write(os.path.join(ASSETS, 'handbook.json'), {'chapters': book['chapters']})
+    lang.update(book['text'])
+
+
 def advancements():
     def adv(name, icon, frame, criteria, parent, hidden=False):
         return {'display': {'icon': {'id': sid(icon)}, 'title': {'translate': f'advancements.starhaven.ancient_{name}.title'},
@@ -513,6 +540,7 @@ def main():
         write(os.path.join(DATA, 'advancement', name + '.json'), a)
     # text
     lang.update(ENGLISH)
+    handbook(lang)
     with open(LANG, 'w', encoding='utf-8') as f:
         json.dump(lang, f, indent=2, ensure_ascii=False)
         f.write('\n')

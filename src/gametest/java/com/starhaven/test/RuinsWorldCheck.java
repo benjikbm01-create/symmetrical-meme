@@ -255,8 +255,8 @@ public final class RuinsWorldCheck implements ModInitializer {
                     check(configured, tag + ": " + r.id() + " controller configured (" + be + ")");
                 }
             }
-            positions.add(String.format("%s %s %s %d %d %d %d", world, f.tier(), f.design(), o.getX(), o.getY(), o.getZ(),
-                plan.rotation().ordinal()));
+            positions.add(String.format("%s %s %s %d %d %d %d %d", world, f.tier(), f.design(), o.getX(), o.getY(), o.getZ(),
+                plan.rotation().ordinal(), piece.seed()));
         }
     }
 

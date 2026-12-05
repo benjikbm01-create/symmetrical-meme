@@ -99,6 +99,14 @@ public final class RuinPiece extends StructurePiece {
         return origin;
     }
 
+    public long seed() {
+        return seed;
+    }
+
+    public Rotation rotation() {
+        return rotation;
+    }
+
     public List<RuinPlan.Room> rooms() {
         return rooms;
     }

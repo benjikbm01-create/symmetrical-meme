@@ -121,6 +121,15 @@ xvfb-run -a ./gradlew prodClientDH                                   # the same 
 python3 tools/check/check_ids.py build/gametest/registry-ids.txt release/starhaven-0.5.1-stage5.jar  # no id ever removed
                                 # (registry-ids.txt and progression-report.txt are written by runGametest)
 python3 tools/check/world_summary.py <world> [<world after>]        # a world's Starhaven data, before/after a migration
+# ---- Stage 7E: ancient exploration — docs/STAGE7_EXPLORATION.md (spoilers: docs/spoilers/STAGE7_SPOILERS.md) ----
+python3 tools/data/generate_stage7_ruins.py                          # ruin structures/sets/tags, loot, recipes, text, advancements
+python3 tools/art/generate_textures_stage7_ruins.py                  # ancient blocks/items + contact_sheet_stage7_ruins.png
+python3 tools/art/generate_ancients.py                               # sentinel + guardian models (AncientGeometry.java)
+python3 tools/audio/generate_audio_stage7_ancient.py                 # 7E sounds + sounds.json + subtitles
+./gradlew runRuinsCheck         # ruins census per world/tier, sample generation, wards, MSPT (fresh world, build/ruinscheck)
+./gradlew runEncounterCheck     # the great guardians fought by two scripted players on a dedicated server (build/encountercheck)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runRuinsShots   # ruin screenshots (copy build/ruinscheck/world to
+                                # build/ruinsshots/saves/ruins + ruins-positions.txt + marker ruins-shots)
 ```
 Maven Central sometimes answers 429 in the sandbox; `gradle.properties` raises Gradle's retry count — just rerun.
 

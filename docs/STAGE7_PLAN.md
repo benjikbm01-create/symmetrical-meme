@@ -25,7 +25,7 @@ No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Fina
 | 7B | Visual overhaul | ✅ GUI framework + pilot (Oxygen Generator, Fabricator, Navigation; text check, see STAGE7_GUI.md); representative models (Battery Bank, Oxygen Generator, Fusion Reactor, Wind Turbine, Fabricator) reviewed in-game, then every machine; textures; animations tied to real state; collisions/placement; GUI redesign pilot then all screens |
 | 7C | Planetary purposes | destination audit, weak destinations (Enceladus, staging orbits), geology, mining variety, renewables, orbital specialisation |
 | 7D | Equipment | 5–8 families (tools, vanilla-style weapons, armor), abilities, enchantments, spacesuit integration, recipes, repair |
-| 7E | Ancient exploration | ruins of three sizes, puzzles, guardians, traps, protection, rewards, 3–5 bosses, multiplayer (spoiler policy) |
+| 7E | Ancient exploration | ✅ ruins in four tiers (small, complexes and sunken temples, vaults, three great sites) and orbital fragments on 20 worlds and 8 orbits, three puzzle kinds, sentinels, traps, wards (protection) until completed, per-player reliquaries, ancient building set, 3 great guardians (spoilers only in `docs/spoilers/STAGE7_SPOILERS.md`; public: `STAGE7_EXPLORATION.md`) |
 | 7F | Wildlife, farming, cooking | creature audit and balance of temperaments, drops, Overworld alien farming, foods, galley, potions, discovery log |
 | 7G | Industry and automation | Overworld-useful machines, farming/mining automation, manufacturing, storage, exploit tests |
 | 7H | Habitats and stations | construction components, modular stations, station purposes, environmental events, furniture, minor Odyssey customisation |

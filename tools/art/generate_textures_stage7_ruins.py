@@ -539,17 +539,15 @@ def power_cell():
 
 def hammer():
     c = Canvas()
-    for i in range(10):
-        c.px(2 + i, 13 - i, A[1])
-        c.px(3 + i, 13 - i, A[2] if i % 3 else V[2])
-    rows = ['......####......', '.....#aaab#.....', '....#aabbbb#....', '...#aabggbbb#...', '...#abggggbb#...',
-            '...#abbggbbb#...', '....#bbbbbb#....', '.....#bbbb#.....', '......####......']
-    pal = {'#': A[0], 'a': A[4], 'b': A[3], 'g': G[3]}
+    rows = ['....#########...', '...#AAAAAAAAa#..', '...#AaaaaaaaD#..', '...#AaggggaaD#..', '...#AaaaaaaaD#..', '...#aDDDDDDDD#..',
+            '....###hH####...', '......#hH#......', '.....#hH#.......', '....#hH#........', '...#hH#.........', '..#hH#..........',
+            '.#hH#...........', '#vH#............', '##..............', '................']
+    pal = {'#': A[0], 'A': A[4], 'a': A[3], 'd': A[1], 'D': A[2], 'g': G[3], 'h': SD[2], 'H': SD[4], 'v': V[3]}
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch in pal:
-                c.px(x + 3, y + 0, pal[ch])
-    c.outline(A[0], hexc('0b0d0c'))
+                c.px(x, y, pal[ch])
+    c.px(6, 3, G[4])
     return c
 
 
@@ -567,21 +565,31 @@ def carapace_item():
 
 
 def bow(pull):
+    """A bow drawn corner to corner: two alloy limbs bulging to the top-left with violet rings, the grip in the middle,
+    the string from tip to tip, drawn back toward the bottom-right as it is pulled."""
+    import math
     c = Canvas()
-    # the limbs: an arc from top-right to bottom-left with alloy rings, the string drawn back by pull (0 = rest)
-    pts = [(12, 1), (13, 2), (13, 3), (13, 4), (12, 5), (11, 6), (10, 7), (9, 8), (8, 9), (7, 10), (6, 11), (5, 12), (4, 13), (3, 13), (2, 13), (1, 12)]
+    pts = []
+    for k in range(0, 91, 3):
+        t = math.radians(k)
+        pts.append((round(15 - 14 * math.cos(t)), round(15 - 14 * math.sin(t))))
+    seen = set()
     for i, (x, y) in enumerate(pts):
-        c.px(x, y, A[3] if i % 4 else VI[3])
-        c.px(x - 1, y + 1 if i < 8 else y - 1, A[1])
-    c.px(9, 8, VI[4])
-    c.px(8, 9, VI[3])
-    off = [0, 1, 2, 3][pull]
-    for k in range(13):
-        x, y = 12 - k + 0, 1 + k
-        if off:
-            x -= min(off, 2) if 3 < k < 10 else 0
-            y -= min(off, 2) if 3 < k < 10 else 0
-        c.px(x - 0, y, hexc('c9c2d6'))
+        if (x, y) in seen or not (0 <= x < 16 and 0 <= y < 16):
+            continue
+        seen.add((x, y))
+        mid = abs(i - len(pts) // 2) <= 1
+        c.px(x, y, VI[3] if mid else (A[4] if i % 5 == 0 else A[3]))
+        c.px(x + 1, y + 1, VI[1] if mid else A[1])
+    tip_a, tip_b = (1, 14), (14, 1)
+    d = [0, 1, 2, 3][pull]
+    for k in range(14):
+        x, y = tip_a[0] + k, tip_a[1] - k
+        bend = int(round(d * (1 - abs(k - 6.5) / 6.5)))
+        c.px(x + bend, y + bend, hexc('d8d2e6'))
+    if pull:
+        c.px(8 + d, 8 + d, A[3])
+        c.px(9 + d, 9 + d, A[4])
     return c
 
 
