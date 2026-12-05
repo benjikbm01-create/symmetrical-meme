@@ -150,7 +150,9 @@ public final class RuinPiece extends StructurePiece {
             level.setBlock(m, s, Block.UPDATE_CLIENTS);
             n++;
             if (!s.getFluidState().isEmpty()) level.scheduleTick(m.immutable(), s.getFluidState().getType(), 0);
-            if (needsShape(s)) level.getChunk(m).markPosForPostprocessing(m.immutable());
+            // shapes (walls, stairs, vines) settle when the chunk finishes generating; a live level (tests placing a
+            // plan) has no such pass and only logs a warning, so there the shapes stay as planned
+            if (needsShape(s) && !(level instanceof net.minecraft.server.level.ServerLevel)) level.getChunk(m).markPosForPostprocessing(m.immutable());
             ResourceKey<LootTable> table = plan.lootMap().get(p);
             if (table != null && level.getBlockEntity(m) instanceof RandomizableContainer c) c.setLootTable(table, seed ^ p);
             CompoundTag setup = plan.setupMap().get(p);

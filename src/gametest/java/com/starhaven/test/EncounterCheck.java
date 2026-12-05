@@ -82,9 +82,10 @@ public final class EncounterCheck implements ModInitializer {
     private final List<GameProfile> profiles = new ArrayList<>();
     private final Map<UUID, Float> lastHealth = new LinkedHashMap<>();
     private final Map<UUID, Float> taken = new LinkedHashMap<>();
+    private final Map<String, Integer> sources = new java.util.TreeMap<>();
     private int jumpUntilA, jumpUntilB;
     private boolean bDisconnected, bBack;
-    private int disconnectTick;
+    private int disconnectTick, lostFights;
     private float startMax;
     private Map<String, Integer> hitsBefore;
 
@@ -148,6 +149,7 @@ public final class EncounterCheck implements ModInitializer {
         bDisconnected = bBack = false;
         hitsBefore = new LinkedHashMap<>(AncientGuardian.HITS);
         taken.clear();
+        sources.clear();
         if (bots.isEmpty()) {
             for (String n : List.of("bot-a", "bot-b")) {
                 GameProfile gp = new GameProfile(UUID.randomUUID(), n + "-" + site);
@@ -157,11 +159,18 @@ public final class EncounterCheck implements ModInitializer {
         } else {
             for (int i = 0; i < bots.size(); i++) {
                 ServerPlayer p = bots.get(i);
-                if (!p.isAlive() || p.isRemoved()) bots.set(i, server.getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED));
+                if (!p.isAlive() || p.isRemoved()) bots.set(i, respawn(p));
             }
         }
         for (int i = 0; i < bots.size(); i++) kit(bots.get(i), i);
         report.add(String.format("  attempt %d: bots %s", attempt, dodging ? "read the wind-ups and dodge" : "stand and fight (no dodging)"));
+    }
+
+    /** Respawns a dead bot as the client's respawn request does (which also hands the connection to the new body). */
+    private ServerPlayer respawn(ServerPlayer dead) {
+        ServerPlayer p = server.getPlayerList().respawn(dead, false, Entity.RemovalReason.KILLED);
+        p.connection.player = p;
+        return p;
     }
 
     private ServerPlayer connect(GameProfile gp) {
@@ -194,6 +203,9 @@ public final class EncounterCheck implements ModInitializer {
         p.getFoodData().setFoodLevel(20);
         double dx = i == 0 ? 4.5 : -4.5;
         p.teleportTo(level, spawn.getX() + dx + 0.5, spawn.getY() + 0.1, spawn.getZ() - 6.5, 0, 0);
+        // a real client acknowledges the dimension change; until then the server treats the player as changing
+        // dimension and every hit on it fails. The bots have no client, so they acknowledge here.
+        p.hasChangedDimension();
         lastHealth.put(p.getUUID(), p.getHealth());
         taken.put(p.getUUID(), 0f);
     }
@@ -210,10 +222,21 @@ public final class EncounterCheck implements ModInitializer {
             if (!p.isAlive()) continue;
             p.doTick();
             float h = p.getHealth(), before = lastHealth.getOrDefault(p.getUUID(), h);
-            if (h < before) taken.merge(p.getUUID(), before - h, Float::sum);
+            if (h < before) {
+                taken.merge(p.getUUID(), before - h, Float::sum);
+                var src = p.getLastDamageSource();
+                sources.merge(src == null ? "?" : src.getMsgId(), 1, Integer::sum);
+            }
             lastHealth.put(p.getUUID(), h);
         }
         AncientGuardian g = core.guardian(level);
+        if (g == null && tick % 400 == 0) {
+            StringBuilder sb = new StringBuilder();
+            for (ServerPlayer p : bots)
+                sb.append(String.format(" [%s alive=%s removed=%s listed=%s in=%s at %s mode=%s]", p.getGameProfile().getName(), p.isAlive(), p.isRemoved(),
+                    server.getPlayerList().getPlayers().contains(p), p.level().dimension().location(), p.blockPosition().toShortString(), p.gameMode.getGameModeForPlayer()));
+            Starhaven.LOG.info("[encounter] tick {} no guardian; core state {} arena {}{}", tick, core.state(), core.arena(), sb);
+        }
         if (g != null && startMax == 0) {
             startMax = g.getMaxHealth();
             report.add(String.format("    the guardian rose after %d ticks with %.0f health (scaled for %d players)", tick, startMax, g.scaledFor()));
@@ -253,6 +276,8 @@ public final class EncounterCheck implements ModInitializer {
                 check(core.guardian(level) == null, s.boss() + ": the guardian is gone after the reset");
                 check(core.eligible().isEmpty(), s.boss() + ": nobody is eligible after a lost fight");
                 hits("lost fight");
+                check(landed() > 0, s.boss() + ": the guardian's attacks land on players who do not dodge (" + landed() + " hits)");
+                lostFights++;
                 startMax = 0;
                 startAttempt(true);
             }
@@ -260,6 +285,12 @@ public final class EncounterCheck implements ModInitializer {
             check(false, s.boss() + ": the fight ended within 7.5 minutes (guardian at " + (g == null ? "?" : String.format("%.0f", g.getHealth())) + ")");
             nextSite();
         }
+    }
+
+    private int landed() {
+        int n = 0;
+        for (var e : AncientGuardian.HITS.entrySet()) n += Math.max(0, e.getValue() - hitsBefore.getOrDefault(e.getKey(), 0));
+        return n;
     }
 
     private void hits(String what) {
@@ -270,18 +301,26 @@ public final class EncounterCheck implements ModInitializer {
         });
         StringBuilder sb = new StringBuilder("    " + what + ": landed hits by attack " + d + "; damage taken");
         for (var e : taken.entrySet()) sb.append(String.format(" %.0f", e.getValue()));
+        sb.append("; damage by source ").append(sources);
         report.add(sb.toString());
     }
 
     private void won(Site s) {
         report.add(String.format("    tick %d: the guardian falls (%.1f s)", tick, tick / 20.0));
         hits("won fight");
+        check(dodge, s.boss() + ": the win came from bots that read the wind-ups (attempt " + attempt + ")");
+        if (site == 0) {
+            check(lostFights > 0, s.boss() + ": the lost fight came first and reset");
+            check(bDisconnected && bBack, s.boss() + ": bot b disconnected mid-fight and came back");
+        }
+        check(landed() > 0 || taken.values().stream().anyMatch(v -> v > 0),
+            s.boss() + ": the guardian fought back (" + landed() + " landed hits this attempt)");
         // claims: both bots (b reconnected keeps its right), twice each; a player who never fought gets nothing
         ReliquaryBlock.Entity rel = (ReliquaryBlock.Entity) level.getBlockEntity(core.reliquary());
         check(rel != null, s.boss() + ": the reliquary is there");
         int unique = 0;
         for (ServerPlayer p : bots) {
-            if (p.isRemoved() || !p.isAlive()) p = server.getPlayerList().respawn(p, false, Entity.RemovalReason.KILLED);
+            if (p.isRemoved() || !p.isAlive()) p = respawn(p);
             check(core.isEligible(p.getUUID()), s.boss() + ": " + p.getGameProfile().getName() + " is eligible");
             boolean first = rel.claim(level, p), second = rel.claim(level, p);
             check(first && !second, s.boss() + ": " + p.getGameProfile().getName() + " claims once and only once");
