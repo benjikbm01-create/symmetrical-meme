@@ -12,6 +12,11 @@ base {
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
     mavenCentral()
+    // Distant Horizons' API, compile-only (soft dependency: com.starhaven.compat.dh, loaded only when DH is present)
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 sourceSets {
@@ -343,6 +348,8 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // only DH's public API classes (com.seibel.distanthorizons.api.*) are used; never bundled, never needed at runtime
+    compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
 }
 
 processResources {

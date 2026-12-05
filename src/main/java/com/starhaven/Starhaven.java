@@ -64,6 +64,13 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.creature.CreatureSpawning.init();
         com.starhaven.odyssey.OdysseyDecor.init();
         SurvivalTicker.init();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+            try {   // Stage 7: soft dependency, never required (see compat.dh.DhCompat)
+                com.starhaven.compat.dh.DhCompat.init();
+            } catch (Throwable t) {
+                LOG.warn("[dh] Distant Horizons integration disabled (unsupported DH API): {}", t.toString());
+            }
+        }
         ServerTickEvents.END_WORLD_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
         });

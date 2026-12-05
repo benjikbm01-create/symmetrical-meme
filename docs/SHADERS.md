@@ -185,6 +185,50 @@ Europa, Titan, Mercury, Enceladus, asteroid belt, Earth/lunar/Mars/Jupiter/Satur
 orbit, Viridia, Neridia, Aetheris, Vulkar (DH's database per dimension: 0.2–4.8 MB; void orbits ~0.2 MB, as expected
 for mostly empty space). Stage 6 worlds added after this test (Elysian, Obsidian, Nyx) were not in the test world.
 
+**Starhaven's own Distant Horizons support (0.7.0) ✅** — with or without any shader pack
+Player report: *"with distant horizons when travelling between planets you can see ocean in the distance"*.
+- **Reproduced** (production client, Sodium + Iris + DH 3.3.3, no shader pack, 3 GB heap): in the transit lane
+  (`starhaven:vessel_interiors` at x/z −3,000,000, where every shuttle crosses deep space) a flat blue plane appeared
+  below the shuttle and stretched to the horizon after 2–4 minutes; it came back at once from DH's database on every
+  later visit (`docs/screenshots/stage7_dh/dh_lane_before*.jpg`, `dh_lane_stale_after_return.jpg`).
+- **Root cause:** DH's default generator plan (`SURFACE_THEN_CHUNKS`) first runs its fast *rough surface* generator,
+  which fills every column whose surface is below the chunk generator's sea level with **water** (always water, whatever
+  the dimension's fluid). Starhaven's superflat void dimensions (vessel interiors, Earth, lunar and Mars orbit: a
+  `minecraft:flat` generator without layers) report vanilla's flat sea level of −63 over a floor of −64, so DH laid one
+  block of water under the whole dimension, 160–240 blocks below every journey. DH's later chunk pass replaces it
+  slowly (a few chunks a second), far too slowly for a journey at a fresh lane position. The noise-based void
+  dimensions (Jupiter/Saturn/Halcyon/Elysian/Nyx/Obsidian orbit, deep space; sea level −64) do not trigger it (checked
+  in Jupiter orbit: nothing drawn). No LODs of the *previous* dimension were seen after a dimension change (frames
+  0.5–9 s after a teleport from Titan to the lane): the "stale" ocean is data stored for the interiors dimension itself.
+- **Fix (mod side, `com.starhaven.compat.dh`, a soft dependency):** compiled against DH's public API only
+  (`compileOnly maven.modrinth:distanthorizons:3.3.3-1.21.1`, never bundled), loaded only when the `distanthorizons`
+  mod is present, any failure logged and ignored (the mod runs unchanged without DH — every GameTest and self-test runs
+  without it).
+  - every void dimension (superflat without layers, and the interiors dimension) gets a DH **world generator override
+    that returns empty, sunlit air** chunks: no rough water, and DH spends almost nothing there (18 chunks/s instead
+    of 3); real chunks still become LODs, so a big orbital station stays visible from afar;
+  - the **vessel interiors dimension draws no LODs at all** (`DhApiBeforeRenderEvent` / generic objects cancelled
+    there): it only holds vessel cells (one every 128 blocks, so other players' Wayfarers and Odysseys would float
+    outside your windows as LODs) and the transit lane; the windows show Starhaven's sky. This also hides water that
+    an older version already stored in the database.
+  - log lines: `[dh] Distant Horizons 3.3.3 (API 7.2) found …` and `[dh] starhaven:earth_orbit: void dimension …`.
+- **After** (same client, same world and database): the lane shows the journey sky only
+  (`dh_lane_after.jpg`); a fresh Earth-orbit area generated for 3.5 minutes shows no water (`dh_earth_orbit_after.jpg`).
+- **Clearing stale LODs** left by an older Starhaven in the three superflat orbits: close the game, then delete
+  `DistantHorizons.sqlite*` in `saves/<world>/dimensions/starhaven/<earth_orbit|lunar_orbit|mars_orbit|vessel_interiors>/data/`
+  (singleplayer; on a server with DH the same files under the server's world folder; a client without DH on the server
+  keeps them under `.minecraft/Distant_Horizons_server_data/<server>/`). DH regenerates them (empty) on the next visit.
+  Nothing else needs to be deleted.
+- **Planet liquids (investigated, not changed):** the same rough generator writes *water* where Titan has liquid
+  methane and Venus, Vulkar and Infernum have lava seas, until DH's chunk pass replaces those LODs with the real blocks.
+  On Venus and Titan the haze hides LODs that far out; on Vulkar and Infernum a far sea can show water-blue for a while.
+  DH offers no per-dimension fluid for its rough generator; setting DH's *Generator Plan* to `CHUNKS_ONLY` (DH's own
+  advice for "custom worlds where the surface generator would generate incorrect terrain") avoids it at the cost of
+  slower LOD generation.
+- Versions: DH **3.3.3-1.21.1** (tested; DH API 7.2). DH **3.4.0-1.21.1** was published the day before this test and
+  was not tried. Requires nothing new from DH; older DH 2.x APIs are not supported by the integration (it disables
+  itself with a log line and DH runs unchanged).
+
 **Known issues / not verified**
 - DH needs memory: with the 2 GB default heap (and even 1.5 GB) the client was killed or LODs never finished loading
   on the 4-core software-rendered sandbox; with **3 GB** they loaded in about 5–6 minutes (`prodClientDH` defaults to
