@@ -161,6 +161,7 @@ public class ProgressionGameTests implements FabricGameTest {
         int lootTables = lootRules(server, level);
         int recipes = recipeRules(server);
         fabricatorRules();
+        galleyRules();
         knowledgeRules();
         machineRules();
 
@@ -497,9 +498,12 @@ public class ProgressionGameTests implements FabricGameTest {
         for (var e : blockPlaces.entrySet()) {
             Block b = e.getKey();
             Set<String> drops = new TreeSet<>();
-            for (BlockState s : b.getStateDefinition().getPossibleStates()) {
+            var states = b.getStateDefinition().getPossibleStates();
+            // Stage 7F: blocks with few states get more rolls, so a rare drop (a sapling from leaves, 5 %) shows up
+            int rolls = Math.max(6, 120 / states.size());
+            for (BlockState s : states) {
                 for (ItemStack tool : tools) {
-                    for (int roll = 0; roll < 6; roll++) {
+                    for (int roll = 0; roll < rolls; roll++) {
                         try {
                             for (ItemStack d : Block.getDrops(s, testLevel, at, null, null, tool)) drops.add(item(d.getItem()));
                         } catch (RuntimeException ex) {
@@ -705,6 +709,19 @@ public class ProgressionGameTests implements FabricGameTest {
                 }
             }
             rule("Fabricator " + r.id(), needs, item(r.result()));
+        }
+    }
+
+    /** Stage 7F: the Galley's recipes (code, not the recipe manager): the Galley + one of each part's items (+ a bowl). */
+    private void galleyRules() {
+        for (com.starhaven.wildlife.GalleyRecipes.Recipe r : com.starhaven.wildlife.GalleyRecipes.all()) {
+            List<Need> needs = new ArrayList<>();
+            needs.add(Need.of(item("galley")));
+            for (com.starhaven.wildlife.GalleyRecipes.Part part : r.parts()) {
+                needs.add(new Need(part.items().stream().map(ProgressionGameTests::item).toList()));
+            }
+            if (r.bowl()) needs.add(Need.of(item(Items.BOWL)));
+            rule("Galley " + r.id(), needs, item(r.result().get()));
         }
     }
 

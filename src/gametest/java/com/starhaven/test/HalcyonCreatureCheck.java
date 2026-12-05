@@ -47,12 +47,27 @@ public final class HalcyonCreatureCheck implements ModInitializer {
 
     private record Leg(String name, ResourceKey<Level> world, int ticks, long dayTime) {}
 
+    /** Stage 7F: every world with wildlife (and Viridia, Aurora and Noctis also at night), one minute each. */
     private static final List<Leg> LEGS = List.of(
         new Leg("viridia (day)", Planets.VIRIDIA_KEY, 1200, 1000),
         new Leg("viridia (night)", Planets.VIRIDIA_KEY, 1200, 18000),
         new Leg("neridia", Planets.NERIDIA_KEY, 1200, 6000),
         new Leg("aetheris", Planets.AETHERIS_KEY, 1200, 6000),
-        new Leg("vulkar", Planets.VULKAR_KEY, 1200, 6000));
+        new Leg("vulkar", Planets.VULKAR_KEY, 1200, 6000),
+        new Leg("europa", Planets.EUROPA_KEY, 1200, 6000),
+        new Leg("zephyria", Planets.ZEPHYRIA_KEY, 1200, 6000),
+        new Leg("aurora (day)", Planets.AURORA_KEY, 1200, 6000),
+        new Leg("aurora (night)", Planets.AURORA_KEY, 1200, 18000),
+        new Leg("pelagia", Planets.PELAGIA_KEY, 1200, 6000),
+        new Leg("ferrus", com.starhaven.obsidian.ObsidianPlanets.FERRUS_KEY, 1200, 6000),
+        new Leg("tempest", com.starhaven.obsidian.ObsidianPlanets.TEMPEST_KEY, 1200, 6000),
+        new Leg("infernum", com.starhaven.obsidian.ObsidianPlanets.INFERNUM_KEY, 1200, 6000),
+        new Leg("noctis (night)", Planets.NOCTIS_KEY, 1200, 18000),
+        new Leg("glacius", Planets.GLACIUS_KEY, 1200, 6000),
+        new Leg("umbra", Planets.UMBRA_KEY, 1200, 6000));
+    /** Stage 7F: animals counted per temperament over all legs (within 128 blocks of the watcher). */
+    private final int[] byTemperament = new int[Species.Temperament.values().length];
+    private final java.util.Map<String, Integer> bySpecies = new java.util.TreeMap<>();
 
     private final List<String> report = new ArrayList<>();
     private boolean ok = true;
@@ -74,6 +89,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
             new EmbeddedChannel(connection);
             s.getPlayerList().placeNewPlayer(connection, pilot, cookie);
             pilot.setGameMode(GameType.CREATIVE);
+            farmingBeds(s);
             next();
         });
         ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -82,6 +98,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
             if (pilot.isChangingDimension()) pilot.hasChangedDimension();
             pilot.getAbilities().flying = true;
             pilot.setDeltaMovement(0, 0, 0);
+            if (++farmingIn == 60) farming(s);           // once the beds' light has settled
             if (++waited >= LEGS.get(leg).ticks()) {
                 count(LEGS.get(leg));
                 next();
@@ -123,10 +140,12 @@ public final class HalcyonCreatureCheck implements ModInitializer {
                 if (m.distanceTo(pilot) <= 128) near.add(m);
             }
         }
-        for (Species sp : HalcyonSpecies.ALL) {
+        for (Species sp : com.starhaven.creature.CreatureSpecies.ALL_WORLDS) {
             if (!sp.dimension().equals(l.world())) continue;
             List<Mob> list = near.stream().filter(m -> ((Wildlife) m).species() == sp).toList();
             total += list.size();
+            byTemperament[sp.temperament().ordinal()] += list.size();
+            bySpecies.merge(sp.id(), list.size(), Math::max);
             sb.append(sp.id()).append('=').append(list.size());
             if (!list.isEmpty()) sb.append(String.format(" (y %d..%d)", list.stream().mapToInt(Mob::getBlockY).min().orElse(0),
                 list.stream().mapToInt(Mob::getBlockY).max().orElse(0)));
@@ -165,7 +184,64 @@ public final class HalcyonCreatureCheck implements ModInitializer {
         }
     }
 
+    /**
+     * Stage 7F: the airless rule, for real. On the Moon (vacuum, no habitat) a sunpod crop on watered, lit farmland gets
+     * 600 random ticks and must not grow; an alien sapling and an alien plant report "no air". In the Overworld the same
+     * crop ripens and both are fine.
+     */
+    private int farmingIn;
+    private static final BlockPos BED = new BlockPos(8, 200, 8);
+
+    private void farmingBeds(MinecraftServer s) {
+        for (ResourceKey<Level> key : List.of(Planets.MOON_KEY, Level.OVERWORLD)) {
+            ServerLevel level = s.getLevel(key);
+            BlockPos o = BED;
+            level.getChunk(o);
+            level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.FORCED, new net.minecraft.world.level.ChunkPos(o), 1,
+                new net.minecraft.world.level.ChunkPos(o));
+            for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, 3, 3))) level.setBlock(p, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+            for (BlockPos p : BlockPos.betweenClosed(o.offset(-3, -2, -3), o.offset(3, -2, 3))) level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            for (BlockPos p : BlockPos.betweenClosed(o.offset(-2, -1, -2), o.offset(2, -1, 2))) level.setBlock(p, net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState(), 2);
+            level.setBlock(o.offset(0, -1, 2), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2);
+            level.setBlock(o.offset(1, 1, 1), net.minecraft.world.level.block.Blocks.GLOWSTONE.defaultBlockState(), 2);
+            level.setBlock(o.offset(-2, -1, -2), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+    }
+
+    private void farming(MinecraftServer s) {
+        for (ResourceKey<Level> key : List.of(Planets.MOON_KEY, Level.OVERWORLD)) {
+            ServerLevel level = s.getLevel(key);
+            BlockPos o = BED;
+            var crop = (net.minecraft.world.level.block.CropBlock) com.starhaven.halcyon.HalcyonBlocks.SUNPOD_CROP;
+            level.setBlock(o, crop.defaultBlockState(), 2);
+            var r = net.minecraft.util.RandomSource.create(1);
+            for (int i = 0; i < 600; i++) level.getBlockState(o).randomTick(level, o, r);
+            int age = crop.getAge(level.getBlockState(o));
+            BlockPos sp = o.offset(-2, 0, -2);
+            level.setBlock(sp, com.starhaven.wildlife.WildBlocks.PARASOL_SPROUT.defaultBlockState(), 2);
+            String sapling = ((com.starhaven.wildlife.AlienSapling) com.starhaven.wildlife.WildBlocks.PARASOL_SPROUT).problem(level, sp);
+            String plant = com.starhaven.wildlife.AlienFlora.problem(level, sp, com.starhaven.wildlife.AlienFlora.Liking.ANY);
+            boolean airless = key.equals(Planets.MOON_KEY);
+            report.add(String.format("farming on %s: sunpod age %d after 600 random ticks (light %d); sapling: %s; plant: %s",
+                key.location().getPath(), age, level.getMaxLocalRawBrightness(o), sapling, plant));
+            if (airless) {
+                check(age == 0, "moon: a crop in vacuum does not grow (age " + age + ")");
+                check("no_air".equals(sapling) && "no_air".equals(plant), "moon: saplings and alien plants need air");
+            } else {
+                check(age == crop.getMaxAge(), "overworld: the alien crop ripens on ordinary farmland (age " + age + ")");
+                check(sapling == null && plant == null, "overworld: saplings and alien plants grow");
+            }
+        }
+    }
+
     private void finish() {
+        Species.Temperament[] ts = Species.Temperament.values();
+        StringBuilder t = new StringBuilder("temperaments seen (animals within 128 blocks, all legs):");
+        for (Species.Temperament x : ts) t.append(' ').append(x.name().toLowerCase()).append('=').append(byTemperament[x.ordinal()]);
+        report.add(t.toString());
+        report.add("most of each species seen at once: " + bySpecies);
+        check(byTemperament[Species.Temperament.HOSTILE.ordinal()] >= 1, "hostile hunters spawned naturally");
+        check(byTemperament[Species.Temperament.NEUTRAL.ordinal()] >= 1, "neutral animals spawned naturally");
         report.add(String.format("total %.1f s", (System.currentTimeMillis() - t0) / 1000.0));
         report.add(ok ? "RESULT: ALL PASSED" : "RESULT: FAILURES");
         try {
