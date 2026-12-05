@@ -1466,15 +1466,16 @@ def verify():
         total[kind] += size
         rel = os.path.relpath(f, SOUNDS)
         flags = []
+        retired = '/retired/' in f                     # Stage 7: retired events point at a silent file on purpose
         if codec != 'vorbis':
             flags.append('NOT-VORBIS')
         if kind == 'sfx' and ch != 1:
             flags.append('NOT-MONO')
         if peak > -1.0:
             flags.append('HOT')
-        if rms < -40:
+        if rms < -40 and not retired:
             flags.append('QUIET')
-        if kind == 'sfx' and lead > 50:
+        if kind == 'sfx' and lead > 50 and not retired:
             flags.append('LATE-START')
         lo, hi = (100, 160) if os.path.basename(f)[:-4] in MUSIC else (150, 240)   # Stage 3 tracks: 2.5-4 min
         if kind == 'music' and not lo <= dur <= hi:

@@ -90,7 +90,7 @@ public class DeepDrill extends ProcessMachine {
                 if (extra != null) deliver(level, pos, new ItemStack(extra));
                 ObsidianContent.awardNear(level, pos, "obsidian_deep_drill");
             }
-            if (level.getGameTime() % 40 == 0) ModSounds.play(level, pos, ModSounds.ASTEROID_DRILL, 0.6f, 0.7f);
+            if (level.getGameTime() % 40 == 0) ModSounds.play(level, pos, ModSounds.ASTEROID_DRILL, 0.4f, 0.7f);   // Stage 7 mix: was 0.6
             setChanged();
         }
         if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(working());

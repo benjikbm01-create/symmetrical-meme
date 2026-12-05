@@ -82,6 +82,10 @@ Seats (VehicleSeats.java, blocks above the entity position / forward along its y
   (eye 2.145 above ground). Both pass check_cockpit (3.1 texels eye clearance). SUBMARINE_UP 0.375,
   SUBMARINE_FORWARD 1.25 (eye 1.395 above the keel, 16 texels behind the bubble front): 3.9 texels clearance,
   70% of the sphere around the eye clear (forward, both sides, down past the chin, up through the roof).
+  Every driver also passes check_occupants (the whole seated body, as for the spacecraft; a hard failure since
+  Stage 7): the dashboards sit one (rover) and two (exosuit) texels further forward so the hands clear the tilted
+  displays, the side consoles are low and beside the hips (behind the splayed legs), the submersible's chin is one
+  texel shorter (its feet reached it), its consoles are low and its seat is the pilot's own.
 """
 import math
 import os
@@ -564,7 +568,8 @@ def build_rover():
     B = 'body'
     # --- cab: hollow pressurised cockpit; the seated eye at y 26.3 is 8 texels over the sill
     build_cockpit(s, floor=(5, 8), sill=18, roof=(33, 35), half=11, wall=2, z_front=-30, z_back=-6,
-                  seat=(0, 10, -14), dash=(-28, -23, 14), windshield_top_z=-23, roof_front=-25)
+                  seat=(0, 10, -14), dash=(-28, -24, 14), windshield_top_z=-23, roof_front=-25,
+                  console_box=(4, -4, 9))
     CABINS['rover'] = dict(sill=18, hatch_top=29, lamp_y=24)
     for side in (1, -1):
         s.box(B, 'c_pillar', (9 if side > 0 else -11, 18, -7), (2, 15, 1), 'hull')
@@ -833,7 +838,8 @@ def build_exosuit():
     T = 'torso'
     # --- pod: hollow cockpit; eye at y 34.3, seven texels above the sill, a raked canopy in front
     build_cockpit(s, floor=(13, 16), sill=27, roof=(41, 43), half=10, wall=2, z_front=-16, z_back=5,
-                  seat=(0, 18, -1), dash=(-14, -9, 24), windshield_top_z=-9, roof_front=-10)
+                  seat=(0, 18, -1), dash=(-14, -11, 24), windshield_top_z=-9, roof_front=-10,
+                  console_box=(3, -3, 8))
     CABINS['exosuit'] = dict(sill=27, hatch_top=37, lamp_y=31)
     for side in (1, -1):
         s.box(T, 'c_pillar', (8 if side > 0 else -10, 27, 4), (2, 14, 1), 'hull')
@@ -1009,19 +1015,22 @@ def build_submarine():
     s.box(B, 'cabin_floor', (-SUB_X, 2, -31), (2 * SUB_X, f1 - 2, 17), 'cabin', ext='belly')
     for side in (1, -1):
         s.box(B, 'cabin_wall', (9 if side > 0 else -11, f1, -31), (2, SUB_SILL - f1, 16), 'cabin', ext='hull')
-    s.box(B, 'chin', (-SUB_X, 2, -37), (2 * SUB_X, SUB_SILL - 2, 6), 'cabin', ext='nose')
+        s.box(B, 'chin', (8 if side > 0 else -SUB_X, 2, -37), (SUB_X - 8, SUB_SILL - 2, 6), 'cabin', ext='nose')
+    # the middle of the chin stops a texel short of the pilot's feet (Stage 7), over a footwell in the floor
+    s.box(B, 'chin', (-8, 2, -37), (16, SUB_SILL - 2, 5), 'cabin', ext='nose')
+    s.box(B, 'footwell', (-8, 2, -32), (16, f1 - 2, 1), 'cabin', ext='belly')
     s.box(B, 'bulkhead', (-SUB_X, f1, SUB_BACK - 1), (2 * SUB_X, SUB_SILL - f1, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-10, SUB_SILL, SUB_BACK - 1), (20, 16, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-7.5, 25, SUB_BACK - 1), (15, 2, 1), 'cabin', ext='hull')
     s.box(B, 'bulkhead', (-5.5, 27, SUB_BACK - 1), (11, 2, 1), 'cabin', ext='hull')
     # --- cockpit furniture: seat, low dashboard on the chin with tilted displays, side consoles
-    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat')
-    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat')
-    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat')
-    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 4), 'dash')
-    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -31), rot=(35, 0, 0))
-    s.box(B, 'side_console', (-9, f1, sz - 8), (3, 5, 8), 'console')
-    s.box(B, 'o2_rack', (6, f1, sz - 6), (3, 6, 5), 'o2rack')
+    s.box(B, 'seat', (sx - 4, f1, sz - 3), (8, sy - f1, 6), 'seat', occ=0)
+    s.box(B, 'seat_back', (sx - 4, sy, sz + 2), (8, 13, 2), 'seat', occ=0)
+    s.box(B, 'headrest', (sx - 3, sy + 14, sz + 4), (6, 6, 1), 'seat', occ=0)
+    s.box(B, 'dashboard', (-7, SUB_SILL, -35), (14, 2, 3), 'dash')
+    s.box(B, 'dash_screens', (-6, 0, -1), (12, 4, 1), 'screen', pivot=(0, SUB_SILL + 2, -32), rot=(35, 0, 0))
+    s.box(B, 'side_console', (-9, f1, sz - 4), (3, 4, 8), 'console')
+    s.box(B, 'o2_rack', (6, f1, sz - 4), (3, 4, 5), 'o2rack')
     # --- hull: a white teardrop behind the collar (narrower than the ring), stepped down toward the tail
     s.box(B, 'hull', (-10, 5, -13), (20, 19, 27), 'hull')
     s.box(B, 'hull_low', (-9, 2, SUB_BACK), (18, 3, 28), 'belly')
@@ -1515,6 +1524,19 @@ public final class VehicleGeometry {{
         f.write(src)
 
 
+# The rigid hull of each vehicle (what must not be driven into a wall): the rover's arms of the suspension and wheels
+# included, the exosuit's pod without its legs and tool arms (they reach into the rock it mines, like a player's hand).
+HULL_GROUPS = {'rover': ('body', 'glass', 'lights', 'steer_fl', 'steer_fr', 'wheel_rl', 'wheel_rr'),
+               'exosuit': ('torso', 'glass', 'lights'),
+               'submarine': ('body', 'glass', 'lights', 'propeller_left', 'propeller_right')}
+
+
+def hull_extent(v):
+    """(nose, tail, half width, height) of the rigid hull in texels: forward of / behind the centre, either side."""
+    pts = _corners(v, HULL_GROUPS[v.key])
+    return -pts[:, 2].min(), pts[:, 2].max(), np.abs(pts[:, 0]).max(), pts[:, 1].max()
+
+
 def write_seats(vehicles):
     lines = []
     for v, _ in vehicles:
@@ -1523,6 +1545,11 @@ def write_seats(vehicles):
         lines.append(f'    /** {v.title}: seat surface {sy / 16:.4f} blocks above the ground, {-sz / 16:.4f} forward of the centre. */')
         lines.append(f'    public static final double {k}_UP = {sy / 16!r};')
         lines.append(f'    public static final double {k}_FORWARD = {-sz / 16!r};')
+        nose, tail, half, top = (round(float(e), 4) for e in hull_extent(v))
+        lines.append(f'    /** {v.title}: rigid hull {nose / 16:.4f} blocks ahead of the centre, {tail / 16:.4f} behind, '
+                     f'{half / 16:.4f} to either side, {top / 16:.4f} tall. */')
+        lines.append(f'    public static final double {k}_NOSE = {nose / 16!r}, {k}_TAIL = {tail / 16!r}, '
+                     f'{k}_HALF_WIDTH = {half / 16!r}, {k}_HEIGHT = {top / 16!r};')
     src = """package com.starhaven.vehicle;
 
 /**
@@ -1530,7 +1557,9 @@ def write_seats(vehicles):
  *
  * <p><b>GENERATED by {@code tools/art/generate_vehicle_models.py} from the same geometry as the models.</b> The
  * script refuses to write a vehicle whose seated view is blocked (the cockpit standard of
- * {@link com.starhaven.ship.CockpitVehicle}), so a seat and its cockpit can never drift apart.
+ * {@link com.starhaven.ship.CockpitVehicle}) or whose seated driver would clip (head, torso, arms or legs inside the
+ * cab, {@code check_occupants}), so a seat and its cockpit can never drift apart. The hull extents feed the vehicles'
+ * wall probe (the model is longer than the square hitbox; see {@link VehicleEntity}).
  */
 public final class VehicleSeats {
 
@@ -1881,8 +1910,8 @@ def main():
         out = preview(v, tex, emiss, POSES[v.key])
         print(f'{v.key}: {len(v.cubes())} boxes, atlas {v.tex_w}x{v.tex_h}, preview {os.path.relpath(out, ROOT)}')
         print(f'  {check_cockpit(v)}')
-        # the seated driver's whole body (0.5.1): reported, not yet enforced for the planetary vehicles
-        print(f'  {gst.check_occupants(v, strict=False)}')
+        # the seated driver's whole body: enforced like the spacecraft since Stage 7 (0.5.1 only reported it)
+        print(f'  {gst.check_occupants(v)}')
         for w in visible_warnings(v):
             print(f'  z-fight: {w}')
     for v, _ in built:

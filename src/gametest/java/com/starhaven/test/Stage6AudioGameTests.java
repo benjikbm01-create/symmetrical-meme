@@ -87,4 +87,27 @@ public final class Stage6AudioGameTests implements FabricGameTest {
         check(files > 250, "suspiciously few sound files referenced: " + files);
         h.succeed();
     }
+
+    /**
+     * Stage 7: helmet breathing was removed. Its five events stay registered (ids are permanent) but point only at the
+     * silent placeholder, carry no subtitle, and none of the old breath takes is in the mod any more.
+     */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void breathingSoundsRetired(GameTestHelper h) {
+        ModSounds.init();
+        JsonObject sounds = json("/assets/starhaven/sounds.json");
+        for (String ev : new String[] {"breath.inhale", "breath.exhale", "breath.inhale_heavy", "breath.exhale_heavy", "breath.gasp"}) {
+            check(BuiltInRegistries.SOUND_EVENT.containsKey(ResourceLocation.fromNamespaceAndPath("starhaven", ev)), "still registered: " + ev);
+            JsonObject def = sounds.getAsJsonObject(ev);
+            check(def != null && !def.has("subtitle"), ev + ": defined, without a subtitle");
+            var list = def.getAsJsonArray("sounds");
+            check(list.size() == 1 && list.get(0).getAsJsonObject().get("name").getAsString().equals("starhaven:sfx/retired/silence"),
+                ev + " points only at the silent placeholder: " + list);
+        }
+        check(exists("/assets/starhaven/sounds/sfx/retired/silence.ogg"), "the silent placeholder is in the mod");
+        for (String take : new String[] {"inhale_1", "exhale_1", "inhale_heavy_1", "exhale_heavy_1", "gasp_1"}) {
+            check(!exists("/assets/starhaven/sounds/sfx/breath/" + take + ".ogg"), "old breath take still shipped: " + take);
+        }
+        h.succeed();
+    }
 }

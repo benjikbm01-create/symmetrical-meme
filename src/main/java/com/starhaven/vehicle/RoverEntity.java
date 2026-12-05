@@ -37,6 +37,13 @@ public class RoverEntity extends VehicleEntity {
     @Override public double cameraDistance() { return 6.5; }
     @Override protected double seatUp() { return VehicleSeats.ROVER_UP; }
     @Override protected double seatForward() { return VehicleSeats.ROVER_FORWARD; }
+    @Override protected double[] hull() { return new double[]{VehicleSeats.ROVER_NOSE, VehicleSeats.ROVER_TAIL, VehicleSeats.ROVER_HALF_WIDTH, VehicleSeats.ROVER_HEIGHT}; }
+    @Override protected void hullBlocked() { speed = 0; }
+
+    // the suspension as drawn (client): the body pitches and rolls over its wheels and bobs; the driver rides along
+    @Override public float riderPitch(float partial) { return -Mth.lerp(partial, bodyPitchO, bodyPitch); }
+    @Override public float riderRoll(float partial) { return Mth.lerp(partial, bodyRollO, bodyRoll); }
+    @Override public float riderLift(float partial) { return Mth.lerp(partial, bobO, bob); }
 
     @Override
     public float maxUpStep() {
@@ -79,7 +86,7 @@ public class RoverEntity extends VehicleEntity {
             suspension(moved);
         } else if (driver() != null && tickCount % 40 == 0 && Math.abs(getX() - xo) + Math.abs(getZ() - zo) > 0.02) {
             // motor hum for everyone else while it moves (the driver hears a continuous loop on the client)
-            level().playSound(driver() instanceof Player p ? p : null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.6f, 1.0f);
+            level().playSound(driver() instanceof Player p ? p : null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.45f, 1.0f);   // Stage 7 mix: was 0.6
         }
         if (!level().isClientSide() && driver() instanceof ServerPlayer sp && has(VehicleUpgrade.SCANNER_MAST) && tickCount % 40 == 0) {
             com.starhaven.explore.Detector.mastPing(sp, this);
