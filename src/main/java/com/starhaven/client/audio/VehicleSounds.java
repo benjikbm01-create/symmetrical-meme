@@ -193,7 +193,7 @@ public final class VehicleSounds {
         double v = new Vec3(rover.getX() - rover.xo, 0, rover.getZ() - rover.zo).length();
         float f = (float) Math.min(1, v / RoverEntity.TOP_SPEED);
         boolean ground = rover.onGround();
-        c.loop(mc, "wheels", ModSounds.ROVER_WHEELS, ground && f > 0.03f ? 0.15f + 0.6f * f : 0f, 0.8f + 0.4f * f, false);
+        c.loop(mc, "wheels", ModSounds.ROVER_WHEELS, ground && f > 0.03f ? 0.1f + 0.45f * f : 0f, 0.8f + 0.4f * f, false);   // Stage 7 mix: was 0.15 + 0.6 f
         double vy = rover.getY() - rover.yo;
         if (c.bumpCooldown > 0) c.bumpCooldown--;
         if (ground && f > 0.1f && Math.abs(vy - c.lastVy) > 0.12 && c.bumpCooldown == 0) {
@@ -216,7 +216,7 @@ public final class VehicleSounds {
         }
         c.moving = moving;
         boolean drilling = exo.getFirstPassenger() == p && mc.gameMode != null && mc.gameMode.isDestroying();
-        c.loop(mc, "drill", ModSounds.EXOSUIT_DRILL, drilling ? 0.7f : 0f, 1f, false);
+        c.loop(mc, "drill", ModSounds.EXOSUIT_DRILL, drilling ? 0.55f : 0f, 1f, false);   // Stage 7 mix: was 0.7
     }
 
     private static void submarine(Minecraft mc, LocalPlayer p, Craft c, SubmersibleEntity sub) {

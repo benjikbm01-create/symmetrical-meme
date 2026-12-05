@@ -73,7 +73,7 @@ public class AsteroidDrillBlockEntity extends ProcessMachine {
                 if (out.isEmpty()) items.set(0, new ItemStack(product));
                 else out.grow(1);
             }
-            if (level.getGameTime() % 40 == 0) ModSounds.play(level, pos, ModSounds.ASTEROID_DRILL, 0.5f, 1f);
+            if (level.getGameTime() % 40 == 0) ModSounds.play(level, pos, ModSounds.ASTEROID_DRILL, 0.35f, 1f);   // Stage 7 mix: was 0.5
             setChanged();
         }
         if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(working());

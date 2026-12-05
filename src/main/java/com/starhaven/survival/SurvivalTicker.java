@@ -66,6 +66,7 @@ public final class SurvivalTicker {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(SurvivalTicker::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> welcome(handler.getPlayer()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WARNED.remove(handler.getPlayer().getUUID()));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof LivingEntity living) applyGravity(living);
             // Dropped items float in orbit instead of falling into the void.
@@ -199,8 +200,10 @@ public final class SurvivalTicker {
 
     // ------------------------------------------------------------------ breathing and hazards
 
-    /** Personal-supply warnings, in O₂ units (seconds). */
+    /** Personal-supply warnings, in seconds of air at the current rate of use (O₂ units at the plain 1 O₂/s). */
     public static final int WARN_LOW = 60, WARN_CRITICAL = 20;
+    /** Stage 7A: the last warning each player heard (0 none, 1 low, 2 critical), so a rise in the rate warns at once. */
+    private static final java.util.Map<java.util.UUID, Integer> WARNED = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static void breathe(ServerPlayer player) {
         com.starhaven.data.Migrations.player(player);
@@ -209,7 +212,6 @@ public final class SurvivalTicker {
         Breathing.Air air = Breathing.air(player);
         boolean creative = player.isCreative() || player.isSpectator();
         boolean suit = Oxygen.wearsFullSuit(player);
-        int before = Oxygen.total(player);
         int flags = 0;
         boolean cold = false;
         if (air != Breathing.Air.VACUUM) {
@@ -251,19 +253,27 @@ public final class SurvivalTicker {
                     Hints.show(player, com.starhaven.world.Planets.isMars(player.level()) ? "mars_cold"
                         : Planets.has(player.level(), com.starhaven.world.Planet.Hazard.HEAT) ? "heat" : "crater_cold");
                 }
+                // the average rate (a storm adds its share every other second)
+                double rate = use + (storm > 0.5f ? 0.5 * Math.max(1, use / 2) : 0);
                 if (storm > 0.5f && player.server.getTickCount() % 40 < 20) use += Math.max(1, use / 2);   // ×1.5: filters against the dust
                 int missing = Oxygen.consume(player, use);
                 int after = Oxygen.total(player);
+                // Stage 7A: the warnings follow the time left, not the units left. In heat, cold or a dust storm 60 O₂
+                // lasts 30 or 24 s, so the "low" warning used to come with half the time it promises. Thresholds are
+                // now 60 and 20 seconds at the current rate, and a rate that rises (stepping into a cold crater) warns
+                // at once instead of waiting for the next crossing.
+                int low = (int) Math.ceil(WARN_LOW * rate), critical = (int) Math.ceil(WARN_CRITICAL * rate);
+                int level = after <= critical ? 2 : after <= low ? 1 : 0;
+                int warned = WARNED.getOrDefault(player.getUUID(), 0);
+                if (level != warned) WARNED.put(player.getUUID(), level);
                 if (missing > 0) {
                     hurt(player, 2.0f);
                     player.displayClientMessage(Component.translatable("message.starhaven.out_of_oxygen").withStyle(ChatFormatting.RED), true);
                     player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
                     Hints.show(player, "oxygen_recovery");
-                } else if (crossed(before, after, WARN_LOW)) {
-                    warn(player, after, ModSounds.OXYGEN_LOW);
-                } else if (crossed(before, after, WARN_CRITICAL)) {
-                    warn(player, after, ModSounds.OXYGEN_CRITICAL);
-                } else if (after <= WARN_CRITICAL && player.server.getTickCount() % 60 < 20) {
+                } else if (level > warned) {
+                    warn(player, (int) (after / rate), level == 2 ? ModSounds.OXYGEN_CRITICAL : ModSounds.OXYGEN_LOW);
+                } else if (level == 2 && player.server.getTickCount() % 60 < 20) {
                     player.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 0.6f, 1f);
                 }
             }
@@ -304,8 +314,9 @@ public final class SurvivalTicker {
         }
     }
 
-    private static void warn(ServerPlayer player, int after, net.minecraft.sounds.SoundEvent sound) {
-        player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.time(after)).withStyle(ChatFormatting.GOLD), true);
+    /** {@code secondsLeft}: the air left at the current rate of use. */
+    private static void warn(ServerPlayer player, int secondsLeft, net.minecraft.sounds.SoundEvent sound) {
+        player.displayClientMessage(Component.translatable("message.starhaven.low_oxygen", Oxygen.time(secondsLeft)).withStyle(ChatFormatting.GOLD), true);
         player.playNotifySound(sound, SoundSource.PLAYERS, 1f, 1f);
         Hints.show(player, "low_oxygen");
     }
@@ -403,10 +414,6 @@ public final class SurvivalTicker {
         if (light >= 8) return false;
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 15 * 20, 0, true, false, false));
         return true;
-    }
-
-    private static boolean crossed(int before, int after, int threshold) {
-        return before > threshold && after <= threshold;
     }
 
     private static void hurt(ServerPlayer player, float amount) {

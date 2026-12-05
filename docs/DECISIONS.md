@@ -404,7 +404,58 @@ dimensions fell back to the Overworld profile (Overworld haze and light in vacuu
 dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
 light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).
 
-## 72. Large machines are real multi-blocks; old single blocks are assembled only into free air (Stage 7B)
+## 72. Breathing is removed, its sound ids stay (Stage 7A)
+Players asked for the recurring helmet breathing to go completely. The client manager (`BreathingSounds`) is deleted,
+but registry ids are permanent: `breath.inhale`, `breath.exhale`, `breath.inhale_heavy`, `breath.exhale_heavy` and
+`breath.gasp` stay registered and defined, all pointing at one 50 ms silent file (24 takes, 344 KB, deleted), without
+subtitles. Two guards keep them silent whatever plays them: `AudioMixer.veto` drops any `breath.*` before it starts
+(a server, `/playsound`, a datapack, an old client) and `RetiredSounds.stopAll` stops any still playing on every world
+change, death and disconnect. The "Breathing & suit" volume became "Suit" (`audio.suit`); the old key is ignored and
+dropped on the next save, every other key is kept. Oxygen use, warnings, suit cues and the danger music are unchanged.
+
+## 73. The mix is fixed where a sound is played, not in the group defaults (Stage 7A)
+The review (EBU R128 of the files × the volume each sound is played at; `tools/audio/mix_review.py`, AUDIO.md) found
+repetitive sources too close to or over the music (−17.6 … −19 LUFS). Before → after: exosuit jump jets every 6 ticks
+at 0.5 (five 1.5 s takes overlapping, ≈ −14.7 LUFS) → every 20 ticks at 0.45 (≈ −22.6); the rover driver's motor loop
+0.08 + 0.55·speed and wheels 0.15 + 0.6·speed (together −21.5) → 0.06 + 0.42·speed and 0.1 + 0.45·speed (−24.1); the
+server's rover motor for others 0.6 → 0.45; asteroid drill 0.5 → 0.35, Deep Drill 0.6 → 0.4 (heard for hours at a
+base); exosuit drill loop 0.7 → 0.55. Group defaults stay 1.0 (suit 0.8): every client wrote its defaults to its
+settings file on first start, so a new default would only reach players who never opened the settings, while a source
+volume reaches everyone. Nobody has listened: this is measurement, not ears.
+
+## 74. Oxygen warnings follow the time left, not the units left (Stage 7A)
+The warnings promised "60 seconds" and "20 seconds" but fired at 60 and 20 O₂. Where breathing is faster (heat or cold
+without Thermal Lining 2/s, a Mars dust storm ×1.5, both 2.5/s) the low warning came with 30 or 24 seconds left and the
+critical one with 10 or 8; a player who stepped into a cold crater with 100 O₂ (already under the new 120-unit line)
+heard nothing until the critical crossing. Before: thresholds 60 / 20 O₂, fired only on a crossing. After: thresholds
+`ceil(60 × rate)` / `ceil(20 × rate)` O₂ at the second's average rate, fired whenever the level is worse than the last
+warning the player heard (a transient per-player value, cleared on disconnect: nothing saved), and the message shows the
+real time left (`after / rate`). Consumption itself is unchanged. The HUD readout still counts units as seconds (open,
+GUI workstream; BALANCE.md §9).
+
+## 75. Riders ride the drawn cab; seats hold the body; hulls longer than their hitbox probe for walls (Stage 7A)
+*(Workstream 7A-vehicles; renumber at the merge if another Stage 7 decision took 72.)* Decision 62 left the planetary
+vehicles' drivers report-only. They are now held to the same hard `check_occupants` as the spacecraft, and the models
+were changed rather than the check: dashboards moved forward (rover 1, exosuit 2 texels) so the hands clear the tilted
+displays, side consoles are low and beside the hips (the splayed legs pass in front of them), the Selkie's chin stops a
+texel short of the feet over a footwell, its consoles are low and its seat is the pilot's own. Three rules follow:
+- **The seated body faces the nose** in every seat (vehicles, spacecraft, chairs); only the head turns.
+- **Riders ride the drawn body.** The rover's suspension, the exosuit's stride and a spacecraft's climb-out tilt the
+  model while it is drawn; the seat, the seated body (drawn tilted about the seat) and the first-person eye follow
+  exactly that motion (`CockpitVehicle.riderPitch/riderRoll`, `VehicleEntity.riderLift`), so the occupant stays where the
+  generator checked them. The view direction stays the player's (no camera roll). It is client drawing state: a
+  dedicated server uses the generated seat. Rejected: clamping the suspension (it is what makes the rover read as a
+  vehicle on steps) and leaving the driver upright (up to a third of a block off the seat on a 1-block step).
+- **A model longer than its square hitbox probes for walls.** Vanilla collision is a square box; the rover's nose is a
+  block ahead of it and the Selkie's bubble 1.4 blocks (its pilot's eye could reach a wall's face). Thin columns along
+  the nose and tail (generated hull extents, `VehicleSeats.*_NOSE/TAIL`) refuse the turn or move that would put them in
+  a block above the climbable height; a step the hitbox is about to climb raises that height, so steps and staircases
+  still work, and a ground vehicle always falls (never hangs by its overhang). Rejected: a hitbox as long as the model
+  (4 blocks wide sideways too: the rover would stop fitting 3-wide tunnels and garages).
+Exits never put you in a block or the vehicle; under water a spot with the head in air wins. Chairs seat the hips on the
+cushion top (they sat 2.4–3.2 texels inside it). No ids, saved data or controls changed; no migration.
+
+## 76. Large machines are real multi-blocks; old single blocks are assembled only into free air (Stage 7B)
 The Fusion Reactor (2 × 2 × 2) and the Wind Turbine (1 × 3 × 1, blades sweeping the 3 × 3 around its top) became
 multi-blocks rather than one block with an oversized model, so every cell collides as what it shows, blocks placement
 honestly and can be clicked, fed and powered. The existing block stays the **controller** (same id, block entity,

@@ -10,12 +10,13 @@ Starhaven and share its licence (see `LICENSE`).
 | `generate_audio.py` | Stage 1–2: 19 effects, 6 tracks; the shared synthesis, mastering and verification |
 | `generate_audio_stage3.py` | Stage 3: 13 effects (rover, exosuit, storm, …), 3 Mars tracks; loop seam check |
 | `generate_audio_stage4.py` | Stage 4: 8 effects (oxygen, geyser, drill, submarine, Venus, Europa), 9 destination tracks |
-| `generate_audio_stage5.py` + `stage5_music.py` | Stage 5: 56 events / 117 files (breathing, oxygen, craft, ambience, creatures), 13 tracks, per-track music events, `client/audio/MusicTracks.java`, `docs/audio/stage5_subtitles.json` |
+| `generate_audio_stage5.py` + `stage5_music.py` | Stage 5: 56 events (oxygen, craft, ambience, creatures; the five retired `breath.*` events point at one silent file since Stage 7), 13 tracks, per-track music events, `client/audio/MusicTracks.java`, `docs/audio/stage5_subtitles.json` |
 | `generate_audio_stage6.py` + `stage6_music.py` | Stage 6: 42 effect events / 59 files (the Odyssey, the interstellar drive, nine worlds, deep space), 10 tracks, 8 music pools, subtitles merged into the lang file and `docs/audio/stage6_subtitles.json`; rewrites `MusicTracks.java` |
 
 Totals (measured, `generate_audio_stage6.py --verify`): **216 effect files in 138 effect events**, **41 music tracks,
 7,272 s = 121.2 min**, sounds folder 64.3 MB (Stage 6 added 2.23 MB of effects and 15.0 MB of music), 213 events in
-`sounds.json`. (Stage 5 alone: 157 files in 96 events, 31 tracks, 87.8 min, 48 MB.)
+`sounds.json`. (Stage 5 alone: 157 files in 96 events, 31 tracks, 87.8 min, 48 MB.) Stage 7: the 24 breath takes
+(344 KB) were deleted and replaced by one 3.6 KB silent file: 193 effect files, sounds folder 64.0 MB, still 213 events.
 
 ```bash
 python3 tools/audio/generate_audio_stage5.py              # all Stage 5 audio + verification (≈6 min on 4 cores)
@@ -29,20 +30,19 @@ python3 tools/audio/generate_audio_stage6.py --verify     # everything above + S
 ```
 
 ## Mastering and quality bar (all stages)
-Effects: mono 44.1 kHz (positionable), "active" RMS −17 dBFS plus a per-sound offset (breathing −5…−8 dB, beds −9…−16
-dB), look-ahead limiter on one-shots, decoded peaks ≤ −3 dBFS, first sound within 50 ms. Loops are exact circular
+Effects: mono 44.1 kHz (positionable), "active" RMS −17 dBFS plus a per-sound offset (beds −9…−16 dB), look-ahead limiter on one-shots, decoded peaks ≤ −3 dBFS, first sound within 50 ms. Loops are exact circular
 signals (periodic noise, whole-cycle partials, circular STFT filters and circular reverbs) and every loop passes the
 seam check (jump, high-frequency energy and spectral distance at the seam below the file's own interior maxima).
 Music: stereo, −20 dBFS RMS, 5 s fade-in, 10 s fade-out, 150–240 s, through-composed (no short loops).
 
 ## How sounds are mixed in game (client only)
-- **Groups.** Every Starhaven sound belongs to a group with its own volume: Music, Breathing & suit, Ambience,
+- **Groups.** Every Starhaven sound belongs to a group with its own volume: Music, Suit, Ambience,
   Machinery, Vehicles, Creatures, Warnings. Group volumes multiply Minecraft's own sliders (Master and the sound's
-  category: breathing/warnings → Players, ambience → Ambient/Environment, machinery → Blocks, vehicles/creatures →
+  category: suit/warnings → Players, ambience → Ambient/Environment, machinery → Blocks, vehicles/creatures →
   Friendly Creatures, music → Music). Applied in one place (`SoundEngineMixin` → `AudioMixer.factor`).
 - **Vacuum filter** (`AudioMixer`). On an airless world (the Moon, Mercury, the belt, Europa's surface, Enceladus, every
   orbit) sounds from the world reach you muffled: −8 dB plus an OpenAL EFX low-pass (high-frequency gain down to 8 %)
-  where the driver supports EFX, otherwise −14 dB by volume alone. Kept clear: breathing, suit, warnings, music, UI and
+  where the driver supports EFX, otherwise −14 dB by volume alone. Kept clear: suit, warnings, music, UI and
   any listener-relative sound, "contact" sounds within 1.6 blocks (your own footsteps, the tool in your hand) and the
   craft you sit in. Inside a habitat, shelter, cockpit or cab on an airless world only sounds from outside it are
   muffled. Two levels (everything / outside-only) glide over ~0.8 s, so airlocks, hatches and cockpits crossfade;
@@ -53,18 +53,28 @@ Music: stereo, −20 dBFS RMS, 5 s fade-in, 10 s fade-out, 150–240 s, through-
 - **Debug log**: `-Dstarhaven.audiolog=true` prints `[audio]` lines for every start, stop, release, crossfade, context
   change and veto.
 
-## Breathing ✅ (`BreathingSounds`)
-Plays while the full spacesuit is sealed against a hostile environment (`ClientState.air == VACUUM`, from the
-server's Environment packet; Mars, Venus and Titan count too, since their air is not breathable). Breath cycle =
-inhale take → short turn (sometimes a held breath) → exhale take → pause, every interval randomised (±15 %).
-Takes: 6 calm inhales, 6 calm exhales, 4 heavy inhales, 4 heavy exhales, 4 gasps (shuffle bag: never the same take
-twice in a row) with a small random pitch (±6 %) and level per breath. An exertion level rises quickly with activity
-and falls slowly (resting/seated/crouching 0, standing 0.1, walking 0.35, climbing 0.55, swimming 0.6, sprinting 0.85),
-so you keep panting after a sprint. Cycle length: resting ≈ 6 s, walking ≈ 3.6 s, sprinting ≈ 2.2 s. Below the
-low-oxygen warning (60 O₂) breaths are heavy and quicker; at or below the critical warning (20 O₂) they become strained
-gasps (≈ 1.4 s cycles, paired gasps with shaky releases). Stops at once when you unseal, die or change world.
-Synthesis: noise through drifting vocal-tract formants, nasal or open-mouth variants, turbulence flutter, voicing for
-strain, inside a simulated helmet (sub-3 ms visor reflections, boxy resonance, comms band-limit, tight room).
+## Breathing — removed in Stage 7 ✅
+Players asked for the recurring breathing to go completely, and it is gone: no spacesuit breathing loop, no
+inhale/exhale takes, nothing driven by walking, sprinting or swimming, nothing in rovers, exosuits, submersibles,
+spacecraft or the Odyssey. The client's `BreathingSounds` manager was deleted; nothing in the mod plays a `breath.*`
+event any more.
+- **Registry ids kept** (they are permanent): `breath.inhale`, `breath.exhale`, `breath.inhale_heavy`,
+  `breath.exhale_heavy`, `breath.gasp` stay registered in `ModSounds` and defined in `sounds.json`, but all five point
+  at one 50 ms silent file (`sfx/retired/silence.ogg`, 3.6 KB) and carry no subtitle. The 24 Stage 5 takes (344 KB)
+  were deleted. The generator keeps their synthesis code only as a record (`RETIRED5` in `generate_audio_stage5.py`).
+- **Never played, from any source**: `AudioMixer.veto` drops every `starhaven:breath.*` sound before it starts (a
+  server, `/playsound`, a datapack or an older client), and `RetiredSounds.stopAll()` stops any still playing on every
+  world change, death and disconnect, so an old loop can never continue in an existing world.
+- **Settings**: the "Breathing & suit" slider became **Suit** (`audio.suit`, default 0.8: the suit sealing, refills
+  and the suit's quiet hum). The old `audio.breathing` key is ignored when read and dropped on the next save; every
+  other key in `starhaven-client.properties` is kept.
+- **Unchanged**: oxygen consumption (1 O₂ a second in a sealed suit, more in heat, cold and storms), tanks, the HUD,
+  the oxygen warnings and alarms (`oxygen_low`, `oxygen_critical`, `oxygen.reserve`, `oxygen.tank_depleted`,
+  `oxygen.escape`, the leak hiss), the suit sealing cue, life support, ship/thruster/vehicle sounds, ambience and music.
+  The danger music on critical oxygen still plays (it never depended on the breath sounds).
+- Tested: GameTest `Stage6AudioGameTests.breathingSoundsRetired`, and a real client walk (`audio7-walk`, TESTING.md
+  Stage 7A) on the Moon in a suit, a rover and a Skylark: no `breath.*` sound started; three `/playsound breath.*` from
+  the server were vetoed; `oxygen_low` and `oxygen_critical` played.
 
 ## Oxygen ✅ (`OxygenCues`; refill, low and critical come from the server as before)
 | Event | When |
@@ -206,7 +216,7 @@ out over the form. Every track also has its own event `music.track.<name>`; cont
 ## Settings ✅ (PDA → "Audio" in the title bar; `config/starhaven-client.properties`)
 | Key | Default | Meaning |
 |---|---|---|
-| `audio.music`, `audio.breathing`, `audio.ambience`, `audio.machinery`, `audio.vehicles`, `audio.creatures`, `audio.warnings` | 1.0 (breathing 0.8) | group volumes 0–1, multiplied with Minecraft's sliders |
+| `audio.music`, `audio.suit`, `audio.ambience`, `audio.machinery`, `audio.vehicles`, `audio.creatures`, `audio.warnings` | 1.0 (suit 0.8) | group volumes 0–1, multiplied with Minecraft's sliders |
 | `audio.vacuum_filter` | 0.85 | vacuum muffling strength 0–1 (0 = off) |
 | `audio.music_director` | true | Starhaven chooses and crossfades the music (false: biome music) |
 | `audio.earth_music` | true | the director also plays on Earth (false: Minecraft's Overworld music) |
@@ -214,7 +224,7 @@ out over the form. Every track also has its own event `music.track.<name>`; cont
 Every row explains itself when hovered. `sky_quality` and any other key in the file are kept.
 
 ## Performance
-Bounded instances: ≤ 3 ambience beds, ≤ 6 voiced craft (≤ 3 loops each), ≤ 3 generator loops, one breath and one
+Bounded instances: ≤ 3 ambience beds, ≤ 6 voiced craft (≤ 3 loops each), ≤ 3 generator loops and one
 music track (plus one fading). Loops are steered, never restarted. Nothing runs on the server. Allocation-free per-tick
 paths except the vacuum filter's channel refresh (only while it moves, or twice a second while it is on) and the
 once-a-second craft/generator scans.
@@ -225,7 +235,7 @@ once-a-second craft/generator scans.
   file is referenced, every Stage 5 event is registered in `ModSounds` and has its subtitle in the lang file
   (`generate_audio_stage5.py --verify`).
 - ✅ Builds and GameTests; a real client walk (`audio-walk` marker, see `docs/TESTING.md`) checked the managers'
-  decisions through the audio log: breathing starts in vacuum and stops inside the habitat, beds crossfade, the vacuum
+  decisions through the audio log: (Stage 5, since removed: breathing started in vacuum and stopped inside the habitat) beds crossfade, the vacuum
   filter switches levels, everything stops on dimension change and death, the music director changes context.
 - ⚠ **Not heard.** The sandbox has no audio device (OpenAL cannot open one), so nothing here was listened to, and
   the OpenAL EFX low-pass path never executed (it is probed at run time and falls back to volume-only muffling).
@@ -341,3 +351,33 @@ sit in the same range, peaks −3.1 … −5.4 dBFS, level movement 2.9–7.7 dB
 - ✅ Client audio walk (`audio6-walk`, stand-in hooks; TESTING.md): the managers' decisions, not playback.
 - ⚠ **Not heard.** No audio device in the sandbox: nothing was listened to by a person; spectra, LUFS, level curves and
   the seam checks are the listening proxy. The real Odyssey layout, worlds and sites do not exist on this branch.
+
+## Stage 7A — mix review ✅ (levels measured, nothing heard)
+Method: EBU R128 integrated loudness of each repetitive sound (ffmpeg `ebur128`; short loops played 8× so the gate has
+material), then "as played" = file LUFS + 20·log10(the volume the game plays it at, at its source, group volume 1.0).
+Music plays at its mastered level (−17.6 … −19.0 LUFS). A sound heard for minutes should sit well under the music;
+warnings must not. Script: `tools/audio/mix_review.py` (prints the table below from the files).
+
+| Sound (how it repeats) | file LUFS | volume | as played | verdict |
+|---|---|---|---|---|
+| music (Safe Harbour / Tranquility / Hearth of Stars / Light Years) | −17.6 / −18.3 / −18.9 / −17.8 | 1.0 | same | reference |
+| `oxygen_low` / `oxygen_critical` (warnings) | −21.7 / −18.1 | 1.0 | −21.7 / −18.1 | audible over everything below: keep |
+| **`exosuit.jets`** (a 1.5 s take every 6 ticks: ~5 copies overlap, +7 dB) | −15.7 | 0.5 | −21.7 (≈ −14.7 stacked) | **over the music: now once a second at 0.45 (≈ −22.6)** |
+| **rover, driver: `rover.motor` loop + `rover.wheels`** (whole drive) | −20.4 / −22.1 | 0.63 / 0.75 | −24.4 / −24.6, together −21.5 | **3.5 dB under the music for a whole drive: now 0.48 / 0.55 → together −24.1** |
+| `rover.motor` for others (server one-shot every 2 s) | −20.4 | 0.6 | −24.8 | now 0.45 → −27.3 |
+| **`drill.asteroid`** at an Asteroid Drill / Deep Drill (every 2 s, 2 s take: continuous) | −19.8 | 0.5 / 0.6 | −25.8 / −24.2 | **base machinery heard for hours: now 0.35 / 0.4 → −28.9 / −27.8** |
+| `exosuit.drill` loop (while mining) | −19.8 | 0.7 | −22.9 | now 0.55 → −25.0 |
+| `ship.thrust` in the cabin (launch only) / `engine_roar` (server, vetoed under a thrust loop) | −19.6 / −19.0 | 0.6 | −24.0 / −23.4 | short events: kept |
+| `ship.engine_idle` in the cabin / outside | −24.3 | 0.27 / 0.45 | −35.7 / −31.2 | fine |
+| `oxygen.generator` loop (up to three) | −25.0 | 0.6 | −29.4 (three at once ≈ −24.6) | fine |
+| `machine_hum`, `rover.charge`, `charging`, `machine.extractor` (every 3–5 s) | −27.5 / −27.4 / −21.9 / −27.3 | 0.25–0.4 | −32 … −36 | fine |
+| `submarine.motor` / `submarine.water` (full speed) | −23.3 / −24.2 | 0.7 | −26.4 / −27.3 | fine |
+| `drive.interstellar` (Odyssey, whole crossing) | −28.9 | 0.6 | −33.3 | fine |
+| Odyssey rooms: reactor / life support / hangar / bridge / corridor / quarters / hull bed | −25.2 / −28.3 / −28.9 / −30.0 / −29.9 / −34.8 / −31.6 | 0.85 / 0.7 / 0.7 / 0.65 / 0.55 / 0.7 / 0.45 | −26.6 / −31.4 / −32.0 / −33.7 / −35.1 / −37.9 / −38.5 | engineering is the loudest room on purpose (8 dB under the music); kept |
+| beds: habitat / suit / Mars wind / Tempest / Infernum | −28.1 / −32.7 / −27.7 / −25.6 / −28.5 | 0.4–0.55 | −30.8 … −38.7 | fine |
+
+Group defaults stay 1.0 (suit 0.8): the repetitive outliers were fixed where they are played, so every existing
+settings file gets the new mix too (changing a default would only reach players who never opened the settings).
+**Honest limit:** nobody can listen in this sandbox (no audio device). The numbers are loudness measurements of the files
+and the code's playback volumes; distance attenuation, overlap of different sources and Minecraft's own sounds are not
+modelled, and the mix still needs a person with headphones.

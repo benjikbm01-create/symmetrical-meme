@@ -29,7 +29,7 @@ import java.util.Map;
  * <ul>
  *   <li>Group volumes: each Starhaven sound is multiplied by its group's volume ({@link AudioSettings}).</li>
  *   <li>Vacuum filter: where there is no air (an airless world, outside a habitat or craft), sounds from the world are
- *   muffled: quieter and, where OpenAL EFX is available, low-passed. Breathing, the suit, warnings, music, UI and
+ *   muffled: quieter and, where OpenAL EFX is available, low-passed. The suit, warnings, music, UI and
  *   "contact" sounds (within 1.6 blocks, or from the craft you sit in) stay clear. Inside a habitat or a craft on an
  *   airless world, only sounds from outside it are muffled. Two levels (all / outside-only) glide over ~0.8 s, so
  *   walking through an airlock or climbing into a cockpit crossfades.</li>
@@ -178,6 +178,9 @@ public final class AudioMixer {
     public static boolean veto(SoundInstance s) {
         ResourceLocation id = s.getLocation();
         if (!"starhaven".equals(id.getNamespace())) return false;
+        // Stage 7: helmet breathing was removed (player request). The ids stay registered (permanent), but nothing may
+        // play them: not an old client loop, not a server, a command or a datapack.
+        if (RetiredSounds.retired(id)) return log(s, "vetoed: breathing sounds were removed");
         long now = System.currentTimeMillis();
         if (id.equals(OXYGEN_LOW)) {
             if (now - lastLow < 8000) return log(s, "vetoed: low-oxygen repeat");
@@ -191,8 +194,9 @@ public final class AudioMixer {
         } else if (id.equals(DISCOVERY)) {
             MusicDirector.onDiscovery();
         }
-        if (AudioLog.ON && !(s instanceof TickableSoundInstance) && !id.getPath().startsWith("breath.")) {
-            AudioLog.log("sound {} (muffled {})", id, String.format("%.2f", muffle(s)));
+        if (AudioLog.ON) {
+            AudioLog.log("sound {}{} (muffled {})", id, s instanceof TickableSoundInstance ? " [loop]" : "",
+                String.format("%.2f", muffle(s)));
         }
         return false;
     }

@@ -336,7 +336,7 @@ public final class HalcyonGameTests implements FabricGameTest {
         // at once the freshly placed blocks can still read as dark (seen failing in 1 of 9 runs at the 6J release). Give the
         // light a second to settle before the growth ticks.
         h.runAfterDelay(20, () -> {
-            for (int i = 0; i < 60; i++) {
+            for (int i = 0; i < 300; i++) {   // Stage 7A: 60 left a ~10 % chance of no growth (flaky)
                 h.getBlockState(tray).randomTick(h.getLevel(), h.absolutePos(tray), h.getLevel().random);
                 h.getBlockState(cane.above()).randomTick(h.getLevel(), h.absolutePos(cane.above()), h.getLevel().random);
             }

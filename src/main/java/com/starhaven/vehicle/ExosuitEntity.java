@@ -46,6 +46,11 @@ public class ExosuitEntity extends VehicleEntity {
     @Override public double cameraDistance() { return 5.0; }
     @Override protected double seatUp() { return VehicleSeats.EXOSUIT_UP; }
     @Override protected double seatForward() { return VehicleSeats.EXOSUIT_FORWARD; }
+    @Override protected double[] hull() { return new double[]{VehicleSeats.EXOSUIT_NOSE, VehicleSeats.EXOSUIT_TAIL, VehicleSeats.EXOSUIT_HALF_WIDTH, VehicleSeats.EXOSUIT_HEIGHT}; }
+
+    // the stride as drawn (client): the torso rises and sways a little with each step; the pilot rides along
+    @Override public float riderRoll(float partial) { return Mth.sin(Mth.lerp(partial, walkPhaseO, walkPhase)) * 2.5f * walkAmount; }
+    @Override public float riderLift(float partial) { return Math.abs(Mth.sin(Mth.lerp(partial, walkPhaseO, walkPhase))) * 0.07f * walkAmount; }
 
     @Override
     public float maxUpStep() {
@@ -80,7 +85,8 @@ public class ExosuitEntity extends VehicleEntity {
         boostTicks = 3;
         fallDistance = 0;
         if (driver() != null) driver().fallDistance = 0;
-        if (tickCount % 6 == 0) level().playSound(null, blockPosition(), ModSounds.EXOSUIT_JETS, SoundSource.NEUTRAL, 0.5f, 1.0f);
+        // Stage 7 mix: once a second (a 1.5 s take every 6 ticks stacked five copies, +7 dB over the music)
+        if (tickCount % 20 == 0) level().playSound(null, blockPosition(), ModSounds.EXOSUIT_JETS, SoundSource.NEUTRAL, 0.45f, 1.0f);
     }
 
     public boolean boosting() {

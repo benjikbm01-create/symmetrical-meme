@@ -104,7 +104,7 @@ charge, amber = working/attention, red = stopped/empty or aviation, cyan = infor
   as their piece, conduct power, pass on clicks and hopper input; placement needs every cell free (message names the
   blocked cell); breaking any part breaks the whole once. Clearance cells (blade sweep) must stay free to run. ✅
 - Older single-block machines load as the **compact form** and are assembled once if there is free air, else kept
-  compact for good (`FormKeeper`, `docs/DECISIONS.md` 72). The compact form is the whole model at a smaller scale. ✅
+  compact for good (`FormKeeper`, `docs/DECISIONS.md` 76). The compact form is the whole model at a smaller scale. ✅
 - Model elements stay within −16…32 px: a multi-block is modelled whole and sliced per cell; state-dependent parts are
   owned (unsliced) by the controller.
 
