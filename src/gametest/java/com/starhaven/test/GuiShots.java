@@ -549,7 +549,7 @@ public final class GuiShots implements ClientModInitializer {
             s -> s instanceof com.starhaven.client.screen.ModulePickerScreen));
         out.add(new Case("audio_settings", false, () -> mc().setScreen(new com.starhaven.client.audio.AudioSettingsScreen(null)),
             s -> s instanceof com.starhaven.client.audio.AudioSettingsScreen));
-        out.add(new Case("galaxy_map", false, () -> mc().setScreen(new GalaxyMapScreen(null)), s -> s instanceof GalaxyMapScreen));
+        out.add(new Case("galaxy_map", false, () -> mc().setScreen(new com.starhaven.client.galaxy.GalaxyScreen(null)), s -> s instanceof com.starhaven.client.galaxy.GalaxyScreen));
         out.add(new Case("beacon", false, () -> mc().setScreen(new com.starhaven.client.stage3.BeaconScreen(BASE, "Survey Beacon", 0)),
             s -> s instanceof com.starhaven.client.stage3.BeaconScreen));
         out.add(new Case("deck_map", false, () -> mc().setScreen(new com.starhaven.client.odyssey.DeckMapScreen()),

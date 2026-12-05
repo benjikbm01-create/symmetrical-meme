@@ -24,6 +24,8 @@ public final class TextAudit {
 
     /** Switched on by the client test harness only. */
     public static volatile boolean enabled;
+    /** Larger text: framework boxes are given in the screen's own pixels; this converts them to GUI pixels. */
+    public static float boxScale = 1f;
 
     /** One text draw: GUI pixels after the pose transform. */
     public record Draw(String text, int x, int y, int w, int h, int colour, boolean shadow, @Nullable int[] box,
@@ -79,7 +81,26 @@ public final class TextAudit {
 
     /** A panel or display that text inside it must stay within (UiTheme frames, framework frames). */
     public static void box(int x, int y, int w, int h) {
-        if (enabled && inFrame) BOXES.add(new int[]{x, y, x + w, y + h});
+        if (!enabled || !inFrame) return;
+        float s = boxScale;
+        BOXES.add(new int[]{Math.round(x * s), Math.round(y * s), Math.round((x + w) * s), Math.round((y + h) * s)});
+    }
+
+    /** A box drawn under a pose (HUD elements moved or scaled by the HUD editor). */
+    public static void box(int x, int y, int w, int h, Matrix4f pose) {
+        if (!enabled || !inFrame) return;
+        BOXES.add(transform(new int[]{x, y, x + w, y + h}, pose));
+    }
+
+    private static int[] transform(int[] b, Matrix4f pose) {
+        Vector4f a = pose.transform(new Vector4f(b[0], b[1], 0, 1)), c = pose.transform(new Vector4f(b[2], b[3], 0, 1));
+        return new int[]{Math.round(a.x), Math.round(a.y), Math.round(c.x), Math.round(c.y)};
+    }
+
+    public static void pushScissor(int x0, int y0, int x1, int y1, Matrix4f pose) {
+        if (!enabled || !inFrame) return;
+        int[] t = transform(new int[]{x0, y0, x1, y1}, pose);
+        pushScissor(t[0], t[1], t[2], t[3]);
     }
 
     public static void pushScissor(int x0, int y0, int x1, int y1) {
@@ -112,7 +133,7 @@ public final class TextAudit {
     public static void fitted(String text, int width, int x, int y, int colour, boolean shadow, Matrix4f pose, int[] box,
                               boolean truncated, boolean tooltip) {
         if (!enabled || !inFrame || text.isBlank()) return;
-        record(text, width, x, y, colour, shadow, pose, box, true, truncated, tooltip);
+        record(text, width, x, y, colour, shadow, pose, box == null ? null : transform(box, pose), true, truncated, tooltip);
     }
 
     private static void record(String text, int width, int x, int y, int colour, boolean shadow, Matrix4f pose, @Nullable int[] box,

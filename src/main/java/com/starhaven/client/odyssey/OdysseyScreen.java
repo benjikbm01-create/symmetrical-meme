@@ -1,26 +1,37 @@
 package com.starhaven.client.odyssey;
 
-import com.starhaven.client.UiTheme;
-import com.starhaven.client.screen.PanelScreen;
+import com.starhaven.client.ui.Bar;
+import com.starhaven.client.ui.Flex;
+import com.starhaven.client.ui.FlowRow;
+import com.starhaven.client.ui.Frame;
+import com.starhaven.client.ui.Icon;
+import com.starhaven.client.ui.Parts;
+import com.starhaven.client.ui.ScrollBox;
+import com.starhaven.client.ui.Text;
+import com.starhaven.client.ui.Ui;
+import com.starhaven.client.ui.UiButton;
+import com.starhaven.client.ui.UiColors;
+import com.starhaven.client.ui.UiColors.Tone;
+import com.starhaven.client.ui.UiNode;
+import com.starhaven.client.ui.UiPanelScreen;
+import com.starhaven.client.ui.UiTextField;
 import com.starhaven.odyssey.OdysseyPanels;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 
 /**
- * The Odyssey's screens (bridge, people, engineering, life support, Flagship Yard): one server-driven layout of tabs,
- * a scrolling list of lines (text, bars and per-line buttons) and a row of buttons. Everything it shows and every
- * button comes from the server ({@link OdysseyPanels}); this class only draws and sends the pressed action back.
+ * The Odyssey's screens (bridge, people, engineering, life support, engines, Flagship Yard) and, through
+ * {@link com.starhaven.client.infra.InfraScreen}, the 6I consoles — Stage 7 layout of the same server-driven page:
+ * tabs, the page's lines (text, gauges and per-line buttons, colours made readable on the display), an optional name
+ * box and the page's buttons. Everything shown and every button still comes from the server ({@link OdysseyPanels});
+ * this class only lays it out and sends the pressed action back.
  */
-public class OdysseyScreen extends PanelScreen {
+public class OdysseyScreen extends UiPanelScreen {
 
-    private static final int W = 360, H = 250, LINE = 12, LIST_TOP = 40, LIST_BOTTOM_PAD = 32;
-    private int scroll;
-    private EditBox input;
+    private String typed;
 
     public OdysseyScreen(CompoundTag data) {
         this(OdysseyPanels.KIND, data);
@@ -28,7 +39,7 @@ public class OdysseyScreen extends PanelScreen {
 
     /** Stage 6I: the same screen under another panel kind (the infrastructure panels). */
     protected OdysseyScreen(String kind, CompoundTag data) {
-        super(Component.empty(), kind, data, W, H);
+        super(Component.empty(), kind, data);
     }
 
     @Override
@@ -40,112 +51,114 @@ public class OdysseyScreen extends PanelScreen {
         return data.getList("lines", Tag.TAG_COMPOUND);
     }
 
-    private int visible() {
-        return (H - LIST_TOP - LIST_BOTTOM_PAD - (data.contains("input") ? 18 : 0)) / LINE;
+    /** The page's picture in the title strip: which part of the ship (or which console) this is. */
+    protected String pageIcon() {
+        String page = data.getString("page");
+        return switch (page) {
+            case OdysseyPanels.BRIDGE -> "route";
+            case OdysseyPanels.ROLES -> "person";
+            case OdysseyPanels.REACTOR -> "bolt";
+            case OdysseyPanels.LIFE -> "air";
+            case OdysseyPanels.ENGINES -> "flame";
+            case OdysseyPanels.YARD -> "gear";
+            default -> "ship";
+        };
     }
 
     @Override
-    protected void init() {
-        super.init();
-        scroll = Math.max(0, Math.min(scroll, lines().size() - visible()));
+    protected UiNode build(Ui ui) {
+        UiNode title = Parts.titleBar(getTitle(), null, Icon.of(pageIcon(), UiColors.TEAL_DK));
         // tabs
-        ListTag tabs = data.getList("tabs", Tag.TAG_COMPOUND);
-        int tx = left + 6;
-        for (Tag t : tabs) {
+        FlowRow tabs = new FlowRow(3);
+        for (Tag t : data.getList("tabs", Tag.TAG_COMPOUND)) {
             CompoundTag tab = (CompoundTag) t;
-            Component label = text(tab.getString("l"));
-            int tw = Math.max(60, font.width(label) + 12);
-            Button b = addRenderableWidget(Button.builder(label, x -> {
-                scroll = 0;
-                act("page", tab.getString("k"));
-            }).bounds(tx, top + 18, tw, 16).build());
-            b.active = !tab.getString("k").equals(data.getString("page"));
-            tx += tw + 3;
+            String k = tab.getString("k");
+            tabs.add(new UiButton(() -> text(tab.getString("l")), () -> act("page", k)).kind(UiButton.Kind.TAB)
+                .selectedWhen(() -> k.equals(data.getString("page"))).id("tab_" + k));
         }
-        // per-line buttons for the visible lines
-        ListTag lines = lines();
-        for (int i = 0; i < visible() && i + scroll < lines.size(); i++) {
-            CompoundTag l = lines.getCompound(i + scroll);
-            int y = top + LIST_TOP + i * LINE;
-            int bx = left + W - 10;
-            for (String k : new String[]{"2", ""}) {
-                if (!l.contains("a" + k)) continue;
-                Component label = text(l.getString("l" + k));
-                int bw = Math.max(36, font.width(label) + 8);
-                bx -= bw;
-                String action = l.getString("a" + k), arg = l.getString("g" + k);
-                Button b = addRenderableWidget(Button.builder(label, x -> act(action, arg)).bounds(bx, y - 1, bw, LINE).build());
-                b.active = l.getBoolean("on" + k);
-                bx -= 2;
-            }
-        }
+        // the page's lines
+        ScrollBox list = new ScrollBox(2);
+        for (Tag t : lines()) list.add(line((CompoundTag) t));
+        if (lines().isEmpty()) list.add(Text.of(Component.translatable("screen.starhaven.ui.odyssey.empty")).tone(Tone.DIM));
+        list.id("lines_" + data.getString("page"));
+        Flex body = Flex.col(5, title);
+        if (!tabs.kids().isEmpty()) body.add(tabs);
+        body.add(new Frame(Frame.Style.DISPLAY, list).grow(1));
         // text input (yard: the new ship's name)
+        UiTextField input = null;
         if (data.contains("input")) {
             CompoundTag in = data.getCompound("input");
-            String keep = input == null ? in.getString("v") : input.getValue();
-            input = addRenderableWidget(new EditBox(font, left + 10, top + H - LIST_BOTTOM_PAD - 16, 180, 14, text(in.getString("l"))));
-            input.setMaxLength(32);
-            input.setHint(text(in.getString("l")));
-            input.setValue(keep);
-        } else {
-            input = null;
+            input = new UiTextField(ui, text(in.getString("l")), typed != null ? typed : in.getString("v"), 32).onChange(v -> typed = v)
+                .hint(text(in.getString("l")));
+            input.id("input");
+            body.add(Flex.row(4, Text.of(text(in.getString("l"))).tone(Tone.DIM).align(Flex.Align.CENTER), input.grow(1)));
         }
         // bottom buttons
-        ListTag buttons = data.getList("buttons", Tag.TAG_COMPOUND);
-        int n = Math.max(1, buttons.size());
-        int bw = Math.min(150, (W - 16 - (n - 1) * 4) / n), bx = left + 8;
-        for (Tag t : buttons) {
+        FlowRow buttons = new FlowRow(4);
+        UiTextField field = input;
+        int n = 0;
+        for (Tag t : data.getList("buttons", Tag.TAG_COMPOUND)) {
             CompoundTag b = (CompoundTag) t;
-            Component label = text(b.getString("l"));
-            Button btn = addRenderableWidget(Button.builder(label, x -> {
+            boolean on = b.getBoolean("on");
+            UiButton btn = new UiButton(() -> text(b.getString("l")), () -> {
                 String arg = b.getString("g");
-                if (arg.equals("$input")) arg = input == null ? "" : input.getValue();
+                if (arg.equals("$input")) arg = field == null ? "" : field.value();
                 act(b.getString("a"), arg);
-            }).bounds(bx, top + H - 24, bw, 18).build());
-            btn.active = b.getBoolean("on");
-            bx += bw + 4;
+            }).kind(n == 0 ? UiButton.Kind.PRIMARY : UiButton.Kind.LIGHT).enabledWhen(() -> on).id("button_" + b.getString("a") + "_" + n);
+            if (!on) btn.tooltip(() -> Component.translatable("screen.starhaven.ui.odyssey.unavailable"));
+            buttons.add(btn);
+            n++;
         }
+        if (n > 0) body.add(buttons);
+        return new Frame(Frame.Style.PANEL, body);
     }
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double dx, double dy) {
-        int max = Math.max(0, lines().size() - visible());
-        int before = scroll;
-        scroll = (int) Math.max(0, Math.min(max, scroll - Math.signum(dy) * 2));
-        if (scroll != before) rebuildWidgets();
-        return true;
+    /** One line: its text (wrapping), an optional gauge, and up to two buttons. */
+    private UiNode line(CompoundTag l) {
+        Component t = text(l.getString("t"));
+        int colour = l.contains("c") ? l.getInt("c") : 0xE9F3F6;
+        Flex row = Flex.row(4);
+        if (l.contains("bar")) {
+            float fill = l.getFloat("bar");
+            int bc = l.getInt("bc");
+            row.add(Text.of(t).tone(Tone.NORMAL).lines(2).max(260, 9999).grow(1).align(Flex.Align.CENTER));
+            row.add(new Bar(() -> (double) fill, () -> 0xFF000000 | bc).says(() -> t).grow(1).min(30, 0).max(9999, 9).align(Flex.Align.CENTER));
+        } else {
+            row.add(new ColouredText(t, colour).grow(1).align(Flex.Align.CENTER));
+        }
+        for (String k : new String[]{"", "2"}) {
+            if (!l.contains("a" + k)) continue;
+            String action = l.getString("a" + k), arg = l.getString("g" + k);
+            boolean on = l.getBoolean("on" + k);
+            UiButton b = new UiButton(() -> text(l.getString("l" + k)), () -> act(action, arg)).kind(UiButton.Kind.LIGHT).enabledWhen(() -> on)
+                .id("line_" + action + "_" + arg + k);
+            if (!on) b.tooltip(() -> Component.translatable("screen.starhaven.ui.odyssey.unavailable"));
+            row.add(b.align(Flex.Align.CENTER));
+        }
+        return row;
     }
 
-    @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(g, mouseX, mouseY, partialTick);
-        UiTheme.title(g, font, left, top, w, getTitle());
-        int x = left + 6, y = top + LIST_TOP - 4, dw = W - 12, dh = visible() * LINE + 6;
-        UiTheme.display(g, x, y, dw, dh);
-        ListTag lines = lines();
-        for (int i = 0; i < visible() && i + scroll < lines.size(); i++) {
-            CompoundTag l = lines.getCompound(i + scroll);
-            int ly = top + LIST_TOP + i * LINE;
-            int room = dw - 10 - buttonsWidth(l);
-            Component t = text(l.getString("t"));
-            if (l.contains("bar")) {
-                int tw = Math.min(room - 70, font.width(t));
-                g.drawString(font, UiTheme.fit(font, t.getString(), room - 70), x + 4, ly, l.getInt("c"), false);
-                UiTheme.bar(g, x + 8 + tw, ly + 2, Math.max(20, room - tw - 8), 5, l.getFloat("bar"), l.getInt("bc"));
-            } else {
-                g.drawString(font, UiTheme.fit(font, t.getString(), room), x + 4, ly, l.getInt("c"), false);
-            }
+    /** A wrapping line in the server's colour, made readable on the display (and in the colour-blind palette). */
+    private static final class ColouredText extends Text {
+        private final int colour;
+
+        ColouredText(Component t, int colour) {
+            super(() -> t);
+            this.colour = colour;
+            wrap();
         }
-        if (lines.size() > visible()) {
-            String more = (scroll + 1) + "–" + Math.min(lines.size(), scroll + visible()) + " / " + lines.size();
-            g.drawString(font, more, x + dw - font.width(more) - 4, y + dh + 2, UiTheme.TEXT_DARK, false);
+
+        @Override
+        protected void draw(Ui ui, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            Text.draw(ui, g, current(), x, y, w, h, UiColors.readable(colour, surface), surface == UiColors.Surface.DARK, Integer.MAX_VALUE,
+                HAlign.START, hovered, mouseX, mouseY);
         }
     }
 
     /** A different page (opened from elsewhere, e.g. a console) starts at its top. */
     @Override
     public void update(CompoundTag data) {
-        if (!data.getString("page").equals(this.data.getString("page"))) scroll = 0;
+        if (!data.getString("page").equals(this.data.getString("page"))) typed = null;
         super.update(data);
     }
 
@@ -162,30 +175,5 @@ public class OdysseyScreen extends PanelScreen {
     /** Stage 6D: the galaxy map chose a destination: plot it on the bridge (the pilot still departs personally). */
     public void plot(String planetId) {
         super.act("plot", planetId);
-    }
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        // a line shortened to fit shows in full under the mouse
-        int x = left + 6, dw = W - 12;
-        ListTag lines = lines();
-        for (int i = 0; i < visible() && i + scroll < lines.size(); i++) {
-            int ly = top + LIST_TOP + i * LINE;
-            if (mouseY < ly - 1 || mouseY >= ly + LINE - 1 || mouseX < x || mouseX >= x + dw) continue;
-            CompoundTag l = lines.getCompound(i + scroll);
-            if (l.contains("bar")) return;
-            int room = dw - 10 - buttonsWidth(l);
-            if (mouseX >= x + 4 + room) return;
-            Component t = text(l.getString("t"));
-            if (font.width(t) > room) g.renderTooltip(font, font.split(t, 260), mouseX, mouseY);
-            return;
-        }
-    }
-
-    private int buttonsWidth(CompoundTag l) {
-        int w = 0;
-        for (String k : new String[]{"", "2"}) if (l.contains("a" + k)) w += Math.max(36, font.width(text(l.getString("l" + k))) + 8) + 2;
-        return w;
     }
 }

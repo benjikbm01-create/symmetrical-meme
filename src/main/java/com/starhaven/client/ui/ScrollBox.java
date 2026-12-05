@@ -148,6 +148,21 @@ public class ScrollBox extends UiNode {
     }
 
     @Override
+    public boolean hasState() {
+        return true;
+    }
+
+    @Override
+    public int state() {
+        return first;
+    }
+
+    @Override
+    public void restore(int state) {
+        first = Math.max(0, state);
+    }
+
+    @Override
     public Component narration() {
         if (!interactive()) return null;
         MutableComponent all = Component.empty();

@@ -11,6 +11,12 @@ import net.minecraft.nbt.CompoundTag;
  */
 public class InfraScreen extends OdysseyScreen {
 
+    @Override
+    protected String pageIcon() {
+        String page = data.getString("page");
+        return page.contains("fusion") ? "bolt" : page.contains("hub") ? "ship" : page.contains("project") ? "flask" : "gear";
+    }
+
     private int clock;
 
     public InfraScreen(CompoundTag data) {
@@ -21,6 +27,6 @@ public class InfraScreen extends OdysseyScreen {
     public void tick() {
         super.tick();
         // not while someone types in the text box (a refresh rebuilds the widgets and would take the focus away)
-        if (++clock % 20 == 0 && !(getFocused() instanceof net.minecraft.client.gui.components.EditBox)) act("refresh", "");
+        if (++clock % 20 == 0 && !(getFocused() instanceof com.starhaven.client.ui.UiTextField)) act("refresh", "");
     }
 }

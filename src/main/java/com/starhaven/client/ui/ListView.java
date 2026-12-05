@@ -78,6 +78,21 @@ public class ListView<T> extends UiNode {
     }
 
     @Override
+    public boolean hasState() {
+        return true;
+    }
+
+    @Override
+    public int state() {
+        return scroll;
+    }
+
+    @Override
+    public void restore(int state) {
+        scroll = Math.max(0, state);
+    }
+
+    @Override
     protected int prefW(Ui ui) {
         return 80;
     }

@@ -214,6 +214,7 @@ public final class SurvivalTicker {
         boolean suit = Oxygen.wearsFullSuit(player);
         int flags = 0;
         boolean cold = false;
+        double breathingRate = 0;   // Stage 7: sent to the HUD so its "time left" uses the warnings' rate
         if (air != Breathing.Air.VACUUM) {
             // Breathable air comes from a finite supply (except a planet's own atmosphere). Ships, vehicles and vessels
             // also top the suit and tanks up — moving oxygen out of their reservoir, never creating it.
@@ -255,6 +256,7 @@ public final class SurvivalTicker {
                 }
                 // the average rate (a storm adds its share every other second)
                 double rate = use + (storm > 0.5f ? 0.5 * Math.max(1, use / 2) : 0);
+                breathingRate = rate;
                 if (storm > 0.5f && player.server.getTickCount() % 40 < 20) use += Math.max(1, use / 2);   // ×1.5: filters against the dust
                 int missing = Oxygen.consume(player, use);
                 int after = Oxygen.total(player);
@@ -298,7 +300,7 @@ public final class SurvivalTicker {
                 }
             }
         }
-        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus);
+        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus, breathingRate);
     }
 
     /** A craft's reservoir crossing 10 % (and running dry) warns everyone breathing from it. */

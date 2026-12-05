@@ -1,90 +1,64 @@
 package com.starhaven.client.screen;
 
-import com.starhaven.client.UiTheme;
+import com.starhaven.client.ui.Bar;
+import com.starhaven.client.ui.Chip;
+import com.starhaven.client.ui.Flex;
+import com.starhaven.client.ui.FlowRow;
+import com.starhaven.client.ui.Frame;
+import com.starhaven.client.ui.Icon;
+import com.starhaven.client.ui.ItemIcon;
+import com.starhaven.client.ui.Paint;
+import com.starhaven.client.ui.Parts;
+import com.starhaven.client.ui.Seam;
+import com.starhaven.client.ui.SlotGrid;
+import com.starhaven.client.ui.Spacer;
+import com.starhaven.client.ui.Text;
+import com.starhaven.client.ui.Ui;
+import com.starhaven.client.ui.UiColors;
+import com.starhaven.client.ui.UiColors.Tone;
+import com.starhaven.client.ui.UiMenuScreen;
+import com.starhaven.client.ui.UiNode;
+import com.starhaven.client.ui.UiScreen;
 import com.starhaven.machine.CrystallizerBlockEntity;
 import com.starhaven.machine.ProcessMenu;
 import com.starhaven.machine.ResearchStationBlockEntity;
 import com.starhaven.registry.ModMenus;
 import com.starhaven.science.Research;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
-/** Research Station and Orbital Crystallizer: one input, progress, power and a plain-language status. */
-public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Every one-input machine (Stage 7 machine template, like the Oxygen Generator): what goes in (its slot, or where it
+ * draws from, with the items it takes as icons) → a picture of the process → what comes out (its slot or what it makes),
+ * then progress, power (what the grid gives against what it asks), the machine's own reading, the status in a sentence
+ * with an icon + word chip, and the inventory. Research Station, Orbital Crystallizer, Water Extractor, Atmospheric
+ * Processor, Fuel Cell, Asteroid Drill, Methane Harvester, Arc Furnace, Regolith Processor, Atmospheric Collector, Cryo
+ * Condenser, Survey Scanner, Deep-Space Relay, Interstellar Nav Array, Deep Drill, Nebula Gas Collector, Horizon Array
+ * and Deep Cryo Plant. Same menu, same slots and data as before.
+ */
+public class ProcessScreen extends MachineScreen<ProcessMenu> {
 
     private final boolean research;
-    /** Machines that take no items (survey scanner, capstones): no input slot, the whole display for text. */
-    private final boolean noInput;
-    /** Texts shortened this frame: {x, y, width, full text}, shown whole in a tooltip on hover. */
-    private final java.util.List<Object[]> clipped = new java.util.ArrayList<>();
 
     public ProcessScreen(ProcessMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, MachineSpecs.get(keyOf(menu)));
         this.research = menu.getType() == ModMenus.RESEARCH_STATION;
-        this.noInput = menu.getType() == ModMenus.SURVEY_SCANNER || menu.getType() == ModMenus.DEEP_SPACE_RELAY
-            || menu.getType() == ModMenus.INTERSTELLAR_NAV_ARRAY;
-        imageWidth = 176;
-        imageHeight = 190;
     }
 
-    @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        int x = leftPos, y = topPos;
-        UiTheme.frame(g, x, y, imageWidth, imageHeight);
-        UiTheme.title(g, font, x, y, imageWidth, title);
-        UiTheme.display(g, x + 6, y + 20, imageWidth - 12, 80);
-        clipped.clear();
-        for (int i = 0; i < menu.slots.size(); i++) {
-            if (noInput && i == 0) continue;   // the machine's own (unused) slot
-            Slot s = menu.slots.get(i);
-            UiTheme.slot(g, x + s.x, y + s.y);
-        }
-        String inKey = research ? "screen.starhaven.research.sample" : stage3Key() != null ? "screen.starhaven." + stage3Key() + ".in" : "screen.starhaven.crystallizer.in";
-        fitTip(g, Component.translatable(inKey).getString(), x + 12, y + 28, noInput ? imageWidth - 24 : 90, noInput ? UiTheme.CYAN : UiTheme.TEXT_DIM);
-        if (!research && menu.slots.size() > 37) {
-            String outKey = stage3Key() != null ? "screen.starhaven." + stage3Key() + ".out" : "screen.starhaven.crystallizer.out";
-            g.drawString(font, Component.translatable(outKey), x + 108, y + 30, UiTheme.TEXT_DIM, false);
-        }
-        int progress = menu.data(0), total = Math.max(1, menu.data(1));
-        if (noInput) UiTheme.bar(g, x + 12, y + 44, imageWidth - 24, 8, progress / (double) total, UiTheme.TEAL);
-        else UiTheme.bar(g, x + 66, y + 48, research ? 96 : 44, 8, progress / (double) total, UiTheme.TEAL);
-        int status = menu.data(2);
-        Component text;
-        boolean ok;
-        if (research) {
-            ResearchStationBlockEntity.Status s = ResearchStationBlockEntity.Status.values()[Math.max(0, Math.min(5, status))];
-            text = Component.translatable("status.starhaven.research." + s.name().toLowerCase());
-            ok = s == ResearchStationBlockEntity.Status.WORKING;
-            int r = menu.data(5);
-            if (r > 0) {
-                Research res = Research.values()[r - 1];
-                g.drawString(font, UiTheme.fit(font, res.title().getString(), 96), x + 66, y + 30, UiTheme.CYAN, false);
-                Component blocker = res.blocker(minecraft.player);
-                Component line = blocker != null ? blocker : Component.translatable("screen.starhaven.research.samples", res.samples);
-                g.drawString(font, UiTheme.fit(font, line.getString(), imageWidth - 24), x + 12, y + 60, blocker != null ? UiTheme.ORANGE : UiTheme.TEXT_DIM, false);
-            } else {
-                g.drawString(font, Component.translatable("screen.starhaven.research.help"), x + 66, y + 30, UiTheme.TEXT_DIM, false);
-            }
-        } else if (stage3Key() != null) {
-            // Stage 3 machines: status keys come from the machine (same order on both sides)
-            String key = stage3Key();
-            String[] statuses = stage3Statuses();
-            String st = statuses[Math.max(0, Math.min(statuses.length - 1, status))];
-            text = Component.translatable("status.starhaven." + key + "." + st, menu.data(5));
-            ok = st.equals("working") || st.equals("standby");
-            // below the slots, where it cannot run into the slot labels
-            fitTip(g, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), x + 12, y + 60, imageWidth - 24, UiTheme.CYAN);
-        } else {
-            CrystallizerBlockEntity.Status s = CrystallizerBlockEntity.Status.values()[Math.max(0, Math.min(4, status))];
-            text = Component.translatable("status.starhaven.crystallizer." + s.name().toLowerCase());
-            ok = s == CrystallizerBlockEntity.Status.WORKING;
-        }
-        fitTip(g, text.getString(), x + 12, y + 72, imageWidth - 24, ok ? UiTheme.GO : UiTheme.ORANGE);
-        g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(3), menu.data(4)), x + 12, y + 86, UiTheme.TEXT_DIM, false);
+    private static String keyOf(ProcessMenu menu) {
+        if (menu.getType() == ModMenus.RESEARCH_STATION) return "research";
+        if (menu.getType() == ModMenus.CRYSTALLIZER) return "crystallizer";
+        String k = stage3Key(menu);
+        return k == null ? "crystallizer" : k;
     }
+
+    // ------------------------------------------------------------------ which machine (registries kept for the other packages)
 
     /**
      * Stage 6: process machines of the star-system packages register their text key and status list here from their
@@ -93,7 +67,12 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
     public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String> KEYS = new java.util.HashMap<>();
     public static final java.util.Map<net.minecraft.world.inventory.MenuType<?>, String[]> STATUS_LISTS = new java.util.HashMap<>();
 
-    private String stage3Key() {
+    @Override
+    protected String key() {
+        return keyOf(menu);
+    }
+
+    private static String stage3Key(ProcessMenu menu) {
         if (KEYS.containsKey(menu.getType())) return KEYS.get(menu.getType());
         if (menu.getType() == ModMenus.WATER_EXTRACTOR) return "water_extractor";
         if (menu.getType() == ModMenus.ATMOSPHERIC_PROCESSOR) return "atmospheric_processor";
@@ -126,26 +105,67 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
         return com.starhaven.machine.FuelCellBlockEntity.STATUSES;
     }
 
-    /** Draws text shortened to the width; when shortened, hovering shows all of it. */
-    private void fitTip(GuiGraphics g, String text, int x, int y, int width, int color) {
-        String shown = UiTheme.fit(font, text, width);
-        g.drawString(font, shown, x, y, color, false);
-        if (!shown.equals(text)) clipped.add(new Object[]{x, y, width, text});
-    }
+    // ------------------------------------------------------------------ the machine's state (menu data)
 
+    /** The status word the machine reports ("working", "no_power", ...). */
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
-
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        renderTooltip(g, mouseX, mouseY);
-        for (Object[] c : clipped) {
-            int cx = (int) c[0], cy = (int) c[1], w = (int) c[2];
-            if (mouseX >= cx && mouseX < cx + w && mouseY >= cy - 1 && mouseY < cy + 9) {
-                g.renderTooltip(font, font.split(Component.literal((String) c[3]), 200), mouseX, mouseY);
-                break;
-            }
+    protected String status() {
+        int s = menu.data(2);
+        if (research) {
+            var v = ResearchStationBlockEntity.Status.values();
+            return v[Math.max(0, Math.min(v.length - 1, s))].name().toLowerCase(Locale.ROOT);
         }
+        if (menu.getType() == ModMenus.CRYSTALLIZER) {
+            var v = CrystallizerBlockEntity.Status.values();
+            return v[Math.max(0, Math.min(v.length - 1, s))].name().toLowerCase(Locale.ROOT);
+        }
+        String[] st = stage3Statuses();
+        return st[Math.max(0, Math.min(st.length - 1, s))];
     }
+
+    @Override
+    protected Component statusSentence() {
+        String key = research ? "status.starhaven.research." : menu.getType() == ModMenus.CRYSTALLIZER ? "status.starhaven.crystallizer."
+            : "status.starhaven." + key() + ".";
+        return Component.translatable(key + status(), menu.data(5));
+    }
+
+    @Override
+    protected double progress() {
+        return menu.data(0) / (double) Math.max(1, menu.data(1));
+    }
+
+    @Override
+    protected int gridGen() {
+        return menu.data(3);
+    }
+
+    @Override
+    protected int gridUse() {
+        return menu.data(4);
+    }
+
+    @Override
+    protected UiNode reading() {
+        if (research) {
+            return Flex.row(4, Icon.of("flask", UiColors.TEAL).align(Flex.Align.START), Text.of(() -> {
+                int r = menu.data(5);
+                if (r <= 0) return Component.translatable("screen.starhaven.research.help");
+                Research res = Research.values()[Math.min(Research.values().length - 1, r - 1)];
+                Component blocker = res.blocker(minecraft.player);
+                return Component.translatable(K + "project", res.title(), blocker != null ? blocker
+                    : Component.translatable("screen.starhaven.research.samples", res.samples));
+            }).wrap().tone(() -> {
+                int r = menu.data(5);
+                if (r <= 0) return Tone.DIM;
+                Research res = Research.values()[Math.min(Research.values().length - 1, r - 1)];
+                return res.blocker(minecraft.player) != null ? Tone.WARN : Tone.NORMAL;
+            }).grow(1));
+        }
+        String extra = "screen.starhaven." + key() + ".extra";
+        if (!Language.getInstance().has(extra)) return null;
+        return Flex.row(4, Icon.of("info", UiColors.TEAL).align(Flex.Align.START),
+            Text.of(() -> Component.translatable(extra, n(menu.data(5)))).wrap().grow(1));
+    }
+
 }

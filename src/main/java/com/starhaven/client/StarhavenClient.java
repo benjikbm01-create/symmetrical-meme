@@ -147,6 +147,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.supply = p.supply();
             ClientState.supplyCapacity = p.supplyCapacity();
             ClientState.habitatStatus = p.habitat();
+            ClientState.breathingRate = p.rate() / 100.0;
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.VesselStatus.TYPE, (p, ctx) -> {
             ClientState.vessel = p.data();

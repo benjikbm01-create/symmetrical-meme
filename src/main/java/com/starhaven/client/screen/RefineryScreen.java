@@ -1,49 +1,72 @@
 package com.starhaven.client.screen;
 
-import com.starhaven.client.UiTheme;
+import com.starhaven.client.ui.Bar;
+import com.starhaven.client.ui.Parts;
+import com.starhaven.client.ui.Ui;
+import com.starhaven.client.ui.UiColors;
+import com.starhaven.client.ui.UiNode;
 import com.starhaven.machine.FuelRefineryBlockEntity;
 import com.starhaven.machine.RefineryMenu;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import com.starhaven.registry.ModItems;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-public class RefineryScreen extends AbstractContainerScreen<RefineryMenu> {
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Fuel Refinery on the Stage 7 machine template: coal, charcoal or lunar ice in → the refining column → Fuel Canisters
+ * out, with the half-made canister's fuel as its own gauge. Same menu and data as before.
+ */
+public class RefineryScreen extends MachineScreen<RefineryMenu> {
+
+    private static final MachineSpecs.Spec SPEC = new MachineSpecs.Spec("refinery", MachineSpecs.Picture.CHEMISTRY, 0, 1,
+        List.of(new ItemStack(Items.COAL, 2), new ItemStack(Items.CHARCOAL, 2), new ItemStack(ModItems.LUNAR_ICE_CRYSTAL, 2)),
+        List.of(new ItemStack(ModItems.FUEL_CANISTER)), List.of(), null);
 
     public RefineryScreen(RefineryMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
-        imageWidth = 176;
-        imageHeight = 190;
+        super(menu, inventory, title, SPEC);
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        int x = leftPos, y = topPos;
-        UiTheme.frame(g, x, y, imageWidth, imageHeight);
-        UiTheme.title(g, font, x, y, imageWidth, title);
-        UiTheme.display(g, x + 6, y + 20, imageWidth - 12, 80);
-        for (Slot s : menu.slots) UiTheme.slot(g, x + s.x, y + s.y);
-        g.drawString(font, Component.translatable("screen.starhaven.refinery.in"), x + 34, y + 30, UiTheme.TEXT_DIM, false);
-        g.drawString(font, Component.translatable("screen.starhaven.refinery.out"), x + 108, y + 30, UiTheme.TEXT_DIM, false);
-        int progress = menu.data(0), total = Math.max(1, menu.data(1));
-        UiTheme.bar(g, x + 66, y + 48, 44, 8, progress / (double) total, UiTheme.ORANGE);
-        int buffer = menu.data(3);
-        UiTheme.bar(g, x + 66, y + 60, 44, 4, buffer / (double) FuelRefineryBlockEntity.FUEL_PER_CANISTER, 0xFFF2C53D);
-        FuelRefineryBlockEntity.Status status = FuelRefineryBlockEntity.Status.values()[Math.max(0, Math.min(4, menu.data(2)))];
-        Component text = Component.translatable("status.starhaven.refinery." + status.name().toLowerCase());
-        g.drawString(font, UiTheme.fit(font, text.getString(), imageWidth - 24), x + 12, y + 70,
-            status == FuelRefineryBlockEntity.Status.WORKING ? UiTheme.GO : UiTheme.ORANGE, false);
-        g.drawString(font, Component.translatable("screen.starhaven.grid_short", menu.data(4), menu.data(5)), x + 12, y + 82, UiTheme.TEXT_DIM, false);
-        g.drawString(font, UiTheme.fit(font, Component.translatable("screen.starhaven.refinery.help").getString(), imageWidth - 24), x + 12, y + 91, UiTheme.TEXT_DIM, false);
+    protected String key() {
+        return "refinery";
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {}
+    protected String status() {
+        var v = FuelRefineryBlockEntity.Status.values();
+        return v[Math.max(0, Math.min(v.length - 1, menu.data(2)))].name().toLowerCase(Locale.ROOT);
+    }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        renderTooltip(g, mouseX, mouseY);
+    protected Component statusSentence() {
+        return Component.translatable("status.starhaven.refinery." + status());
+    }
+
+    @Override
+    protected double progress() {
+        return menu.data(0) / (double) Math.max(1, menu.data(1));
+    }
+
+    @Override
+    protected int gridGen() {
+        return menu.data(4);
+    }
+
+    @Override
+    protected int gridUse() {
+        return menu.data(5);
+    }
+
+    @Override
+    protected UiNode reading() {
+        return Parts.gaugeRow("fuel", UiColors.ORANGE, Component.translatable(K + "refinery_buffer"),
+            Parts.widest(ui, Component.translatable(K + "refinery_buffer")),
+            new Bar(() -> menu.data(3) / (double) FuelRefineryBlockEntity.FUEL_PER_CANISTER, () -> 0xFFF2C53D)
+                .says(() -> Component.translatable(K + "refinery_buffer_says", menu.data(3), FuelRefineryBlockEntity.FUEL_PER_CANISTER)),
+            () -> Component.translatable("screen.starhaven.ui.oxygen.amount", menu.data(3), FuelRefineryBlockEntity.FUEL_PER_CANISTER), "99,999 / 99,999");
     }
 }

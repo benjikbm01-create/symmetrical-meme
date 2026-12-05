@@ -443,13 +443,12 @@ public class NavigationScreen extends UiScreen implements PanelView {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         UiNode g = ui == null ? null : ui.find("galaxy");
-        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx, my, button);
+        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx / uiScale, my / uiScale, button);
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    protected void renderOver(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         if (tab != Tab.SOL && galaxy != null && !ui.hasTooltip()) galaxy.renderEmbeddedTooltip(g, mouseX, mouseY);
     }
 

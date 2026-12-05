@@ -18,6 +18,11 @@ public class FlowRow extends UiNode {
         this.kids = new ArrayList<>(Arrays.stream(kids).filter(k -> k != null).toList());
     }
 
+    public FlowRow add(UiNode k) {
+        if (k != null) kids.add(k);
+        return this;
+    }
+
     @Override
     public List<UiNode> kids() {
         return kids;
