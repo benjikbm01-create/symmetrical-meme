@@ -105,13 +105,13 @@ Water, fuel and oxygen already move locally (water extractors feed processors, f
 networks). No new fluid block was added: nothing in the farm/quarry/sorting/smelting loops needs one. 🛠 if a later
 workstream needs fluid automation it should extend the existing networks, not add a pipe family.
 
-## Balance (§7) — DECISIONS 80, 81; BALANCE.md §9
+## Balance (§7) — DECISIONS 81, 82; BALANCE.md §9
 - ✅ **Fusion pellets** cost a Cryo Condenser step and make one pellet per run (all four pellet blueprints): before,
   3 ice + 1 raw ilmenite (or helium-3) → **2** pellets (8,000,000 E, 2 raw items per pellet); after, 3 ice + 1 raw
   ilmenite (or helium-3) + **1 Superconductor** → **1** pellet (≈ 4⅔ raw items incl. ⅔ iridium ingot, plus a Cryo
   Condenser on a cold world and ~96,000 E of Arc Furnace/Condenser work). Pellet energy (4,000,000 / 10,000,000 E),
   the reactor and every test that pins them are unchanged.
-- ✅ **Interstellar fuel cheaper than inner-system fuel**: kept on purpose (decision 81).
+- ✅ **Interstellar fuel cheaper than inner-system fuel**: kept on purpose (decision 82).
 
 ## Exploit tests (§67) — `AutomationGameTests` ✅
 | test | what it proves |

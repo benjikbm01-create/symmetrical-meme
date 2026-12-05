@@ -67,7 +67,7 @@ public final class PlanetaryContent {
         all.add(r("orbital_collector", Category.ELECTRONICS, PlanetaryItems.ORBITAL_COLLECTOR, 1, COLLECTOR_RESEARCH,
             p(ModItems.TITANIUM_INGOT, 3), p(ModItems.STRUCTURAL_PANEL, 2), p(ModItems.CIRCUIT_BOARD, 2), p(Items.COPPER_INGOT, 4)));
         // helium-3 from the solar wind: fusion fuel without lunar ilmenite, and dilution cooling for a Cryogenic Core
-        // (Stage 7G, DECISIONS 80: one pellet per run and a Superconductor, as the ilmenite recipes)
+        // (Stage 7G, DECISIONS 81: one pellet per run and a Superconductor, as the ilmenite recipes)
         all.add(r("fusion_fuel_pellet_helium3", Category.ELECTRONICS, InfraItems.FUSION_FUEL_PELLET, 1, InfraContent.FUSION_RESEARCH,
             p(ModItems.LUNAR_ICE_CRYSTAL, 3), p(PlanetaryItems.HELIUM3_CELL, 1), p(ModItems.SUPERCONDUCTOR, 1)));
         all.add(r("cryo_fusion_pellet_helium3", Category.ELECTRONICS, InfraItems.CRYO_FUSION_PELLET, 1, InfraContent.CRYO_FUEL_RESEARCH,

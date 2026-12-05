@@ -517,7 +517,17 @@ unchanged. Rejected: armour that counts as a suit without consuming one (a free 
 "oxygen is only moved"), a separate suit slot or second inventory (brief: no extra slots), and research-gated
 equipment. New saved data: one item component (`starhaven:suit_sealed`); no migration.
 
-## 80. Fusion pellets need a Cryo Condenser step and come one at a time; their energy stays (Stage 7G)
+## 80. Complementary and Distant Horizons are met half-way, from the mod's side only (Stage 7A-render)
+Complementary's licence forbids redistributing modified copies, so Starhaven ships no patched pack and no files that go
+inside it. Everything the mod can legitimately control it reports the way such packs expect, only while a pack other
+than Starhaven Shaders is active (no change without shaders or with Starhaven Shaders): no cloud height in cloudless
+dimensions, the world's own sky colour, untextured sky geometry drawn as textured custom sky. The rest is settings
+(`COMPLEMENTARY.md`, our own options files in `release/Starhaven-Complementary-Settings.zip`); the pack's horizon fade
+of custom sky (the planet below in orbit) stays a documented limitation. The celestial renderer is never disabled.
+Distant Horizons is a compile-only soft dependency: void dimensions get an empty world generator (DH's rough generator
+otherwise floods a layerless superflat with water at sea level −63) and the vessel interiors draw no LODs at all.
+
+## 81. Fusion pellets need a Cryo Condenser step and come one at a time; their energy stays (Stage 7G)
 *(Workstream 7G; BALANCE.md §9 flagged it.)* Before: 3 lunar ice crystals + 1 raw ilmenite (or 1 Helium-3 cell) made
 **two** Fusion Fuel Pellets (4,000,000 E each), so 8,000,000 E cost 4 raw items — one pellet equalled 667 Fuel Cell
 canisters, or 500 Atmospheric Processor canisters (50,000 fuel, at 8,000 E each with ice for water; 312 with a Water
@@ -536,15 +546,15 @@ dearer would hurt early Mars play to fix a late-game ratio); a per-day conversio
 (1 ice crystal = 50 fuel at any Fuel Refinery, BALANCE §3); travel is gated by tanks, modules, drives, routes and
 time, none of which a pellet buys. Existing pellets keep their energy; nothing saved changes.
 
-## 81. Crossing between stars stays cheaper in fuel than crossing the solar system (Stage 7G)
+## 82. Crossing between stars stays cheaper in fuel than crossing the solar system (Stage 7G)
 *(BALANCE.md §9.)* A Wayfarer needs 1,536 fuel to Halcyon and 2,578 to Nyx but 4,320 to Mars orbit and 5,973 to Saturn
 orbit, because the Interstellar Drive's ×0.4 fuel factor (Stage 5) lets the fold field do the work. Kept: the gates to
 another star are the Interstellar Drive (138 raw items), a charted route (capstone or a 15–20 min survey), and 20–32
-minutes of travel — not fuel, which is cheap everywhere (decision 80). Changing it would move Stage 5/6 constants that
+minutes of travel — not fuel, which is cheap everywhere (decision 81). Changing it would move Stage 5/6 constants that
 `PropulsionGameTests.existingEnginesKeepTheirEffects` pins and the handbook quotes, and would make the outer solar
 system (Saturn, Titan) easier relative to the stars only by making the stars dearer. Revisit with players.
 
-## 82. Automation reaches only what it touches; the Excavator digs only natural ground nobody built on (Stage 7G)
+## 83. Automation reaches only what it touches; the Excavator digs only natural ground nobody built on (Stage 7G)
 *(Workstream 7G, `docs/STAGE7_AUTOMATION.md`.)* Seven machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub,
 Storage Vault, Induction Furnace, Auto-Fabricator) give moderate local automation after the Moon. Items only move
 between blocks that touch, through the Fabric Transfer API and each inventory's own sides, one transaction per move

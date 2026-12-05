@@ -63,7 +63,7 @@ public final class InfraContent {
         all.add(r("fusion_reactor", Category.ELECTRONICS, InfraItems.FUSION_REACTOR, 1, FUSION_RESEARCH,
             p(ObsidianItems.FERRITE_INGOT, 6), p(NyxItems.CRYOGENIC_CORE, 2), p(ModItems.SUPERCONDUCTOR, 4),
             p(ObsidianItems.INFERNITE_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 4)));
-        // Stage 7G (DECISIONS 80): one pellet per run, contained in a Superconductor (a Cryo Condenser step) — was two
+        // Stage 7G (DECISIONS 81): one pellet per run, contained in a Superconductor (a Cryo Condenser step) — was two
         // pellets from the ice and ilmenite alone, which made late-game energy (and fuel made from it) nearly free
         all.add(r("fusion_fuel_pellet", Category.ELECTRONICS, InfraItems.FUSION_FUEL_PELLET, 1, FUSION_RESEARCH,
             p(ModItems.LUNAR_ICE_CRYSTAL, 3), p(ModItems.RAW_ILMENITE, 1), p(ModItems.SUPERCONDUCTOR, 1)));

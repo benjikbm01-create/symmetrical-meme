@@ -75,6 +75,12 @@ public final class MarsSky {
             super(Float.NaN, true, SkyType.NORMAL, false, false);
         }
 
+        /** No pack clouds either: a foreign shader pack would otherwise draw Overworld clouds here (Stage 7). */
+        @Override
+        public float getCloudHeight() {
+            return com.starhaven.client.compat.ShaderPacks.cloudHeight();
+        }
+
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
