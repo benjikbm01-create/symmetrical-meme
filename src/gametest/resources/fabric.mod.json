@@ -62,7 +62,8 @@
       "com.starhaven.test.ShowcaseShots",
       "com.starhaven.test.MachinePilotShots",
       "com.starhaven.test.AudioWalk7",
-      "com.starhaven.test.VehicleShots"
+      "com.starhaven.test.VehicleShots",
+      "com.starhaven.test.GuiShots"
     ]
   },
   "depends": {

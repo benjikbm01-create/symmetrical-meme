@@ -332,6 +332,19 @@ loom {
             runDir 'build/machinepilot'
             source sourceSets.gametest
         }
+        // Stage 7 GUI pilot: screenshots of the redesigned screens and the automated text check of every Starhaven screen
+        // (own run dir build/guishots with a "gui-shots" marker and any world as saves/gui; see GuiShots). Run under
+        // xvfb-run -a -s "-screen 0 2560x1440x24" (the check resizes the window up to 2560x1440). -PguiOnly=shots|audit
+        guiShots {
+            client()
+            name 'GUI screenshots and text check'
+            vmArg '-Dstarhaven.guishot=true'
+            vmArg "-Dstarhaven.guishot.only=${project.findProperty('guiOnly') ?: 'all'}"
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'gui', '--width', '1280', '--height', '720'
+            runDir 'build/guishots'
+            source sourceSets.gametest
+        }
         // 0.5.1: Kestrel and Condor cabin screenshots, every seat filled (own run dir build/kestrelshots with a
         // "kestrel-shots" marker and any world as saves/kestrel; the plan builds its own pad). Heap capped for small machines.
         // Stage 7A: vehicle seats and cameras (own run dir build/vehicleshots with a "vehicle-shots" marker and any

@@ -34,7 +34,10 @@ import java.util.List;
 public class GalaxyMapScreen extends Screen {
 
     private static final ResourceLocation GLOW = Starhaven.id("textures/gui/galaxy_glow.png");
-    private static final int DIM_TEXT = 0xFF6C7A88;
+    /** Text colours on the map's near-black sky, all at least 4.5:1 (Stage 7 text check). */
+    private static final int DIM_TEXT = 0xFF7E8C9A;
+    private static final int RING_TEXT = 0xFF7890A6;
+    private static final int HELP_TEXT = 0xFF8AA0B4;
     /** Decorative nebulae: galaxy position (ly), radius (ly), colour. Painted behind everything, they pan and zoom. */
     private static final double[][] NEBULAE = {
         {24, 44, 52, 0x6A4FB8}, {82, 4, 36, 0x2F7FA8}, {-24, 86, 42, 0x8A3F8F}, {58, 98, 44, 0x2E5F9A}, {-12, -10, 30, 0x7A5A3A}};
@@ -91,10 +94,77 @@ public class GalaxyMapScreen extends Screen {
         return planRef != null;
     }
 
+    // ------------------------------------------------------------------ Stage 7: inside the Navigation screen's tabs
+
+    /** Drawn inside another screen (the Navigation's Galaxy and Plan tabs) instead of on its own. */
+    private boolean embedded;
+    @Nullable
+    private java.util.function.Consumer<Planet> onGo;
+
+    /** Embedded mode: "Go" hands the place to {@code onGo} (the Navigation selects it) instead of closing a screen. */
+    public GalaxyMapScreen embedded(java.util.function.Consumer<Planet> onGo) {
+        this.embedded = true;
+        this.onGo = onGo;
+        return this;
+    }
+
+    /** Embedded mode: the map and its side panel fill this box (GUI pixels). */
+    public void embed(int x, int y, int w, int h) {
+        frameX = x;
+        frameY = y;
+        frameW = w;
+        frameH = h;
+        sideW = planning() ? Mth.clamp(w * 2 / 5, 120, 220) : Mth.clamp(w / 3, 112, 172);
+        mapX = x + 1;
+        mapY = y + 1;
+        mapW = w - sideW - 6;
+        mapH = h - 2;
+        sideX = mapX + mapW + 5;
+        if (!fitted && mapW > 40 && mapH > 40) fit();
+    }
+
+    /** Embedded mode: draws the map and the side panel (no frame, no title, no buttons of its own). */
+    public void renderEmbedded(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        hovered = null;
+        hits.clear();
+        hitActions.clear();
+        clippedTips.clear();
+        long time = minecraft.level == null ? 0 : minecraft.level.getGameTime();
+        drawMap(g, mouseX, mouseY, time + partialTick);
+        if (planning()) drawPlanSide(g, mouseX, mouseY);
+        else drawSide(g);
+    }
+
+    /** Embedded mode: the tooltip of the star or the shortened line under the mouse (call after everything else). */
+    public void renderEmbeddedTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        tooltips(g, mouseX, mouseY);
+    }
+
+    /** Centres the view on the current star (the "Here" button). */
+    public void centreHere() {
+        centreOn(here());
+    }
+
+    /** The whole known galaxy in view (the "Fit" button). */
+    public void fitView() {
+        fit();
+    }
+
     // ------------------------------------------------------------------ layout and view
 
     @Override
     protected void init() {
+        if (embedded) {
+            if (!requested) {
+                requested = true;
+                GalaxyClient.request();
+                if (planning()) {
+                    com.starhaven.client.propulsion.PlanClient.info = new CompoundTag();
+                    com.starhaven.client.propulsion.PlanClient.request(planRef, null);
+                }
+            }
+            return;
+        }
         frameX = 4;
         frameY = 4;
         frameW = width - 8;
@@ -235,11 +305,32 @@ public class GalaxyMapScreen extends Screen {
         else drawSide(g);
     }
 
+    /** Text boxes placed on the map this frame: a label that would overlap one of them (or leave the map) is left out. */
+    private final List<int[]> mapLabels = new ArrayList<>();
+
+    /** Claims room for a label of this size at (x, y) on the map; false (draw nothing) if it would overlap or stick out. */
+    private boolean claim(int x, int y, int w, int h) {
+        if (x < mapX + 1 || y < mapY + 1 || x + w > mapX + mapW - 1 || y + h > mapY + mapH - 1) return false;
+        for (int[] r : mapLabels) if (x < r[2] && r[0] < x + w && y < r[3] && r[1] < y + h) return false;
+        mapLabels.add(new int[]{x, y, x + w, y + h});
+        return true;
+    }
+
     private void drawMap(GuiGraphics g, int mouseX, int mouseY, float time) {
         UiTheme.display(g, mapX - 1, mapY - 1, mapW + 2, mapH + 2);
         g.enableScissor(mapX, mapY, mapX + mapW, mapY + mapH);
         g.fill(mapX, mapY, mapX + mapW, mapY + mapH, 0xFF04070D);
         g.flush();
+        mapLabels.clear();
+        // the help line, the legend and the scale bar own their corners: labels keep clear of them
+        String help = UiTheme.fit(font, Component.translatable("galaxy.starhaven.help").getString(), mapW - 8);
+        mapLabels.add(new int[]{mapX + 3, mapY + 3, mapX + 5 + font.width(help), mapY + 14});
+        int[][] lay = legendLayout();
+        int lines = lay[1][LEGEND.length - 1] / 10 + 1;
+        int legendW = 0;
+        for (int i = 0; i < LEGEND.length; i++) legendW = Math.max(legendW, lay[0][i] + 10 + font.width(Component.translatable(LEGEND[i])));
+        mapLabels.add(new int[]{mapX + 1, mapY + mapH - 6 - lines * 10, mapX + 8 + legendW, mapY + mapH});
+        mapLabels.add(new int[]{mapX + mapW - 70, mapY + mapH - 20, mapX + mapW, mapY + mapH});
         // nebulae (soft, additive)
         for (double[] n : NEBULAE) {
             glow(g, sx(n[0]), sy(n[1]), (int) (n[2] * 2 * scale), (int) n[3], 0.22f);
@@ -257,27 +348,13 @@ public class GalaxyMapScreen extends Screen {
                 int x = hx + (int) Math.round(Math.cos(a) * pr), y = hy + (int) Math.round(Math.sin(a) * pr);
                 g.fill(x, y, x + 1, y + 1, 0xFF1C3044);
             }
-            String label = Component.translatable("galaxy.starhaven.ring", r).getString();
-            if (hy - pr - 10 > mapY + 14) g.drawString(font, label, hx - font.width(label) / 2, hy - pr - 10, 0xFF3A5670, false);
         }
-        // route lines from here to every charted star, with the standard crossing and base fuel (planning: this ship's own)
+        // route lines from here to every charted star (their labels come later, where they fit)
         for (Planets.Star s : Planets.STARS) {
             if (s.equals(here) || known(s) != Known.CHARTED) continue;
-            int x2 = sx(s.x()), y2 = sy(s.y());
             CompoundTag reach = planning() ? starReach(s) : null;
             boolean blocked = reach != null && reach.contains("problem");
-            dashedLine(g, hx, hy, x2, y2, blocked ? 0xFFB8742E : 0xFF3FB6C0, (int) (time / 2));
-            Component label = reach != null
-                ? Component.translatable("galaxy.starhaven.route_label", Travel.duration(reach.getInt("ticks")), String.format("%,d", reach.getInt("fuel")))
-                : Component.translatable("galaxy.starhaven.route_label", Travel.duration(Galaxy.crossingTicks(here, s)),
-                    String.format("%,d", Galaxy.crossingFuel(here, s)));
-            int lw = font.width(label);
-            double len = Math.hypot(x2 - hx, y2 - hy);
-            if (len > lw + 14) {
-                int mx = (hx + x2) / 2 - lw / 2, my = (hy + y2) / 2 - 4;
-                g.fill(mx - 2, my - 2, mx + lw + 2, my + 10, 0xC0081420);
-                g.drawString(font, label, mx, my, blocked ? UiTheme.ORANGE : 0xFF8FDCE4, false);
-            }
+            dashedLine(g, hx, hy, sx(s.x()), sy(s.y()), blocked ? 0xFFB8742E : 0xFF3FB6C0, (int) (time / 2));
         }
         if (planning()) drawPlanPath(g);
         g.flush();
@@ -317,16 +394,52 @@ public class GalaxyMapScreen extends Screen {
             }
             if (s.equals(selected)) brackets(g, x, y, 10, UiTheme.TEAL);
             else if (hover) brackets(g, x, y, 10, 0xFF5E7A90);
+        }
+        // star names, most important first: here, the selected star, the hovered one, charted, resolvable, unknown
+        List<Planets.Star> order = new ArrayList<>(Planets.STARS);
+        order.sort(java.util.Comparator.comparingInt(s -> s.equals(here) ? 0 : s.equals(selected) ? 1 : s.equals(hovered) ? 2
+            : known(s) == Known.CHARTED ? 3 : known(s) == Known.RESOLVABLE ? 4 : 5));
+        for (Planets.Star s : order) {
+            int x = sx(s.x()), y = sy(s.y());
+            Known k = known(s);
             String label = k == Known.UNKNOWN ? "?" : s.displayName().getString();
             int lw = font.width(label);
             int lx = Mth.clamp(x - lw / 2, mapX + 2, mapX + mapW - 2 - lw);
             // the current star's name is orange (with the pulsing ring and the legend's "you"); no extra label to collide
             int labelColour = s.equals(here) ? UiTheme.ORANGE : k == Known.CHARTED ? UiTheme.TEXT : k == Known.RESOLVABLE ? UiTheme.TEXT_DIM : DIM_TEXT;
-            g.drawString(font, label, lx, y + 9, labelColour, true);
+            if (claim(lx - 1, y + 8, lw + 2, 10)) g.drawString(font, label, lx, y + 9, labelColour, true);
+        }
+        if (planning()) drawPlanNumbers(g);
+        // route labels (standard crossing time and base fuel; planning: this ship's own) where there is room
+        for (Planets.Star s : Planets.STARS) {
+            if (s.equals(here) || known(s) != Known.CHARTED) continue;
+            int x2 = sx(s.x()), y2 = sy(s.y());
+            CompoundTag reach = planning() ? starReach(s) : null;
+            boolean blocked = reach != null && reach.contains("problem");
+            Component label = reach != null
+                ? Component.translatable("galaxy.starhaven.route_label", Travel.duration(reach.getInt("ticks")), String.format("%,d", reach.getInt("fuel")))
+                : Component.translatable("galaxy.starhaven.route_label", Travel.duration(Galaxy.crossingTicks(here, s)),
+                    String.format("%,d", Galaxy.crossingFuel(here, s)));
+            int lw = font.width(label);
+            double len = Math.hypot(x2 - hx, y2 - hy);
+            if (len > lw + 14) {
+                int mx = (hx + x2) / 2 - lw / 2, my = (hy + y2) / 2 - 4;
+                if (claim(mx - 2, my - 2, lw + 4, 12)) {
+                    g.fill(mx - 2, my - 2, mx + lw + 2, my + 10, 0xE0081420);
+                    g.drawString(font, label, mx, my, blocked ? UiTheme.ORANGE : 0xFF8FDCE4, false);
+                }
+            }
+        }
+        // distance ring labels last: decoration, only where nothing else is
+        for (int r = 25; r <= 150; r += 25) {
+            int pr = (int) Math.round(r * scale);
+            if (pr < 18) continue;
+            String label = Component.translatable("galaxy.starhaven.ring", r).getString();
+            int lw = font.width(label);
+            if (claim(hx - lw / 2 - 1, hy - pr - 11, lw + 2, 10)) g.drawString(font, label, hx - lw / 2, hy - pr - 10, RING_TEXT, false);
         }
         // help line, legend and scale bar
-        g.drawString(font, UiTheme.fit(font, Component.translatable("galaxy.starhaven.help").getString(), mapW - 8), mapX + 4, mapY + 4,
-            0xFF5C7488, false);
+        g.drawString(font, help, mapX + 4, mapY + 4, HELP_TEXT, false);
         drawLegend(g);
         drawScaleBar(g);
         g.disableScissor();
@@ -458,9 +571,10 @@ public class GalaxyMapScreen extends Screen {
         Known k = known(s);
         int x = sideX + 5, w = sideW - 10, top = mapY + 3;
         g.enableScissor(sideX + 1, mapY, sideX + sideW - 1, mapY + mapH);
+        UiTheme.band(mapY, mapY + mapH);
         int y = top - sideScroll;
         UiTheme.disc(g, x + 3, y + 4, 3, k == Known.UNKNOWN ? 0xFF5E7080 : 0xFF000000 | s.colour());
-        g.drawString(font, UiTheme.fit(font, name(s).getString(), w - 10), x + 10, y, UiTheme.CYAN, false);
+        side(g, UiTheme.fit(font, name(s).getString(), w - 10), x + 10, y, UiTheme.CYAN, false);
         y += 11;
         g.fill(x, y, x + w, y + 1, UiTheme.TEAL_DIM);
         y += 4;
@@ -483,8 +597,8 @@ public class GalaxyMapScreen extends Screen {
             for (Planet p : places) {
                 boolean been = Galaxy.visited(minecraft.player, p);
                 String line = (p.equals(at) ? "▶ " : "• ") + p.displayName().getString();
-                g.drawString(font, UiTheme.fit(font, line, w - 12), x, y, p.equals(at) ? UiTheme.ORANGE : been ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
-                if (been) g.drawString(font, "✓", x + w - 7, y, UiTheme.CYAN, false);
+                side(g, UiTheme.fit(font, line, w - 12), x, y, p.equals(at) ? UiTheme.ORANGE : been ? UiTheme.TEXT : UiTheme.TEXT_DIM, false);
+                if (been) side(g, "✓", x + w - 7, y, UiTheme.CYAN, false);
                 y += 10;
             }
             y = header(g, "galaxy.starhaven.stations", x, y + 4, w);
@@ -493,6 +607,7 @@ public class GalaxyMapScreen extends Screen {
             y = serverList(g, "docks", s, x, y, w, false);
         }
         sideHeight = y + sideScroll - top;
+        UiTheme.noBand();
         g.disableScissor();
         int visible = mapH - 6;
         if (sideHeight > visible) {
@@ -502,15 +617,24 @@ public class GalaxyMapScreen extends Screen {
         }
     }
 
+    /** Side-panel text: drawn only when the whole line is inside the panel's visible band (never cut in half). */
+    private void side(GuiGraphics g, String text, int x, int y, int colour, boolean shadow) {
+        if (UiTheme.lineVisible(y)) g.drawString(font, text, x, y, colour, shadow);
+    }
+
+    private void side(GuiGraphics g, Component text, int x, int y, int colour, boolean shadow) {
+        if (UiTheme.lineVisible(y)) g.drawString(font, text, x, y, colour, shadow);
+    }
+
     private int header(GuiGraphics g, String key, int x, int y, int w) {
-        g.drawString(font, UiTheme.fit(font, Component.translatable(key).getString(), w), x, y, UiTheme.TEAL, false);
+        side(g, UiTheme.fit(font, Component.translatable(key).getString(), w), x, y, UiTheme.TEAL, false);
         return y + 11;
     }
 
     /** Stations ({orbit}) or pads ({planet}) around a star, from the server's answer. */
     private int serverList(GuiGraphics g, String list, Planets.Star s, int x, int y, int w, boolean stations) {
         if (!GalaxyClient.fresh) {
-            g.drawString(font, UiTheme.fit(font, Component.translatable("galaxy.starhaven.loading").getString(), w), x, y, UiTheme.TEXT_DIM, false);
+            side(g, UiTheme.fit(font, Component.translatable("galaxy.starhaven.loading").getString(), w), x, y, UiTheme.TEXT_DIM, false);
             return y + 10;
         }
         int n = 0;
@@ -520,14 +644,14 @@ public class GalaxyMapScreen extends Screen {
             if (p == null || !Planets.star(p).equals(s)) continue;
             String name = stations ? c.getString("name") : (c.getString("station").isEmpty() ? c.getString("name")
                 : c.getString("station") + " — " + c.getString("name"));
-            g.drawString(font, UiTheme.fit(font, "• " + name, w), x, y, UiTheme.TEXT, false);
+            side(g, UiTheme.fit(font, "• " + name, w), x, y, UiTheme.TEXT, false);
             y += 10;
-            g.drawString(font, UiTheme.fit(font, "  " + p.displayName().getString(), w), x, y, UiTheme.TEXT_DIM, false);
+            side(g, UiTheme.fit(font, "  " + p.displayName().getString(), w), x, y, UiTheme.TEXT_DIM, false);
             y += 10;
             n++;
         }
         if (n == 0) {
-            g.drawString(font, UiTheme.fit(font, Component.translatable("galaxy.starhaven.none").getString(), w), x, y, UiTheme.TEXT_DIM, false);
+            side(g, UiTheme.fit(font, Component.translatable("galaxy.starhaven.none").getString(), w), x, y, UiTheme.TEXT_DIM, false);
             y += 10;
         }
         return y;
@@ -536,6 +660,10 @@ public class GalaxyMapScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
+        tooltips(g, mouseX, mouseY);
+    }
+
+    private void tooltips(GuiGraphics g, int mouseX, int mouseY) {
         for (Object[] c : clippedTips) {   // planning: full wording of a shortened line
             if (mouseX >= (int) c[0] && mouseX < (int) c[2] && mouseY >= (int) c[1] && mouseY < (int) c[3]) {
                 g.renderTooltip(font, font.split(Component.literal((String) c[4]), 220), mouseX, mouseY);
@@ -688,7 +816,7 @@ public class GalaxyMapScreen extends Screen {
         }
         if (mx >= sideX && mx < sideX + sideW) {
             if (planning()) {
-                int visible = mapH - 17 - (planTab ? 15 : 2);
+                int visible = mapH - (embedded ? 4 : 17) - (planTab ? 2 + 13 * planButtonRows() : 2);
                 planScroll = Mth.clamp(planScroll - (int) (dy * 12), 0, Math.max(0, planHeight - visible));
                 return true;
             }
@@ -809,6 +937,10 @@ public class GalaxyMapScreen extends Screen {
 
     /** Back to the Navigation (or the bridge) with this destination selected; the pilot still launches it. */
     public void go(Planet p) {
+        if (onGo != null) {
+            onGo.accept(p);
+            return;
+        }
         if (parent instanceof com.starhaven.client.screen.NavigationScreen nav) nav.selectPlace(p.id());
         else if (parent instanceof com.starhaven.client.odyssey.OdysseyScreen bridge) bridge.plot((p.orbit() ? p : Planets.orbitOf(p)).id());
         minecraft.setScreen(parent);
@@ -823,10 +955,11 @@ public class GalaxyMapScreen extends Screen {
     /** A small flat button drawn in the side panel; registers its click area. Returns its width. */
     private int smallButton(GuiGraphics g, int x, int y, Component label, boolean active, int mouseX, int mouseY, Runnable action) {
         int w = font.width(label) + 8;
+        if (!UiTheme.lineVisible(y) || !UiTheme.lineVisible(y + 2)) return w;
         boolean hover = active && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 11;
         g.fill(x, y, x + w, y + 11, !active ? 0xFF1A2A38 : hover ? 0xFF2FC4B6 : 0xFF1E7F78);
         g.fill(x, y + 10, x + w, y + 11, 0xFF0A141E);
-        g.drawString(font, label, x + 4, y + 2, active ? 0xFFFFFFFF : 0xFF6C7A88, false);
+        side(g, label, x + 4, y + 2, !active ? 0xFF9AAAB8 : hover ? 0xFF10202F : 0xFFFFFFFF, false);
         if (active) {
             hits.add(new int[]{x, y, x + w, y + 11});
             hitActions.add(action);
@@ -839,13 +972,13 @@ public class GalaxyMapScreen extends Screen {
         if (!open) return smallButton(g, x, y, label, true, mouseX, mouseY, action) ;
         int w = font.width(label) + 8;
         g.fill(x, y, x + w, y + 11, UiTheme.TEAL);
-        g.drawString(font, label, x + 4, y + 2, 0xFFFFFFFF, false);
+        side(g, label, x + 4, y + 2, 0xFF10202F, false);
         return w;
     }
 
     private void fitLine(GuiGraphics g, Component text, int x, int y, int w, int colour) {
         String full = text.getString(), shown = UiTheme.fit(font, full, w);
-        g.drawString(font, shown, x, y, colour, false);
+        side(g, shown, x, y, colour, false);
         if (!shown.equals(full)) clippedTips.add(new Object[]{x, y - 1, x + w, y + 9, full});
     }
 
@@ -872,13 +1005,40 @@ public class GalaxyMapScreen extends Screen {
             prev = s;
             i++;
         }
-        for (var e : numbers.entrySet()) {
+        planNumbers = numbers;
+    }
+
+    private java.util.Map<Planets.Star, StringBuilder> planNumbers = java.util.Map.of();
+
+    /** The stop numbers beside the plan's stars (after the star names, where they fit). */
+    private void drawPlanNumbers(GuiGraphics g) {
+        for (var e : planNumbers.entrySet()) {
             String label = e.getValue().toString();
             int x = sx(e.getKey().x()) + 8, y = sy(e.getKey().y()) - 14;
             int w = font.width(label);
+            if (!claim(x - 2, y - 2, w + 4, 12)) continue;
             g.fill(x - 2, y - 2, x + w + 2, y + 9, 0xE0301808);
             g.drawString(font, label, x, y, UiTheme.ORANGE, false);
         }
+    }
+
+    private Component[] planButtonLabels() {
+        return new Component[]{Component.translatable("propulsion.starhaven.planner.go_first"),
+            Component.translatable("propulsion.starhaven.planner.remove_last"), Component.translatable("propulsion.starhaven.planner.clear")};
+    }
+
+    /** Lines the plan's buttons need at the side panel's width. */
+    private int planButtonRows() {
+        int x0 = sideX + 3, right = sideX + sideW - 3, bx = x0, rows = 1;
+        for (Component c : planButtonLabels()) {
+            int w = font.width(c) + 8;
+            if (bx > x0 && bx + w > right) {
+                bx = x0;
+                rows++;
+            }
+            bx += w + 3;
+        }
+        return rows;
     }
 
     private void drawPlanSide(GuiGraphics g, int mouseX, int mouseY) {
@@ -886,23 +1046,34 @@ public class GalaxyMapScreen extends Screen {
         int x = sideX + 5, w = sideW - 10;
         // tabs: the selected star's places / the plan
         int n = plan().getList("legs", Tag.TAG_COMPOUND).size();
-        int tx = sideX + 3;
-        tx += tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_places"), !planTab, mouseX, mouseY, () -> showPlan(false)) + 3;
-        tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_plan", n, com.starhaven.propulsion.RoutePlan.MAX_LEGS),
-            planTab, mouseX, mouseY, () -> showPlan(true));
-        g.fill(sideX + 3, mapY + 13, sideX + sideW - 3, mapY + 14, UiTheme.TEAL_DIM);
-        int top = mapY + 17, bottom = mapY + mapH - (planTab ? 15 : 2);
+        if (!embedded) {   // embedded: the Navigation's own Galaxy / Plan tabs choose
+            int tx = sideX + 3;
+            tx += tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_places"), !planTab, mouseX, mouseY, () -> showPlan(false)) + 3;
+            tab(g, tx, mapY + 2, Component.translatable("propulsion.starhaven.planner.tab_plan", n, com.starhaven.propulsion.RoutePlan.MAX_LEGS),
+                planTab, mouseX, mouseY, () -> showPlan(true));
+            g.fill(sideX + 3, mapY + 13, sideX + sideW - 3, mapY + 14, UiTheme.TEAL_DIM);
+        }
+        int buttonRows = planTab ? planButtonRows() : 0;
+        int top = mapY + (embedded ? 4 : 17), bottom = mapY + mapH - (planTab ? 2 + 13 * buttonRows : 2);
         if (planTab && planReady()) {
-            // the plan's own buttons, at the bottom of the panel
-            int bx = sideX + 3, by = mapY + mapH - 13;
+            // the plan's own buttons, at the bottom of the panel (on two lines when one is too narrow for them)
+            int x0 = sideX + 3, right = sideX + sideW - 3;
+            int bx = x0, by = mapY + mapH - 13 * buttonRows;
             boolean any = n > 0;
             String first = any ? plan().getList("legs", Tag.TAG_COMPOUND).getCompound(0).getString("to") : "";
-            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.go_first"), any, mouseX, mouseY,
-                () -> Planets.byId(first).ifPresent(this::go)) + 3;
-            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.remove_last"), any, mouseX, mouseY, this::removeLast) + 3;
-            smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.clear"), any, mouseX, mouseY, this::clearPlan);
+            Component[] labels = planButtonLabels();
+            Runnable[] actions = {() -> Planets.byId(first).ifPresent(this::go), this::removeLast, this::clearPlan};
+            for (int i = 0; i < labels.length; i++) {
+                int bw = font.width(labels[i]) + 8;
+                if (bx > x0 && bx + bw > right) {
+                    bx = x0;
+                    by += 13;
+                }
+                bx += smallButton(g, bx, by, labels[i], any, mouseX, mouseY, actions[i]) + 3;
+            }
         }
         g.enableScissor(sideX + 1, top, sideX + sideW - 1, bottom);
+        UiTheme.band(top, bottom);
         int hitsBefore = hits.size();
         int y = top + 2 - planScroll;
         if (!planReady()) {
@@ -914,6 +1085,7 @@ public class GalaxyMapScreen extends Screen {
             y = drawPlaces(g, x, y, w, mouseX, mouseY);
         }
         planHeight = y + planScroll - top;
+        UiTheme.noBand();
         g.disableScissor();
         // clicks only count inside the visible part of the list
         for (int i = hits.size() - 1; i >= hitsBefore; i--) {
@@ -936,7 +1108,7 @@ public class GalaxyMapScreen extends Screen {
         Planets.Star s = selected != null ? selected : here();
         Known k = known(s);
         UiTheme.disc(g, x + 3, y + 4, 3, k == Known.UNKNOWN ? 0xFF5E7080 : 0xFF000000 | s.colour());
-        g.drawString(font, UiTheme.fit(font, name(s).getString(), w - 10), x + 10, y, UiTheme.CYAN, false);
+        side(g, UiTheme.fit(font, name(s).getString(), w - 10), x + 10, y, UiTheme.CYAN, false);
         y += 11;
         g.fill(x, y, x + w, y + 1, UiTheme.TEAL_DIM);
         y += 4;

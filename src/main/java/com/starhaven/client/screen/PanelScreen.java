@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  * Base of the server-driven screens (navigation, docking port, shipyard, engineering): holds the latest data the
  * server sent, sends button presses back as actions, and redraws whenever new data arrives.
  */
-public abstract class PanelScreen extends Screen {
+public abstract class PanelScreen extends Screen implements PanelView {
 
     protected final String kind;
     protected CompoundTag data;
@@ -33,16 +33,19 @@ public abstract class PanelScreen extends Screen {
     }
 
     /** New data from the server for the open screen. */
+    @Override
     public void update(CompoundTag data) {
         this.data = data;
         rebuildWidgets();
     }
 
+    @Override
     public String kind() {
         return kind;
     }
 
     /** The server's reference for this screen (which ship, block or page it shows). */
+    @Override
     public CompoundTag ref() {
         return data.getCompound("ref");
     }
