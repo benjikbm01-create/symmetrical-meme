@@ -46,6 +46,7 @@ public final class Encounters {
             Species sp = ((Wildlife) m).species();
             if (Discoveries.knows(p, DiscoveryLog.seenId(sp)) || !p.hasLineOfSight(m)) continue;
             Discoveries.unlock(p, DiscoveryLog.seenId(sp));
+            Hints.show(p, "discovery_log");
             if (sp.temperament() != Species.Temperament.PASSIVE) Hints.show(p, "wildlife_temper");
         }
     }

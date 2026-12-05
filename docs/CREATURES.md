@@ -10,6 +10,16 @@ the same formulas as the game — the third shows the species' state: gape, graz
 with a player, atlas): `docs/art/creature_preview_<id>.png`; in-game screenshots (Europa only):
 `docs/screenshots/stage5_creatures/`.
 
+## Stage 7F: temperaments, drops, two hunters ✅ (details: `STAGE7_WILDLIFE_FOOD.md`)
+42 species. Every species now has a **temperament** (`Species.Temperament`; the shared `CreatureGoals.FightGoal`):
+27 passive (flee when hurt), 9 neutral (fight back when hurt; the herd or group joins in: Ventshell, Mossback, Seep
+Crab, Plumehorn, Shimmerhorn, Ore Grazer, Ember Ray, Duskhorn, Rimeback), 3 territorial (warn, then strike: Ribbonjaw,
+Thornmaw, **Slag Beetle**), 3 hostile (attack on sight within a short range, monster category, none on Peaceful:
+**Gloomstalker** — kept off by any light —, and two new species, the **Scorchback** of Infernum and the
+**Riftcrawler** of Umbra). Every species has a loot table (31 drop something; the rare giants nothing). The statements
+below that call a species "harmless" or say "no loot" describe Stage 5–6 and are superseded by this section; the PDA
+texts were updated by `tools/data/generate_stage7_wildlife_data.py`.
+
 ## Elysian species ✅ (Stage 6E, `elysian.ElysianCreatures`)
 Ten more species on the same architecture: Zephyria — Windray, Puffkin, Plumehorn; Aurora — Shimmerhorn, Glimmerkit,
 Nightwisp (nocturnal), Thornmaw (territorial: warns, then one nip); Pelagia — Pearlback, Sunskipper, Shore Strider.

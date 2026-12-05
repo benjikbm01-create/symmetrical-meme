@@ -100,7 +100,7 @@ TEMPER_LINE = {
     'mossback': 'Behaviour: grazes moss in small herds that keep together and drop their heads to feed as one. Neutral: hurt one and the herd turns on you (1.5 hearts a butt) until you back off.',
     'seep_crab': 'Behaviour: picks at methane seeps on the shore and scuttles sideways from anyone close. Neutral: a cornered crab pinches (half a heart).',
     'ore_grazer': 'Behaviour: grazes in small herds, licking metal lichen off the rock. Neutral and armoured: hurt one and the herd charges (2 hearts).',
-    'slag_beetle': 'Behaviour: keeps a patch beside its fissure. Come close and it clicks and lifts its glass wing cases: back away. Linger and it bites once (1 heart) - and the bite burns.',
+    'slag_beetle': 'Behaviour: keeps a patch beside its fissure. Come close and it rears, clicks its mandibles and its glowing seam flickers: back away. Linger and it bites once (1 heart) - and the bite burns.',
     'ember_ray': 'Behaviour: soars in the hot updrafts above the fissures. Neutral: strike one and it sweeps at you with burning wings (1 heart, sets you alight).',
     'plumehorn': 'Behaviour: grazes the high meadows in small herds right up to the rim; shies away from people. Neutral: hurt one and the herd butts back (1 heart).',
     'shimmerhorn': 'Behaviour: a gentle herd grazer that drifts across the meadows and down to the rivers. Neutral: hurt one and the herd defends it (1.5 hearts).',
@@ -148,7 +148,7 @@ def creature_texts(lang):
         lines[-1] = materials(sp)
         out[key] = '\n'.join(lines)
     out['message.starhaven.creature.hostile_gloomstalker'] = 'A Gloomstalker is coming for you in the dark - raise a light!'
-    out['message.starhaven.creature.slag_beetle_warning'] = 'A Slag Beetle clicks and lifts its wing cases - back away from its fissure.'
+    out['message.starhaven.creature.slag_beetle_warning'] = 'A Slag Beetle rears and clicks at you - back away from its fissure.'
     return out
 
 

@@ -59,7 +59,7 @@ public final class WildlifeSpecies {
         .size(1.1f, 0.9f, 0.8f)
         .body(26, 4, 0.25, 12, 0)
         .spawns(MobCategory.MONSTER, 5, 1, 2)
-        .density(2, 48)
+        .density(2, 80)
         .roam(20)
         .swim(0.8f, 0.04f)
         .sounds(kit("lava_beast.rumble", "minecraft:entity.ravager.ambient", 0.6f, 0.9f),
@@ -78,7 +78,7 @@ public final class WildlifeSpecies {
         .size(1.0f, 0.8f, 0.9f)
         .body(20, 3, 0.26, 14, 0)
         .spawns(MobCategory.MONSTER, 5, 1, 1)
-        .density(1, 48)
+        .density(1, 80)
         .roam(16)
         .swim(0.9f, 0.04f)
         .sounds(kit("predator.growl", "minecraft:entity.spider.ambient", 0.5f, 1.4f),

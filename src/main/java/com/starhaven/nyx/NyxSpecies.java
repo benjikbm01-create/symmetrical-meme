@@ -108,7 +108,7 @@ public final class NyxSpecies {
         .size(1.0f, 0.9f, 0.7f)
         .body(22, 3, 0.24, 12, 0)
         .spawns(MobCategory.MONSTER, 6, 1, 1)                  // Stage 7F: hostile (none on Peaceful)
-        .density(1, 64)
+        .density(1, 80)
         .roam(16)
         .swim(0.7f, 0.04f)
         .sounds(kit("predator.growl", "minecraft:entity.ravager.ambient", 0.5f, 1.6f),

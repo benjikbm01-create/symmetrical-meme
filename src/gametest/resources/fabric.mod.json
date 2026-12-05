@@ -67,7 +67,8 @@
       "com.starhaven.test.AudioWalk7",
       "com.starhaven.test.VehicleShots",
       "com.starhaven.test.GuiShots",
-      "com.starhaven.test.GeologyShots"
+      "com.starhaven.test.GeologyShots",
+      "com.starhaven.test.WildlifeShots"
     ]
   },
   "depends": {

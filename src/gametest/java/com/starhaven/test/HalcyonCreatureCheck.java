@@ -178,7 +178,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
             report.add(l.name() + ": " + onGround + "/" + walkers + " walkers on their own ground" + (offGround.isEmpty() ? "" : " (" + offGround + ")"));
             check(onGround * 10 >= walkers * 8, l.name() + ": at least 80 % of the walkers stand on their own ground");
         }
-        if (l.name().contains("night")) {
+        if (l.name().equals("viridia (night)")) {
             long moths = near.stream().filter(m -> ((Wildlife) m).species() == HalcyonSpecies.GLOWMOTH).count();
             report.add("viridia (night): " + moths + " glowmoths");
         }
