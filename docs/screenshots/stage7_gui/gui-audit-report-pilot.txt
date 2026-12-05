@@ -1,0 +1,13 @@
+Stage 7 GUI text check (TextAudit) — real client, 2026-12-05T02:57:42.654865781
+Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %).
+Rules: OVERFLOW (ink outside its box), CLIPPED (glyphs cut by a clip area), OVERLAP (text on text), CONTRAST (< 4.5:1 measured on the pixels),
+SMALL (below the vanilla font size), CUT_NO_TOOLTIP (shortened, no tooltip), NARRATION (interactive widget without narration).
+
+fabricator                         PILOT   checks  26  violations    0  (distinct 0)
+navigation_galaxy                  PILOT   checks  26  violations    0  (distinct 0)
+navigation_plan                    PILOT   checks  26  violations    0  (distinct 0)
+navigation_sol                     PILOT   checks  26  violations    0  (distinct 0)
+oxygen_generator                   PILOT   checks  26  violations    0  (distinct 0)
+
+PILOT TOTAL VIOLATIONS: 0
+

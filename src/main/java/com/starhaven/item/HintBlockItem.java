@@ -24,6 +24,8 @@ public class HintBlockItem extends BlockItem {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
         if (Language.getInstance().has(key)) tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        // Stage 7: multi-block machines say how much room they take
+        if (Language.getInstance().has(key + ".size")) tooltip.add(Component.translatable(key + ".size").withStyle(ChatFormatting.AQUA));
         Integer fuel = stack.get(com.starhaven.registry.ModDataComponents.FUEL);
         if (fuel != null) tooltip.add(Component.translatable("tooltip.starhaven.stored_fuel", fuel).withStyle(ChatFormatting.GOLD));
     }

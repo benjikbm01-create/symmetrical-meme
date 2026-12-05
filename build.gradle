@@ -138,7 +138,33 @@ loom {
             server()
             name 'World ore check (fresh world in build/orecheck)'
             vmArg '-Dstarhaven.orecheck=true'
+            if (project.hasProperty('geologyOff')) vmArg '-Dstarhaven.geology=off'   // Stage 7C A/B: the same seed without the new features
             runDir 'build/orecheck'
+            source sourceSets.gametest
+        }
+        // Stage 7C: the geology features and orbital wrecks generated for real on every world that has them, counted and
+        // timed (fresh world in build/geologycheck; -PgeologyOff generates the same seed without them, for comparison)
+        geologyCheck {
+            server()
+            name 'Geology check (fresh world in build/geologycheck)'
+            vmArg '-Dstarhaven.geologycheck=true'
+            vmArg '-Dstarhaven.geologystats=true'
+            vmArg '-Xmx1300M'
+            if (project.hasProperty('geologyOff')) vmArg '-Dstarhaven.geology=off'
+            // an older world copied in (migration check): put the area where it has never been (-PgeologyCentre=<chunk>)
+            if (project.hasProperty('geologyCentre')) vmArg "-Dstarhaven.geologycentre=${project.property('geologyCentre')}"
+            runDir 'build/geologycheck'
+            source sourceSets.gametest
+        }
+        // Stage 7C: real client screenshots of the new formations and orbits (marker geology-shots; a copy of
+        // build/geologycheck/world in build/geologyshots/saves/geology, with geology-positions.txt beside the marker)
+        geologyShots {
+            client()
+            name 'Geology client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'geology', '--width', '1280', '--height', '720'
+            runDir 'build/geologyshots'
             source sourceSets.gametest
         }
         // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)
@@ -324,6 +350,30 @@ loom {
             vmArg '-Xmx2g'
             programArgs '--quickPlaySingleplayer', (project.findProperty('showcaseWorld') ?: 'showcase'), '--width', '1920', '--height', '1080'
             runDir 'build/showcase'
+            source sourceSets.gametest
+        }
+        // Stage 7 (7B pilot): the five representative machine models in a showroom built in the sky (own run dir
+        // build/machinepilot with a "machine-pilot-shots" marker and any Overworld save as saves/pilot; see MachinePilotShots)
+        machinePilotShots {
+            client()
+            name 'Machine model pilot screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'pilot', '--width', '1280', '--height', '720'
+            runDir 'build/machinepilot'
+            source sourceSets.gametest
+        }
+        // Stage 7 GUI pilot: screenshots of the redesigned screens and the automated text check of every Starhaven screen
+        // (own run dir build/guishots with a "gui-shots" marker and any world as saves/gui; see GuiShots). Run under
+        // xvfb-run -a -s "-screen 0 2560x1440x24" (the check resizes the window up to 2560x1440). -PguiOnly=shots|audit
+        guiShots {
+            client()
+            name 'GUI screenshots and text check'
+            vmArg '-Dstarhaven.guishot=true'
+            vmArg "-Dstarhaven.guishot.only=${project.findProperty('guiOnly') ?: 'all'}"
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'gui', '--width', '1280', '--height', '720'
+            runDir 'build/guishots'
             source sourceSets.gametest
         }
         // 0.5.1: Kestrel and Condor cabin screenshots, every seat filled (own run dir build/kestrelshots with a

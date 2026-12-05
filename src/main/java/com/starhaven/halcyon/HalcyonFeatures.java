@@ -73,9 +73,13 @@ public final class HalcyonFeatures {
         boolean hollows = biome(level, o.offset(8, 64, 8), "viridia_spore_hollows");
         boolean highlands = biome(level, o.offset(8, 64, 8), "viridia_highlands");
         // an open canopy: parasol caps shade about a quarter of the jungle floor, so the glowing undergrowth shows
-        int trees = highlands ? (r.nextInt(3) == 0 ? 1 : 0) : hollows ? r.nextInt(2) : 1 + (r.nextInt(3) == 0 ? 1 : 0);
+        // Stage 7C: trees stand in groves round a centre, with open clearings between (a quarter of jungle chunks)
+        int trees = highlands ? (r.nextInt(3) == 0 ? 1 : 0) : hollows ? r.nextInt(2) : r.nextInt(4) == 0 ? 0 : 1 + r.nextInt(3);
+        int gx = 4 + r.nextInt(8), gz = 4 + r.nextInt(8);
         for (int i = 0; i < trees; i++) {
-            BlockPos g = top(level, o.getX() + 2 + r.nextInt(12), o.getZ() + 2 + r.nextInt(12));
+            int tx = Math.max(2, Math.min(13, gx + (int) Math.round(r.nextGaussian() * 3)));
+            int tz = Math.max(2, Math.min(13, gz + (int) Math.round(r.nextGaussian() * 3)));
+            BlockPos g = top(level, o.getX() + tx, o.getZ() + tz);
             if (level.getBlockState(g.below()).is(HalcyonBlocks.VIRIDIA_SOIL) && g.getY() > HalcyonTerrain.VIRIDIA_SEA + 1) {
                 parasolTree(level, g, r, highlands ? 0.7 : 1.0);
             }
@@ -118,31 +122,108 @@ public final class HalcyonFeatures {
         return false;
     }
 
-    /** Parasol tree: a pale fibrous sporewood stem (7–15 tall) under a broad domed teal cap with a drooping rim. */
+    /**
+     * Parasol tree (Stage 7C: varied ages and silhouettes): a pale fibrous sporewood stem under a domed teal cap. A
+     * quarter are young (3–5 tall, small caps), most are mature (7–12, gently curving stems), a few are giants (12–16)
+     * whose stem forks into one or two side branches with their own smaller caps. Caps are lobed domes, not flat discs,
+     * with an irregular drooping rim; no two trees share a height, lean or outline. Only new chunks get the new shape.
+     */
     static void parasolTree(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
-        int h = (int) Math.round((7 + r.nextInt(9)) * scale);
-        int rad = (int) Math.round((3 + r.nextInt(4)) * scale);
-        for (int y = 0; y < h; y++) {
-            BlockPos p = base.above(y);
-            if (!level.isEmptyBlock(p) && !level.getBlockState(p).canBeReplaced()) return;
-            set(level, p, HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
-        }
-        // a few roots flaring at the foot
-        for (Direction d : Direction.Plane.HORIZONTAL) {
-            if (r.nextInt(3) == 0 && level.isEmptyBlock(base.relative(d))) {
-                set(level, base.relative(d), HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, d.getAxis()));
+        double age = r.nextDouble();
+        int h, rad;
+        if (age < 0.25) { h = 3 + r.nextInt(3); rad = 1 + r.nextInt(2); }
+        else if (age < 0.85) { h = 7 + r.nextInt(6); rad = 3 + r.nextInt(3); }
+        else { h = 12 + r.nextInt(5); rad = 4 + r.nextInt(3); }
+        h = Math.max(3, (int) Math.round(h * scale));
+        rad = Math.max(1, (int) Math.round(rad * scale));
+        double ang = r.nextDouble() * Math.PI * 2;
+        double bend = age < 0.25 ? 0.4 : 0.8 + r.nextDouble() * 2.0;
+        BlockPos top = stem(level, base, h, ang, bend);
+        if (top == null) return;
+        if (age >= 0.25) {
+            for (Direction d : Direction.Plane.HORIZONTAL) {   // roots flaring at the foot
+                if (r.nextInt(3) == 0 && level.isEmptyBlock(base.relative(d))) {
+                    set(level, base.relative(d), HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, d.getAxis()));
+                }
             }
         }
+        cap(level, top, rad, r);
+        if (age >= 0.85) {   // giants fork: side branches with smaller caps lower down
+            int branches = 1 + r.nextInt(2);
+            for (int i = 0; i < branches; i++) {
+                double ba = ang + Math.PI + (r.nextDouble() - 0.5) * 2.2 + i * 1.9;
+                int from = (int) (h * (0.5 + 0.15 * r.nextDouble()));
+                BlockPos start = base.above(from).offset((int) Math.round(Math.cos(ang) * bend * Math.pow(from / (double) h, 2)), 0,
+                    (int) Math.round(Math.sin(ang) * bend * Math.pow(from / (double) h, 2)));
+                BlockPos tip = branch(level, start, ba, 2 + r.nextInt(2), 2 + r.nextInt(3));
+                if (tip != null) cap(level, tip, Math.max(2, rad - 1 - r.nextInt(2)), r);
+            }
+        }
+    }
+
+    /** A stem bending gently toward {@code ang} (offset = bend × t²); returns the block above its top, or null if blocked. */
+    private static BlockPos stem(WorldGenLevel level, BlockPos base, int h, double ang, double bend) {
+        BlockState wood = HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
+        int px = 0, pz = 0;
+        for (int y = 0; y < h; y++) {
+            double t = y / (double) h;
+            int ox = (int) Math.round(Math.cos(ang) * bend * t * t), oz = (int) Math.round(Math.sin(ang) * bend * t * t);
+            BlockPos p = base.offset(ox, y, oz);
+            if (!level.isEmptyBlock(p) && !level.getBlockState(p).canBeReplaced()) return y < 3 ? null : base.offset(px, y, pz);
+            if (ox != px || oz != pz) {   // a kink: keep the stem connected
+                BlockPos k = base.offset(ox, y - 1, oz);
+                if (level.isEmptyBlock(k) || level.getBlockState(k).canBeReplaced()) set(level, k, wood);
+            }
+            set(level, p, wood);
+            px = ox;
+            pz = oz;
+        }
+        return base.offset(px, h, pz);
+    }
+
+    /** A side branch: out {@code out} blocks on the diagonal, then up {@code up}; returns the block above its tip. */
+    private static BlockPos branch(WorldGenLevel level, BlockPos start, double ang, int out, int up) {
+        double dx = Math.cos(ang), dz = Math.sin(ang);
+        BlockPos p = start;
+        Direction.Axis axis = Math.abs(dx) > Math.abs(dz) ? Direction.Axis.X : Direction.Axis.Z;
+        for (int i = 1; i <= out; i++) {
+            p = start.offset((int) Math.round(dx * i), i / 2, (int) Math.round(dz * i));
+            if (!level.isEmptyBlock(p) && !level.getBlockState(p).is(HalcyonBlocks.PARASOL_CAP)) return null;
+            set(level, p, HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis));
+        }
+        for (int i = 1; i <= up; i++) {
+            BlockPos q = p.above(i);
+            if (!level.isEmptyBlock(q)) return null;
+            set(level, q, HalcyonBlocks.SPOREWOOD.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
+        }
+        return p.above(up + 1);
+    }
+
+    /** A lobed, domed cap: three soft lobes in the outline, a crown 1–2 blocks high, a rim that droops in places. */
+    private static void cap(WorldGenLevel level, BlockPos top, int rad, RandomSource r) {
         BlockState cap = HalcyonBlocks.PARASOL_CAP.defaultBlockState();
-        BlockPos top = base.above(h);
-        for (int dx = -rad; dx <= rad; dx++) {
-            for (int dz = -rad; dz <= rad; dz++) {
+        double phase = r.nextDouble() * Math.PI * 2;
+        int lobes = 2 + r.nextInt(3);
+        int dome = rad >= 4 ? 2 : 1;
+        int droopSeed = r.nextInt(5);
+        int ir = rad + 1;
+        for (int dx = -ir; dx <= ir; dx++) {
+            for (int dz = -ir; dz <= ir; dz++) {
                 double d = Math.sqrt(dx * dx + dz * dz);
-                if (d > rad + 0.4) continue;
-                BlockPos p = top.offset(dx, 0, dz);
-                if (level.isEmptyBlock(p)) set(level, p, cap);
-                if (d < rad - 1.6 && level.isEmptyBlock(p.above())) set(level, p.above(), cap);
-                if (d > rad - 0.8 && level.isEmptyBlock(p.below())) set(level, p.below(), cap);   // drooping rim
+                double th = Math.atan2(dz, dx);
+                double edge = rad * (1 + 0.16 * Math.sin(lobes * th + phase)) + 0.4;
+                if (d > edge) continue;
+                int crown = (int) Math.round(dome * (1 - (d / edge) * (d / edge)));
+                for (int y = 0; y <= crown; y++) {
+                    BlockPos p = top.offset(dx, y, dz);
+                    if (level.isEmptyBlock(p)) set(level, p, cap);
+                }
+                int sector = (int) Math.floor((th + Math.PI) / (Math.PI / 4));
+                if (d > edge - 1.0 && (sector + droopSeed) % 3 != 0) {   // a drooping rim, not all the way round
+                    BlockPos p = top.offset(dx, -1, dz);
+                    if (level.isEmptyBlock(p)) set(level, p, cap);
+                    if (rad >= 5 && (sector + droopSeed) % 4 == 0 && level.isEmptyBlock(p.below())) set(level, p.below(), cap);
+                }
             }
         }
     }

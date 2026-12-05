@@ -73,8 +73,10 @@ public final class ClientShots implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (!Boolean.getBoolean("starhaven.clientshot")) return;
+        if (GeologyShots.active()) return;        // Stage 7C: geology, orbital wrecks and the collector (GeologyShots)
         if (AudioWalk7.active()) return;          // Stage 7A: the no-breathing audio walk runs on its own (AudioWalk7)
         if (NyxShots.active()) return;            // Stage 6G: the Nyx plan runs on its own (NyxShots)
+        if (MachinePilotShots.active()) return;   // Stage 7B: the machine model pilot (MachinePilotShots)
         if (VehicleShots.active()) return;        // Stage 7A: vehicle seats and cameras (VehicleShots)
         if (InfraShots.active()) return;          // Stage 6I: the infrastructure plan runs on its own (InfraShots)
         if (DeepSpaceShots.active()) return;      // Stage 6H: the deep-space plan runs on its own (DeepSpaceShots)

@@ -1,0 +1,18 @@
+{
+  "type": "starhaven:natural_arch",
+  "config": {
+    "ground": [
+      "starhaven:enceladus_snow",
+      "starhaven:enceladus_ice"
+    ],
+    "body": {
+      "Name": "starhaven:enceladus_ice"
+    },
+    "band": {
+      "Name": "starhaven:tiger_stripe_ice"
+    },
+    "min_span": 9,
+    "max_span": 18,
+    "thickness": 1.7
+  }
+}

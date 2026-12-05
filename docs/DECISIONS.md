@@ -455,7 +455,48 @@ texel short of the feet over a footwell, its consoles are low and its seat is th
 Exits never put you in a block or the vehicle; under water a spot with the head in air wins. Chairs seat the hips on the
 cushion top (they sat 2.4–3.2 texels inside it). No ids, saved data or controls changed; no migration.
 
-## 72. Complementary and Distant Horizons are met half-way, from the mod's side only (Stage 7A-render)
+## 76. Large machines are real multi-blocks; old single blocks are assembled only into free air (Stage 7B)
+The Fusion Reactor (2 × 2 × 2) and the Wind Turbine (1 × 3 × 1, blades sweeping the 3 × 3 around its top) became
+multi-blocks rather than one block with an oversized model, so every cell collides as what it shows, blocks placement
+honestly and can be clicked, fed and powered. The existing block stays the **controller** (same id, block entity,
+inventory, energy, loot table); the other cells are new `fusion_reactor_part` / `wind_turbine_part` blocks with no item,
+no data and no drop: breaking any of them breaks the controller once. A new block-state property `assembled` defaults to
+false, so a reactor or turbine saved by Stage 6 loads as the **compact form** (the whole model at a smaller scale) and
+behaves exactly as before. On its first tick after loading data without the new `StarhavenForm` field it is offered the
+full form: assembled if every cell (and the turbine's blade sweep) is free **air** — it never replaces a block, a
+flower, snow or water — else kept compact for good (logged as `[migrate]`). Because assembling only takes air, every
+coolant block that touched an old reactor still touches the same side of the assembled one. The saved meaning of every
+existing field is unchanged and the marker is per block entity, so the global `StarhavenDataVersion` is not bumped.
+A code-placed controller (not loaded from a save) is never migrated. The assembled turbine looks for sky above its
+nacelle and stops ("blades blocked") while anything stands in its sweep; its output formula is unchanged.
+
+## 77. New geology goes in through the biome API, after the ores, and only into new land (Stage 7C)
+*(Workstream 7C; renumber at the merge if another Stage 7 decision took 77.)* The 23 landforms of Stage 7C are five
+data-configured Java features (`geology.GeologyFeatures`) whose per-world configurations are datapack JSON written by
+`tools/data/generate_stage7_geology.py`. They are **added to the biomes through Fabric's biome API** (`GeologyWorldgen`,
+one modification, one global order from the generated `GeologyTable`), not by editing the biome JSON files that six
+older generators own: rerunning those cannot drop them, the cross-biome feature order stays acyclic
+(`marsBiomeFeatureOrder` sorts all Starhaven biomes together), and old worlds get the features in their new chunks.
+**Ore counts do not change**: chambers run in UNDERGROUND_DECORATION, after the ores, replace only the world's own rock,
+and keep every vein they meet inside a one-block coat of rock (a knob or pillar in the chamber, never a floating block);
+deposits run at the end of UNDERGROUND_ORES and replace only rock; spires and arches stand on top in VEGETAL_DECORATION.
+Measured A/B on one seed (`runGeologyCheck` with and without `-PgeologyOff`): identical on six worlds, −0.0 to −0.5 % on
+five (a vein from a neighbouring chunk decorated later cannot grow into a chamber's air). **Terrain shapes (density
+functions) were not touched**: a changed height function would tear every border between old and new chunks.
+Rejected: carvers (they would cut ores and run before them), a new structure type (a structure search per chunk), and
+writing the features into the biome JSON.
+
+## 78. Every orbit has its own catch; lunar and Mars orbit get the staging orbits' generator (Stage 7C)
+The weak staging orbits get a purpose from what genuinely drifts through them (an Orbital Collector: debris, solar-wind
+helium-3, Phobos dust, Io's sulfur, ring and comet ice, Ferrus' debris ring, Nyx's frozen Veil ice), never from ore
+veins floating in space. The catch is slow (1–3 min per item at 40 E/t), loaded-only and capped at one stack, so it is
+infrastructure, not a farm. Helium-3 is the only new material, and it has three uses. Small derelict satellites are a
+feature of the orbit biomes; lunar and Mars orbit used a flat void generator, which never decorates a non-void biome, so
+their dimension files now use `starhaven:orbit_void` like the other staging orbits. On loading an existing world the
+game takes the mod's dimension definition and rewrites the copy in `level.dat` (checked on a copy of a 0.5.0 world), so
+old worlds get wrecks in those orbits' new chunks too; existing chunks are untouched and both generators are empty
+space, so nothing else changes.
+## 79. Complementary and Distant Horizons are met half-way, from the mod's side only (Stage 7A-render)
 Complementary's licence forbids redistributing modified copies, so Starhaven ships no patched pack and no files that go
 inside it. Everything the mod can legitimately control it reports the way such packs expect, only while a pack other
 than Starhaven Shaders is active (no change without shaders or with Starhaven Shaders): no cloud height in cloudless

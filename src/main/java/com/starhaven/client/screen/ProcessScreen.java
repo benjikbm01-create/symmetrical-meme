@@ -74,7 +74,7 @@ public class ProcessScreen extends AbstractContainerScreen<ProcessMenu> {
             String[] statuses = stage3Statuses();
             String st = statuses[Math.max(0, Math.min(statuses.length - 1, status))];
             text = Component.translatable("status.starhaven." + key + "." + st, menu.data(5));
-            ok = st.equals("working") || st.equals("standby");
+            ok = st.startsWith("working") || st.equals("standby");
             // below the slots, where it cannot run into the slot labels
             fitTip(g, Component.translatable("screen.starhaven." + key + ".extra", menu.data(5)).getString(), x + 12, y + 60, imageWidth - 24, UiTheme.CYAN);
         } else {

@@ -203,7 +203,22 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Wo
             Oxygen.setStored(tank, Oxygen.stored(tank) + move);
             setChanged();
         }
-        if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(status == Status.RUNNING);
+        if ((level.getGameTime() + pos.asLong()) % 10 == 0) {
+            setLit(status == Status.RUNNING);
+            showContents(level, pos);
+        }
+    }
+
+    /** Stage 7 model: the water in the glass cell and the buffer bars on the display follow the real contents. */
+    private void showContents(ServerLevel level, BlockPos pos) {
+        BlockState s = getBlockState();
+        if (!s.hasProperty(com.starhaven.block.OxygenGeneratorBlock.WATER)) return;
+        int w = com.starhaven.block.OxygenGeneratorBlock.level(water + (waterLeft > 0 ? 1 : 0), WATER_TANK);
+        int o = com.starhaven.block.OxygenGeneratorBlock.level(buffer, BUFFER);
+        if (s.getValue(com.starhaven.block.OxygenGeneratorBlock.WATER) != w || s.getValue(com.starhaven.block.OxygenGeneratorBlock.OXYGEN) != o) {
+            level.setBlock(pos, s.setValue(com.starhaven.block.OxygenGeneratorBlock.WATER, w)
+                .setValue(com.starhaven.block.OxygenGeneratorBlock.OXYGEN, o), 3);
+        }
     }
 
     public Status status() {

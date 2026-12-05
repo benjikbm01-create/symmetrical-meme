@@ -1,0 +1,30 @@
+{
+  "type": "starhaven:fissure",
+  "config": {
+    "ground": [
+      "starhaven:venus_basalt",
+      "starhaven:venus_regolith",
+      "starhaven:venus_tessera"
+    ],
+    "wall": {
+      "Name": "starhaven:venus_basalt"
+    },
+    "crust": {
+      "Name": "starhaven:sulfur_crust"
+    },
+    "fluid": {
+      "Name": "minecraft:lava",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "mineral": {
+      "Name": "starhaven:sulfur_crust"
+    },
+    "min_length": 12,
+    "max_length": 24,
+    "depth": 9,
+    "mineral_chance": 0.2,
+    "crust_chance": 0.3
+  }
+}

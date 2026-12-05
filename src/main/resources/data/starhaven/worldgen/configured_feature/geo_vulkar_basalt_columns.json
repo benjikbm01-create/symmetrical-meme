@@ -1,0 +1,27 @@
+{
+  "type": "starhaven:spire_cluster",
+  "config": {
+    "ground": [
+      "starhaven:vulkar_basalt",
+      "starhaven:vulkar_ash"
+    ],
+    "body": {
+      "Name": "starhaven:vulkar_basalt"
+    },
+    "band": {
+      "Name": "starhaven:vulkar_basalt"
+    },
+    "cap": {
+      "Name": "starhaven:vulkar_basalt"
+    },
+    "min_height": 3,
+    "max_height": 10,
+    "count": 12,
+    "spread": 3,
+    "taper": 0.0,
+    "base_radius": 0.8,
+    "band_every": 0,
+    "cap_radius": 0,
+    "lean": 0.0
+  }
+}

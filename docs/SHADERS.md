@@ -195,7 +195,8 @@ Player report: *"with distant horizons when travelling between planets you can s
   later visit (`docs/screenshots/stage7_dh/dh_lane_before*.jpg`, `dh_lane_stale_after_return.jpg`).
 - **Root cause:** DH's default generator plan (`SURFACE_THEN_CHUNKS`) first runs its fast *rough surface* generator,
   which fills every column whose surface is below the chunk generator's sea level with **water** (always water, whatever
-  the dimension's fluid). Starhaven's superflat void dimensions (vessel interiors, Earth, lunar and Mars orbit: a
+  the dimension's fluid). Starhaven's superflat void dimensions (vessel interiors and Earth orbit; lunar and Mars orbit too until Stage 7C
+  gave them the staging-orbit generator: a
   `minecraft:flat` generator without layers) report vanilla's flat sea level of −63 over a floor of −64, so DH laid one
   block of water under the whole dimension, 160–240 blocks below every journey. DH's later chunk pass replaces it
   slowly (a few chunks a second), far too slowly for a journey at a fresh lane position. The noise-based void
@@ -216,7 +217,7 @@ Player report: *"with distant horizons when travelling between planets you can s
   - log lines: `[dh] Distant Horizons 3.3.3 (API 7.2) found …` and `[dh] starhaven:earth_orbit: void dimension …`.
 - **After** (same client, same world and database): the lane shows the journey sky only
   (`dh_lane_after.jpg`); a fresh Earth-orbit area generated for 3.5 minutes shows no water (`dh_earth_orbit_after.jpg`).
-- **Clearing stale LODs** left by an older Starhaven in the three superflat orbits: close the game, then delete
+- **Clearing stale LODs** left by an older Starhaven in Earth, lunar or Mars orbit or the interiors: close the game, then delete
   `DistantHorizons.sqlite*` in `saves/<world>/dimensions/starhaven/<earth_orbit|lunar_orbit|mars_orbit|vessel_interiors>/data/`
   (singleplayer; on a server with DH the same files under the server's world folder; a client without DH on the server
   keeps them under `.minecraft/Distant_Horizons_server_data/<server>/`). DH regenerates them (empty) on the next visit.

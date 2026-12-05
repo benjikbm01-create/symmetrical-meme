@@ -1,0 +1,25 @@
+{
+  "type": "starhaven:mineral_deposit",
+  "config": {
+    "replace": [
+      "starhaven:mars_rock",
+      "starhaven:layered_sediment",
+      "starhaven:mars_basalt",
+      "starhaven:mars_dust",
+      "starhaven:mars_regolith",
+      "starhaven:volcanic_cinder"
+    ],
+    "ore": {
+      "Name": "starhaven:hematite_ore"
+    },
+    "accent": {
+      "Name": "starhaven:layered_sediment"
+    },
+    "min_size": 3,
+    "max_size": 5,
+    "min_y": 0,
+    "max_y": 0,
+    "outcrop": true,
+    "density": 0.45
+  }
+}

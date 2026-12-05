@@ -1,20 +1,117 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "starhaven:block/fabricator",
-      "y": 0
-    },
-    "facing=east": {
-      "model": "starhaven:block/fabricator",
-      "y": 90
-    },
-    "facing=south": {
-      "model": "starhaven:block/fabricator",
-      "y": 180
-    },
-    "facing=west": {
-      "model": "starhaven:block/fabricator",
-      "y": 270
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/body"
+   },
+   "when": {
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/working"
+   },
+   "when": {
+    "facing": "north",
+    "working": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/idle"
+   },
+   "when": {
+    "facing": "north",
+    "working": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/body",
+    "y": 90
+   },
+   "when": {
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/working",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "working": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/idle",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "working": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/body",
+    "y": 180
+   },
+   "when": {
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/working",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "working": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/idle",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "working": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/body",
+    "y": 270
+   },
+   "when": {
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/working",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "working": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fabricator/idle",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "working": "false"
+   }
   }
+ ]
 }

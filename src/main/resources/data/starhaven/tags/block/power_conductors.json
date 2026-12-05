@@ -67,6 +67,9 @@
     "starhaven:hub_console",
     "starhaven:project_console",
     "starhaven:nebula_gas_collector",
-    "starhaven:horizon_array"
+    "starhaven:horizon_array",
+    "starhaven:fusion_reactor_part",
+    "starhaven:wind_turbine_part",
+    "starhaven:orbital_collector"
   ]
 }

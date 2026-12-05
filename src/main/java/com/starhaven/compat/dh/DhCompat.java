@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.FlatLevelSource;
  * Root cause of "ocean in the distance while travelling": DH's fast <em>rough surface</em> generator (the first half of
  * its default {@code SURFACE_THEN_CHUNKS} plan) fills every column whose surface lies below the chunk generator's sea
  * level with <b>water</b>. A superflat generator without layers (Starhaven's void dimensions: the vessel interiors with
- * the transit lane, Earth/lunar/Mars orbit) reports vanilla's flat sea level of -63 over a floor of -64, so DH laid one
+ * the transit lane, and Earth orbit) reports vanilla's flat sea level of -63 over a floor of -64, so DH laid one
  * block of water under the whole dimension: an endless blue plane far below every shuttle on a journey, stored in DH's
  * database and shown again on every later visit.
  * <ul>
@@ -72,7 +72,7 @@ public final class DhCompat {
         return name != null && name.equals(Planets.INTERIORS_KEY.location().toString());
     }
 
-    /** Void dimensions: superflat without layers (interiors, Earth/lunar/Mars orbit) and the interiors dimension itself. */
+    /** Void dimensions: superflat without layers (Earth orbit) and the interiors dimension itself. */
     static boolean isVoid(ServerLevel level) {
         if (level.dimension().equals(Planets.INTERIORS_KEY)) return true;
         return level.getChunkSource().getGenerator() instanceof FlatLevelSource flat && flat.settings().getLayersInfo().isEmpty();

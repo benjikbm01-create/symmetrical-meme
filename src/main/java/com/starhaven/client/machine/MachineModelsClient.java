@@ -1,0 +1,74 @@
+package com.starhaven.client.machine;
+
+import com.starhaven.Starhaven;
+import com.starhaven.infra.InfraBlocks;
+import com.starhaven.registry.ModBlockEntities;
+import com.starhaven.registry.ModBlocks;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.renderer.v1.RendererAccess;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.resources.ResourceLocation;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Stage 7 shaped machines on the client (models from tools/art/generate_machine_models.py):
+ * <ul>
+ * <li>their baked models are wrapped so faces marked by the generator render emissive (lit displays and lamps, full
+ *     brightness in the dark), translucent (glass, water) or both (plasma) — through the Fabric Rendering API, which
+ *     Indigo and Sodium implement; without a renderer the models draw as plain cutout models;</li>
+ * <li>the moving parts are block entity renderers driven only by synced state: the turbine rotor (speed = output),
+ *     the reactor core's pulse (load) and the Fabricator's gantry (working).</li>
+ * </ul>
+ */
+public final class MachineModelsClient {
+
+    /** Extra models drawn by the renderers. */
+    public static final ResourceLocation ROTOR_HUB = Starhaven.id("block/machine/wind_turbine/ber_hub");
+    public static final ResourceLocation ROTOR_BLADE = Starhaven.id("block/machine/wind_turbine/ber_blade");
+    public static final ResourceLocation ROTOR_HUB_COMPACT = Starhaven.id("block/machine/wind_turbine/ber_hub_compact");
+    public static final ResourceLocation ROTOR_BLADE_COMPACT = Starhaven.id("block/machine/wind_turbine/ber_blade_compact");
+    public static final ResourceLocation CORE = Starhaven.id("block/machine/fusion_reactor/ber_core");
+    public static final ResourceLocation CORE_COMPACT = Starhaven.id("block/machine/fusion_reactor/ber_core_compact");
+    public static final ResourceLocation GANTRY_BRIDGE = Starhaven.id("block/machine/fabricator/ber_bridge");
+    public static final ResourceLocation GANTRY_HEAD = Starhaven.id("block/machine/fabricator/ber_head");
+    public static final ResourceLocation GANTRY_NOZZLE = Starhaven.id("block/machine/fabricator/ber_nozzle");
+
+    /** Item models (top-level "inventory" models) that get the same render hints as the block models. */
+    private static final Set<String> ITEMS = Set.of("battery_bank", "oxygen_generator", "fusion_reactor", "wind_turbine", "fabricator");
+
+    private MachineModelsClient() {}
+
+    public static void init() {
+        ModelLoadingPlugin.register(ctx -> {
+            ctx.addModels(List.of(ROTOR_HUB, ROTOR_BLADE, ROTOR_HUB_COMPACT, ROTOR_BLADE_COMPACT, CORE, CORE_COMPACT,
+                GANTRY_BRIDGE, GANTRY_HEAD, GANTRY_NOZZLE));
+            // asked when models bake (the renderer — Indigo or Sodium — registers after this entrypoint may have run)
+            boolean frapi = RendererAccess.INSTANCE.hasRenderer();
+            Starhaven.LOG.info("Starhaven machine models: render hints {}", frapi ? "on (Fabric Rendering API)" : "off (no renderer)");
+            if (!frapi) return;
+            ctx.modifyModelAfterBake().register((model, c) -> {
+                if (model == null) return null;
+                ResourceLocation id = c.resourceId();
+                if (id != null && id.getNamespace().equals(Starhaven.MOD_ID) && id.getPath().startsWith("block/machine/")) {
+                    return new MachineRenderModel(model);
+                }
+                var top = c.topLevelId();
+                if (top != null && top.id().getNamespace().equals(Starhaven.MOD_ID) && "inventory".equals(top.variant())
+                    && ITEMS.contains(top.id().getPath())) {
+                    return new MachineRenderModel(model);
+                }
+                return model;
+            });
+        });
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.BATTERY_BANK, ModBlocks.OXYGEN_GENERATOR,
+            ModBlocks.FABRICATOR, ModBlocks.WIND_TURBINE, ModBlocks.WIND_TURBINE_PART, InfraBlocks.FUSION_REACTOR,
+            InfraBlocks.FUSION_REACTOR_PART);
+        BlockEntityRenderers.register(ModBlockEntities.WIND_TURBINE, WindTurbineRenderer::new);
+        BlockEntityRenderers.register(InfraBlocks.FUSION_REACTOR_BE, FusionCoreRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.FABRICATOR, FabricatorRenderer::new);
+    }
+}

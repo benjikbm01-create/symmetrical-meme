@@ -68,6 +68,21 @@ public class MachineBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    /** Stage 7: machines with a shaped model collide and select as that shape ({@link MachineShapes}); others stay cubes. */
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                                                                 net.minecraft.world.phys.shapes.CollisionContext context) {
+        if (shapeKey == null) {
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getResourceKey(this);
+            if (key.isEmpty()) return net.minecraft.world.phys.shapes.Shapes.block();
+            String path = key.get().location().getPath();
+            shapeKey = MachineShapes.known(path) ? path : "";
+        }
+        return shapeKey.isEmpty() ? net.minecraft.world.phys.shapes.Shapes.block() : MachineShapes.get(shapeKey, state.getValue(FACING));
+    }
+
+    private volatile String shapeKey;
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return factory.apply(pos, state);

@@ -51,6 +51,7 @@ public final class Fabrication {
         player.getInventory().placeItemBackInInventory(result);
         player.level().playSound(null, fabricator, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1, 1.2f);
         player.level().playSound(null, fabricator, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.4f, 1.8f);
+        com.starhaven.block.FabricatorBlock.startWork(player.serverLevel(), fabricator);   // Stage 7: the gantry runs
         if (recipe.result() == ModItems.SPACESUIT_HELMET || recipe.result() == ModItems.OXYGEN_TANK) Hints.show(player, "spacesuit");
         if (recipe.result() == ModItems.SOLAR_PANEL) Hints.show(player, "electricity");
         if (recipe.result() == ModItems.FUEL_REFINERY) Hints.show(player, "refinery");

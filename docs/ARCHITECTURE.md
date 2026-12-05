@@ -106,7 +106,7 @@ occupants show through it whatever order entities are drawn in).
 ## Stage 7 — shader packs and Distant Horizons
 | Class | Role |
 |---|---|
-| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (no rough-surface water), no LOD rendering in `vessel_interiors` |
+| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (Earth orbit, vessel interiors) (no rough-surface water), no LOD rendering in `vessel_interiors` |
 | `client.compat.ShaderPacks` | Iris through reflection: is a *foreign* pack (not Starhaven Shaders) active? |
 | `mixin.client.ClientLevelSkyColorMixin`, `CelestialRenderer.packSkyColour` | for a foreign pack, a Starhaven world's `skyColor` is its own sky (packs build their sky and ambient from it) |
 | `getCloudHeight()` of every Starhaven `DimensionSpecialEffects` | 10,000,000 for a foreign pack (its clouds out of sight), NaN otherwise |

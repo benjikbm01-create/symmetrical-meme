@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:natural_arch",
+  "config": {
+    "ground": [
+      "starhaven:tholin_sand",
+      "starhaven:titan_pebbles",
+      "starhaven:titan_bedrock_ice"
+    ],
+    "body": {
+      "Name": "starhaven:titan_bedrock_ice"
+    },
+    "band": {
+      "Name": "starhaven:titan_pebbles"
+    },
+    "min_span": 10,
+    "max_span": 18,
+    "thickness": 1.8
+  }
+}

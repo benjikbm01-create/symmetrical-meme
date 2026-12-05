@@ -1,0 +1,22 @@
+{
+  "type": "starhaven:mineral_deposit",
+  "config": {
+    "replace": [
+      "starhaven:mercury_rock",
+      "starhaven:mercury_regolith",
+      "starhaven:mercury_hollows"
+    ],
+    "ore": {
+      "Name": "starhaven:impact_glass"
+    },
+    "accent": {
+      "Name": "starhaven:mercury_hollows"
+    },
+    "min_size": 4,
+    "max_size": 6,
+    "min_y": 0,
+    "max_y": 0,
+    "outcrop": true,
+    "density": 0.6
+  }
+}

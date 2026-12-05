@@ -1,0 +1,27 @@
+{
+  "type": "starhaven:spire_cluster",
+  "config": {
+    "ground": [
+      "starhaven:enceladus_snow",
+      "starhaven:enceladus_ice"
+    ],
+    "body": {
+      "Name": "starhaven:enceladus_ice"
+    },
+    "band": {
+      "Name": "starhaven:enceladus_ice"
+    },
+    "cap": {
+      "Name": "starhaven:enceladus_snow"
+    },
+    "min_height": 3,
+    "max_height": 9,
+    "count": 16,
+    "spread": 6,
+    "taper": 0.85,
+    "base_radius": 0.8,
+    "band_every": 0,
+    "cap_radius": 0,
+    "lean": 0.25
+  }
+}

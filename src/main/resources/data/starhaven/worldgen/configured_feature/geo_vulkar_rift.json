@@ -1,0 +1,29 @@
+{
+  "type": "starhaven:fissure",
+  "config": {
+    "ground": [
+      "starhaven:vulkar_basalt",
+      "starhaven:vulkar_ash"
+    ],
+    "wall": {
+      "Name": "starhaven:vulkar_basalt"
+    },
+    "crust": {
+      "Name": "starhaven:vulkar_ash"
+    },
+    "fluid": {
+      "Name": "minecraft:lava",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "mineral": {
+      "Name": "starhaven:rhenium_ore"
+    },
+    "min_length": 12,
+    "max_length": 24,
+    "depth": 8,
+    "mineral_chance": 0.04,
+    "crust_chance": 0.35
+  }
+}
