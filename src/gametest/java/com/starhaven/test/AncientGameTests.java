@@ -246,6 +246,18 @@ public class AncientGameTests implements FabricGameTest {
                             open.sealsOpen = true;
                             if (!w.reachableFromOutside(stuck)) stuck = open.firstStuck(room.box());
                         }
+                        if (stuck != null) {
+                            Set<Long> seen = new HashSet<>();
+                            w.reachesOutside(stuck, seen, new HashSet<>());
+                            int maxY = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE;
+                            BlockPos top = null;
+                            for (long l : seen) {
+                                BlockPos q = BlockPos.of(l);
+                                if (q.getY() > maxY) { maxY = q.getY(); top = q; }
+                                minZ = Math.min(minZ, q.getZ());
+                            }
+                            Starhaven.LOG.error("[gametest] way-out debug {} seed {}: {} places reached, highest {}, min z {}", d.id(), seed, seen.size(), top, minZ);
+                        }
                         check(stuck == null, d.id() + " seed " + seed + " room " + room.id() + (fallen ? " (tiles fallen)" : "") + ": no way out from " + stuck);
                         starts += w.starts;
                     }
@@ -275,7 +287,7 @@ public class AncientGameTests implements FabricGameTest {
         /** Unplanned space: open sky above the ground, open water or space round sunken and orbital ruins, rock below. */
         boolean open(BlockPos p) {
             BlockState s = plan.at(p);
-            if (s == null) return mode == RuinDesigns.Mode.ORBITAL || mode == RuinDesigns.Mode.UNDERWATER ? p.getY() >= 0 : p.getY() >= 1;
+            if (s == null) return mode == RuinDesigns.Mode.ORBITAL || (mode == RuinDesigns.Mode.UNDERWATER ? p.getY() >= 0 : p.getY() >= 1);
             if (s.isAir() || s.is(Blocks.LADDER) || s.is(Blocks.WATER) || s.is(Blocks.VINE)) return true;
             if (fallen && s.is(AncientBlocks.CRUMBLING_TILES)) return true;
             if (sealsOpen && s.is(AncientBlocks.ANCIENT_SEAL)) return true;
@@ -615,10 +627,10 @@ public class AncientGameTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400, batch = "ancient_reliquary")
     public void reliquariesGiveEachEligiblePlayerOneShare(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos c = h.absolutePos(BlockPos.ZERO).offset(-2400, 70, -2400);
+        BlockPos c = h.absolutePos(BlockPos.ZERO).offset(0, 24, 0);
         level.getChunk(c);
         GuardianCoreBlockEntity core = arena(level, c, "starhaven:hollowmaw");
         ServerPlayer a = survivor(level, "claim-a"), b = survivor(level, "claim-b"), late = survivor(level, "claim-late");

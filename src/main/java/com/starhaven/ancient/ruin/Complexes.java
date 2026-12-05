@@ -69,7 +69,10 @@ public final class Complexes {
                 p.set(x, top - 1, z, wall ? b.stone : b.stoneStairs(Direction.NORTH, false));
                 if (k == steps && !wall) p.set(x, top - 1, z, b.tiles);
                 for (int y = top; y <= top + 4; y++) {
-                    if (y >= 0 && z <= 4) continue;     // the pavilion is open above ground
+                    if (y >= 0 && z <= 4) {               // the pavilion is open above ground: keep the way clear
+                        if (!wall) p.air(x, y, z);
+                        continue;
+                    }
                     if (wall) p.set(x, y, z, y == top + 4 ? b.stone : (k % 4 == 0 && y < top + 3 ? b.pillar(Direction.Axis.Y) : b.bricks()));
                     else if (y == top + 4) p.set(x, y, z, b.stone);
                     else p.air(x, y, z);

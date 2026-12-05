@@ -289,6 +289,18 @@ public final class GreatSites {
                     } else if (y == -2 || d > rw) p.set(x, wy, zc + z, y >= 0 && moss != null && (x + y + z) % 4 == 0 ? moss : b.pal.rockState());
                 }
             }
+        // the way in from the stair's foot, cut after the cavern (whose rock shell would otherwise close it)
+        for (int z = s2z + 8; z <= zc - 6; z++)
+            for (int x = -2; x <= 2; x++) {
+                int k = z - s2z, top = k <= 12 ? F1 - k : F2;
+                if (k <= 12) {
+                    p.set(x, top - 1, z, Math.abs(x) == 2 ? b.stone : k == 12 ? b.pal.groundState() : b.stoneStairs(Direction.NORTH, false));
+                    for (int y = top; y <= top + 3; y++) if (Math.abs(x) < 2) p.air(x, y, z);
+                } else {
+                    if (!p.solid(x, F2 - 1, z)) p.set(x, F2 - 1, z, b.tiles);
+                    for (int y = F2; y <= F2 + 3; y++) p.air(x, y, z);
+                }
+            }
         // roots as pillars (cover), broken ancient columns, lamps that still burn at the edge
         for (int[] c : new int[][]{{-6, -5}, {6, -4}, {-5, 6}, {5, 6}}) {
             for (int y = 0; y < 14; y++) {
