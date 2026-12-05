@@ -85,13 +85,14 @@ public final class HalcyonSpecies {
         .traits(Trait.SCHOOLING)
         .feeds(s -> s.is(HalcyonBlocks.VIRIDIA_SOIL), 6, 2, false)
         .size(1.3f, 1.5f, 0.9f)
-        .body(24, 0, 0.2, 10, 0)
+        .body(24, 3, 0.2, 10, 0)
         .spawns(MobCategory.CREATURE, 10, 2, 4)
         .density(6, 32)
         .roam(32)
         .swim(0.5f, 0.03f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.cow.ambient", 0.8f, 1.0f), largeHurt(0.8f, 1.1f),
             largeDeath(0.8f, 1.1f), 420)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /** Slow puffball crawler of the spore hollows; curls up and puffs spores when someone comes close. */
@@ -213,13 +214,14 @@ public final class HalcyonSpecies {
         .traits(Trait.SKITTISH, Trait.AMPHIBIOUS)
         .feeds(s -> s.is(HalcyonBlocks.METHANE_SEEP), 6, 3, true)
         .size(0.6f, 0.35f, 0.35f)
-        .body(6, 0, 0.22, 14, 0)
+        .body(6, 1, 0.22, 14, 0)
         .spawns(MobCategory.AMBIENT, 10, 2, 4)             // Neridia has no ambient fliers: the crabs use the cap
         .density(6, 16)
         .roam(12)
         .swim(1.0f, 0.06f)
         .sounds(kit("vent_grazer.click", "minecraft:entity.silverfish.step", 0.4f, 1.6f), smallHurt(0.5f, 1.5f),
             smallDeath(0.5f, 1.5f), 300)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     // ================================================================== Aetheris

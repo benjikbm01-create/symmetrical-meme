@@ -47,6 +47,7 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
     @Nullable private BlockPos home;
     private boolean steering;
     private int feedTimer;
+    @Nullable private net.minecraft.world.entity.LivingEntity foe;
 
     /** Client animation state (no client classes: plain numbers the renderer reads). */
     private final CreatureAnim anim = new CreatureAnim();
@@ -293,8 +294,27 @@ public class AquaticCreature extends WaterAnimal implements Wildlife {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         boolean hurt = super.hurt(source, amount);
-        if (hurt) setDisplay(0);
+        if (hurt) {
+            setDisplay(0);
+            CreatureGoals.provoked(this, source);       // Stage 7F: neutral and territorial animals fight back
+        }
         return hurt;
+    }
+
+    @Override
+    @Nullable
+    public net.minecraft.world.entity.LivingEntity foe() {
+        return foe;
+    }
+
+    @Override
+    public void setFoe(@Nullable net.minecraft.world.entity.LivingEntity foe) {
+        this.foe = foe;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return species.temperament() == Species.Temperament.HOSTILE;
     }
 
     // ------------------------------------------------------------------ sounds

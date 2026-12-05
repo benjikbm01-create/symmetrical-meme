@@ -554,10 +554,31 @@ public final class GuiShots implements ClientModInitializer {
             s -> s instanceof com.starhaven.client.stage3.BeaconScreen));
         out.add(new Case("deck_map", false, () -> mc().setScreen(new com.starhaven.client.odyssey.DeckMapScreen()),
             s -> s instanceof com.starhaven.client.odyssey.DeckMapScreen));
+        // Stage 7F: the Discovery Log, every category, plain and completionist (the Galley is "menu_galley" above)
+        for (com.starhaven.wildlife.DiscoveryLog.Category cat : com.starhaven.wildlife.DiscoveryLog.Category.values()) {
+            for (boolean all : new boolean[]{false, true}) {
+                out.add(new Case("discovery_log_" + cat.name().toLowerCase() + (all ? "_all" : ""), false, () -> {
+                    onServer(p -> {
+                        for (String id : List.of("creature_mossback", "creature_scorchback", "seen_thornmaw", "seen_gloomstalker",
+                            "found_sunpod_seeds", "found_skyblossom", "found_gloomwood_sapling", "landform_mars_hoodoos", "lunar_regolith")) {
+                            com.starhaven.discovery.Discoveries.unlock(p, id);
+                        }
+                    });
+                    var screen = new com.starhaven.client.wildlife.DiscoveryLogScreen(null);
+                    mc().setScreen(screen);
+                    screen.show(cat, all, "mossback");
+                }, s -> s instanceof com.starhaven.client.wildlife.DiscoveryLogScreen));
+            }
+        }
         return out;
     }
 
     private void audit(boolean pilotOnly) {
+        audit(c -> !pilotOnly || c.pilot());
+    }
+
+    /** Stage 7F: {@code -PguiOnly=wildlife} checks only the Galley and the Discovery Log. */
+    private void audit(Predicate<Case> which) {
         // warm-up: the first menu opened after the stage is built can take longer than a step waits
         then(20, GuiShots::onMoon, GuiShots::openGenerator);
         then(40, () -> isGenerator(mc().screen), GuiShots::close);
@@ -577,7 +598,7 @@ public final class GuiShots implements ClientModInitializer {
                     then(3, GuiShots::onMoon, () -> {
                         List<Step> more = new ArrayList<>();
                         for (Case c : cases()) {
-                            if (pilotOnly && !c.pilot()) continue;
+                            if (!which.test(c)) continue;
                             more.add(new Step(GuiShots::onMoon, () -> {
                                 close();
                                 c.open().run();
@@ -697,7 +718,8 @@ public final class GuiShots implements ClientModInitializer {
         stage();
         String only = System.getProperty("starhaven.guishot.only", "all");
         if (only.equals("all") || only.equals("shots")) pilotShots();
-        if (!only.equals("shots")) audit(only.equals("pilot"));
+        if (only.equals("wildlife")) audit(c -> c.name().equals("menu_galley") || c.name().startsWith("discovery_log"));
+        else if (!only.equals("shots")) audit(only.equals("pilot"));
         else then(5, () -> true, () -> mc().stop());
     }
 }

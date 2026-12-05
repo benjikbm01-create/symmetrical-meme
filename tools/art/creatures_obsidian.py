@@ -528,7 +528,8 @@ def anim_coil_snail(phase, amount, t, rest=0.0):
 
 def anim_slag_beetle(phase, amount, t, display=0.0):
     a = amount
-    out = {'head': (0.05 * math.sin(t * 0.08), 0.1 * math.sin(t * 0.05), 0)}
+    out = {'head': (0.05 * math.sin(t * 0.08) - 0.45 * display + 0.12 * display * math.sin(t * 0.9),
+                    0.1 * math.sin(t * 0.05) * (1 - display), 0)}
     for i in range(3):
         for side, tag in ((1, 'l'), (-1, 'r')):
             q = phase + (0 if (i + (0 if side > 0 else 1)) % 2 == 0 else math.pi)

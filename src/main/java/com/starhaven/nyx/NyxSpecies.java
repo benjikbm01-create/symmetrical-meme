@@ -83,37 +83,40 @@ public final class NyxSpecies {
         .traits(Trait.SCHOOLING, Trait.NOCTURNAL, Trait.LIGHT_REPELLED)
         .feeds(s -> s.is(NyxBlocks.NOCTIS_MOSS), 6, 2, false)
         .size(0.9f, 1.6f, 0.8f)
-        .body(18, 0, 0.22, 10, 0)
+        .body(18, 2, 0.22, 10, 0)
         .spawns(MobCategory.CREATURE, 10, 2, 4)
         .density(6, 32)
         .roam(32)
         .swim(0.55f, 0.03f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.camel.ambient", 0.6f, 1.3f),
             kit("large.hurt", "minecraft:entity.camel.hurt", 0.7f, 1.2f), kit("large.death", "minecraft:entity.camel.death", 0.7f, 1.2f), 400)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /**
-     * The predator with a warning: a low six-legged stalker of the forest floor. Someone who comes within 6 blocks is
-     * watched; it raises and flares its glowing frill and rattles, faster the longer they stay. Only someone who lingers
-     * about 3.5 s within 4.5 blocks, on foot and without a light, is nipped once (2 damage); a lamp in hand or a helmet
-     * lamp keeps it at bay entirely (it is light-shy). It never chases beyond its territory.
+     * The dark's hunter (Stage 7F: hostile; it was territorial): a low six-legged stalker of the forest floor. It goes for
+     * anyone on foot it sees within 10 blocks in the dark, frill raised and rattling, and bites (3 damage) — but it is
+     * light-shy: a lamp in hand or a helmet lamp keeps it away entirely and ends a chase at once. It never chases beyond
+     * its range (home + 26 blocks) or for more than 15 s, and there are none on Peaceful.
      */
     public static final Species GLOOMSTALKER = Species.builder("gloomstalker")
         .world("noctis", Planets.NOCTIS_KEY, List.of(NOCTIS_GLOOMWOOD, NOCTIS_FUNGAL_REACH))
         .habitat(Medium.LAND, Habitat.GROUND)
         .ground(s -> s.is(NyxBlocks.NOCTIS_MOSS) || s.is(NyxBlocks.NOCTIS_SOIL) || s.is(NyxBlocks.NOCTIS_STONE))
-        .traits(Trait.TERRITORIAL, Trait.LIGHT_REPELLED)
+        .traits(Trait.LIGHT_REPELLED)
         .feedsOn("duskhorn calves' fallen moss-ticks")
         .size(1.0f, 0.9f, 0.7f)
-        .body(22, 2, 0.24, 12, 0)
-        .spawns(MobCategory.AXOLOTLS, 6, 1, 1)                 // its own small cap (no axolotls on Noctis)
-        .density(1, 48)
+        .body(22, 3, 0.24, 12, 0)
+        .spawns(MobCategory.MONSTER, 6, 1, 1)                  // Stage 7F: hostile (none on Peaceful)
+        .density(1, 80)
         .roam(16)
         .swim(0.7f, 0.04f)
         .sounds(kit("predator.growl", "minecraft:entity.ravager.ambient", 0.5f, 1.6f),
             kit("large.hurt", "minecraft:entity.ravager.hurt", 0.6f, 1.5f), kit("large.death", "minecraft:entity.ravager.death", 0.6f, 1.5f), 500)
         .signal(own("gloomstalker", "rattle", "minecraft:entity.silverfish.ambient", 0.9f, 0.6f),
             kit("predator.bite", "minecraft:entity.fox.bite", 0.8f, 0.7f))
+        .temperament(Species.Temperament.HOSTILE)
+        .aggro(10)
         .build();
 
     /** The rare giant: a translucent drifting organism the size of a house that grazes the light over the lakes. */
@@ -144,13 +147,14 @@ public final class NyxSpecies {
         .traits(Trait.SCHOOLING)
         .feeds(s -> s.is(NyxBlocks.RIME_LICHEN) || s.is(NyxBlocks.FROSTBLOOM) || s.is(NyxBlocks.THERMAL_MOSS), 8, 2, false)
         .size(1.3f, 1.4f, 0.9f)
-        .body(26, 0, 0.19, 9, 0)
+        .body(26, 3, 0.19, 9, 0)
         .spawns(MobCategory.CREATURE, 10, 2, 4)
         .density(6, 32)
         .roam(32)
         .swim(0.45f, 0.03f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.goat.ambient", 0.7f, 0.7f),
             kit("large.hurt", "minecraft:entity.goat.hurt", 0.8f, 0.7f), kit("large.death", "minecraft:entity.goat.death", 0.8f, 0.7f), 420)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /** Small glowing ice-blue flier that dances around cryo crystals and the warm vents; drawn to lamps. */

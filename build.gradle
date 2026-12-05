@@ -191,6 +191,17 @@ loom {
             runDir 'build/geologyshots'
             source sourceSets.gametest
         }
+        // Stage 7F: real-client screenshots of the alien farm, the Galley, foods/potions, the Discovery Log and the hunters
+        // (marker wildlife-shots in build/wildlifeshots; a copy of build/creaturecheck/world in saves/wildlife)
+        wildlifeShots {
+            client()
+            name 'Wildlife client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'wildlife', '--width', '1280', '--height', '720'
+            runDir 'build/wildlifeshots'
+            source sourceSets.gametest
+        }
         // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)
         elysianCheck {
             server()

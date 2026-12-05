@@ -269,7 +269,9 @@ public final class ElysianGameTests implements FabricGameTest {
             check(BIOMES.get(sp.planet()).containsAll(sp.biomes().stream().map(b -> b.location().getPath()).toList()), sp.id() + " biomes");
         }
         check(ElysianCreatures.THORNMAW.has(Species.Trait.TERRITORIAL) && ElysianCreatures.THORNMAW.attack() > 0
-            && ElysianCreatures.ALL.stream().filter(s -> s.attack() > 0).count() == 1, "the Thornmaw is the only one that bites");
+            && ElysianCreatures.ALL.stream().filter(s -> s.attack() > 0).allMatch(s -> s == ElysianCreatures.THORNMAW
+                || s.temperament() == Species.Temperament.NEUTRAL),
+            "the Thornmaw is the only one that bites unprovoked (Stage 7F: the herds fight back)");
         check(net.minecraft.locale.Language.getInstance().has("message.starhaven.creature.thornmaw_warning"), "the Thornmaw's warning text");
         // Zephyria: turf, flowers, a deep drop
         BlockPos z = h.absolutePos(BlockPos.ZERO).above(130);

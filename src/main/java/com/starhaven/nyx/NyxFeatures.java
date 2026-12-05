@@ -135,7 +135,7 @@ public final class NyxFeatures {
     }
 
     /** Gloomwood: a dark trunk (7-12) under a broad, layered, flat crown; lantern pods hang from its rim. */
-    static void gloomwood(WorldGenLevel level, BlockPos base, RandomSource r) {
+    public static void gloomwood(WorldGenLevel level, BlockPos base, RandomSource r) {
         int h = 7 + r.nextInt(6);
         for (int y = 0; y < h; y++) {
             if (!replaceable(level, base.above(y))) return;
@@ -160,7 +160,7 @@ public final class NyxFeatures {
     }
 
     /** A giant lumicap: a pale stem under a glowing domed cap with a drooping rim. */
-    static void lumicap(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
+    public static void lumicap(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
         int h = (int) Math.round((4 + r.nextInt(6)) * scale) + 1;
         int rad = Math.max(1, (int) Math.round((2 + r.nextInt(3)) * scale));
         for (int y = 0; y < h; y++) if (!replaceable(level, base.above(y))) return;
