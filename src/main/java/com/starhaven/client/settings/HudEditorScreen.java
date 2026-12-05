@@ -141,7 +141,10 @@ public class HudEditorScreen extends UiScreen {
             }
         }
         layoutNow();
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 400);   // above the item icons the previews draw
         ui.render(g, mouseX, mouseY, partialTick);
+        g.pose().popPose();
     }
 
     @Nullable

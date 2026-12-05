@@ -273,7 +273,9 @@ public class SettingsScreen extends UiScreen {
         body.add(Flex.row(4, Icon.of(op ? "gear" : "lock", op ? UiColors.TEAL_DK : 0xFF4A5863).align(Flex.Align.START),
             Text.of(Component.translatable(op ? K + "server.operator" : K + "server.read_only")).wrap().tone(op ? Tone.ACCENT : Tone.NORMAL).grow(1)));
         body.add(new Seam());
-        for (String key : StarhavenConfig.keys()) {
+        java.util.List<String> keys = new java.util.ArrayList<>(StarhavenConfig.keys());
+        keys.sort(java.util.Comparator.comparing(k -> StarhavenConfig.EDITABLE.containsKey(k) ? 0 : 1));   // the ones you can change first
+        for (String key : keys) {
             if (key.startsWith("client.")) continue;   // the Overworld sky switch is per world, not a gameplay rule
             StarhavenConfig.Range r = StarhavenConfig.EDITABLE.get(key);
             Component label = Component.translatable("config.starhaven." + key);

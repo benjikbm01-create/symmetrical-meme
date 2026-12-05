@@ -94,7 +94,7 @@ public class CockpitScreen extends UiMenuScreen<CockpitMenu> {
 
         UiNode picture = new Paint(120, 50, (u, g, x, y, w, h, mx, my, pt) ->
             CraftPictures.ship(g, x, y, w, h, menu.fuel() / (double) menu.fuelCapacity(), menu.condition() / 100.0))
-            .says(() -> Component.translatable("cockpit.starhaven.fuel", menu.fuel(), menu.fuelCapacity())).grow(1).max(9999, 70);
+            .says(() -> Component.translatable("cockpit.starhaven.fuel", menu.fuel(), menu.fuelCapacity())).grow(1);
 
         UiNode nav = new UiButton(() -> Component.translatable("cockpit.starhaven.navigation"),
             () -> ClientPlayNetworking.send(new ModNetwork.OpenNavigation())).icon("route").enabledWhen(this::canNavigate)

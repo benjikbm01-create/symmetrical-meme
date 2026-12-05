@@ -21,6 +21,21 @@ public final class MachinePictures {
 
     /** {@code t}: animation time in ticks (frozen when not running or with reduced motion). */
     public static void paint(MachineSpecs.Picture p, GuiGraphics g, int x, int y, int w, int h, float t, boolean running, double progress) {
+        // big boxes: the same pixel art at a whole-number scale (crisp), instead of a small picture in a large display
+        int k = Math.max(1, Math.min(w / 110, h / 64));
+        if (k > 1) {
+            int dw = w / k, dh = h / k;
+            g.pose().pushPose();
+            g.pose().translate(x + (w - dw * k) / 2f, y + (h - dh * k) / 2f, 0);
+            g.pose().scale(k, k, 1);
+            paintAt(p, g, 0, 0, dw, dh, t, running, progress);
+            g.pose().popPose();
+            return;
+        }
+        paintAt(p, g, x, y, w, h, t, running, progress);
+    }
+
+    private static void paintAt(MachineSpecs.Picture p, GuiGraphics g, int x, int y, int w, int h, float t, boolean running, double progress) {
         int ph = Math.min(h, 72), pw = Math.min(w, Math.max(48, ph * 2));
         int px = x + (w - pw) / 2, py = y + (h - ph) / 2;
         if (pw < 24 || ph < 18) return;

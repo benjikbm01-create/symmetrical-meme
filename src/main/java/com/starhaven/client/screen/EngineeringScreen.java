@@ -136,7 +136,7 @@ public class EngineeringScreen extends UiPanelScreen {
 
     /** Fuel → generator → battery on top, water → life support → air below, inside the hull outline. */
     private void paintSystems(Ui ui, GuiGraphics g, int x, int y, int w, int h, int mx, int my, float pt) {
-        int bw = Math.max(14, Math.min(40, (w - 20) / 4)), bh = Math.max(10, Math.min(26, (h - 16) / 3));
+        int bw = Math.max(14, Math.min(64, (w - 20) / 4)), bh = Math.max(10, Math.min(36, (h - 16) / 3 - 12));
         int hullC = i("condition") < 40 ? UiColors.warn() : 0xFF5A6A78;
         g.fill(x + 2, y + 2, x + w - 2, y + 3, hullC);
         g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, hullC);
@@ -152,6 +152,13 @@ public class EngineeringScreen extends UiPanelScreen {
         box(g, x1, y2, bw, bh, UiColors.WATER, i("water") / (double) Math.max(1, i("waterCapacity")), "drop");
         box(g, x2, y2, bw, bh, ls ? UiColors.good() : UiColors.bad(), 0, "air");
         box(g, x3, y2, bw, bh, 0xFF8FE3FF, i("oxygen") / (double) Math.max(1, i("oxygenCapacity")), "o2");
+        String[] names = {K + "sys_fuel", K + "sys_generator", K + "sys_battery", K + "sys_water", K + "sys_life", K + "sys_air"};
+        int[][] at = {{x1, y1}, {x2, y1}, {x3, y1}, {x1, y2}, {x2, y2}, {x3, y2}};
+        int lw = Math.min(bw + 20, (w - 16) / 3);
+        for (int k = 0; k < 6; k++) {
+            ui.text(g, Component.translatable(names[k]), at[k][0] + bw / 2 - lw / 2, at[k][1] + bh + 2, lw, Ui.LINE,
+                UiColors.Tone.NORMAL.on(UiColors.Surface.DARK), true, com.starhaven.client.ui.Text.HAlign.CENTER, mx, my);
+        }
         link(g, x1 + bw, x2, y1 + bh / 2, true);
         link(g, x2 + bw, x3, y1 + bh / 2, gen);
         link(g, x1 + bw, x2, y2 + bh / 2, true);

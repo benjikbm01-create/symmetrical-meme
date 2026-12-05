@@ -162,7 +162,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
         UiNode in = side(true);
         UiNode out = side(false);
         UiNode picture = Flex.col(2,
-            new Paint(80, 44, this::paintPicture).says(this::statusSentence).grow(1).max(9999, 80),
+            new Paint(80, 44, this::paintPicture).says(this::statusSentence).grow(1),
             Text.of(Component.translatable(K + "process." + spec.picture().name().toLowerCase(Locale.ROOT))).tone(Tone.DIM).center())
             .justify(Flex.Align.CENTER);
         Flex row = Flex.row(4);
@@ -205,12 +205,19 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
         if (words != null) col.add(Text.of(words).tone(Tone.ACCENT).center().lines(2).max(110, 9999));
         if (!list.isEmpty()) {
             FlowRow icons = new FlowRow(2);
-            for (ItemStack s : list) {
+            int shown = Math.min(list.size(), 8);
+            for (ItemStack s : list.subList(0, shown)) {
                 Flex chip = Flex.row(1, new ItemIcon(() -> s));
                 if (s.getCount() > 1) chip.add(Text.of(Component.translatable(K + "times", s.getCount())).tone(Tone.NORMAL).align(Flex.Align.CENTER));
                 icons.add(chip);
             }
-            col.add(Flex.row(0, Spacer.fill(), icons.max(110, 9999), Spacer.fill()));
+            if (list.size() > shown) {
+                net.minecraft.network.chat.MutableComponent all = Component.empty();
+                for (ItemStack s : list) all.append(s.getHoverName()).append("\n");
+                icons.add(Text.of(Component.translatable(K + "more", list.size() - shown)).tone(Tone.ACCENT).tooltip(() -> all).align(Flex.Align.CENTER));
+            }
+            icons.width(Math.min(116, icons.measureW(ui)));
+            col.add(Flex.row(0, Spacer.fill(), icons, Spacer.fill()));
         }
         return col.min(56, 0);
     }

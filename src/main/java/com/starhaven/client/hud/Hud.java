@@ -80,6 +80,7 @@ public final class Hud {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null || mc.options.hideGui) return;
+        if (mc.screen instanceof com.starhaven.client.settings.HudEditorScreen) return;   // the editor draws its own preview
         boolean audit = TextAudit.enabled && mc.screen == null;
         if (audit) TextAudit.beginFrame();
         try {
@@ -338,7 +339,7 @@ public final class Hud {
             VehicleEntity v = vehicle(c);
             if (v == null && !preview) return null;
             int w = HudSlots.LEFT_W;
-            int lines = v == null ? 2 : HudDraw.lines(c.font(), keys(v), w - 10);
+            int lines = HudDraw.lines(c.font(), v == null ? Component.translatable("hud.starhaven.rover_keys") : keys(v), w - 10);
             return new Size(w, 36 + lines * HudDraw.LINE + 2);
         }
 
@@ -372,7 +373,7 @@ public final class Hud {
 
         @Override
         public void draw(GuiGraphics g, Ctx c, int w, int h, boolean preview) {
-            CompoundTag v = ClientState.vessel != null ? ClientState.vessel : new CompoundTag();
+            CompoundTag v = ClientState.vessel != null ? ClientState.vessel : sampleVessel();
             HudDraw.plate(g, 0, 0, w, h, com.starhaven.client.ui.UiColors.TEAL);
             HudDraw.line(g, c.font(), Component.literal(v.getString("name").isEmpty() ? "—" : v.getString("name")), 6, 3, w - 9, HudDraw.accent());
             String where = v.getString("dock").isEmpty() ? Component.translatable("planet.starhaven." + v.getString("planet")).getString() : v.getString("dock");
@@ -386,6 +387,19 @@ public final class Hud {
             gaugeLine(g, "fuel", 25, w, fuel / (double) cap, com.starhaven.client.ui.UiColors.ORANGE);
             gaugeLine(g, "battery", 35, w, e / (double) ec, 0xFF5BC8F5);
             gaugeLine(g, "hull", 45, w, cond / 100.0, cond < 40 ? com.starhaven.client.ui.UiColors.warn() : com.starhaven.client.ui.UiColors.good());
+        }
+
+        private CompoundTag sampleVessel() {
+            CompoundTag t = new CompoundTag();
+            t.putString("name", Component.translatable(K + "element.vessel").getString());
+            t.putString("planet", "moon");
+            t.putString("state", "landed");
+            t.putInt("fuel", 2);
+            t.putInt("capacity", 3);
+            t.putInt("energy", 1);
+            t.putInt("energyCapacity", 2);
+            t.putInt("condition", 90);
+            return t;
         }
 
         private void gaugeLine(GuiGraphics g, String icon, int y, int w, double fill, int colour) {

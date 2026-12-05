@@ -87,6 +87,11 @@ public class Frame extends UiNode {
     protected void draw(Ui ui, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         if (style.sprite != null && w > 0 && h > 0) {
             g.blitSprite(style.sprite, x, y, w, h);
+            if (UiColors.highContrast() && w > 4 && h > 4) {
+                // high contrast: plain near-black displays (no grid or scanlines behind the text), whiter plating
+                if (style.surface == UiColors.Surface.DARK) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xF0020406);
+                else if (style.surface == UiColors.Surface.LIGHT) g.fill(x + 3, y + 3, x + w - 3, y + h - 3, 0xB0FFFFFF);
+            }
             TextAudit.box(x, y, w, h);
         }
     }

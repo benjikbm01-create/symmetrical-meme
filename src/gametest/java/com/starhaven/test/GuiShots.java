@@ -306,6 +306,9 @@ public final class GuiShots implements ClientModInitializer {
             int x = 4000, z = 4000, y = 190;
             BASE = new BlockPos(x, y, z);
             moon.getChunk(x >> 4, z >> 4);
+            // test harness only: the stage's chunks stay loaded while the player visits the vessels, so the Kestrel and
+            // the rover keep their entity ids (a reload would give them new ones)
+            for (int cx = -2; cx <= 2; cx++) for (int cz = -2; cz <= 2; cz++) moon.setChunkForced((x >> 4) + cx, (z >> 4) + cz, true);
             for (int dx = -22; dx <= 22; dx++) for (int dz = -22; dz <= 22; dz++) {
                 moon.setBlock(new BlockPos(x + dx, y - 1, z + dz), Blocks.SMOOTH_STONE.defaultBlockState(), 2);
                 for (int dy = 0; dy < 12; dy++) moon.setBlock(new BlockPos(x + dx, y + dy, z + dz), Blocks.AIR.defaultBlockState(), 2);

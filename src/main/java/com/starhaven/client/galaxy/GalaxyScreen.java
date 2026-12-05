@@ -78,7 +78,9 @@ public class GalaxyScreen extends UiScreen {
         UiNode title = Parts.titleBar(this.title, null, right);
         Component help = Component.translatable(map.planning() ? (planTab ? "screen.starhaven.ui.nav.plan_help" : "screen.starhaven.ui.nav.galaxy_help")
             : K + "help");
-        return new Frame(Frame.Style.PANEL, Flex.col(4, title, new MapNode().id("galaxy").grow(1), Text.of(help).tone(Tone.DIM)));
+        // the plain map writes its own help line on the map; planning adds what "+" and "Go" do
+        return new Frame(Frame.Style.PANEL, Flex.col(4, title, new MapNode().id("galaxy").grow(1),
+            map.planning() ? Text.of(help).tone(Tone.DIM) : null));
     }
 
     @Override

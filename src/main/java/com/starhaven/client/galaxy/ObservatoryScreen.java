@@ -79,7 +79,7 @@ public class ObservatoryScreen extends UiMenuScreen<ObservatoryMenu> {
 
     private Component statusLine() {
         SurveyTarget t = menu.selected();
-        if (t == null) return status().equals("idle") ? Component.translatable("screen.starhaven.observatory.pick")
+        if (t == null) return status().equals("idle") ? Component.translatable("status.starhaven.deep_space_observatory.idle", "", 0)
             : Component.translatable("status.starhaven.deep_space_observatory." + status(), "", 0);
         return Component.translatable("status.starhaven.deep_space_observatory." + status(), t.title(), menu.data(0) / 10);
     }

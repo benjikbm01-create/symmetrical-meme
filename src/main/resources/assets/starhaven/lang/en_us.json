@@ -4339,5 +4339,14 @@
   "config.starhaven.oxygen.refill.per_second": "Refill rate (O₂/s)",
   "config.starhaven.oxygen.refill.per_second.desc": "O₂ moved per second into a suit from a ship, vehicle or refill station. Default %s.",
   "config.starhaven.oxygen.dock.per_second": "Dock refill rate (O₂/s)",
-  "config.starhaven.oxygen.dock.per_second.desc": "O₂ a docking port or charging pad pushes into a parked craft per second. Default %s."
+  "config.starhaven.oxygen.dock.per_second.desc": "O₂ a docking port or charging pad pushes into a parked craft per second. Default %s.",
+  "screen.starhaven.ui.engineering.sys_fuel": "Fuel",
+  "screen.starhaven.ui.engineering.sys_generator": "Generator",
+  "screen.starhaven.ui.engineering.sys_generator.short": "Gen.",
+  "screen.starhaven.ui.engineering.sys_battery": "Battery",
+  "screen.starhaven.ui.engineering.sys_water": "Water",
+  "screen.starhaven.ui.engineering.sys_life": "Life support",
+  "screen.starhaven.ui.engineering.sys_life.short": "Life",
+  "screen.starhaven.ui.engineering.sys_air": "Air",
+  "screen.starhaven.ui.machine.more": "+%s more"
 }
