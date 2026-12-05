@@ -58,4 +58,15 @@ public interface Wildlife {
     }
 
     default void setRestState(int state) {}
+
+    /**
+     * Stage 7F: the one it is fighting because it was provoked or alerted by its group (see
+     * {@link CreatureGoals.FightGoal}); null = nobody. Never saved.
+     */
+    @Nullable
+    default net.minecraft.world.entity.LivingEntity foe() {
+        return null;
+    }
+
+    default void setFoe(@Nullable net.minecraft.world.entity.LivingEntity foe) {}
 }

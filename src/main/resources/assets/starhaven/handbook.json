@@ -108,6 +108,8 @@
     "equipment_cryo",
     "equipment_verdant",
     "equipment_sealing",
-    "ancient_ruins"
+    "ancient_ruins",
+    "automation",
+    "stage7_wildlife"
   ]
 }

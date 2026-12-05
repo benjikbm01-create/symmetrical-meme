@@ -1,0 +1,14 @@
+Stage 7G automation screens — TextAudit (real client), 2026-12-05T22:17:57.354503779
+Windows 854x480, 1280x720, 1920x1080, 2560x1440; every GUI scale vanilla allows (1-4); en_us + pseudo-locale (+40 %).
+
+auto_fabricator              checks  26  violations    0  (distinct 0)
+auto_fabricator_blueprints   checks  26  violations    0  (distinct 0)
+crop_harvester               checks  26  violations    0  (distinct 0)
+excavator                    checks  26  violations    0  (distinct 0)
+induction_furnace            checks  26  violations    0  (distinct 0)
+sorting_hub                  checks  26  violations    0  (distinct 0)
+storage_vault                checks  26  violations    0  (distinct 0)
+transfer_node                checks  26  violations    0  (distinct 0)
+
+TOTAL VIOLATIONS: 0
+

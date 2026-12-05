@@ -1,5 +1,7 @@
 package com.starhaven.test;
 
+import com.starhaven.automation.ExcavationRules;
+
 import com.mojang.authlib.GameProfile;
 import com.starhaven.Starhaven;
 import com.starhaven.ancient.AncientBlocks;
@@ -133,6 +135,45 @@ public class AncientGameTests implements FabricGameTest {
     }
 
     // ================================================================== designs
+
+    // ================================================================== automation (Stage 7G's Excavator)
+
+    /** The Excavator never digs into a ruin: not its rooms, not natural ground inside its pieces, not after solving it. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void excavatorNeverDigsIntoARuin(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos origin = h.absolutePos(BlockPos.ZERO).offset(-1400, 60, 1400);
+        RuinPlan plan = placeRuin(level, "complex", "moon", origin, 13L);
+        BoundingBox box = plan.box();
+        // natural stone nobody placed, inside the ruin's box where the plan has nothing (ground between its rooms)
+        BlockPos inside = null;
+        for (BlockPos q : BlockPos.betweenClosed(box.minX() + 2, box.minY() + 2, box.minZ() + 2, box.maxX() - 2, box.maxY() - 2, box.maxZ() - 2)) {
+            boolean free = true;
+            for (BlockPos n : BlockPos.betweenClosed(q.offset(-2, -2, -2), q.offset(2, 2, 2)))
+                if (plan.blocks().containsKey(n.asLong())) { free = false; break; }
+            if (free) { inside = q.immutable(); break; }
+        }
+        check(inside != null, "the ruin's box has ground between its rooms");
+        BlockPos outside = new BlockPos(box.maxX() + 40, inside.getY(), inside.getZ());
+        for (BlockPos c : List.of(inside, outside))
+            for (BlockPos n : BlockPos.betweenClosed(c.offset(-1, -1, -1), c.offset(1, 1, 1))) level.setBlock(n, Blocks.STONE.defaultBlockState(), 3);
+        check(ExcavationRules.judge(level, outside) == ExcavationRules.Verdict.DIG, "the same stone outside any ruin may be dug ("
+            + ExcavationRules.judge(level, outside) + ")");
+        check(ExcavationRules.judge(level, inside) == ExcavationRules.Verdict.PROTECTED, "natural stone inside a ruin is protected ("
+            + ExcavationRules.judge(level, inside) + ")");
+        // a room's wall and the ground one block beyond the ruin's edge
+        RuinPlan.Room room = plan.rooms().stream().filter(r -> r.kind() == RuinPlan.Kind.PUZZLE).findFirst().orElseThrow();
+        check(ExcavationRules.protectedAt(level, room.box().getCenter()), "a puzzle room is protected");
+        check(ExcavationRules.protectedAt(level, new BlockPos(box.maxX() + AncientContent.EXCAVATION_MARGIN, inside.getY(), inside.getZ())),
+            "the ground right beside the ruin is protected");
+        check(!ExcavationRules.protectedAt(level, new BlockPos(box.maxX() + AncientContent.EXCAVATION_MARGIN + 1, inside.getY(), inside.getZ())),
+            "ground two blocks beyond the ruin is not");
+        // solving the ruin lifts its wards for players, never for the Excavator
+        for (RuinPlan.Room r : plan.rooms()) RuinState.get(level).complete(Wards.key(r));
+        check(!Wards.isWarded(level, room.box().getCenter()), "the solved room is no longer warded for players");
+        check(ExcavationRules.judge(level, inside) == ExcavationRules.Verdict.PROTECTED, "a solved ruin is still protected from the Excavator");
+        h.succeed();
+    }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
     public void everyDesignBuildsConsistently(GameTestHelper h) {

@@ -34,7 +34,10 @@ public final class ObsidianAnimations {
             return Math.min(1, (0.55f + 0.35f * storm) * flick + 0.1f * Mth.sin(age * 0.05f));
         }
         if (sp == ObsidianSpecies.COIL_SNAIL) return (0.6f + 0.3f * Mth.sin(age * 0.03f + id)) * (1 - 0.4f * rest(e, partial));
-        if (sp == ObsidianSpecies.SLAG_BEETLE) return 0.7f + 0.2f * Mth.sin(age * 0.06f + id) + 0.1f * display(e, partial);
+        if (sp == ObsidianSpecies.SLAG_BEETLE) {
+            float warn = display(e, partial);                     // Stage 7F: the seam strobes while it warns
+            return 0.7f + 0.2f * Mth.sin(age * 0.06f + id) * (1 - warn) + 0.3f * warn * (Mth.sin(age * (0.4f + 0.6f * warn)) > 0 ? 1 : 0);
+        }
         if (sp == ObsidianSpecies.EMBER_RAY) return 0.7f + 0.3f * Mth.sin(age * 0.05f + id);
         return null;
     }
@@ -160,9 +163,10 @@ public final class ObsidianAnimations {
 
         @Override
         public void animate(Mob e, float partial, float age) {
-            float p = phase(e, partial), a = Math.min(1, amount(e, partial));
-            head.xRot += 0.05f * Mth.sin(age * 0.08f);
-            head.yRot += 0.1f * Mth.sin(age * 0.05f);
+            float p = phase(e, partial), a = Math.min(1, amount(e, partial)), warn = display(e, partial);
+            // Stage 7F: a territorial warning rears the head and works the mandibles (the seam strobes: see the glow)
+            head.xRot += 0.05f * Mth.sin(age * 0.08f) - 0.45f * warn + 0.12f * warn * Mth.sin(age * 0.9f);
+            head.yRot += 0.1f * Mth.sin(age * 0.05f) * (1 - warn);
             for (int i = 0; i < 3; i++) {
                 float qL = p + (i % 2 == 0 ? 0 : Mth.PI), qR = p + (i % 2 == 0 ? Mth.PI : 0);
                 legL[i].yRot += 0.5f * a * Mth.sin(qL);

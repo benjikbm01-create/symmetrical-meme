@@ -66,6 +66,8 @@ be mined like stone (they yield scrap or their stone). Entities: `ancient_sentin
   ("…until its mechanism is solved" / "…while its guardian stands"), a shimmer on the block and a glassy chime.
 - **When it ends**: when the room's puzzle is solved or its guardian defeated — for good (saved per world in
   `data/starhaven_ruins.dat`, versioned like every Starhaven store). After that, normal rules apply.
+- **Automation**: the Excavator (Stage 7G) never digs into a ruin — not inside any of its parts nor the block of
+  ground round them, solved or not — through `ExcavationRules.protect` (GameTest `excavatorNeverDigsIntoARuin`).
 - **Never trapped**: wards only stop changes to blocks, never movement; seals only ever open; every warded room has an
   open way out. A GameTest walks every standing place inside every warded room of every design and finds a way out on
   foot (with the seals closed, and again with crumbling tiles fallen).

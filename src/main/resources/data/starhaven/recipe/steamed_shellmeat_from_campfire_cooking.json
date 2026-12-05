@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "starhaven:raw_shellmeat"
+  },
+  "result": {
+    "id": "starhaven:steamed_shellmeat"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}

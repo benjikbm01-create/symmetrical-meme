@@ -78,7 +78,12 @@ public final class AncientContent {
 
     private AncientContent() {}
 
+    /** Blocks of ground round a ruin's pieces that automation leaves alone. */
+    public static final int EXCAVATION_MARGIN = 1;
+
     public static void init() {
+        // Stage 7G's Excavator never digs into a ruin (solved or not) nor through an active ward's shell
+        com.starhaven.automation.ExcavationRules.protect((level, pos) -> Wards.inRuin(level, pos, EXCAVATION_MARGIN) || Wards.isWarded(level, pos));
         AncientBlocks.init();
         AncientItems.init();
         AncientSounds.init();

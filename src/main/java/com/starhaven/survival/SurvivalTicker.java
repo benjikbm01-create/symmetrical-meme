@@ -389,6 +389,7 @@ public final class SurvivalTicker {
             // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
             int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
             if (belts && air == Breathing.Air.HABITAT) period = 40;
+            if (com.starhaven.wildlife.WildEffects.radiationWard(player)) period *= 2;   // Stage 7F: Potion of Radiation Ward
             int storm = Hazards.stormMultiplier(player, air);   // Stage 5: Jovian radiation storms
             if (player.server.getTickCount() % period < 20) next = dose + storm * (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
             if (dose == 120) Hints.show(player, "radiation");

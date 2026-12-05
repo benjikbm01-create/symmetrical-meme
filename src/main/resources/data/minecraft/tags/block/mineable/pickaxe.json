@@ -241,6 +241,14 @@
     "starhaven:guardian_core",
     "starhaven:ancient_reliquary",
     "starhaven:vent_trap",
-    "starhaven:crumbling_tiles"
+    "starhaven:crumbling_tiles",
+    "starhaven:galley",
+    "starhaven:crop_harvester",
+    "starhaven:excavator",
+    "starhaven:transfer_node",
+    "starhaven:sorting_hub",
+    "starhaven:storage_vault",
+    "starhaven:induction_furnace",
+    "starhaven:auto_fabricator"
   ]
 }

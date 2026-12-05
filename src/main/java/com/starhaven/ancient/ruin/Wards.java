@@ -126,6 +126,32 @@ public final class Wards {
         toBlow.removeIf(p -> isWarded(level, p));
     }
 
+    /**
+     * Whether a position lies in an ancient ruin: inside any of its pieces' boxes, inflated by {@code margin} (for
+     * automation that must never dig into a ruin, solved or not). Found through the chunk's own structure references,
+     * so land generated before the ruins existed is never covered.
+     */
+    public static boolean inRuin(ServerLevel level, BlockPos pos, int margin) {
+        ChunkAccess chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4, ChunkStatus.STRUCTURE_REFERENCES, false);
+        if (chunk == null) return false;
+        Map<Structure, it.unimi.dsi.fastutil.longs.LongSet> refs = chunk.getAllReferences();
+        if (refs.isEmpty()) return false;
+        boolean[] found = new boolean[1];
+        for (var e : refs.entrySet()) {
+            if (!(e.getKey() instanceof RuinStructure)) continue;
+            level.structureManager().fillStartsForStructure(e.getKey(), e.getValue(), start -> {
+                if (found[0]) return;
+                for (StructurePiece piece : start.getPieces())
+                    if (piece instanceof RuinPiece && piece.getBoundingBox().inflatedBy(margin).isInside(pos)) {
+                        found[0] = true;
+                        return;
+                    }
+            });
+            if (found[0]) return true;
+        }
+        return false;
+    }
+
     /** For tests: whether a start is one of ours. */
     public static boolean isRuin(StructureStart start) {
         return start.getStructure() instanceof RuinStructure;

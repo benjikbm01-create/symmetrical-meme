@@ -526,3 +526,65 @@ dimensions, the world's own sky colour, untextured sky geometry drawn as texture
 of custom sky (the planet below in orbit) stays a documented limitation. The celestial renderer is never disabled.
 Distant Horizons is a compile-only soft dependency: void dimensions get an empty world generator (DH's rough generator
 otherwise floods a layerless superflat with water at sea level −63) and the vessel interiors draw no LODs at all.
+
+## 81. Fusion pellets need a Cryo Condenser step and come one at a time; their energy stays (Stage 7G)
+*(Workstream 7G; BALANCE.md §9 flagged it.)* Before: 3 lunar ice crystals + 1 raw ilmenite (or 1 Helium-3 cell) made
+**two** Fusion Fuel Pellets (4,000,000 E each), so 8,000,000 E cost 4 raw items — one pellet equalled 667 Fuel Cell
+canisters, or 500 Atmospheric Processor canisters (50,000 fuel, at 8,000 E each with ice for water; 312 with a Water
+Extractor's water at 12,800 E). After: every pellet blueprint (`fusion_fuel_pellet`, `fusion_fuel_pellet_helium3`,
+`cryo_fusion_pellet`, `cryo_fusion_pellet_helium3`) makes **one** pellet and also needs **one Superconductor** (2
+Conductive Alloy from the Arc Furnace → a Cryo Condenser on a frozen world): a pellet now costs ≈ 4⅔ raw items
+including ⅔ of an iridium ingot from the belt, ~96,000 E of furnace and condenser work and a cold-world machine — 2.3×
+the raw items and a production step on another world, so a fusion economy is a supply chain, not a pile of ice.
+Pellet energy (4,000,000 / 10,000,000 E), the reactor's 800 E/t ceiling and its load-following are unchanged, so
+every Stage 6 test, handbook line and the Infra check keep their numbers (`InfraGameTests` pins `PELLET_ENERGY`).
+Rejected: lowering the pellet's energy (a reactor at full load would burn a pellet every 2 minutes — fusion would
+cost more upkeep than the solar or geothermal it is meant to outgrow); a cap or extra input on the Atmospheric
+Processor (it is the Stage 3 way home from Mars; Stage 3 tests and text pin its 8,000 E per canister and making it
+dearer would hurt early Mars play to fix a late-game ratio); a per-day conversion limit (a hidden timer, against
+"explains itself"). What stays: fusion-powered fuel is still cheap per raw item — but fuel itself is cheap by design
+(1 ice crystal = 50 fuel at any Fuel Refinery, BALANCE §3); travel is gated by tanks, modules, drives, routes and
+time, none of which a pellet buys. Existing pellets keep their energy; nothing saved changes.
+
+## 82. Crossing between stars stays cheaper in fuel than crossing the solar system (Stage 7G)
+*(BALANCE.md §9.)* A Wayfarer needs 1,536 fuel to Halcyon and 2,578 to Nyx but 4,320 to Mars orbit and 5,973 to Saturn
+orbit, because the Interstellar Drive's ×0.4 fuel factor (Stage 5) lets the fold field do the work. Kept: the gates to
+another star are the Interstellar Drive (138 raw items), a charted route (capstone or a 15–20 min survey), and 20–32
+minutes of travel — not fuel, which is cheap everywhere (decision 81). Changing it would move Stage 5/6 constants that
+`PropulsionGameTests.existingEnginesKeepTheirEffects` pins and the handbook quotes, and would make the outer solar
+system (Saturn, Titan) easier relative to the stars only by making the stars dearer. Revisit with players.
+
+## 83. Automation reaches only what it touches; the Excavator digs only natural ground nobody built on (Stage 7G)
+*(Workstream 7G, `docs/STAGE7_AUTOMATION.md`.)* Seven machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub,
+Storage Vault, Induction Furnace, Auto-Fabricator) give moderate local automation after the Moon. Items only move
+between blocks that touch, through the Fabric Transfer API and each inventory's own sides, one transaction per move
+(no duplication; other mods' storage works); filters hold ghost items. No item network, no remote access, no
+cross-dimension links, no chunk loading, no upgrades or tiers. The Excavator digs a visible, explicit square (outline
+in the world, starts only on Start) and only natural ground (a tag of natural blocks, never cobblestone/bricks/planks/
+glass), never a block someone placed or anything touching one, never a block entity or what touches one, never
+anything touching a fluid (pits never flood), never bedrock, never a protected area (`ExcavationRules.protect`, for
+Stage 7E's ruins). "Someone placed it" is recorded per chunk (`PlacedBlocks`, a versioned chunk attachment written by
+a `BlockItem.place` mixin, cleared when the block is broken by hand) — new saved data in chunks people build in, no
+migration (old builds are simply not recorded; documented limit). Rejected: restricting to worldgen tags alone
+(player stone walls would be dug), a whitelist of positions chosen by hand (tedious), recording every block change
+(cost). The Crop Harvester is generic (CropBlock / `age` property / tags) so other mods' and Stage 7F's crops work
+without naming them, and never speeds growth. The Auto-Fabricator makes only blueprints its chooser has unlocked
+(checked on the server when chosen) and takes all ingredients at the end of a run or none. The Storage Vault never
+needs power to store or take (only Sort draws 200 E): a flat battery never locks items away. Fluid automation was not
+added (existing water/fuel/oxygen networks suffice).
+
+## 84. Ancient ruins are vanilla structures in new land; wards cover rooms, not land, and are found from the chunk (Stage 7E)
+*(Workstream 7E, `docs/STAGE7_EXPLORATION.md`; details that would spoil play only in `docs/spoilers/STAGE7_SPOILERS.md`.)*
+Ruins are one custom structure type whose single piece rebuilds a deterministic plan (design, world palette, origin,
+rotation, seed) and places it chunk by chunk, so they appear only in newly generated chunks: an existing world needs no
+migration and nothing is ever placed into old land. Protection ("wards") covers only puzzle rooms, sealed chambers and
+guardian arenas plus a two-block shell, and is found through the chunk's own structure references — never a whole
+ruin, never land round it, never a base, and never a chunk generated before 0.7. Wards stop mining, building, liquids,
+explosions and pistons, never movement or use; seals only open; a GameTest walks every standing place in every warded
+room of every design and finds a way out. Completion is saved per world (`starhaven_ruins`, versioned). Guardians are
+never saved (a restart or an empty arena resets the fight; nobody is ever trapped mid-fight), and rewards are claimed
+per player once from a reliquary (no item is shared between players, nothing can be claimed twice). For Stage 7G the
+ruins register one `ExcavationRules.protect` rule: the Excavator never digs inside any ruin piece's box (plus one block),
+solved or not, nor through an active ward. Rejected: a ruin locator or scanner (natural discovery only), warding whole
+ruins or areas round them (would block ordinary play and bases), retrogenerating ruins into old chunks (risks
+destroying builds), saving guardians (duplication and stuck fights after restarts).

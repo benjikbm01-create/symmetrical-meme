@@ -82,6 +82,14 @@ xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshotsOdyssey  # live O
 python3 tools/data/generate_stage7_equipment_data.py               # Stage 7D equipment: lang, models, recipes, unlocks, tags, handbook (spoilers: docs/spoilers/)
 python3 tools/art/generate_stage7_equipment.py                      # Stage 7D equipment icons + armour layers (contact sheet in docs/screenshots/spoilers/)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runEquipmentShots  # 7D equipment screenshots (marker equipment-shots) — spoiler set
+# ---- Stage 7G: industry and automation — docs/STAGE7_AUTOMATION.md ----
+python3 tools/data/generate_stage7_automation_data.py                # 7G text, loot, tags (excavatable ground, harvester plants), advancement, handbook
+python3 tools/art/generate_automation_models.py                      # 7G shaped machine models + AutomationShapeData.java + contact_sheet_automation.png
+./gradlew runAutomationCheck    # farm, quarry, sorting line, auto-smelter on real terrain for N min (-PautomationMinutes), then
+                                # chunk unload/reload with counts (fresh world, build/automationcheck, port 25761)
+xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots  # 7G screenshots + text check of the 7 screens (build/automationshots:
+                                # marker automation-shots, saves/automation = any Overworld save, options.txt with
+                                # onboardAccessibility:false; -Dstarhaven.automationshot.only=shots|audit; existing PNGs are kept)
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 # ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
 python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags

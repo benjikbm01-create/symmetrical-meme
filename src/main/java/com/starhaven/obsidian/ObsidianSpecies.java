@@ -84,13 +84,14 @@ public final class ObsidianSpecies {
         .traits(Trait.SCHOOLING)
         .feeds(s -> s.is(ObsidianBlocks.METAL_LICHEN), 10, 3, true)
         .size(1.2f, 1.0f, 0.8f)
-        .body(26, 0, 0.16, 8, 0)
+        .body(26, 4, 0.16, 8, 0)
         .spawns(MobCategory.CREATURE, 8, 2, 3)
         .density(6, 32)
         .roam(28)
         .swim(0.45f, 0.03f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.cow.ambient", 0.8f, 0.7f), largeHurt(0.8f, 0.8f),
             largeDeath(0.8f, 0.8f), 460)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /** Iron-fringed flier that clings to the magnetite formations and flits between them. */
@@ -154,16 +155,18 @@ public final class ObsidianSpecies {
         .world("infernum", ObsidianPlanets.INFERNUM_KEY, List.of(INFERNUM_FISSURE_FIELDS, INFERNUM_ASH_BASINS))
         .habitat(Medium.LAND, Habitat.GROUND)
         .ground(ObsidianSpecies::infernumGround)
-        .traits(Trait.SKITTISH, Trait.HEAT_PROOF)
+        .traits(Trait.TERRITORIAL, Trait.HEAT_PROOF)
         .feeds(s -> s.is(ObsidianBlocks.MAGMA_FISSURE), 8, 3, true)
         .size(0.8f, 0.5f, 0.5f)
-        .body(12, 0, 0.2, 12, 0)
+        .body(12, 2, 0.2, 12, 0)
         .spawns(MobCategory.AXOLOTLS, 10, 1, 3)            // its own small cap
         .density(6, 20)
         .roam(16)
         .swim(0.9f, 0.05f)
         .sounds(kit("lava_beast.rumble", "minecraft:block.basalt.step", 0.3f, 1.6f), smallHurt(0.5f, 1.0f),
             smallDeath(0.5f, 1.0f), 360)
+        .temperament(Species.Temperament.TERRITORIAL)
+        .burns(2)
         .build();
 
     /** Ray-shaped flier soaring in the hot updrafts over the fissures, wings glowing like embers. */
@@ -173,7 +176,7 @@ public final class ObsidianSpecies {
         .traits(Trait.DRIFTER, Trait.HEAT_PROOF)
         .feeds(s -> s.is(ObsidianBlocks.MAGMA_FISSURE), 16, 20, true)
         .size(1.4f, 0.4f, 1.1f)
-        .body(14, 0, 0.05, 4, 20)
+        .body(14, 2, 0.05, 4, 20)
         .spawns(MobCategory.AMBIENT, 8, 1, 2)
         .density(4, 40)
         .band(0, 0, 3, 18)                                  // 3..18 blocks over the ground
@@ -181,6 +184,8 @@ public final class ObsidianSpecies {
         .swim(0.18f, 0.06f)
         .sounds(kit("glider.whistle", "minecraft:entity.blaze.burn", 0.35f, 0.6f), smallHurt(0.6f, 0.7f),
             largeDeath(0.6f, 1.2f), 520)
+        .temperament(Species.Temperament.NEUTRAL)
+        .burns(3)
         .build();
 
     public static final List<Species> ALL = List.of(ORE_GRAZER, FERROWING, STORM_SKIMMER, COIL_SNAIL, SLAG_BEETLE, EMBER_RAY);

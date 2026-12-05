@@ -397,5 +397,7 @@ public final class FabricatorRecipes {
             p(ModItems.TITANIUM_INGOT, 1), p(Items.COPPER_INGOT, 1), wool2);
         // ---- Stage 7C: planetary purposes (com.starhaven.planetary.PlanetaryContent) ----
         com.starhaven.planetary.PlanetaryContent.recipes(ALL);
+        // ---- Stage 7G: industry and automation (com.starhaven.automation.AutomationContent) ----
+        com.starhaven.automation.AutomationContent.recipes(ALL);
     }
 }

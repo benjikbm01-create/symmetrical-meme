@@ -61,7 +61,7 @@ public final class CreatureSpecies {
         .feedsOn("bacterial mats on vent rock")
         .feeds(s -> s.is(com.starhaven.registry.ModBlocks.HYDROTHERMAL_VENT), 10, 5, false)
         .size(1.0f, 0.55f, 0.6f)
-        .body(14, 0, 0.035, 5, 30)
+        .body(14, 2, 0.035, 5, 30)
         .spawns(MobCategory.AXOLOTLS, 8, 1, 2)          // its own small cap (floor dwellers; no axolotls on Europa)
         .density(3, 24)
         .band(4, 96, 0, 8)                              // snapped to the floor when it spawns
@@ -69,6 +69,7 @@ public final class CreatureSpecies {
         .sounds(kit("vent_grazer.click", "minecraft:block.bubble_column.bubble_pop", 0.4f, 1.0f),
             kit("small.hurt", "minecraft:entity.turtle.hurt", 0.7f, 0.8f),
             kit("small.death", "minecraft:entity.turtle.death", 0.7f, 0.8f), 320)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /** Translucent drifter of the flooded ice caves; drawn to lights. */
@@ -135,7 +136,9 @@ public final class CreatureSpecies {
         // Stage 6F: Obsidian
         com.starhaven.obsidian.ObsidianSpecies.ALL,
         // Stage 6G: Nyx
-        com.starhaven.nyx.NyxSpecies.ALL).flatMap(List::stream).toList();
+        com.starhaven.nyx.NyxSpecies.ALL,
+        // Stage 7F: the hostile hunters of Infernum and Umbra
+        com.starhaven.wildlife.WildlifeSpecies.ALL).flatMap(List::stream).toList();
 
     private CreatureSpecies() {}
 

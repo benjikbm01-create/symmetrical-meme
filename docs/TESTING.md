@@ -1,5 +1,144 @@
 # Testing
 
+## Stage 7F wildlife, farming, cooking, potions, discovery log (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Design and numbers: `docs/STAGE7_WILDLIFE_FOOD.md`. Evidence kept apart: **automated** (GameTests on the dev server,
+the creature check on a dev dedicated server), **real-client screenshots** (dev client under Xvfb) and the **GUI text
+audit**. Nobody played; no production JAR was built (workstream rule: no release JARs).
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+**257/257** after merging `claude/bold-maxwell-qebtye` at c2099ed (adds 7G automation); 242/242 after the merge at
+2d227ce (7A render, 7D equipment) and again on that tree after the screenshot-harness and discovery-log fixes; 226/226
+before any merge.
+The first run (before the merge) failed 6: saplings reported unobtainable by the progression audit (the audit rolled
+leaf tables too few times for a 1-in-20 sapling: rolls are now `max(6, 120 / states)`), a test calling
+`runLightUpdates()` off-thread (now waits for the light engine instead), a shade-plant test reading light 15 before the
+roof's light settled, an empty loot stack counted as air, and Quillguard tested against a freshly spawned player who
+is invulnerable for 60 ticks (now struck after 80 ticks). New: `WildlifeGameTests` (15): temperament mix (42 species: 27
+passive, 9 neutral, 3 territorial, 3 hostile hunters; every hostile on MONSTER, none on Peaceful, no rare hunter); a
+neutral Mossback herd leaving the player alone until one is hit, then taking the attacker as its foe and fighting back; a Thornmaw warning first and
+striking only when the player stays; a Gloomstalker attacking on sight and kept off by a lit torch in hand; Hushed
+Step not noticed; Quillguard pricking a real attacker; every species' loot table rolled against its declared drops;
+alien plants spreading by bone meal only to their liking (sun, shade, warm, cold, wet, under water, hanging); alien
+crops ripening on Overworld farmland; all six saplings growing their trees (2×2 Glowwood the giant one); all 11 Galley
+recipes cooked in a real Galley block entity (bowls used, output stacked, blocked with a reason); all 14 brewing steps
+through vanilla's `PotionBrewing`; the discovery log (seen/known/unknown per category, 7E content absent, "show
+missing"); the Odyssey Galley anchor. `ProgressionGameTests` audits every new item: 556 Starhaven items, 548 survival
+items, **0 unobtainable** (after the c2099ed merge). `check_lang.py`: 0 missing keys. `check_ids.py` against the 0.5.1 JAR: every id shipped
+before is still registered. `NyxGameTests`/`ElysianGameTests` were adjusted to the new temperaments (the Gloomstalker
+is now a hunter, the Duskhorn a neutral herd).
+
+### Creature check — `./gradlew runCreatureCheck --max-workers=2` (fresh world each run, dev dedicated server, port 25677)
+Extended for 7F: 16 legs over all wildlife worlds (Viridia by day and night, Neridia, Aetheris, Vulkar, Europa, Zephyria,
+Aurora day/night, Pelagia, Ferrus, Tempest, Infernum, Noctis, Glacius, Umbra), each 60 s of natural spawning with the
+species counts and a temperament total, plus two farming beds (a sunpod crop, a sapling and an alien plant under the
+same light and 600 random ticks) on the Moon and in the Overworld.
+- Run 1 (before the density change): **31 Scorchbacks** within 128 blocks of Infernum's centre — far too many for a
+  hunter. Hunter densities were cut (Scorchback ≤ 2 per 80 blocks, Riftcrawler and Gloomstalker ≤ 1 per 80).
+  Temperaments seen: passive 324, neutral 80, territorial 13, hostile 57. FAIL: two Cloudbells at y 31 outside their
+  island band (a Stage 5 check; Cloudbells are unchanged by 7F).
+- Run 2: Scorchbacks 10; temperaments passive 302, neutral 61, territorial 15, hostile 25. FAIL: Viridia by day had no
+  animals after the first 60 s and 2 of 3 night walkers stood off their ground (Stage 5 checks; seed and lag dependent).
+- Run 3 (merged tree, 969 s): **511 PASS, 1 FAIL** (a Shardwing at y 92 outside its island band, Stage 5 check, Shardwing
+  unchanged). Temperaments seen: **passive 313, neutral 72, territorial 17, hostile 28** (hostiles: Scorchback 13 on
+  Infernum, Gloomstalker 8 on Noctis, Riftcrawler 7 on Umbra). Farming: Moon — sunpod age 0 after 600 random ticks at
+  light 15, sapling and plant refuse with "no air"; Overworld — sunpod age 7 (ripe), sapling and plant grow. Server
+  3.6–7.5 ms/tick on every leg.
+Reports kept: `build/creaturecheck/creature-report.txt` (run 3).
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runWildlifeShots --max-workers=2`
+Dev client under Xvfb, `-Xmx1400m`, marker `build/wildlifeshots/wildlife-shots`, `saves/wildlife` = a copy of the creature
+check's fresh world; the harness (`WildlifeShots`) builds an Overworld farm (alien crops on farmland by water, alien
+flowers on grass, trees grown from the six saplings by their real growth code, a nursery row, a Galley) and stages
+creatures on their own worlds. Five runs: the first was taken over by the generic `ClientShots` plan (it now yields to
+`WildlifeShots`) and skipped the Galley screen; the second shot the farm before the lagging server had built it (shots
+now wait until every queued server action has run and the client has meshed the chunks around the camera) and showed
+hints, toasts and a tooltip over the inventory (now hidden: GUI off, toasts cleared, cursor parked); the third placed
+the farm on a hilltop so it floated (the harness now picks the flattest dry site of nine and banks it into the land);
+the fourth and fifth are the kept set (16 shots, `docs/screenshots/stage7_wildlife/`): the farm by day, close up and
+at night; the Galley cooking a Grazer Stew (47 %) and the Frontier Chili recipe with a missing ingredient; foods,
+drops, potions, saplings and the Galley in the inventory (plus a 3× crop of the icons); the discovery log (Lifeforms,
+"show missing", Plants, Geology with a 7C landform); Scorchbacks on Infernum, a Riftcrawler on Umbra (hunting and
+idle), a Gloomstalker on Noctis, a Mossback herd on Viridia, Slag Beetles warning on Infernum. Fixed from looking at
+them: the log's "not met yet" rows used the vanilla barrier icon (a red no-entry sign) — now a quiet padlock.
+
+### GUI text audit — `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runGuiShots -PguiOnly=wildlife --max-workers=2`
+Real client, 4 window sizes × GUI scales 1–4 × en_us and the +40 % pseudo-locale (26 checks per screen). Run 1:
+`menu_galley` **0 violations**; the discovery log 82 violations in 4 of its 10 cases, all CONTRAST: a not-yet-found
+row's dim text on the lighter selected/hovered row (3.95:1; 1.00:1 under the hover band). Fixed (full-strength text on
+the selected or hovered row). Run 2: all 10 discovery-log cases (Lifeforms, Plants, Geology, Worlds, Science, each plain
+and "show missing") **0 violations in 260 checks**; the Galley did not open in run 2 (the staging step timed out while
+another workstream's client was running on the machine; the Galley screen is unchanged since run 1, so its run-1 result
+stands, but it was not rechecked). Report: `build/guishots/gui-audit-report.txt`.
+
+### Not tested
+- No production JAR, no production dedicated server and no real player in this workstream (release testing comes later).
+- No migration test: 7F adds ids and player discoveries only (no saved meaning changed, no data version bump).
+- Fights were checked by GameTests and staged screenshots, not played; the hunters' feel (speed, reach) is untested by
+  a person.
+- The Odyssey Galley was checked at its anchor by a GameTest, not seen in a real client on a new Odyssey.
+
+## Stage 7G industry and automation (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, load average up to ~19, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Seven machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault, Induction Furnace,
+Auto-Fabricator) and the fusion-pellet rebalance; design in `docs/STAGE7_AUTOMATION.md`, DECISIONS 81–83. Evidence
+kept apart: **automated** GameTests, a **dedicated-server** run with real chunk unloading, **real-client** screenshots
+and a text/slot check. Nobody played.
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+**242/242 passed** (227 before 7G + 15 new) after merging `claude/bold-maxwell-qebtye` at 2d227ce (7A-render), with the
+pellet rebalance and the final screens (an earlier run with 14 of the tests, before the pellet change: 241/241).
+New: `AutomationGameTests` (15, structure `automation_field`), every one an exploit or
+rule check — the list with what each proves is in `STAGE7_AUTOMATION.md` ("Exploit tests"): duplication (machines
+broken mid-run, hopper/node races, a closed ring of four nodes moving 150 items for 20 checks, two players' menus on
+one stack), free power (battery drain compared with each machine's own energy count), unloaded production and
+catch-up (block entities saved, removed for 120 ticks, restored: identical, then at most 10 ticks of work in 10 ticks),
+invalid extraction (vanilla furnace fuel, sided machine slots, the hub never emptied), the Excavator's rules (placed
+blocks and their neighbours, chests, fluids, bedrock, built blocks, a stand-in protected area, finite ground), the
+Auto-Fabricator's unlock check and all-or-nothing parts, and every status having a chip word and a sentence.
+`ProgressionGameTests`: the seven new items survival-obtainable, 0 unobtainable. `check_lang.py`: 0 missing keys.
+
+### Dedicated server — `./gradlew runAutomationCheck` (new `AutomationWorldCheck`, fresh world, seed `starhaven-7g-automation`, port 25761, view/simulation distance 6) → **ALL PASSED**, 500 s
+A site built by the check on real ground: an Excavator (5 × 5) into a Storage Vault, a Transfer Node to a Sorting Hub
+over four barrels and an Induction Furnace (64 raw iron stocked), a Crop Harvester over 80 ripe wheat/carrots, 8
+Battery Banks and no generator. A fake player stands at the site (normal player chunk tickets, no forced chunks).
+Two identical fresh-world runs gave the same numbers:
+
+| 5 minutes running | result |
+|---|---|
+| energy | 417,942 E used (69.7 E/t average), all out of the banks, nothing generated |
+| Excavator | 603 blocks dug (120.6 / min), 215,760 E (358 E per block); left 19 blocks as built/not natural, 0 by fluids; gave cobblestone 443, gravel 121, dirt 27, flint 12 |
+| Transfer Node + Sorting Hub | 602 items out of the vault, 602 sorted (120.4 / min): stone 590 to its barrel, the rest 12 |
+| Induction Furnace | 59 smelted (11.8 / min, input-limited by 64 raw iron), 41.3 XP kept for the taker |
+| Crop Harvester | 60 ripe plants picked in its first sweep (12 / min averaged; nothing re-ripened within 5 minutes); 42 wheat, 78 seeds, 49 carrots in its chest, every plant replanted |
+
+Conservation: every item the hub sorted plus the 64 stocked raw iron was found in a barrel or the furnace (666 =
+602 + 64). A block placed by hand inside the pit was recorded and never dug. **Unloading:** the player left, the site
+unloaded 3 ticks later, the pit's chunk was dropped from memory and read back from disk (a new chunk object). After
+120 s unloaded every counter (blocks, items moved, sorted, smelted, plants, energy) was exactly where it stopped
+(difference 0) and the banks held the same 541,974 E: no production while unloaded and no catch-up. The placement
+record survived the reload; the minute after reload dug 114 blocks (normal 120: no burst).
+
+### Real client — `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots` (dev client, `-Xmx1400m`)
+Marker `build/automationshots/automation-shots`, world `saves/automation` = a copy of the check's world. The run builds
+a yard at y 210 with every machine twice (idle and working) and photographs them, the excavator's area outline and
+preview, the harvester's field and the yard at night, then every screen at 1280 × 720 GUI 2 and 3 (working and idle;
+the Auto-Fabricator's Blueprints tab too) → 50 images in `docs/screenshots/stage7_automation/`. **Text and slot
+check** (`TextAudit` + a new slot-layout check: every shown slot inside the window, on no other slot and under no text)
+on all 8 screens at 854 × 480, 1280 × 720, 1920 × 1080, 2560 × 1440, every GUI scale vanilla allows, English and the
++40 % pseudo-locale: 208 combinations, **0 violations** (`docs/screenshots/stage7_automation/automation-audit-report.txt`).
+The first runs found 29 text violations and, by eye, four layout faults at 427 × 240 GUI px (Sorting Hub and Transfer
+Node inventories below the window, the vault grid drawn over its filter, the harvester's output over the power bar);
+all fixed (compact side-by-side layouts) before the final run, and the slot check was added so they would be caught.
+Runner fixes on the way: the generic `ClientShots` plan now stands down for `automation-shots`; the first-launch
+accessibility screen needs `options.txt` with `onboardAccessibility:false` in the run directory; the camera player is
+kept hovering (a loaded server lagged 18 s behind and the player fell).
+
+### Not tested (honestly)
+- Production JAR on a dedicated server, Sodium/Iris, Distant Horizons: not run for 7G (dev server and dev client only).
+- Real players: nobody played; rates and costs are set from the numbers above, not from play.
+- Stage 7E protected arenas: 7E is not merged here; the `ExcavationRules.protect` hook is tested with a stand-in area.
+- Migration: 7G adds a chunk attachment and new block entities only; no older world was opened with it (blocks placed
+  before 7G are not in the placement record — documented limit).
+
 ## Stage 7D equipment (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Six craftable equipment families (35 items) and a suit-sealing kit. **Names, looks, abilities and numbers are spoilers**
 and are recorded only in `docs/spoilers/STAGE7_SPOILERS.md` (equipment section, with the balance table against

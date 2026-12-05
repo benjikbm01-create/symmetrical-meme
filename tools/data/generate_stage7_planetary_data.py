@@ -64,9 +64,8 @@ LANG_KEYS = {
     'item.starhaven.helium3_cell': 'Helium-3 Cell',
     'tooltip.starhaven.helium3_cell': 'Helium-3 caught from the solar wind (Orbital Collector in lunar or Halcyon '
         'orbit). Fusion pellets without lunar ilmenite; 2 cells cool a Cryogenic Core.',
-    'fabricator.starhaven.desc.fusion_fuel_pellet_helium3': 'Two fusion pellets from ice and solar-wind helium-3 '
-        'instead of lunar ilmenite.',
-    'fabricator.starhaven.desc.cryo_fusion_pellet_helium3': 'Two cryo fusion pellets from cryo crystals and helium-3.',
+    'fabricator.starhaven.desc.fusion_fuel_pellet_helium3': 'A fusion pellet from ice and solar-wind helium-3 instead of lunar ilmenite (and a Superconductor).',   # Stage 7G
+    'fabricator.starhaven.desc.cryo_fusion_pellet_helium3': 'A cryo fusion pellet from cryo crystals and helium-3 (and a Superconductor).',   # Stage 7G
     'fabricator.starhaven.desc.cryogenic_core_helium3': 'A Cryogenic Core cooled by helium-3 dilution: the home '
         'system\'s way to a core without Glacius.',
     'fabricator.starhaven.desc.cryogenic_core_plume': 'A Cryogenic Core cooled by Enceladus\' plume crystals.',
