@@ -43,7 +43,7 @@ public final class GyreWarden extends AncientGuardian {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 240).add(Attributes.ARMOR, 14).add(Attributes.ARMOR_TOUGHNESS, 4)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 280).add(Attributes.ARMOR, 14).add(Attributes.ARMOR_TOUGHNESS, 4)
             .add(Attributes.MOVEMENT_SPEED, 0.2).add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.FOLLOW_RANGE, 48)
             .add(Attributes.ATTACK_DAMAGE, SWEEP_DAMAGE).add(Attributes.FLYING_SPEED, 0.2);
     }

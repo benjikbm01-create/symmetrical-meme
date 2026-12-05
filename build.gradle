@@ -212,6 +212,7 @@ loom {
             server()
             name 'Guardian encounter check (fresh world in build/encountercheck)'
             vmArg '-Dstarhaven.encountercheck=true'
+            if (project.hasProperty('encounterSites')) vmArg "-Dstarhaven.encountersites=${project.property('encounterSites')}"
             vmArg '-Xmx1400M'
             runDir 'build/encountercheck'
             source sourceSets.gametest

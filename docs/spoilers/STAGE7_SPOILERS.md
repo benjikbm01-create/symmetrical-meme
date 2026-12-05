@@ -240,20 +240,21 @@ is to move); spins, bites and projectiles are blockable.
    inside, a 22-step stair down to a clue hall, the dial puzzle, then 12 more steps into the Nest — an uneven cavern of
    radius ~12–15 with root pillars, broken temple columns and lamps that still burn at its edge). A 6-block segmented
    burrower: armoured dark-green plates with glowing lime seams, a huge brow, two bone mandibles, a glowing throat,
-   short claws down its length. Health 260, armour 8.
+   short claws down its length. Health 340, armour 9 (was 260/8: two players who never dodged won in 38 s).
    - *Burrow* (roar, 16 ticks of digging — still hittable — then under the floor, out of reach for 30 ticks): picks the
      nearest player's spot 24 ticks before it bursts out there (dust, cracking floor, green ring of 2.4, rumbles):
-     12 crush damage and a launch. Move off the marked spot. Then *dazed* 34 ticks, guard down.
-   - *Spit* (18 ticks: rears back, throat glows, gurgle): 3 globs in a fan (5 in phase 2), 5 damage and slowness,
+     14 crush damage and a launch. The ring follows its target for 8 ticks, then holds still for the last 16 (0.8 s):
+     keep moving, or walk off it once it stops. Then *dazed* 34 ticks, guard down.
+   - *Spit* (18 ticks: rears back, throat glows, gurgle): 3 globs in a fan (5 in phase 2), 6 damage and slowness,
      slow and arcing — sidestep or block.
-   - *Lunge* (within 5.5 blocks; 12 ticks: head back, jaws wide; aim locks after 8): an 8-tick dash, 10 damage,
+   - *Lunge* (within 5.5 blocks; 12 ticks: head back, jaws wide; aim locks after 8): an 8-tick dash, 12 damage,
      blockable.
    - Phase 2 (≤ 40 %): burrows after every spit, more globs.
 3. **The Gyre Warden** (Jupiter orbit, the Orrery Citadel: a ribbed sphere of radius 12 in a broken torus ring of
    corridor (radius 31, two gaps you fly across), three pods outward on the ring with the power cells; the gate room's
    power puzzle opens into the sphere. Inside the sphere and the gate room an ancient gravity field of 0.5 g; the ring
    has none). A floating machine: a violet-white glowing core in six stone shell plates with violet seams, three
-   turning stone rings (two of them vertical), four spikes. Health 240, armour 14.
+   turning stone rings (two of them vertical), four spikes. Health 280, armour 14 (was 240: two players who never dodged sometimes won).
    - *Volley* (24 ticks: rings spin up, five (seven) points of light gather round it, rising glass): shards fired one
      by one every 4 ticks at your eyes, 6 damage each, blockable. Keep moving. Then *open* 30 ticks (plates apart).
    - *Pulse* (36 ticks: draws everyone within 12 blocks in, reverse-portal streams, violet ring of 5.5 on the floor):

@@ -54,8 +54,9 @@ import java.util.UUID;
  * <p>Per guardian: the bots wear spacesuits (life support and radiation shielding), carry a diamond sword (Sharpness
  * III), a shield and a bow. They read the guardian's announced attack exactly as a player reads the wind-up on screen:
  * step out of a marked area, jump a ring, raise the shield against a blockable blow or projectile, get out of reach of
- * a blast, and attack when it lies open. The first guardian is first fought by bots that do not dodge (a lost fight:
- * both die, the fight must reset), then by dodging bots, one of which disconnects mid-fight and comes back. After each
+ * a blast, and attack when it lies open. Every guardian is first fought by bots that do not dodge (a lost fight: its
+ * attacks must land, both die, the fight must reset), then by dodging bots; at the first guardian one of them
+ * disconnects mid-fight and comes back. After each
  * win both bots claim the reliquary twice (the second claim must give nothing) and a third, absent player must get
  * nothing. Writes encounter-report.txt, then stops; exit code 0 only if every check passed.
  */
@@ -83,6 +84,8 @@ public final class EncounterCheck implements ModInitializer {
     private final Map<UUID, Float> lastHealth = new LinkedHashMap<>();
     private final Map<UUID, Float> taken = new LinkedHashMap<>();
     private final Map<String, Integer> sources = new java.util.TreeMap<>();
+    // the moves each guardian used across all its attempts (idle excluded)
+    private final java.util.Set<Integer> moves = new java.util.TreeSet<>();
     private int jumpUntilA, jumpUntilB;
     private boolean bDisconnected, bBack;
     private int disconnectTick, lostFights;
@@ -126,6 +129,12 @@ public final class EncounterCheck implements ModInitializer {
             return;
         }
         Site s = SITES.get(site);
+        String only = System.getProperty("starhaven.encountersites", "");
+        if (!only.isEmpty() && !List.of(only.split(",")).contains(s.boss())) {
+            report.add("(skipped " + s.boss() + ": -Dstarhaven.encountersites=" + only + ")");
+            nextSite();
+            return;
+        }
         level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Starhaven.id(s.world())));
         int x = s.at()[0], z = s.at()[1];
         level.getChunk(x >> 4, z >> 4);
@@ -138,7 +147,9 @@ public final class EncounterCheck implements ModInitializer {
         spawn = BlockPos.containing(core.arena().getCenter().getX(), core.arena().minY(), core.arena().getCenter().getZ());
         report.add(String.format("== %s in %s (the %s plan at %s)", s.boss(), s.world(), s.design(), origin.toShortString()));
         attempt = 0;
-        startAttempt(site == 0 ? false : true);
+        lostFights = 0;
+        moves.clear();
+        startAttempt(false);     // every guardian is first fought by bots that never dodge: it must win and reset
     }
 
     private void startAttempt(boolean dodging) {
@@ -242,6 +253,7 @@ public final class EncounterCheck implements ModInitializer {
             report.add(String.format("    the guardian rose after %d ticks with %.0f health (scaled for %d players)", tick, startMax, g.scaledFor()));
         }
         if (g != null) {
+            if (g.attack() != 0) moves.add(g.attack());
             for (int i = 0; i < bots.size(); i++) drive(bots.get(i), i, g, s);
             // the disconnect: bot b drops out once the guardian is down to 60 %, and comes back 15 s later
             if (dodge && attempt >= 1 && site == 0 && !bDisconnected && g.getHealth() < g.getMaxHealth() * 0.6f && bots.size() > 1) {
@@ -309,12 +321,19 @@ public final class EncounterCheck implements ModInitializer {
         report.add(String.format("    tick %d: the guardian falls (%.1f s)", tick, tick / 20.0));
         hits("won fight");
         check(dodge, s.boss() + ": the win came from bots that read the wind-ups (attempt " + attempt + ")");
-        if (site == 0) {
-            check(lostFights > 0, s.boss() + ": the lost fight came first and reset");
-            check(bDisconnected && bBack, s.boss() + ": bot b disconnected mid-fight and came back");
-        }
-        check(landed() > 0 || taken.values().stream().anyMatch(v -> v > 0),
-            s.boss() + ": the guardian fought back (" + landed() + " landed hits this attempt)");
+        check(lostFights > 0, s.boss() + ": the lost fight came first and reset");
+        int[] main = switch (s.boss()) {
+            case "bastion_engine" -> new int[]{BastionEngine.SLAM, BastionEngine.WAVE, BastionEngine.SPIN, BastionEngine.CALL};
+            case "hollowmaw" -> new int[]{Hollowmaw.BURROW, Hollowmaw.SPIT, Hollowmaw.LUNGE};
+            default -> new int[]{GyreWarden.VOLLEY, GyreWarden.PULSE, GyreWarden.DESCEND, GyreWarden.SWEEP};
+        };
+        boolean all = true;
+        for (int m : main) all &= moves.contains(m);
+        check(all, s.boss() + ": every one of its moves came up during the attempts (" + moves + ")");
+        if (site == 0) check(bDisconnected && bBack, s.boss() + ": bot b disconnected mid-fight and came back");
+        int fromGuardian = sources.entrySet().stream().filter(e -> !e.getKey().equals("player")).mapToInt(Map.Entry::getValue).sum();
+        report.add(String.format("    the dodging bots were still hit %d times by the guardian and its allies (%d of them by the guardian's own attacks)",
+            fromGuardian, landed()));
         // claims: both bots (b reconnected keeps its right), twice each; a player who never fought gets nothing
         ReliquaryBlock.Entity rel = (ReliquaryBlock.Entity) level.getBlockEntity(core.reliquary());
         check(rel != null, s.boss() + ": the reliquary is there");
@@ -344,20 +363,28 @@ public final class EncounterCheck implements ModInitializer {
         Vec3 away = me.subtract(him).multiply(1, 0, 1);
         if (away.lengthSqr() < 1e-4) away = new Vec3(1, 0, 0);
         away = away.normalize();
-        boolean shield = false;
+        boolean shield = false, hold = false;
         Vec3 move = null;
         if (dodge) {
             if (g instanceof BastionEngine be) {
-                if (a == BastionEngine.SLAM && be.slamTarget() != null && t > 4 && flat(me, be.slamTarget()) < BastionEngine.SLAM_RADIUS + 1.2)
-                    move = me.subtract(be.slamTarget()).multiply(1, 0, 1).normalize();
+                if (a == BastionEngine.SLAM && be.slamTarget() != null && t > 4 && flat(me, be.slamTarget()) < BastionEngine.SLAM_RADIUS + 1.2) {
+                    Vec3 off = me.subtract(be.slamTarget()).multiply(1, 0, 1);
+                    move = (off.lengthSqr() < 0.04 ? new Vec3(-away.z, 0, away.x) : off).normalize();
+                }
                 if (a == BastionEngine.WAVE && t >= BastionEngine.WAVE_WINDUP) {
                     double r = 1.5 + (t - BastionEngine.WAVE_WINDUP) * BastionEngine.WAVE_SPEED;
                     if (Math.abs(flat(me, him) - r) < 1.6) jump(p);
                 }
                 if (a == BastionEngine.SPIN) shield = true;
             } else if (g instanceof Hollowmaw m) {
-                if (a == Hollowmaw.BURROW && m.mark() != null && flat(me, m.mark()) < Hollowmaw.ERUPT_RADIUS + 1.5)
-                    move = me.subtract(m.mark()).multiply(1, 0, 1).normalize();
+                if (a == Hollowmaw.BURROW && m.mark() != null) {
+                    // off the marked ring and stay off it until it bursts (never walk back in to chase it)
+                    // (standing on the very centre: any way out will do — sideways from the guardian)
+                    Vec3 off = me.subtract(m.mark()).multiply(1, 0, 1);
+                    if (off.lengthSqr() < 0.04) off = new Vec3(-away.z, 0, away.x);
+                    if (flat(me, m.mark()) < Hollowmaw.ERUPT_RADIUS + 1.5) move = off.normalize();
+                    else hold = true;
+                }
                 if (a == Hollowmaw.SPIT || a == Hollowmaw.LUNGE) shield = true;
             } else if (g instanceof GyreWarden) {
                 if (a == GyreWarden.VOLLEY) shield = true;
@@ -375,7 +402,7 @@ public final class EncounterCheck implements ModInitializer {
             p.stopUsingItem();
         }
         double dist = flat(me, him) - g.getBbWidth() / 2;
-        if (move == null && !shield) {
+        if (move == null && !shield && !hold) {
             // keep to striking distance; stay out of the spin's reach when it is coming
             double want = 2.2;
             if (dist > want) move = away.scale(-1);

@@ -31,10 +31,10 @@ public final class Hollowmaw extends AncientGuardian {
 
     public static final int IDLE = 0, BURROW = 1, SPIT = 2, LUNGE = 3, DAZED = 4;
     /** Burrow: sinking (still hittable), then under the floor (out of reach), the marked spot shown for {@value #MARK} ticks. */
-    public static final int SINK = 16, UNDER = 30, MARK = 24, DAZE = 34;
+    public static final int SINK = 16, UNDER = 30, MARK = 24, MARK_LOCK = 16, DAZE = 34;
     public static final int SPIT_WINDUP = 18, SPIT_RECOVER = 14, LUNGE_WINDUP = 12, LUNGE_LOCK = 8, LUNGE_DASH = 8, LUNGE_RECOVER = 16;
     public static final double ERUPT_RADIUS = 2.4;
-    public static final float ERUPT_DAMAGE = 12, GLOB_DAMAGE = 5, LUNGE_DAMAGE = 10;
+    public static final float ERUPT_DAMAGE = 14, GLOB_DAMAGE = 6, LUNGE_DAMAGE = 12;
 
     private Vec3 mark, lungeDir;
     private int idleFor = 30, spits;
@@ -45,7 +45,7 @@ public final class Hollowmaw extends AncientGuardian {
     }
 
     public static AttributeSupplier.Builder attributes() {
-        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 260).add(Attributes.ARMOR, 8).add(Attributes.ARMOR_TOUGHNESS, 2)
+        return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 340).add(Attributes.ARMOR, 9).add(Attributes.ARMOR_TOUGHNESS, 2)
             .add(Attributes.MOVEMENT_SPEED, 0.27).add(Attributes.KNOCKBACK_RESISTANCE, 0.9).add(Attributes.FOLLOW_RANGE, 48)
             .add(Attributes.ATTACK_DAMAGE, LUNGE_DAMAGE).add(Attributes.STEP_HEIGHT, 1.2);
     }
@@ -110,7 +110,7 @@ public final class Hollowmaw extends AncientGuardian {
                     playSound(AncientSounds.MAW_SPIT, 2.0f, 1.0f);
                     spits++;
                 }
-                if (attackTicks >= SPIT_WINDUP + SPIT_RECOVER) toIdle(two ? 12 : 22);
+                if (attackTicks >= SPIT_WINDUP + SPIT_RECOVER) toIdle(two ? 10 : 16);
             }
             case LUNGE -> {
                 if (attackTicks == 1) {
@@ -132,7 +132,7 @@ public final class Hollowmaw extends AncientGuardian {
                         }
                     }
                 }
-                if (attackTicks >= LUNGE_WINDUP + LUNGE_DASH + LUNGE_RECOVER) toIdle(two ? 10 : 20);
+                if (attackTicks >= LUNGE_WINDUP + LUNGE_DASH + LUNGE_RECOVER) toIdle(two ? 8 : 14);
             }
             default -> toIdle(20);
         }
@@ -151,8 +151,10 @@ public final class Hollowmaw extends AncientGuardian {
         }
         int erupt = SINK + UNDER;
         // under the floor: it picks its spot early, then the spot is marked until it bursts out there
-        if (attackTicks == erupt - MARK) {
-            Vec3 at = t != null ? t.position() : position();
+        // the marked ring follows its quarry for the first part of the telegraph, then holds still for the last
+        // MARK_LOCK ticks (0.8 s: walking off a 2.4-block ring takes about 0.55 s); standing still means being under it
+        if (attackTicks >= erupt - MARK && attackTicks <= erupt - MARK_LOCK) {
+            Vec3 at = t != null ? t.position() : mark != null ? mark : position();
             mark = new Vec3(at.x, floorAt(at), at.z);
         }
         if (mark != null && attackTicks > erupt - MARK && attackTicks < erupt) {

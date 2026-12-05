@@ -108,7 +108,7 @@ public abstract class AncientGuardian extends Monster {
     protected void startAttack(int id) {
         entityData.set(ATTACK, id);
         attackTicks = 0;
-        lastAttack = id;
+        if (id != 0) lastAttack = id;     // 0 is every guardian's idle: the last real move is remembered across it
     }
 
     /** Tests and the encounter check: start an attack now (the guardian's own choice otherwise). */
@@ -121,6 +121,7 @@ public abstract class AncientGuardian extends Monster {
         return attackTicks;
     }
 
+    /** The last move started other than idle (so "never the same move twice in a row" holds across the pause). */
     protected int lastAttack() {
         return lastAttack;
     }

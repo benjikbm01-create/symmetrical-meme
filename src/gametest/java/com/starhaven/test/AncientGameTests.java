@@ -722,6 +722,7 @@ public class AncientGameTests implements FabricGameTest {
             Hollowmaw.LUNGE_WINDUP, GyreWarden.VOLLEY_WINDUP, GyreWarden.PULSE_WINDUP, GyreWarden.SWEEP_WINDUP, Sentinel.CHARGE};
         for (int w : windups) check(w >= 12, "every wind-up lasts at least 0.6 s (" + w + " ticks)");
         check(Hollowmaw.UNDER <= 40, "never long out of reach under the floor (" + Hollowmaw.UNDER + ")");
+        check(Hollowmaw.MARK_LOCK >= 14, "a burrow's mark holds still long enough to walk off it (" + Hollowmaw.MARK_LOCK + " ticks)");
         check(BastionEngine.STUCK_TICKS >= 20 && Hollowmaw.DAZE >= 20 && GyreWarden.COOL_TICKS >= 30 && GyreWarden.OPEN_TICKS >= 20,
             "every great guardian has real openings");
         check(Sentinel.STUN >= 20, "a sentinel that misses is open long enough to punish");
