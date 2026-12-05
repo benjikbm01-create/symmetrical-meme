@@ -26,6 +26,14 @@ public final class Suits {
 
     private Suits() {}
 
+    /**
+     * Whether a stack is the spacesuit piece for a slot: the spacesuit item itself, or (Stage 7D) family armour sealed
+     * with that spacesuit piece at a Smithing Table ({@link com.starhaven.equipment.SuitSeal}). Ordinary armour never is.
+     */
+    public static boolean isSuitPiece(ItemStack stack, EquipmentSlot slot) {
+        return com.starhaven.equipment.SuitSeal.sealsSlot(stack, slot);
+    }
+
     public static List<String> modules(ItemStack chest) {
         return chest.getOrDefault(ModDataComponents.SUIT_MODULES, List.of());
     }
@@ -38,7 +46,7 @@ public final class Suits {
     /** Installs a module into the worn chestplate. Returns the translation key of the outcome. */
     public static String install(Player player, String module) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (!chest.is(ModItems.SPACESUIT_CHESTPLATE)) return "message.starhaven.module_need_suit";
+        if (!isSuitPiece(chest, EquipmentSlot.CHEST)) return "message.starhaven.module_need_suit";
         List<String> list = modules(chest);
         if (list.contains(module)) return "message.starhaven.module_already";
         if (list.size() >= SLOTS) return "message.starhaven.module_full";

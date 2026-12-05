@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:titanium_boots",
+    "starhaven:infernite_boots",
+    "starhaven:ferrite_boots",
+    "starhaven:abyssal_boots",
+    "starhaven:cryo_boots",
+    "starhaven:verdant_boots"
+  ]
+}

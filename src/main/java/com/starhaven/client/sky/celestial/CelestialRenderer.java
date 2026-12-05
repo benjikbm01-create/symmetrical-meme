@@ -49,6 +49,7 @@ public final class CelestialRenderer {
     private static final ResourceLocation SUN_FLARE = SkyProfile.tex("sun_flare");
     private static final ResourceLocation METEOR = SkyProfile.tex("shooting_star");
     private static final ResourceLocation AURORA = SkyProfile.tex("aurora");
+    private static final ResourceLocation WHITE = SkyProfile.tex("white");
 
     private static final Map<String, StarBuffer> STARS = new HashMap<>();
     private static final Set<ResourceLocation> PREPARED = new HashSet<>();
@@ -180,6 +181,29 @@ public final class CelestialRenderer {
         // the path swings north and south over a 16-day "year" (a tilt about the east-west axis)
         if (p.seasonTilt() != 0) out.rotateX((float) Math.toRadians(p.seasonTilt() * Math.sin(day * Math.PI * 2 / 16.0)));
         out.rotateY((float) Math.toRadians(-90)).rotateX((float) Math.toRadians(tod * 360));
+    }
+
+    /**
+     * Stage 7: the sky colour a foreign shader pack (Complementary and other packs built around the Overworld) should
+     * see in a Starhaven dimension, or null to keep vanilla's. Such packs paint their sky and their ambient light from
+     * Iris' {@code skyColor} uniform ({@code ClientLevel.getSkyColor}), which here would be the biome's flat
+     * {@code sky_color} (black on most worlds): a black noon sky over Viridia, no daylight fill on Aurora. A world with
+     * an atmosphere reports its own sky (zenith and horizon at the time of day), an airless one black.
+     */
+    public static net.minecraft.world.phys.Vec3 packSkyColour(net.minecraft.client.multiplayer.ClientLevel level, float partial) {
+        if (!com.starhaven.client.compat.ShaderPacks.foreign()) return null;
+        var id = level.dimension().location();
+        if (!id.getNamespace().equals(com.starhaven.Starhaven.MOD_ID)) return null;
+        SkyProfile p = SkyProfiles.get(id.getPath());
+        if (p == null) return null;
+        SkyProfile.Gradient g = p.gradient();
+        if (g == null) return net.minecraft.world.phys.Vec3.ZERO;
+        Quaternionf q = new Quaternionf();
+        skyRotation(p, level.getTimeOfDay(partial), level.getDayTime() / 24000L, q);
+        Vector3f up = q.transform(new Vector3f(0, 1, 0));
+        float daylight = Mth.clamp(up.y * 2.2f + 0.35f, 0, 1);
+        float[] zen = mix(g.nightZenith(), g.dayZenith(), daylight), hor = mix(g.nightHorizon(), g.dayHorizon(), daylight);
+        return new net.minecraft.world.phys.Vec3(zen[0] * 0.6f + hor[0] * 0.4f, zen[1] * 0.6f + hor[1] * 0.4f, zen[2] * 0.6f + hor[2] * 0.4f);
     }
 
     /** The horizon colour of a profile now (fog colour, so distant land fades into the sky). */
@@ -562,8 +586,7 @@ public final class CelestialRenderer {
     }
 
     private static void drawAtmosphere(float[] c, int rings, int sectors, float strength, float forward) {
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder b = beginFlat();
         for (int i = 0; i < rings; i++) {
             for (int j = 0; j < sectors; j++) {
                 int k00 = i * (sectors + 1) + j, k01 = k00 + 1, k10 = k00 + sectors + 1, k11 = k10 + 1;
@@ -583,7 +606,7 @@ public final class CelestialRenderer {
         float a = strength * (rim * (0.15f + 0.85f * capLight[k]) * 0.95f + 0.07f * capLight[k]);
         float ring = strength * forward * (float) Math.pow(f, 5) * 1.6f;
         float r = c[0] * a + 1.0f * ring, g = c[1] * a + 0.45f * ring, bl = c[2] * a + 0.25f * ring;
-        b.addVertex(view, capX[k], capY[k], capZ[k]).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), 1f);
+        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(0.5f, 0.5f).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), 1f);
     }
 
     /** Rings: an annulus in the planet's equatorial plane, split into the half behind it and the half in front. */
@@ -729,6 +752,19 @@ public final class CelestialRenderer {
         b.addVertex(view, x - bx * h + cx * h, y - by * h + cy * h, z - bz * h + cz * h).setUv(0, 1).setColor(c[0], c[1], c[2], a);
         b.addVertex(view, x + bx * h + cx * h, y + by * h + cy * h, z + bz * h + cz * h).setUv(1, 1).setColor(c[0], c[1], c[2], a);
         b.addVertex(view, x + bx * h - cx * h, y + by * h - cy * h, z + bz * h - cz * h).setUv(1, 0).setColor(c[0], c[1], c[2], a);
+    }
+
+    /**
+     * Stage 7: begins untextured sky geometry (atmosphere shells, lightning, journey streaks) as textured quads with a
+     * white texel. Without shaders, and with Starhaven Shaders, the result is identical; but Iris sends untextured sky
+     * geometry to {@code gbuffers_skybasic}, which packs such as Complementary overwrite with their own Overworld sky
+     * (a patch of blue or night sky with its stars where Earth's atmosphere should glow). Textured sky geometry goes to
+     * {@code gbuffers_skytextured}, which packs keep as custom sky. Vertices need {@code setUv(0.5f, 0.5f)}.
+     */
+    static BufferBuilder beginFlat() {
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, WHITE);
+        return Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
     }
 
     static void additive() {

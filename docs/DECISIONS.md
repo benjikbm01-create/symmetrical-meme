@@ -497,3 +497,32 @@ game takes the mod's dimension definition and rewrites the copy in `level.dat` (
 old worlds get wrecks in those orbits' new chunks too; existing chunks are untouched and both generators are empty
 space, so nothing else changes.
 
+## 79. Equipment is vanilla equipment; armour seals for vacuum only by giving up a spacesuit piece (Stage 7D)
+*(Workstream 7D; renumbered from 77 at the merge with 7C. Names, abilities and numbers of the
+families are spoilers: `docs/spoilers/STAGE7_SPOILERS.md`.)* The equipment families are ordinary vanilla tools and
+armour: their vanilla item tags give every applicable vanilla enchantment (and refuse the rest, exclusivity unchanged),
+enchanting tables, anvils (repair with the family's planetary material), Mending and armour trims, with no list of our
+own to keep in step. Recipes are vanilla crafting-table recipes, taught by the vanilla recipe-book unlock advancement
+the moment the player holds the material — no research, no Fabricator step — and the PDA handbook chapter of a family
+stays hidden until one of its recipes is known (`handbook_gates.json`), so the guide never spoils what a player has not
+found. Abilities use vanilla mechanisms within vanilla limits: armour protection against one kind of damage counts as
+protection points added to the enchantments' before the vanilla cap (20 points, 80 %), set bonuses are transient
+attribute modifiers, area and smelting abilities run through the player's own game mode and the block's own loot
+table (enchantments, protection, durability and Fortune/Silk Touch behave as for a single block; nothing is
+duplicated). **Spacesuit integration:** family armour never seals against vacuum and never supplies oxygen. A Suit Seal
+Kit (Fabricator) fuses a piece with the matching spacesuit piece at a Smithing Table; the suit piece is used up and the
+armour then counts as that suit piece in every suit rule (`Suits.isSuitPiece`), carrying the suit chestplate's
+modules. Oxygen capacity, refills and every module requirement (heat/cold, pressure, radiation, radiant heat) are
+unchanged. Rejected: armour that counts as a suit without consuming one (a free suit), armour holding oxygen (breaks
+"oxygen is only moved"), a separate suit slot or second inventory (brief: no extra slots), and research-gated
+equipment. New saved data: one item component (`starhaven:suit_sealed`); no migration.
+
+## 80. Complementary and Distant Horizons are met half-way, from the mod's side only (Stage 7A-render)
+Complementary's licence forbids redistributing modified copies, so Starhaven ships no patched pack and no files that go
+inside it. Everything the mod can legitimately control it reports the way such packs expect, only while a pack other
+than Starhaven Shaders is active (no change without shaders or with Starhaven Shaders): no cloud height in cloudless
+dimensions, the world's own sky colour, untextured sky geometry drawn as textured custom sky. The rest is settings
+(`COMPLEMENTARY.md`, our own options files in `release/Starhaven-Complementary-Settings.zip`); the pack's horizon fade
+of custom sky (the planet below in orbit) stays a documented limitation. The celestial renderer is never disabled.
+Distant Horizons is a compile-only soft dependency: void dimensions get an empty world generator (DH's rough generator
+otherwise floods a layerless superflat with water at sea level −63) and the vessel interiors draw no LODs at all.

@@ -219,14 +219,13 @@ final class JourneySky {
      */
     private static void drawStreaks(SkyProfile.Streaks st, double ticks) {
         CelestialRenderer.additive();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
         azEl(JourneyView.heading, 0, fwd);
         side.set(fwd).cross(0, 1, 0).normalize();
         float[] c = st.color();
         float hw0 = (float) (DIST * Math.tan(Math.toRadians(st.width() / 2)));
         double seconds = ticks / 20.0;
         int n = Math.min(MAX_STREAKS, st.count());
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder b = CelestialRenderer.beginFlat();
         for (int i = 0; i < n; i++) {
             double cycle = U0[i] + seconds * st.speed() * SPEED[i];
             float u = (float) (cycle - Math.floor(cycle));
@@ -242,10 +241,10 @@ final class JourneySky {
             float x1 = (fwd.x * c1 + radial.x * s1) * DIST, y1 = (fwd.y * c1 + radial.y * s1) * DIST, z1 = (fwd.z * c1 + radial.z * s1) * DIST;
             float x2 = (fwd.x * c2 + radial.x * s2) * DIST, y2 = (fwd.y * c2 + radial.y * s2) * DIST, z2 = (fwd.z * c2 + radial.z * s2) * DIST;
             float ax = across.x * hw, ay = across.y * hw, az = across.z * hw;
-            b.addVertex(CelestialRenderer.view, x1 - ax, y1 - ay, z1 - az).setColor(c[0], c[1], c[2], 0f);
-            b.addVertex(CelestialRenderer.view, x1 + ax, y1 + ay, z1 + az).setColor(c[0], c[1], c[2], 0f);
-            b.addVertex(CelestialRenderer.view, x2 + ax, y2 + ay, z2 + az).setColor(c[0], c[1], c[2], a);
-            b.addVertex(CelestialRenderer.view, x2 - ax, y2 - ay, z2 - az).setColor(c[0], c[1], c[2], a);
+            b.addVertex(CelestialRenderer.view, x1 - ax, y1 - ay, z1 - az).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], 0f);
+            b.addVertex(CelestialRenderer.view, x1 + ax, y1 + ay, z1 + az).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], 0f);
+            b.addVertex(CelestialRenderer.view, x2 + ax, y2 + ay, z2 + az).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], a);
+            b.addVertex(CelestialRenderer.view, x2 - ax, y2 - ay, z2 - az).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], a);
         }
         CelestialRenderer.draw(b);
     }

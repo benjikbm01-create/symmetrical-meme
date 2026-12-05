@@ -154,6 +154,7 @@ public class PdaScreen extends UiScreen {
             case HANDBOOK -> {
                 String q = lastQuery.trim().toLowerCase(Locale.ROOT);
                 for (String id : chapters()) {
+                    if (!HandbookGates.visible(id)) continue;   // Stage 7D: equipment chapters wait for the material
                     if (lastSection != Section.ALL && Section.of(id) != lastSection) continue;
                     Component title = Component.translatable("handbook.starhaven." + id + ".title");
                     Component text = Component.translatable("handbook.starhaven." + id + ".text");

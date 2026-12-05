@@ -249,6 +249,19 @@ public class ProgressionGameTests implements FabricGameTest {
             if (!any) why.add("  " + w + " <- no source at all");
         }
         report.add(4, "WHY:\n" + String.join("\n", why));
+        // Stage 7D: every equipment-family item (and the Suit Seal Kit) is survival-obtainable, and never before the
+        // planetary material it is made from (crafting recipes and the Fabricator, both read from the real data above)
+        List<String> equipment = new ArrayList<>();
+        for (Item i : com.starhaven.equipment.EquipmentItems.all()) {
+            String token = item(i);
+            check(have.contains(token), "equipment not obtainable: " + token);
+            if (i instanceof net.minecraft.world.item.TieredItem t) {
+                String material = item(t.getTier().getRepairIngredient().getItems()[0].getItem());
+                check(round.getOrDefault(token, 0) >= round.getOrDefault(material, 0), token + " before its material " + material);
+            }
+            equipment.add(BuiltInRegistries.ITEM.getKey(i).getPath() + "@" + round.getOrDefault(token, -1));
+        }
+        report.add(5, "STAGE 7D EQUIPMENT ROUNDS: " + equipment);
         try {
             Files.write(Path.of("progression-report.txt"), report, StandardCharsets.UTF_8);
         } catch (IOException e) {

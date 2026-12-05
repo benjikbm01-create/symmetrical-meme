@@ -317,7 +317,7 @@ public final class ElysianFlora {
         @Override
         protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
             if (level.isClientSide || !(entity instanceof LivingEntity living) || entity instanceof Wildlife) return;
-            if (living.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SPACESUIT_CHESTPLATE)) return;
+            if (com.starhaven.survival.Suits.isSuitPiece(living.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)) return;
             if (living.hasEffect(MobEffects.POISON) || level.random.nextInt(3) != 0) return;
             living.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0));
             if (living instanceof ServerPlayer p) {

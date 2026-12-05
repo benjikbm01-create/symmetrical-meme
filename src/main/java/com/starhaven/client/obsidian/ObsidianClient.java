@@ -144,6 +144,12 @@ public final class ObsidianClient {
             this.storms = storms;
         }
 
+        /** No pack clouds either: a foreign shader pack would otherwise draw Overworld clouds here (Stage 7). */
+        @Override
+        public float getCloudHeight() {
+            return com.starhaven.client.compat.ShaderPacks.cloudHeight();
+        }
+
         @Override
         public Vec3 getBrightnessDependentFogColor(Vec3 color, float brightness) {
             Minecraft mc = Minecraft.getInstance();
