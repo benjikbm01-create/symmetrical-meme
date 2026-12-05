@@ -1,5 +1,92 @@
 # Testing
 
+## Stage 7C — planetary purposes (workstream 7C, checkpoint, not a release), 2026-12-05
+This sandbox: 4 cores, 15 GB shared with other workstreams, no GPU (Mesa llvmpipe under Xvfb), no sound. Every run below
+was real (dev dedicated server or dev client); nothing was simulated except where said.
+
+### GameTests — `./gradlew build runGametest --max-workers=2`: **203/203 passed** on the 7C branch; **211/211 passed**
+after merging `claude/bold-maxwell-qebtye` (cfb32c3: 7B machine models and GUI pilot), build successful;
+`check_ids.py` against `starhaven-0.6.0-stage6.jar`: every id shipped before is still registered; progression audit
+487 items, 479 survival items, **0 unobtainable**, 947 rules (272 world blocks, 46 loot tables, 226 blueprints)
+New `PlanetaryGameTests` (6): the Orbital Collector in a stand-in Mars orbit (wrong place → no power → `working_carbon`,
+**one coal after exactly 1,200 ticks**); every orbit has its own catch, ≥ 1 min per item, none on a surface; every
+`GeologyTable` feature is registered and present in every listed biome at its step, and **no orbit biome carries an ore
+feature**; **a mineral chamber keeps an iron vein whole and wrapped in rock** (real carve at a far chunk: > 200 blocks of
+cave air, all 8 ore blocks kept, no ore face open to air); **every planetary material has ≥ 2 distinct uses** (writes
+`material-uses.txt`; the first run failed on `raw_ferrite/rhenium/iridium/infernite`, which only smelt into their
+ingots — they were taken off the list, their ingots are on it); a plume cluster breaks into a plume crystal by hand.
+The progression audit learned the Collector's catches and the wreck loot tables (first run: "the audit knows where loot
+table chests/orbital_wreck_elysian_orbit is found" failed → fixed): **0 unobtainable**. `marsBiomeFeatureOrder` (all
+Starhaven biomes sorted together) passes with the 29 new features. `check_lang.py`: 0 missing keys.
+
+### World generation — `./gradlew runGeologyCheck` (new `GeologyWorldCheck`, fresh world, seed 20261201)
+Every world with 7C features generated for real, 17×17 chunks (289; 361 decorated) round chunk 40,40, each feature's
+tries/placements and time counted (`-Dstarhaven.geologystats=true`), the blocks counted in the inner 15×15. **All checks
+passed** (155 s). Placements in the 289-chunk area, time per try, and the share of generation time:
+
+| world | features: placed (ms per try) | 7C cost per chunk | generation per chunk |
+|---|---|---|---|
+| Moon | lava tubes 32 (1.79), ilmenite outcrops 40 (0.33) | 0.24 ms (0.1 %) | 201 ms (the Moon's own terrain) |
+| Mars | hoodoo clusters 27 (0.59), arches 25 (0.58), hematite beds 45 (0.24); glacier caves 8 in 121 polar chunks found 2,130 blocks out (1.81) | 0.20 ms (0.4 %) | 45 ms |
+| Mercury | melt sheets 63 (0.19), hollows caverns 32 (1.49) | 0.21 ms (1.2 %) | 17 ms |
+| Venus | fumaroles 79 (1.29), lava tubes 31 (1.26) | 0.51 ms (1.5 %) | 34 ms |
+| Titan | methane caves 42 (2.46), ice-spire clusters 27 (0.34), arches 8 (0.28) | 0.42 ms (2.4 %) | 17 ms |
+| Enceladus | sea pockets 60 (2.30), penitente fields 105 (0.41), ice arches 30 (0.30), plume frost 11 (every chunk tried, 0.03) — **1,041 plume crystal clusters**, 19,543 water | 0.70 ms (3.6 %) | 19 ms |
+| Europa | penitentes 74 (0.32), chaos rafts 64 (0.28) | 0.15 ms (0.3 %) | 58 ms |
+| Glacius | crystal caverns 32 (1.20) | 0.13 ms (0.6 %) | 21 ms |
+| Umbra | graviton vaults 26 (0.69) | 0.06 ms (0.4 %) | 16 ms |
+| Vulkar | basalt column fields 61 (0.18), lava rifts 44 (0.84) | 0.21 ms (1.4 %) | 15 ms |
+| 6 staging orbits | 7 derelict satellites each (≈ 0.2 ms); **0 ore blocks** in every orbit area | 0.005 ms | 7 ms |
+| Viridia (trees) | 256 parasol stems, height 3–16 (mean 8.3, sd 3.4; 17 at 3, 6 at 16), 154 side-branch blocks | — | 18 ms |
+
+The cost of the new features is 0.06–0.70 ms per generated chunk (0.1–3.6 % of chunk generation); MSPT is otherwise
+unaffected (they run only while land is generated; nothing ticks). Chunk generation was not timed on a quiet machine
+(other workstreams were building).
+
+**Ore counts unchanged (A/B)** — the same seed generated with the features switched off (`-PgeologyOff`), vanilla-resource
+ore blocks in the same 15×15 chunks:
+
+| world | off | on | | world | off | on |
+|---|---|---|---|---|---|---|
+| Moon iron / copper | 17,895 / 17,246 | 17,859 / 17,207 (−0.2 %) | | Mars copper / redstone | 17,743 / 7,518 | identical |
+| Mercury gold / iron | 4,651 / 17,201 | 4,630 / 17,145 (−0.5 / −0.3 %) | | Venus gold / redstone | 4,541 / 6,358 | 4,533 / 6,357 |
+| Titan coal | 36,341 | 36,360 (+0.05 %) | | Enceladus emerald | 478 | identical |
+| Europa lapis / copper | 1,798 / 12,724 | identical | | Glacius iron / emerald | 14,783 / 606 | 14,737 / 604 (−0.3 %) |
+| Umbra diamond / redstone | 1,392 / 6,127 | identical | | Vulkar gold / redstone, Viridia coal / emerald | — | identical |
+
+The first version (chambers before the ores) cut 1–3 % (Moon −1.1/−1.3 %, Glacius −2.3/−2.8 %, Enceladus −2.7 %); chambers
+now run after the ores and keep every vein inside a coat of rock (GameTest above). The remaining ±0.5 % is decoration
+order across chunk borders (a vein started in a neighbouring chunk that is decorated after a chamber cannot grow into its
+air; on Titan one grew into a spire). The first runs also found Europa's surface features never placed (its biomes are
+layered: the feature's origin was in the ocean biome → a `heightmap` placement before the biome filter fixed it) and lunar
+and Mars orbit never decorated (a flat void generator decorates only the void biome → both now use `orbit_void`).
+
+**Older world (migration)** — a copy of the 0.5.0 grand-tour world (`build/selftest7/world`, main checkout) opened by the
+same dev server with the 7C code, area at chunk 300,300 (never generated in it): **all checks passed**, every feature
+placed in the old world's new chunks, wrecks in all six orbits; the world's `level.dat` now holds the `orbit_void`
+generator for lunar and Mars orbit (the game took the mod's definition on loading). No error, no saved data changed by
+7C (no new stores, no migration needed).
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runGeologyShots` (dev client, `-Xmx1600m`)
+On a copy of the geology-check world, spectator camera at positions the check recorded, every chunk round the camera
+loaded and rendered before the shot. **Underground scenes have Night Vision on the camera** (chambers are unlit: without
+a light source a player sees black — a helmet lamp or a torch is needed). The collector scene is harness-built (a floor,
+the collector and four solar panels in lunar orbit). 29 public shots in `docs/screenshots/stage7_geology/`, the six
+wrecks in `docs/screenshots/spoilers/`. Reviewed and fixed before publishing: the first Titan spire clusters stood mostly
+in methane lakes (one stubby spire: taller spires, more per cluster; the published shot is a cluster on land), Mercury's
+melt sheets were scattered mounds (outcrops are now low wide sheets), Venus fumaroles were mostly crust noise (wider
+crack, less crust), arches were shot end-on (the camera now finds the span's axis and looks across it), the plume-frost
+camera stood in a fissure wall (now above the rim). Not changed (judged acceptable): the wreck is the same design in
+every orbit (accent colour differs), Europa's chaos ice has a striped texture (the block's own), Mars arches are low
+and wide.
+
+### Not tested / known gaps
+- No survival player walked into a chamber, mined a plume cluster in a real session or ran a collector for an hour
+  (GameTests and the harness cover the rules; the collector's lit model was shot, its catch counted in a GameTest).
+- No production-JAR dedicated server run for 7C alone (the dev server ran the code; the release round is 7J's).
+- Old worlds were checked on one 0.5.0 copy, not on a 0.6.0 world.
+- Chunk-generation time was measured on a busy shared machine.
+
 ## Stage 7B machine model pilot (workstream checkpoint, not a release) — 2026-12-04, this sandbox (4 cores, 15 GB shared with four other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Five representative machines rebuilt as real models (`tools/art/generate_machine_models.py`, rules in
 `STAGE7_ART_DIRECTION.md`): Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2 multi-block), Wind Turbine
@@ -139,6 +226,7 @@ with the real code paths. Nothing was played by a person.
 | Survey beacon | OVERLAP en "Shows on your compass and PDA map." under "Done" |
 | Module picker | OVERFLOW ps "15×15 · open deck" |
 | Galaxy map (standalone), generic chest (9×3) | 0 |
+
 
 ## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
 Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during

@@ -70,10 +70,11 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
     protected abstract UiNode reading();
 
     protected boolean running() {
-        return status().equals("working");
+        return status().startsWith("working");   // Stage 7C: "working_<what>" (the Orbital Collector names its catch)
     }
 
     protected Tone tone() {
+        if (running()) return Tone.GOOD;
         return switch (status()) {
             case "working", "standby", "online", "charted", "done" -> Tone.GOOD;
             case "no_power" -> Tone.BAD;
@@ -83,7 +84,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
     }
 
     protected String statusIcon() {
-        String s = status();
+        String s = running() ? "working" : status();
         return switch (s) {
             case "working" -> "gear";
             case "standby", "online", "charted", "done" -> "check";
@@ -98,7 +99,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
     }
 
     protected Component chipWord() {
-        String k = K + "chip." + status();
+        String k = K + "chip." + (running() ? "working" : status());
         if (Language.getInstance().has(k)) return Component.translatable(k);
         return Component.translatable(K + "chip.check");
     }

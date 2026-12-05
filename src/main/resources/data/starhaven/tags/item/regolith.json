@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:lunar_regolith",
+    "starhaven:mars_dust",
+    "starhaven:mars_regolith",
+    "starhaven:mercury_regolith",
+    "starhaven:venus_regolith",
+    "starhaven:umbra_regolith",
+    "starhaven:titan_pebbles"
+  ]
+}

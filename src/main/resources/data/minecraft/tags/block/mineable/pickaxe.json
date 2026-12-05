@@ -213,6 +213,9 @@
     "starhaven:horizon_array",
     "starhaven:arc_conduit",
     "starhaven:fusion_reactor_part",
-    "starhaven:wind_turbine_part"
+    "starhaven:wind_turbine_part",
+    "starhaven:orbital_collector",
+    "starhaven:sulfur_concrete",
+    "starhaven:plume_crystal_cluster"
   ]
 }

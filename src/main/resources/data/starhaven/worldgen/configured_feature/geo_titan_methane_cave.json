@@ -1,0 +1,30 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:titan_bedrock_ice",
+      "starhaven:titan_pebbles",
+      "starhaven:tholin_sand"
+    ],
+    "lining": {
+      "Name": "starhaven:titan_bedrock_ice"
+    },
+    "crystal": {
+      "Name": "starhaven:titan_bedrock_ice"
+    },
+    "ore": {
+      "Name": "minecraft:air"
+    },
+    "fluid": {
+      "Name": "starhaven:liquid_methane"
+    },
+    "min_radius": 7,
+    "max_radius": 10,
+    "min_y": 10,
+    "max_y": 50,
+    "elongation": 1.5,
+    "skylight": 0.5,
+    "crystal_chance": 0.04,
+    "ore_chance": 0.0
+  }
+}

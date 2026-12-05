@@ -1,0 +1,21 @@
+{
+  "type": "starhaven:natural_arch",
+  "config": {
+    "ground": [
+      "starhaven:mars_dust",
+      "starhaven:mars_regolith",
+      "starhaven:mars_rock",
+      "starhaven:layered_sediment",
+      "starhaven:mars_basalt"
+    ],
+    "body": {
+      "Name": "starhaven:mars_rock"
+    },
+    "band": {
+      "Name": "starhaven:layered_sediment"
+    },
+    "min_span": 10,
+    "max_span": 20,
+    "thickness": 2.0
+  }
+}

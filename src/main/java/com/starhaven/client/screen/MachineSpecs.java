@@ -80,6 +80,10 @@ public final class MachineSpecs {
         put(new Spec("nebula_gas_collector", Picture.COLLECTOR, 0, 1, items(ModItems.SAMPLE_CANISTER), items(DeepSpaceItems.NEBULAR_GAS), List.of(), null));
         put(new Spec("horizon_array", Picture.DISH, 0, 1, List.of(n(ModItems.PHOTONIC_CRYSTAL, 2)), items(DeepSpaceItems.SINGULARITY_DATASET),
             List.of(), null));
+        // Stage 7C: each orbit has its own catch (the status names it); the slot is its output
+        put(new Spec("orbital_collector", Picture.COLLECTOR, -1, 0, List.of(), items(ModItems.SALVAGED_COMPONENTS,
+            com.starhaven.planetary.PlanetaryItems.HELIUM3_CELL, Items.COAL, ModItems.SULFUR, ModItems.LUNAR_ICE_CRYSTAL, ObsidianItems.RAW_FERRITE,
+            NyxItems.CRYO_CRYSTAL), List.of(), null));
         put(new Spec("deep_cryo_plant", Picture.COOLER, 0, 1, List.of(n(NyxItems.CRYO_CRYSTAL, 3), n(ModItems.CONDUCTIVE_ALLOY, 2)),
             List.of(n(NyxItems.CRYOGENIC_CORE, 1), n(ModItems.SUPERCONDUCTOR, 2)), items(NyxBlocks.GLACIAL_ICE), null));
     }

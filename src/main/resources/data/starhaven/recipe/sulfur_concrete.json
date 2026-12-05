@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "starhaven:sulfur"
+    },
+    {
+      "item": "starhaven:sulfur"
+    },
+    {
+      "tag": "starhaven:regolith"
+    },
+    {
+      "tag": "starhaven:regolith"
+    },
+    {
+      "tag": "starhaven:regolith"
+    },
+    {
+      "tag": "starhaven:regolith"
+    },
+    {
+      "tag": "starhaven:regolith"
+    },
+    {
+      "tag": "starhaven:regolith"
+    }
+  ],
+  "result": {
+    "id": "starhaven:sulfur_concrete",
+    "count": 8
+  }
+}

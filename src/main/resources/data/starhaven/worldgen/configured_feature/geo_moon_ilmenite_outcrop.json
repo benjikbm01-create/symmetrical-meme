@@ -1,0 +1,23 @@
+{
+  "type": "starhaven:mineral_deposit",
+  "config": {
+    "replace": [
+      "starhaven:lunar_rock",
+      "starhaven:lunar_basalt",
+      "starhaven:lunar_regolith",
+      "starhaven:anorthosite"
+    ],
+    "ore": {
+      "Name": "starhaven:ilmenite_ore"
+    },
+    "accent": {
+      "Name": "starhaven:lunar_basalt"
+    },
+    "min_size": 3,
+    "max_size": 5,
+    "min_y": 0,
+    "max_y": 0,
+    "outcrop": true,
+    "density": 0.5
+  }
+}

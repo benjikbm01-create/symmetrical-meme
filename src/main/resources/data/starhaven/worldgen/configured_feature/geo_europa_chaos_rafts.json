@@ -1,0 +1,28 @@
+{
+  "type": "starhaven:spire_cluster",
+  "config": {
+    "ground": [
+      "starhaven:europa_ice",
+      "starhaven:europa_chaos_ice",
+      "starhaven:europa_frost"
+    ],
+    "body": {
+      "Name": "starhaven:europa_chaos_ice"
+    },
+    "band": {
+      "Name": "starhaven:europa_chaos_ice"
+    },
+    "cap": {
+      "Name": "starhaven:europa_frost"
+    },
+    "min_height": 2,
+    "max_height": 4,
+    "count": 4,
+    "spread": 6,
+    "taper": 0.1,
+    "base_radius": 2.5,
+    "band_every": 0,
+    "cap_radius": 0,
+    "lean": 0.6
+  }
+}

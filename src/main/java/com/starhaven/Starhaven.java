@@ -58,6 +58,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.propulsion.PropulsionContent.init();   // Stage 6D: engines, route plans
         com.starhaven.infra.InfraContent.init();   // Stage 6I: fusion power, transportation hubs, science projects
         com.starhaven.deepspace.DeepSpaceContent.init();   // Stage 6H: deep space
+        com.starhaven.planetary.PlanetaryContent.init();   // Stage 7C: planetary purposes, geology, orbital collectors
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

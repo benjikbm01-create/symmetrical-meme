@@ -1,0 +1,9 @@
+{
+  "type": "starhaven:orbital_wreck",
+  "config": {
+    "loot_table": "starhaven:chests/orbital_wreck_mars_orbit",
+    "accent": {
+      "Name": "starhaven:scorched_hull"
+    }
+  }
+}

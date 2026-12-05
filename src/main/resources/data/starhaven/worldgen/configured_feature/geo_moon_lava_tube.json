@@ -1,0 +1,31 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:lunar_rock",
+      "starhaven:lunar_basalt",
+      "starhaven:lunar_regolith",
+      "starhaven:anorthosite"
+    ],
+    "lining": {
+      "Name": "starhaven:lunar_basalt"
+    },
+    "crystal": {
+      "Name": "starhaven:lunar_ice"
+    },
+    "ore": {
+      "Name": "starhaven:ilmenite_ore"
+    },
+    "fluid": {
+      "Name": "minecraft:air"
+    },
+    "min_radius": 6,
+    "max_radius": 9,
+    "min_y": 0,
+    "max_y": 55,
+    "elongation": 2.2,
+    "skylight": 0.6,
+    "crystal_chance": 0.035,
+    "ore_chance": 0.06
+  }
+}

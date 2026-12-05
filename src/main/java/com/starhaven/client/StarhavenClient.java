@@ -135,6 +135,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.obsidian.ObsidianClient.init();   // Stage 6F
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.deepspace.DeepSpaceClient.init();   // Stage 6H: deep space
+        com.starhaven.client.planetary.PlanetaryClient.init();   // Stage 7C: planetary purposes
         com.starhaven.client.audio.StarhavenAudio.init();
         com.starhaven.client.machine.MachineModelsClient.init();   // Stage 7: shaped machine models and their moving parts
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
