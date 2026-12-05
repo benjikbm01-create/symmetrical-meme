@@ -1,0 +1,137 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "plasma_sheath": "starhaven:block/machine/fusion_plasma_sheath",
+  "particle": "starhaven:block/machine/fusion_plasma_sheath"
+ },
+ "elements": [
+  {
+   "from": [
+    6.25,
+    2.75,
+    6.25
+   ],
+   "to": [
+    9.75,
+    7.75,
+    9.75
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      7.0
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "north": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "south": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "west": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "east": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    }
+   }
+  },
+  {
+   "from": [
+    6.25,
+    7.75,
+    6.25
+   ],
+   "to": [
+    9.75,
+    12.75,
+    9.75
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      7.0,
+      7.0
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "north": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "south": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "west": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    },
+    "east": {
+     "uv": [
+      0,
+      6.0,
+      7.0,
+      16
+     ],
+     "texture": "#plasma_sheath",
+     "tintindex": 10
+    }
+   }
+  }
+ ]
+}

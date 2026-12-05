@@ -53,6 +53,9 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
     private int detail;
     /** Geyser tap: energy captured from eruptions, released between them. */
     private long surge;
+    /** Stage 7, wind: rotor speed step for clients; and the multi-block bookkeeping (old single-block turbines). */
+    private int spin;
+    private final com.starhaven.machine.FormKeeper form = new com.starhaven.machine.FormKeeper();
 
     public EnvironmentGenerator(BlockEntityType<?> type, BlockPos pos, BlockState state, Kind kind) {
         super(type, pos, state);
@@ -114,7 +117,46 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
                 default -> { }
             }
         }
-        if ((level.getGameTime() + pos.asLong()) % 20 == 0) setLit(output > 0);
+        if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
+            setLit(output > 0);
+            if (kind == Kind.WIND) {
+                // Stage 7: the rotor's speed follows the real output (0-15), sent to watching clients when it changes
+                int s = output <= 0 ? 0 : (int) Math.max(1, Math.min(15, Math.round(Math.sqrt(output) * 2)));
+                if (s != spin) {
+                    spin = s;
+                    level.sendBlockUpdated(pos, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+        if (kind == Kind.WIND) form.tick(level, pos, state, this::setChanged);
+    }
+
+    /** Stage 7: the turbine rotor's target speed step 0-15 (synced to clients; 0 = still). */
+    public int spin() {
+        return spin;
+    }
+
+    public com.starhaven.machine.FormKeeper form() {
+        return form;
+    }
+
+    // client-side rotor state (the renderer integrates the angle; never read on the server)
+    public float rotorAngle, rotorSpeed;
+    public double rotorTime = -1;
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return kind == Kind.WIND ? net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this) : null;
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        if (kind == Kind.WIND) {
+            tag.putInt("Spin", spin);
+            form.save(tag);
+        }
+        return tag;
     }
 
     @Override
@@ -191,8 +233,15 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
             set(0, "wind_vacuum", 0);
             return;
         }
-        if (!level.canSeeSky(pos.above())) {
+        BlockState self = level.getBlockState(pos);
+        boolean full = com.starhaven.block.MultiblockMachineBlock.assembled(self);
+        // Stage 7: an assembled turbine looks for sky above its nacelle, and its blades need their sweep clear
+        if (!level.canSeeSky(full ? pos.above(3) : pos.above())) {
             set(0, "wind_sheltered", 0);
+            return;
+        }
+        if (full && !com.starhaven.block.MachineForms.WIND.clear(level, pos, self.getValue(com.starhaven.block.MachineBlock.FACING))) {
+            set(0, "wind_blocked", 0);
             return;
         }
         // height above the local ground (a turbine on a mast or a hill catches more wind)
@@ -390,11 +439,14 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         super.saveAdditional(tag, registries);
         com.starhaven.data.DataVersions.write(tag);
         tag.putLong("Surge", surge);
+        form.save(tag);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         surge = tag.getLong("Surge");
+        spin = tag.getInt("Spin");
+        form.load(tag);
     }
 }

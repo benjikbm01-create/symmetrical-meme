@@ -211,6 +211,8 @@
     "starhaven:ember_rock",
     "starhaven:nebula_gas_collector",
     "starhaven:horizon_array",
-    "starhaven:arc_conduit"
+    "starhaven:arc_conduit",
+    "starhaven:fusion_reactor_part",
+    "starhaven:wind_turbine_part"
   ]
 }

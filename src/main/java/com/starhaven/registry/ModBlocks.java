@@ -52,10 +52,10 @@ public final class ModBlocks {
         .lightLevel(s -> s.getValue(HabitatStyleBlocks.Dome.SHAPE).lamp() ? 15 : 0)));
 
     // Machines
-    public static final Block FABRICATOR = register("fabricator", new FabricatorBlock(machine()));
+    public static final Block FABRICATOR = register("fabricator", new FabricatorBlock(machine().noOcclusion()));
     public static final Block FUEL_REFINERY = register("fuel_refinery", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
         FuelRefineryBlockEntity::new, () -> ModBlockEntities.FUEL_REFINERY));
-    public static final Block OXYGEN_GENERATOR = register("oxygen_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 6 : 0),
+    public static final Block OXYGEN_GENERATOR = register("oxygen_generator", new com.starhaven.block.OxygenGeneratorBlock(machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 6 : 0),
         OxygenGeneratorBlockEntity::new, () -> ModBlockEntities.OXYGEN_GENERATOR));
     public static final Block BATTERY = register("battery", new BatteryBlock(machine(), BatteryBlockEntity::new, () -> ModBlockEntities.BATTERY));
     public static final Block SOLAR_PANEL = register("solar_panel", new SolarPanelBlock(machine().noOcclusion(),
@@ -158,7 +158,7 @@ public final class ModBlocks {
         com.starhaven.machine.AtmosphericProcessorBlockEntity::new, () -> ModBlockEntities.ATMOSPHERIC_PROCESSOR));
     public static final Block FUEL_CELL_GENERATOR = register("fuel_cell_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
         com.starhaven.machine.FuelCellBlockEntity::new, () -> ModBlockEntities.FUEL_CELL_GENERATOR));
-    public static final Block BATTERY_BANK = register("battery_bank", new BatteryBlock(machine(), com.starhaven.machine.BatteryBlockEntity::bank,
+    public static final Block BATTERY_BANK = register("battery_bank", new BatteryBlock(machine().noOcclusion(),com.starhaven.machine.BatteryBlockEntity::bank,
         () -> ModBlockEntities.BATTERY_BANK));
     public static final Block VEHICLE_CHARGING_PAD = register("vehicle_charging_pad", new com.starhaven.vehicle.ChargingPadBlock(
         machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 6 : 0)));
@@ -253,8 +253,12 @@ public final class ModBlocks {
         com.starhaven.industry.EnvironmentGenerator::vent, () -> ModBlockEntities.VENT_GENERATOR));
     public static final Block GEOTHERMAL_GENERATOR = register("geothermal_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
         com.starhaven.industry.EnvironmentGenerator::geothermal, () -> ModBlockEntities.GEOTHERMAL_GENERATOR));
-    public static final Block WIND_TURBINE = register("wind_turbine", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 5 : 0),
-        com.starhaven.industry.EnvironmentGenerator::wind, () -> ModBlockEntities.WIND_TURBINE));
+    /** Stage 7: a 1 x 3 x 1 multi-block (foundation, mast, nacelle; the rotor is drawn by the client); old ones stay compact. */
+    public static final Block WIND_TURBINE = register("wind_turbine", new com.starhaven.block.MultiblockMachineBlock(machine().noOcclusion()
+        .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 5 : 0), com.starhaven.industry.EnvironmentGenerator::wind,
+        () -> ModBlockEntities.WIND_TURBINE, com.starhaven.block.MachineForms.WIND, null));
+    public static final Block WIND_TURBINE_PART = register("wind_turbine_part", new com.starhaven.block.MachinePartBlock(machine().noOcclusion(),
+        () -> com.starhaven.block.MachineForms.WIND));
     public static final Block GEYSER_TAP = register("geyser_tap", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
         com.starhaven.industry.EnvironmentGenerator::geyser, () -> ModBlockEntities.GEYSER_TAP));
     public static final Block ARC_FURNACE = register("arc_furnace", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 12 : 0),

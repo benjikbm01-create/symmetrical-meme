@@ -403,3 +403,18 @@ The 0.6.0 shader ZIP was packed before the Elysian, Obsidian, Nyx and deep-space
 dimensions fell back to the Overworld profile (Overworld haze and light in vacuum). The packager's lint (every Starhaven
 dimension mapped) caught it at the release; each place now has a profile following its sky (vacuum places share the
 light of their star: Elysian, Obsidian, Nyx/Erebus, the far Sun, Halcyon). The pack stays optional (`SHADERS.md`).
+
+## 72. Large machines are real multi-blocks; old single blocks are assembled only into free air (Stage 7B)
+The Fusion Reactor (2 × 2 × 2) and the Wind Turbine (1 × 3 × 1, blades sweeping the 3 × 3 around its top) became
+multi-blocks rather than one block with an oversized model, so every cell collides as what it shows, blocks placement
+honestly and can be clicked, fed and powered. The existing block stays the **controller** (same id, block entity,
+inventory, energy, loot table); the other cells are new `fusion_reactor_part` / `wind_turbine_part` blocks with no item,
+no data and no drop: breaking any of them breaks the controller once. A new block-state property `assembled` defaults to
+false, so a reactor or turbine saved by Stage 6 loads as the **compact form** (the whole model at a smaller scale) and
+behaves exactly as before. On its first tick after loading data without the new `StarhavenForm` field it is offered the
+full form: assembled if every cell (and the turbine's blade sweep) is free **air** — it never replaces a block, a
+flower, snow or water — else kept compact for good (logged as `[migrate]`). Because assembling only takes air, every
+coolant block that touched an old reactor still touches the same side of the assembled one. The saved meaning of every
+existing field is unchanged and the marker is per block entity, so the global `StarhavenDataVersion` is not bumped.
+A code-placed controller (not loaded from a save) is never migrated. The assembled turbine looks for sky above its
+nacelle and stops ("blades blocked") while anything stands in its sweep; its output formula is unchanged.

@@ -3834,5 +3834,15 @@
   "handbook.starhaven.place_erebus.title": "Erebus",
   "handbook.starhaven.place_erebus.text": "Where: a short hop from Nyx. The black hole fills the eastern sky (+X): an accretion disk, a photon ring, bent stars.\nDanger: the tidal zone beyond the line of red buoys (x 320). From x 260 the HUD warns you; inside, the shear pushes you or your craft back and, on foot, hurts after three seconds. Nothing else here can hurt you.\nWhy go: the long observation. Erebus Watch has a Horizon Array on its platform, batteries flat: bring 200 E/t and two Photonic Crystals, and keep it powered and loaded for 15 minutes. The Singularity Dataset is the sample of Singularity Physics, the late propulsion research.",
   "handbook.starhaven.deep_space_science.title": "Deep space: research and anomalies",
-  "handbook.starhaven.deep_space_science.text": "Derelict Salvage (Flight Recorder): energy cells, fuel pods and station kits from salvage; leads to Threshold Station.\nStation Archives (Station Archive): Nebula Gas Collector, Horizon Array, Radiation Shielding; leads to the ark and the nebula.\nArk Genetics (Ark Seed Core): hydroponics and rations at a better rate.\nNebular Chemistry (4 Nebular Gas): energy cells from gas. Singularity Physics (Singularity Dataset): the late drives.\nAnomalies (scan them): the gravity eddy (always), the plasma lattice (mid-discharge), the signal (while it transmits), the strange object (while awake). Each unlocks something; the signal unlocks the survey of Erebus."
+  "handbook.starhaven.deep_space_science.text": "Derelict Salvage (Flight Recorder): energy cells, fuel pods and station kits from salvage; leads to Threshold Station.\nStation Archives (Station Archive): Nebula Gas Collector, Horizon Array, Radiation Shielding; leads to the ark and the nebula.\nArk Genetics (Ark Seed Core): hydroponics and rations at a better rate.\nNebular Chemistry (4 Nebular Gas): energy cells from gas. Singularity Physics (Singularity Dataset): the late drives.\nAnomalies (scan them): the gravity eddy (always), the plasma lattice (mid-discharge), the signal (while it transmits), the strange object (while awake). Each unlocks something; the signal unlocks the survey of Erebus.",
+  "block.starhaven.fusion_reactor_part": "Fusion Reactor",
+  "block.starhaven.wind_turbine_part": "Wind Turbine",
+  "machine.starhaven.size.fusion_reactor": "The Fusion Reactor needs a clear 2 × 2 × 2 space: it extends to the right and back from where you place it.",
+  "machine.starhaven.size.wind_turbine": "The Wind Turbine needs a clear column 3 blocks tall and room for its blades around the top two blocks.",
+  "machine.starhaven.blocked_block": "In the way: the block at %s.",
+  "machine.starhaven.blocked_entity": "Someone or something is standing in the way at %s.",
+  "machine.starhaven.blocked_world": "It would leave the world at %s.",
+  "tooltip.starhaven.fusion_reactor.size": "Takes 2 × 2 × 2 blocks: place it at its front-left corner, it extends right and back. Coolant counts on any side of the whole machine.",
+  "tooltip.starhaven.wind_turbine.size": "3 blocks tall (foundation, mast, nacelle). Its blades turn in the 3 × 3 square around the top: keep it clear.",
+  "status.starhaven.env_gen.wind_blocked": "Blades blocked: keep the 3 × 3 square around the top of the turbine clear."
 }

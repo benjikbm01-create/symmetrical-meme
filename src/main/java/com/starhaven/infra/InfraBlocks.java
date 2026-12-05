@@ -26,15 +26,20 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class InfraBlocks {
 
-    public static final Block FUSION_REACTOR = register("fusion_reactor", new PanelMachineBlock(machine(MapColor.SNOW)
-        .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 13 : 3), FusionReactor::new, () -> InfraBlocks.FUSION_REACTOR_BE,
-        (p, pos, st) -> InfraPanels.open(p, pos, InfraPanels.FUSION)) {
+    /** Stage 7: a 2 x 2 x 2 multi-block (this block is its controller); a reactor from an older save stays compact. */
+    public static final Block FUSION_REACTOR = register("fusion_reactor", new com.starhaven.block.MultiblockMachineBlock(machine(MapColor.SNOW)
+        .noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 13 : 3), FusionReactor::new, () -> InfraBlocks.FUSION_REACTOR_BE,
+        com.starhaven.block.MachineForms.FUSION, (p, pos, st) -> InfraPanels.open(p, pos, InfraPanels.FUSION)) {
         @Override
         public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
             super.setPlacedBy(level, pos, state, placer, stack);
             if (placer instanceof ServerPlayer p) com.starhaven.guide.Hints.show(p, "fusion_reactor");
         }
     });
+
+    /** Stage 7: the other seven cells of an assembled Fusion Reactor (no item, no data; see MachinePartBlock). */
+    public static final Block FUSION_REACTOR_PART = register("fusion_reactor_part", new com.starhaven.block.MachinePartBlock(
+        machine(MapColor.SNOW).noOcclusion(), () -> com.starhaven.block.MachineForms.FUSION));
 
     public static final Block HUB_CONSOLE = register("hub_console", new PanelMachineBlock(machine(MapColor.COLOR_LIGHT_BLUE)
         .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 3), HubConsole::new, () -> InfraBlocks.HUB_CONSOLE_BE,

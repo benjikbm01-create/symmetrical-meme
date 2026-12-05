@@ -343,13 +343,16 @@ def machine(name):
             if y:
                 v['y'] = y
             variants[f'facing={facing},lit={str(lit).lower()}'] = v
-    write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': variants})
+    shaped = name in ('battery_bank', 'oxygen_generator', 'fusion_reactor', 'wind_turbine', 'fabricator')  # Stage 7: see
+    if not shaped:                                                    # tools/art/shaped_machines.py
+        write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': variants})
     for suffix, front in (('', f'{name}_front'), ('_on', f'{name}_front_on')):
         write(os.path.join(ASSETS, 'models', 'block', f'{name}{suffix}.json'), {
             'parent': 'minecraft:block/orientable',
             'textures': {'front': f'starhaven:block/{front}', 'side': f'starhaven:block/{name}_side',
                          'top': f'starhaven:block/{name}_top'}})
-    write(os.path.join(ASSETS, 'models', 'item', f'{name}.json'), {'parent': f'starhaven:block/{name}'})
+    if not shaped:
+        write(os.path.join(ASSETS, 'models', 'item', f'{name}.json'), {'parent': f'starhaven:block/{name}'})
     write(os.path.join(DATA, 'starhaven', 'loot_table', 'blocks', f'{name}.json'), {
         'type': 'minecraft:block',
         'pools': [{'rolls': 1, 'bonus_rolls': 0, 'entries': [{'type': 'minecraft:item', 'name': f'starhaven:{name}'}],
