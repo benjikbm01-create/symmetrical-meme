@@ -132,7 +132,7 @@ public final class TextAudit {
     /** From {@link Text}: a line of framework text and the box it was fitted to. */
     public static void fitted(String text, int width, int x, int y, int colour, boolean shadow, Matrix4f pose, int[] box,
                               boolean truncated, boolean tooltip) {
-        if (!enabled || !inFrame || text.isBlank()) return;
+        if (!enabled || !inFrame || suppress > 0 || text.isBlank()) return;
         record(text, width, x, y, colour, shadow, pose, box == null ? null : transform(box, pose), true, truncated, tooltip);
     }
 

@@ -80,18 +80,18 @@ public class HudEditorScreen extends UiScreen {
                 Component.translatable(place(selected).visible() ? K + "visible" : K + "hidden"),
                 Component.translatable(place(selected).custom() ? K + "pinned" : K + "auto_place"))).wrap().tone(Tone.ACCENT),
             Flex.row(3, smaller, bigger, hide, auto),
-            Text.of(Component.translatable(K + "help")).wrap().tone(Tone.DIM),
+            height >= 320 ? Text.of(Component.translatable(K + "help")).wrap().tone(Tone.DIM) : null,
             Flex.row(3, reset, done));
         int pw = Math.min(260, width - 20);
         UiNode box = new Frame(Frame.Style.PANEL, panel).width(pw);
         Flex v = Flex.col(0, Flex.row(0, com.starhaven.client.ui.Spacer.fill(), box, com.starhaven.client.ui.Spacer.fill()));
-        return v.justify(panelLow ? Flex.Align.END : Flex.Align.CENTER);
+        return v.justify(panelLow ? Flex.Align.END : Flex.Align.START);
     }
 
     @Override
     protected void layoutNow() {
-        // the panel keeps its natural height, centred (or low); the rest of the screen is the HUD
-        ui.layout(0, panelLow ? height / 2 : height / 3, width, panelLow ? height / 2 - 4 : height / 3);
+        // the panel keeps its natural height, at the top or the bottom: the half away from the chosen element
+        ui.layout(0, 4, width, height - 8);
     }
 
     private void toggle() {
@@ -143,7 +143,7 @@ public class HudEditorScreen extends UiScreen {
         }
         if (selected != null && rects.containsKey(selected)) {
             int[] r = rects.get(selected);
-            boolean low = r[1] + r[3] / 2 < height / 2;
+            boolean low = r[1] + r[3] / 2 < height / 2;   // the element is high: the panel goes low
             if (low != panelLow && dragging == null) {
                 panelLow = low;
                 rebuildWidgets();

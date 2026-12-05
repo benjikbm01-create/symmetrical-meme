@@ -132,7 +132,7 @@ public class ListView<T> extends UiNode {
             boolean isSel = Objects.equals(item, sel);
             boolean hov = mouseX >= x && mouseX < x + rw && mouseY >= ry && mouseY < ry + rowH;
             if (isSel) {
-                g.fill(x, ry, x + rw, ry + rowH, 0xFF15394A);   // dark enough that DIM and WARN text keep 4.5:1
+                g.fill(x, ry, x + rw, ry + rowH, 0xFF102458);   // dark enough for DIM and WARN text (4.5:1), and unlike any text shadow
                 g.fill(x, ry, x + 2, ry + rowH, UiColors.TEAL);
             } else if (hov && !scrollOnly) {
                 g.fill(x, ry, x + rw, ry + rowH, 0xFF17303F);
