@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:titanium_helmet",
+    "starhaven:titanium_chestplate",
+    "starhaven:titanium_leggings",
+    "starhaven:titanium_boots",
+    "starhaven:infernite_helmet",
+    "starhaven:infernite_chestplate",
+    "starhaven:infernite_leggings",
+    "starhaven:infernite_boots",
+    "starhaven:ferrite_helmet",
+    "starhaven:ferrite_chestplate",
+    "starhaven:ferrite_leggings",
+    "starhaven:ferrite_boots",
+    "starhaven:abyssal_helmet",
+    "starhaven:abyssal_chestplate",
+    "starhaven:abyssal_leggings",
+    "starhaven:abyssal_boots",
+    "starhaven:cryo_helmet",
+    "starhaven:cryo_chestplate",
+    "starhaven:cryo_leggings",
+    "starhaven:cryo_boots",
+    "starhaven:verdant_boots",
+    "starhaven:hollowmaw_carapace"
+  ]
+}

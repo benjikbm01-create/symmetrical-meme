@@ -128,7 +128,9 @@ Stage 1 and 2 worlds keep working. You need *Deep-Space Navigation* (Stage 2) an
 ## Skies and performance
 Every world has its own sky: look up on the Moon, at Mars sunsets and out of a station window. No shader pack is
 needed. On slower machines set `sky_quality=medium` or `low` in `config/starhaven-client.properties` (created on
-first start). Sodium works alongside Starhaven.
+first start). Sodium works alongside Starhaven. Shader packs are optional: Starhaven Shaders (`docs/SHADERS.md`) is made
+for these skies; for Complementary see `docs/COMPLEMENTARY.md` (recommended settings in
+`release/Starhaven-Complementary-Settings.zip`). Distant Horizons is supported (`docs/SHADERS.md`).
 
 ## Developing
 See `CLAUDE.md` for build and test commands and `docs/` for design, architecture, progress and test results.

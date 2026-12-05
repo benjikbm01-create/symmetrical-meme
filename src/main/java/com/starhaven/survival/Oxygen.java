@@ -24,11 +24,12 @@ public final class Oxygen {
 
     private Oxygen() {}
 
+    /** All four slots sealed: spacesuit pieces, or (Stage 7D) family armour sealed with a spacesuit piece. */
     public static boolean wearsFullSuit(Player player) {
-        return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SPACESUIT_HELMET)
-            && player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SPACESUIT_CHESTPLATE)
-            && player.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.SPACESUIT_LEGGINGS)
-            && player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.SPACESUIT_BOOTS);
+        return Suits.isSuitPiece(player.getItemBySlot(EquipmentSlot.HEAD), EquipmentSlot.HEAD)
+            && Suits.isSuitPiece(player.getItemBySlot(EquipmentSlot.CHEST), EquipmentSlot.CHEST)
+            && Suits.isSuitPiece(player.getItemBySlot(EquipmentSlot.LEGS), EquipmentSlot.LEGS)
+            && Suits.isSuitPiece(player.getItemBySlot(EquipmentSlot.FEET), EquipmentSlot.FEET);
     }
 
     // ------------------------------------------------------------------ portable tanks

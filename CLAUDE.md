@@ -79,6 +79,9 @@ python3 tools/data/generate_stage6_data.py                           # Stage 6 O
 python3 tools/data/generate_stage6_core.py                           # Stage 6 shared text (star names)
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientshotsOdyssey  # live Odyssey shots: phase 8b world in
                                 # build/clientrun-odyssey/saves/odyssey + marker odyssey-live-shots (OdysseyLiveShots)
+python3 tools/data/generate_stage7_equipment_data.py               # Stage 7D equipment: lang, models, recipes, unlocks, tags, handbook (spoilers: docs/spoilers/)
+python3 tools/art/generate_stage7_equipment.py                      # Stage 7D equipment icons + armour layers (contact sheet in docs/screenshots/spoilers/)
+xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runEquipmentShots  # 7D equipment screenshots (marker equipment-shots) — spoiler set
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 # ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
 python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags

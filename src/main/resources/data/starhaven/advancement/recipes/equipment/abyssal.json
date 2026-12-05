@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:abyssal_nodule"
+          }
+        ]
+      }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:abyssal_pickaxe"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_material"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:abyssal_pickaxe",
+      "starhaven:abyssal_shovel",
+      "starhaven:abyssal_helmet",
+      "starhaven:abyssal_chestplate",
+      "starhaven:abyssal_leggings",
+      "starhaven:abyssal_boots"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "equipment_titanium": [
+    "starhaven:titanium_sword"
+  ],
+  "equipment_infernite": [
+    "starhaven:infernite_pickaxe"
+  ],
+  "equipment_ferrite": [
+    "starhaven:ferrite_pickaxe"
+  ],
+  "equipment_abyssal": [
+    "starhaven:abyssal_pickaxe"
+  ],
+  "equipment_cryo": [
+    "starhaven:cryo_sword"
+  ],
+  "equipment_verdant": [
+    "starhaven:verdant_hoe"
+  ],
+  "equipment_sealing": [
+    "starhaven:titanium_helmet",
+    "starhaven:titanium_chestplate",
+    "starhaven:titanium_leggings",
+    "starhaven:titanium_boots",
+    "starhaven:infernite_helmet",
+    "starhaven:infernite_chestplate",
+    "starhaven:infernite_leggings",
+    "starhaven:infernite_boots",
+    "starhaven:ferrite_helmet",
+    "starhaven:ferrite_chestplate",
+    "starhaven:ferrite_leggings",
+    "starhaven:ferrite_boots",
+    "starhaven:abyssal_helmet",
+    "starhaven:abyssal_chestplate",
+    "starhaven:abyssal_leggings",
+    "starhaven:abyssal_boots",
+    "starhaven:cryo_helmet",
+    "starhaven:cryo_chestplate",
+    "starhaven:cryo_leggings",
+    "starhaven:cryo_boots",
+    "starhaven:verdant_boots"
+  ]
+}

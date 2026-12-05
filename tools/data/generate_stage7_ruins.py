@@ -530,6 +530,8 @@ def main():
     merge_tag(os.path.join(MC, 'tags/item/axes.json'), [f'{NS}:engine_hammer'])
     merge_tag(os.path.join(MC, 'tags/item/chest_armor.json'), [f'{NS}:hollowmaw_carapace'])
     merge_tag(os.path.join(MC, 'tags/item/enchantable/bow.json'), [f'{NS}:gyre_bow'])
+    # 7D's suit sealing: the carapace can be sealed against vacuum like any family chestplate
+    merge_tag(os.path.join(DATA, 'tags/item/sealable_armor.json'), [f'{NS}:hollowmaw_carapace'])
     merge_tag(os.path.join(MC, 'tags/item/enchantable/durability.json'), [f'{NS}:gyre_bow'])
     merge_tag(os.path.join(MC, 'tags/item/enchantable/vanishing.json'), [f'{NS}:gyre_bow'])
     merge_tag(os.path.join(MC, 'tags/entity_type/fall_damage_immune.json'), [f'{NS}:ancient_sentinel', f'{NS}:bastion_engine',
