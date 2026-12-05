@@ -91,6 +91,7 @@ public final class AutomationWorldCheck implements ModInitializer {
     private final Map<String, Long> lastSeen = new TreeMap<>(), atRunEnd = new TreeMap<>();
     private long lastSeenTick;
     private boolean sawUnloaded;
+    private net.minecraft.world.level.chunk.LevelChunk pitChunk;
 
     @Override
     public void onInitialize() {
@@ -322,6 +323,7 @@ public final class AutomationWorldCheck implements ModInitializer {
                     lastSeen.clear();
                     lastSeen.putAll(counters());
                     energyAtStop = energy();
+                    pitChunk = level.getChunkSource().getChunkNow(placedInPit.getX() >> 4, placedInPit.getZ() >> 4);
                     lastSeenTick = now;
                     if (in > 6000) {
                         check(false, "the site unloaded within 5 minutes of the player leaving");
@@ -360,7 +362,10 @@ public final class AutomationWorldCheck implements ModInitializer {
                     + ": nothing produced while unloaded, nothing caught up)");
                 long de = energyAtStop - energy();
                 check(de >= 0 && de <= 400, String.format("no energy used while unloaded (%,d E then, %,d E now: one tick at most)", energyAtStop, energy()));
-                check(PlacedBlocks.isPlaced(level, placedInPit), "the placement record survived the chunk being saved and loaded");
+                var nowChunk = level.getChunkSource().getChunkNow(placedInPit.getX() >> 4, placedInPit.getZ() >> 4);
+                report.add("the pit's chunk was " + (nowChunk != pitChunk ? "dropped from memory and read back from disk (a new chunk object)"
+                    : "kept in memory (same chunk object)"));
+                check(PlacedBlocks.isPlaced(level, placedInPit), "the placement record survived the chunk being unloaded and loaded");
                 phase = 4;
                 phaseStart = now;
             }
