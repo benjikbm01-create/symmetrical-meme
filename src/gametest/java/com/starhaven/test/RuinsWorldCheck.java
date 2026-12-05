@@ -49,8 +49,9 @@ import java.util.TreeMap;
  *       placing ruins, the share of planned blocks found in the world as planned, the entrance open to the sky
  *       (surface and buried ruins), water in sunken ones, wards found through the real structure references, every
  *       mechanism and guardian core configured;</li>
- *   <li><b>MSPT</b> — a survivor walks across new land on two worlds for a while with the server ticking normally;
- *       the average tick time is recorded (compare with {@code -PruinsOff}, the same seed without ruins).</li>
+ *   <li><b>MSPT</b> — a spectator flies 24 blocks a second across new land on two worlds (2400 ticks each) with the
+ *       server ticking normally; tick times are recorded. Compare {@code -PwalkOnly} (ruins on, no census before the
+ *       walk) with {@code -PruinsOff} (the same seed without ruins).</li>
  * </ol>
  * Writes ruins-report.txt (and ruins-positions.txt for the client screenshots), then stops; exit code 0 only if every
  * check passed.
@@ -64,6 +65,10 @@ public final class RuinsWorldCheck implements ModInitializer {
     private final List<String> positions = new ArrayList<>();
     private boolean ok = true;
     private final boolean off = "off".equals(System.getProperty("starhaven.ruins"));
+    // -Dstarhaven.ruinswalkonly: skip the census (ruins still on) so the walk compares fairly with a ruins-off run
+    private final boolean walkOnly = Boolean.getBoolean("starhaven.ruinswalkonly");
+    private final List<Long> tickList = new ArrayList<>();
+    private long placeNanos0, placeBlocks0;
     // the walk phase
     private int phase, walkTicks;
     private ServerPlayer walker;
@@ -87,10 +92,10 @@ public final class RuinsWorldCheck implements ModInitializer {
 
     private void run(MinecraftServer server) {
         long t0 = System.currentTimeMillis();
-        report.add("Stage 7E ruins check, ruins " + (off ? "OFF (-Dstarhaven.ruins=off)" : "ON") + ", census radius " + RADIUS
+        report.add("Stage 7E ruins check, ruins " + (off ? "OFF (-Dstarhaven.ruins=off)" : walkOnly ? "ON, walk only (no census)" : "ON") + ", census radius " + RADIUS
             + " blocks round (" + CENTRE + ", " + CENTRE + ") in every world with ruins");
         try {
-            if (!off) {
+            if (!off && !walkOnly) {
                 Map<String, List<Holder.Reference<StructureSet>>> byWorld = new TreeMap<>();
                 var sets = server.registryAccess().registryOrThrow(Registries.STRUCTURE_SET);
                 for (var ref : sets.holders().toList()) {
@@ -269,26 +274,38 @@ public final class RuinsWorldCheck implements ModInitializer {
             walker.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             phase = 2;
             walkTicks = 0;
+            placeNanos0 = com.starhaven.ancient.ruin.RuinPiece.NANOS.get();
+            placeBlocks0 = com.starhaven.ancient.ruin.RuinPiece.BLOCKS.get();
             return;
         }
-        int perWorld = 1200;
+        int perWorld = 2400;
         int w = walkTicks / perWorld;
         if (w >= walkWorlds.size()) {
             report.add(String.format("walk: %d ticks over new land (%s), average tick %.2f ms", tickSamples, walkWorlds, tickNanos / 1e6 / Math.max(1, tickSamples)));
+            List<Long> sorted = new ArrayList<>(tickList);
+            java.util.Collections.sort(sorted);
+            if (!sorted.isEmpty())
+                report.add(String.format("walk: median tick %.2f ms, 95th percentile %.2f ms, worst %.2f ms; ticks over 50 ms: %d",
+                    sorted.get(sorted.size() / 2) / 1e6, sorted.get((int) (sorted.size() * 0.95)) / 1e6, sorted.get(sorted.size() - 1) / 1e6,
+                    sorted.stream().filter(t -> t > 50_000_000L).count()));
+            report.add(String.format("walk: ruin pieces placed %d blocks in %.1f ms of worldgen-thread time",
+                com.starhaven.ancient.ruin.RuinPiece.BLOCKS.get() - placeBlocks0, (com.starhaven.ancient.ruin.RuinPiece.NANOS.get() - placeNanos0) / 1e6));
             finish(server);
             phase = 0;
             return;
         }
         ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, Starhaven.id(walkWorlds.get(w))));
         int k = walkTicks % perWorld;
-        // 8 blocks a second across land never visited (south of the census square)
-        double x = CENTRE + 0.5, z = CENTRE + RADIUS + 300 + k * 0.4;
+        // 24 blocks a second (fast flight) across land never visited (south of the census square): ~2.9 km per world
+        double x = CENTRE + 0.5, z = CENTRE + RADIUS + 300 + k * 1.2;
         if (k % 20 == 0) {
             AncientGameTests.keepAlive(walker);
             walker.teleportTo(level, x, 140, z, 0, 0);
         }
         if (k > 100) {
-            tickNanos += server.getTickTimesNanos()[server.getTickCount() % server.getTickTimesNanos().length];
+            long t = server.getTickTimesNanos()[server.getTickCount() % server.getTickTimesNanos().length];
+            tickNanos += t;
+            tickList.add(t);
             tickSamples++;
         }
         walkTicks++;

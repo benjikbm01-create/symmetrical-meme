@@ -177,6 +177,7 @@ loom {
             vmArg '-Dstarhaven.ruinstats=true'
             vmArg '-Xmx1600M'
             if (project.hasProperty('ruinsOff')) vmArg '-Dstarhaven.ruins=off'
+            if (project.hasProperty('walkOnly')) vmArg '-Dstarhaven.ruinswalkonly=true'
             if (project.hasProperty('ruinsRadius')) vmArg "-Dstarhaven.ruinsradius=${project.property('ruinsRadius')}"
             runDir 'build/ruinscheck'
             source sourceSets.gametest
