@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "starhaven:block/glowwood_sapling"
+    },
+    "stage=1": {
+      "model": "starhaven:block/glowwood_sapling"
+    }
+  }
+}

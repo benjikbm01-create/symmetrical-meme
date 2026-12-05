@@ -128,7 +128,7 @@ public final class HalcyonFeatures {
      * whose stem forks into one or two side branches with their own smaller caps. Caps are lobed domes, not flat discs,
      * with an irregular drooping rim; no two trees share a height, lean or outline. Only new chunks get the new shape.
      */
-    static void parasolTree(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
+    public static void parasolTree(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
         double age = r.nextDouble();
         int h, rad;
         if (age < 0.25) { h = 3 + r.nextInt(3); rad = 1 + r.nextInt(2); }

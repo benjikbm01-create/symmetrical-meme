@@ -36,6 +36,7 @@
       "com.starhaven.test.VehicleSeatGameTests",
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
+      "com.starhaven.test.WildlifeGameTests",
       "com.starhaven.test.AutomationGameTests"
     ],
     "main": [
@@ -71,6 +72,7 @@
       "com.starhaven.test.EquipmentShots",
       "com.starhaven.test.GuiShots",
       "com.starhaven.test.GeologyShots",
+      "com.starhaven.test.WildlifeShots",
       "com.starhaven.test.AutomationShots"
     ]
   },
