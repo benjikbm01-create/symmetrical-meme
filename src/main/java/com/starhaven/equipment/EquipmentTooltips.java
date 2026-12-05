@@ -17,25 +17,33 @@ public final class EquipmentTooltips {
 
     private EquipmentTooltips() {}
 
+    /** One tooltip entry; a long one continues on a second line ({@code <key>.2}) so it never runs off the screen. */
+    private static void line(List<Component> tooltip, String key, ChatFormatting style) {
+        tooltip.add(Component.translatable(key).withStyle(style));
+        if (net.minecraft.locale.Language.getInstance().has(key + ".2")) {
+            tooltip.add(Component.translatable(key + ".2").withStyle(style));
+        }
+    }
+
     public static void tool(FamilyItem item, List<Component> tooltip) {
-        tooltip.add(Component.translatable("tooltip.starhaven.equipment." + item.family().id()).withStyle(ChatFormatting.GRAY));
+        line(tooltip, "tooltip.starhaven.equipment." + item.family().id(), ChatFormatting.GRAY);
         for (FamilyItem.Ability a : item.abilities()) {
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment.ability." + a.name().toLowerCase()).withStyle(ChatFormatting.AQUA));
+            line(tooltip, "tooltip.starhaven.equipment.ability." + a.name().toLowerCase(), ChatFormatting.AQUA);
         }
     }
 
     public static void armor(FamilyItem item, ArmorItem.Type type, ItemStack stack, List<Component> tooltip) {
         Family f = item.family();
-        tooltip.add(Component.translatable("tooltip.starhaven.equipment." + f.id()).withStyle(ChatFormatting.GRAY));
+        line(tooltip, "tooltip.starhaven.equipment." + f.id(), ChatFormatting.GRAY);
         for (FamilyItem.Ability a : item.abilities()) {
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment.ability." + a.name().toLowerCase()).withStyle(ChatFormatting.AQUA));
+            line(tooltip, "tooltip.starhaven.equipment.ability." + a.name().toLowerCase(), ChatFormatting.AQUA);
         }
         if (f.hasFullSet()) {
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment." + f.id() + ".piece").withStyle(ChatFormatting.AQUA));
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment." + f.id() + ".set").withStyle(ChatFormatting.DARK_AQUA));
+            line(tooltip, "tooltip.starhaven.equipment." + f.id() + ".piece", ChatFormatting.AQUA);
+            line(tooltip, "tooltip.starhaven.equipment." + f.id() + ".set", ChatFormatting.DARK_AQUA);
         }
         if (SuitSeal.sealed(stack)) {
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment.sealed").withStyle(ChatFormatting.GREEN));
+            line(tooltip, "tooltip.starhaven.equipment.sealed", ChatFormatting.GREEN);
             if (type == ArmorItem.Type.CHESTPLATE) {
                 var modules = Suits.modules(stack);
                 tooltip.add(Component.translatable("tooltip.starhaven.suit_modules", modules.size(), Suits.SLOTS).withStyle(ChatFormatting.AQUA));
@@ -44,7 +52,7 @@ public final class EquipmentTooltips {
                 }
             }
         } else {
-            tooltip.add(Component.translatable("tooltip.starhaven.equipment.unsealed").withStyle(ChatFormatting.GOLD));
+            line(tooltip, "tooltip.starhaven.equipment.unsealed", ChatFormatting.GOLD);
         }
     }
 }

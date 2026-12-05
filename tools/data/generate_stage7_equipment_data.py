@@ -85,32 +85,32 @@ def display(fam, piece):
 TOOLTIPS = {
     # purpose and where the family belongs
     'titanium': 'Light lunar titanium, easy to enchant: an explorer\'s kit for any world.',
-    'infernite': 'Forged from Infernum\'s infernite for lava caves and volcanic worlds. Does not burn in lava.',
+    'infernite': ('Forged from Infernum\'s infernite for lava caves and volcanic worlds.', 'Does not burn in lava.'),
     'ferrite': 'Heavy Ferrus ferrite for big digs and long shifts underground.',
-    'abyssal': 'Grown from Neridia\'s abyssal nodules for oceans and flooded caves. You still cannot breathe under water.',
-    'cryo': 'Cut from Glacius\' cryo crystals for frozen worlds and icy caves. Powder snow cannot freeze you.',
+    'abyssal': ('Grown from Neridia\'s abyssal nodules for oceans and flooded caves.', 'You still cannot breathe under water.'),
+    'cryo': ('Cut from Glacius\' cryo crystals for frozen worlds and icy caves.', 'Powder snow cannot freeze you.'),
     'verdant': 'Vitalis-grown bio-composite from Aurora, for fields and gardens.',
     # tool and boot abilities
-    'ability.auto_smelt': 'Mined drops come out smelted (after Fortune, one for one). Never with Silk Touch; sneak to keep them raw.',
-    'ability.excavate': 'Digs a 3×3 face at a slower pace (blocks no harder than the one you mine). Sneak to mine one block at full speed.',
+    'ability.auto_smelt': ('Mined drops come out smelted (after Fortune, one for one).', 'Never with Silk Touch; sneak to keep them raw.'),
+    'ability.excavate': ('Digs a 3×3 face at a slower pace (nothing harder than the block you mine).', 'Sneak to mine a single block at full speed.'),
     'ability.water_mining': 'Mines as fast under water, swimming or floating as on dry ground.',
-    'ability.frostbite': 'Hits slow the target for 2 s and bite harder into heat-born (fire-immune) creatures.',
-    'ability.harvest': 'Use on a ripe crop: harvest it and replant it from its own seeds. Tills 3×3 (sneak for one block).',
+    'ability.frostbite': ('Hits slow the target for 2 s', 'and bite harder into heat-born (fire-immune) creatures.'),
+    'ability.harvest': ('Use on a ripe crop: harvest it and replant it from its own seeds.', 'Tills 3×3 (sneak for one block).'),
     'ability.garden_step': 'Never tramples farmland; berry bushes neither scratch nor slow you.',
     # armour per piece and full set
     'titanium.piece': 'Each piece: softer landings (protection against falls).',
     'titanium.set': 'Full set: 5% faster on foot.',
     'infernite.piece': 'Each piece: protection against fire and lava, shorter burning; 2% slower.',
     'infernite.set': 'Full set: burning ends much sooner.',
-    'ferrite.piece': 'Each piece: protection against blasts, falling blocks and dripstone, steadier in blasts; 2% slower.',
+    'ferrite.piece': ('Each piece: protection against blasts, falling blocks and dripstone,', 'steadier in blasts; 2% slower.'),
     'ferrite.set': 'Full set: much harder to knock back.',
     'abyssal.piece': 'Each piece: faster swimming and wading.',
     'abyssal.set': 'Full set: any tool mines under water at full speed.',
     'cryo.piece': 'Each piece: protection against freezing.',
     'cryo.set': 'Full set: melee attackers are slowed.',
     # vacuum
-    'sealed': 'Suit-sealed: counts as your spacesuit piece in vacuum. Oxygen still comes only from the suit\'s supply and your tanks.',
-    'unsealed': 'Breathable air only: not sealed against vacuum. Seal it with the matching spacesuit piece and a Suit Seal Kit at a Smithing Table.',
+    'sealed': ('Suit-sealed: counts as your spacesuit piece in vacuum.', 'Air still comes only from the suit\'s supply and your tanks.'),
+    'unsealed': ('Breathable air only: not sealed against vacuum.', 'Seal it at a Smithing Table: Suit Seal Kit + the matching spacesuit piece.'),
 }
 
 LANG_KEYS = {
@@ -201,7 +201,12 @@ def lang():
     for fam, p, iid in items():
         LANG_KEYS[f'item.starhaven.{iid}'] = display(fam, p)
     for k, v in TOOLTIPS.items():
-        LANG_KEYS[f'tooltip.starhaven.equipment.{k}'] = v
+        # a long entry is two lines (<key> and <key>.2) so no tooltip runs off a 640-wide GUI
+        first, second = (v, None) if isinstance(v, str) else v
+        LANG_KEYS[f'tooltip.starhaven.equipment.{k}'] = first
+        if second:
+            LANG_KEYS[f'tooltip.starhaven.equipment.{k}.2'] = second
+        assert len(first) <= 80 and (second is None or len(second) <= 80), k
     data.update(LANG_KEYS)
     with open(HANDBOOK, encoding='utf-8') as f:
         book = json.load(f)
