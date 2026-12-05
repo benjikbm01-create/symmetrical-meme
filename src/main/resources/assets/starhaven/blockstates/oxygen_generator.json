@@ -1,36 +1,719 @@
 {
-  "variants": {
-    "facing=north,lit=false": {
-      "model": "starhaven:block/oxygen_generator",
-      "y": 0
-    },
-    "facing=north,lit=true": {
-      "model": "starhaven:block/oxygen_generator_on",
-      "y": 0
-    },
-    "facing=east,lit=false": {
-      "model": "starhaven:block/oxygen_generator",
-      "y": 90
-    },
-    "facing=east,lit=true": {
-      "model": "starhaven:block/oxygen_generator_on",
-      "y": 90
-    },
-    "facing=south,lit=false": {
-      "model": "starhaven:block/oxygen_generator",
-      "y": 180
-    },
-    "facing=south,lit=true": {
-      "model": "starhaven:block/oxygen_generator_on",
-      "y": 180
-    },
-    "facing=west,lit=false": {
-      "model": "starhaven:block/oxygen_generator",
-      "y": 270
-    },
-    "facing=west,lit=true": {
-      "model": "starhaven:block/oxygen_generator_on",
-      "y": 270
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/body"
+   },
+   "when": {
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/lit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_lit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "true",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_lit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "true",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_lit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "true",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_lit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "true",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/unlit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_unlit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "false",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_unlit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "false",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_unlit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "false",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_unlit"
+   },
+   "when": {
+    "facing": "north",
+    "lit": "false",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1"
+   },
+   "when": {
+    "facing": "north",
+    "water": "1",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1_lit"
+   },
+   "when": {
+    "facing": "north",
+    "water": "1",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2"
+   },
+   "when": {
+    "facing": "north",
+    "water": "2",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2_lit"
+   },
+   "when": {
+    "facing": "north",
+    "water": "2",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3"
+   },
+   "when": {
+    "facing": "north",
+    "water": "3",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3_lit"
+   },
+   "when": {
+    "facing": "north",
+    "water": "3",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/body",
+    "y": 90
+   },
+   "when": {
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "true",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "true",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "true",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "true",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "false",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "false",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "false",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "lit": "false",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "1",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "1",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "2",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "2",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "3",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "water": "3",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/body",
+    "y": 180
+   },
+   "when": {
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "true",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "true",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "true",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "true",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "false",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "false",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "false",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "lit": "false",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "1",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "1",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "2",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "2",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "3",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "water": "3",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/body",
+    "y": 270
+   },
+   "when": {
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "true",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "true",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "true",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "true",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_0_unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "false",
+    "oxygen": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_1_unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "false",
+    "oxygen": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_2_unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "false",
+    "oxygen": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/oxygen_3_unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "lit": "false",
+    "oxygen": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "1",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_1_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "1",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "2",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_2_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "2",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "3",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_generator/water_3_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "water": "3",
+    "lit": "true"
+   }
   }
+ ]
 }

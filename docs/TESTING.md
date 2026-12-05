@@ -1,5 +1,85 @@
 # Testing
 
+## Stage 7B machine model pilot (workstream checkpoint, not a release) — 2026-12-04, this sandbox (4 cores, 15 GB shared with four other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Five representative machines rebuilt as real models (`tools/art/generate_machine_models.py`, rules in
+`STAGE7_ART_DIRECTION.md`): Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2 multi-block), Wind Turbine
+(1 × 3 × 1 multi-block), Fabricator. Evidence kept apart as usual: **automated** (GameTests), **real production
+runs** (release-built JAR on a plain Fabric dedicated server; production client with Sodium + Iris + shaders driven by
+xdotool), **real-client screenshots** (dev client under Xvfb, `runMachinePilotShots`). Nobody played.
+
+### GameTests — `./gradlew runGametest`
+**198/198** (190 before + 8 new in `MachineModelGameTests`) three times during the round; after merging the branch at
+65755e1 (7A core + vehicles): **205/205**. The new tests:
+- `shapedMachinesHaveShapesPerFacing` — every pilot block has a non-empty shape inside its cube for each facing, does
+  not occlude neighbours, a lopsided shape turns with the block, every multi-block cell and compact form has a shape.
+- `fusionReactorNeedsItsFullFootprint` — a real item placement (fake survival player) fails with one cell blocked
+  (nothing placed), succeeds when free: controller assembled, 7 parts with the right index and facing, extends right
+  and back.
+- `windTurbineNeedsItsColumnAndBladeSweep` — blocked blade sweep → not placed; free → foundation + mast + nacelle.
+- `breakingAnyPartDropsTheMachineOnce` — a survival player with a pickaxe breaks the top back part: all 8 cells empty,
+  **exactly 1** reactor item and its **3** pellets dropped; breaking the controller: 1 drop; removal without breaking
+  (`removeBlock` on a part, as a command/explosion/mod would): 1 drop; creative: no drop.
+- `oldSingleBlockMachinesMigrateSafely` — Stage 6 reactor data (5 pellets, 123,456 E charge, counters) loaded into
+  compact controllers: with free air → assembled, 7 parts; with a wall behind → kept compact, nothing placed; contents
+  and counters identical, the marker saved; turbines likewise (open → assembled, roofed → compact); a code-placed
+  controller is never migrated.
+- `indicatorsFollowRealContents` — Battery Bank charge 4 / 2 / 0 segments as stored energy is set full / half / empty;
+  the Oxygen Generator's water level follows the water it really took from a bucket; its buffer bars stay dark without
+  power; the Fabricator works after a craft and parks after 60 ticks.
+- `assembledReactorCoolsOnItsSidesAndPowersThroughParts` — ice against two sides of the 2 × 2 × 2 (touching part cells
+  only) → coolant 2, running; a Battery Bank touching only a part is charged (power flows through parts); lit; the
+  synced load step > 0.
+- `turbineSpinsOnlyWithClearBlades` — in the open the turbine produces and its rotor step > 0; a block in the sweep →
+  `wind_blocked`, output 0, rotor step 0, still assembled.
+
+### Migration on copies of Stage 6 worlds — production dedicated server (built JAR + Fabric API, `nogui`)
+Script: copy the world, start the server, `forceload` the chunk of every old machine (positions from
+`tools/check/machine_census.py`), let them tick 25 s, `save-all flush`, stop, census again; then a second boot.
+| World (a copy) | Machines written by Stage 6 | Result |
+|---|---|---|
+| main checkout `build/gametest/world` (history 0.3.5 … 0.6.0) | 27 Wind Turbines | 27 kept compact (each had a block in its column or sweep), 0 placed parts, 27/27 data identical + marker |
+| a Stage 6 workstream's `build/gametest/world` (history 0.6.0) | 75 Fusion Reactors, 15 Wind Turbines | 15 reactors assembled (7 parts each), 60 kept compact, 15 turbines compact; 90/90 contents identical (items, Charge, Produced, PelletsUsed, On, Surge) + marker |
+- Every decision logged once as `[migrate] fusion_reactor at x, y, z: assembled …` / `kept as the compact … (BLOCKED_BY_BLOCK at …)`.
+- Repeated after the merge with the merged JAR on a fresh copy of the second world: identical counts (15 / 60 / 15).
+- Second boot of the migrated copy: **0** `[migrate]` lines for machines (one-time), 0 errors.
+- Not tested: a migration on a real player's survival base (only test worlds have Stage 6 reactors/turbines).
+
+### Real client — `runMachinePilotShots` (dev client, 1280 × 720, GUI hidden, `-Xmx1600m`)
+A showroom built at y 200 in a copy of the `compat` world: a daylight deck (each machine off and running) and a sealed
+black room (running, no light but their own). Running is real: a charged bank powering the Oxygen Generator with a
+water bucket in its slot; pellets, blue ice on two sides and empty banks for the Fusion Reactor (banks emptied before
+each shot so it keeps running); open-sky Overworld wind for the turbine (the "off" one is under a concrete roof:
+sheltered, no wind); a craft started at the Fabricator before each shot. Final set: **49 shots** on a fresh copy — for each machine front off, front/left/back/side running (close), 6–7 blocks
+away, dark room close and far; the rotor close up twice a quarter second apart (running: turned; sheltered: identical);
+the Fabricator twice while working; compact forms; the turbines at night; the item icons. In
+`docs/screenshots/stage7_models_pilot/` (+ `contact_sheet.jpg`).
+- Checked and fixed during the round (four iterations): the first harness run built the showroom on the Moon (the save's
+  player dimension; fixed: always the Overworld); emissive faces were dull because the render-hint wrapper asked for a
+  renderer before Indigo registered (fixed: asked when models bake); the reactor's plasma was hidden by the torus
+  (torus lowered, vessel widened) and then washed out white (sheath drawn additively in dark violet); the Battery Bank
+  read as a dark box (white top ring, narrower gauge slots); a glass roof did not shelter the "off" turbine (glass lets
+  the sky through; now concrete — the `_off_rotor` / `_off_rotor_later` pair is identical, the running pair differs).
+- Emissives: lit gauges, displays, lamps and plasma are full-bright in the sealed room; unlit ones dark.
+- Item icons: `items_inventory` (GUI scale 4).
+
+### Production client with Sodium 0.8.13 + Iris 1.8.14-beta.1 + Starhaven Shaders 0.6.0 (`prodClientShaders`)
+The showroom world, chat commands typed with xdotool: `Using shaderpack: StarhavenShaders-0.6.0-stage6.zip`,
+`render hints on (Fabric Rendering API)` (Sodium's implementation), 0 shader errors, 0 model or texture errors; the
+deck by day (shadows on the machines), the turbines at night, the dark room. The only ERROR lines: the offline auth
+key fetch, no sound device, and vanilla's "no data fixer" notices for mod entities.
+
+### What each pilot model has, and an honest critique
+| Machine | Geometry and state | Critique |
+|---|---|---|
+| Battery Bank | rubber feet, graphite plinth with labels, 4 graphite posts and a white top ring, louvred side covers, 4 bevel-rounded cells with collars and copper terminals, copper bus bar, rubber cable loom with orange ties, back junction box; per-cell 4-segment gauges and a status lamp follow `charge` 0-4 (stored energy) | reads as a cell rack; the cells are still a little grey in shade and the side vents are plain |
+| Oxygen Generator | plinth, back cabinet with louvres, control cabinet (display, 4 px pressure dial, toggle), glass electrolysis cell with tie rods, steel and copper electrodes, gas take-off, water inlet with band, O₂ outlet with handwheel, lamps; water level 0-3 (bubbling animated strip while running) and O₂ buffer bars 0-3 follow its real contents | the strongest of the five; the dial is too small to read as a dial |
+| Fusion Reactor 2×2×2 | tread deck, octagonal torus of 8 enamel magnet casings with copper windings, wide glass vessel with tie rods, plasma column (animated, emissive) or dark electrode, corner coolant risers with water bands feeding the torus, hazard-striped crown, fuel hopper, tilted control desk with display and lamps; BER plasma sheath pulsing with the real load step | reads as a reactor; the off/on difference is clear; the inside is busy from some angles and the compact (old-save) form is a half-scale copy with doubled texel density |
+| Wind Turbine 1×3×1 | foundation with inverter cabinet (door, handle, vents, display), cable gland, flange, tapered mast with warning band, back ladder, yaw bearing, nacelle with grilles, tail vane, always-on aviation lamp, anemometer; BER rotor (hub + 3 pitched blades) whose speed follows the synced output and coasts down | good silhouette; the compact form is a third-scale miniature; blades are thick at this scale |
+| Fabricator | toe kick, cabinet with drawers and pulls, control screen in a bezel, e-stop, worktop, heated print bed, 4 posts and rails, cable carrier, back service hatch and gland; parked gantry baked when idle, BER gantry + head with lit nozzle and sparks for 3 s after each craft | reads as a 3-D printer bench; the working screen content is minimal |
+
+Not tested: a real GPU, Distant Horizons, Complementary, any other shader pack, multiplayer with two clients watching
+the same rotor (the spin step is a block-entity update; a single integrated server was used).
+
 ## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
 Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
 the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.

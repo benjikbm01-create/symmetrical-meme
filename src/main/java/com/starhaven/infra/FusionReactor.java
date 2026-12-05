@@ -48,6 +48,9 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
     private boolean on = true;
     private int coolant = -1;
     private String status = "standby";
+    /** Stage 7: output step 0-8 shown by the core's pulse (synced to clients). */
+    private int load;
+    private final com.starhaven.machine.FormKeeper form = new com.starhaven.machine.FormKeeper();
 
     public FusionReactor(BlockPos pos, BlockState state) {
         super(InfraBlocks.FUSION_REACTOR_BE, pos, state);
@@ -64,11 +67,37 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
 
     /** Faces against water (any water) or a coolant block (ice of every world, glacial and deep ice, ...). */
     public static int coolantFaces(Level level, BlockPos pos) {
+        BlockState self = level.getBlockState(pos);
+        if (com.starhaven.block.MultiblockMachineBlock.assembled(self)) {
+            return coolantSides(level, com.starhaven.block.MachineForms.FUSION.worldCells(pos, self.getValue(com.starhaven.block.MachineBlock.FACING)));
+        }
         int n = 0;
         for (Direction d : Direction.values()) {
-            BlockPos p = pos.relative(d);
-            BlockState s = level.getBlockState(p);
-            if (s.is(InfraContent.FUSION_COOLANT) || s.getFluidState().is(FluidTags.WATER)) n++;
+            if (isCoolant(level.getBlockState(pos.relative(d)))) n++;
+        }
+        return n;
+    }
+
+    private static boolean isCoolant(BlockState s) {
+        return s.is(InfraContent.FUSION_COOLANT) || s.getFluidState().is(FluidTags.WATER);
+    }
+
+    /**
+     * Stage 7, the assembled 2 x 2 x 2 reactor: a side (one of six) counts when any block touching that side of the
+     * machine is coolant — the same rule as the single block's faces, applied to the whole machine. Assembling an old
+     * reactor only ever takes free air, so a coolant block touching it before still touches the same side after.
+     */
+    static int coolantSides(Level level, BlockPos[] cells) {
+        int n = 0;
+        for (Direction d : Direction.values()) {
+            boolean found = false;
+            for (int i = 0; i < cells.length && !found; i++) {
+                BlockPos p = cells[i].relative(d);
+                boolean inside = false;
+                for (BlockPos c : cells) if (c.equals(p)) { inside = true; break; }
+                if (!inside && isCoolant(level.getBlockState(p))) found = true;
+            }
+            if (found) n++;
         }
         return n;
     }
@@ -124,7 +153,16 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
             planned = Math.max(0, Math.min(MAX_OUTPUT, demand));
             status = planned > 0 || lastOutput > 0 ? "running" : "standby";
         }
-        if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(status.equals("running"));
+        if ((level.getGameTime() + pos.asLong()) % 10 == 0) {
+            setLit(status.equals("running"));
+            // Stage 7: the core's pulse follows the real output (0-8), sent to watching clients only when it changes
+            int load = status.equals("running") ? (int) Math.min(8, Math.max(1, (lastOutput * 8 + MAX_OUTPUT - 1) / MAX_OUTPUT)) : 0;
+            if (load != this.load) {
+                this.load = load;
+                level.sendBlockUpdated(pos, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+            }
+        }
+        form.tick(level, pos, state, this::setChanged);
         if (status.equals("running") && (level.getGameTime() + pos.asLong()) % 100 == 0) {
             ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.5f, 0.55f);
             for (ServerPlayer p : Capstones.near(level, pos, 16)) Milestones.award(p, "fusion_power");
@@ -225,6 +263,25 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
         tag.putBoolean("On", on);
         tag.putLong("Produced", produced);
         tag.putInt("PelletsUsed", pelletsUsed);
+        form.save(tag);
+    }
+
+    /** Stage 7: what clients need to draw the core (its load), nothing else. */
+    public int load() { return load; }
+
+    public com.starhaven.machine.FormKeeper form() { return form; }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("Load", load);
+        form.save(tag);
+        return tag;
     }
 
     @Override
@@ -236,5 +293,7 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
         on = !tag.contains("On") || tag.getBoolean("On");
         produced = tag.getLong("Produced");
         pelletsUsed = tag.getInt("PelletsUsed");
+        load = tag.getInt("Load");
+        form.load(tag);
     }
 }

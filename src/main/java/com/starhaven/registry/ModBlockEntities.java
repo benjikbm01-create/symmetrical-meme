@@ -91,6 +91,10 @@ public final class ModBlockEntities {
     public static final BlockEntityType<com.starhaven.destination.MethaneHarvesterBlockEntity> METHANE_HARVESTER = type("methane_harvester",
         com.starhaven.destination.MethaneHarvesterBlockEntity::new, ModBlocks.METHANE_HARVESTER);
 
+    /** Stage 7: only so the client can draw the Fabricator's moving gantry (stores nothing). */
+    public static final BlockEntityType<com.starhaven.fabricator.FabricatorBlockEntity> FABRICATOR = type("fabricator",
+        com.starhaven.fabricator.FabricatorBlockEntity::new, ModBlocks.FABRICATOR);
+
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity> BlockEntityType<T> type(String name,
             BlockEntityType.BlockEntitySupplier<T> factory, net.minecraft.world.level.block.Block block) {
         return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Starhaven.id(name), BlockEntityType.Builder.of(factory, block).build(null));
