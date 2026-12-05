@@ -34,11 +34,10 @@ public final class RoomPurposes {
         RESEARCH,
         /** A Fabricator or Auto-Fabricator with storage for its parts. */
         WORKSHOP,
-        /** Four or more storage blocks. */
-        STORAGE,
         /** Four or more Hydroponic Trays (or farmland). */
         GREENHOUSE,
-        /** Glass in at least a quarter of the walls (12 blocks at least), or a prefab Observation module. */
+        /** Glass in at least a quarter of the walls (12 blocks at least), or a prefab Observation module: a Telescope
+         *  inside observes through the windows, roof or not. */
         OBSERVATION;
 
         public String key() {
@@ -50,7 +49,7 @@ public final class RoomPurposes {
         RESEARCH_CORE = tag("room/research_core"), RESEARCH_AID = tag("room/research_aid"), WORKSHOP_CORE = tag("room/workshop_core"),
         GROWING = tag("room/growing"), WINDOW = tag("room/window");
 
-    public static final int STORAGE_MIN = 4, GREENHOUSE_MIN = 4, WINDOW_MIN = 12;
+    public static final int GREENHOUSE_MIN = 4, WINDOW_MIN = 12;
     /** How long a survey of a room stays good (ticks): rooms change rarely and every lookup is cheap afterwards. */
     public static final int CACHE_TICKS = 200;
 
@@ -126,7 +125,6 @@ public final class RoomPurposes {
             if (rest > 0 && seats > 0 && storage > 0) out.add(Purpose.LIVING);
             if (core > 0 && aid > 0) out.add(Purpose.RESEARCH);
             if (work > 0 && storage > 0) out.add(Purpose.WORKSHOP);
-            if (storage >= STORAGE_MIN) out.add(Purpose.STORAGE);
             if (grow >= GREENHOUSE_MIN) out.add(Purpose.GREENHOUSE);
             if (m.type == ModuleType.OBSERVATION || windows >= WINDOW_MIN && windows * 4 >= walls) out.add(Purpose.OBSERVATION);
         }

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:hydroponic_tray",
+    "minecraft:farmland"
+  ]
+}

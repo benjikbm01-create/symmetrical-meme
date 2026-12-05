@@ -83,6 +83,11 @@ public final class Rooms {
         joinNeighbours(level, manager, m, r);
         manager.setDirty();
         if (created) Starhaven.LOG.info("[room] room {} sealed at {}: {} blocks of air", m.id, controller, m.room.volume());
+        if (m.room.sealed && !wasSealed) {
+            for (var p : level.players()) {
+                if (p.blockPosition().closerThan(controller, 24)) com.starhaven.advancement.Milestones.award(p, "hand_built_room");
+            }
+        }
         else if (!wasSealed && m.room.sealed) Starhaven.LOG.info("[room] room {} at {} closed again ({} blocks)", m.id, controller, m.room.volume());
         return new Check(m.room.sealed ? RoomScan.Kind.SEALED : RoomScan.Kind.OPEN, m.id, m.room.volume(), null, List.of());
     }

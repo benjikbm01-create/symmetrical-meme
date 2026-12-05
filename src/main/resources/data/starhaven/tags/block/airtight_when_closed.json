@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:airlock_hatch",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor"
+  ]
+}

@@ -171,7 +171,6 @@ public final class HabitatPanels {
                         Math.min(1, survey.researchAid()), 0);
                     case WORKSHOP -> Component.translatable("screen.starhaven.habitat.need.workshop", Math.min(1, survey.workshopCore()),
                         Math.min(1, survey.storage()), 0);
-                    case STORAGE -> Component.translatable("screen.starhaven.habitat.need.storage", Math.min(RoomPurposes.STORAGE_MIN, survey.storage()), 0, 0);
                     case GREENHOUSE -> Component.translatable("screen.starhaven.habitat.need.greenhouse",
                         Math.min(RoomPurposes.GREENHOUSE_MIN, survey.growing()), 0, 0);
                     case OBSERVATION -> Component.translatable("screen.starhaven.habitat.need.observation", survey.windows(),
