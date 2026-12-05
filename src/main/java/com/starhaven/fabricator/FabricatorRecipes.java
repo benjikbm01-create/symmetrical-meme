@@ -391,5 +391,7 @@ public final class FabricatorRecipes {
         com.starhaven.infra.InfraContent.recipes(ALL);
         // ---- Stage 6H: deep space (com.starhaven.deepspace.DeepSpaceContent) ----
         ALL.addAll(com.starhaven.deepspace.DeepSpaceContent.fabricatorRecipes());
+        // ---- Stage 7C: planetary purposes (com.starhaven.planetary.PlanetaryContent) ----
+        com.starhaven.planetary.PlanetaryContent.recipes(ALL);
     }
 }

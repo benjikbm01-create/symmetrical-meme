@@ -1,0 +1,9 @@
+{
+  "type": "starhaven:orbital_wreck",
+  "config": {
+    "loot_table": "starhaven:chests/orbital_wreck_elysian_orbit",
+    "accent": {
+      "Name": "starhaven:livery_hull"
+    }
+  }
+}

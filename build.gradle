@@ -133,7 +133,31 @@ loom {
             server()
             name 'World ore check (fresh world in build/orecheck)'
             vmArg '-Dstarhaven.orecheck=true'
+            if (project.hasProperty('geologyOff')) vmArg '-Dstarhaven.geology=off'   // Stage 7C A/B: the same seed without the new features
             runDir 'build/orecheck'
+            source sourceSets.gametest
+        }
+        // Stage 7C: the geology features and orbital wrecks generated for real on every world that has them, counted and
+        // timed (fresh world in build/geologycheck; -PgeologyOff generates the same seed without them, for comparison)
+        geologyCheck {
+            server()
+            name 'Geology check (fresh world in build/geologycheck)'
+            vmArg '-Dstarhaven.geologycheck=true'
+            vmArg '-Dstarhaven.geologystats=true'
+            vmArg '-Xmx1300M'
+            if (project.hasProperty('geologyOff')) vmArg '-Dstarhaven.geology=off'
+            runDir 'build/geologycheck'
+            source sourceSets.gametest
+        }
+        // Stage 7C: real client screenshots of the new formations and orbits (marker geology-shots; a copy of
+        // build/geologycheck/world in build/geologyshots/saves/geology, with geology-positions.txt beside the marker)
+        geologyShots {
+            client()
+            name 'Geology client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'geology', '--width', '1280', '--height', '720'
+            runDir 'build/geologyshots'
             source sourceSets.gametest
         }
         // Stage 6E: the Elysian system generated for real and its wildlife spawned naturally (fresh world, port 25720)

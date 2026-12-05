@@ -1,0 +1,30 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:mercury_rock",
+      "starhaven:mercury_regolith",
+      "starhaven:mercury_hollows"
+    ],
+    "lining": {
+      "Name": "starhaven:mercury_hollows"
+    },
+    "crystal": {
+      "Name": "starhaven:impact_glass"
+    },
+    "ore": {
+      "Name": "starhaven:impact_glass"
+    },
+    "fluid": {
+      "Name": "minecraft:air"
+    },
+    "min_radius": 6,
+    "max_radius": 10,
+    "min_y": -10,
+    "max_y": 50,
+    "elongation": 1.3,
+    "skylight": 0.45,
+    "crystal_chance": 0.04,
+    "ore_chance": 0.05
+  }
+}

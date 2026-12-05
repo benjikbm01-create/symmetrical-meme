@@ -211,6 +211,9 @@
     "starhaven:ember_rock",
     "starhaven:nebula_gas_collector",
     "starhaven:horizon_array",
-    "starhaven:arc_conduit"
+    "starhaven:arc_conduit",
+    "starhaven:orbital_collector",
+    "starhaven:sulfur_concrete",
+    "starhaven:plume_crystal_cluster"
   ]
 }
