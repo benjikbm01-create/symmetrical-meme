@@ -20,7 +20,8 @@ public final class AudioSettings {
     /** A volume group, with its key in the properties file and its default. */
     public enum Group {
         MUSIC("audio.music", 1.0f),
-        BREATHING("audio.breathing", 0.8f),
+        /** The suit sealing, refills and the suit's quiet hum (Stage 7: was "breathing & suit", key audio.breathing). */
+        SUIT("audio.suit", 0.8f),
         AMBIENCE("audio.ambience", 1.0f),
         MACHINERY("audio.machinery", 1.0f),
         VEHICLES("audio.vehicles", 1.0f),
@@ -35,6 +36,9 @@ public final class AudioSettings {
             this.def = def;
         }
     }
+
+    /** Keys an older version wrote that mean nothing now; dropped from the file on the next save. */
+    private static final String[] RETIRED_KEYS = {"audio.breathing"};
 
     private static final float[] volume = new float[Group.values().length];
     /** How strongly outside sounds are muffled where there is no air (0 = off, 1 = full). */
@@ -146,6 +150,7 @@ public final class AudioSettings {
     public static synchronized void save() {
         Properties p = read();
         for (Group g : Group.values()) p.setProperty(g.key, fmt(volume[g.ordinal()]));
+        for (String k : RETIRED_KEYS) p.remove(k);
         p.setProperty("audio.vacuum_filter", fmt(vacuumFilter));
         p.setProperty("audio.silence_gaps", Boolean.toString(silenceGaps));
         p.setProperty("audio.music_director", Boolean.toString(musicDirector));

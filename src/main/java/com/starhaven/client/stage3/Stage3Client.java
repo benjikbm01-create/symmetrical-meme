@@ -137,7 +137,7 @@ public final class Stage3Client {
             }
             double speed = new net.minecraft.world.phys.Vec3(rover.getX() - rover.xo, 0, rover.getZ() - rover.zo).length();
             float f = (float) Math.min(1, speed / com.starhaven.vehicle.RoverEntity.TOP_SPEED);
-            volume = Mth.lerp(0.15f, volume, rover.energy() > 0 ? 0.08f + 0.55f * f : 0);
+            volume = Mth.lerp(0.15f, volume, rover.energy() > 0 ? 0.06f + 0.42f * f : 0);   // Stage 7 mix: was 0.08 + 0.55 f
             pitch = Mth.lerp(0.15f, pitch, 0.75f + 0.55f * f);
         }
     }

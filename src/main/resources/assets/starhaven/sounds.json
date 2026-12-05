@@ -378,93 +378,35 @@
   "breath.inhale": {
     "sounds": [
       {
-        "name": "starhaven:sfx/breath/inhale_1"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_2"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_3"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_4"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_5"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_6"
+        "name": "starhaven:sfx/retired/silence"
       }
     ]
   },
   "breath.exhale": {
     "sounds": [
       {
-        "name": "starhaven:sfx/breath/exhale_1"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_2"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_3"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_4"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_5"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_6"
+        "name": "starhaven:sfx/retired/silence"
       }
     ]
   },
   "breath.inhale_heavy": {
     "sounds": [
       {
-        "name": "starhaven:sfx/breath/inhale_heavy_1"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_heavy_2"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_heavy_3"
-      },
-      {
-        "name": "starhaven:sfx/breath/inhale_heavy_4"
+        "name": "starhaven:sfx/retired/silence"
       }
     ]
   },
   "breath.exhale_heavy": {
     "sounds": [
       {
-        "name": "starhaven:sfx/breath/exhale_heavy_1"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_heavy_2"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_heavy_3"
-      },
-      {
-        "name": "starhaven:sfx/breath/exhale_heavy_4"
+        "name": "starhaven:sfx/retired/silence"
       }
     ]
   },
   "breath.gasp": {
-    "subtitle": "subtitles.starhaven.breath.gasp",
     "sounds": [
       {
-        "name": "starhaven:sfx/breath/gasp_1"
-      },
-      {
-        "name": "starhaven:sfx/breath/gasp_2"
-      },
-      {
-        "name": "starhaven:sfx/breath/gasp_3"
-      },
-      {
-        "name": "starhaven:sfx/breath/gasp_4"
+        "name": "starhaven:sfx/retired/silence"
       }
     ]
   },

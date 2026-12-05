@@ -589,7 +589,7 @@ def seat_boxes(s, prefix, seat, floor_y, occ):
 
 
 def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash, windshield_top_z, roof_front,
-                  aft_fairing=None, console=True, door=None, low_console=False):
+                  aft_fairing=None, console=True, door=None, low_console=False, console_box=None):
     """A hollow cockpit the pilot really sits in (shared by every crewed vehicle; see check_cockpit).
 
     Opaque: floor slab, walls below the sill, the lower front wall, a rear bulkhead, the roof, the seat and the
@@ -597,7 +597,8 @@ def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash,
     ``seat`` is the seat surface under the pilot's hips (ship space); the eye ends up EYE_ABOVE_SEAT above it.
     ``door`` = (half width, height) opens a doorway in the rear bulkhead (a cabin behind the cockpit).
     ``low_console`` puts the side console's top two texels over the seat, under the resting hand (the spacecraft,
-    0.5.1); the planetary vehicles keep their 7-texel console."""
+    0.5.1). ``console_box`` = (width, z offset from the seat, length) places a low console beside the hips instead
+    (the planetary vehicles, Stage 7: narrower and further back, so the splayed legs pass in front of it)."""
     H = 'hull'
     f0, f1 = floor
     r0, r1 = roof
@@ -630,7 +631,10 @@ def build_cockpit(s, floor, sill, roof, half, wall, z_front, z_back, seat, dash,
     s.box(H, 'dashboard', (-inner, dyb, dz0), (2 * inner, sill - dyb, dz1 - dz0), 'dash')
     s.box(H, 'dash_screens', (-(inner - 2), 0, -1), (2 * (inner - 2), 5, 1), 'screen', pivot=(0, sill, dz1),
           rot=(35, 0, 0))
-    if console:
+    if console and console_box:
+        cw, cz, cl = console_box
+        s.box(H, 'side_console', (-inner, f1, sz + cz), (cw, sy + 2 - f1, cl), 'console')
+    elif console:
         # side console at the pilot's right hand (starboard = -x): throttle and navigation keys
         s.box(H, 'side_console', (-inner, f1, sz - 7), (4, sy + 2 - f1 if low_console else 7, 9), 'console')
     # windshield: one sloped pane from the front wall to the roof, thin frame posts at its edges

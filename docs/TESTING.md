@@ -1,5 +1,120 @@
 # Testing
 
+## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
+Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
+the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.
+- **Build** `./gradlew build --max-workers=2` ✅ (`starhaven-0.7.0-stage7.jar`, 85.5 MB).
+- **GameTests** `./gradlew runGametest` — final run **192/192** ✅. New: `Stage6AudioGameTests.breathingSoundsRetired`
+  (the five `breath.*` ids registered, defined, pointing only at the silent placeholder, no subtitle, no old take
+  shipped) and `BalanceReport.balanceReport` (writes `build/balance-report.txt`; asserts every place is connected to
+  Earth both ways). Earlier runs of the round: 190/191 (`halcyongametests.aliencropsgrowontraysandsoil`, "age 0, light
+  12": the known-flaky one, ≈ 10 % with 60 random ticks → now 300 ticks), 191/192 (the first `BalanceReport` asserted
+  that every *direct* leg is flyable; Saturn orbit/Titan → Venus are not, by design: the assertion now checks staged
+  connectivity), then 192/192 three times.
+- **Progression** (`ProgressionGameTests`, same runs): 483 Starhaven items, 475 survival items, **0 unobtainable**.
+  `check_ids.py` against `starhaven-0.6.0-stage6.jar` and `0.5.1`: every id still registered. `check_lang.py`: 0 missing.
+- **Audio verify** `generate_audio_stage5.py --verify` → VERIFY OK / STAGE 5 VERIFY OK (the silent placeholder is exempt
+  from the QUIET/LATE-START flags; sounds folder 64.0 MB, 213 events).
+- **Self-tests after the changes** (dedicated dev servers, fresh worlds, ports 25814/25815 to stay clear of the other
+  workstreams): `runSelftest7h` (capstone 5 %, travel 20 %) **16/16** ✅ · `runSelftest8` (Odyssey expedition, two
+  players, build 30 s, travel 20 %) **35/35** ✅ · `runSelftest8b` (after a restart) **4/4** ✅.
+- **Real client: no breathing** (`audio7-walk` marker in `build/clientrun`, a copy of the main checkout's self-test
+  world, `xvfb-run … runClientshots`, `AudioWalk7`, audio log on). Full suit and two tanks on the Moon far from any
+  habitat; 10 s walking (forward key held), 6 s sprinting and jumping, 5 s standing; a rover driven 10 s; a Skylark sat
+  in 10 s; `/playsound starhaven:breath.gasp`, `breath.inhale`, `breath.exhale_heavy` and (control) `oxygen.refill`
+  sent by the server to the player; tanks emptied and the suit set to 65 then 23 O₂; Earth and back. Every Starhaven
+  sound the client tried to start (final run): `oxygen_critical` 9 (+4 vetoed as repeats, by design), `rover.suspension`
+  6, `oxygen.suit_pressurise` 2, `ambient.suit` 2, `ambient.earth` 2, `oxygen_low` 1, `oxygen.tank_depleted` 1,
+  `oxygen.reserve` 1, `oxygen.refill` 1 (the control), `rover.motor` 1, `rover.wheels` 1, `ship.engine_start` 1,
+  `ship.engine_idle` 1, `ship.fuel_warning` 1, `ship.shutdown` 1, `ambient.suit_detail` 1, two music tracks.
+  **`breath.*` started: 0**; the three server-sent `breath.*` were **vetoed** ("breathing sounds were removed"). The
+  settings file that held `audio.breathing=0.80` now holds `audio.suit=0.80` and no `audio.breathing`. Three runs: the
+  first (before the `/playsound` step used the player's position) showed the same with no breath sound; the second was
+  killed by the sandbox (exit 137) after `oxygen_low`; the third is the one counted above. Nothing was heard (no audio
+  device): this proves what the client starts, not what a speaker plays.
+- **Oxygen warnings by time left**: covered by the walk at the plain rate (low at 60, critical at 20); the faster-rate
+  path (heat, cold, storms) was code-reviewed only, not run in a real world.
+- **Mix**: EBU R128 measurements of the files (`tools/audio/mix_review.py`), table in `AUDIO.md`. Not heard.
+- **Not run in 7A**: worldgen/ore/wildlife checks (no worldgen change), production server/client, Sodium/Iris, migration
+  (nothing saved changed meaning: no data version bump).
+
+## Stage 7A vehicles — seats, cameras, exits, collision (workstream 7A-vehicles, checkpoint), 2026-12-04
+This sandbox: 4 cores shared with four other workstreams (load average 6–10 during the runs), Xvfb software rendering,
+no GPU, no audio device. Decision 72 has the reasoning.
+
+### What clipped and why
+- **Planetary drivers** (`generate_vehicle_models.py`, `check_occupants` was report-only since 0.5.1). Before:
+  rover — both hands 0.68 texels into the tilted dash displays, right arm 2.25 into the side console, shins 0.64–0.91
+  into it; exosuit — hands 0.70 into the displays, right arm 2.25 into the console, shins 0.33–1.64 into it; Selkie —
+  right arm 0.69 into the side console, left arm 1.69 into the O2 rack, feet 0.44 into the chin and the dashboard, shins
+  0.50 into the console (and its seat boxes were not marked as the pilot's own, so the legs "crossed" them). Cause: the
+  7-texel consoles stood beside the splayed legs and under the resting hands, the displays leaned within the 7-texel
+  reach of the seated arms, the Selkie's chin ran one texel into the footwell.
+- **Bodies swung after the head** in the rover, exosuit, Selkie and every chair: looking sideways turned the seated
+  body (legs through the dash, the cab walls, the chair's backrest). The spacecraft already held the body (0.5.1).
+- **Drawn motion the rider did not share.** The rover's suspension pitches the cab up to 25° on a step and bobs it;
+  the exosuit's stride sways it 2.5° and lifts it 0.07 blocks; the Skylark/Kestrel pitch 8°/6° on the climb-out. The seat
+  pitched only for the ships, the bodies and eyes never: on a 1-block step the rover driver's eye was up to **9.5 texels**
+  off its place in the cab (measured below), the exosuit's 1.85.
+- **Noses into walls.** Hitboxes are square: the rover's nose is 1.0 block ahead of its 2.6-block box, the Selkie's bubble
+  1.36 ahead of its 2.4-block box. Driving at a wall put the nose a block into it, and the Selkie pilot's eye (1.25
+  forward, 0.05 outside the box) at the wall's face.
+- **Exits** under water had no candidate (no floor), so the fallback put you on top of the hull, even inside an ice lid.
+- **Chairs** seated the hips 3.2 (chair), 2.4 (sofa) and 2.6 (captain's chair) texels inside the cushion.
+
+### Model changes (generators; before → after, `check_occupants` now a hard failure for the vehicles)
+| Vehicle | Change | Nearest surface to the body |
+|---|---|---|
+| Rover | dashboard 1 texel forward; side console low (top 2 over the seat) and 4 behind / 5 ahead of the hips | worst graze 2.25 → 0.0 (legs on the floor, within the 0.25 tolerance) |
+| Exosuit | dashboard 2 forward (depth 3); side console low, 3 wide, beside the hips | 2.25 → 0.0 (right arm along the cab wall, within tolerance) |
+| Selkie | seat boxes are the pilot's own; console and O2 rack low (top 8) and beside the hips; middle of the chin 1 texel shorter over a 1-texel footwell | 1.69 → 0.0 (legs on the floor) |
+Eye clearance unchanged (rover/exosuit 3.1, Selkie 3.9 texels); `check_cockpit` still passes (32 %, 31 %, 70 % of the
+upper sphere). No z-fights. Re-running `generate_ship_textures.py` reproduces every spacecraft output byte for byte (the
+new `console_box` option of `build_cockpit` is only used by the vehicles); re-running `generate_vehicle_models.py`
+reproduces the committed vehicle textures, `VehicleGeometry` and `VehicleSeats` (which now also carries the generated
+hull extents).
+
+### GameTests — `./gradlew runGametest`: **195/195 passed** (190 + 5 new in `VehicleSeatGameTests`, batch `stage7a_vehicles`)
+- `everyDriverSitsAtTheGeneratedSeatFacingForward`: rover, exosuit, Selkie, Skylark, Kestrel, Condor — riding position
+  equals the generated seat (to 1e-4), feet 0.6 below it, the body held to the nose after positioning and after a head
+  turn, and the exit spot free (no block, not the vehicle). Passengers were already covered (`passengersSitInTheirGeneratedSeats`).
+- `seatFollowsTheDrawnBody`: a rover with 20° nose-up suspension puts the seat where the pitched model has it; the bob lifts it.
+- `exitsAreNeverInsideAWall`: a rover in a 4-wide trench; a Selkie near the bottom of a pool with air above (the head
+  comes out in air); the same pool under an ice lid (a free spot in the water, never in the ice).
+- `hullProbeKeepsNosesOutOfWalls`: a 1-block step under the nose and a staircase stay climbable; a 2-high wall is
+  refused (the square hitbox alone never touched it); reversing away is free; the Selkie's bubble at a wall is refused.
+- `chairsSeatYouOnTheCushionFacingForward`: chair, captain's chair, sofa — hips on the cushion top, seat facing the
+  chair, body held forward after a 150° head turn, standing up in front of the chair in free space.
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runVehicleShots` (dev client, `-Xmx1400m`)
+Run dir `build/vehicleshots` with the `vehicle-shots` marker, a copy of the self-test world as `saves/vehicles` (an
+`options.txt` with `onboardAccessibility:false`, or the first-launch accessibility screen blocks quick play). The plan
+(`VehicleShots`) builds a test ground at 7000, 7000 and really drives each vehicle with the movement keys held. 67
+screenshots in `docs/screenshots/stage7_vehicles/` (`v7_*`): outside with a stand-in driver (4 views each), first person
+ahead/HUD/head left/head right/down/behind, third person back/head turned/front, driving over steps (rover: a step and a
+staircase; exosuit: two steps), against the wall, getting out (first and third person); the Selkie underwater
+throughout; the chair and the captain's chair; the Skylark landed and on its climb-out. Inspected one by one: no clipping
+seen; drivers visible through the glass, seated, facing forward; first person keeps the dashboard framed while climbing.
+- **Eye glued to the cab** (every rendered first-person frame while driving, camera vs. the generated eye in the cab as
+  drawn that frame): rover max drift **0.012 texels** (Stage 6 camera: up to **8.4 texels** off over the steps; 9.5 in the
+  first run), exosuit **0.12** (Stage 6: 1.85), Selkie 0.000 (it does not tilt). Software rendering gave only 14–128
+  frames per drive, so this is a sample, not a frame-rate test; jitter at high frame rates was not measured.
+- **Walls** (hull probe): rover stopped with its nose **0.004** blocks from a 7-high wall after climbing the step and
+  staircase; exosuit 0.014; Selkie 0.013 (bubble flush with the wall, the view outside the block).
+- **Exits**: rover and exosuit beside the hull on free ground; Selkie near the pool floor: a free spot in the water
+  (head under water, air 300 — the suit supplies air underwater as before); captain's chair: one block in front of it.
+
+### Not tested / known gaps
+- Multiplayer: other players' view of a tilting driver was only seen through client-side stand-ins (the same code path
+  draws remote riders), not with a second real client. No dedicated-server run for this checkpoint (common code only
+  reads generated numbers; client tilt is 0 on a server).
+- Head yaw is not clamped (as in the spacecraft): a driver looking behind turns the head past the shoulders in third person.
+- The probe samples thin columns (5 across, 2 deep at each end): a single fence post can still slip between columns;
+  the exosuit's tool arms and legs are left out of it on purpose (they reach into the rock it mines).
+- The Wayfarer's helm and the Odyssey's bridge are walk-in interiors (no seat entity); their chairs were tested as
+  chair blocks on a test ground, not inside a live vessel interior.
+- Sodium/Iris (`prodClientCompat`) not rerun for the new mixins (`LivingEntityRenderer.setupRotations`, `Camera.setup` TAIL).
+
 ## Stage 6 (0.6.0-stage6) — The Deep Space Update, release testing (6J), 2026-12-02
 Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb), no sound device; the other workstreams had finished, so the
 machine was quiet for the GameTests (load average about 1) and shared only with this round's own parallel runs (load

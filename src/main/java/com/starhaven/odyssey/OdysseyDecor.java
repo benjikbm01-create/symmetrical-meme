@@ -158,7 +158,7 @@ public final class OdysseyDecor {
         (pl, pos, s) -> Furniture.sit(pl, pos, 0.5)), true);
     public static final Block CAPTAIN_CHAIR = register("odyssey_captain_chair", new InteractiveBlocks.UsableFacing(decor(MapColor.COLOR_BLUE)
         .noOcclusion(), Shapes.or(Block.box(1, 0, 1, 15, 9, 14), Block.box(1, 9, 12, 15, 16, 15)),
-        (pl, pos, s) -> Furniture.sit(pl, pos, 0.55)), true);
+        (pl, pos, s) -> Furniture.sit(pl, pos, 0.5625)), true);   // cushion top 9 px
     public static final Block RAILING = register("odyssey_railing", new RailingBlock(decor(MapColor.COLOR_YELLOW).noOcclusion()), true);
     public static final Block SIGN = register("odyssey_sign", new SignBlock(decor(MapColor.COLOR_BLUE).noOcclusion().noCollission()), true);
     public static final Block ARROW_SIGN = register("odyssey_arrow_sign", new ArrowSignBlock(decor(MapColor.COLOR_BLUE).noOcclusion().noCollission()), true);
