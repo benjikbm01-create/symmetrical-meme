@@ -1,0 +1,99 @@
+# ⚠ SPOILERS — Stage 7 (do not link from public docs, reports or the public screenshot set)
+
+This file holds everything Stage 7 players are meant to discover in game: equipment names, looks and abilities (7D),
+and (later) ruins, puzzles, guardians, bosses and their rewards (7E). Public docs describe these systems only in general
+terms and point here. Spoiler screenshots live in `docs/screenshots/spoilers/` (equipment: `equipment/`).
+
+---
+
+# Equipment (workstream 7D) — SPOILERS
+
+✅ = in the game and tested (`EquipmentGameTests`, `ProgressionGameTests`, real-client screenshots); 🛠 = not done.
+
+## The six families
+All are crafted at an ordinary crafting table in the vanilla shapes (material where iron would go, sticks for handles);
+the recipes are taught (vanilla recipe-book unlock advancement `starhaven:recipes/equipment/<family>`) the moment the
+player holds the material. The PDA handbook chapter of a family (`equipment_<family>`) and the sealing chapter appear
+only once one of its recipes is known (`assets/starhaven/handbook_gates.json`). No research, no Fabricator step.
+
+| Family | Material (where) | Items | Purpose | Look |
+|---|---|---|---|---|
+| ✅ **Titanium** | `titanium_ingot` (Moon: ilmenite) | sword, pickaxe, axe, shovel, hoe, helmet, chestplate, leggings, boots | light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls | blue-grey brushed metal, white enamel, teal bindings; open-face helmet with a teal brow band, sleek plates |
+| ✅ **Infernite forge gear** | `infernite_ingot` (Infernum) | Forge Pickaxe, Forge Axe, Forge Shovel, helmet, chestplate, leggings, boots | auto-smelting tools; heat armour; nothing burns in lava | basalt-black metal with glowing orange seams; jagged double-pointed pick, glowing axe edge; closed visor with two glowing slits, a glowing crest, a V of heat on the chest |
+| ✅ **Ferrite excavation gear** | `ferrite_ingot` (Ferrus) | Excavator (pickaxe), Trench Shovel, Hard Hat, chestplate, leggings, boots | 3×3 excavation, very durable but slow; mining-hazard armour | rust-red heavy iron, safety-yellow/black hazard bands; pick-hammer head, square trench blade with a D-grip; a hard hat with a lamp and brim (open face), bulky shoulders, steel-toe boots |
+| ✅ **Abyssal diving gear** | `abyssal_nodule` (Neridia) | pickaxe, shovel, Diving Helmet, chestplate, leggings, Fin Boots | mining and moving under water | deep-teal nodular shell, bioluminescent cyan dots, coral-red bands; hooked claw pick, ribbed shell scoop; a diving helmet with a big porthole, scaled chest, two air cylinders on the back |
+| ✅ **Cryo-crystal gear** | `cryo_crystal` (Glacius) | Rimeglass Sword, helmet, chestplate, leggings, boots | cold-world combat and freezing protection | pale translucent crystal facets; a wide faceted blade with a bright ridge and crystal-shard guard; a crown of crystal points, a crystal heart in a faceted cuirass, shoulder spikes |
+| ✅ **Verdant gardening gear** | `vitalis_root` (Aurora) | Verdant Hoe, Verdant Garden Boots | farming | green vitalis bio-wood, gold buds, blue-violet glowwood handle wrapped in vine; a leaf-shaped blade; vine-wrapped boots with leaf cuffs |
+Plus the ✅ **Suit Seal Kit** (Fabricator, Equipment: 1 titanium ingot, 1 copper ingot, 2 wool; no gate).
+
+## Abilities (exact)
+| Family | Tools | Armour, each piece | Full set (4 pieces) |
+|---|---|---|---|
+| Titanium | — (enchantability 18) | 2 protection points vs falls (`#minecraft:is_fall`) | +5 % movement speed |
+| Infernite | **Auto-smelt**: every mined drop becomes its furnace result, one for one, after the loot table ran (so Fortune multiplies raw drops first); not with Silk Touch (the block drops whole), not while sneaking (raw drops), drops without a smelting recipe unchanged; no smelting XP. Items are fire-resistant (float in lava). | 3 points vs fire/lava (`#minecraft:is_fire`), burning time −10 %, movement −2 % | burning time −20 % more (−60 % in all) |
+| Ferrite | **Excavate**: the block plus its 3×3 plane facing the player (the axis the player looks along; looking >50° up/down: horizontal), each extra block broken by the player's own game mode (`ServerPlayerGameMode.destroyBlock`: drops with the tool's enchantments, durability, Fabric break events, protection), only if the tool is right for it, it has no block entity, is not harder than 1.6× the centre + 0.5 (stone never takes obsidian), and the player may interact there; stops before the tool would break; sneak = single block. While excavating (holding it, not sneaking) block-break speed ×0.4. Durability 2,400. | 3 points vs blasts, falling blocks/anvils, stalactites, stalagmites (`starhaven:equipment_mining`), +0.15 explosion knockback resistance, 0.05 knockback resistance, movement −2 % | +0.1 knockback resistance (0.3 in all) |
+| Abyssal | **Water mining**: no ×0.2 under-water slowdown and no ÷5 floating slowdown while held | +0.15 water movement efficiency (Depth Strider-like) | the water-mining effect for any tool |
+| Cryo | **Frostbite**: Slowness I 2 s on hit; +3 damage to fire-immune targets (blazes, magma cubes, heat-born wildlife); attack speed 1.8 | 3 points vs freezing (`#minecraft:is_freezing`); powder snow cannot freeze the wearer (`#minecraft:freeze_immune_wearables`) | **Frost ward**: a melee attacker that hurts you gets Slowness I 2 s |
+| Verdant | **Harvest**: use on a ripe crop → harvested with the hoe's loot (Fortune works) and replanted with one seed taken out of that harvest (no seed, no replant; unripe: nothing); on soil tills 3×3 (sneak: one) at 1 durability a block | Boots: **garden step** — never trample farmland, berry bushes neither hurt nor slow | — |
+Protection points are added to the enchantments' points before vanilla's cap (`CombatRules`: 20 points = 80 %): a
+titanium set with Feather Falling IV boots reaches exactly the cap (tested). Starhaven hazards keep their counters:
+vacuum (the suit), cold/heat breathing (Thermal Lining), Venus/Europa pressure (Pressure Layer), radiation (Radiation
+Shielding), Infernum radiant heat (Radiant Heat Shield; it is fire damage, so fire protection — enchanted or infernite —
+softens it within the same cap, as Fire Protection always did), Glacius deep cold (Thermal Lining; freeze damage, same).
+
+## Suit sealing (spacesuit integration, §30)
+- Family armour is ordinary armour: never sealed against vacuum, never holds oxygen (tested: capacity 0, total 0).
+- Smithing Table: **Suit Seal Kit** (template) + family armour piece (base, tag `starhaven:sealable_armor`, not already
+  sealed) + the **matching** spacesuit piece (addition, used up) → the same armour piece with `starhaven:suit_sealed`
+  (stats, enchantments, damage, trims and abilities kept). A chestplate takes over the suit chestplate's modules and
+  jetpack propellant. Recipe type `starhaven:suit_seal` (no fixed result: invisible to recipe books and audits).
+- `Suits.isSuitPiece(stack, slot)` (spacesuit item or sealed piece for that slot) is now what every suit rule checks:
+  `Oxygen.wearsFullSuit`, module installation, Viridia spores (closed helmet), Pelagia tidebloom stings (chestplate).
+- Oxygen is unchanged: the suit's supply (player attachment, 300/600/1,200 by module) plus tanks; sealed armour adds no
+  capacity (tested equal to the plain spacesuit). Any mix of sealed pieces and spacesuit pieces is a full suit.
+- Tooltips: every armour piece says "Suit-sealed …" or "Breathable air only: not sealed …" and how to seal it.
+
+## Balance against Netherite
+Numbers read from the items by the GameTest `balanceTable` (`build/gametest/equipment-balance.txt`). Netherite stays the
+best all-rounder: no family matches it in armour (20), toughness (3), attack damage or mining speed (9); only the
+Excavator/Trench Shovel exceed its durability, by design, and every excavated block costs durability (≈ 267 full 3×3
+digs).
+
+BALANCE_TABLE
+
+| Set (4 pieces) | armour | toughness | knockback | specialty |
+|---|---|---|---|---|
+| Netherite | 20 | 12 | 0.4 | — (fire-resistant items) |
+| Titanium | 15 | 4 | 0 | 8 pts vs falls, +5 % speed, enchantability 18 |
+| Infernite | 19 | 8 | 0 | 12 pts vs fire, −60 % burning, fire-resistant items; −8 % speed; enchantability 9 |
+| Ferrite | 18 | 10 | 0.3 | 12 pts vs mining hazards, +0.6 blast knockback res.; −8 % speed; enchantability 8 |
+| Abyssal | 13 | 4 | 0 | +0.6 water movement, water mining with any tool; enchantability 16 |
+| Cryo | 15 | 6 | 0 | 12 pts vs freezing, powder-snow-proof, frost ward; least durable (×18); enchantability 14 |
+Trade-offs: titanium = weaker than diamond but very enchantable; infernite = strong but heavy and hard to enchant;
+ferrite = durable/excavating but slow, heavy and the hardest to enchant; abyssal = weak on land; cryo = brittle;
+verdant = barely armour.
+
+## Id contract (never rename or remove)
+Items (36): `titanium_{sword,pickaxe,axe,shovel,hoe,helmet,chestplate,leggings,boots}`,
+`infernite_{pickaxe,axe,shovel,helmet,chestplate,leggings,boots}`, `ferrite_{pickaxe,shovel,helmet,chestplate,leggings,boots}`,
+`abyssal_{pickaxe,shovel,helmet,chestplate,leggings,boots}`, `cryo_{sword,helmet,chestplate,leggings,boots}`,
+`verdant_{hoe,boots}`, `suit_seal_kit`. Armour materials: `starhaven:{titanium,infernite,ferrite,abyssal,cryo,verdant}`.
+Data component `starhaven:suit_sealed` (boolean). Recipe serializer `starhaven:suit_seal`. Creative tab
+`starhaven:equipment`. Tags: item `starhaven:sealable_armor`; damage type `starhaven:equipment_{fall,heat,mining,cold}`.
+Recipes `starhaven:<item>` + `starhaven:suit_seal`; advancements `starhaven:recipes/equipment/<family>`.
+
+## Hooks for 7E (unique rewards)
+`com.starhaven.equipment`: `Family` (protection kind and points per piece), `EquipmentItems.*_TIER` / `*_ARMOR`
+(reuse a tier or armour material), `FamilyItem.Ability` (AUTO_SMELT, EXCAVATE, WATER_MINING, FROSTBITE, HARVEST,
+GARDEN_STEP — looked up through the `FamilyItem` interface, never by id, so a unique item can combine any of them),
+`FamilyArmorItem` / `FamilyTools.*` (subclass for a reward), `EquipmentAbilities` (the ability code), the
+`starhaven:sealable_armor` tag (add a reward armour to make it sealable).
+
+## Files
+Code `src/main/java/com/starhaven/equipment/`, mixins `mixin/equipment/` (block drops, destroy speed, protection points,
+farmland, berry bush), `client/screen/HandbookGates`. Data `tools/data/generate_stage7_equipment_data.py`; art
+`tools/art/generate_stage7_equipment.py` (contact sheet `docs/screenshots/spoilers/equipment/contact_sheet_equipment.png`).
+Tests `src/gametest/java/com/starhaven/test/EquipmentGameTests.java`; screenshots `EquipmentShots`
+(`./gradlew runEquipmentShots`, marker `equipment-shots`).
+
+SCREENSHOTS
