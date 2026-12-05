@@ -84,6 +84,10 @@ public class PdaScreen extends Screen {
         addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("pda.starhaven.galaxy_button"),
                 b -> com.starhaven.client.galaxy.GalaxyClient.open(this))
             .bounds(left + W - 174, top + 4, 50, 14).build());   // left of the audio settings button
+        // Stage 7F: the Discovery Log (lifeforms, plants, geology, worlds, science); Esc comes back here
+        addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("pda.starhaven.log_button"),
+                b -> minecraft.setScreen(new com.starhaven.client.wildlife.DiscoveryLogScreen(this)))
+            .bounds(left + W - 228, top + 4, 50, 14).build());
     }
 
     private List<Entry> entries() {

@@ -71,7 +71,11 @@ public class ScannerItem extends Item {
         if (animal != null) return Discoveries.of(animal);
         if (hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
         BlockPos pos = hit.getBlockPos();
-        return Discoveries.of(player.level().getBlockState(pos));
+        Optional<Discovery> block = Discoveries.of(player.level().getBlockState(pos));
+        // Stage 7F: the rock of a 7C landform where it stands is that landform (until it is catalogued)
+        Discovery land = com.starhaven.wildlife.Landforms.recognise(player.level(), pos);
+        if (land != null && (block.isEmpty() || !known(player, land))) return Optional.of(land);
+        return block;
     }
 
     /** The nearest scannable animal along the view ray within {@code range} (hitboxes padded by 0.3 blocks). */

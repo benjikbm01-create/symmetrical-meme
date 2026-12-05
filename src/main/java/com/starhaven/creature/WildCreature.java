@@ -35,6 +35,7 @@ public abstract class WildCreature extends PathfinderMob implements Wildlife {
     protected final Species species;
     @Nullable protected BlockPos home;
     private final CreatureAnim anim = new CreatureAnim();
+    @Nullable private net.minecraft.world.entity.LivingEntity foe;
 
     protected WildCreature(EntityType<? extends WildCreature> type, Level level, Species species) {
         super(type, level);
@@ -87,6 +88,17 @@ public abstract class WildCreature extends PathfinderMob implements Wildlife {
     public void setRestState(int state) {
         byte v = (byte) Mth.clamp(state, 0, 2);
         if (entityData.get(REST) != v) entityData.set(REST, v);
+    }
+
+    @Override
+    @Nullable
+    public net.minecraft.world.entity.LivingEntity foe() {
+        return foe;
+    }
+
+    @Override
+    public void setFoe(@Nullable net.minecraft.world.entity.LivingEntity foe) {
+        this.foe = foe;
     }
 
     /** Distance (blocks, horizontal) from home. */
@@ -153,6 +165,12 @@ public abstract class WildCreature extends PathfinderMob implements Wildlife {
         return !species.category().isPersistent();
     }
 
+    /** Stage 7F: hostile wildlife leaves on Peaceful, like monsters. */
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return species.temperament() == Species.Temperament.HOSTILE;
+    }
+
     @Override
     public boolean canBeLeashed() {
         return false;
@@ -175,6 +193,7 @@ public abstract class WildCreature extends PathfinderMob implements Wildlife {
         if (hurt) {
             setDisplay(0);
             setRestState(0);
+            CreatureGoals.provoked(this, source);       // Stage 7F: neutral and territorial animals fight back
         }
         return hurt;
     }

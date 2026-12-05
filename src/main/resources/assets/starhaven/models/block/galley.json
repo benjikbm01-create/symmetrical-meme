@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/galley_front",
+    "side": "starhaven:block/galley_side",
+    "top": "starhaven:block/galley_top",
+    "particle": "starhaven:block/galley_side"
+  }
+}

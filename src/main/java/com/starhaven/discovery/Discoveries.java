@@ -81,7 +81,9 @@ public final class Discoveries {
         // Stage 6G: Nyx scan targets
         com.starhaven.nyx.NyxContent.DISCOVERIES.stream(),
         // Stage 6H: the deep-space anomalies
-        com.starhaven.deepspace.Anomalies.DISCOVERIES.stream()).flatMap(x -> x)).toList();
+        com.starhaven.deepspace.Anomalies.DISCOVERIES.stream(),
+        // Stage 7F: the 7C landforms (recognised by their shape where they stand)
+        com.starhaven.wildlife.Landforms.DISCOVERIES.stream()).flatMap(x -> x)).toList();
 
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {

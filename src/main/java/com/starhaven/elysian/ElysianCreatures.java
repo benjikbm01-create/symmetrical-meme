@@ -133,13 +133,14 @@ public final class ElysianCreatures {
         .traits(Trait.SCHOOLING, Trait.SKITTISH)
         .feeds(s -> s.is(ElysianBlocks.ZEPHYR_GRASS) || s.is(ElysianBlocks.SKYBLOSSOM), 8, 3, false)
         .size(0.9f, 1.2f, 0.7f)
-        .body(14, 0, 0.24, 12, 0)
+        .body(14, 2, 0.24, 12, 0)
         .spawns(MobCategory.CREATURE, 10, 2, 4)
         .density(6, 32)
         .roam(28)
         .swim(0.6f, 0.04f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.goat.ambient", 0.6f, 1.4f), largeHurt(0.6f, 1.5f),
             largeDeath(0.6f, 1.5f), 400)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     // ================================================================== Aurora
@@ -154,13 +155,14 @@ public final class ElysianCreatures {
         .traits(Trait.SCHOOLING)
         .feeds(s -> s.is(ElysianBlocks.PRISM_GRASS) || s.is(ElysianBlocks.AURORA_TURF), 6, 2, false)
         .size(1.2f, 1.9f, 1.0f)
-        .body(28, 0, 0.2, 9, 0)
+        .body(28, 3, 0.2, 9, 0)
         .spawns(MobCategory.CREATURE, 10, 2, 4)
         .density(6, 40)
         .roam(36)
         .swim(0.5f, 0.03f)
         .sounds(kit("herd_beast.grunt", "minecraft:entity.camel.ambient", 0.8f, 0.8f), largeHurt(0.8f, 0.9f),
             largeDeath(0.8f, 0.9f), 460)
+        .temperament(Species.Temperament.NEUTRAL)
         .build();
 
     /** Small, bright-eyed and curious: it comes to sit and look at anyone carrying a light, and scampers off if chased. */

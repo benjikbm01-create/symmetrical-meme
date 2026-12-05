@@ -107,6 +107,19 @@ public final class Species {
     }
 
     /**
+     * Stage 7F: how an animal treats people. Every species has one; the goals in {@link CreatureGoals} follow it.
+     * <ul>
+     *   <li>{@link #PASSIVE} never fights: it flees what hurts it (most wildlife);</li>
+     *   <li>{@link #NEUTRAL} leaves you alone until you hurt it, then fights back for a while — and a herd or group of
+     *       its kind nearby joins in (group defence); badly hurt, it breaks off and flees;</li>
+     *   <li>{@link #TERRITORIAL} warns anyone who comes into its zone (display, sound, a message) and strikes only those
+     *       who stay; provoked, it fights back like a neutral animal;</li>
+     *   <li>{@link #HOSTILE} hunts people it sees nearby (never beyond its leash, never on Peaceful), then gives up.</li>
+     * </ul>
+     */
+    public enum Temperament { PASSIVE, NEUTRAL, TERRITORIAL, HOSTILE }
+
+    /**
      * A sound with a fallback: {@code id} (e.g. {@code starhaven:creature.frostglint.hurt}) is used when it is a
      * registered sound event, otherwise {@code fallback} (a vanilla sound), otherwise silence. Lets the audio work
      * replace placeholders without code changes.
@@ -140,6 +153,9 @@ public final class Species {
     private final int feedH, feedV;
     private final boolean feedRequired, perchHang;
     private final int roam;
+    private final Temperament temperament;
+    private final int aggroRange;
+    private final int burnSeconds;
 
     private Species(Builder b) {
         this.id = b.id;
@@ -185,6 +201,10 @@ public final class Species {
         this.perch = b.perch;
         this.perchHang = b.perchHang;
         this.roam = b.roam;
+        this.temperament = b.temperament != null ? b.temperament
+            : b.traits.contains(Trait.TERRITORIAL) ? Temperament.TERRITORIAL : Temperament.PASSIVE;
+        this.aggroRange = b.aggroRange;
+        this.burnSeconds = b.burnSeconds;
     }
 
     public static Builder builder(String id) {
@@ -253,6 +273,14 @@ public final class Species {
     public boolean perchHang() { return perchHang; }
     /** LAND / AIR: how far (blocks) it strays from home before it heads back; 0 = no leash. */
     public int roam() { return roam; }
+    /** Stage 7F: how it treats people (see {@link Temperament}). */
+    public Temperament temperament() { return temperament; }
+    /** Whether it ever fights a person (neutral, territorial and hostile species). */
+    public boolean fights() { return temperament != Temperament.PASSIVE && attack > 0; }
+    /** HOSTILE: how far (blocks) it notices a person it can see. */
+    public int aggroRange() { return aggroRange; }
+    /** Seconds its strike sets the target alight (heat animals), 0 = none. */
+    public int burnSeconds() { return burnSeconds; }
     /** The scanner discovery id for this species. */
     public String discoveryId() { return "creature_" + id; }
 
@@ -298,6 +326,9 @@ public final class Species {
         private int feedH = 10, feedV = 5;
         private boolean feedRequired, perchHang;
         private int roam;
+        private Temperament temperament;
+        private int aggroRange = 12;
+        private int burnSeconds;
 
         private Builder(String id) {
             this.id = id;
@@ -411,6 +442,24 @@ public final class Species {
 
         public Builder roam(int blocks) {
             this.roam = blocks;
+            return this;
+        }
+
+        /** Stage 7F: its temperament (default: TERRITORIAL with that trait, otherwise PASSIVE). */
+        public Builder temperament(Temperament t) {
+            this.temperament = t;
+            return this;
+        }
+
+        /** HOSTILE: notices people within this many blocks (line of sight). */
+        public Builder aggro(int blocks) {
+            this.aggroRange = blocks;
+            return this;
+        }
+
+        /** Its strike sets the target alight for this many seconds. */
+        public Builder burns(int seconds) {
+            this.burnSeconds = seconds;
             return this;
         }
 
