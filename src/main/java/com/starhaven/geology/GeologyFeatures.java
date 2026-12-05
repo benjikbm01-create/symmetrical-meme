@@ -505,7 +505,7 @@ public final class GeologyFeatures {
                 x += Math.cos(ang);
                 z += Math.sin(ang);
                 int ix = clampX(o, (int) Math.floor(x)), iz = clampZ(o, (int) Math.floor(z));
-                double width = 0.6 + 1.2 * Math.sin(t * Math.PI);
+                double width = 0.8 + 1.6 * Math.sin(t * Math.PI);
                 int localFloor = floor + (int) Math.round((1 - Math.sin(t * Math.PI)) * c.depth() * 0.8);
                 boolean wet = localFloor <= floor + 1 && !c.fluid().isAir();
                 int iw = (int) Math.ceil(width) + 3;
@@ -587,14 +587,16 @@ public final class GeologyFeatures {
             int cx = (o.getX() & ~15) + 8, cz = (o.getZ() & ~15) + 8;
             int size = Mth.nextInt(r, c.minSize(), Math.max(c.minSize(), c.maxSize()));
             int surf = surface(level, cx, cz);
-            int cy = c.outcrop() ? surf - size / 2 : Mth.nextInt(r, c.minY(), Math.max(c.minY(), c.maxY()));
+            int cy = c.outcrop() ? surf - Math.max(1, size / 3) : Mth.nextInt(r, c.minY(), Math.max(c.minY(), c.maxY()));
             if (c.outcrop() && !in(level.getBlockState(new BlockPos(cx, surf - 1, cz)), c.replace())) return false;
             List<Lobe> blobs = new ArrayList<>();
             int n = 3 + r.nextInt(3);
             for (int i = 0; i < n; i++) {
                 double s = size * (0.5 + 0.5 * r.nextDouble());
+                // an outcrop is a low, wide sheet that breaks the surface; a buried deposit is a rounder body
+                double wide = c.outcrop() ? 1.3 : 1.0, tall = c.outcrop() ? 0.45 : 0.6;
                 blobs.add(new Lobe(cx + 0.5 + (r.nextDouble() - 0.5) * size * 1.4, cy + 0.5 + (r.nextDouble() - 0.5) * size * 0.6,
-                    cz + 0.5 + (r.nextDouble() - 0.5) * size * 1.4, s, s * 0.6, s));
+                    cz + 0.5 + (r.nextDouble() - 0.5) * size * 1.4, s * wide, s * tall, s * wide));
             }
             BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
             int b = size * 2;

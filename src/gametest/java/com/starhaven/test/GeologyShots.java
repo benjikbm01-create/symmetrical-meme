@@ -227,24 +227,67 @@ public final class GeologyShots implements ClientModInitializer {
 
     /** A surface landform at the chunk centre (arch, deposit, fissure), seen from {@code dist} away and {@code up} high. */
     private static Locator surface(double dist, double up, double bearing) {
-        return (l, at) -> {
-            BlockPos c = chunkCentre(l, at);
-            Cam cam = lookAt(c, dist, up, bearing);
-            int ground = l.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(cam.pos().x), (int) Math.floor(cam.pos().z));
-            if (cam.pos().y < ground + 1.5) cam = new Cam(new Vec3(cam.pos().x, ground + 2, cam.pos().z), cam.yaw(), cam.pitch());
-            return cam;
-        };
+        return (l, at) -> clearView(l, chunkCentre(l, at), dist, up, bearing);
     }
 
     /** A spire cluster (round the feature's own origin). */
     private static Locator spires(double dist, double up) {
+        return (l, at) -> clearView(l, new BlockPos(at.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 2,
+            at.getZ()), dist, up, 30);
+    }
+
+    /**
+     * An arch seen side-on: the blocks of its span (solid with open air two below, well above the ground) give its axis;
+     * the camera stands square to that axis, {@code dist} away, at the height of the opening.
+     */
+    private static Locator arch(double dist) {
         return (l, at) -> {
-            BlockPos c = new BlockPos(at.getX(), l.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()) + 2, at.getZ());
-            Cam cam = lookAt(c, dist, up, 30);
-            int ground = l.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(cam.pos().x), (int) Math.floor(cam.pos().z));
-            if (cam.pos().y < ground + 1.5) cam = new Cam(new Vec3(cam.pos().x, ground + 2, cam.pos().z), cam.yaw(), cam.pitch());
-            return cam;
+            int cx = (at.getX() & ~15) + 8, cz = (at.getZ() & ~15) + 8;
+            double sx = 0, sz = 0, sy = 0, sxx = 0, szz = 0, sxz = 0;
+            int n = 0;
+            for (int x = cx - 14; x <= cx + 14; x++)
+                for (int z = cz - 14; z <= cz + 14; z++) {
+                    int top = l.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                    if (top < 0) continue;
+                    BlockPos p = new BlockPos(x, top, z);
+                    if (!l.getBlockState(p.below(2)).isAir() || !l.getBlockState(p.below(3)).isAir()) continue;
+                    n++; sx += x; sz += z; sy += top; sxx += x * x; szz += z * z; sxz += x * z;
+                }
+            if (n < 4) return clearView(l, chunkCentre(l, at), dist, 4, 20);
+            double mx = sx / n, mz = sz / n, my = sy / n;
+            double cxx = sxx / n - mx * mx, czz = szz / n - mz * mz, cxz = sxz / n - mx * mz;
+            double axis = 0.5 * Math.atan2(2 * cxz, cxx - czz);          // the span's direction
+            double side = Math.toDegrees(axis) + 90;                      // look across it
+            BlockPos target = BlockPos.containing(mx, my - 3, mz);
+            return clearView(l, target, dist, 1, side);
         };
+    }
+
+    /**
+     * A camera on the first of eight bearings (from {@code bearing}, every 45°) whose eye is in the open, above the
+     * ground, with nothing solid between it and the target (so a cliff or the landform itself does not fill the frame).
+     */
+    private static Cam clearView(ServerLevel l, BlockPos target, double dist, double up, double bearing) {
+        Cam first = null;
+        for (int k = 0; k < 8; k++) {
+            Cam cam = lookAt(target, dist, up, bearing + k * 45);
+            int ground = l.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(cam.pos().x), (int) Math.floor(cam.pos().z));
+            if (cam.pos().y < ground + 1.5) {   // raise the eye above the ground there and look down at the target again
+                Vec3 eye = new Vec3(cam.pos().x, ground + 2, cam.pos().z);
+                Vec3 d = Vec3.atCenterOf(target).subtract(eye.add(0, 1.62, 0));
+                cam = new Cam(eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+            }
+            if (first == null) first = cam;
+            Vec3 eye = cam.pos().add(0, 1.62, 0), to = Vec3.atCenterOf(target);
+            double len = eye.distanceTo(to);
+            boolean clear = true;
+            for (double t = 0; t < len - 3 && clear; t += 0.7) {
+                BlockPos p = BlockPos.containing(eye.add(to.subtract(eye).scale(t / len)));
+                if (!l.getBlockState(p).getCollisionShape(l, p).isEmpty()) clear = false;
+            }
+            if (clear) return cam;
+        }
+        return first;
     }
 
     /**
@@ -298,17 +341,19 @@ public final class GeologyShots implements ClientModInitializer {
         };
     }
 
-    /** Down a lava-tube skylight: the camera above the pit looking down into it, or the chamber itself. */
+    /** Down a lava-tube skylight: a narrow column at least 8 deeper than the ground 4 blocks round it; look down into it. */
     private static Locator pit() {
         return (l, at) -> {
             int x0 = (at.getX() & ~15) + 8, z0 = (at.getZ() & ~15) + 8;
-            for (int r = 0; r <= 6; r++)
+            for (int r = 0; r <= 12; r++)
                 for (int ox = -r; ox <= r; ox++)
                     for (int oz = -r; oz <= r; oz++) {
+                        if (Math.max(Math.abs(ox), Math.abs(oz)) != r) continue;
                         int x = x0 + ox, z = z0 + oz;
                         int top = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                        int ground = l.getHeight(Heightmap.Types.WORLD_SURFACE, x + 8, z + 8);
-                        if (top < ground - 6) return new Cam(new Vec3(x + 6.5, ground + 7, z + 6.5), 135, 50);
+                        int rim = Integer.MAX_VALUE;
+                        for (int[] d : new int[][]{{4, 0}, {-4, 0}, {0, 4}, {0, -4}}) rim = Math.min(rim, l.getHeight(Heightmap.Types.WORLD_SURFACE, x + d[0], z + d[1]));
+                        if (top < rim - 8) return new Cam(new Vec3(x + 3.5, rim + 4, z + 3.5), 135, 62);
                     }
             return null;
         };
@@ -317,7 +362,7 @@ public final class GeologyShots implements ClientModInitializer {
     // ------------------------------------------------------------------ the plan
 
     private void plan() {
-        then(80, GeologyShots::inWorld, () -> onServer(p -> {
+        then(200, GeologyShots::inWorld, () -> onServer(p -> {
             p.setGameMode(GameType.SPECTATOR);
             p.getInventory().clearContent();
         }));
@@ -328,28 +373,41 @@ public final class GeologyShots implements ClientModInitializer {
         scene("moon_ilmenite_outcrop", "geo_moon_ilmenite_outcrop", 0, 6000, false, surface(10, 5, 40), null);
         // ---- Mars
         scene("mars_hoodoos", "geo_mars_hoodoos", 0, 6000, false, spires(16, 4), null);
-        scene("mars_arch", "geo_mars_arch", 0, 6000, false, surface(20, 4, 20), null);
+        scene("mars_arch", "geo_mars_arch", 0, 6000, false, arch(22), null);
         scene("mars_hematite_bed", "geo_mars_hematite_bed", 0, 6000, false, surface(9, 5, 40), null);
         scene("mars_glacier_cave", "geo_mars_glacier_cave", 0, 6000, true, chamber(), null);
         // ---- Mercury
         scene("mercury_melt_sheet", "geo_mercury_melt_sheet", 0, 6000, false, surface(11, 6, 40), null);
         scene("mercury_hollows_cavern", "geo_mercury_hollows_cavern", 0, 6000, true, chamber(), null);
         // ---- Venus
-        scene("venus_fumarole", "geo_venus_fumarole", 0, 6000, false, surface(14, 8, 40), null);
+        scene("venus_fumarole", "geo_venus_fumarole", 0, 6000, false, surface(9, 9, 40), null);
         scene("venus_lava_tube", "geo_venus_lava_tube", 0, 6000, true, chamber(), null);
         // ---- Titan
         scene("titan_methane_cave", "geo_titan_methane_cave", 0, 6000, true, chamber(), null);
         scene("titan_ice_spires", "geo_titan_ice_spires", 0, 6000, false, spires(18, 5), null);
-        scene("titan_arch", "geo_titan_arch", 0, 6000, false, surface(20, 4, 20), null);
+        scene("titan_arch", "geo_titan_arch", 0, 6000, false, arch(22), null);
+        // second and third examples of the landforms that depend most on the ground around them (the best one is published)
+        for (int k = 1; k <= 2; k++) {
+            scene("titan_ice_spires_" + k, "geo_titan_ice_spires", k, 6000, false, spires(18, 5), null);
+            scene("titan_arch_" + k, "geo_titan_arch", k, 6000, false, arch(22), null);
+            scene("mars_arch_" + k, "geo_mars_arch", k, 6000, false, arch(22), null);
+            scene("enceladus_ice_arch_" + k, "geo_enceladus_ice_arch", k, 6000, false, arch(20), null);
+            scene("europa_penitentes_" + k, "geo_europa_penitentes", k, 6000, false, spires(14, 3), null);
+        }
         // ---- Enceladus
         scene("enceladus_penitentes", "geo_enceladus_penitentes", 0, 6000, false, spires(14, 3), null);
-        scene("enceladus_ice_arch", "geo_enceladus_ice_arch", 0, 6000, false, surface(18, 4, 20), null);
+        scene("enceladus_ice_arch", "geo_enceladus_ice_arch", 0, 6000, false, arch(20), null);
         scene("enceladus_sea_pocket", "geo_enceladus_sea_pocket", 0, 6000, true, chamber(), null);
         scene("enceladus_plume_frost", "plume_frost", 0, 6000, false, (l, at) -> {
             for (int x = at.getX() & ~15; x < (at.getX() & ~15) + 16; x++)
                 for (int z = at.getZ() & ~15; z < (at.getZ() & ~15) + 16; z++) {
                     int y = l.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
-                    if (l.getBlockState(new BlockPos(x, y, z)).is(ModBlocks.GEYSER_VENT)) return lookAt(new BlockPos(x, y, z), 6, 3, 40);
+                    if (l.getBlockState(new BlockPos(x, y, z)).is(ModBlocks.GEYSER_VENT)) {
+                        // the vent lies on a fissure floor: look down on it from above the rim
+                        Vec3 eye = new Vec3(x + 3.5, y + 10, z + 3.5);
+                        Vec3 d = Vec3.atCenterOf(new BlockPos(x, y, z)).subtract(eye.add(0, 1.62, 0));
+                        return new Cam(eye, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+                    }
                 }
             return null;
         }, null);

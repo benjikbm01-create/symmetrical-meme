@@ -138,7 +138,7 @@ FEATURES = {
         'hollows cavern: bright volatile-rich rock and impact glass, out of the sun'),
     # ---- Venus: sulfur fumaroles over lava, lava tubes
     'geo_venus_fumarole': ('venus', LOCAL, ['venus_plains', 'venus_tessera'], 5, fissure(
-        'venus', s('venus_basalt'), s('sulfur_crust'), LAVA, s('sulfur_crust'), (12, 24), 9, 0.2, 0.5),
+        'venus', s('venus_basalt'), s('sulfur_crust'), LAVA, s('sulfur_crust'), (12, 24), 9, 0.2, 0.3),
         'fumarole fissure: a lava-floored crack crusted with sulfur'),
     'geo_venus_lava_tube': ('venus', CAVES, ['venus_plains', 'venus_tessera'], 14, chamber(
         'venus', s('venus_basalt'), s('sulfur_crust'), s('sulfur_crust'), LAVA, (6, 9), (0, 45), 2.0, 0.35, 0.03, 0.08),
@@ -148,7 +148,7 @@ FEATURES = {
         'titan', s('titan_bedrock_ice'), s('titan_bedrock_ice'), AIR, s('liquid_methane'), (7, 10), (10, 50), 1.5, 0.5, 0.04, 0.0),
         'karst cave in the ice bedrock with an underground methane lake'),
     'geo_titan_ice_spires': ('titan', VEGETAL, ['titan'], 8, spires(
-        'titan', s('titan_bedrock_ice'), s('titan_pebbles'), s('titan_bedrock_ice'), (4, 14), 5, 5, 0.55, 1.5,
+        'titan', s('titan_bedrock_ice'), s('titan_pebbles'), s('titan_bedrock_ice'), (6, 16), 7, 5, 0.55, 1.8,
         band_every=3, lean=0.3), 'wind-cut ice spires'),
     'geo_titan_arch': ('titan', VEGETAL, ['titan'], 18, arch('titan', s('titan_bedrock_ice'), s('titan_pebbles'), (10, 18), 1.8),
                        'ice-bedrock arch'),
@@ -168,7 +168,7 @@ FEATURES = {
         'europa', s('europa_ice'), s('europa_ice'), s('europa_frost'), (3, 8), 14, 6, 0.85, 0.8, lean=0.25),
         'penitente field'),
     'geo_europa_chaos_rafts': ('europa', VEGETAL, ['europa_surface'], 6, spires(
-        'europa', s('europa_chaos_ice'), s('europa_ice'), s('europa_frost'), (2, 5), 4, 6, 0.1, 2.5, band_every=1,
+        'europa', s('europa_chaos_ice'), s('europa_chaos_ice'), s('europa_frost'), (2, 4), 4, 6, 0.1, 2.5,
         lean=0.6), 'chaos rafts: tilted blocks of stained ice'),
     # ---- Glacius: rime-crystal caverns; Umbra: graviton vaults in the dark stone
     'geo_glacius_crystal_cavern': ('glacius', CAVES, GLACIUS, 12, chamber(

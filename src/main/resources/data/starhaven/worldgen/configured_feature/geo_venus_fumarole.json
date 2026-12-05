@@ -25,6 +25,6 @@
     "max_length": 24,
     "depth": 9,
     "mineral_chance": 0.2,
-    "crust_chance": 0.5
+    "crust_chance": 0.3
   }
 }

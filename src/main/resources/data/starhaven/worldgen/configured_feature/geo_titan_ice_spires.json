@@ -15,12 +15,12 @@
     "cap": {
       "Name": "starhaven:titan_bedrock_ice"
     },
-    "min_height": 4,
-    "max_height": 14,
-    "count": 5,
+    "min_height": 6,
+    "max_height": 16,
+    "count": 7,
     "spread": 5,
     "taper": 0.55,
-    "base_radius": 1.5,
+    "base_radius": 1.8,
     "band_every": 3,
     "cap_radius": 0,
     "lean": 0.3
