@@ -127,8 +127,8 @@ public final class GuiShots implements ClientModInitializer {
         }
         mc.options.pauseOnLostFocus = false;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        if (++total > 20 * 60 * 40) {
-            Starhaven.LOG.error("{} giving up after 40 minutes", TAG);
+        if (++total > 20 * 60 * 75) {
+            Starhaven.LOG.error("{} giving up after 75 minutes", TAG);
             writeReport();
             mc.stop();
         }
