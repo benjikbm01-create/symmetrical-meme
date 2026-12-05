@@ -85,6 +85,147 @@ and wide.
 - Old worlds were checked on one 0.5.0 copy, not on a 0.6.0 world.
 - Chunk-generation time was measured on a busy shared machine.
 
+## Stage 7B machine model pilot (workstream checkpoint, not a release) — 2026-12-04, this sandbox (4 cores, 15 GB shared with four other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Five representative machines rebuilt as real models (`tools/art/generate_machine_models.py`, rules in
+`STAGE7_ART_DIRECTION.md`): Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2 multi-block), Wind Turbine
+(1 × 3 × 1 multi-block), Fabricator. Evidence kept apart as usual: **automated** (GameTests), **real production
+runs** (release-built JAR on a plain Fabric dedicated server; production client with Sodium + Iris + shaders driven by
+xdotool), **real-client screenshots** (dev client under Xvfb, `runMachinePilotShots`). Nobody played.
+
+### GameTests — `./gradlew runGametest`
+**198/198** (190 before + 8 new in `MachineModelGameTests`) three times during the round; after merging the branch at
+65755e1 (7A core + vehicles): **205/205**. The new tests:
+- `shapedMachinesHaveShapesPerFacing` — every pilot block has a non-empty shape inside its cube for each facing, does
+  not occlude neighbours, a lopsided shape turns with the block, every multi-block cell and compact form has a shape.
+- `fusionReactorNeedsItsFullFootprint` — a real item placement (fake survival player) fails with one cell blocked
+  (nothing placed), succeeds when free: controller assembled, 7 parts with the right index and facing, extends right
+  and back.
+- `windTurbineNeedsItsColumnAndBladeSweep` — blocked blade sweep → not placed; free → foundation + mast + nacelle.
+- `breakingAnyPartDropsTheMachineOnce` — a survival player with a pickaxe breaks the top back part: all 8 cells empty,
+  **exactly 1** reactor item and its **3** pellets dropped; breaking the controller: 1 drop; removal without breaking
+  (`removeBlock` on a part, as a command/explosion/mod would): 1 drop; creative: no drop.
+- `oldSingleBlockMachinesMigrateSafely` — Stage 6 reactor data (5 pellets, 123,456 E charge, counters) loaded into
+  compact controllers: with free air → assembled, 7 parts; with a wall behind → kept compact, nothing placed; contents
+  and counters identical, the marker saved; turbines likewise (open → assembled, roofed → compact); a code-placed
+  controller is never migrated.
+- `indicatorsFollowRealContents` — Battery Bank charge 4 / 2 / 0 segments as stored energy is set full / half / empty;
+  the Oxygen Generator's water level follows the water it really took from a bucket; its buffer bars stay dark without
+  power; the Fabricator works after a craft and parks after 60 ticks.
+- `assembledReactorCoolsOnItsSidesAndPowersThroughParts` — ice against two sides of the 2 × 2 × 2 (touching part cells
+  only) → coolant 2, running; a Battery Bank touching only a part is charged (power flows through parts); lit; the
+  synced load step > 0.
+- `turbineSpinsOnlyWithClearBlades` — in the open the turbine produces and its rotor step > 0; a block in the sweep →
+  `wind_blocked`, output 0, rotor step 0, still assembled.
+
+### Migration on copies of Stage 6 worlds — production dedicated server (built JAR + Fabric API, `nogui`)
+Script: copy the world, start the server, `forceload` the chunk of every old machine (positions from
+`tools/check/machine_census.py`), let them tick 25 s, `save-all flush`, stop, census again; then a second boot.
+| World (a copy) | Machines written by Stage 6 | Result |
+|---|---|---|
+| main checkout `build/gametest/world` (history 0.3.5 … 0.6.0) | 27 Wind Turbines | 27 kept compact (each had a block in its column or sweep), 0 placed parts, 27/27 data identical + marker |
+| a Stage 6 workstream's `build/gametest/world` (history 0.6.0) | 75 Fusion Reactors, 15 Wind Turbines | 15 reactors assembled (7 parts each), 60 kept compact, 15 turbines compact; 90/90 contents identical (items, Charge, Produced, PelletsUsed, On, Surge) + marker |
+- Every decision logged once as `[migrate] fusion_reactor at x, y, z: assembled …` / `kept as the compact … (BLOCKED_BY_BLOCK at …)`.
+- Repeated after the merge with the merged JAR on a fresh copy of the second world: identical counts (15 / 60 / 15).
+- Second boot of the migrated copy: **0** `[migrate]` lines for machines (one-time), 0 errors.
+- Not tested: a migration on a real player's survival base (only test worlds have Stage 6 reactors/turbines).
+
+### Real client — `runMachinePilotShots` (dev client, 1280 × 720, GUI hidden, `-Xmx1600m`)
+A showroom built at y 200 in a copy of the `compat` world: a daylight deck (each machine off and running) and a sealed
+black room (running, no light but their own). Running is real: a charged bank powering the Oxygen Generator with a
+water bucket in its slot; pellets, blue ice on two sides and empty banks for the Fusion Reactor (banks emptied before
+each shot so it keeps running); open-sky Overworld wind for the turbine (the "off" one is under a concrete roof:
+sheltered, no wind); a craft started at the Fabricator before each shot. Final set: **49 shots** on a fresh copy — for each machine front off, front/left/back/side running (close), 6–7 blocks
+away, dark room close and far; the rotor close up twice a quarter second apart (running: turned; sheltered: identical);
+the Fabricator twice while working; compact forms; the turbines at night; the item icons. In
+`docs/screenshots/stage7_models_pilot/` (+ `contact_sheet.jpg`).
+- Checked and fixed during the round (four iterations): the first harness run built the showroom on the Moon (the save's
+  player dimension; fixed: always the Overworld); emissive faces were dull because the render-hint wrapper asked for a
+  renderer before Indigo registered (fixed: asked when models bake); the reactor's plasma was hidden by the torus
+  (torus lowered, vessel widened) and then washed out white (sheath drawn additively in dark violet); the Battery Bank
+  read as a dark box (white top ring, narrower gauge slots); a glass roof did not shelter the "off" turbine (glass lets
+  the sky through; now concrete — the `_off_rotor` / `_off_rotor_later` pair is identical, the running pair differs).
+- Emissives: lit gauges, displays, lamps and plasma are full-bright in the sealed room; unlit ones dark.
+- Item icons: `items_inventory` (GUI scale 4).
+
+### Production client with Sodium 0.8.13 + Iris 1.8.14-beta.1 + Starhaven Shaders 0.6.0 (`prodClientShaders`)
+The showroom world, chat commands typed with xdotool: `Using shaderpack: StarhavenShaders-0.6.0-stage6.zip`,
+`render hints on (Fabric Rendering API)` (Sodium's implementation), 0 shader errors, 0 model or texture errors; the
+deck by day (shadows on the machines), the turbines at night, the dark room. The only ERROR lines: the offline auth
+key fetch, no sound device, and vanilla's "no data fixer" notices for mod entities.
+
+### What each pilot model has, and an honest critique
+| Machine | Geometry and state | Critique |
+|---|---|---|
+| Battery Bank | rubber feet, graphite plinth with labels, 4 graphite posts and a white top ring, louvred side covers, 4 bevel-rounded cells with collars and copper terminals, copper bus bar, rubber cable loom with orange ties, back junction box; per-cell 4-segment gauges and a status lamp follow `charge` 0-4 (stored energy) | reads as a cell rack; the cells are still a little grey in shade and the side vents are plain |
+| Oxygen Generator | plinth, back cabinet with louvres, control cabinet (display, 4 px pressure dial, toggle), glass electrolysis cell with tie rods, steel and copper electrodes, gas take-off, water inlet with band, O₂ outlet with handwheel, lamps; water level 0-3 (bubbling animated strip while running) and O₂ buffer bars 0-3 follow its real contents | the strongest of the five; the dial is too small to read as a dial |
+| Fusion Reactor 2×2×2 | tread deck, octagonal torus of 8 enamel magnet casings with copper windings, wide glass vessel with tie rods, plasma column (animated, emissive) or dark electrode, corner coolant risers with water bands feeding the torus, hazard-striped crown, fuel hopper, tilted control desk with display and lamps; BER plasma sheath pulsing with the real load step | reads as a reactor; the off/on difference is clear; the inside is busy from some angles and the compact (old-save) form is a half-scale copy with doubled texel density |
+| Wind Turbine 1×3×1 | foundation with inverter cabinet (door, handle, vents, display), cable gland, flange, tapered mast with warning band, back ladder, yaw bearing, nacelle with grilles, tail vane, always-on aviation lamp, anemometer; BER rotor (hub + 3 pitched blades) whose speed follows the synced output and coasts down | good silhouette; the compact form is a third-scale miniature; blades are thick at this scale |
+| Fabricator | toe kick, cabinet with drawers and pulls, control screen in a bezel, e-stop, worktop, heated print bed, 4 posts and rails, cable carrier, back service hatch and gland; parked gantry baked when idle, BER gantry + head with lit nozzle and sparks for 3 s after each craft | reads as a 3-D printer bench; the working screen content is minimal |
+
+Not tested: a real GPU, Distant Horizons, Complementary, any other shader pack, multiplayer with two clients watching
+the same rotor (the spin step is a block-entity update; a single integrated server was used).
+
+## Stage 7B GUI pilot — framework, Oxygen Generator / Fabricator / Navigation, automated text check (workstream 7B-gui-pilot), 2026-12-04/05
+Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb, screen 2560×1440), no sound device; shared with four other
+workstreams (other clients ran in between; one of my runs was ended by SIGTERM at 22:21 and repeated; a third run on a
+world already used twice opened none of the server-side menus — not explained, the next runs used a fresh world copy
+each time and opened everything). Dev client
+(`runGuiShots`, `-Xmx1400m`, own run dir `build/guishots`, marker `gui-shots`, world = a copy of
+`build/selftest7/world` as `saves/gui`). The stage (a running Oxygen Generator with ice in its water slot, a charged
+battery, a storage tank and a tank filling; a Fabricator and materials; a Kestrel with the player in the pilot seat; a
+docking port, shipyard console, the 6I consoles, one block per machine menu, a rover) is built on the integrated server
+with the real code paths. Nothing was played by a person.
+
+- `./gradlew build --max-workers=2`: OK (also after merging `claude/bold-maxwell-qebtye` at 65755e1).
+- `./gradlew runGametest`: **190/190** before the merge, **197/197** after merging 65755e1 (no GameTest covers client
+  screens; this shows nothing else broke).
+- **Pilot screenshots** (`docs/screenshots/stage7_gui/`, 53 files): Oxygen Generator, Fabricator, Navigation Sol / Galaxy /
+  Plan at 1280×720 (GUI 1–3; vanilla allows no 4 there) and 1920×1080 (GUI 1–4); hover (switch, Fabricate, Launch, map
+  place with its tooltip), pressed (Fabricate), keyboard focus after Tab (focus outline) at 1920×1080 GUI 3 and
+  1280×720 GUI 2. Inspected: the layouts fill the window at every scale, nothing overlaps, numbers line up.
+  Iterations made after looking: power bar showed empty while a battery powered the machine (now "power it gets");
+  gauge values reserve one width; the electrolysis cell and dial are capped (no giant tank at GUI 1); the map legend
+  wraps (it pushed the view button out of the map at GUI 3); the destinations list is only as tall as its rows;
+  orbit markers moved clear of the planet markers; the galaxy tab's duplicate help line replaced.
+- **Text check, full run** (`gui-audit-report.txt`, run 5, 2026-12-05 02:19–02:39): 41 screens/views × 26 combinations
+  (854×480 GUI 1–2, 1280×720 GUI 1–3, 1920×1080 GUI 1–4, 2560×1440 GUI 1–4, each in en_us and the +40 % pseudo-locale)
+  = **1,065 checked frames** (the generator's very first open at 854×480 GUI 1 did not open in time and was not
+  checked). Pilot: Oxygen Generator 0, Fabricator 0, Navigation Sol 0, Galaxy 0, **Plan 2** (pseudo-locale, 854×480
+  GUI 2 and 1280×720 GUI 3: the plan's three buttons ran past the side panel) → fixed (they wrap onto a second line).
+  Earlier runs had found 3 more, all fixed or explained: tab/button text under advancement toasts (the harness now
+  clears toasts; toasts are not part of the screen), galaxy-map colours (now ≥ 4.5:1), labels on the map overlapping.
+- **Text check, pilot re-runs after the fix** (`-PguiOnly=pilot`, fresh world copy, the same 26 combinations):
+  run 6 — Plan 0, Generator 0 (all 26 opened this time), Sol 0, Galaxy 0, Fabricator **1**: a list row measured 1.00:1
+  at 1920×1080 GUI 2 pseudo, where the screenshot shows it plainly readable; the row was hover-highlighted, i.e. the
+  cursor had jumped back to the window centre (opening a screen re-centres it, a GLFW event delivered a frame after the
+  harness moved it away), so draws and pixels came from different frames. The harness now moves the cursor away again
+  just before capturing. **Run 7 (final): 130 frames, 0 violations** (Oxygen Generator, Fabricator, Navigation Sol /
+  Galaxy / Plan, each at all 26 combinations). Reports: `docs/screenshots/stage7_gui/gui-audit-report-full.txt` (run 5,
+  every screen) and `gui-audit-report-pilot.txt` (run 7).
+- Not covered by the check: the Odyssey bridge/panels (`OdysseyScreen`), the Engineering console and vessel Navigation
+  (need a commissioned Odyssey / a boarded vessel; the harness does not build one), tooltips (vanilla-placed), the HUD.
+
+### Screens not yet converted — what the check found (distinct texts; en = also in English, ps = pseudo-locale only)
+| Screen | Violations (distinct) |
+|---|---|
+| Machine menus (`ProcessScreen`: arc furnace, asteroid drill, atmospheric collector/processor, cryo condenser, deep cryo plant, deep space relay, fuel cell, fuel refinery, horizon array, interstellar nav array, methane harvester, nebula gas collector, orbital crystallizer, regolith processor, research station, survey scanner, water extractor) | OVERFLOW ps: the "Power: +0/t made · 0/t used" line; research station "Insert a sample"; nebula collector "Nebular Gas"; nav array its title |
+| Deep Drill | OVERFLOW en+ps "By-products" label, power line ps |
+| Deep-Space Observatory | CONTRAST en "cannot resolve"; CLIPPED+OVERFLOW ps "Galaxy map" button |
+| Cockpit (Kestrel) | CONTRAST en "Fuel Canisters go in the slot →"; OVERFLOW ps ship name, that line |
+| Rover (vehicle menu) | OVERLAP+OVERFLOW en "Battery flat — charge on a pad or use a power cell"; CONTRAST en "Pack"; CLIPPED ps "Lights: on", "Recover" |
+| Docking port | CONTRAST en "Refuel ship from tanks", "Return ship's fuel to tanks" (white on teal buttons); CLIPPED/OVERLAP/OVERFLOW ps button labels, "Docked: …", power line |
+| Shipyard | CONTRAST en "Build", "Exploration shuttle", "Not ready"; OVERLAP ps "Needs research: Rover", tab "Systems"; CLIPPED ps "Docked ship" |
+| Crew | CONTRAST en the explanation paragraph (0x92A9B8 on the white frame, 2.05:1) |
+| Fusion reactor / project console | CONTRAST en "Take pellets out", "Start" (white on teal); CLIPPED ps |
+| Hub console | 0 |
+| PDA (+ map page) | CONTRAST en "Map", "Hints" tabs; OVERFLOW ps "Status"; OVERLAP ps the title; CLIPPED ps "Galaxy…" |
+| Deck map | CONTRAST en room names on their tinted rooms (3.6–4.45:1), CONTRAST en the legend line (3.75–4.0:1) which also runs off the screen at GUI 2–3, CLIPPED ps "Lower/Upper deck" tabs |
+| Audio settings | CONTRAST en "ON"/"OFF" (white on green/red), OVERLAP+OVERFLOW ps |
+| Survey beacon | OVERLAP en "Shows on your compass and PDA map." under "Done" |
+| Module picker | OVERFLOW ps "15×15 · open deck" |
+| Galaxy map (standalone), generic chest (9×3) | 0 |
+
+
 ## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
 Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
 the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.

@@ -22,7 +22,7 @@ No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Fina
 | | Checkpoint | Scope |
 |---|---|---|
 | 7A | Fixes and balancing | audit, critical bugs, breathing sounds removed, audio mix, Complementary, Distant Horizons fixes, vehicle seats/cameras, survival balance |
-| 7B | Visual overhaul | representative models (Battery Bank, Oxygen Generator, Fusion Reactor, Wind Turbine, Fabricator) reviewed in-game, then every machine; textures; animations tied to real state; collisions/placement; GUI redesign pilot then all screens |
+| 7B | Visual overhaul | ✅ GUI framework + pilot (Oxygen Generator, Fabricator, Navigation; text check, see STAGE7_GUI.md); representative models (Battery Bank, Oxygen Generator, Fusion Reactor, Wind Turbine, Fabricator) reviewed in-game, then every machine; textures; animations tied to real state; collisions/placement; GUI redesign pilot then all screens |
 | 7C | Planetary purposes | destination audit, weak destinations (Enceladus, staging orbits), geology, mining variety, renewables, orbital specialisation |
 | 7D | Equipment | 5–8 families (tools, vanilla-style weapons, armor), abilities, enchantments, spacesuit integration, recipes, repair |
 | 7E | Ancient exploration | ruins of three sizes, puzzles, guardians, traps, protection, rewards, 3–5 bosses, multiplayer (spoiler policy) |

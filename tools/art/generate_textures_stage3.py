@@ -2539,9 +2539,14 @@ def main():
     build_models()
     for name, m in MODELS.items():
         write_json(os.path.join(ASSETS, 'models/block', name + '.json'), m)
+    from shaped_machines import SHAPED   # Stage 7: generate_machine_models.py owns these
     for block, st in STATES.items():
+        if block in SHAPED:
+            continue
         write_json(os.path.join(ASSETS, 'blockstates', block + '.json'), st)
     for block, mname in BLOCK_ITEMS.items():
+        if block in SHAPED:
+            continue
         write_json(os.path.join(ASSETS, 'models/item', block + '.json'), {'parent': f'starhaven:block/{mname}'})
     for n, _ in ITEM_TEX:
         write_json(os.path.join(ASSETS, 'models/item', n + '.json'),

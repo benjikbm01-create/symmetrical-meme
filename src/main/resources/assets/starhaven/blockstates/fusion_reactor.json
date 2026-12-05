@@ -1,34 +1,254 @@
 {
-  "variants": {
-    "facing=north,lit=false": {
-      "model": "starhaven:block/fusion_reactor"
-    },
-    "facing=east,lit=false": {
-      "model": "starhaven:block/fusion_reactor",
-      "y": 90
-    },
-    "facing=south,lit=false": {
-      "model": "starhaven:block/fusion_reactor",
-      "y": 180
-    },
-    "facing=west,lit=false": {
-      "model": "starhaven:block/fusion_reactor",
-      "y": 270
-    },
-    "facing=north,lit=true": {
-      "model": "starhaven:block/fusion_reactor_on"
-    },
-    "facing=east,lit=true": {
-      "model": "starhaven:block/fusion_reactor_on",
-      "y": 90
-    },
-    "facing=south,lit=true": {
-      "model": "starhaven:block/fusion_reactor_on",
-      "y": 180
-    },
-    "facing=west,lit=true": {
-      "model": "starhaven:block/fusion_reactor_on",
-      "y": 270
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_body"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_lit"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "false",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/lit_c0"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "true",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_unlit"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "false",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/unlit_c0"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "true",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c0"
+   },
+   "when": {
+    "facing": "north",
+    "assembled": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_body",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_lit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "false",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/lit_c0",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "true",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_unlit",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "false",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/unlit_c0",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "true",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c0",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "assembled": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_body",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_lit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "false",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/lit_c0",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "true",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_unlit",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "false",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/unlit_c0",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "true",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c0",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "assembled": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_body",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_lit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "false",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/lit_c0",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "true",
+    "lit": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/compact_unlit",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "false",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/unlit_c0",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "true",
+    "lit": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c0",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "assembled": "true"
+   }
   }
+ ]
 }

@@ -455,6 +455,21 @@ texel short of the feet over a footwell, its consoles are low and its seat is th
 Exits never put you in a block or the vehicle; under water a spot with the head in air wins. Chairs seat the hips on the
 cushion top (they sat 2.4–3.2 texels inside it). No ids, saved data or controls changed; no migration.
 
+## 76. Large machines are real multi-blocks; old single blocks are assembled only into free air (Stage 7B)
+The Fusion Reactor (2 × 2 × 2) and the Wind Turbine (1 × 3 × 1, blades sweeping the 3 × 3 around its top) became
+multi-blocks rather than one block with an oversized model, so every cell collides as what it shows, blocks placement
+honestly and can be clicked, fed and powered. The existing block stays the **controller** (same id, block entity,
+inventory, energy, loot table); the other cells are new `fusion_reactor_part` / `wind_turbine_part` blocks with no item,
+no data and no drop: breaking any of them breaks the controller once. A new block-state property `assembled` defaults to
+false, so a reactor or turbine saved by Stage 6 loads as the **compact form** (the whole model at a smaller scale) and
+behaves exactly as before. On its first tick after loading data without the new `StarhavenForm` field it is offered the
+full form: assembled if every cell (and the turbine's blade sweep) is free **air** — it never replaces a block, a
+flower, snow or water — else kept compact for good (logged as `[migrate]`). Because assembling only takes air, every
+coolant block that touched an old reactor still touches the same side of the assembled one. The saved meaning of every
+existing field is unchanged and the marker is per block entity, so the global `StarhavenDataVersion` is not bumped.
+A code-placed controller (not loaded from a save) is never migrated. The assembled turbine looks for sky above its
+nacelle and stops ("blades blocked") while anything stands in its sweep; its output formula is unchanged.
+
 ## 77. New geology goes in through the biome API, after the ores, and only into new land (Stage 7C)
 *(Workstream 7C; renumber at the merge if another Stage 7 decision took 77.)* The 23 landforms of Stage 7C are five
 data-configured Java features (`geology.GeologyFeatures`) whose per-world configurations are datapack JSON written by
@@ -481,3 +496,4 @@ their dimension files now use `starhaven:orbit_void` like the other staging orbi
 game takes the mod's dimension definition and rewrites the copy in `level.dat` (checked on a copy of a 0.5.0 world), so
 old worlds get wrecks in those orbits' new chunks too; existing chunks are untouched and both generators are empty
 space, so nothing else changes.
+
