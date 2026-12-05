@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/zephyria",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "monoliths",
+    "tower",
+    "dome"
+  ],
+  "palette": "zephyria",
+  "avoid": [],
+  "avoid_chunks": 3
+}

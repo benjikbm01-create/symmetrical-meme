@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/pelagia",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "monoliths"
+  ],
+  "palette": "pelagia",
+  "avoid": [
+    "starhaven:ruin_sunken_pelagia"
+  ],
+  "avoid_chunks": 3
+}

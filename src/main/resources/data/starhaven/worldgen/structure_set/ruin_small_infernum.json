@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starhaven:ruin_small_infernum",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 11,
+    "separation": 4,
+    "salt": 7700030
+  }
+}

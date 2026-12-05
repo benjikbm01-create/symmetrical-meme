@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/glacius",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "glacius",
+  "avoid": [
+    "starhaven:ruin_complex_glacius"
+  ],
+  "avoid_chunks": 3
+}

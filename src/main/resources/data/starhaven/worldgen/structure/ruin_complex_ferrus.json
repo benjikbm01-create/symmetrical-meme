@@ -1,0 +1,14 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/ferrus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "complex",
+    "facility"
+  ],
+  "palette": "ferrus",
+  "avoid": [],
+  "avoid_chunks": 5
+}

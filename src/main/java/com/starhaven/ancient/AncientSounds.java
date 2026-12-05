@@ -23,7 +23,6 @@ public final class AncientSounds {
     public static final SoundEvent VENT_BURST = reg("ancient.vent_burst");
     public static final SoundEvent CRUMBLE = reg("ancient.crumble");
     public static final SoundEvent RELIQUARY = reg("ancient.reliquary");
-    public static final SoundEvent RUIN_AMBIENT = reg("ancient.ruin_ambient");
     // guardian cores
     public static final SoundEvent GUARDIAN_WAKE = reg("ancient.guardian_wake");
     public static final SoundEvent GUARDIAN_RISE = reg("ancient.guardian_rise");

@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/vulkar",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "vulkar",
+  "avoid": [
+    "starhaven:ruin_vault_vulkar"
+  ],
+  "avoid_chunks": 3
+}

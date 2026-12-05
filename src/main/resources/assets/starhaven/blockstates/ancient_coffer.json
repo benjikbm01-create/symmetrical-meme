@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starhaven:block/ancient_coffer"
+    },
+    "facing=east": {
+      "model": "starhaven:block/ancient_coffer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starhaven:block/ancient_coffer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starhaven:block/ancient_coffer",
+      "y": 270
+    }
+  }
+}

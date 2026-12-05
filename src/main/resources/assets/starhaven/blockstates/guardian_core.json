@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "state=0": {
+      "model": "starhaven:block/guardian_core_0"
+    },
+    "state=1": {
+      "model": "starhaven:block/guardian_core_1"
+    },
+    "state=2": {
+      "model": "starhaven:block/guardian_core_2"
+    }
+  }
+}

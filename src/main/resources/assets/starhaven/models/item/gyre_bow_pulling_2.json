@@ -1,0 +1,6 @@
+{
+  "parent": "starhaven:item/gyre_bow",
+  "textures": {
+    "layer0": "starhaven:item/gyre_bow_pulling_2"
+  }
+}

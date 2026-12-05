@@ -1893,5 +1893,437 @@
         "stream": true
       }
     ]
+  },
+  "ancient.ward": {
+    "subtitle": "subtitles.starhaven.ancient.ward",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/ward"
+      }
+    ]
+  },
+  "ancient.dial": {
+    "subtitle": "subtitles.starhaven.ancient.dial",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/dial"
+      }
+    ]
+  },
+  "ancient.socket": {
+    "subtitle": "subtitles.starhaven.ancient.socket",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/socket"
+      }
+    ]
+  },
+  "ancient.tone_0": {
+    "subtitle": "subtitles.starhaven.ancient.tone_0",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/tone_0",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ancient.tone_1": {
+    "subtitle": "subtitles.starhaven.ancient.tone_1",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/tone_1",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ancient.tone_2": {
+    "subtitle": "subtitles.starhaven.ancient.tone_2",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/tone_2",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ancient.tone_3": {
+    "subtitle": "subtitles.starhaven.ancient.tone_3",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/tone_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "ancient.fail": {
+    "subtitle": "subtitles.starhaven.ancient.fail",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/fail"
+      }
+    ]
+  },
+  "ancient.solved": {
+    "subtitle": "subtitles.starhaven.ancient.solved",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/solved",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.seal_open": {
+    "subtitle": "subtitles.starhaven.ancient.seal_open",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/seal_open",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.vent_hiss": {
+    "subtitle": "subtitles.starhaven.ancient.vent_hiss",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/vent_hiss"
+      }
+    ]
+  },
+  "ancient.vent_burst": {
+    "subtitle": "subtitles.starhaven.ancient.vent_burst",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/vent_burst"
+      }
+    ]
+  },
+  "ancient.crumble": {
+    "subtitle": "subtitles.starhaven.ancient.crumble",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/crumble"
+      }
+    ]
+  },
+  "ancient.reliquary": {
+    "subtitle": "subtitles.starhaven.ancient.reliquary",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/reliquary"
+      }
+    ]
+  },
+  "ancient.guardian_wake": {
+    "subtitle": "subtitles.starhaven.ancient.guardian_wake",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/guardian_wake",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.guardian_rise": {
+    "subtitle": "subtitles.starhaven.ancient.guardian_rise",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/guardian_rise",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.guardian_rest": {
+    "subtitle": "subtitles.starhaven.ancient.guardian_rest",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/guardian_rest",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.guardian_fall": {
+    "subtitle": "subtitles.starhaven.ancient.guardian_fall",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/guardian_fall",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ancient.sentinel.idle": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.idle",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_idle"
+      }
+    ]
+  },
+  "ancient.sentinel.wake": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.wake",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_wake"
+      }
+    ]
+  },
+  "ancient.sentinel.charge": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.charge",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_charge"
+      }
+    ]
+  },
+  "ancient.sentinel.leap": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.leap",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_leap"
+      }
+    ]
+  },
+  "ancient.sentinel.hurt": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.hurt",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_hurt"
+      }
+    ]
+  },
+  "ancient.sentinel.death": {
+    "subtitle": "subtitles.starhaven.ancient.sentinel.death",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/sentinel_death"
+      }
+    ]
+  },
+  "ancient.bastion.step": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.step",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_step",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.bastion.windup": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.windup",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_windup",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.bastion.slam": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.slam",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_slam",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.bastion.charge": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.charge",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_charge",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.bastion.shockwave": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.shockwave",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_shockwave",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.bastion.spin": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.spin",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_spin",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.bastion.hurt": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.hurt",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_hurt"
+      }
+    ]
+  },
+  "ancient.bastion.death": {
+    "subtitle": "subtitles.starhaven.ancient.bastion.death",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/bastion_death",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ancient.maw.roar": {
+    "subtitle": "subtitles.starhaven.ancient.maw.roar",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_roar",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.maw.dig": {
+    "subtitle": "subtitles.starhaven.ancient.maw.dig",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_dig",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.maw.rumble": {
+    "subtitle": "subtitles.starhaven.ancient.maw.rumble",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_rumble",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.maw.erupt": {
+    "subtitle": "subtitles.starhaven.ancient.maw.erupt",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_erupt",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.maw.retch": {
+    "subtitle": "subtitles.starhaven.ancient.maw.retch",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_retch",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.maw.spit": {
+    "subtitle": "subtitles.starhaven.ancient.maw.spit",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_spit",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.maw.snap": {
+    "subtitle": "subtitles.starhaven.ancient.maw.snap",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_snap",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.maw.hurt": {
+    "subtitle": "subtitles.starhaven.ancient.maw.hurt",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_hurt"
+      }
+    ]
+  },
+  "ancient.maw.death": {
+    "subtitle": "subtitles.starhaven.ancient.maw.death",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/maw_death",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ancient.gyre.hum": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.hum",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_hum",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "ancient.gyre.charge": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.charge",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_charge",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.gyre.shard": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.shard",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_shard",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.gyre.pull": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.pull",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_pull",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.gyre.blast": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.blast",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_blast",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "ancient.gyre.sweep": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.sweep",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_sweep",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "ancient.gyre.hurt": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.hurt",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_hurt"
+      }
+    ]
+  },
+  "ancient.gyre.death": {
+    "subtitle": "subtitles.starhaven.ancient.gyre.death",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/gyre_death",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "ancient.hammer_quake": {
+    "subtitle": "subtitles.starhaven.ancient.hammer_quake",
+    "sounds": [
+      {
+        "name": "starhaven:sfx/ancient/hammer_quake"
+      }
+    ]
   }
 }

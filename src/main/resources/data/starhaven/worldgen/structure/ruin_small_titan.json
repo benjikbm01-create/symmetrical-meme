@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/titan",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "titan",
+  "avoid": [
+    "starhaven:ruin_complex_titan"
+  ],
+  "avoid_chunks": 3
+}

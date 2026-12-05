@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/moon",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "complex",
+    "facility"
+  ],
+  "palette": "moon",
+  "avoid": [
+    "starhaven:ruin_vault_moon"
+  ],
+  "avoid_chunks": 5
+}

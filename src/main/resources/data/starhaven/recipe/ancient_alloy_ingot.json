@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "starhaven:ancient_alloy_scrap"
+    },
+    {
+      "item": "starhaven:ancient_alloy_scrap"
+    },
+    {
+      "item": "starhaven:ancient_alloy_scrap"
+    },
+    {
+      "item": "starhaven:ancient_alloy_scrap"
+    },
+    {
+      "item": "starhaven:titanium_ingot"
+    },
+    {
+      "item": "starhaven:titanium_ingot"
+    }
+  ],
+  "result": {
+    "id": "starhaven:ancient_alloy_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/infernum",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "infernum",
+  "avoid": [],
+  "avoid_chunks": 3
+}

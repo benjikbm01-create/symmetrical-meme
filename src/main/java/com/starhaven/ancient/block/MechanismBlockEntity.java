@@ -316,11 +316,7 @@ public final class MechanismBlockEntity extends BlockEntity implements RuinPlan.
             int from = (opening / 3) * per;
             for (int i = from; i < Math.min(seals.size(), from + per); i++) {
                 BlockPos p = seals.get(i);
-                if (level.getBlockState(p).is(AncientBlocks.ANCIENT_SEAL)) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    level.sendParticles(ParticleTypes.ENCHANT, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 10, 0.4, 0.4, 0.4, 0.8);
-                    level.sendParticles(ParticleTypes.POOF, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.01);
-                }
+                openSeal(level, p);
             }
             if (from + per >= seals.size()) {
                 opening = -1;
@@ -329,6 +325,27 @@ public final class MechanismBlockEntity extends BlockEntity implements RuinPlan.
             }
         }
         opening++;
+    }
+
+    /**
+     * Opens one seal block: it vanishes in a shimmer; a ladder below it carries on up through the opening (a seal in a
+     * floor over a ladder leaves a climbable way through).
+     */
+    public static void openSeal(ServerLevel level, BlockPos p) {
+        if (!level.getBlockState(p).is(AncientBlocks.ANCIENT_SEAL)) return;
+        BlockState below = level.getBlockState(p.below());
+        BlockState next = below.is(Blocks.LADDER) ? below : level.getFluidState(p).isEmpty() && isWaterAround(level, p)
+            ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        level.setBlock(p, next, Block.UPDATE_ALL);
+        level.sendParticles(ParticleTypes.ENCHANT, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 10, 0.4, 0.4, 0.4, 0.8);
+        level.sendParticles(ParticleTypes.POOF, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 2, 0.2, 0.2, 0.2, 0.01);
+    }
+
+    /** A sunken seal opens into water, not a bubble of air. */
+    private static boolean isWaterAround(ServerLevel level, BlockPos p) {
+        int water = 0;
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) if (level.getFluidState(p.relative(d)).is(net.minecraft.tags.FluidTags.WATER)) water++;
+        return water >= 2;
     }
 
     /** A player looks the mechanism over: what it waits for (never the answer); a sequence plays again. */

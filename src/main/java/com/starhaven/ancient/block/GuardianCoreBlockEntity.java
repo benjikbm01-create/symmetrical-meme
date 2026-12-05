@@ -340,10 +340,7 @@ public final class GuardianCoreBlockEntity extends BlockEntity implements RuinPl
             int from = (opening / 3) * per;
             for (int i = from; i < Math.min(seals.size(), from + per); i++) {
                 BlockPos p = seals.get(i);
-                if (level.getBlockState(p).is(AncientBlocks.ANCIENT_SEAL)) {
-                    level.setBlock(p, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                    level.sendParticles(ParticleTypes.ENCHANT, p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 10, 0.4, 0.4, 0.4, 0.8);
-                }
+                MechanismBlockEntity.openSeal(level, p);
             }
             if (from + per >= seals.size()) {
                 opening = -1;

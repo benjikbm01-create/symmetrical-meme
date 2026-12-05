@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/noctis",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "vault"
+  ],
+  "palette": "noctis",
+  "avoid": [],
+  "avoid_chunks": 6
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "SIS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "starhaven:ancient_stone"
+    },
+    "I": {
+      "item": "starhaven:ancient_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "starhaven:ancient_alloy_block",
+    "count": 4
+  }
+}

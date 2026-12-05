@@ -1,0 +1,15 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/enceladus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "monoliths",
+    "dome"
+  ],
+  "palette": "enceladus",
+  "avoid": [],
+  "avoid_chunks": 3
+}

@@ -1,0 +1,15 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/aetheris",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "monoliths",
+    "tower"
+  ],
+  "palette": "aetheris",
+  "avoid": [],
+  "avoid_chunks": 3
+}
