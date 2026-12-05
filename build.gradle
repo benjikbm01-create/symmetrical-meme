@@ -175,8 +175,21 @@ loom {
             server()
             name 'Habitat check (fresh world in build/habitatcheck)'
             vmArg '-Dstarhaven.habitatcheck=true'
+            vmArg "-Dstarhaven.habitatcheck.skipEvents=${project.findProperty('habitatSkipEvents') ?: 'false'}"
             vmArg '-Xmx1400m'
             runDir 'build/habitatcheck'
+            source sourceSets.gametest
+        }
+        // Stage 7H: real client screenshots of a hand-built Moon base (outside, inside, night, a leak, event banners) and
+        // the room screen, plus its TextAudit (own run dir build/habitatshots with a "habitat-shots" marker and any save as
+        // saves/habitat; see HabitatShots). Run under xvfb-run -a -s "-screen 0 2560x1440x24".
+        habitatShots {
+            client()
+            name 'Habitat client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'habitat', '--width', '1280', '--height', '720'
+            runDir 'build/habitatshots'
             source sourceSets.gametest
         }
         // Stage 7G: real client screenshots of the automation machines working/idle and their screens at GUI 2 and 3

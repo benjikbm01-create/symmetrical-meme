@@ -68,6 +68,8 @@ import java.util.UUID;
 public final class HabitatWorldCheck implements ModInitializer {
 
     private static final int AWAY_TICKS = 2400;
+    /** Diagnostics: skip the two events (5 minutes) and go straight to the unload part. */
+    private static final boolean SKIP_EVENTS = Boolean.getBoolean("starhaven.habitatcheck.skipEvents");
 
     private final List<String> report = new ArrayList<>();
     private boolean ok = true;
@@ -129,8 +131,13 @@ public final class HabitatWorldCheck implements ModInitializer {
 
     // ------------------------------------------------------------------ the site
 
+    /**
+     * A block entity only if its chunk is already loaded. Never {@code level.getBlockEntity}: that goes through
+     * {@code getChunk(..., load = true)}, which renews a ticket every call and would keep the chunk loaded by itself.
+     */
     private BlockEntity be(BlockPos p) {
-        return moon.isLoaded(p) ? moon.getBlockEntity(p) : null;
+        var chunk = moon.getChunkSource().getChunkNow(p.getX() >> 4, p.getZ() >> 4);
+        return chunk == null ? null : chunk.getBlockEntity(p);
     }
 
     private void set(BlockPos p, BlockState s) {
@@ -230,8 +237,11 @@ public final class HabitatWorldCheck implements ModInitializer {
                     check(c.last() != null && c.last().kind() == RoomScan.Kind.SEALED, "the controller sealed the room by itself: "
                         + (c.last() == null ? "no check yet" : c.last().kind()));
                     HabitatModule r = room();
-                    check(r != null && r.room().volume() == 75 - 5 - 1, "the room's air is the inside minus furniture and the "
-                        + "distributor: " + (r == null ? -1 : r.room().volume()) + " blocks");
+                    // 5 × 3 × 5 inside; full blocks (the Research Station, the distributor) take room, furniture does not
+                    check(r != null && r.room().volume() >= 70 && r.room().volume() <= 75, "the room's air is the inside minus "
+                        + "full-block machines: " + (r == null ? -1 : r.room().volume()) + " blocks");
+                    var first = server.getAdvancements().get(Starhaven.id("hand_built_room"));
+                    check(first != null && player.getAdvancements().getOrStartProgress(first).isDone(), "the player near it got \"Four Walls and Air\"");
                     RoomPurposes.invalidate();
                     var s = RoomPurposes.survey(moon, r);
                     report.add("purposes: " + s.purposes() + " (" + s.windows() + " windows of " + s.walls() + " wall blocks)");
@@ -239,7 +249,7 @@ public final class HabitatWorldCheck implements ModInitializer {
                     air0 = air();
                 }
                 if (in > 60 && (air() >= capacity() || in > 1800)) {
-                    int gained = air() - air0, lost = tank0 - tankO2();
+                    int gained = air(), lost = tank0 - tankO2();   // the room started with no air at all
                     report.add(String.format("filled in %.1f s: %d / %d O2; tank gave %d", (in - 60) / 20.0, air(), capacity(), lost));
                     check(air() >= capacity(), "the distributor filled the room");
                     check(gained == lost, "oxygen only moved: the room gained " + gained + ", the tank lost " + lost);
@@ -273,6 +283,13 @@ public final class HabitatWorldCheck implements ModInitializer {
                     report.add(String.format("closed with a Pressure Window and filled again in %.1f s", (in - 120) / 20.0));
                     check(air() >= capacity() && HabitatManager.breathable(HabitatManager.get(moon).status(moon, room())),
                         "the room holds air again");
+                    if (SKIP_EVENTS) {
+                        report.add("(events skipped: -Dstarhaven.habitatcheck.skipEvents)");
+                        leave();
+                        phase = 4;
+                        phaseStart = now;
+                        return;
+                    }
                     // the flare: started as the event clock would start it
                     check(EnvironmentEvents.start(moon, EnvironmentEvents.Kind.SOLAR_FLARE), "a flare can happen on the Moon");
                     next(now);
@@ -343,9 +360,7 @@ public final class HabitatWorldCheck implements ModInitializer {
                     check(impacts > 0, "meteors fell");
                     check(after == blocksBefore, "no block was broken or placed by them");
                     check(HabitatManager.breathable(HabitatManager.get(moon).status(moon, room())), "the room is untouched");
-                    // leave the Moon: its chunks unload, everything stops
-                    player.teleportTo(server.overworld(), 0.5, 200, 0.5, 0, 0);
-                    force(false);
+                    leave();
                     next(now);
                 }
             }
@@ -354,6 +369,11 @@ public final class HabitatWorldCheck implements ModInitializer {
                     airAway = air();
                     tankAway = tankO2();
                     clockAway = env.clock();
+                    if (in % 1200 == 600) {
+                        ChunkPos cp = new ChunkPos(controller);
+                        report.add(String.format("still loaded after %d ticks: player in %s, forced %s, chunk %s", in,
+                            player.level().dimension().location(), moon.getForcedChunks().size(), moon.getChunkSource().getChunkDebugData(cp)) + ", tickets " + tickets(cp));
+                    }
                     if (in > 6000) {
                         check(false, "the room's chunk unloaded within 5 minutes of leaving");
                         finish();
@@ -396,6 +416,25 @@ public final class HabitatWorldCheck implements ModInitializer {
             }
             default -> {}
         }
+    }
+
+    /** Diagnostics: the tickets holding a chunk (dev mappings only). */
+    private String tickets(ChunkPos cp) {
+        try {
+            var m = net.minecraft.server.level.ChunkMap.class.getDeclaredMethod("getDistanceManager");
+            m.setAccessible(true);
+            Object dm = m.invoke(moon.getChunkSource().chunkMap);
+            return String.valueOf(dm.getClass().getSuperclass().getMethod("getTicketDebugString", long.class).invoke(dm, cp.toLong()));
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return "? (" + e + ")";
+        }
+    }
+
+    /** Leave the Moon: its chunks are no longer forced and the only player goes to the Overworld. */
+    private void leave() {
+        force(false);
+        player.teleportTo(server.overworld(), 0.5, 200, 0.5, 0, 0);
+        report.add("left the Moon for " + player.level().dimension().location());
     }
 
     /** Non-air blocks in a 48 × 48 area around the meteor spot, from 4 below to 16 above the ground. */

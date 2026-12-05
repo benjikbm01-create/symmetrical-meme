@@ -85,7 +85,8 @@ public final class GuiShots implements ClientModInitializer {
     private static final String TAG = "[guishot]";
 
     private static volatile BlockPos BASE = BlockPos.ZERO, GEN = BlockPos.ZERO, FAB = BlockPos.ZERO, DOCK = BlockPos.ZERO,
-        CONSOLE = BlockPos.ZERO, FUSION = BlockPos.ZERO, HUB = BlockPos.ZERO, PROJECT = BlockPos.ZERO;
+        CONSOLE = BlockPos.ZERO, FUSION = BlockPos.ZERO, HUB = BlockPos.ZERO, PROJECT = BlockPos.ZERO,
+        ROOM_CONTROLLER = BlockPos.ZERO, SCIENCE_DESK = BlockPos.ZERO;
     private static volatile int KESTREL = -1, ROVER = -1;
     /** One block per menu type that opens a container screen (filled on the server). */
     private static final Map<String, BlockPos> MENU_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -312,6 +313,11 @@ public final class GuiShots implements ClientModInitializer {
             moon.setBlockAndUpdate(FUSION, com.starhaven.infra.InfraBlocks.FUSION_REACTOR.defaultBlockState());
             moon.setBlockAndUpdate(HUB, com.starhaven.infra.InfraBlocks.HUB_CONSOLE.defaultBlockState());
             moon.setBlockAndUpdate(PROJECT, com.starhaven.infra.InfraBlocks.PROJECT_CONSOLE.defaultBlockState());
+            // Stage 7H: an Atmosphere Controller (no room around it: the "open" state) and a Science Desk
+            ROOM_CONTROLLER = new BlockPos(x + 14, y, z + 2);
+            SCIENCE_DESK = new BlockPos(x + 16, y, z + 2);
+            moon.setBlockAndUpdate(ROOM_CONTROLLER, com.starhaven.construction.ConstructionBlocks.ATMOSPHERE_CONTROLLER.defaultBlockState());
+            moon.setBlockAndUpdate(SCIENCE_DESK, com.starhaven.construction.ConstructionBlocks.SCIENCE_DESK.defaultBlockState());
             // every other block that opens a menu, one per menu type
             int slot = 0;
             for (Block b : BuiltInRegistries.BLOCK) {
@@ -543,6 +549,14 @@ public final class GuiShots implements ClientModInitializer {
             com.starhaven.infra.InfraPanels.open(p, PROJECT, com.starhaven.infra.InfraPanels.PROJECT);
         }),
             s -> s instanceof com.starhaven.client.infra.InfraScreen));
+        out.add(new Case("habitat_controller", false, () -> onServer(p -> {
+            near(p, ROOM_CONTROLLER);
+            com.starhaven.construction.HabitatPanels.open(p, ROOM_CONTROLLER);
+        }), s -> s instanceof com.starhaven.client.habitat.HabitatScreen));
+        out.add(new Case("habitat_desk", false, () -> onServer(p -> {
+            near(p, SCIENCE_DESK);
+            com.starhaven.construction.HabitatPanels.openDesk(p, SCIENCE_DESK, p.serverLevel().getBlockState(SCIENCE_DESK));
+        }), s -> s instanceof com.starhaven.client.habitat.HabitatScreen));
         out.add(new Case("pda", false, () -> mc().setScreen(new PdaScreen()), s -> s instanceof PdaScreen));
         out.add(new Case("pda_map", false, () -> mc().setScreen(PdaScreen.map()), s -> s instanceof PdaScreen));
         out.add(new Case("module_picker", false, () -> mc().setScreen(new com.starhaven.client.screen.ModulePickerScreen()),

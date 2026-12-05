@@ -75,7 +75,8 @@
       "com.starhaven.test.GuiShots",
       "com.starhaven.test.GeologyShots",
       "com.starhaven.test.WildlifeShots",
-      "com.starhaven.test.AutomationShots"
+      "com.starhaven.test.AutomationShots",
+      "com.starhaven.test.HabitatShots"
     ]
   },
   "depends": {
