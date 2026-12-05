@@ -117,7 +117,16 @@ public class HudEditorScreen extends UiScreen {
         HudSlots.begin(width, height);
         rects.clear();
         for (HudElement e : HudElement.values()) {
-            int[] r = Hud.place(g, c, e, true);
+            if (solo && e != selected) continue;
+            // the text check looks at the chosen element (and the panel); the other previews may overlap it by design
+            boolean check = e == selected;
+            if (!check) TextAudit.suppress(true);
+            int[] r;
+            try {
+                r = Hud.place(g, c, e, true);
+            } finally {
+                if (!check) TextAudit.suppress(false);
+            }
             if (r == null) continue;
             rects.put(e, r);
             boolean hidden = !place(e).visible();
@@ -140,6 +149,7 @@ public class HudEditorScreen extends UiScreen {
                 rebuildWidgets();
             }
         }
+        if (solo) return;
         layoutNow();
         g.pose().pushPose();
         g.pose().translate(0, 0, 400);   // above the item icons the previews draw
@@ -250,6 +260,9 @@ public class HudEditorScreen extends UiScreen {
         }
         return super.keyPressed(key, scan, modifiers);
     }
+
+    /** Tests only: draw the chosen element alone (no panel), so each element's text is checked by itself. */
+    public static boolean solo;
 
     /** For screenshots: select an element. */
     public void select(HudElement e) {

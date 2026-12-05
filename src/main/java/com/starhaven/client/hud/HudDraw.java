@@ -18,7 +18,7 @@ import java.util.List;
 public final class HudDraw {
 
     /** Plate colour: dark enough that every text tone reaches 4.5:1 over any world behind it. */
-    public static final int PLATE = 0xE6101C28, RIM = 0x80E9F3F6;
+    public static final int PLATE = 0xF2101C28, RIM = 0x80E9F3F6;
     public static final int TEXT = 0xFFE9F3F6, DIM = 0xFFA8BCC8, ACCENT = 0xFF7FE6F2;
     public static final int LINE = 10;
 

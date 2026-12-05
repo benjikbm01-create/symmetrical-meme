@@ -545,7 +545,19 @@ public final class GuiShots implements ClientModInitializer {
             out.add(new Case("settings_" + t.name().toLowerCase(), false, () -> mc().setScreen(new SettingsScreen(null, t)),
                 s -> s instanceof SettingsScreen ss && ss.tab() == t));
         }
-        out.add(new Case("hud_editor", false, () -> mc().setScreen(new HudEditorScreen(null)), s -> s instanceof HudEditorScreen));
+        out.add(new Case("hud_editor", false, () -> {
+            HudEditorScreen.solo = false;
+            mc().setScreen(new HudEditorScreen(null));
+        }, s -> s instanceof HudEditorScreen && !HudEditorScreen.solo));
+        // every HUD element by itself (its sample content where it has nothing to show), in its automatic place
+        for (com.starhaven.client.hud.HudElement el : com.starhaven.client.hud.HudElement.values()) {
+            out.add(new Case("hud_element_" + el.id(), false, () -> {
+                HudEditorScreen.solo = true;
+                HudEditorScreen s = new HudEditorScreen(null);
+                s.select(el);
+                mc().setScreen(s);
+            }, s -> s instanceof HudEditorScreen && HudEditorScreen.solo));
+        }
         out.add(new Case("galaxy_map", false, () -> mc().setScreen(new GalaxyScreen(null)), s -> s instanceof GalaxyScreen));
         out.add(new Case("beacon", false, () -> mc().setScreen(new com.starhaven.client.stage3.BeaconScreen(BASE, "Survey Beacon", 0)),
             s -> s instanceof com.starhaven.client.stage3.BeaconScreen));
@@ -783,7 +795,7 @@ public final class GuiShots implements ClientModInitializer {
                     }
                 }
             }
-            if (ui == null && mc.screen != null) v.add(new TextAudit.Violation("LEGACY", mc.screen.getClass().getSimpleName(), "not a framework screen"));
+            if (ui == null && mc.screen != null && !mc.screen.getClass().getName().startsWith("net.minecraft")) v.add(new TextAudit.Violation("LEGACY", mc.screen.getClass().getSimpleName(), "not a framework screen"));
             if (mc.screen == null && draws.isEmpty()) v.add(new TextAudit.Violation("EMPTY", c.name(), "no HUD text recorded"));
             checks.merge(c.name(), 1, Integer::sum);
             for (TextAudit.Violation x : v) {

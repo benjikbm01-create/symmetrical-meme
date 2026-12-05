@@ -148,7 +148,7 @@ public class ShipyardScreen extends UiPanelScreen {
             .icon("gear").enabledWhen(() -> ok).id("build");
         build.tooltip(() -> ok ? null : text(bp.getString("problem")));
         UiNode right = new Frame(Frame.Style.DISPLAY, Flex.col(4, detail.grow(1),
-            Flex.row(4, Text.of(Component.translatable("shipyard.starhaven.ship_name")).tone(Tone.DIM).align(Flex.Align.CENTER), name.grow(1), build)));
+            Flex.row(4, name.grow(1).min(60, 0), build)));
         UiNode left = new Frame(Frame.Style.DISPLAY, view.grow(1));
         return Flex.row(5, left.grow(2).min(110, 0), right.grow(3));
     }
