@@ -7,8 +7,8 @@ Run: python3 tools/data/generate_stage7_ruins.py      (idempotent; only adds/upd
 Textures, models, blockstates: tools/art/generate_textures_stage7_ruins.py; guardian models: generate_ancients.py;
 sounds: tools/audio/generate_audio_stage7_ancient.py. What the designs contain: docs/spoilers/STAGE7_SPOILERS.md.
 
-Density is per world and tier (spacing / separation in chunks): a small ruin every ~8-10 chunks, complexes ~22, vaults
-~32, sunken temples ~20, orbital fragments ~12, and the three great sites rarely (one world each). A ruin keeps clear of
+Density is per world and tier (spacing / separation in chunks): a small ruin every ~16-24 chunks, complexes 44, vaults
+64, sunken temples 28, orbital fragments 32, and the three great sites rarely (112; the citadel 80), one world each. A ruin keeps clear of
 its world's larger ruins (placement arithmetic, RuinStructure.nearLarger).
 """
 import json
@@ -60,7 +60,7 @@ WORLDS = {
     'vulkar': (SMALL_ALL, False, True, False),
     'zephyria': (['shrine', 'monoliths', 'tower', 'dome'], False, False, False),
     'aurora': (SMALL_ALL, True, False, False),
-    'pelagia': (['shrine', 'monoliths'], False, False, True),
+    'pelagia': (None, False, False, True),
     'ferrus': (SMALL_ALL, True, False, False),
     'tempest': (SMALL_ALL, False, True, False),
     'infernum': (['shrine', 'tower', 'monoliths', 'engine'], False, False, False),
@@ -71,9 +71,10 @@ WORLDS = {
 ORBITS = ['lunar_orbit', 'mars_orbit', 'jupiter_orbit', 'saturn_orbit', 'halcyon_orbit', 'elysian_orbit', 'obsidian_orbit', 'nyx_orbit']
 GREAT = {'bastion': 'mars', 'hollow_temple': 'viridia', 'citadel': 'jupiter_orbit'}
 # spacing, separation (chunks) per tier; a few worlds tuned (open plains see further: fewer; cluttered: a little more)
-SPACING = {'small': (9, 3), 'complex': (22, 7), 'vault': (32, 10), 'sunken': (20, 6), 'orbital': (12, 4), 'great': (40, 12)}
-SMALL_TUNED = {'moon': (8, 3), 'mars': (8, 3), 'enceladus': (11, 4), 'aetheris': (7, 2), 'pelagia': (12, 4), 'infernum': (11, 4)}
-GREAT_SPACING = {'citadel': (24, 8)}
+# (tuned on the first runRuinsCheck census: 9/3 gave 30-45 small ruins per km², which is spam; these give ~5-9)
+SPACING = {'small': (20, 6), 'complex': (44, 14), 'vault': (64, 20), 'sunken': (28, 9), 'orbital': (32, 10), 'great': (112, 36)}
+SMALL_TUNED = {'moon': (18, 6), 'mars': (18, 6), 'enceladus': (24, 8), 'aetheris': (16, 5), 'infernum': (24, 8)}
+GREAT_SPACING = {'citadel': (80, 26)}
 
 # what the world itself adds to its ruins' loot: (item, min, max)
 WORLD_LOOT = {
@@ -148,7 +149,8 @@ def structures():
                 'designs': designs,
                 'palette': w,
                 'avoid': [f'{NS}:{n}' for n in larger],
-                'avoid_chunks': {'great': 0, 'vault': 6, 'complex': 5, 'sunken': 5, 'small': 3, 'orbital': 4}[tier],
+                # a larger ruin reaches up to ~7 chunks from its start chunk (its plan turned any way): keep that far off
+                'avoid_chunks': {'great': 0, 'vault': 10, 'complex': 9, 'sunken': 6, 'small': 7, 'orbital': 4}[tier],
             }
             ss = {'structures': [{'structure': f'{NS}:{name}', 'weight': 1}],
                   'placement': {'type': 'minecraft:random_spread', 'spacing': sp, 'separation': sep, 'salt': salt}}

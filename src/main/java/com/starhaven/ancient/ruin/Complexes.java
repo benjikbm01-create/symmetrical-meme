@@ -60,6 +60,7 @@ public final class Complexes {
             p.set(x, 6, -4, x == 0 ? b.glyph(0) : b.bricks());
             if (Math.abs(x) <= 1) p.set(x, 7, -4, b.brickStairs(x < 0 ? Direction.EAST : x > 0 ? Direction.WEST : Direction.SOUTH, false));
         }
+        b.weather(-9, -1, -5, 9, 8, 4, 0);      // the pavilion weathers; the stair is cut after, so nothing drifts into it
         // the stair down: 3 wide, stepping down along +z
         for (int k = 0; k <= steps; k++) {
             int z = -1 + k, top = -k;
@@ -89,7 +90,6 @@ public final class Complexes {
             }
             p.air(sx, h, sz);
         }
-        b.weather(-9, -1, -5, 9, 8, 11, 0);
         return -steps;
     }
 

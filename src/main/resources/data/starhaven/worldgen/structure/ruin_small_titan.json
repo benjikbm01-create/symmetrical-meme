@@ -15,5 +15,5 @@
   "avoid": [
     "starhaven:ruin_complex_titan"
   ],
-  "avoid_chunks": 3
+  "avoid_chunks": 7
 }

@@ -15,5 +15,5 @@
   "avoid": [
     "starhaven:ruin_vault_noctis"
   ],
-  "avoid_chunks": 3
+  "avoid_chunks": 7
 }

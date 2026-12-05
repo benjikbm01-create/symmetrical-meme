@@ -12,5 +12,5 @@
   "avoid": [
     "starhaven:ruin_great_viridia"
   ],
-  "avoid_chunks": 5
+  "avoid_chunks": 9
 }

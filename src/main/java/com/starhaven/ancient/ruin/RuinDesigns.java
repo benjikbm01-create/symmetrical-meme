@@ -41,7 +41,7 @@ public final class RuinDesigns {
         add(new Design("fragment", Tier.SMALL, Mode.ORBITAL, 12, 0, 0, 0, 0, RuinDesigns::fragment));
         add(new Design("complex", Tier.COMPLEX, Mode.BURIED, 5, 5, 0, 24, 0, Complexes::complex));
         add(new Design("facility", Tier.COMPLEX, Mode.BURIED, 5, 5, 0, 24, 0, Complexes::facility));
-        add(new Design("sunken", Tier.COMPLEX, Mode.UNDERWATER, 9, 6, 0, 2, 16, Complexes::sunken));
+        add(new Design("sunken", Tier.COMPLEX, Mode.UNDERWATER, 9, 9, 0, 2, 16, Complexes::sunken));
         add(new Design("vault", Tier.VAULT, Mode.BURIED, 6, 5, 0, 34, 0, Complexes::vault));
         add(new Design("bastion", Tier.GREAT, Mode.BURIED, 10, 7, 0, 30, 0, GreatSites::bastion));
         add(new Design("hollow_temple", Tier.GREAT, Mode.SURFACE, 14, 9, -3, 34, 0, GreatSites::temple));
