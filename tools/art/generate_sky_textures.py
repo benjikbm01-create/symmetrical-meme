@@ -1339,6 +1339,9 @@ def gen_star():
                     + np.exp(-np.abs(x) / 0.55) * np.exp(-np.abs(y) / 4.5))
     a = clamp01(core + halo + glint) * smoothstep(16, 11, r)
     save_rgba('star.png', np.ones((s, s, 3), F32), a)
+    # Stage 7: a plain white texel for untextured sky geometry (atmosphere shells, lightning, journey streaks), drawn
+    # as textured quads so shader packs keep it as custom sky (CelestialRenderer.beginFlat)
+    save_rgb('white.png', np.ones((16, 16, 3), F32))
 
 
 def gen_shooting_star():

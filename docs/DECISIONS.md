@@ -516,3 +516,13 @@ modules. Oxygen capacity, refills and every module requirement (heat/cold, press
 unchanged. Rejected: armour that counts as a suit without consuming one (a free suit), armour holding oxygen (breaks
 "oxygen is only moved"), a separate suit slot or second inventory (brief: no extra slots), and research-gated
 equipment. New saved data: one item component (`starhaven:suit_sealed`); no migration.
+
+## 80. Complementary and Distant Horizons are met half-way, from the mod's side only (Stage 7A-render)
+Complementary's licence forbids redistributing modified copies, so Starhaven ships no patched pack and no files that go
+inside it. Everything the mod can legitimately control it reports the way such packs expect, only while a pack other
+than Starhaven Shaders is active (no change without shaders or with Starhaven Shaders): no cloud height in cloudless
+dimensions, the world's own sky colour, untextured sky geometry drawn as textured custom sky. The rest is settings
+(`COMPLEMENTARY.md`, our own options files in `release/Starhaven-Complementary-Settings.zip`); the pack's horizon fade
+of custom sky (the planet below in orbit) stays a documented limitation. The celestial renderer is never disabled.
+Distant Horizons is a compile-only soft dependency: void dimensions get an empty world generator (DH's rough generator
+otherwise floods a layerless superflat with water at sea level −63) and the vessel interiors draw no LODs at all.

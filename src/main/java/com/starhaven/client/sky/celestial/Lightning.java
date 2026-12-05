@@ -67,8 +67,7 @@ public final class Lightning {
         float az = azimuth(l, ticks);
         float[] c = l.color();
         CelestialRenderer.additive();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        BufferBuilder b = CelestialRenderer.beginFlat();
         // the lit lobe of the deck: a band from the horizon up to ~45°, brightest toward the flash
         float[] el = {-4, 3, 10, 20, 32, 48, 70};
         int seg = 36;
@@ -101,7 +100,7 @@ public final class Lightning {
         float w = toward * toward * toward;
         float height = Mth.clamp(1 - Math.max(0, elDeg - 8) / 55f, 0, 1);
         float alpha = Mth.clamp(strength * (0.12f + 0.88f * w) * height, 0, 1);
-        b.addVertex(view, x * DIST, y * DIST, z * DIST).setColor(c[0], c[1], c[2], alpha);
+        b.addVertex(view, x * DIST, y * DIST, z * DIST).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], alpha);
     }
 
     /** A jagged bolt from elevation {@code top} down to {@code bottom} along azimuth {@code a}, with one fork. */
@@ -136,9 +135,9 @@ public final class Lightning {
         // widen sideways (horizontal, perpendicular to the azimuth)
         float sx = Mth.cos(a0) * w, sz = Mth.sin(a0) * w;
         float core = Math.min(1, alpha * 1.4f);
-        b.addVertex(view, x0 - sx, y0, z0 - sz).setColor(c[0], c[1], c[2], core);
-        b.addVertex(view, x1 - sx, y1, z1 - sz).setColor(c[0], c[1], c[2], core);
-        b.addVertex(view, x1 + sx, y1, z1 + sz).setColor(1f, 1f, 1f, core);
-        b.addVertex(view, x0 + sx, y0, z0 + sz).setColor(1f, 1f, 1f, core);
+        b.addVertex(view, x0 - sx, y0, z0 - sz).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], core);
+        b.addVertex(view, x1 - sx, y1, z1 - sz).setUv(0.5f, 0.5f).setColor(c[0], c[1], c[2], core);
+        b.addVertex(view, x1 + sx, y1, z1 + sz).setUv(0.5f, 0.5f).setColor(1f, 1f, 1f, core);
+        b.addVertex(view, x0 + sx, y0, z0 + sz).setUv(0.5f, 0.5f).setColor(1f, 1f, 1f, core);
     }
 }

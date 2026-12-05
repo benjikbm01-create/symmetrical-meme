@@ -20,6 +20,7 @@
     "client.CameraMixin",
     "client.LivingEntityRendererMixin",
     "client.FogRendererMixin",
+    "client.ClientLevelSkyColorMixin",
     "client.MinecraftMusicMixin",
     "client.WorldOpenFlowsMixin",
     "client.SoundEngineMixin",
