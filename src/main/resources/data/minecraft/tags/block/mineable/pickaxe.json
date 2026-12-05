@@ -216,6 +216,13 @@
     "starhaven:wind_turbine_part",
     "starhaven:orbital_collector",
     "starhaven:sulfur_concrete",
-    "starhaven:plume_crystal_cluster"
+    "starhaven:plume_crystal_cluster",
+    "starhaven:crop_harvester",
+    "starhaven:excavator",
+    "starhaven:transfer_node",
+    "starhaven:sorting_hub",
+    "starhaven:storage_vault",
+    "starhaven:induction_furnace",
+    "starhaven:auto_fabricator"
   ]
 }

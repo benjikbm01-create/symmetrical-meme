@@ -60,6 +60,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.deepspace.DeepSpaceContent.init();   // Stage 6H: deep space
         com.starhaven.equipment.EquipmentItems.init();   // Stage 7D: equipment families, suit sealing
         com.starhaven.planetary.PlanetaryContent.init();   // Stage 7C: planetary purposes, geology, orbital collectors
+        com.starhaven.automation.AutomationContent.init();   // Stage 7G: industry and automation
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

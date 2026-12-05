@@ -1,5 +1,67 @@
 # Testing
 
+## Stage 7G industry and automation (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, load average up to ~19, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Seven machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault, Induction Furnace,
+Auto-Fabricator) and the fusion-pellet rebalance; design in `docs/STAGE7_AUTOMATION.md`, DECISIONS 81–83. Evidence
+kept apart: **automated** GameTests, a **dedicated-server** run with real chunk unloading, **real-client** screenshots
+and a text/slot check. Nobody played.
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+**242/242 passed** (227 before 7G + 15 new) after merging `claude/bold-maxwell-qebtye` at 2d227ce (7A-render), with the
+pellet rebalance and the final screens (an earlier run with 14 of the tests, before the pellet change: 241/241).
+New: `AutomationGameTests` (15, structure `automation_field`), every one an exploit or
+rule check — the list with what each proves is in `STAGE7_AUTOMATION.md` ("Exploit tests"): duplication (machines
+broken mid-run, hopper/node races, a closed ring of four nodes moving 150 items for 20 checks, two players' menus on
+one stack), free power (battery drain compared with each machine's own energy count), unloaded production and
+catch-up (block entities saved, removed for 120 ticks, restored: identical, then at most 10 ticks of work in 10 ticks),
+invalid extraction (vanilla furnace fuel, sided machine slots, the hub never emptied), the Excavator's rules (placed
+blocks and their neighbours, chests, fluids, bedrock, built blocks, a stand-in protected area, finite ground), the
+Auto-Fabricator's unlock check and all-or-nothing parts, and every status having a chip word and a sentence.
+`ProgressionGameTests`: the seven new items survival-obtainable, 0 unobtainable. `check_lang.py`: 0 missing keys.
+
+### Dedicated server — `./gradlew runAutomationCheck` (new `AutomationWorldCheck`, fresh world, seed `starhaven-7g-automation`, port 25761, view/simulation distance 6) → **ALL PASSED**, 500 s
+A site built by the check on real ground: an Excavator (5 × 5) into a Storage Vault, a Transfer Node to a Sorting Hub
+over four barrels and an Induction Furnace (64 raw iron stocked), a Crop Harvester over 80 ripe wheat/carrots, 8
+Battery Banks and no generator. A fake player stands at the site (normal player chunk tickets, no forced chunks).
+Two identical fresh-world runs gave the same numbers:
+
+| 5 minutes running | result |
+|---|---|
+| energy | 417,942 E used (69.7 E/t average), all out of the banks, nothing generated |
+| Excavator | 603 blocks dug (120.6 / min), 215,760 E (358 E per block); left 19 blocks as built/not natural, 0 by fluids; gave cobblestone 443, gravel 121, dirt 27, flint 12 |
+| Transfer Node + Sorting Hub | 602 items out of the vault, 602 sorted (120.4 / min): stone 590 to its barrel, the rest 12 |
+| Induction Furnace | 59 smelted (11.8 / min, input-limited by 64 raw iron), 41.3 XP kept for the taker |
+| Crop Harvester | 60 ripe plants picked in its first sweep (12 / min averaged; nothing re-ripened within 5 minutes); 42 wheat, 78 seeds, 49 carrots in its chest, every plant replanted |
+
+Conservation: every item the hub sorted plus the 64 stocked raw iron was found in a barrel or the furnace (666 =
+602 + 64). A block placed by hand inside the pit was recorded and never dug. **Unloading:** the player left, the site
+unloaded 3 ticks later, the pit's chunk was dropped from memory and read back from disk (a new chunk object). After
+120 s unloaded every counter (blocks, items moved, sorted, smelted, plants, energy) was exactly where it stopped
+(difference 0) and the banks held the same 541,974 E: no production while unloaded and no catch-up. The placement
+record survived the reload; the minute after reload dug 114 blocks (normal 120: no burst).
+
+### Real client — `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots` (dev client, `-Xmx1400m`)
+Marker `build/automationshots/automation-shots`, world `saves/automation` = a copy of the check's world. The run builds
+a yard at y 210 with every machine twice (idle and working) and photographs them, the excavator's area outline and
+preview, the harvester's field and the yard at night, then every screen at 1280 × 720 GUI 2 and 3 (working and idle;
+the Auto-Fabricator's Blueprints tab too) → 50 images in `docs/screenshots/stage7_automation/`. **Text and slot
+check** (`TextAudit` + a new slot-layout check: every shown slot inside the window, on no other slot and under no text)
+on all 8 screens at 854 × 480, 1280 × 720, 1920 × 1080, 2560 × 1440, every GUI scale vanilla allows, English and the
++40 % pseudo-locale: 208 combinations, **0 violations** (`docs/screenshots/stage7_automation/automation-audit-report.txt`).
+The first runs found 29 text violations and, by eye, four layout faults at 427 × 240 GUI px (Sorting Hub and Transfer
+Node inventories below the window, the vault grid drawn over its filter, the harvester's output over the power bar);
+all fixed (compact side-by-side layouts) before the final run, and the slot check was added so they would be caught.
+Runner fixes on the way: the generic `ClientShots` plan now stands down for `automation-shots`; the first-launch
+accessibility screen needs `options.txt` with `onboardAccessibility:false` in the run directory; the camera player is
+kept hovering (a loaded server lagged 18 s behind and the player fell).
+
+### Not tested (honestly)
+- Production JAR on a dedicated server, Sodium/Iris, Distant Horizons: not run for 7G (dev server and dev client only).
+- Real players: nobody played; rates and costs are set from the numbers above, not from play.
+- Stage 7E protected arenas: 7E is not merged here; the `ExcavationRules.protect` hook is tested with a stand-in area.
+- Migration: 7G adds a chunk attachment and new block entities only; no older world was opened with it (blocks placed
+  before 7G are not in the placement record — documented limit).
+
 ## Stage 7D equipment (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Six craftable equipment families (35 items) and a suit-sealing kit. **Names, looks, abilities and numbers are spoilers**
 and are recorded only in `docs/spoilers/STAGE7_SPOILERS.md` (equipment section, with the balance table against
