@@ -486,7 +486,15 @@ public final class GuiShots implements ClientModInitializer {
 
     // ------------------------------------------------------------------ every screen
 
+    /** The cases to run: all, or those whose names start with one of {@code -PguiCases=a,b} (a re-check of a few screens). */
     private List<Case> cases() {
+        String only = System.getProperty("starhaven.guishot.cases", "").trim();
+        if (only.isEmpty()) return allCases();
+        List<String> prefixes = List.of(only.split(","));
+        return allCases().stream().filter(c -> prefixes.stream().anyMatch(p -> c.name().startsWith(p.trim()))).toList();
+    }
+
+    private List<Case> allCases() {
         List<Case> out = new ArrayList<>();
         out.add(new Case("oxygen_generator", true, GuiShots::openGenerator, GuiShots::isGenerator));
         out.add(new Case("fabricator", true, GuiShots::openFabricator, s -> s instanceof FabricatorScreen));

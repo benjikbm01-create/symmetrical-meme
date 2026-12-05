@@ -214,7 +214,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
         if (words != null) col.add(Text.of(words).tone(Tone.ACCENT).center().lines(2).max(110, 9999));
         if (!list.isEmpty()) {
             FlowRow icons = new FlowRow(2);
-            int shown = Math.min(list.size(), compactLayout ? 4 : 8);   // short windows: one row of icons
+            int shown = Math.min(list.size(), compactLayout ? 3 : 8);   // short windows: one row (three icons and "+N more")
             for (ItemStack s : list.subList(0, shown)) {
                 Flex chip = Flex.row(1, new ItemIcon(() -> s));
                 if (s.getCount() > 1) chip.add(Text.of(Component.translatable(K + "times", s.getCount())).tone(Tone.NORMAL).align(Flex.Align.CENTER));
@@ -225,7 +225,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
                 for (ItemStack s : list) all.append(s.getHoverName()).append("\n");
                 icons.add(Text.of(Component.translatable(K + "more", list.size() - shown)).tone(Tone.ACCENT).tooltip(() -> all).align(Flex.Align.CENTER));
             }
-            icons.width(Math.min(116, icons.measureW(ui)));
+            icons.width(Math.min(compactLayout ? 140 : 116, icons.measureW(ui)));
             col.add(Flex.row(0, Spacer.fill(), icons, Spacer.fill()));
         }
         return col.min(56, 0);

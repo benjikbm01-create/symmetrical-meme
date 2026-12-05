@@ -83,7 +83,7 @@ public final class TextAudit {
     public static void box(int x, int y, int w, int h) {
         if (!enabled || !inFrame) return;
         float s = boxScale;
-        BOXES.add(new int[]{Math.round(x * s), Math.round(y * s), Math.round((x + w) * s), Math.round((y + h) * s)});
+        BOXES.add(new int[]{lo(x * s), lo(y * s), hi((x + w) * s), hi((y + h) * s)});
     }
 
     /** A box drawn under a pose (HUD elements moved or scaled by the HUD editor). */
@@ -94,7 +94,16 @@ public final class TextAudit {
 
     private static int[] transform(int[] b, Matrix4f pose) {
         Vector4f a = pose.transform(new Vector4f(b[0], b[1], 0, 1)), c = pose.transform(new Vector4f(b[2], b[3], 0, 1));
-        return new int[]{Math.round(a.x), Math.round(a.y), Math.round(c.x), Math.round(c.y)};
+        return new int[]{lo(a.x), lo(a.y), hi(c.x), hi(c.y)};
+    }
+
+    // boxes and ink both cover every GUI pixel they touch (a scaled pose puts edges on half pixels)
+    private static int lo(float v) {
+        return (int) Math.floor(v + 1e-3f);
+    }
+
+    private static int hi(float v) {
+        return (int) Math.ceil(v - 1e-3f);
     }
 
     public static void pushScissor(int x0, int y0, int x1, int y1, Matrix4f pose) {
@@ -141,9 +150,9 @@ public final class TextAudit {
         Vector4f a = pose.transform(new Vector4f(x, y, 0, 1));
         float scale = pose.m00();
         // the glyph cells' corners through the pose: start rounded down, end rounded up (never smaller than drawn)
-        int ix = (int) Math.floor(a.x + 1e-3f), iy = (int) Math.floor(a.y + 1e-3f);
-        int inkW = Math.max(1, (int) Math.ceil(a.x + (width - 1 + (shadow ? 1 : 0)) * scale - 1e-3f) - ix);
-        int inkH = Math.max(1, (int) Math.ceil(a.y + (8 + (shadow ? 1 : 0)) * scale - 1e-3f) - iy);
+        int ix = lo(a.x), iy = lo(a.y);
+        int inkW = Math.max(1, hi(a.x + (width - 1 + (shadow ? 1 : 0)) * scale) - ix);
+        int inkH = Math.max(1, hi(a.y + (8 + (shadow ? 1 : 0)) * scale) - iy);
         int[] sc = SCISSORS.peek();
         if ((colour & 0xFC000000) == 0) colour |= 0xFF000000;   // the font draws alpha-less colours opaque
         FRAME.add(new Draw(text, ix, iy, inkW, inkH, colour, shadow, box, sc == null ? null : sc.clone(),

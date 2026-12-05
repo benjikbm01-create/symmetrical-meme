@@ -373,6 +373,7 @@ loom {
             name 'GUI screenshots and text check'
             vmArg '-Dstarhaven.guishot=true'
             vmArg "-Dstarhaven.guishot.only=${project.findProperty('guiOnly') ?: 'all'}"
+            vmArg "-Dstarhaven.guishot.cases=${project.findProperty('guiCases') ?: ''}"
             vmArg '-Xmx1400m'
             programArgs '--quickPlaySingleplayer', 'gui', '--width', '1280', '--height', '720'
             runDir 'build/guishots'
