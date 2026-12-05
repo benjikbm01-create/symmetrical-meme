@@ -816,7 +816,7 @@ public class GalaxyMapScreen extends Screen {
         }
         if (mx >= sideX && mx < sideX + sideW) {
             if (planning()) {
-                int visible = mapH - (embedded ? 4 : 17) - (planTab ? 15 : 2);
+                int visible = mapH - (embedded ? 4 : 17) - (planTab ? 2 + 13 * planButtonRows() : 2);
                 planScroll = Mth.clamp(planScroll - (int) (dy * 12), 0, Math.max(0, planHeight - visible));
                 return true;
             }
@@ -1022,6 +1022,25 @@ public class GalaxyMapScreen extends Screen {
         }
     }
 
+    private Component[] planButtonLabels() {
+        return new Component[]{Component.translatable("propulsion.starhaven.planner.go_first"),
+            Component.translatable("propulsion.starhaven.planner.remove_last"), Component.translatable("propulsion.starhaven.planner.clear")};
+    }
+
+    /** Lines the plan's buttons need at the side panel's width. */
+    private int planButtonRows() {
+        int x0 = sideX + 3, right = sideX + sideW - 3, bx = x0, rows = 1;
+        for (Component c : planButtonLabels()) {
+            int w = font.width(c) + 8;
+            if (bx > x0 && bx + w > right) {
+                bx = x0;
+                rows++;
+            }
+            bx += w + 3;
+        }
+        return rows;
+    }
+
     private void drawPlanSide(GuiGraphics g, int mouseX, int mouseY) {
         UiTheme.display(g, sideX, mapY - 1, sideW, mapH + 2);
         int x = sideX + 5, w = sideW - 10;
@@ -1034,16 +1053,24 @@ public class GalaxyMapScreen extends Screen {
                 planTab, mouseX, mouseY, () -> showPlan(true));
             g.fill(sideX + 3, mapY + 13, sideX + sideW - 3, mapY + 14, UiTheme.TEAL_DIM);
         }
-        int top = mapY + (embedded ? 4 : 17), bottom = mapY + mapH - (planTab ? 15 : 2);
+        int buttonRows = planTab ? planButtonRows() : 0;
+        int top = mapY + (embedded ? 4 : 17), bottom = mapY + mapH - (planTab ? 2 + 13 * buttonRows : 2);
         if (planTab && planReady()) {
-            // the plan's own buttons, at the bottom of the panel
-            int bx = sideX + 3, by = mapY + mapH - 13;
+            // the plan's own buttons, at the bottom of the panel (on two lines when one is too narrow for them)
+            int x0 = sideX + 3, right = sideX + sideW - 3;
+            int bx = x0, by = mapY + mapH - 13 * buttonRows;
             boolean any = n > 0;
             String first = any ? plan().getList("legs", Tag.TAG_COMPOUND).getCompound(0).getString("to") : "";
-            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.go_first"), any, mouseX, mouseY,
-                () -> Planets.byId(first).ifPresent(this::go)) + 3;
-            bx += smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.remove_last"), any, mouseX, mouseY, this::removeLast) + 3;
-            smallButton(g, bx, by, Component.translatable("propulsion.starhaven.planner.clear"), any, mouseX, mouseY, this::clearPlan);
+            Component[] labels = planButtonLabels();
+            Runnable[] actions = {() -> Planets.byId(first).ifPresent(this::go), this::removeLast, this::clearPlan};
+            for (int i = 0; i < labels.length; i++) {
+                int bw = font.width(labels[i]) + 8;
+                if (bx > x0 && bx + bw > right) {
+                    bx = x0;
+                    by += 13;
+                }
+                bx += smallButton(g, bx, by, labels[i], any, mouseX, mouseY, actions[i]) + 3;
+            }
         }
         g.enableScissor(sideX + 1, top, sideX + sideW - 1, bottom);
         UiTheme.band(top, bottom);

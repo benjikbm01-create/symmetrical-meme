@@ -1,5 +1,65 @@
 # Testing
 
+## Stage 7B GUI pilot — framework, Oxygen Generator / Fabricator / Navigation, automated text check (workstream 7B-gui-pilot), 2026-12-04/05
+Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb, screen 2560×1440), no sound device; shared with four other
+workstreams (other clients ran in between; one of my runs was ended by SIGTERM at 22:21 and repeated; a third run on a
+world already used twice opened none of the server-side menus — not explained, the next runs used a fresh world copy
+each time and opened everything). Dev client
+(`runGuiShots`, `-Xmx1400m`, own run dir `build/guishots`, marker `gui-shots`, world = a copy of
+`build/selftest7/world` as `saves/gui`). The stage (a running Oxygen Generator with ice in its water slot, a charged
+battery, a storage tank and a tank filling; a Fabricator and materials; a Kestrel with the player in the pilot seat; a
+docking port, shipyard console, the 6I consoles, one block per machine menu, a rover) is built on the integrated server
+with the real code paths. Nothing was played by a person.
+
+- `./gradlew build --max-workers=2`: OK (also after merging `claude/bold-maxwell-qebtye` at 65755e1).
+- `./gradlew runGametest`: **190/190** before the merge, **197/197** after merging 65755e1 (no GameTest covers client
+  screens; this shows nothing else broke).
+- **Pilot screenshots** (`docs/screenshots/stage7_gui/`, 53 files): Oxygen Generator, Fabricator, Navigation Sol / Galaxy /
+  Plan at 1280×720 (GUI 1–3; vanilla allows no 4 there) and 1920×1080 (GUI 1–4); hover (switch, Fabricate, Launch, map
+  place with its tooltip), pressed (Fabricate), keyboard focus after Tab (focus outline) at 1920×1080 GUI 3 and
+  1280×720 GUI 2. Inspected: the layouts fill the window at every scale, nothing overlaps, numbers line up.
+  Iterations made after looking: power bar showed empty while a battery powered the machine (now "power it gets");
+  gauge values reserve one width; the electrolysis cell and dial are capped (no giant tank at GUI 1); the map legend
+  wraps (it pushed the view button out of the map at GUI 3); the destinations list is only as tall as its rows;
+  orbit markers moved clear of the planet markers; the galaxy tab's duplicate help line replaced.
+- **Text check, full run** (`gui-audit-report.txt`, run 5, 2026-12-05 02:19–02:39): 41 screens/views × 26 combinations
+  (854×480 GUI 1–2, 1280×720 GUI 1–3, 1920×1080 GUI 1–4, 2560×1440 GUI 1–4, each in en_us and the +40 % pseudo-locale)
+  = **1,065 checked frames** (the generator's very first open at 854×480 GUI 1 did not open in time and was not
+  checked). Pilot: Oxygen Generator 0, Fabricator 0, Navigation Sol 0, Galaxy 0, **Plan 2** (pseudo-locale, 854×480
+  GUI 2 and 1280×720 GUI 3: the plan's three buttons ran past the side panel) → fixed (they wrap onto a second line).
+  Earlier runs had found 3 more, all fixed or explained: tab/button text under advancement toasts (the harness now
+  clears toasts; toasts are not part of the screen), galaxy-map colours (now ≥ 4.5:1), labels on the map overlapping.
+- **Text check, pilot re-runs after the fix** (`-PguiOnly=pilot`, fresh world copy, the same 26 combinations):
+  run 6 — Plan 0, Generator 0 (all 26 opened this time), Sol 0, Galaxy 0, Fabricator **1**: a list row measured 1.00:1
+  at 1920×1080 GUI 2 pseudo, where the screenshot shows it plainly readable; the row was hover-highlighted, i.e. the
+  cursor had jumped back to the window centre (opening a screen re-centres it, a GLFW event delivered a frame after the
+  harness moved it away), so draws and pixels came from different frames. The harness now moves the cursor away again
+  just before capturing. **Run 7 (final): 130 frames, 0 violations** (Oxygen Generator, Fabricator, Navigation Sol /
+  Galaxy / Plan, each at all 26 combinations). Reports: `docs/screenshots/stage7_gui/gui-audit-report-full.txt` (run 5,
+  every screen) and `gui-audit-report-pilot.txt` (run 7).
+- Not covered by the check: the Odyssey bridge/panels (`OdysseyScreen`), the Engineering console and vessel Navigation
+  (need a commissioned Odyssey / a boarded vessel; the harness does not build one), tooltips (vanilla-placed), the HUD.
+
+### Screens not yet converted — what the check found (distinct texts; en = also in English, ps = pseudo-locale only)
+| Screen | Violations (distinct) |
+|---|---|
+| Machine menus (`ProcessScreen`: arc furnace, asteroid drill, atmospheric collector/processor, cryo condenser, deep cryo plant, deep space relay, fuel cell, fuel refinery, horizon array, interstellar nav array, methane harvester, nebula gas collector, orbital crystallizer, regolith processor, research station, survey scanner, water extractor) | OVERFLOW ps: the "Power: +0/t made · 0/t used" line; research station "Insert a sample"; nebula collector "Nebular Gas"; nav array its title |
+| Deep Drill | OVERFLOW en+ps "By-products" label, power line ps |
+| Deep-Space Observatory | CONTRAST en "cannot resolve"; CLIPPED+OVERFLOW ps "Galaxy map" button |
+| Cockpit (Kestrel) | CONTRAST en "Fuel Canisters go in the slot →"; OVERFLOW ps ship name, that line |
+| Rover (vehicle menu) | OVERLAP+OVERFLOW en "Battery flat — charge on a pad or use a power cell"; CONTRAST en "Pack"; CLIPPED ps "Lights: on", "Recover" |
+| Docking port | CONTRAST en "Refuel ship from tanks", "Return ship's fuel to tanks" (white on teal buttons); CLIPPED/OVERLAP/OVERFLOW ps button labels, "Docked: …", power line |
+| Shipyard | CONTRAST en "Build", "Exploration shuttle", "Not ready"; OVERLAP ps "Needs research: Rover", tab "Systems"; CLIPPED ps "Docked ship" |
+| Crew | CONTRAST en the explanation paragraph (0x92A9B8 on the white frame, 2.05:1) |
+| Fusion reactor / project console | CONTRAST en "Take pellets out", "Start" (white on teal); CLIPPED ps |
+| Hub console | 0 |
+| PDA (+ map page) | CONTRAST en "Map", "Hints" tabs; OVERFLOW ps "Status"; OVERLAP ps the title; CLIPPED ps "Galaxy…" |
+| Deck map | CONTRAST en room names on their tinted rooms (3.6–4.45:1), CONTRAST en the legend line (3.75–4.0:1) which also runs off the screen at GUI 2–3, CLIPPED ps "Lower/Upper deck" tabs |
+| Audio settings | CONTRAST en "ON"/"OFF" (white on green/red), OVERLAP+OVERFLOW ps |
+| Survey beacon | OVERLAP en "Shows on your compass and PDA map." under "Done" |
+| Module picker | OVERFLOW ps "15×15 · open deck" |
+| Galaxy map (standalone), generic chest (9×3) | 0 |
+
 ## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
 Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
 the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.

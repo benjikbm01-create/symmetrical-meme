@@ -115,7 +115,9 @@ family. The automated text/contrast check runs in CI-style GameTest/client runs 
   builds a stage on the Moon with real blocks/entities, opens every Starhaven screen at 854×480, 1280×720, 1920×1080 and
   2560×1440 at every GUI scale 1–4 vanilla allows there, in English and in the pseudo-locale, writes
   `gui-audit-report.txt` and a screenshot per screen/size/scale (`screenshots/audit/`), plus the review set
-  (`screenshots/stage7_gui/` → `docs/screenshots/stage7_gui/`). Results: `docs/TESTING.md` (Stage 7B).
+  (`screenshots/stage7_gui/` → `docs/screenshots/stage7_gui/`). `-PguiOnly=shots|audit|pilot` runs a part.
+  Results (`docs/TESTING.md`, Stage 7B): **pilot screens 0 violations in 130 frames** (5 views × 26 size/scale/locale
+  combinations); every screen: 1,065 frames, the remaining screens' findings listed there for their conversion.
 
 ### Not done here (🛠)
 - 🛠 Converting the other screens (list of their current violations in `docs/TESTING.md`, Stage 7B).

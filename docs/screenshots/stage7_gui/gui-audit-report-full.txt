@@ -1,0 +1,576 @@
+Stage 7 GUI text check (TextAudit) — real client, 2026-12-05T02:39:12.382266157
+Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %).
+Rules: OVERFLOW (ink outside its box), CLIPPED (glyphs cut by a clip area), OVERLAP (text on text), CONTRAST (< 4.5:1 measured on the pixels),
+SMALL (below the vanilla font size), CUT_NO_TOOLTIP (shortened, no tooltip), NARRATION (interactive widget without narration).
+
+audio_settings                     legacy  checks  26  violations  103  (distinct 7)
+beacon                             legacy  checks  26  violations   39  (distinct 3)
+cockpit                            legacy  checks  26  violations   52  (distinct 4)
+crew                               legacy  checks  26  violations   91  (distinct 7)
+deck_map                           legacy  checks  26  violations  137  (distinct 33)
+dock                               legacy  checks  26  violations  159  (distinct 13)
+fabricator                         PILOT   checks  26  violations    0  (distinct 0)
+galaxy_map                         legacy  checks  26  violations    0  (distinct 0)
+infra_fusion                       legacy  checks  26  violations   39  (distinct 3)
+infra_hub                          legacy  checks  26  violations    0  (distinct 0)
+infra_project                      legacy  checks  26  violations   78  (distinct 2)
+menu_arc_furnace                   legacy  checks  26  violations   13  (distinct 1)
+menu_asteroid_drill                legacy  checks  26  violations   13  (distinct 1)
+menu_atmospheric_collector         legacy  checks  26  violations   13  (distinct 1)
+menu_atmospheric_processor         legacy  checks  26  violations   13  (distinct 1)
+menu_cryo_condenser                legacy  checks  26  violations   13  (distinct 1)
+menu_deep_cryo_plant               legacy  checks  26  violations   13  (distinct 1)
+menu_deep_drill                    legacy  checks  26  violations   39  (distinct 3)
+menu_deep_space_observatory        legacy  checks  26  violations   98  (distinct 4)
+menu_deep_space_relay              legacy  checks  26  violations   13  (distinct 1)
+menu_fuel_cell_generator           legacy  checks  26  violations   13  (distinct 1)
+menu_fuel_refinery                 legacy  checks  26  violations   13  (distinct 1)
+menu_generic_9x3                   legacy  checks  26  violations    0  (distinct 0)
+menu_horizon_array                 legacy  checks  26  violations   13  (distinct 1)
+menu_interstellar_nav_array        legacy  checks  26  violations   26  (distinct 2)
+menu_methane_harvester             legacy  checks  26  violations   13  (distinct 1)
+menu_nebula_gas_collector          legacy  checks  26  violations   26  (distinct 2)
+menu_orbital_crystallizer          legacy  checks  26  violations   13  (distinct 1)
+menu_regolith_processor            legacy  checks  26  violations   13  (distinct 1)
+menu_research_station              legacy  checks  26  violations   26  (distinct 2)
+menu_survey_scanner                legacy  checks  26  violations   13  (distinct 1)
+menu_water_extractor               legacy  checks  26  violations   13  (distinct 1)
+module_picker                      legacy  checks  26  violations   13  (distinct 1)
+navigation_galaxy                  PILOT   checks  26  violations    0  (distinct 0)
+navigation_plan                    PILOT   checks  26  violations    2  (distinct 1)
+navigation_sol                     PILOT   checks  26  violations    0  (distinct 0)
+oxygen_generator                   PILOT   checks  25  violations    0  (distinct 0)
+pda                                legacy  checks  26  violations   54  (distinct 6)
+pda_map                            legacy  checks  26  violations   54  (distinct 5)
+shipyard                           legacy  checks  26  violations  143  (distinct 9)
+vehicle_rover                      legacy  checks  26  violations  116  (distinct 10)
+
+PILOT TOTAL VIOLATIONS: 2
+
+== audio_settings
+  CONTRAST "OFF"  x13
+      854x480_gui1: 3.64:1 (colour FFFFFF) at 425,294
+      854x480_gui2: 3.64:1 (colour FFFFFF) at 211,179
+      1280x720_gui1: 3.64:1 (colour FFFFFF) at 638,414
+  CONTRAST "ON"  x26
+      854x480_gui1: 2.17:1 (colour FFFFFF) at 428,264
+      854x480_gui1: 2.17:1 (colour FFFFFF) at 428,279
+      854x480_gui2: 2.17:1 (colour FFFFFF) at 214,149
+  CONTRAST "OOFFF"  x13
+      854x480_gui1_pseudo: 3.64:1 (colour FFFFFF) at 419,294
+      854x480_gui2_pseudo: 3.64:1 (colour FFFFFF) at 205,179
+      1280x720_gui1_pseudo: 3.64:1 (colour FFFFFF) at 632,414
+  CONTRAST "OON"  x26
+      854x480_gui1_pseudo: 2.17:1 (colour FFFFFF) at 425,264
+      854x480_gui1_pseudo: 2.17:1 (colour FFFFFF) at 425,279
+      854x480_gui2_pseudo: 2.17:1 (colour FFFFFF) at 211,149
+  CONTRAST "coonttroolss evverrytthiingg."  x10
+      854x480_gui1_pseudo: 3.05:1 (colour 24323D) at 285,362
+      1280x720_gui1_pseudo: 2.88:1 (colour 24323D) at 498,482
+      1280x720_gui2_pseudo: 1.00:1 (colour 24323D) at 178,302
+  OVERFLOW "coonttroolss evverrytthiingg."  x2
+      854x480_gui2_pseudo: ink [71, 247, 219, 255] outside its box [0, 0, 427, 240]
+      1280x720_gui3_pseudo: ink [71, 247, 219, 255] outside its box [0, 0, 427, 240]
+  OVERLAP "SSileenccess beetwweeen ttraackks"  x13
+      854x480_gui1_pseudo: overlaps "OOFFF" at 289,294 / 419,294
+      854x480_gui2_pseudo: overlaps "OOFFF" at 75,179 / 205,179
+      1280x720_gui1_pseudo: overlaps "OOFFF" at 502,414 / 632,414
+== beacon
+  OVERFLOW "SShoowss onn yoourr coomppasss aandd PDDA mmapp."  x13
+      854x480_gui1_pseudo: ink [327, 276, 598, 284] outside its box [317, 185, 537, 295]
+      854x480_gui2_pseudo: ink [113, 156, 384, 164] outside its box [103, 65, 323, 175]
+      1280x720_gui1_pseudo: ink [540, 396, 811, 404] outside its box [530, 305, 750, 415]
+  OVERLAP "SShoowss onn yoourr coomppasss aandd PDDA mmapp."  x13
+      854x480_gui1_pseudo: overlaps "DDonne" at 327,276 / 479,276
+      854x480_gui2_pseudo: overlaps "DDonne" at 113,156 / 265,156
+      1280x720_gui1_pseudo: overlaps "DDonne" at 540,396 / 692,396
+  OVERLAP "Shows on your compass and PDA map."  x13
+      854x480_gui1: overlaps "Done" at 327,276 / 485,276
+      854x480_gui2: overlaps "Done" at 113,156 / 271,156
+      1280x720_gui1: overlaps "Done" at 540,396 / 698,396
+== cockpit
+  CONTRAST "FFueel CCannissteerss ggo iin tthee sllott →"  x13
+      854x480_gui1_pseudo: 3.06:1 (colour 7B8891) at 347,134
+      854x480_gui2_pseudo: 3.06:1 (colour 7B8891) at 133,14
+      1280x720_gui1_pseudo: 3.06:1 (colour 7B8891) at 560,254
+  CONTRAST "Fuel Canisters go in the slot →"  x13
+      854x480_gui1: 3.06:1 (colour 7B8891) at 347,134
+      854x480_gui2: 3.06:1 (colour 7B8891) at 133,14
+      1280x720_gui1: 3.06:1 (colour 7B8891) at 560,254
+  OVERFLOW "FFueel CCannissteerss ggo iin tthee sllott →"  x13
+      854x480_gui1_pseudo: ink [347, 134, 569, 142] outside its box [339, 92, 515, 388]
+      854x480_gui2_pseudo: ink [133, 14, 355, 22] outside its box [125, -28, 301, 268]
+      1280x720_gui1_pseudo: ink [560, 254, 782, 262] outside its box [552, 212, 728, 508]
+  OVERFLOW "KKesttreel EExpllorrattioon Shhutttlle"  x13
+      854x480_gui1_pseudo: ink [345, 97, 535, 105] outside its box [339, 92, 515, 388]
+      854x480_gui2_pseudo: ink [131, -23, 321, -15] outside its box [125, -28, 301, 268]
+      1280x720_gui1_pseudo: ink [558, 217, 748, 225] outside its box [552, 212, 728, 508]
+== crew
+  CONTRAST "A crew shares research (study once, all know it), orbital"  x13
+      854x480_gui1: 2.05:1 (colour 92A9B8) at 275,311
+      854x480_gui2: 2.05:1 (colour 92A9B8) at 61,191
+      1280x720_gui1: 2.05:1 (colour 92A9B8) at 488,431
+  CONTRAST "AA crreww shharress reeseearrchh (sttuddy ooncce, aalll"  x13
+      854x480_gui1_pseudo: 2.05:1 (colour 92A9B8) at 275,311
+      854x480_gui2_pseudo: 2.05:1 (colour 92A9B8) at 61,191
+      1280x720_gui1_pseudo: 2.05:1 (colour 92A9B8) at 488,431
+  CONTRAST "ccreew-aacccesss llanndiingg paadss. Leeavvinng kkeeepss"  x13
+      854x480_gui1_pseudo: 2.05:1 (colour 92A9B8) at 275,331
+      854x480_gui2_pseudo: 2.05:1 (colour 92A9B8) at 61,211
+      1280x720_gui1_pseudo: 2.05:1 (colour 92A9B8) at 488,451
+  CONTRAST "knnoww itt), orrbiitaal ssurrveey ffinndss annd"  x13
+      854x480_gui1_pseudo: 2.05:1 (colour 92A9B8) at 275,321
+      854x480_gui2_pseudo: 2.05:1 (colour 92A9B8) at 61,201
+      1280x720_gui1_pseudo: 2.05:1 (colour 92A9B8) at 488,441
+  CONTRAST "survey finds and crew-access landing pads. Leaving keeps"  x13
+      854x480_gui1: 2.05:1 (colour 92A9B8) at 275,321
+      854x480_gui2: 2.05:1 (colour 92A9B8) at 61,201
+      1280x720_gui1: 2.05:1 (colour 92A9B8) at 488,441
+  CONTRAST "what you learned."  x13
+      854x480_gui1: 2.05:1 (colour 92A9B8) at 275,331
+      854x480_gui2: 2.05:1 (colour 92A9B8) at 61,211
+      1280x720_gui1: 2.05:1 (colour 92A9B8) at 488,451
+  CONTRAST "whhatt yoou lleaarnnedd."  x13
+      854x480_gui1_pseudo: 1.75:1 (colour 92A9B8) at 275,341
+      854x480_gui2_pseudo: 1.80:1 (colour 92A9B8) at 61,221
+      1280x720_gui1_pseudo: 1.73:1 (colour 92A9B8) at 488,461
+== deck_map
+  CLIPPED "LLoweer ddecck"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [469, 48, 537, 66] at 464,53
+      854x480_gui2_pseudo: glyphs cut by a clip area [192, 48, 260, 66] at 192,53
+      1280x720_gui1_pseudo: glyphs cut by a clip area [745, 48, 813, 66] at 734,53
+  CLIPPED "UUppeer ddecck"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [545, 48, 613, 66] at 540,53
+      854x480_gui2_pseudo: glyphs cut by a clip area [268, 48, 336, 66] at 268,53
+      1280x720_gui1_pseudo: glyphs cut by a clip area [821, 48, 889, 66] at 810,53
+  CONTRAST "CCarrgoo Baay"  x1
+      854x480_gui2_pseudo: 4.39:1 (colour E9F3F6) at 200,84
+  CONTRAST "CCenttraal HHalll"  x1
+      854x480_gui2_pseudo: 4.33:1 (colour E9F3F6) at 200,95
+  CONTRAST "Cargo Bay"  x2
+      854x480_gui2: 1.00:1 (colour E9F3F6) at 200,84
+      1280x720_gui3: 4.39:1 (colour E9F3F6) at 200,84
+  CONTRAST "Central Hall"  x2
+      1280x720_gui3: 4.33:1 (colour E9F3F6) at 200,95
+      1920x1080_gui4: 4.33:1 (colour E9F3F6) at 235,95
+  CONTRAST "EEngiineeerrinng"  x1
+      854x480_gui1_pseudo: 4.39:1 (colour E9F3F6) at 477,205
+  CONTRAST "Engineering"  x5
+      1280x720_gui2: 3.63:1 (colour E9F3F6) at 338,205
+      1920x1080_gui2: 4.26:1 (colour E9F3F6) at 546,205
+      1920x1080_gui3: 3.47:1 (colour E9F3F6) at 338,205
+  CONTRAST "FFabrriccatiionn Woorkss…"  x1
+      854x480_gui2_pseudo: 4.39:1 (colour E9F3F6) at 200,106
+  CONTRAST "Fabrication Workshop"  x2
+      1280x720_gui3: 4.26:1 (colour E9F3F6) at 200,106
+      1920x1080_gui4: 4.33:1 (colour E9F3F6) at 235,106
+  CONTRAST "Fuel Storage"  x4
+      1280x720_gui2: 4.14:1 (colour E9F3F6) at 338,161
+      1920x1080_gui3: 4.03:1 (colour E9F3F6) at 338,161
+      2560x1440_gui3: 4.45:1 (colour E9F3F6) at 477,161
+  CONTRAST "GGreeenn riinggss: liiftts (jjuumpp too goo uup, ssneeakk too ggo ddowwn). GGrreyy raamppss: sttaiirss."  x12
+      854x480_gui1_pseudo: 3.73:1 (colour 92A9B8) at 237,470
+      854x480_gui2_pseudo: 3.64:1 (colour 92A9B8) at 86,230
+      1280x720_gui1_pseudo: 3.51:1 (colour 92A9B8) at 387,710
+  CONTRAST "Green rings: lifts (jump to go up, sneak to go down). Grey ramps: stairs."  x13
+      854x480_gui1: 4.01:1 (colour 92A9B8) at 237,470
+      854x480_gui2: 3.89:1 (colour 92A9B8) at 86,230
+      1280x720_gui1: 3.75:1 (colour 92A9B8) at 387,710
+  CONTRAST "HHanngaar SStoorees & P…"  x1
+      854x480_gui1_pseudo: 4.39:1 (colour E9F3F6) at 477,172
+  CONTRAST "HHanngaar"  x1
+      854x480_gui1_pseudo: 4.39:1 (colour E9F3F6) at 477,183
+  CONTRAST "HHydrropponniccs"  x1
+      854x480_gui2_pseudo: 4.08:1 (colour E9F3F6) at 200,117
+  CONTRAST "Hangar Stores & Prep"  x4
+      1280x720_gui2: 4.20:1 (colour E9F3F6) at 338,172
+      1920x1080_gui3: 4.08:1 (colour E9F3F6) at 338,172
+      2560x1440_gui3: 3.42:1 (colour 7FE6F2) at 477,172
+  CONTRAST "Hangar"  x5
+      1280x720_gui2: 2.48:1 (colour E9F3F6) at 338,183
+      1920x1080_gui2: 4.39:1 (colour E9F3F6) at 546,183
+      1920x1080_gui3: 2.33:1 (colour E9F3F6) at 338,183
+  CONTRAST "Hydroponics"  x2
+      1280x720_gui3: 2.81:1 (colour E9F3F6) at 200,117
+      1920x1080_gui4: 3.24:1 (colour E9F3F6) at 235,117
+  CONTRAST "LLifee Suuppporrt"  x1
+      854x480_gui2_pseudo: 4.36:1 (colour E9F3F6) at 200,139
+  CONTRAST "Life Support"  x5
+      1280x720_gui2: 4.39:1 (colour E9F3F6) at 338,139
+      1280x720_gui3: 4.10:1 (colour E9F3F6) at 200,139
+      1920x1080_gui3: 4.26:1 (colour E9F3F6) at 338,139
+  CONTRAST "MMaiin CCorrriidoor"  x1
+      854x480_gui2_pseudo: 3.33:1 (colour E9F3F6) at 200,128
+  CONTRAST "Main Corridor"  x5
+      1280x720_gui2: 4.39:1 (colour E9F3F6) at 338,128
+      1280x720_gui3: 3.20:1 (colour E9F3F6) at 200,128
+      1920x1080_gui3: 4.33:1 (colour E9F3F6) at 338,128
+  CONTRAST "RReaacttorr & Maainn Poo…"  x1
+      854x480_gui1_pseudo: 4.39:1 (colour E9F3F6) at 477,194
+  CONTRAST "Reactor & Main Power"  x5
+      1280x720_gui2: 4.20:1 (colour E9F3F6) at 338,194
+      1920x1080_gui2: 4.39:1 (colour E9F3F6) at 546,194
+      1920x1080_gui3: 4.14:1 (colour E9F3F6) at 338,194
+  CONTRAST "Suit racks, refill stations,"  x1
+      2560x1440_gui3: 3.33:1 (colour 92A9B8) at 467,424
+  CONTRAST "Vehicle Bay"  x4
+      1280x720_gui2: 4.26:1 (colour E9F3F6) at 338,150
+      1920x1080_gui3: 4.20:1 (colour E9F3F6) at 338,150
+      1920x1080_gui4: 3.33:1 (colour E9F3F6) at 235,150
+  CONTRAST "battery banks and stores."  x1
+      2560x1440_gui3: 3.24:1 (colour 92A9B8) at 467,433
+  OVERFLOW "GGreeenn riinggss: liiftts (jjuumpp too goo uup, ssneeakk too ggo ddowwn). GGrreyy raamppss: sttaiirss."  x6
+      854x480_gui2_pseudo: ink [86, 230, 612, 239] outside its box [0, 0, 427, 240]
+      1280x720_gui2_pseudo: ink [161, 350, 687, 359] outside its box [0, 0, 640, 360]
+      1280x720_gui3_pseudo: ink [86, 230, 612, 239] outside its box [0, 0, 427, 240]
+  OVERFLOW "Green rings: lifts (jump to go up, sneak to go down). Grey ramps: stairs."  x2
+      854x480_gui2: ink [86, 230, 449, 239] outside its box [0, 0, 427, 240]
+      1280x720_gui3: ink [86, 230, 449, 239] outside its box [0, 0, 427, 240]
+  OVERFLOW "YYouu arre nnott abboaardd ann Oddyssseey: tthiiss iss thhe fflaagsshiip'ss sttanndaardd pllann."  x6
+      854x480_gui2_pseudo: ink [86, 22, 583, 31] outside its box [0, 0, 427, 240]
+      1280x720_gui2_pseudo: ink [161, 22, 658, 31] outside its box [0, 0, 640, 360]
+      1280x720_gui3_pseudo: ink [86, 22, 583, 31] outside its box [0, 0, 427, 240]
+  OVERFLOW "You are not aboard an Odyssey: this is the flagship's standard plan."  x2
+      854x480_gui2: ink [86, 22, 433, 31] outside its box [0, 0, 427, 240]
+      1280x720_gui3: ink [86, 22, 433, 31] outside its box [0, 0, 427, 240]
+  OVERLAP "LLoweer ddecck"  x13
+      854x480_gui1_pseudo: overlaps "UUppeer ddecck" at 464,53 / 540,53
+      854x480_gui2_pseudo: overlaps "UUppeer ddecck" at 192,53 / 268,53
+      1280x720_gui1_pseudo: overlaps "UUppeer ddecck" at 734,53 / 810,53
+== dock
+  CLIPPED "PPadd: ppubbliic~"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [495, 133, 579, 147] at 494,136
+      854x480_gui2_pseudo: glyphs cut by a clip area [281, 13, 365, 27] at 281,16
+      1280x720_gui1_pseudo: glyphs cut by a clip area [708, 253, 792, 267] at 707,256
+  CLIPPED "RRefuuell shhipp frromm taankks"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [277, 325, 421, 343] at 262,330
+      854x480_gui2_pseudo: glyphs cut by a clip area [63, 205, 207, 223] at 51,210
+      1280x720_gui1_pseudo: glyphs cut by a clip area [490, 445, 634, 463] at 488,450
+  CLIPPED "RRetturrn sshiip'ss fuuell too taankks"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [433, 325, 577, 343] at 391,330
+      854x480_gui2_pseudo: glyphs cut by a clip area [219, 205, 363, 223] at 176,210
+      1280x720_gui1_pseudo: glyphs cut by a clip area [646, 445, 790, 463] at 645,450
+  CONTRAST "LLauuncch iit tto ffrreee"  x13
+      854x480_gui1_pseudo: 2.05:1 (colour 92A9B8) at 433,248
+      854x480_gui2_pseudo: 2.05:1 (colour 92A9B8) at 219,128
+      1280x720_gui1_pseudo: 2.05:1 (colour 92A9B8) at 646,368
+  CONTRAST "RRefuuell shhipp frromm taankks"  x13
+      854x480_gui1_pseudo: 2.20:1 (colour A0A0A0) at 262,330
+      854x480_gui2_pseudo: 2.20:1 (colour A0A0A0) at 51,210
+      1280x720_gui1_pseudo: 2.20:1 (colour A0A0A0) at 488,450
+  CONTRAST "RRetturrn sshiip'ss fuuell too taankks"  x13
+      854x480_gui1_pseudo: 2.20:1 (colour A0A0A0) at 391,330
+      854x480_gui2_pseudo: 2.20:1 (colour A0A0A0) at 176,210
+      1280x720_gui1_pseudo: 1.91:1 (colour A0A0A0) at 645,450
+  CONTRAST "Refuel ship from tanks"  x13
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 292,330
+      854x480_gui2: 1.00:1 (colour A0A0A0) at 78,210
+      1280x720_gui1: 1.00:1 (colour A0A0A0) at 505,450
+  CONTRAST "Return ship's fuel to tanks"  x13
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 438,330
+      854x480_gui2: 1.00:1 (colour A0A0A0) at 224,210
+      1280x720_gui1: 1.00:1 (colour A0A0A0) at 651,450
+  OVERFLOW "DDocckkeed: KKesttreel EExpllorrattioon Shhutttlle (KKesttreel)~~"  x13
+      854x480_gui1_pseudo: ink [277, 261, 610, 269] outside its box [273, 257, 581, 317]
+      854x480_gui2_pseudo: ink [63, 141, 396, 149] outside its box [59, 137, 367, 197]
+      1280x720_gui1_pseudo: ink [490, 381, 823, 389] outside its box [486, 377, 794, 437]
+  OVERFLOW "PPowweer +0 mmaadee, 0 uuseedd~"  x13
+      854x480_gui1_pseudo: ink [433, 193, 607, 201] outside its box [429, 189, 581, 251]
+      854x480_gui2_pseudo: ink [219, 73, 393, 81] outside its box [215, 69, 367, 131]
+      1280x720_gui1_pseudo: ink [646, 313, 820, 321] outside its box [642, 309, 794, 371]
+  OVERFLOW "RRetturrn sshiip'ss fuuell too taankks"  x5
+      1280x720_gui1_pseudo: ink [645, 450, 836, 459] outside its box [480, 249, 800, 471]
+      1280x720_gui2_pseudo: ink [323, 270, 514, 279] outside its box [160, 69, 480, 291]
+      1920x1080_gui2_pseudo: ink [483, 360, 674, 369] outside its box [320, 159, 640, 381]
+  OVERLAP "RRefuuell shhipp frromm taankks"  x11
+      854x480_gui1_pseudo: overlaps "RRetturrn sshiip'ss fuuell too taankks" at 262,330 / 391,330
+      854x480_gui2_pseudo: overlaps "RRetturrn sshiip'ss fuuell too taankks" at 51,210 / 176,210
+      1280x720_gui1_pseudo: overlaps "RRetturrn sshiip'ss fuuell too taankks" at 488,450 / 645,450
+  OVERLAP "thhe ppadd."  x13
+      854x480_gui1_pseudo: overlaps "DDocckkeed: KKesttreel EExpllorrattioon Shhutttlle (KKesttreel)~~" at 433,258 / 277,261
+      854x480_gui2_pseudo: overlaps "DDocckkeed: KKesttreel EExpllorrattioon Shhutttlle (KKesttreel)~~" at 219,138 / 63,141
+      1280x720_gui1_pseudo: overlaps "DDocckkeed: KKesttreel EExpllorrattioon Shhutttlle (KKesttreel)~~" at 646,378 / 490,381
+== infra_fusion
+  CLIPPED "TTakke ppellleetss ouut"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [373, 341, 481, 359] at 373,346
+      854x480_gui2_pseudo: glyphs cut by a clip area [159, 221, 267, 239] at 149,226
+      1280x720_gui1_pseudo: glyphs cut by a clip area [586, 461, 694, 479] at 586,466
+  CONTRAST "TTakke ppellleetss ouut"  x13
+      854x480_gui1_pseudo: 1.89:1 (colour A0A0A0) at 373,346
+      854x480_gui2_pseudo: 1.92:1 (colour A0A0A0) at 149,226
+      1280x720_gui1_pseudo: 1.89:1 (colour A0A0A0) at 586,466
+  CONTRAST "Take pellets out"  x13
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 387,346
+      854x480_gui2: 1.00:1 (colour A0A0A0) at 173,226
+      1280x720_gui1: 1.00:1 (colour A0A0A0) at 600,466
+== infra_project
+  CONTRAST "SStarrt"  x39
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 555,168
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 555,240
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 555,312
+  CONTRAST "Start"  x39
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 566,168
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 566,240
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 566,312
+== menu_arc_furnace
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_asteroid_drill
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_atmospheric_collector
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_atmospheric_processor
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_cryo_condenser
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_deep_cryo_plant
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_deep_drill
+  OVERFLOW "BBy-pprooduuctts"  x13
+      854x480_gui1_pseudo: ink [447, 175, 538, 183] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [233, 55, 324, 63] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [660, 295, 751, 303] outside its box [558, 285, 722, 365]
+  OVERFLOW "By-products"  x13
+      854x480_gui1: ink [447, 175, 510, 183] outside its box [345, 165, 509, 245]
+      854x480_gui2: ink [233, 55, 296, 63] outside its box [131, 45, 295, 125]
+      1280x720_gui1: ink [660, 295, 723, 303] outside its box [558, 285, 722, 365]
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_deep_space_observatory
+  CLIPPED "GGalaaxyy maap"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [491, 134, 557, 146] at 491,136
+      854x480_gui2_pseudo: glyphs cut by a clip area [277, 14, 343, 26] at 277,16
+      1280x720_gui1_pseudo: glyphs cut by a clip area [704, 254, 770, 266] at 692,256
+  CONTRAST "cannot resolve"  x39
+      854x480_gui1: 3.02:1 (colour 5C6B78) at 309,174
+      854x480_gui1: 3.02:1 (colour 5C6B78) at 309,194
+      854x480_gui1: 3.02:1 (colour 5C6B78) at 309,214
+  CONTRAST "ccannnott rees…"  x39
+      854x480_gui1_pseudo: 3.02:1 (colour 5C6B78) at 309,174
+      854x480_gui1_pseudo: 3.02:1 (colour 5C6B78) at 309,194
+      854x480_gui1_pseudo: 3.02:1 (colour 5C6B78) at 309,214
+  OVERFLOW "GGalaaxyy maap"  x7
+      854x480_gui1_pseudo: ink [491, 136, 570, 145] outside its box [289, 131, 565, 349]
+      854x480_gui2_pseudo: ink [277, 16, 356, 25] outside its box [75, 11, 351, 229]
+      1280x720_gui3_pseudo: ink [277, 16, 356, 25] outside its box [75, 11, 351, 229]
+== menu_deep_space_relay
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_fuel_cell_generator
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_fuel_refinery
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 227, 560, 235] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 107, 346, 115] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 347, 773, 355] outside its box [558, 285, 722, 365]
+== menu_horizon_array
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_interstellar_nav_array
+  OVERFLOW "IInteerssteelllar NNavviggattionn Arrraay"  x13
+      854x480_gui1_pseudo: ink [345, 150, 557, 158] outside its box [339, 145, 515, 335]
+      854x480_gui2_pseudo: ink [131, 30, 343, 38] outside its box [125, 25, 301, 215]
+      1280x720_gui1_pseudo: ink [558, 270, 770, 278] outside its box [552, 265, 728, 455]
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_methane_harvester
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_nebula_gas_collector
+  OVERFLOW "NNebbullarr Gaas"  x13
+      854x480_gui1_pseudo: ink [447, 175, 534, 183] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [233, 55, 320, 63] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [660, 295, 747, 303] outside its box [558, 285, 722, 365]
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_orbital_crystallizer
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_regolith_processor
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_research_station
+  OVERFLOW "IInseertt a ssammplle"  x13
+      854x480_gui1_pseudo: ink [405, 175, 512, 183] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [191, 55, 298, 63] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [618, 295, 725, 303] outside its box [558, 285, 722, 365]
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_survey_scanner
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== menu_water_extractor
+  OVERFLOW "PPowweer: +0/tt mmaddee · 0/tt usseed~~"  x13
+      854x480_gui1_pseudo: ink [351, 231, 560, 239] outside its box [345, 165, 509, 245]
+      854x480_gui2_pseudo: ink [137, 111, 346, 119] outside its box [131, 45, 295, 125]
+      1280x720_gui1_pseudo: ink [564, 351, 773, 359] outside its box [558, 285, 722, 365]
+== module_picker
+  OVERFLOW "15×15 · oopeen ddecck"  x13
+      854x480_gui1_pseudo: ink [556, 294, 670, 302] outside its box [551, 279, 663, 341]
+      854x480_gui2_pseudo: ink [343, 174, 457, 182] outside its box [338, 159, 450, 221]
+      1280x720_gui1_pseudo: ink [769, 414, 883, 422] outside its box [764, 399, 876, 461]
+== navigation_plan
+  OVERFLOW "CCleaar"  x2
+      854x480_gui2_pseudo: ink [383, 194, 421, 202] outside its box [254, 37, 413, 206]
+      1280x720_gui3_pseudo: ink [383, 194, 421, 202] outside its box [254, 37, 413, 206]
+== pda
+  CLIPPED "GGallaxxy…"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [425, 139, 471, 153] at 425,142
+      854x480_gui2_pseudo: glyphs cut by a clip area [211, 19, 257, 33] at 211,22
+      1280x720_gui1_pseudo: glyphs cut by a clip area [638, 259, 684, 273] at 630,262
+  CONTRAST "Hints"  x1
+      854x480_gui1: 2.17:1 (colour FFFFFF) at 268,158
+  CONTRAST "MMapp"  x13
+      854x480_gui1_pseudo: 2.17:1 (colour FFFFFF) at 565,158
+      854x480_gui2_pseudo: 2.17:1 (colour FFFFFF) at 351,38
+      1280x720_gui1_pseudo: 2.17:1 (colour FFFFFF) at 778,278
+  CONTRAST "Map"  x12
+      854x480_gui2: 2.17:1 (colour FFFFFF) at 281,38
+      1280x720_gui1: 2.17:1 (colour FFFFFF) at 708,278
+      1280x720_gui2: 2.17:1 (colour FFFFFF) at 388,98
+  OVERFLOW "SStaatuus"  x2
+      854x480_gui2_pseudo: ink [394, 38, 443, 46] outside its box [0, 0, 427, 240]
+      1280x720_gui3_pseudo: ink [394, 38, 443, 46] outside its box [0, 0, 427, 240]
+  OVERLAP "PPerssonnall Daataa Asssiisttannt"  x13
+      854x480_gui1_pseudo: overlaps "GGallaxxy…" at 263,140 / 425,142
+      854x480_gui2_pseudo: overlaps "GGallaxxy…" at 49,20 / 211,22
+      1280x720_gui1_pseudo: overlaps "GGallaxxy…" at 476,260 / 630,262
+== pda_map
+  CLIPPED "GGallaxxy…"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [425, 139, 471, 153] at 424,142
+      854x480_gui2_pseudo: glyphs cut by a clip area [211, 19, 257, 33] at 209,22
+      1280x720_gui1_pseudo: glyphs cut by a clip area [638, 259, 684, 273] at 629,262
+  CONTRAST "MMapp"  x13
+      854x480_gui1_pseudo: 2.17:1 (colour FFFFFF) at 565,158
+      854x480_gui2_pseudo: 2.17:1 (colour FFFFFF) at 351,38
+      1280x720_gui1_pseudo: 2.17:1 (colour FFFFFF) at 778,278
+  CONTRAST "Map"  x13
+      854x480_gui1: 2.17:1 (colour FFFFFF) at 495,158
+      854x480_gui2: 2.17:1 (colour FFFFFF) at 281,38
+      1280x720_gui1: 2.17:1 (colour FFFFFF) at 708,278
+  OVERFLOW "SStaatuus"  x2
+      854x480_gui2_pseudo: ink [394, 38, 443, 46] outside its box [0, 0, 427, 240]
+      1280x720_gui3_pseudo: ink [394, 38, 443, 46] outside its box [0, 0, 427, 240]
+  OVERLAP "PPerssonnall Daataa Asssiisttannt"  x13
+      854x480_gui1_pseudo: overlaps "GGallaxxy…" at 263,140 / 424,142
+      854x480_gui2_pseudo: overlaps "GGallaxxy…" at 49,20 / 209,22
+      1280x720_gui1_pseudo: overlaps "GGallaxxy…" at 476,260 / 629,262
+== shipyard
+  CLIPPED "DDocckeed sshiip"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [321, 142, 397, 158] at 313,146
+      854x480_gui2_pseudo: glyphs cut by a clip area [107, 22, 183, 38] at 101,26
+      1280x720_gui1_pseudo: glyphs cut by a clip area [534, 262, 610, 278] at 526,266
+  CONTRAST "BBuilld"  x26
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 259,146
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 555,337
+      854x480_gui2_pseudo: 1.00:1 (colour A0A0A0) at 45,26
+  CONTRAST "Build"  x26
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 264,146
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 560,337
+      854x480_gui2: 1.00:1 (colour A0A0A0) at 50,26
+  CONTRAST "EExpllorrattioon shh…"  x13
+      854x480_gui1_pseudo: 2.91:1 (colour 92A9B8) at 241,181
+      854x480_gui2_pseudo: 2.91:1 (colour 92A9B8) at 27,61
+      1280x720_gui1_pseudo: 2.91:1 (colour 92A9B8) at 454,301
+  CONTRAST "Exploration shuttle"  x13
+      854x480_gui1: 2.91:1 (colour 92A9B8) at 241,181
+      854x480_gui2: 2.91:1 (colour 92A9B8) at 27,61
+      1280x720_gui1: 2.91:1 (colour 92A9B8) at 454,301
+  CONTRAST "NNott reeaddy"  x13
+      854x480_gui1_pseudo: 3.03:1 (colour F2922E) at 241,191
+      854x480_gui2_pseudo: 3.03:1 (colour F2922E) at 27,71
+      1280x720_gui1_pseudo: 3.03:1 (colour F2922E) at 454,311
+  CONTRAST "Not ready"  x13
+      854x480_gui1: 3.03:1 (colour F2922E) at 241,191
+      854x480_gui2: 3.03:1 (colour F2922E) at 27,71
+      1280x720_gui1: 3.03:1 (colour F2922E) at 454,311
+  OVERLAP "NNeeedss reesseaarcch: RRovverr"  x13
+      854x480_gui1_pseudo: overlaps "NNamme (oopttioonaal)" at 371,331 / 371,337
+      854x480_gui2_pseudo: overlaps "NNamme (oopttioonaal)" at 157,211 / 157,217
+      1280x720_gui1_pseudo: overlaps "NNamme (oopttioonaal)" at 584,451 / 584,457
+  OVERLAP "Syysttemms~"  x13
+      854x480_gui1_pseudo: overlaps "NNamme (oopttioonaal)" at 371,341 / 371,337
+      854x480_gui2_pseudo: overlaps "NNamme (oopttioonaal)" at 157,221 / 157,217
+      1280x720_gui1_pseudo: overlaps "NNamme (oopttioonaal)" at 584,461 / 584,457
+== vehicle_rover
+  CLIPPED "LLigghtts: oon"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [349, 169, 397, 185] at 349,173
+      854x480_gui2_pseudo: glyphs cut by a clip area [135, 49, 183, 65] at 115,53
+      1280x720_gui1_pseudo: glyphs cut by a clip area [562, 289, 610, 305] at 542,293
+  CLIPPED "RRecooveer"  x13
+      854x480_gui1_pseudo: glyphs cut by a clip area [403, 169, 451, 185] at 393,173
+      854x480_gui2_pseudo: glyphs cut by a clip area [189, 49, 237, 65] at 189,53
+      1280x720_gui1_pseudo: glyphs cut by a clip area [616, 289, 664, 305] at 616,293
+  CONTRAST "BBattteeryy fllatt — chharrgee onn aa paad oor uusee a ppowwerr ceelll"  x1
+      1280x720_gui1_pseudo: 4.41:1 (colour F0624F) at 562,276
+  CONTRAST "PPacck"  x13
+      854x480_gui1_pseudo: 1.00:1 (colour A0A0A0) at 464,173
+      854x480_gui2_pseudo: 1.00:1 (colour A0A0A0) at 250,53
+      1280x720_gui1_pseudo: 1.00:1 (colour A0A0A0) at 677,293
+  CONTRAST "Pack"  x13
+      854x480_gui1: 1.00:1 (colour A0A0A0) at 470,173
+      854x480_gui2: 1.00:1 (colour A0A0A0) at 256,53
+      1280x720_gui1: 1.00:1 (colour A0A0A0) at 683,293
+  OVERFLOW "BBattteeryy fllatt — chharrgee onn aa paad oor uusee a ppowwerr ceelll"  x13
+      854x480_gui1_pseudo: ink [349, 156, 723, 164] outside its box [345, 131, 509, 167]
+      854x480_gui2_pseudo: ink [135, 36, 509, 44] outside its box [131, 11, 295, 47]
+      1280x720_gui1_pseudo: ink [562, 276, 936, 284] outside its box [558, 251, 722, 287]
+  OVERFLOW "Battery flat — charge on a pad or use a power cell"  x13
+      854x480_gui1: ink [349, 156, 613, 164] outside its box [345, 131, 509, 167]
+      854x480_gui2: ink [135, 36, 399, 44] outside its box [131, 11, 295, 47]
+      1280x720_gui1: ink [562, 276, 826, 284] outside its box [558, 251, 722, 287]
+  OVERLAP "BBattteeryy fllatt — chharrgee onn aa paad oor uusee a ppowwerr ceelll"  x13
+      854x480_gui1_pseudo: overlaps "CCabb aiir: oofff" at 349,156 / 422,156
+      854x480_gui2_pseudo: overlaps "CCabb aiir: oofff" at 135,36 / 208,36
+      1280x720_gui1_pseudo: overlaps "CCabb aiir: oofff" at 562,276 / 635,276
+  OVERLAP "Battery flat — charge on a pad or use a power cell"  x13
+      854x480_gui1: overlaps "Cab air: off" at 349,156 / 447,156
+      854x480_gui2: overlaps "Cab air: off" at 135,36 / 233,36
+      1280x720_gui1: overlaps "Cab air: off" at 562,276 / 660,276
+  OVERLAP "LLigghtts: oon"  x11
+      854x480_gui1_pseudo: overlaps "RRecooveer" at 349,173 / 393,173
+      1280x720_gui2_pseudo: overlaps "RRecooveer" at 242,113 / 290,113
+      1280x720_gui3_pseudo: overlaps "RRecooveer" at 130,53 / 178,53
+
+Not opened:
+  oxygen_generator @ 854x480_gui1 (did not open)

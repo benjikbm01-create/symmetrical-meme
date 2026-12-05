@@ -557,7 +557,10 @@ public final class GuiShots implements ClientModInitializer {
         return out;
     }
 
-    private void audit() {
+    private void audit(boolean pilotOnly) {
+        // warm-up: the first menu opened after the stage is built can take longer than a step waits
+        then(20, GuiShots::onMoon, GuiShots::openGenerator);
+        then(40, () -> isGenerator(mc().screen), GuiShots::close);
         for (boolean pseudo : new boolean[]{false, true}) {
             then(5, GuiShots::onMoon, () -> {
                 PseudoLocale.enable(pseudo);
@@ -574,6 +577,7 @@ public final class GuiShots implements ClientModInitializer {
                     then(3, GuiShots::onMoon, () -> {
                         List<Step> more = new ArrayList<>();
                         for (Case c : cases()) {
+                            if (pilotOnly && !c.pilot()) continue;
                             more.add(new Step(GuiShots::onMoon, () -> {
                                 close();
                                 c.open().run();
@@ -583,6 +587,8 @@ public final class GuiShots implements ClientModInitializer {
                                 mc().getToasts().clear();   // advancement toasts are not part of the screen
                                 mouseAway();
                             }, 8));
+                            // opening a screen re-centres the cursor (a GLFW event that arrives a frame later): move it away again
+                            more.add(new Step(() -> true, GuiShots::mouseAway, 3));
                             more.add(new Step(() -> true, () -> capture(c, combo, sc, pseudo), c.name().startsWith("navigation_g") || c.name().startsWith("navigation_p") ? 25 : 4));
                         }
                         more.add(new Step(() -> true, GuiShots::close, 2));
@@ -690,8 +696,8 @@ public final class GuiShots implements ClientModInitializer {
     private void plan() {
         stage();
         String only = System.getProperty("starhaven.guishot.only", "all");
-        if (!only.equals("audit")) pilotShots();
-        if (!only.equals("shots")) audit();
+        if (only.equals("all") || only.equals("shots")) pilotShots();
+        if (!only.equals("shots")) audit(only.equals("pilot"));
         else then(5, () -> true, () -> mc().stop());
     }
 }
