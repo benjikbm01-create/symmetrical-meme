@@ -1,16 +1,28 @@
-# ⚠ SPOILERS — Stage 7 (do not link from public docs, reports or the public screenshot set)
+# ⚠ SPOILERS — Stage 7 secrets (not for players)
 
-This file holds everything Stage 7 players are meant to discover in game: equipment names, looks and abilities (7D),
-and (later) ruins, puzzles, guardians, bosses and their rewards (7E). Public docs describe these systems only in general
-terms and point here. Spoiler screenshots live in `docs/screenshots/spoilers/` (equipment: `equipment/`).
+This file holds what the Stage 7 spoiler policy (`docs/STAGE7_PLAN.md`) keeps out of the public docs: rare structure
+designs and locations, hidden rewards. Each workstream adds its own section.
 
----
+## 7C — the staging orbits' derelict satellites (`geology.OrbitalWreck`)
+- **Where**: lunar, Mars, Halcyon, Elysian, Obsidian and Nyx orbit; one try per chunk at 1 in 48 (`rarity_filter`), never
+  within 96 blocks of the line of station slots (x = n × 2048, z = 0); height station level ± 50 (y 50..150). In old worlds
+  too (their new chunks).
+  Measured: 7 wrecks per 361 generated chunks in each orbit (`runGeologyCheck`).
+- **Design**: a 3×3×3 bus of derelict hull with corner panels in the orbit's accent (lunar/Halcyon weathered panel, Mars and
+  Obsidian scorched hull, Elysian livery hull, Nyx derelict hull), one face blown open (2 blocks), a barrel inside facing
+  the hatch, an emergency light on top (light 6: how it is spotted), a dead console at the back, one whole solar wing of
+  rusted grating (3–5 long, 2 high) and one snapped wing bent down, 2–4 loose debris blocks.
+- **Loot** (`loot_table/chests/orbital_wreck_<orbit>`): 2–3 rolls of salvaged components (2–5), circuit boards (1–2), lunar
+  ice crystals (1–3), titanium (1–2), a photovoltaic wafer; plus one roll of the orbit's own (1–3): lunar raw ilmenite,
+  Mars raw hematite, Halcyon aether crystal, Elysian windglass shard, Obsidian raw ferrite, Nyx cryo crystal — or 1–2
+  Helium-3 Cells (weight 1 in 4).
+- Screenshots: `docs/screenshots/spoilers/geo_*_wreck.png`.
 
-# Equipment (workstream 7D) — SPOILERS
+## 7D — Equipment (workstream 7D)
 
 ✅ = in the game and tested (`EquipmentGameTests`, `ProgressionGameTests`, real-client screenshots); 🛠 = not done.
 
-## The six families
+### The six families
 All are crafted at an ordinary crafting table in the vanilla shapes (material where iron would go, sticks for handles);
 the recipes are taught (vanilla recipe-book unlock advancement `starhaven:recipes/equipment/<family>`) the moment the
 player holds the material. The PDA handbook chapter of a family (`equipment_<family>`) and the sealing chapter appear
@@ -26,7 +38,7 @@ only once one of its recipes is known (`assets/starhaven/handbook_gates.json`). 
 | ✅ **Verdant gardening gear** | `vitalis_root` (Aurora) | Verdant Hoe, Verdant Garden Boots | farming | green vitalis bio-wood, gold buds, blue-violet glowwood handle wrapped in vine; a leaf-shaped blade; vine-wrapped boots with leaf cuffs |
 Plus the ✅ **Suit Seal Kit** (Fabricator, Equipment: 1 titanium ingot, 1 copper ingot, 2 wool; no gate).
 
-## Abilities (exact)
+### Abilities (exact)
 | Family | Tools | Armour, each piece | Full set (4 pieces) |
 |---|---|---|---|
 | Titanium | — (enchantability 18) | 2 protection points vs falls (`#minecraft:is_fall`) | +5 % movement speed |
@@ -41,7 +53,7 @@ vacuum (the suit), cold/heat breathing (Thermal Lining), Venus/Europa pressure (
 Shielding), Infernum radiant heat (Radiant Heat Shield; it is fire damage, so fire protection — enchanted or infernite —
 softens it within the same cap, as Fire Protection always did), Glacius deep cold (Thermal Lining; freeze damage, same).
 
-## Suit sealing (spacesuit integration, §30)
+### Suit sealing (spacesuit integration, §30)
 - Family armour is ordinary armour: never sealed against vacuum, never holds oxygen (tested: capacity 0, total 0).
 - Smithing Table: **Suit Seal Kit** (template) + family armour piece (base, tag `starhaven:sealable_armor`, not already
   sealed) + the **matching** spacesuit piece (addition, used up) → the same armour piece with `starhaven:suit_sealed`
@@ -53,7 +65,7 @@ softens it within the same cap, as Fire Protection always did), Glacius deep col
   capacity (tested equal to the plain spacesuit). Any mix of sealed pieces and spacesuit pieces is a full suit.
 - Tooltips: every armour piece says "Suit-sealed …" or "Breathable air only: not sealed …" and how to seal it.
 
-## Balance against Netherite
+### Balance against Netherite
 Numbers read from the items by the GameTest `balanceTable` (`build/gametest/equipment-balance.txt`). Netherite stays the
 best all-rounder: no family matches it in armour (20), toughness (3), attack damage or mining speed (9); only the
 Excavator/Trench Shovel exceed its durability, by design, and every excavated block costs durability (≈ 267 full 3×3
@@ -122,7 +134,7 @@ Trade-offs: titanium = weaker than diamond but very enchantable; infernite = str
 ferrite = durable/excavating but slow, heavy and the hardest to enchant; abyssal = weak on land; cryo = brittle;
 verdant = barely armour.
 
-## Id contract (never rename or remove)
+### Id contract (never rename or remove)
 Items (36): `titanium_{sword,pickaxe,axe,shovel,hoe,helmet,chestplate,leggings,boots}`,
 `infernite_{pickaxe,axe,shovel,helmet,chestplate,leggings,boots}`, `ferrite_{pickaxe,shovel,helmet,chestplate,leggings,boots}`,
 `abyssal_{pickaxe,shovel,helmet,chestplate,leggings,boots}`, `cryo_{sword,helmet,chestplate,leggings,boots}`,
@@ -131,14 +143,14 @@ Data component `starhaven:suit_sealed` (boolean). Recipe serializer `starhaven:s
 `starhaven:equipment`. Tags: item `starhaven:sealable_armor`; damage type `starhaven:equipment_{fall,heat,mining,cold}`.
 Recipes `starhaven:<item>` + `starhaven:suit_seal`; advancements `starhaven:recipes/equipment/<family>`.
 
-## Hooks for 7E (unique rewards)
+### Hooks for 7E (unique rewards)
 `com.starhaven.equipment`: `Family` (protection kind and points per piece), `EquipmentItems.*_TIER` / `*_ARMOR`
 (reuse a tier or armour material), `FamilyItem.Ability` (AUTO_SMELT, EXCAVATE, WATER_MINING, FROSTBITE, HARVEST,
 GARDEN_STEP — looked up through the `FamilyItem` interface, never by id, so a unique item can combine any of them),
 `FamilyArmorItem` / `FamilyTools.*` (subclass for a reward), `EquipmentAbilities` (the ability code), the
 `starhaven:sealable_armor` tag (add a reward armour to make it sealable).
 
-## Files
+### Files
 Code `src/main/java/com/starhaven/equipment/`, mixins `mixin/equipment/` (block drops, destroy speed, protection points,
 farmland, berry bush), `client/screen/HandbookGates`. Data `tools/data/generate_stage7_equipment_data.py`; art
 `tools/art/generate_stage7_equipment.py` (contact sheet `docs/screenshots/spoilers/equipment/contact_sheet_equipment.png`).

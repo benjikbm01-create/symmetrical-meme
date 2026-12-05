@@ -1,0 +1,31 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:glacius_rock",
+      "starhaven:glacial_ice",
+      "starhaven:deep_ice",
+      "starhaven:rime_snow"
+    ],
+    "lining": {
+      "Name": "starhaven:deep_ice"
+    },
+    "crystal": {
+      "Name": "starhaven:rime_crystal"
+    },
+    "ore": {
+      "Name": "minecraft:air"
+    },
+    "fluid": {
+      "Name": "minecraft:air"
+    },
+    "min_radius": 6,
+    "max_radius": 10,
+    "min_y": -30,
+    "max_y": 40,
+    "elongation": 1.2,
+    "skylight": 0.25,
+    "crystal_chance": 0.04,
+    "ore_chance": 0.0
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:mars_rock",
+      "starhaven:layered_sediment",
+      "starhaven:mars_regolith",
+      "starhaven:mars_dust",
+      "starhaven:polar_ice"
+    ],
+    "lining": {
+      "Name": "starhaven:polar_ice"
+    },
+    "crystal": {
+      "Name": "starhaven:polar_ice"
+    },
+    "ore": {
+      "Name": "starhaven:subsurface_ice"
+    },
+    "fluid": {
+      "Name": "minecraft:air"
+    },
+    "min_radius": 6,
+    "max_radius": 10,
+    "min_y": 30,
+    "max_y": 85,
+    "elongation": 1.6,
+    "skylight": 0.5,
+    "crystal_chance": 0.04,
+    "ore_chance": 0.08
+  }
+}

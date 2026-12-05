@@ -137,6 +137,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.obsidian.ObsidianClient.init();   // Stage 6F
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.deepspace.DeepSpaceClient.init();   // Stage 6H: deep space
+        com.starhaven.client.planetary.PlanetaryClient.init();   // Stage 7C: planetary purposes
         com.starhaven.client.audio.StarhavenAudio.init();
         com.starhaven.client.machine.MachineModelsClient.init();   // Stage 7: shaped machine models and their moving parts
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
@@ -193,7 +194,7 @@ public final class StarhavenClient implements ClientModInitializer {
     }
 
     private static void openPanel(Minecraft mc, ModNetwork.PanelData p) {
-        if (mc.screen instanceof com.starhaven.client.screen.PanelScreen open && open.kind().equals(p.kind())) {
+        if (mc.screen instanceof com.starhaven.client.screen.PanelView open && open.kind().equals(p.kind())) {
             open.update(p.data());
         } else if (p.open()) {
             mc.setScreen(switch (p.kind()) {

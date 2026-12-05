@@ -1,0 +1,28 @@
+{
+  "type": "starhaven:spire_cluster",
+  "config": {
+    "ground": [
+      "starhaven:tholin_sand",
+      "starhaven:titan_pebbles",
+      "starhaven:titan_bedrock_ice"
+    ],
+    "body": {
+      "Name": "starhaven:titan_bedrock_ice"
+    },
+    "band": {
+      "Name": "starhaven:titan_pebbles"
+    },
+    "cap": {
+      "Name": "starhaven:titan_bedrock_ice"
+    },
+    "min_height": 6,
+    "max_height": 16,
+    "count": 7,
+    "spread": 5,
+    "taper": 0.55,
+    "base_radius": 1.8,
+    "band_every": 3,
+    "cap_radius": 0,
+    "lean": 0.3
+  }
+}

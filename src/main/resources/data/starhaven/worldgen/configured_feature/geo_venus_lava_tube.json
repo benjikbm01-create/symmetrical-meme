@@ -1,0 +1,33 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:venus_basalt",
+      "starhaven:venus_regolith",
+      "starhaven:venus_tessera"
+    ],
+    "lining": {
+      "Name": "starhaven:venus_basalt"
+    },
+    "crystal": {
+      "Name": "starhaven:sulfur_crust"
+    },
+    "ore": {
+      "Name": "starhaven:sulfur_crust"
+    },
+    "fluid": {
+      "Name": "minecraft:lava",
+      "Properties": {
+        "level": "0"
+      }
+    },
+    "min_radius": 6,
+    "max_radius": 9,
+    "min_y": 0,
+    "max_y": 45,
+    "elongation": 2.0,
+    "skylight": 0.35,
+    "crystal_chance": 0.03,
+    "ore_chance": 0.08
+  }
+}

@@ -590,6 +590,10 @@ public class ProgressionGameTests implements FabricGameTest {
             "livery_hull");
         at(m, List.of("elysian_derelict"), "cryo_pod");
         at(m, List.of("ember_nebula"), "ember_rock");
+        // Stage 7C: the staging orbits' small wrecks (geology.OrbitalWreck) and Enceladus' plume frost (geology.PlumeFrost)
+        at(m, List.of("lunar_orbit", "mars_orbit", "halcyon_orbit", "elysian_orbit", "obsidian_orbit", "nyx_orbit"), "derelict_hull",
+            "rusted_grating", "emergency_light", "dead_console");
+        at(m, List.of("enceladus"), "plume_crystal_cluster");
         return m;
     }
 
@@ -655,6 +659,7 @@ public class ProgressionGameTests implements FabricGameTest {
                     : prefix.startsWith("nyx") ? "nyx_orbit" : "obsidian_orbit";
             }
         }
+        if (name.startsWith("orbital_wreck_")) return name.substring("orbital_wreck_".length());   // Stage 7C geology.OrbitalWreck
         if (name.startsWith("deep_space/")) {                                                   // deepspace.Designs
             String t = name.substring("deep_space/".length());
             if (t.startsWith("ark_")) return "elysian_derelict";
@@ -790,6 +795,11 @@ public class ProgressionGameTests implements FabricGameTest {
             Need.of(item("conductive_alloy"))), item("superconductor"));
         rule("Nebula Gas Collector", List.of(Need.of(item("nebula_gas_collector")), power, Need.of(place("ember_nebula")),
             Need.of(item("sample_canister"))), item("nebular_gas"));
+        // Stage 7C: the Orbital Collector's catch, orbit by orbit (OrbitalCollector.CATCHES)
+        for (var c : com.starhaven.planetary.OrbitalCollector.CATCHES) {
+            rule("Orbital Collector in " + c.place(), List.of(Need.of(item("orbital_collector")), power, Need.of(place(c.place()))),
+                item(c.item().get()));
+        }
         // a placed vehicle packs into its crate (VehicleMenu "pack"): kit -> vehicle -> crate
         rule("pack the rover", all(item("pathfinder_rover_kit")), item("packed_rover"));
         rule("pack the exosuit", all(item("strider_exosuit_kit")), item("packed_exosuit"));

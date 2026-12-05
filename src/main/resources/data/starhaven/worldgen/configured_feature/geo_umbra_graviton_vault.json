@@ -1,0 +1,29 @@
+{
+  "type": "starhaven:mineral_chamber",
+  "config": {
+    "replace": [
+      "starhaven:umbra_stone",
+      "starhaven:umbra_regolith"
+    ],
+    "lining": {
+      "Name": "starhaven:umbra_stone"
+    },
+    "crystal": {
+      "Name": "starhaven:graviton_crystal"
+    },
+    "ore": {
+      "Name": "minecraft:air"
+    },
+    "fluid": {
+      "Name": "minecraft:air"
+    },
+    "min_radius": 5,
+    "max_radius": 8,
+    "min_y": -50,
+    "max_y": 20,
+    "elongation": 1.2,
+    "skylight": 0.0,
+    "crystal_chance": 0.03,
+    "ore_chance": 0.0
+  }
+}
