@@ -2,14 +2,19 @@ package com.starhaven.test;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.starhaven.Starhaven;
-import com.starhaven.client.galaxy.GalaxyMapScreen;
+import com.starhaven.client.ClientState;
+import com.starhaven.client.galaxy.GalaxyScreen;
+import com.starhaven.client.odyssey.OdysseyScreen;
 import com.starhaven.client.screen.FabricatorScreen;
 import com.starhaven.client.screen.NavigationScreen;
 import com.starhaven.client.screen.OxygenGeneratorScreen;
 import com.starhaven.client.screen.PdaScreen;
+import com.starhaven.client.screen.ShipyardScreen;
+import com.starhaven.client.settings.ClientSettings;
+import com.starhaven.client.settings.HudEditorScreen;
+import com.starhaven.client.settings.SettingsScreen;
 import com.starhaven.client.ui.PseudoLocale;
 import com.starhaven.client.ui.TextAudit;
-import com.starhaven.client.ui.UiButton;
 import com.starhaven.client.ui.UiMenuScreen;
 import com.starhaven.client.ui.UiNode;
 import com.starhaven.client.ui.UiScreen;
@@ -17,11 +22,16 @@ import com.starhaven.fabricator.FabricatorRecipe;
 import com.starhaven.machine.BatteryBlockEntity;
 import com.starhaven.machine.DockingPortBlockEntity;
 import com.starhaven.machine.OxygenGeneratorBlockEntity;
+import com.starhaven.odyssey.OdysseyPanels;
+import com.starhaven.odyssey.Odysseys;
 import com.starhaven.registry.ModBlocks;
 import com.starhaven.registry.ModEntities;
 import com.starhaven.registry.ModItems;
 import com.starhaven.ship.SkylarkEntity;
 import com.starhaven.space.Panels;
+import com.starhaven.space.SpaceData;
+import com.starhaven.space.VesselRecord;
+import com.starhaven.space.Vessels;
 import com.starhaven.world.Planets;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -36,6 +46,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -44,6 +55,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 import java.io.IOException;
@@ -52,7 +64,6 @@ import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -61,22 +72,21 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
- * Stage 7 GUI pilot: real-client screenshots and the automated text check ({@code -Dstarhaven.guishot=true}, a
- * {@code gui-shots} marker in the run directory, world {@code saves/gui}; {@code ./gradlew runGuiShots} under
- * {@code xvfb-run -a -s "-screen 0 2560x1440x24"}).
+ * Stage 7 GUI: real-client screenshots and the automated text check of every Starhaven screen
+ * ({@code -Dstarhaven.guishot=true}, a {@code gui-shots} marker in the run directory, world {@code saves/gui};
+ * {@code ./gradlew runGuiShots} under {@code xvfb-run -a -s "-screen 0 2560x1440x24"}; {@code -PguiOnly=shots|audit|pilot|modes}).
  *
  * <ol>
- * <li>Builds a stage on the Moon on the integrated server with the real code paths: a running Oxygen Generator (ice in
- * its water slot, a battery, a storage tank, a tank filling), a Fabricator with materials in the inventory, a Kestrel
- * with the player in the pilot seat, a docking port, a shipyard console, every block whose block entity opens a menu,
- * the Fusion Reactor / Hub / Project consoles, a rover.</li>
- * <li>Pilot screenshots (Oxygen Generator, Fabricator, Navigation Sol/Galaxy/Plan) at 1280x720 and 1920x1080, GUI scales
- * 1-4, plus hover, pressed and keyboard-focus states.</li>
- * <li>The text check: every Starhaven screen at every valid GUI scale of 854x480, 1280x720, 1920x1080 and 2560x1440, in
- * English and in the +40 % pseudo-locale; each frame's text draws are checked by {@link TextAudit#analyse} against the
- * rendered pixels (overflow, clipped glyphs, overlap, contrast below AA, scaled-down text) and every interactive
- * framework widget must have narration. Results: {@code gui-audit-report.txt}; screenshots under
- * {@code screenshots/audit/}.</li>
+ * <li>Builds a stage on the Moon on the integrated server with the real code paths: a running Oxygen Generator, a
+ * Fabricator with materials in the inventory, a Kestrel, a docking port with a docked Wayfarer (Vessels.create), a
+ * shipyard console, every block whose block entity opens a menu, the 6I consoles, a rover, the player in a spacesuit,
+ * and a commissioned Odyssey in Earth orbit (Odysseys.create, the ticked interior build).</li>
+ * <li>Review screenshots of every screen at 1920x1080 GUI 3 and 1280x720 GUI 2, interaction states, the HUD and the
+ * accessibility modes (larger text, high contrast, colour-blind palette).</li>
+ * <li>The text check: every Starhaven screen (and the HUD) at every valid GUI scale of 854x480, 1280x720, 1920x1080
+ * and 2560x1440, in English and in the +40 % pseudo-locale, then with each accessibility mode on at a few sizes; each
+ * frame's text draws are checked by {@link TextAudit#analyse} against the rendered pixels and every interactive
+ * framework widget must have narration. Results: {@code gui-audit-report.txt}; screenshots under {@code screenshots/audit/}.</li>
  * </ol>
  */
 public final class GuiShots implements ClientModInitializer {
@@ -86,7 +96,7 @@ public final class GuiShots implements ClientModInitializer {
 
     private static volatile BlockPos BASE = BlockPos.ZERO, GEN = BlockPos.ZERO, FAB = BlockPos.ZERO, DOCK = BlockPos.ZERO,
         CONSOLE = BlockPos.ZERO, FUSION = BlockPos.ZERO, HUB = BlockPos.ZERO, PROJECT = BlockPos.ZERO;
-    private static volatile int KESTREL = -1, ROVER = -1;
+    private static volatile int KESTREL = -1, ROVER = -1, WAYFARER = -1, ODYSSEY = -1;
     /** One block per menu type that opens a container screen (filled on the server). */
     private static final Map<String, BlockPos> MENU_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -95,8 +105,11 @@ public final class GuiShots implements ClientModInitializer {
     private final Deque<Step> steps = new ArrayDeque<>();
     private int wait, stuck, total;
 
-    /** One screen of the check: how to open it and how to tell it is open. */
+    /** One screen of the check: how to open it and how to tell it is open ({@code null} screen: the HUD). */
     private record Case(String name, boolean pilot, Runnable open, Predicate<Screen> isOpen) {}
+
+    /** An accessibility mode the check also runs in. */
+    private enum Mode { NORMAL, LARGER, CONTRAST, COLOURBLIND }
 
     /** Violations per screen: "kind text" -> where it happened. */
     private final Map<String, Map<String, List<String>>> found = new TreeMap<>();
@@ -127,8 +140,8 @@ public final class GuiShots implements ClientModInitializer {
         }
         mc.options.pauseOnLostFocus = false;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
-        if (++total > 20 * 60 * 75) {
-            Starhaven.LOG.error("{} giving up after 75 minutes", TAG);
+        if (++total > 20 * 60 * 150) {
+            Starhaven.LOG.error("{} giving up after 150 minutes", TAG);
             writeReport();
             mc.stop();
         }
@@ -235,6 +248,13 @@ public final class GuiShots implements ClientModInitializer {
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg -> Starhaven.LOG.info("{} {}", TAG, name));
     }
 
+    /** Larger text: a node's GUI position is its position in the screen's own pixels times the screen's scale. */
+    private static float screenScale() {
+        Screen s = mc().screen;
+        if (s == null) return 1f;
+        return mc().getWindow().getGuiScaledWidth() / (float) Math.max(1, s.width);
+    }
+
     @SuppressWarnings("unchecked")
     private static <T extends UiNode> T node(String id) {
         Screen s = mc().screen;
@@ -249,7 +269,8 @@ public final class GuiShots implements ClientModInitializer {
             return;
         }
         mc().setLastInputType(InputType.MOUSE);
-        mouseAt(n.x + n.w / 2.0, n.y + n.h / 2.0);
+        float k = screenScale();
+        mouseAt((n.x + n.w / 2.0) * k, (n.y + n.h / 2.0) * k);
     }
 
     /** Presses Tab (keyboard focus) the given number of times, as a player would. */
@@ -268,6 +289,13 @@ public final class GuiShots implements ClientModInitializer {
 
     private static boolean isNav(Screen s) {
         return s instanceof NavigationScreen;
+    }
+
+    private static void mode(Mode m) {
+        ClientSettings.setTextSteps(m == Mode.LARGER ? 1 : 0);
+        ClientSettings.setHighContrast(m == Mode.CONTRAST);
+        ClientSettings.setColourBlind(m == Mode.COLOURBLIND);
+        ClientSettings.setReducedMotion(false);
     }
 
     // ------------------------------------------------------------------ the stage
@@ -294,14 +322,27 @@ public final class GuiShots implements ClientModInitializer {
             }
             FAB = new BlockPos(x - 3, y, z - 3);
             moon.setBlockAndUpdate(FAB, ModBlocks.FABRICATOR.defaultBlockState());
-            // a docking port and a shipyard console; a Kestrel on the pad with fuel
+            // a docking port with a Wayfarer docked on it, a shipyard console; a Kestrel on the ground with fuel
             DOCK = new BlockPos(x, y, z + 8);
             moon.setBlockAndUpdate(DOCK, ModBlocks.DOCKING_PORT.defaultBlockState().setValue(com.starhaven.block.MachineBlock.FACING, Direction.SOUTH));
-            if (moon.getBlockEntity(DOCK) instanceof DockingPortBlockEntity d) d.ensureRegistered("Tranquility Pad");
             CONSOLE = new BlockPos(x - 4, y, z + 8);
             moon.setBlockAndUpdate(CONSOLE, ModBlocks.SHIPYARD_CONSOLE.defaultBlockState());
+            if (moon.getBlockEntity(DOCK) instanceof DockingPortBlockEntity d) {
+                var dock = d.ensureRegistered("Tranquility Pad");
+                try {
+                    VesselRecord v = Vessels.create(p.server, moon, dock, "Meridian", p);
+                    v.upgrades.setItem(0, new ItemStack(ModItems.UPGRADE_DEEP_SPACE_DRIVE));
+                    v.upgrades.setItem(1, new ItemStack(ModItems.UPGRADE_FUEL_POD));
+                    v.fuel = v.stats().fuelCapacity() * 2 / 3;
+                    v.energy = v.stats().energyCapacity() / 2;
+                    v.oxygen = v.stats().oxygenCapacity();
+                    WAYFARER = v.id;
+                } catch (Throwable t) {
+                    Starhaven.LOG.error("{} no Wayfarer: {}", TAG, t.toString());
+                }
+            }
             SkylarkEntity k = ModEntities.KESTREL.create(moon);
-            k.moveTo(x + 0.5, y, z + 14.5, 180, 0);
+            k.moveTo(x + 14.5, y, z + 14.5, 180, 0);
             k.setFuel(1800);
             moon.addFreshEntity(k);
             KESTREL = k.getId();
@@ -339,6 +380,19 @@ public final class GuiShots implements ClientModInitializer {
             rover.moveTo(x - 10.5, y, z + 10.5, 90, 0);
             moon.addFreshEntity(rover);
             ROVER = rover.getId();
+            // a commissioned Odyssey in Earth orbit (its interior builds over the next ticks)
+            try {
+                ServerLevel orbit = p.server.getLevel(Planets.EARTH_ORBIT_KEY);
+                VesselRecord o = Odysseys.create(p.server, orbit, new Vec3(x + 400.5, Odysseys.PARK_Y, z + 0.5), 0, "Odyssey Aurora",
+                    p.getUUID(), p.getGameProfile().getName());
+                o.fuel = 30_000;
+                o.energy = o.stats().energyCapacity();
+                o.oxygen = o.oxygenCapacity();
+                ODYSSEY = o.id;
+            } catch (Throwable t) {
+                Starhaven.LOG.error("{} no Odyssey: {}", TAG, t.toString());
+            }
+            SpaceData.get(p.server).touch();
             p.setGameMode(GameType.SURVIVAL);
             p.getAbilities().mayfly = true;
             p.getAbilities().flying = true;
@@ -353,16 +407,44 @@ public final class GuiShots implements ClientModInitializer {
             p.getInventory().add(new ItemStack(ModItems.CIRCUIT_BOARD, 6));
             p.getInventory().add(new ItemStack(ModItems.WATER_CANISTER));
             p.getInventory().add(new ItemStack(ModItems.OXYGEN_TANK));
+            p.getInventory().add(new ItemStack(ModItems.UPGRADE_ION_DRIVE));
+            p.getInventory().add(new ItemStack(ModItems.STRUCTURAL_PANEL, 12));
+            // a full spacesuit, so the HUD shows the suit's air and its time left
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+            p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+            p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+            p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
             p.teleportTo(moon, x + 3.5, y, z + 0.5, 180, 20);
-            Starhaven.LOG.info("{} stage on the Moon at {}; menus {}", TAG, BASE, MENU_BLOCKS.keySet());
+            Starhaven.LOG.info("{} stage on the Moon at {}; menus {}; Wayfarer {}, Odyssey {}", TAG, BASE, MENU_BLOCKS.keySet(), WAYFARER, ODYSSEY);
         }));
         then(60, GuiShots::onMoon, () -> mc().options.hideGui = false);
+        // wait (up to ~2.5 minutes) for the Odyssey's interior to finish building
+        int[] waited = {0};
+        then(1, () -> {
+            var server = mc().getSingleplayerServer();
+            VesselRecord o = ODYSSEY < 0 || server == null ? null : SpaceData.get(server).vessel(ODYSSEY);
+            return o == null || o.interiorBuilt || ++waited[0] > 3000;
+        }, () -> Starhaven.LOG.info("{} Odyssey interior ready after {} ticks", TAG, waited[0]));
     }
 
-    /** Puts the player (on foot) beside a block, so the server's distance checks pass. */
+    /** Puts the player (on foot, on the Moon) beside a block, so the server's distance checks pass. */
     private static void near(ServerPlayer p, BlockPos at) {
         if (p.getVehicle() != null) p.stopRiding();
-        p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 20);
+        p.teleportTo(p.server.getLevel(Planets.MOON_KEY), at.getX() + 0.5, at.getY(), at.getZ() + 2.5, 180, 20);
+    }
+
+    private static boolean aboard(ServerPlayer p, int vesselId) {
+        VesselRecord v = Vessels.of(p);
+        return v != null && v.id == vesselId;
+    }
+
+    private static void board(ServerPlayer p, int vesselId, boolean odyssey) {
+        if (vesselId < 0 || aboard(p, vesselId)) return;
+        if (p.getVehicle() != null) p.stopRiding();
+        VesselRecord v = SpaceData.get(p.server).vessel(vesselId);
+        if (v == null) return;
+        if (odyssey) Odysseys.board(p, v);
+        else Vessels.board(p, v);
     }
 
     /** Opens the generator's real menu from the server. */
@@ -385,6 +467,7 @@ public final class GuiShots implements ClientModInitializer {
     /** Navigation from the Kestrel's pilot seat (the real panel data). */
     private static void openNav(NavigationScreen.Tab tab) {
         onServer(p -> {
+            near(p, BASE.offset(14, 0, 12));
             Entity e = p.serverLevel().getEntity(KESTREL);
             if (e instanceof SkylarkEntity k && !k.hasPassenger(p)) p.startRiding(k, true);
             Panels.openShuttleNav(p);
@@ -398,106 +481,14 @@ public final class GuiShots implements ClientModInitializer {
         if (mc().screen instanceof NavigationScreen nav && nav.tab() != pendingTab) nav.showTab(pendingTab);
     }
 
-    // ------------------------------------------------------------------ 1. pilot screenshots for review
-
-    private void pilotShots() {
-        String dir = "stage7_gui/";
-        then(5, GuiShots::onMoon, () -> {
-            try {
-                Files.createDirectories(mc().gameDirectory.toPath().resolve("screenshots/stage7_gui"));
-                Files.createDirectories(mc().gameDirectory.toPath().resolve("screenshots/audit"));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
-        for (int[] size : new int[][]{{1280, 720}, {1920, 1080}}) {
-            int ww = size[0], wh = size[1];
-            then(5, GuiShots::onMoon, () -> window(ww, wh));
-            for (int scale = 1; scale <= 4; scale++) {
-                int sc = scale;
-                String sfx = ww + "x" + wh + "_gui" + sc;
-                then(15, () -> windowIs(ww, wh), () -> guiScale(sc));
-                then(5, GuiShots::onMoon, () -> {
-                    if (actualScale() != sc) Starhaven.LOG.info("{} {}x{} cannot use GUI scale {} (vanilla allows up to {})", TAG, ww, wh, sc, actualScale());
-                });
-                // Oxygen Generator
-                then(5, () -> windowIs(ww, wh), GuiShots::openGenerator);
-                then(20, () -> isGenerator(mc().screen), GuiShots::mouseAway);
-                then(4, GuiShots::onMoon, () -> {
-                    if (actualScale() == sc) shot(dir + "oxygen_generator_" + sfx);
-                });
-                then(2, GuiShots::onMoon, GuiShots::close);
-                // Fabricator
-                then(5, GuiShots::onMoon, GuiShots::openFabricator);
-                then(10, () -> mc().screen instanceof FabricatorScreen, GuiShots::mouseAway);
-                then(4, GuiShots::onMoon, () -> {
-                    if (actualScale() == sc) shot(dir + "fabricator_" + sfx);
-                });
-                then(2, GuiShots::onMoon, GuiShots::close);
-                // Navigation: Sol, Galaxy, Plan
-                for (NavigationScreen.Tab t : NavigationScreen.Tab.values()) {
-                    then(5, GuiShots::onMoon, () -> openNav(t));
-                    then(15, () -> isNav(mc().screen), () -> {
-                        applyTab();
-                        mouseAway();
-                    });
-                    then(t == NavigationScreen.Tab.SOL ? 4 : 30, () -> isNav(mc().screen), () -> {
-                        if (actualScale() == sc) shot(dir + "navigation_" + t.name().toLowerCase() + "_" + sfx);
-                    });
-                }
-                then(2, GuiShots::onMoon, GuiShots::close);
-            }
-        }
-        // interaction states at 1920x1080, GUI scale 3 (and 1280x720 scale 2)
-        for (int[] st : new int[][]{{1920, 1080, 3}, {1280, 720, 2}}) {
-            int ww = st[0], wh = st[1], sc = st[2];
-            String sfx = ww + "x" + wh + "_gui" + sc;
-            then(5, GuiShots::onMoon, () -> window(ww, wh));
-            then(15, () -> windowIs(ww, wh), () -> guiScale(sc));
-            then(5, GuiShots::onMoon, GuiShots::openGenerator);
-            then(20, () -> isGenerator(mc().screen), () -> hover("toggle"));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_oxygen_generator_hover_switch_" + sfx));
-            then(2, () -> isGenerator(mc().screen), () -> tabs(1));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_oxygen_generator_keyboard_focus_" + sfx));
-            then(2, GuiShots::onMoon, GuiShots::close);
-            then(5, GuiShots::onMoon, GuiShots::openFabricator);
-            then(10, () -> mc().screen instanceof FabricatorScreen, () -> hover("craft"));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_fabricator_hover_fabricate_" + sfx));
-            then(2, () -> mc().screen instanceof FabricatorScreen, () -> {
-                UiButton b = node("craft");
-                if (b != null) b.showPressed(40);
-            });
-            then(1, GuiShots::onMoon, () -> shot(dir + "state_fabricator_pressed_fabricate_" + sfx));
-            then(2, () -> mc().screen instanceof FabricatorScreen, () -> tabs(3));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_fabricator_keyboard_focus_" + sfx));
-            then(2, () -> mc().screen instanceof FabricatorScreen, () -> hover("cat_SPACECRAFT"));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_fabricator_tooltip_category_" + sfx));
-            then(2, GuiShots::onMoon, GuiShots::close);
-            then(5, GuiShots::onMoon, () -> openNav(NavigationScreen.Tab.SOL));
-            then(15, () -> isNav(mc().screen), () -> hover("launch"));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_navigation_hover_launch_" + sfx));
-            then(2, () -> isNav(mc().screen), () -> {
-                UiNode map = node("map");
-                if (map != null) {
-                    mc().setLastInputType(InputType.MOUSE);
-                    mouseAt(map.x + map.w * 0.33, map.y + map.h * 0.62);
-                }
-            });
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_navigation_hover_map_" + sfx));
-            then(2, () -> isNav(mc().screen), () -> tabs(5));
-            then(4, GuiShots::onMoon, () -> shot(dir + "state_navigation_keyboard_focus_" + sfx));
-            then(2, GuiShots::onMoon, GuiShots::close);
-        }
-    }
-
-    // ------------------------------------------------------------------ 2. the text check
+    // ------------------------------------------------------------------ every screen
 
     private List<Case> cases() {
         List<Case> out = new ArrayList<>();
         out.add(new Case("oxygen_generator", true, GuiShots::openGenerator, GuiShots::isGenerator));
         out.add(new Case("fabricator", true, GuiShots::openFabricator, s -> s instanceof FabricatorScreen));
         for (NavigationScreen.Tab t : NavigationScreen.Tab.values()) {
-            out.add(new Case("navigation_" + t.name().toLowerCase(), true, () -> openNav(t), s -> s instanceof NavigationScreen));
+            out.add(new Case("navigation_" + t.name().toLowerCase(), true, () -> openNav(t), GuiShots::isNav));
         }
         // container screens of every other machine (opened through the server, real menus)
         for (Map.Entry<String, BlockPos> e : new TreeMap<>(MENU_BLOCKS).entrySet()) {
@@ -508,99 +499,211 @@ public final class GuiShots implements ClientModInitializer {
             }), s -> s instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>));
         }
         out.add(new Case("cockpit", false, () -> onServer(p -> {
+            near(p, BASE.offset(14, 0, 12));
             if (p.serverLevel().getEntity(KESTREL) instanceof SkylarkEntity k) {
                 if (!k.hasPassenger(p)) p.startRiding(k, true);
                 p.openMenu(k);
             }
         }), s -> s instanceof com.starhaven.client.screen.CockpitScreen));
         out.add(new Case("vehicle_rover", false, () -> onServer(p -> {
-            if (p.getVehicle() != null) p.stopRiding();
-            near(p, BASE.offset(-10, 0, 13));
+            near(p, BASE.offset(-10, 0, 8));
             if (p.serverLevel().getEntity(ROVER) instanceof MenuProvider r) p.openMenu(r);
         }), s -> s instanceof com.starhaven.client.stage3.VehicleScreen));
         out.add(new Case("dock", false, () -> onServer(p -> {
             near(p, DOCK);
             Panels.openDock(p, DOCK);
         }), s -> s instanceof com.starhaven.client.screen.DockScreen));
-        out.add(new Case("shipyard", false, () -> onServer(p -> {
-            near(p, CONSOLE);
-            Panels.openShipyard(p, CONSOLE);
-        }), s -> s instanceof com.starhaven.client.screen.ShipyardScreen));
+        for (String tab : new String[]{"build", "ship", "engines"}) {
+            out.add(new Case("shipyard_" + tab, false, () -> {
+                ShipyardScreen.showTab(tab);
+                onServer(p -> {
+                    near(p, CONSOLE);
+                    Panels.openShipyard(p, CONSOLE);
+                });
+            }, s -> s instanceof ShipyardScreen));
+        }
         out.add(new Case("crew", false, () -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.starhaven.network.ModNetwork.PanelAction(
             Panels.CREW, new net.minecraft.nbt.CompoundTag(), "open", "")), s -> s instanceof com.starhaven.client.screen.CrewScreen));
-        out.add(new Case("infra_fusion", false, () -> onServer(p -> {
-            near(p, FUSION);
-            com.starhaven.infra.InfraPanels.open(p, FUSION, com.starhaven.infra.InfraPanels.FUSION);
-        }),
-            s -> s instanceof com.starhaven.client.infra.InfraScreen));
-        out.add(new Case("infra_hub", false, () -> onServer(p -> {
-            near(p, HUB);
-            com.starhaven.infra.InfraPanels.open(p, HUB, com.starhaven.infra.InfraPanels.HUB);
-        }),
-            s -> s instanceof com.starhaven.client.infra.InfraScreen));
-        out.add(new Case("infra_project", false, () -> onServer(p -> {
-            near(p, PROJECT);
-            com.starhaven.infra.InfraPanels.open(p, PROJECT, com.starhaven.infra.InfraPanels.PROJECT);
-        }),
-            s -> s instanceof com.starhaven.client.infra.InfraScreen));
-        out.add(new Case("pda", false, () -> mc().setScreen(new PdaScreen()), s -> s instanceof PdaScreen));
-        out.add(new Case("pda_map", false, () -> mc().setScreen(PdaScreen.map()), s -> s instanceof PdaScreen));
+        for (String which : new String[]{"fusion", "hub", "project"}) {
+            out.add(new Case("infra_" + which, false, () -> onServer(p -> {
+                BlockPos at = which.equals("fusion") ? FUSION : which.equals("hub") ? HUB : PROJECT;
+                near(p, at);
+                com.starhaven.infra.InfraPanels.open(p, at, which.equals("fusion") ? com.starhaven.infra.InfraPanels.FUSION
+                    : which.equals("hub") ? com.starhaven.infra.InfraPanels.HUB : com.starhaven.infra.InfraPanels.PROJECT);
+            }), s -> s instanceof com.starhaven.client.infra.InfraScreen));
+        }
+        for (String tab : new String[]{"guide", "handbook", "database", "blueprints", "planets", "map", "status"}) {
+            out.add(new Case("pda_" + tab, false, () -> mc().setScreen(PdaScreen.tab(tab)), s -> s instanceof PdaScreen));
+        }
+        out.add(new Case("pda_handbook_search", false, () -> mc().setScreen(PdaScreen.handbook("oxygen")), s -> s instanceof PdaScreen));
         out.add(new Case("module_picker", false, () -> mc().setScreen(new com.starhaven.client.screen.ModulePickerScreen()),
             s -> s instanceof com.starhaven.client.screen.ModulePickerScreen));
-        out.add(new Case("audio_settings", false, () -> mc().setScreen(new com.starhaven.client.audio.AudioSettingsScreen(null)),
-            s -> s instanceof com.starhaven.client.audio.AudioSettingsScreen));
-        out.add(new Case("galaxy_map", false, () -> mc().setScreen(new com.starhaven.client.galaxy.GalaxyScreen(null)), s -> s instanceof com.starhaven.client.galaxy.GalaxyScreen));
+        for (SettingsScreen.Tab t : SettingsScreen.Tab.values()) {
+            out.add(new Case("settings_" + t.name().toLowerCase(), false, () -> mc().setScreen(new SettingsScreen(null, t)),
+                s -> s instanceof SettingsScreen ss && ss.tab() == t));
+        }
+        out.add(new Case("hud_editor", false, () -> mc().setScreen(new HudEditorScreen(null)), s -> s instanceof HudEditorScreen));
+        out.add(new Case("galaxy_map", false, () -> mc().setScreen(new GalaxyScreen(null)), s -> s instanceof GalaxyScreen));
         out.add(new Case("beacon", false, () -> mc().setScreen(new com.starhaven.client.stage3.BeaconScreen(BASE, "Survey Beacon", 0)),
             s -> s instanceof com.starhaven.client.stage3.BeaconScreen));
         out.add(new Case("deck_map", false, () -> mc().setScreen(new com.starhaven.client.odyssey.DeckMapScreen()),
             s -> s instanceof com.starhaven.client.odyssey.DeckMapScreen));
+        // the HUD on the Moon in a spacesuit: oxygen (time left), compass, a hint card (no screen open)
+        out.add(new Case("hud_moon", false, () -> {
+            onServer(p -> near(p, BASE));
+            mc().execute(() -> {
+                ClientState.hints.clear();
+                ClientState.currentHint = "vacuum";
+                ClientState.hintShownAt = mc().level.getGameTime() - 20;
+            });
+        }, s -> s == null));
+        // aboard a vessel (a Wayfarer docked on the Moon): its helm's Navigation and its engineering console
+        out.add(new Case("vessel_navigation", false, () -> onServer(p -> {
+            board(p, WAYFARER, false);
+            Panels.openHelm(p);
+        }), GuiShots::isNav));
+        out.add(new Case("vessel_engineering", false, () -> onServer(p -> {
+            board(p, WAYFARER, false);
+            Panels.openEngineering(p);
+        }), s -> s instanceof com.starhaven.client.screen.EngineeringScreen));
+        // aboard the commissioned Odyssey: every page of its consoles, and the deck map with "you are here"
+        for (String page : new String[]{OdysseyPanels.BRIDGE, OdysseyPanels.ROLES, OdysseyPanels.REACTOR, OdysseyPanels.LIFE, OdysseyPanels.ENGINES}) {
+            out.add(new Case("odyssey_" + page, false, () -> onServer(p -> {
+                board(p, ODYSSEY, true);
+                OdysseyPanels.open(p, page);
+            }), s -> s instanceof OdysseyScreen os && !(s instanceof com.starhaven.client.infra.InfraScreen) && page.equals(os.data().getString("page"))));
+        }
+        out.add(new Case("odyssey_deck_map", false, () -> {
+            onServer(p -> board(p, ODYSSEY, true));
+            mc().execute(() -> mc().setScreen(null));
+        }, s -> s instanceof com.starhaven.client.odyssey.DeckMapScreen));
         return out;
     }
 
-    private void audit(boolean pilotOnly) {
+    /** The cases that change worlds wait a little longer before they are checked. */
+    private static int openDelay(Case c) {
+        return c.name().startsWith("vessel_") || c.name().startsWith("odyssey_") ? 40 : c.name().equals("hud_moon") ? 30 : 3;
+    }
+
+    private static boolean ready(Case c) {
+        if (c.name().equals("odyssey_deck_map")) return playing() && mc().level.dimension().equals(Planets.INTERIORS_KEY);
+        if (c.name().equals("hud_moon")) return onMoon() && mc().screen == null;
+        return c.isOpen().test(mc().screen);
+    }
+
+    /** After the case is ready: the deck map aboard opens once the interior is loaded. */
+    private static void afterOpen(Case c) {
+        if (c.name().equals("odyssey_deck_map")) mc().setScreen(new com.starhaven.client.odyssey.DeckMapScreen());
+    }
+
+    // ------------------------------------------------------------------ 1. review screenshots
+
+    private void reviewShots() {
+        String dir = "stage7_gui/";
+        then(5, GuiShots::playing, () -> {
+            try {
+                Files.createDirectories(mc().gameDirectory.toPath().resolve("screenshots/stage7_gui"));
+                Files.createDirectories(mc().gameDirectory.toPath().resolve("screenshots/audit"));
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        for (int[] st : new int[][]{{1920, 1080, 3}, {1280, 720, 2}}) {
+            int ww = st[0], wh = st[1], sc = st[2];
+            String sfx = ww + "x" + wh + "_gui" + sc;
+            then(5, GuiShots::playing, () -> window(ww, wh));
+            then(15, () -> windowIs(ww, wh), () -> guiScale(sc));
+            then(3, GuiShots::playing, () -> {
+                List<Step> more = new ArrayList<>();
+                for (Case c : cases()) addShot(more, c, dir + c.name() + "_" + sfx);
+                // interaction states
+                more.add(new Step(GuiShots::playing, () -> {
+                    close();
+                    openGenerator();
+                }, 3));
+                more.add(new Step(() -> isGenerator(mc().screen), () -> hover("toggle"), 20));
+                more.add(new Step(GuiShots::playing, () -> shot(dir + "state_oxygen_generator_hover_switch_" + sfx), 4));
+                more.add(new Step(() -> isGenerator(mc().screen), () -> tabs(1), 2));
+                more.add(new Step(GuiShots::playing, () -> shot(dir + "state_oxygen_generator_keyboard_focus_" + sfx), 4));
+                more.add(new Step(GuiShots::playing, () -> {
+                    close();
+                    mc().setScreen(PdaScreen.handbook("oxygen"));
+                }, 3));
+                more.add(new Step(() -> mc().screen instanceof PdaScreen, () -> hover("section_basics"), 10));
+                more.add(new Step(GuiShots::playing, () -> shot(dir + "state_pda_handbook_hover_section_" + sfx), 4));
+                more.add(new Step(GuiShots::playing, () -> {
+                    close();
+                    mc().setScreen(new HudEditorScreen(null));
+                }, 3));
+                more.add(new Step(() -> mc().screen instanceof HudEditorScreen, () -> {
+                    if (mc().screen instanceof HudEditorScreen e) e.select(com.starhaven.client.hud.HudElement.COMPASS);
+                    mouseAway();
+                }, 6));
+                more.add(new Step(GuiShots::playing, () -> shot(dir + "state_hud_editor_compass_" + sfx), 4));
+                // accessibility modes on a few screens
+                for (Mode m : new Mode[]{Mode.LARGER, Mode.CONTRAST, Mode.COLOURBLIND}) {
+                    for (String name : new String[]{"oxygen_generator", "menu_arc_furnace", "pda_handbook_search", "settings_accessibility", "dock", "hud_moon"}) {
+                        Case c = cases().stream().filter(k -> k.name().equals(name)).findFirst().orElse(null);
+                        if (c == null) continue;
+                        more.add(new Step(() -> true, () -> mode(m), 1));
+                        addShot(more, c, dir + "a11y_" + m.name().toLowerCase() + "_" + name + "_" + sfx);
+                    }
+                }
+                more.add(new Step(() -> true, () -> {
+                    mode(Mode.NORMAL);
+                    close();
+                }, 2));
+                List<Step> rest = new ArrayList<>(steps);
+                steps.clear();
+                steps.addAll(more);
+                steps.addAll(rest);
+            });
+        }
+    }
+
+    private void addShot(List<Step> more, Case c, String name) {
+        more.add(new Step(GuiShots::playing, () -> {
+            close();
+            c.open().run();
+        }, openDelay(c)));
+        more.add(new Step(() -> ready(c), () -> {
+            afterOpen(c);
+            applyTab();
+            mouseAway();
+        }, 10));
+        more.add(new Step(() -> true, GuiShots::mouseAway, 3));
+        more.add(new Step(() -> true, () -> {
+            if (c.isOpen().test(mc().screen)) shot(name);
+            else Starhaven.LOG.warn("{} {} did not open for its screenshot", TAG, c.name());
+        }, c.name().startsWith("navigation_g") || c.name().startsWith("navigation_p") || c.name().equals("galaxy_map") ? 25 : 6));
+    }
+
+    // ------------------------------------------------------------------ 2. the text check
+
+    private void audit(boolean pilotOnly, boolean modesOnly) {
         // warm-up: the first menu opened after the stage is built can take longer than a step waits
         then(20, GuiShots::onMoon, GuiShots::openGenerator);
         then(40, () -> isGenerator(mc().screen), GuiShots::close);
-        for (boolean pseudo : new boolean[]{false, true}) {
-            then(5, GuiShots::onMoon, () -> {
-                PseudoLocale.enable(pseudo);
-                Starhaven.LOG.info("{} locale: {}", TAG, pseudo ? "pseudo (+40 %)" : "en_us");
-            });
-            for (int[] size : SIZES) {
-                int ww = size[0], wh = size[1];
-                then(5, GuiShots::onMoon, () -> window(ww, wh));
-                for (int scale = 1; scale <= maxScale(ww, wh) && scale <= 4; scale++) {
-                    int sc = scale;
-                    String combo = ww + "x" + wh + "_gui" + sc + (pseudo ? "_pseudo" : "");
-                    then(15, () -> windowIs(ww, wh), () -> guiScale(sc));
-                    // every case is added lazily: the menu blocks are known once the stage exists
-                    then(3, GuiShots::onMoon, () -> {
-                        List<Step> more = new ArrayList<>();
-                        for (Case c : cases()) {
-                            if (pilotOnly && !c.pilot()) continue;
-                            more.add(new Step(GuiShots::onMoon, () -> {
-                                close();
-                                c.open().run();
-                            }, 3));
-                            more.add(new Step(() -> mc().screen != null && c.isOpen().test(mc().screen), () -> {
-                                applyTab();
-                                mc().getToasts().clear();   // advancement toasts are not part of the screen
-                                mouseAway();
-                            }, 8));
-                            // opening a screen re-centres the cursor (a GLFW event that arrives a frame later): move it away again
-                            more.add(new Step(() -> true, GuiShots::mouseAway, 3));
-                            more.add(new Step(() -> true, () -> capture(c, combo, sc, pseudo), c.name().startsWith("navigation_g") || c.name().startsWith("navigation_p") ? 25 : 4));
-                        }
-                        more.add(new Step(() -> true, GuiShots::close, 2));
-                        List<Step> rest = new ArrayList<>(steps);
-                        steps.clear();
-                        steps.addAll(more);
-                        steps.addAll(rest);
-                    });
+        if (!modesOnly) {
+            for (boolean pseudo : new boolean[]{false, true}) {
+                for (int[] size : SIZES) {
+                    for (int scale = 1; scale <= maxScale(size[0], size[1]) && scale <= 4; scale++) {
+                        auditCombo(size[0], size[1], scale, pseudo, Mode.NORMAL, pilotOnly);
+                    }
                 }
             }
         }
+        if (!pilotOnly) {
+            // the accessibility modes at a few common sizes (larger text also at a big window, where it has room)
+            auditCombo(1920, 1080, 2, false, Mode.LARGER, false);
+            auditCombo(2560, 1440, 3, false, Mode.LARGER, false);
+            auditCombo(1280, 720, 2, true, Mode.LARGER, false);
+            auditCombo(1920, 1080, 3, false, Mode.CONTRAST, false);
+            auditCombo(1280, 720, 2, false, Mode.CONTRAST, false);
+            auditCombo(1920, 1080, 3, false, Mode.COLOURBLIND, false);
+        }
         then(5, () -> true, () -> {
+            mode(Mode.NORMAL);
             PseudoLocale.enable(false);
             writeReport();
             Starhaven.LOG.info("{} done", TAG);
@@ -608,15 +711,52 @@ public final class GuiShots implements ClientModInitializer {
         });
     }
 
-    /** Checks the last rendered frame of the open screen and saves its screenshot. */
+    private void auditCombo(int ww, int wh, int sc, boolean pseudo, Mode mode, boolean pilotOnly) {
+        String combo = ww + "x" + wh + "_gui" + sc + (pseudo ? "_pseudo" : "") + (mode == Mode.NORMAL ? "" : "_" + mode.name().toLowerCase());
+        then(5, GuiShots::playing, () -> {
+            window(ww, wh);
+            mode(mode);
+            PseudoLocale.enable(pseudo);
+            Starhaven.LOG.info("{} combo {}", TAG, combo);
+        });
+        then(15, () -> windowIs(ww, wh), () -> guiScale(sc));
+        // every case is added lazily: the menu blocks are known once the stage exists
+        then(3, GuiShots::playing, () -> {
+            List<Step> more = new ArrayList<>();
+            for (Case c : cases()) {
+                if (pilotOnly && !c.pilot()) continue;
+                more.add(new Step(GuiShots::playing, () -> {
+                    close();
+                    c.open().run();
+                }, openDelay(c)));
+                more.add(new Step(() -> ready(c), () -> {
+                    afterOpen(c);
+                    applyTab();
+                    mc().getToasts().clear();   // advancement toasts are not part of the screen
+                    mouseAway();
+                }, 8));
+                // opening a screen re-centres the cursor (a GLFW event that arrives a frame later): move it away again
+                more.add(new Step(() -> true, GuiShots::mouseAway, 3));
+                more.add(new Step(() -> true, () -> capture(c, combo, sc, pseudo),
+                    c.name().startsWith("navigation_g") || c.name().startsWith("navigation_p") || c.name().equals("galaxy_map") ? 25 : 4));
+            }
+            more.add(new Step(() -> true, GuiShots::close, 2));
+            List<Step> rest = new ArrayList<>(steps);
+            steps.clear();
+            steps.addAll(more);
+            steps.addAll(rest);
+        });
+    }
+
+    /** Checks the last rendered frame of the open screen (or the HUD) and saves its screenshot. */
     private void capture(Case c, String combo, int scale, boolean pseudo) {
         Minecraft mc = mc();
-        if (mc.screen == null || !c.isOpen().test(mc.screen)) {
+        if (!c.isOpen().test(mc.screen)) {
             skipped.add(c.name() + " @ " + combo + " (did not open)");
             return;
         }
         if (actualScale() != scale) return;
-        if (mc.screen instanceof NavigationScreen nav && nav.tab() != pendingTab) {
+        if (mc.screen instanceof NavigationScreen nav && c.name().startsWith("navigation_") && nav.tab() != pendingTab) {
             skipped.add(c.name() + " @ " + combo + " (tab not shown)");
             return;
         }
@@ -640,14 +780,16 @@ public final class GuiShots implements ClientModInitializer {
                     }
                 }
             }
+            if (ui == null && mc.screen != null) v.add(new TextAudit.Violation("LEGACY", mc.screen.getClass().getSimpleName(), "not a framework screen"));
+            if (mc.screen == null && draws.isEmpty()) v.add(new TextAudit.Violation("EMPTY", c.name(), "no HUD text recorded"));
             checks.merge(c.name(), 1, Integer::sum);
             for (TextAudit.Violation x : v) {
                 found.computeIfAbsent(c.name(), k -> new TreeMap<>()).computeIfAbsent(x.kind() + " \"" + x.text() + "\"", k -> new ArrayList<>())
                     .add(combo + ": " + x.detail());
             }
             Starhaven.LOG.info("{} {} @ {}: {} text draws, {} violations", TAG, c.name(), combo, draws.size(), v.size());
-            if (c.pilot()) for (TextAudit.Violation x : v) Starhaven.LOG.info("{}   {}", TAG, x);
-            if (c.pilot() || !pseudo) {
+            for (TextAudit.Violation x : v) Starhaven.LOG.info("{}   {}", TAG, x);
+            if (!pseudo || combo.contains("854x480")) {
                 Path out = mc.gameDirectory.toPath().resolve("screenshots/audit/" + c.name() + "_" + combo + ".png");
                 Files.createDirectories(out.getParent());
                 image.writeToFile(out);
@@ -662,18 +804,21 @@ public final class GuiShots implements ClientModInitializer {
     private void writeReport() {
         StringBuilder sb = new StringBuilder();
         sb.append("Stage 7 GUI text check (TextAudit) — real client, ").append(java.time.LocalDateTime.now()).append('\n');
-        sb.append("Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %).\n");
+        sb.append("Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %);\n");
+        sb.append("then larger text (1920x1080 GUI 2, 2560x1440 GUI 3, 1280x720 GUI 2 pseudo), high contrast (1920x1080 GUI 3, 1280x720 GUI 2) and\n");
+        sb.append("the colour-blind palette (1920x1080 GUI 3).\n");
         sb.append("Rules: OVERFLOW (ink outside its box), CLIPPED (glyphs cut by a clip area), OVERLAP (text on text), CONTRAST (< 4.5:1 measured on the pixels),\n");
-        sb.append("SMALL (below the vanilla font size), CUT_NO_TOOLTIP (shortened, no tooltip), NARRATION (interactive widget without narration).\n\n");
-        int pilotViolations = 0;
+        sb.append("SMALL (below the vanilla font size), CUT_NO_TOOLTIP (shortened, no tooltip), NARRATION (interactive widget without narration),\n");
+        sb.append("LEGACY (a screen not built with the framework), EMPTY (the HUD case recorded no text).\n\n");
+        int all = 0, frames = 0;
         for (var e : checks.entrySet()) {
             Map<String, List<String>> v = found.getOrDefault(e.getKey(), Map.of());
             int n = v.values().stream().mapToInt(List::size).sum();
-            boolean pilot = e.getKey().startsWith("oxygen_generator") || e.getKey().startsWith("fabricator") || e.getKey().startsWith("navigation_");
-            if (pilot) pilotViolations += n;
-            sb.append(String.format("%-34s %s  checks %3d  violations %4d  (distinct %d)%n", e.getKey(), pilot ? "PILOT " : "legacy", e.getValue(), n, v.size()));
+            all += n;
+            frames += e.getValue();
+            sb.append(String.format("%-34s checks %3d  violations %4d  (distinct %d)%n", e.getKey(), e.getValue(), n, v.size()));
         }
-        sb.append("\nPILOT TOTAL VIOLATIONS: ").append(pilotViolations).append("\n\n");
+        sb.append("\nFRAMES CHECKED: ").append(frames).append("   TOTAL VIOLATIONS: ").append(all).append("\n\n");
         for (var e : found.entrySet()) {
             sb.append("== ").append(e.getKey()).append('\n');
             for (var v : e.getValue().entrySet()) {
@@ -690,14 +835,14 @@ public final class GuiShots implements ClientModInitializer {
         } catch (IOException e) {
             Starhaven.LOG.error("{} cannot write the report", TAG, e);
         }
-        Starhaven.LOG.info("{} report written: {} screens, pilot violations {}", TAG, checks.size(), pilotViolations);
+        Starhaven.LOG.info("{} report written: {} screens, {} frames, {} violations", TAG, checks.size(), frames, all);
     }
 
     private void plan() {
         stage();
         String only = System.getProperty("starhaven.guishot.only", "all");
-        if (only.equals("all") || only.equals("shots")) pilotShots();
-        if (!only.equals("shots")) audit(only.equals("pilot"));
-        else then(5, () -> true, () -> mc().stop());
+        if (only.equals("all") || only.equals("shots")) reviewShots();
+        if (only.equals("shots")) then(5, () -> true, () -> mc().stop());
+        else audit(only.equals("pilot"), only.equals("modes"));
     }
 }

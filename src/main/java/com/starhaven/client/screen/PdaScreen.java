@@ -120,6 +120,16 @@ public class PdaScreen extends UiScreen {
         return new PdaScreen();
     }
 
+    /** Opens on a tab by name ("guide", "handbook", "database", "blueprints", "planets", "map", "status"). */
+    public static PdaScreen tab(String name) {
+        lastTab = Tab.valueOf(name.toUpperCase(Locale.ROOT));
+        if (lastTab == Tab.HANDBOOK) {
+            lastQuery = "";
+            lastSection = Section.ALL;
+        }
+        return new PdaScreen();
+    }
+
     /** Opens the handbook with this search (tests and screenshots). */
     public static PdaScreen handbook(String query) {
         lastTab = Tab.HANDBOOK;

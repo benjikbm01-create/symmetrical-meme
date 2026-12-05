@@ -65,6 +65,11 @@ public class ShipyardScreen extends UiPanelScreen {
         engineSel = row;
     }
 
+    /** For screenshots and tests: open on a tab ("build", "ship" or "engines"). */
+    public static void showTab(String name) {
+        tab = Tab.valueOf(name.toUpperCase(Locale.ROOT));
+    }
+
     private ListTag blueprints() {
         return data.getList("blueprints", Tag.TAG_COMPOUND);
     }
