@@ -229,6 +229,14 @@ public final class GuardianCoreBlockEntity extends BlockEntity implements RuinPl
         return level.getEntitiesOfClass(Player.class, AABB.of(arena).inflate(0.5), p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
     }
 
+    /** Wakes the guardian for the players in the arena now (tests and the encounter check; play wakes it by presence). */
+    public boolean wake(ServerLevel level) {
+        List<Player> in = fighters(level);
+        if (in.isEmpty() || state == ACTIVE) return false;
+        beginAwakening(level, in);
+        return true;
+    }
+
     private void beginAwakening(ServerLevel level, List<Player> in) {
         state = ACTIVE;
         awaken = AWAKEN_TICKS;

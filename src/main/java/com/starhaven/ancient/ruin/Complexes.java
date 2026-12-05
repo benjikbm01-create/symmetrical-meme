@@ -482,7 +482,10 @@ public final class Complexes {
         Build.Frame pr = b.frame(0, F, zEnd + 6, Rotation.NONE);
         puzzleRoom(b, pr, kind, clues, 4, "reliquary_complex_" + b.world, "puzzle", true);
         // a spare cell in the hall for the power puzzle (one more than the sockets need)
-        if (power) cradle(b, b.frame(0, F, z0 - 1, Rotation.NONE), hw - 1, 0, 2, Direction.NORTH);
+        if (power) {
+            cradle(b, b.frame(0, F, z0 - 1, Rotation.NONE), hw - 1, 0, 2, Direction.NORTH);
+            cradle(b, b.frame(0, F, z0 - 1, Rotation.NONE), -hw + 1, 0, 2, Direction.NORTH);
+        }
         else b.coffer(hw - 1, F, z0 + 1, Direction.NORTH, b.loot("complex"));
         // the doors, carved last (later shells close earlier openings)
         doorway(link, 0);

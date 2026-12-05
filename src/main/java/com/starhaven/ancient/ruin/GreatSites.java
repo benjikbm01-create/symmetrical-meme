@@ -99,6 +99,17 @@ public final class GreatSites {
                 p.set(3, top + 3, z, b.oldLamp());
             }
         }
+        // the sunken gate itself: an apron of tiles and a clear cut down to the first steps (the stair never starts buried)
+        for (int x = -4; x <= 4; x++)
+            for (int z = -4; z <= 4; z++) {
+                if (Math.abs(x) <= 3 && z >= -1 || Math.abs(x) == 4 && (z == -2 || z == -1)) continue;
+                p.set(x, -1, z, Math.abs(x) == 4 || z == -4 ? b.stone : b.tiles);
+                for (int y = 0; y <= 6; y++) p.air(x, y, z);
+            }
+        for (int k = 0; k <= 6; k++)
+            for (int x = -2; x <= 2; x++)
+                for (int y = Math.max(0, -k); y <= 6; y++) p.air(x, y, -1 + k);
+        b.foundations(-4, -1, -4, 4, 4);
         // the gate room: a warded sequence puzzle; its seal opens on the long hall
         Complexes.Clues none = new Complexes.Clues();
         Build.Frame gate = b.frame(0, F, steps, Rotation.NONE);

@@ -34,7 +34,8 @@
       "com.starhaven.test.MachineModelGameTests",
       "com.starhaven.test.BalanceReport",
       "com.starhaven.test.VehicleSeatGameTests",
-      "com.starhaven.test.PlanetaryGameTests"
+      "com.starhaven.test.PlanetaryGameTests",
+      "com.starhaven.test.AncientGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -47,7 +48,9 @@
       "com.starhaven.test.InfraWorldCheck",
       "com.starhaven.test.LandRepro",
       "com.starhaven.test.DeepSpaceWorldCheck",
-      "com.starhaven.test.GeologyWorldCheck"
+      "com.starhaven.test.GeologyWorldCheck",
+      "com.starhaven.test.RuinsWorldCheck",
+      "com.starhaven.test.EncounterCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",

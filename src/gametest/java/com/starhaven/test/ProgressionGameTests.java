@@ -486,6 +486,19 @@ public class ProgressionGameTests implements FabricGameTest {
             check(BuiltInRegistries.BLOCK.containsKey(rl), "code-placed block " + rl + " registered");
             blockPlaces.computeIfAbsent(BuiltInRegistries.BLOCK.get(rl), k -> new TreeSet<>()).addAll(e.getValue());
         }
+        // Stage 7E: the ancient ruins, from their own plans (every design of every ruin structure, at its world)
+        for (var st : server.registryAccess().registryOrThrow(Registries.STRUCTURE)) {
+            if (!(st instanceof com.starhaven.ancient.ruin.RuinStructure rs)) continue;
+            for (String d : rs.designs()) {
+                var plan = com.starhaven.ancient.ruin.RuinPlans.build(d, rs.palette(), BlockPos.ZERO, net.minecraft.world.level.block.Rotation.NONE, 1L);
+                for (BlockState s : plan.blocks().values()) {
+                    if (!s.isAir()) blockPlaces.computeIfAbsent(s.getBlock(), k -> new TreeSet<>()).add(rs.palette());
+                }
+                for (var sp : plan.spawns()) {
+                    mobPlaces.computeIfAbsent(BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(sp.entity())), k -> new TreeSet<>()).add(rs.palette());
+                }
+            }
+        }
         // drops of every world block, with every reasonable tool
         List<ItemStack> tools = new ArrayList<>();
         tools.add(ItemStack.EMPTY);
@@ -647,6 +660,14 @@ public class ProgressionGameTests implements FabricGameTest {
             }
         }
         if (name.startsWith("orbital_wreck_")) return name.substring("orbital_wreck_".length());   // Stage 7C geology.OrbitalWreck
+        if (name.startsWith("ruins/")) {                                                        // Stage 7E ancient ruins
+            String t = name.substring("ruins/".length());
+            if (t.equals("cell_cradle")) return "moon";
+            if (t.equals("reliquary_bastion")) return "mars";
+            if (t.equals("reliquary_hollowmaw")) return "viridia";
+            if (t.equals("reliquary_gyre")) return "jupiter_orbit";
+            for (Planet p : Planets.ALL) if (t.endsWith("_" + p.id())) return p.id();
+        }
         if (name.startsWith("deep_space/")) {                                                   // deepspace.Designs
             String t = name.substring("deep_space/".length());
             if (t.startsWith("ark_")) return "elysian_derelict";

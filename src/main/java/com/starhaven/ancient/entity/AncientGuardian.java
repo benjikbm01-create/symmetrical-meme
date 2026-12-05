@@ -45,6 +45,9 @@ import java.util.List;
  */
 public abstract class AncientGuardian extends Monster {
 
+    /** Dev screenshot runs ({@code -Dstarhaven.clientshot=true}) may show a guardian outside a fight. */
+    public static final boolean DISPLAY = Boolean.getBoolean("starhaven.clientshot");
+
     public static final EntityDataAccessor<Integer> ATTACK = SynchedEntityData.defineId(AncientGuardian.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Boolean> EXPOSED = SynchedEntityData.defineId(AncientGuardian.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(AncientGuardian.class, EntityDataSerializers.INT);
@@ -108,6 +111,16 @@ public abstract class AncientGuardian extends Monster {
         lastAttack = id;
     }
 
+    /** Tests and the encounter check: start an attack now (the guardian's own choice otherwise). */
+    public void forceAttack(int id) {
+        startAttack(id);
+    }
+
+    /** Server: ticks since the current attack began. */
+    public int attackTicks() {
+        return attackTicks;
+    }
+
     protected int lastAttack() {
         return lastAttack;
     }
@@ -167,6 +180,8 @@ public abstract class AncientGuardian extends Monster {
     public void tick() {
         super.tick();
         if (level().isClientSide()) return;
+        // dev screenshots only: an unbound guardian placed by the screenshot harness stands still for its portrait
+        if (corePos == null && DISPLAY) return;
         GuardianCoreBlockEntity core = core();
         // a guardian without its core's current fight (an old copy, a reload) does not stay
         if (core == null || !core.owns(this)) {
