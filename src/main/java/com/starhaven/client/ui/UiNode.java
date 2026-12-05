@@ -30,7 +30,7 @@ public abstract class UiNode implements GuiEventListener, NarratableEntry {
     public int x, y, w, h;
     /** Share of the leftover space along the parent's axis (0 = only what it asks for). */
     protected float grow;
-    protected int fixedW = -1, fixedH = -1, minW, minH;
+    protected int fixedW = -1, fixedH = -1, minW, minH, maxW = Integer.MAX_VALUE, maxH = Integer.MAX_VALUE;
     /** Cross-axis placement inside a {@link Flex}: stretch (default), start, centre or end. */
     protected Flex.Align align = Flex.Align.STRETCH;
     /** The surface under this node (light plating, title strip or dark display), set by the enclosing {@link Frame}. */
@@ -73,6 +73,14 @@ public abstract class UiNode implements GuiEventListener, NarratableEntry {
     public <T extends UiNode> T min(int w, int h) {
         this.minW = w;
         this.minH = h;
+        return (T) this;
+    }
+
+    /** The most a growing node takes along its parent's axis (the rest stays free; justify the parent to centre). */
+    @SuppressWarnings("unchecked")
+    public <T extends UiNode> T max(int w, int h) {
+        this.maxW = w;
+        this.maxH = h;
         return (T) this;
     }
 

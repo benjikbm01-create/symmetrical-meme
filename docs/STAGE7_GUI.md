@@ -43,3 +43,81 @@ icons and gauges instead of lines of text, status as icon + word.
 ## Process
 Pilot: Oxygen Generator, Fabricator, Navigation in-game, with screenshots for approval; then every other screen by
 family. The automated text/contrast check runs in CI-style GameTest/client runs from the first pilot screen onwards.
+
+## Implemented — 7B GUI pilot (2026-12-04)
+✅ = done and tested in a real client, 🛠 = planned (not started here).
+
+### The framework (`com.starhaven.client.ui`, client only)
+- ✅ **Screens**: `UiScreen` (no slots) and `UiMenuScreen<M>` (machines with slots) fill the window minus a margin of
+  4–12 GUI px (`UiScreen.margin`) and lay out every frame from the space the GUI scale leaves. Focus survives rebuilds
+  (resize, new server data) through node ids.
+- ✅ **Layout**: `Flex.row/col` (gap; children ask for their natural size, `grow` shares what is left, `min`/`max`
+  bounds, cross-axis `align`, main-axis `justify`), `FlowRow` (wraps onto more lines: legends, chip groups),
+  `Frame` (panel / plate / inset / display / gridded display / title strip; padding; sets the *surface* so text colours
+  stay readable), `ScrollBox` (shows whole children only, scroll bar + arrows, wheel and keys), `Spacer`, `Seam`.
+  `build()` may branch on the space it has (e.g. the Oxygen Generator puts its gauges beside the inventory on short
+  windows) — nothing is placed by hand-tuned pixels.
+- ✅ **Text** (`Text`, and `Ui.text` for text on pictures/maps): always drawn into its box with the fit order
+  wrap → `<key>.short` → "…" + tooltip of the whole text; never below vanilla size; colour from a *tone*
+  (`NORMAL, DIM, ACCENT, GOOD, WARN, BAD, TITLE`) resolved per surface (`UiColors.Tone`), every pair ≥ 4.5:1;
+  `reserve("9,999 / 9,999")` keeps changing numbers from shifting the layout.
+- ✅ **Widgets**: `UiButton` (primary / light / tab; normal, hover, pressed, disabled, keyboard-focus states; click
+  sound; Enter/Space; icon or item; icon-only with the label as tooltip), `Chip` (icon + word status), `Bar` (segmented,
+  optional marker), `Dial`, `Icon` (8×8 tinted sprites), `ItemIcon`, `ListView` (row-snapped scrolling, Up/Down/Page/
+  Home/End, Enter), `SlotGrid` (menu slots placed by the layout through the `SlotAccessor` mixin; big machine slots
+  with an empty-slot icon), `Paint` (custom pictures), `Parts` (title bar, gauge row, checklist line).
+- ✅ **Keyboard & narrator**: every node is a vanilla `GuiEventListener`/`NarratableEntry`, so Tab / Shift-Tab / arrow
+  keys move focus (vanilla navigation), a yellow focus outline shows when the last input was the keyboard, and every
+  node with a meaning has narration (labels, values, button state and why it is unavailable, list position, slots).
+- ✅ **Sprites**: `tools/art/generate_gui.py` → `textures/gui/sprites/ui/*` (nine-slice plating with screws, plate,
+  inset, display with scanlines, gridded display, title strip, slots, buttons ×7 states, tabs ×3, focus ring, scroll
+  thumb, 25 icons); contact sheet `docs/art/contact_sheet_gui.png`.
+
+### How to convert a screen
+1. Extend `UiScreen` (or `UiMenuScreen<YourMenu>`); keep the constructor, the data and every packet/action exactly as
+   before (server validation does not change).
+2. Implement `UiNode build(Ui ui)`: `new Frame(Frame.Style.PANEL, Flex.col(5, Parts.titleBar(title, subtitle, chips,
+   buttons…), …))`. Read live values through suppliers (`Text.of(() -> …)`, `new Bar(() -> fill, () -> colour)`), so the
+   tree is built once and redrawn every frame; call `rebuildWidgets()` only when the *structure* changes.
+3. Text only through `Text`/`Ui.text`; give long translations a `.short` variant in the lang generator
+   (`tools/data/generate_stage7_gui_data.py` for this workstream's keys).
+4. Menus: place `SlotGrid.inventory(slots(n, n + 36))` and `SlotGrid.single(slot, icon, narration)` nodes; slots no
+   node shows are moved out of reach automatically.
+5. Give focusable nodes an `id(...)` so focus survives rebuilds; add the screen to `GuiShots.cases()` and run the check.
+
+### Pilot screens
+- ✅ **Oxygen Generator** (machine template): title strip with a status chip (✓ RUNNING / NO WATER / NO POWER / FULL /
+  OFF) and the on/off switch; a gridded display with *water in → animated electrolysis cell (or the Earth air
+  compressor) → O₂-out dial → the tank being filled*; gauge rows for power, buffer, water and network storage (two per
+  row on wide windows); the status sentence; the inventory. Same menu, same toggle button id.
+- ✅ **Fabricator**: category tabs (item + word; item only with a tooltip on narrow windows), the blueprint list with a
+  lock / tick / cross per row, the blueprint card (description, have/need per ingredient with ✓/✗, the reason it is
+  locked), Fabricate. Same `Fabricate` packet, checked again on the server.
+- ✅ **Navigation** (Sol / Galaxy / Plan tabs in one console): *Sol* — the Earth–Moon–Mars map or the solar system
+  (scaled to the space, collision-free labels, ✓/⚠ markers and a visited dot instead of colour alone, a legend of
+  chips, keyboard: arrow keys pick places), the destinations of the chosen place, the journey card (time, distance,
+  fuel, environment, depot, fuel bar with the "after" mark, a ✓/✗ checklist: route, fuel, seated, landed, the return
+  note) and LAUNCH (disabled with the reason as tooltip and narration). *Galaxy* / *Plan* — the galaxy map in planning
+  mode for this ship, embedded (the separate planner screen is no longer needed from Navigation; "Go" brings the place
+  back to the Sol tab). Same panel data and `launch` action.
+- The galaxy map itself (also used standalone from the PDA and the observatory) got collision-free labels, AA text
+  colours and side-panel lines that are never cut in half.
+
+### The automated text check (`TextAudit`, `GuiShots`)
+- ✅ While on, every text draw is recorded (framework text with its box; other screens through a `GuiGraphics` mixin,
+  boxed by the innermost `UiTheme` frame/display they start in), with the clip area and colour. After the frame it
+  checks **OVERFLOW** (ink outside the box), **CLIPPED** (glyphs cut by a clip area), **OVERLAP**, **CONTRAST**
+  (measured on the rendered pixels: median background behind the glyphs vs the text colour, < 4.5:1 fails), **SMALL**
+  (scaled below 1), **CUT_NO_TOOLTIP**, and for framework screens **NARRATION** (an interactive widget that says
+  nothing). Off by default (one boolean check per draw).
+- ✅ `PseudoLocale`: every translated string +40 % (letters doubled through each word, format arguments kept).
+- ✅ `./gradlew runGuiShots` (run dir `build/guishots`, marker `gui-shots`, world `saves/gui`; Xvfb screen 2560×1440):
+  builds a stage on the Moon with real blocks/entities, opens every Starhaven screen at 854×480, 1280×720, 1920×1080 and
+  2560×1440 at every GUI scale 1–4 vanilla allows there, in English and in the pseudo-locale, writes
+  `gui-audit-report.txt` and a screenshot per screen/size/scale (`screenshots/audit/`), plus the review set
+  (`screenshots/stage7_gui/` → `docs/screenshots/stage7_gui/`). Results: `docs/TESTING.md` (Stage 7B).
+
+### Not done here (🛠)
+- 🛠 Converting the other screens (list of their current violations in `docs/TESTING.md`, Stage 7B).
+- 🛠 High-contrast option, "larger text" option, colour-blind palette option, reduced motion, HUD editor, the Starhaven
+  settings screen (Mod Menu) — the framework's tones and surfaces are where a high-contrast palette plugs in.

@@ -105,11 +105,16 @@ public class Flex extends UiNode {
             boolean grows = k.grow > 0 && (horizontal ? k.fixedW < 0 : k.fixedH < 0);
             if (!grows) continue;
             int add = (int) Math.floor(left * (k.grow / weights));
+            int cap = horizontal ? k.maxW : k.maxH;
+            add = Math.max(0, Math.min(add, cap - s[i]));
             s[i] += add;
             given += add;
-            last = i;
+            if (s[i] < cap) last = i;
         }
-        if (last >= 0) s[last] += left - given;
+        if (last >= 0) {
+            UiNode k = kids.get(last);
+            s[last] = Math.min(s[last] + left - given, horizontal ? k.maxW : k.maxH);
+        }
     }
 
     @Override

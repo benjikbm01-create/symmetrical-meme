@@ -177,13 +177,13 @@ public class OxygenGeneratorScreen extends UiMenuScreen<OxygenGeneratorMenu> {
             Text.of(() -> intake() ? Component.translatable(K + "no_water_needed")
                 : Component.translatable(K + "water_left", menu.data(1), menu.data(2))).tone(Tone.ACCENT).center());
         UiNode cell = Flex.col(2,
-            new Paint(56, 34, this::paintCell).says(() -> Component.translatable("status.starhaven.oxygen." + status().name().toLowerCase())).grow(1),
-            Text.of(Component.translatable(intake() ? K + "compressor" : K + "electrolysis")).tone(Tone.DIM).center());
+            new Paint(56, 34, this::paintCell).says(() -> Component.translatable("status.starhaven.oxygen." + status().name().toLowerCase())).grow(1).max(9999, 96),
+            Text.of(Component.translatable(intake() ? K + "compressor" : K + "electrolysis")).tone(Tone.DIM).center()).justify(Flex.Align.CENTER);
         UiNode output = Flex.col(2,
             Text.of(() -> Component.translatable(K + "rate", menu.data(5))).tone(Tone.ACCENT).center(),
             new Dial(() -> menu.data(5) / (double) Math.max(1, StarhavenConfig.GENERATOR_RATE.get()))
-                .says(() -> Component.translatable(K + "dial_says", menu.data(5))).grow(1).min(24, 24),
-            Text.of(Component.translatable(K + "o2_out")).tone(Tone.DIM).center());
+                .says(() -> Component.translatable(K + "dial_says", menu.data(5))).grow(1).min(24, 24).max(9999, 82),
+            Text.of(Component.translatable(K + "o2_out")).tone(Tone.DIM).center()).justify(Flex.Align.CENTER);
         UiNode tank = Flex.col(2,
             Text.of(Component.translatable(K + "tank_slot")).tone(Tone.DIM).center(),
             SlotGrid.single(menu.slots.get(OxygenGeneratorBlockEntity.SLOT_TANK), "tank", Component.translatable(K + "tank_slot_says"))

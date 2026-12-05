@@ -219,6 +219,7 @@ public final class GuiShots implements ClientModInitializer {
     }
 
     private static void mouseAway() {
+        mc().getToasts().clear();
         mc().setLastInputType(InputType.MOUSE);
         mouseAt(mc().getWindow().getGuiScaledWidth() - 1, mc().getWindow().getGuiScaledHeight() - 1);
     }
@@ -496,7 +497,7 @@ public final class GuiShots implements ClientModInitializer {
         out.add(new Case("oxygen_generator", true, GuiShots::openGenerator, GuiShots::isGenerator));
         out.add(new Case("fabricator", true, GuiShots::openFabricator, s -> s instanceof FabricatorScreen));
         for (NavigationScreen.Tab t : NavigationScreen.Tab.values()) {
-            out.add(new Case("navigation_" + t.name().toLowerCase(), true, () -> openNav(t), s -> s instanceof NavigationScreen n && n.tab() == pendingTab));
+            out.add(new Case("navigation_" + t.name().toLowerCase(), true, () -> openNav(t), s -> s instanceof NavigationScreen));
         }
         // container screens of every other machine (opened through the server, real menus)
         for (Map.Entry<String, BlockPos> e : new TreeMap<>(MENU_BLOCKS).entrySet()) {
@@ -579,6 +580,7 @@ public final class GuiShots implements ClientModInitializer {
                             }, 3));
                             more.add(new Step(() -> mc().screen != null && c.isOpen().test(mc().screen), () -> {
                                 applyTab();
+                                mc().getToasts().clear();   // advancement toasts are not part of the screen
                                 mouseAway();
                             }, 8));
                             more.add(new Step(() -> true, () -> capture(c, combo, sc, pseudo), c.name().startsWith("navigation_g") || c.name().startsWith("navigation_p") ? 25 : 4));
@@ -608,9 +610,18 @@ public final class GuiShots implements ClientModInitializer {
             return;
         }
         if (actualScale() != scale) return;
+        if (mc.screen instanceof NavigationScreen nav && nav.tab() != pendingTab) {
+            skipped.add(c.name() + " @ " + combo + " (tab not shown)");
+            return;
+        }
         List<TextAudit.Draw> draws = TextAudit.lastDraws();
         List<int[]> boxes = TextAudit.lastBoxes();
         NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget());
+        if (image.getWidth() != mc.getWindow().getWidth() || image.getHeight() != mc.getWindow().getHeight()) {
+            skipped.add(c.name() + " @ " + combo + " (framebuffer still resizing)");
+            image.close();
+            return;
+        }
         try {
             List<TextAudit.Violation> v = new ArrayList<>(TextAudit.analyse(draws, boxes, image, scale,
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
@@ -629,8 +640,10 @@ public final class GuiShots implements ClientModInitializer {
                     .add(combo + ": " + x.detail());
             }
             Starhaven.LOG.info("{} {} @ {}: {} text draws, {} violations", TAG, c.name(), combo, draws.size(), v.size());
+            if (c.pilot()) for (TextAudit.Violation x : v) Starhaven.LOG.info("{}   {}", TAG, x);
             if (c.pilot() || !pseudo) {
                 Path out = mc.gameDirectory.toPath().resolve("screenshots/audit/" + c.name() + "_" + combo + ".png");
+                Files.createDirectories(out.getParent());
                 image.writeToFile(out);
             }
         } catch (Exception e) {
