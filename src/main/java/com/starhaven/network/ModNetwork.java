@@ -74,6 +74,19 @@ public final class ModNetwork {
     }
 
     /** Client → server: name and colour typed into a Survey Beacon. */
+    /**
+     * Stage 7: an operator changes one server gameplay setting from the Starhaven settings screen. The server checks the
+     * sender's permission (operator, or the host of a single-player world), that the key is one of the editable ones
+     * ({@link com.starhaven.config.StarhavenConfig#EDITABLE}) and that the value is inside its range, then saves it and
+     * sends every player the new values. Clients never change a rule themselves.
+     */
+    public record ServerSetting(String key, int value) implements CustomPacketPayload {
+        public static final Type<ServerSetting> TYPE = new Type<>(Starhaven.id("server_setting"));
+        public static final StreamCodec<ByteBuf, ServerSetting> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ServerSetting::key,
+            ByteBufCodecs.VAR_INT, ServerSetting::value, ServerSetting::new);
+        @Override public Type<ServerSetting> type() { return TYPE; }
+    }
+
     public record BeaconEdit(net.minecraft.core.BlockPos pos, String name, int colour) implements CustomPacketPayload {
         public static final Type<BeaconEdit> TYPE = new Type<>(Starhaven.id("beacon_edit"));
         public static final StreamCodec<ByteBuf, BeaconEdit> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, BeaconEdit::pos,
@@ -248,6 +261,8 @@ public final class ModNetwork {
         PayloadTypeRegistry.playC2S().register(JetpackBurn.TYPE, JetpackBurn.CODEC);
         PayloadTypeRegistry.playC2S().register(VehicleBoost.TYPE, VehicleBoost.CODEC);
         PayloadTypeRegistry.playC2S().register(BeaconEdit.TYPE, BeaconEdit.CODEC);
+        PayloadTypeRegistry.playC2S().register(ServerSetting.TYPE, ServerSetting.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ServerSetting.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.edit(ctx.player(), p.key(), p.value()));
         ServerPlayNetworking.registerGlobalReceiver(JetpackBurn.TYPE, (p, ctx) -> com.starhaven.explore.Jetpack.burn(ctx.player(), p.ticks()));
         ServerPlayNetworking.registerGlobalReceiver(VehicleBoost.TYPE, (p, ctx) -> {
             if (ctx.player().getVehicle() instanceof com.starhaven.vehicle.ExosuitEntity e && e.getId() == p.entity()) e.boost();

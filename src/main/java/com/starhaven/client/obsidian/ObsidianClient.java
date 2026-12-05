@@ -110,6 +110,14 @@ public final class ObsidianClient {
         if (storm < 0.05f || mc.player.getVehicle() != null || !mc.level.canSeeSky(mc.player.blockPosition().above())) return;
         long t = mc.level.getGameTime();
         int w = g.guiWidth(), h = g.guiHeight();
+        if (com.starhaven.client.settings.ClientSettings.reducedMotion()) {
+            // Stage 7 accessibility: no flickering static, a steady label on a plate
+            Component label = Component.translatable("hud.starhaven.storm_interference");
+            int lw = mc.font.width(label);
+            g.fill((w - lw) / 2 - 4, 3, (w + lw) / 2 + 4, 14, 0xE6101C28);
+            g.drawString(mc.font, label, (w - lw) / 2, 5, 0xFF9FC8FF, false);
+            return;
+        }
         java.util.Random r = new java.util.Random(t * 31 + 7);
         int bands = 2 + (int) (storm * 6);
         for (int i = 0; i < bands; i++) {

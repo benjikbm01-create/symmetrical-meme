@@ -12,6 +12,8 @@ base {
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
     mavenCentral()
+    // Stage 7: Mod Menu's API, compile-only (optional at run time: the "modmenu" entrypoint is only read when Mod Menu is installed)
+    maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'com.terraformersmc' } }
 }
 
 sourceSets {
@@ -378,6 +380,7 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:11.0.0"
 }
 
 processResources {

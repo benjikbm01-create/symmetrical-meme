@@ -121,9 +121,7 @@ public final class StarhavenClient implements ClientModInitializer {
         });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {
-            com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
-            StarhavenHud.render(g, delta);
-            com.starhaven.client.stage3.Stage3Hud.render(g, delta);
+            StarhavenHud.render(g, delta);   // Stage 7: every element of client.hud.Hud (placement inside)
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 

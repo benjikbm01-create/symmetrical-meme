@@ -22,6 +22,11 @@ public abstract class UiScreen extends Screen {
         super(title);
     }
 
+    /** Whether "larger text" scales this screen (the HUD editor works in the HUD's own pixels). */
+    protected boolean largerText() {
+        return true;
+    }
+
     /** The screen's node tree (called on open, on resize and on {@link #rebuildWidgets}). */
     protected abstract UiNode build(Ui ui);
 
@@ -36,7 +41,7 @@ public abstract class UiScreen extends Screen {
 
     @Override
     protected void init() {
-        uiScale = UiScale.factor();
+        uiScale = largerText() ? UiScale.factor() : 1f;
         width = Math.round(minecraft.getWindow().getGuiScaledWidth() / uiScale);
         height = Math.round(minecraft.getWindow().getGuiScaledHeight() / uiScale);
         ui = new Ui(this, font);

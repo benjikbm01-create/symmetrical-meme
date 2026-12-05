@@ -1,22 +1,24 @@
 package com.starhaven.client.hud;
 
 /**
- * Where Starhaven's HUD blocks go, so they never cover the hotbar, hearts, food, armour or each other at any GUI
- * scale. Two columns: survival readouts (oxygen, hazards, jetpack) on the right, the vehicle panel on the left.
- * When the screen is wide enough a column sits beside the hotbar; otherwise it stacks above the vanilla bars.
- * Each block asks for its height and gets the top y of its slot; blocks stack upwards in the order they ask.
+ * Where Starhaven's HUD elements go when they are on "auto" (the HUD editor can also pin each one to a spot), so they
+ * never cover the hotbar, hearts, food, armour or each other at any GUI scale. Columns: survival readouts (oxygen,
+ * hazards, jetpack) on the right, the vehicle panel on the left — beside the hotbar when the screen is wide enough,
+ * otherwise stacked above the vanilla bars; the vessel panel and hints at the top left; the compass, storm banner,
+ * waypoint, builder and journey panel down the top centre; scanner and detector read-outs under the crosshair.
+ * Each element asks for its height and gets the top y of its slot; elements stack in the order they ask.
  */
 public final class HudSlots {
 
-    /** Width of a column block (oxygen bar 96 + padding). */
-    public static final int RIGHT_W = 100, LEFT_W = 152;
+    /** Width of a column element. */
+    public static final int RIGHT_W = 116, LEFT_W = 152;
     private static final int HOTBAR_HALF = 91, GAP = 6, VANILLA_BARS = 62;
 
-    private static int w, h, rightX, leftX, rightY, leftY;
+    private static int w, h, rightX, leftX, rightY, leftY, topY, topLeftY, centerY;
 
     private HudSlots() {}
 
-    /** Start of a frame (called once, before any Starhaven HUD block draws). */
+    /** Start of a frame (called once, before any Starhaven HUD element draws). */
     public static void begin(int guiWidth, int guiHeight) {
         w = guiWidth;
         h = guiHeight;
@@ -25,7 +27,7 @@ public final class HudSlots {
             rightX = w / 2 + HOTBAR_HALF + GAP;
             rightY = h - 3;
         } else {
-            rightX = w / 2 + HOTBAR_HALF - RIGHT_W + 4;
+            rightX = Math.max(3, Math.min(w - RIGHT_W - 3, w / 2 + HOTBAR_HALF - RIGHT_W + 4));
             rightY = h - VANILLA_BARS;
         }
         if (side >= LEFT_W) {
@@ -35,6 +37,17 @@ public final class HudSlots {
             leftX = Math.max(3, w / 2 - HOTBAR_HALF);
             leftY = h - VANILLA_BARS;
         }
+        topY = 4;
+        topLeftY = 6;
+        centerY = h / 2 + 12;
+    }
+
+    public static int width() {
+        return w;
+    }
+
+    public static int height() {
+        return h;
     }
 
     /** x of the right column. */
@@ -55,6 +68,27 @@ public final class HudSlots {
     public static int takeLeft(int height) {
         leftY -= height;
         return leftY;
+    }
+
+    /** The top centre: compass, storm banner, waypoint, builder card, journey panel (downwards). */
+    public static int takeTop(int height) {
+        int y = topY;
+        topY += height;
+        return y;
+    }
+
+    /** The top left: vessel panel, then the hint card (downwards). */
+    public static int takeTopLeft(int height) {
+        int y = topLeftY;
+        topLeftY += height;
+        return y;
+    }
+
+    /** Under the crosshair: scanner, detector (downwards). */
+    public static int takeCenter(int height) {
+        int y = centerY;
+        centerY += height;
+        return y;
     }
 
     /** True when the left column had to move above the vanilla bars (narrow screens / large GUI scale). */

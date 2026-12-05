@@ -60,9 +60,86 @@ public final class StarhavenConfig {
     public static final Entry REFILL_RATE = entry("oxygen.refill.per_second", 30, "O₂ moved per second into a suit from a ship, vehicle or refill station.");
     public static final Entry DOCK_RATE = entry("oxygen.dock.per_second", 60, "O₂ a docking port or charging pad pushes into a parked craft per second.");
 
+    /**
+     * Stage 7: the settings an operator may change in game (Starhaven settings screen, "Server" tab), each with its
+     * range and step. Everything else is shown read-only and changed in config/starhaven.properties.
+     */
+    public record Range(int min, int max, int step) {}
+
+    public static final Map<String, Range> EDITABLE = Map.of(
+        TRAVEL_TIME_PERCENT.key, new Range(10, 400, 5),
+        CAPSTONE_TIME_PERCENT.key, new Range(5, 400, 5),
+        ODYSSEY_BUILD_SECONDS.key, new Range(60, 7200, 60));
+
     private static boolean loaded;
 
     private StarhavenConfig() {}
+
+    /** Every entry's key, in order (the settings screen lists them). */
+    public static java.util.List<String> keys() {
+        return java.util.List.copyOf(ENTRIES.keySet());
+    }
+
+    public static int value(String key) {
+        Entry e = ENTRIES.get(key);
+        return e == null ? 0 : e.value;
+    }
+
+    public static int defaultValue(String key) {
+        Entry e = ENTRIES.get(key);
+        return e == null ? 0 : e.def;
+    }
+
+    /** Whether this player may change server settings: an operator, or the host of a single-player world. */
+    public static boolean mayEdit(net.minecraft.server.level.ServerPlayer player) {
+        return player.hasPermissions(2) || player.server.isSingleplayerOwner(player.getGameProfile());
+    }
+
+    /** A validated edit from the settings screen (server thread): permission, key and range checked, saved, broadcast. */
+    public static void edit(net.minecraft.server.level.ServerPlayer player, String key, int value) {
+        Range r = EDITABLE.get(key);
+        Entry e = ENTRIES.get(key);
+        if (r == null || e == null) {
+            Starhaven.LOG.warn("{} tried to change {}, which cannot be changed in game", player.getGameProfile().getName(), key);
+            return;
+        }
+        if (!mayEdit(player)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.starhaven.settings.not_operator")
+                .withStyle(net.minecraft.ChatFormatting.RED), true);
+            return;
+        }
+        int v = Math.max(r.min(), Math.min(r.max(), value));
+        v = r.min() + Math.round((v - r.min()) / (float) r.step()) * r.step();
+        if (v == e.value) return;
+        int before = e.value;
+        e.value = v;
+        save(key, v);
+        Starhaven.LOG.info("[settings] {} changed {} from {} to {}", player.getGameProfile().getName(), key, before, v);
+        for (var p : player.server.getPlayerList().getPlayers()) com.starhaven.network.ModNetwork.sendBalance(p);
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.starhaven.settings.changed",
+            net.minecraft.network.chat.Component.translatable("config.starhaven." + key), v), true);
+    }
+
+    /** Rewrites one key's line of config/starhaven.properties (comments and every other line kept). */
+    private static void save(String key, int value) {
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("starhaven.properties");
+        try {
+            java.util.List<String> lines = Files.exists(file) ? new java.util.ArrayList<>(Files.readAllLines(file)) : new java.util.ArrayList<>();
+            boolean found = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String l = lines.get(i).trim();
+                if (l.startsWith(key + "=") || l.startsWith(key + " =")) {
+                    lines.set(i, key + "=" + value);
+                    found = true;
+                }
+            }
+            if (!found) lines.add(key + "=" + value);
+            Files.createDirectories(file.getParent());
+            Files.write(file, lines);
+        } catch (IOException ex) {
+            Starhaven.LOG.warn("Could not save {} to {}", key, file, ex);
+        }
+    }
 
     public static final class Entry {
         final String key;

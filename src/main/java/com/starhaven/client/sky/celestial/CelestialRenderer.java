@@ -153,6 +153,8 @@ public final class CelestialRenderer {
             if (alpha > 0.01f) drawBody(b, ticks, alpha, q);
         }
         float flash = p.lightning() != null && storm > 0 ? Lightning.flash(p.lightning(), ticks, storm) : 0;
+        // Stage 7 accessibility: reduced flashes keep a faint, soft glow in the storm deck and no bolts
+        if (com.starhaven.client.settings.ClientSettings.reducedMotion()) flash = Math.min(flash * 0.25f, 0.2f);
         if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) {
             float cloudStorm = p.lightning() != null ? storm * (1 - p.lightning().keepClouds()) : storm;
             drawClouds(p.gradient(), ticks, daylight, cloudStorm, flash * (p.lightning() != null ? p.lightning().cloudLight() : 0),
