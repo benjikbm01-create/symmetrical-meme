@@ -101,6 +101,7 @@ public final class WildlifeShots implements ClientModInitializer {
             }
         }
         mc.options.pauseOnLostFocus = false;
+        if (mc.screen != null && mc.level != null) parkMouse(mc);   // a frame ahead of the shot: no hover, no tooltip
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
         if (++total > 20 * 60 * 25) {
             Starhaven.LOG.error("[wildlifeshot] giving up after 25 minutes");
@@ -131,15 +132,46 @@ public final class WildlifeShots implements ClientModInitializer {
         return Minecraft.getInstance();
     }
 
+    /** Server actions queued and finished: a shot waits until the server has caught up (it lags while it generates terrain). */
+    private static final java.util.concurrent.atomic.AtomicInteger QUEUED = new java.util.concurrent.atomic.AtomicInteger(),
+        SERVED = new java.util.concurrent.atomic.AtomicInteger();
+
     private static void onServer(Consumer<ServerPlayer> action) {
         var server = mc().getSingleplayerServer();
-        server.execute(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+        QUEUED.incrementAndGet();
+        server.execute(() -> {
+            try {
+                action.accept(server.getPlayerList().getPlayers().getFirst());
+            } finally {
+                SERVED.incrementAndGet();
+            }
+        });
+    }
+
+    private static boolean settled() {
+        return SERVED.get() >= QUEUED.get();
     }
 
     private static void shot(String name) {
         Minecraft mc = mc();
+        mc.getToasts().clear();
+        parkMouse(mc);
         Screenshot.grab(mc.gameDirectory, "wl_" + name + ".png", mc.getMainRenderTarget(),
             msg -> Starhaven.LOG.info("[wildlifeshot] {} -> {}", name, msg.getString()));
+    }
+
+    /** The cursor in the top-left corner, so no tooltip covers the picture (the dev client runs with named mappings). */
+    private static void parkMouse(Minecraft mc) {
+        try {
+            org.lwjgl.glfw.GLFW.glfwSetCursorPos(mc.getWindow().getWindow(), 2, 2);
+            for (String f : new String[] {"xpos", "ypos"}) {
+                var field = net.minecraft.client.MouseHandler.class.getDeclaredField(f);
+                field.setAccessible(true);
+                field.setDouble(mc.mouseHandler, 2);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Starhaven.LOG.warn("[wildlifeshot] could not park the mouse: {}", e.toString());
+        }
     }
 
     private static boolean inWorld() {
@@ -147,8 +179,33 @@ public final class WildlifeShots implements ClientModInitializer {
         return mc.player != null && mc.level != null && mc.getSingleplayerServer() != null;
     }
 
+    /** The client holds the chunks around the camera and has built their meshes. */
+    private static int undrawn;
+
+    private static boolean drawn() {
+        if (undrawn > 600) {   // 30 s: take the picture anyway (the log says so)
+            Starhaven.LOG.warn("[wildlifeshot] terrain still loading after 30 s; shooting anyway");
+            undrawn = 0;
+            return true;
+        }
+        boolean ok = drawnNow();
+        undrawn = ok ? 0 : undrawn + 1;
+        return ok;
+    }
+
+    private static boolean drawnNow() {
+        Minecraft mc = mc();
+        int px = mc.player.getBlockX() >> 4, pz = mc.player.getBlockZ() >> 4;
+        for (int dx = -4; dx <= 4; dx++) {
+            for (int dz = -4; dz <= 4; dz++) {
+                if (!mc.level.getChunkSource().hasChunk(px + dx, pz + dz)) return false;
+            }
+        }
+        return mc.levelRenderer.hasRenderedAllSections();
+    }
+
     private static boolean inDim(ResourceKey<Level> key) {
-        return inWorld() && mc().level.dimension().equals(key) && mc().player.position().y > -60;
+        return inWorld() && settled() && mc().level.dimension().equals(key) && mc().player.position().y > -60 && drawn();
     }
 
     private static void fill(ServerLevel l, BlockPos a, BlockPos b, BlockState s) {
@@ -166,11 +223,13 @@ public final class WildlifeShots implements ClientModInitializer {
         p.server.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, p.server);
         p.server.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
         l.setWeatherParameters(6000, 0, false, false);
-        l.getChunk(300 >> 4, 300 >> 4);
-        int y = Math.max(64, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 300, 300));
-        BlockPos o = new BlockPos(300, y, 300);
+        BlockPos o = flattestSite(l);
         FARM = o;
-        // a levelled grass plot (32 x 24), dirt under it, air over it
+        // a levelled grass plot (32 x 24) on a dirt base, air over it, sloping banks into the land around it
+        for (int ring = 0; ring <= 4; ring++) {
+            fill(l, o.offset(-16 - ring, -14, -12 - ring), o.offset(16 + ring, -2 - ring, 12 + ring), Blocks.DIRT.defaultBlockState());
+            fill(l, o.offset(-16 - ring, -1 - ring, -12 - ring), o.offset(16 + ring, -1 - ring, 12 + ring), Blocks.GRASS_BLOCK.defaultBlockState());
+        }
         fill(l, o.offset(-16, -4, -12), o.offset(16, -2, 12), Blocks.DIRT.defaultBlockState());
         fill(l, o.offset(-16, -1, -12), o.offset(16, -1, 12), Blocks.GRASS_BLOCK.defaultBlockState());
         fill(l, o.offset(-16, 0, -12), o.offset(16, 30, 12), Blocks.AIR.defaultBlockState());
@@ -202,7 +261,7 @@ public final class WildlifeShots implements ClientModInitializer {
         Block[] saplings = {WildBlocks.PARASOL_SPROUT, WildBlocks.CLOUDWOOD_SAPLING, WildBlocks.SPIRALPALM_SPROUT, WildBlocks.GLOWWOOD_SAPLING,
             WildBlocks.GLOOMWOOD_SAPLING, WildBlocks.LUMICAP_SPORE};
         for (int i = 0; i < saplings.length; i++) {
-            BlockPos at = o.offset(1 + i * 3 - (i > 2 ? 0 : 0), 0, -9 + (i % 2) * 2);
+            BlockPos at = o.offset(1 + i * 3, 0, i % 2 == 0 ? -10 : -4);
             l.setBlock(at, saplings[i].defaultBlockState(), 2);
             ((AlienSapling) saplings[i]).growTree(l, at, l.getBlockState(at), r);
         }
@@ -218,6 +277,38 @@ public final class WildlifeShots implements ClientModInitializer {
         for (int x = -15; x <= 15; x += 6) l.setBlock(o.offset(x, 0, 12), Blocks.TORCH.defaultBlockState(), 2);
         for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(o).inflate(40))) e.discard();
         Starhaven.LOG.info("[wildlifeshot] farm built at {}", o);
+    }
+
+    /** The flattest dry spot among a few candidates near (300, 300): the plot should sit in the land, not float over a valley. */
+    private static BlockPos flattestSite(ServerLevel l) {
+        BlockPos best = null;
+        int bestSpread = Integer.MAX_VALUE;
+        for (int cx = 0; cx < 3; cx++) {
+            for (int cz = 0; cz < 3; cz++) {
+                int x = 300 + (cx - 1) * 96, z = 300 + (cz - 1) * 96;
+                int lo = Integer.MAX_VALUE, hi = Integer.MIN_VALUE;
+                boolean wet = false;
+                List<Integer> ys = new java.util.ArrayList<>();
+                for (int dx = -20; dx <= 20; dx += 5) {
+                    for (int dz = -16; dz <= 16; dz += 4) {
+                        l.getChunk((x + dx) >> 4, (z + dz) >> 4);
+                        int y = l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + dx, z + dz);
+                        if (!l.getFluidState(new BlockPos(x + dx, y - 1, z + dz)).isEmpty()) wet = true;
+                        ys.add(y);
+                        lo = Math.min(lo, y);
+                        hi = Math.max(hi, y);
+                    }
+                }
+                java.util.Collections.sort(ys);
+                int spread = hi - lo + (wet ? 1000 : 0);
+                if (spread < bestSpread) {
+                    bestSpread = spread;
+                    best = new BlockPos(x, Math.max(64, ys.get(ys.size() / 2)), z);
+                }
+            }
+        }
+        Starhaven.LOG.info("[wildlifeshot] farm site {} (height spread {})", best, bestSpread);
+        return best;
     }
 
     private static void camera(ServerPlayer p, ResourceKey<Level> dim, double x, double y, double z, float yaw, float pitch) {
@@ -261,8 +352,10 @@ public final class WildlifeShots implements ClientModInitializer {
             for (int i = 0; i < count; i++) {
                 pose(l, sp, at[0].getX() + 0.5 + i * 1.8 - (count - 1) * 0.9, at[0].getY(), at[0].getZ() + 0.5 + (i % 2) * 1.2, 180, fighting);
             }
-            double back = 3.2 + sp.width() * 2.2 + count * 0.6;
-            camera(p, dim, at[0].getX() + 0.5 + back * 0.55, at[0].getY() + 1.3 + sp.height() * 0.6, at[0].getZ() + 0.5 - back * 0.83, 33, 16);
+            double back = 1.6 + sp.width() * 1.7 + count * 0.55;
+            double eye = 1.0 + sp.height() * 0.7;
+            float pitch = (float) Math.toDegrees(Math.atan2(eye - sp.height() * 0.45, back));
+            camera(p, dim, at[0].getX() + 0.5 + back * 0.55, at[0].getY() + eye, at[0].getZ() + 0.5 - back * 0.83, 33, pitch);
         }));
         then(120, () -> inDim(dim), () -> shot(name));
     }
@@ -271,13 +364,14 @@ public final class WildlifeShots implements ClientModInitializer {
 
     private void plan() {
         then(40, WildlifeShots::inWorld, () -> onServer(p -> {
+            mc().execute(() -> mc().options.hideGui = true);   // clean pictures: no hints, chat or hotbar (screens still draw)
             p.setGameMode(GameType.CREATIVE);
             buildFarm(p);
         }));
         // the farm by day and by night
         then(20, WildlifeShots::inWorld, () -> onServer(p -> {
             p.server.overworld().setDayTime(5000);
-            camera(p, Level.OVERWORLD, FARM.getX() + 12.5, FARM.getY() + 7, FARM.getZ() + 15.5, 150, 22);
+            camera(p, Level.OVERWORLD, FARM.getX() + 18.5, FARM.getY() + 11, FARM.getZ() + 20.5, 138, 24);
         }));
         then(120, () -> inDim(Level.OVERWORLD), () -> shot("farm_day"));
         then(5, WildlifeShots::inWorld, () -> onServer(p -> camera(p, Level.OVERWORLD, FARM.getX() - 6.5, FARM.getY() + 2.2, FARM.getZ() + 13.5, 200, 18)));
@@ -286,7 +380,7 @@ public final class WildlifeShots implements ClientModInitializer {
             p.removeEffect(MobEffects.NIGHT_VISION);
             p.server.overworld().setDayTime(18000);
             p.setGameMode(GameType.SPECTATOR);
-            p.teleportTo(p.server.overworld(), FARM.getX() + 12.5, FARM.getY() + 7, FARM.getZ() + 15.5, 150, 22);
+            p.teleportTo(p.server.overworld(), FARM.getX() + 18.5, FARM.getY() + 11, FARM.getZ() + 20.5, 138, 24);
         }));
         then(80, () -> inDim(Level.OVERWORLD), () -> shot("farm_night"));
         // the galley cooking a stew, its screen
@@ -310,7 +404,6 @@ public final class WildlifeShots implements ClientModInitializer {
                 be.items().setItem(1, new ItemStack(HalcyonItems.SUNPOD, 3));
                 be.items().setItem(2, new ItemStack(Items.POTATO, 3));
                 be.items().setItem(GalleyBlockEntity.SLOT_BOWL, new ItemStack(Items.BOWL, 3));
-                be.items().setItem(GalleyBlockEntity.SLOT_OUT, new ItemStack(WildItems.GRAZER_STEW));
                 p.openMenu(be);
             }
         }));
@@ -337,7 +430,7 @@ public final class WildlifeShots implements ClientModInitializer {
                 p.getInventory().add(new ItemStack(WildItems.GALLEY));
             });
         });
-        then(20, WildlifeShots::inWorld, () -> mc().setScreen(new InventoryScreen(mc().player)));
+        then(20, () -> inWorld() && settled(), () -> mc().setScreen(new InventoryScreen(mc().player)));
         then(20, () -> mc().screen instanceof InventoryScreen, () -> shot("foods_potions"));
         // the discovery log
         then(5, () -> true, () -> {
@@ -357,7 +450,7 @@ public final class WildlifeShots implements ClientModInitializer {
                     "ilmenite", "hematite", "visited_moon", "visited_mars", "visited_viridia", "visited_aurora", "visited_noctis")) Discoveries.unlock(p, id);
             });
         });
-        then(30, WildlifeShots::inWorld, () -> {
+        then(30, () -> inWorld() && settled(), () -> {
             var s = new DiscoveryLogScreen(null);
             mc().setScreen(s);
             s.show(DiscoveryLog.Category.CREATURES, false, "scorchback");

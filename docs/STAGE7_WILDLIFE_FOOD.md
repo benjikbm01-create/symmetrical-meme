@@ -182,7 +182,14 @@ yet, with its world. Places not yet learned of (deep space before its survey) ar
 guardians, bosses, secrets) is not in the log at all.
 
 ## Testing
-See `docs/TESTING.md` (Stage 7F) for the numbers of each run.
+Numbers of each run: `docs/TESTING.md` (Stage 7F). In short: `WildlifeGameTests` (15) on the dev server — temperament
+mix, a neutral herd defending itself, a territorial warning before the strike, a hunter attacking on sight and kept
+off by a light, Hushed Step, Quillguard on a real attacker, every species' loot table against its declared drops,
+plants spreading to their liking, alien crops ripening on Overworld farmland, every sapling growing its tree, every
+Galley recipe cooked in a real Galley block entity, every brewing step, the discovery log, the Odyssey anchor; the
+progression audit (0 unobtainable); `runCreatureCheck` on a fresh world for all 16 world legs with temperament counts
+and the Moon/Overworld farming beds; real-client screenshots (`runWildlifeShots`) in
+`docs/screenshots/stage7_wildlife/`; the GUI text audit (`runGuiShots -PguiOnly=wildlife`) for the Galley and the log.
 
 ## Honest limitations
 - Landform recognition is a shape test around the aimed block; a natural cave or cliff of the same rock on the same

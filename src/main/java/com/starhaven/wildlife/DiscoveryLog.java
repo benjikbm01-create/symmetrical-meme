@@ -120,7 +120,7 @@ public final class DiscoveryLog {
                     } else {
                         text = Component.translatable("log.starhaven.unknown_creature", worldName(sp.planet()));
                     }
-                    out.add(new Entry(category, sp.id(), new ItemStack(st == State.UNKNOWN ? Items.BARRIER : icon), title, text, st, sp.planet()));
+                    out.add(new Entry(category, sp.id(), st == State.UNKNOWN ? ItemStack.EMPTY : new ItemStack(icon), title, text, st, sp.planet()));
                 }
             }
             case PLANTS -> {
@@ -133,7 +133,7 @@ public final class DiscoveryLog {
                     Component title = found ? item.getDescription() : Component.translatable("log.starhaven.unknown");
                     Component text = found ? Component.translatable("log.starhaven.plant", worldName(e.getValue()), growing(item))
                         : Component.translatable("log.starhaven.unknown_plant", worldName(e.getValue()));
-                    out.add(new Entry(category, path, new ItemStack(found ? item : Items.BARRIER), title, text,
+                    out.add(new Entry(category, path, found ? new ItemStack(item) : ItemStack.EMPTY, title, text,
                         found ? State.KNOWN : State.UNKNOWN, e.getValue()));
                 }
             }
@@ -143,7 +143,7 @@ public final class DiscoveryLog {
                     if (!visible(player, d.where())) continue;
                     boolean known = data.hasDiscovered(d.id());
                     if (!known && !all) continue;
-                    out.add(new Entry(category, d.id(), new ItemStack(known ? d.icon() : Items.BARRIER),
+                    out.add(new Entry(category, d.id(), known ? new ItemStack(d.icon()) : ItemStack.EMPTY,
                         known ? d.title() : Component.translatable("log.starhaven.unknown"),
                         known ? d.text() : Component.translatable(d.id().startsWith("landform_") ? "log.starhaven.unknown_landform"
                             : "log.starhaven.unknown_rock", worldName(d.where())),
@@ -155,8 +155,8 @@ public final class DiscoveryLog {
                     if (!com.starhaven.deepspace.DeepSpacePlaces.visibleTo(player, p)) continue;
                     boolean been = com.starhaven.galaxy.Galaxy.visited(player, p);
                     if (!been && !all) continue;
-                    out.add(new Entry(category, p.id(), new ItemStack(been ? (p.orbit() ? com.starhaven.registry.ModItems.STATION_KIT : Items.GRASS_BLOCK)
-                        : Items.BARRIER), p.displayName(), been ? p.description() : Component.translatable("log.starhaven.not_visited"),
+                    out.add(new Entry(category, p.id(), been ? new ItemStack(p.orbit() ? com.starhaven.registry.ModItems.STATION_KIT : Items.GRASS_BLOCK)
+                        : ItemStack.EMPTY, p.displayName(), been ? p.description() : Component.translatable("log.starhaven.not_visited"),
                         been ? State.KNOWN : State.UNKNOWN, p.id()));
                 }
             }

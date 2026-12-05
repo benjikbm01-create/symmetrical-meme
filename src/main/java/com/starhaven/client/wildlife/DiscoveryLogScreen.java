@@ -160,8 +160,10 @@ public class DiscoveryLogScreen extends UiScreen {
     }
 
     private void paintEntry(Ui ui, GuiGraphics g, Entry e, int x, int y, int w, int h, boolean sel, boolean hov, int mx, int my) {
-        g.renderItem(e.icon(), x + 1, y + 2);
-        int colour = (e.state() == State.UNKNOWN ? Tone.DIM : Tone.NORMAL).on(UiColors.Surface.DARK);
+        if (e.icon().isEmpty()) Ui.icon(g, "lock", x + 5, y + 6, 0xFF5E7383);   // not met yet: a quiet padlock
+        else g.renderItem(e.icon(), x + 1, y + 2);
+        // dim for what you have not met, but full strength on the lighter selected/hovered row (contrast)
+        int colour = (e.state() == State.UNKNOWN && !sel && !hov ? Tone.DIM : Tone.NORMAL).on(UiColors.Surface.DARK);
         ui.text(g, e.title(), x + 20, y + 5, Math.max(0, w - 20 - 12), Ui.LINE, colour, true, Text.HAlign.START, mx, my);
         Ui.icon(g, e.state() == State.KNOWN ? "check" : e.state() == State.SEEN ? "info" : "dot", x + w - 9, y + 6,
             e.state() == State.KNOWN ? UiColors.GO : e.state() == State.SEEN ? UiColors.ORANGE : 0xFF92A9B8);
