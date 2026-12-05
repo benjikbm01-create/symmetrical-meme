@@ -12,6 +12,11 @@ base {
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
     mavenCentral()
+    // Distant Horizons' API, compile-only (soft dependency: com.starhaven.compat.dh, loaded only when DH is present)
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 sourceSets {
@@ -395,6 +400,17 @@ loom {
             runDir 'build/vehicleshots'
             source sourceSets.gametest
         }
+        // Stage 7D: equipment on a player model, held items, inventory icons and suit sealing (own run dir
+        // build/equipmentshots with an "equipment-shots" marker and any world as saves/equipment; SPOILER shots)
+        equipmentShots {
+            client()
+            name 'Equipment screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'equipment', '--width', '1280', '--height', '720'
+            runDir 'build/equipmentshots'
+            source sourceSets.gametest
+        }
         kestrelShots {
             client()
             name 'Kestrel cabin screenshots'
@@ -415,6 +431,8 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // only DH's public API classes (com.seibel.distanthorizons.api.*) are used; never bundled, never needed at runtime
+    compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
 }
 
 processResources {

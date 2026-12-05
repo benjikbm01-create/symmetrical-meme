@@ -1,5 +1,67 @@
 # Testing
 
+## Stage 7D equipment (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Six craftable equipment families (35 items) and a suit-sealing kit. **Names, looks, abilities and numbers are spoilers**
+and are recorded only in `docs/spoilers/STAGE7_SPOILERS.md` (equipment section, with the balance table against
+Netherite); spoiler screenshots in `docs/screenshots/spoilers/equipment/`. Evidence kept apart: **automated**
+(GameTests on the dev dedicated server) and **real-client screenshots** (dev client under Xvfb). Nobody played.
+
+### GameTests — `./gradlew runGametest --max-workers=2`
+**227/227** after merging `claude/bold-maxwell-qebtye` at 7072232 (7C planetary purposes, 7B GUI pilot; `./gradlew build
+runGametest --no-daemon`); 221/221 after the merge at b964d01; 213/213 before any merge. One earlier run
+on the merged branch failed `stage3gametests.marsregionsandterrain` (a per-chunk timing budget, 17.4 ms, at load
+average ~15 from other workstreams' clients) and passed on the rerun; not related to 7D. New: `EquipmentGameTests` (16):
+vanilla tags/enchantability/repair material for all 35 items; every applicable vanilla enchantment accepted (326
+item/enchantment pairs), inapplicable ones refused, the enchanting table offers enchantments at level 30, exclusivity
+(Fortune/Silk Touch, Protection kinds, Depth Strider/Frost Walker) and an anvil refusing an exclusive book; anvil repair
+of all 35 items with their material (a quarter per item, levels charged); Mending from real experience orbs; armour,
+toughness and knockback values on a player; full-set bonuses switching on with the fourth piece and off with one
+removed; protection points per piece against the right damage only, real fall damage on a wearer reduced exactly as
+computed and capped at vanilla's 80 % with Feather Falling IV; the tool abilities against the real loot tables and
+game mode (no extra drops: 600 Fortune III breaks compared with a diamond pickaxe's raw drops, Silk Touch and sneaking
+respected; area work paying durability per block and refusing harder blocks and block entities; under-water mining
+speed computed by `Player.getDestroySpeed` with the eyes really in water; on-hit and on-hurt effects; crop handling
+taking its seed from the harvest; farmland); suit sealing through the real data-driven smithing recipe (enchantments
+and damage kept, wrong pieces/vanilla armour/double sealing refused, modules carried over), unsealed armour never a
+suit and holding no oxygen, a sealed set's capacity equal to the plain spacesuit's, modules installing and the
+three-module limit; recipes taught by picking up each family's material; and a balance table written from the items.
+`ProgressionGameTests` now also asserts every equipment item (and the kit) is survival-obtainable, never before its
+material (after the 7C merge: 523 Starhaven items, 0 unobtainable).
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runEquipmentShots --max-workers=2`
+Dev client under Xvfb (software rendering), marker `build/equipmentshots/equipment-shots`, a copy of a flat test world as
+`saves/equipment`; the harness builds its own stage. **48 screenshots** per run, in three runs: the first was useless (the
+generic `ClientShots` plan also ran on the `starhaven.clientshot` flag and took over the camera; `ClientShots` now
+yields to `EquipmentShots` like it does to `VehicleShots`), the second was cut off by another workstream's `gradle --stop`
+after 22 shots, the third (and a fourth on the merged branch at 7072232) completed: armour on a player model from the
+front, side and back, the six families side by side, held items in first and third person, every icon in the
+inventory, and a real Smithing Table sealing a helmet (log: `sealed=true`). A tooltip that ran off the screen at GUI
+scale 2 was split into two-line entries and checked in the last run. The shots are spoilers: they are in
+`docs/screenshots/spoilers/equipment/` (34 kept) and described in the spoiler doc, not here.
+
+### Not tested (honestly)
+- Nobody played with the equipment; whether the trade-offs feel right needs players.
+- No production-JAR dedicated-server run in this workstream (GameTests run on the dev dedicated server; the common code
+  references no client class — the only client code is the handbook gate in `client/screen`). Left for 7J.
+- No Sodium/Iris/shader run of the armour; no multiplayer join (armour seen by another player).
+- Only one tooltip (an armour piece) and no PDA chapter were screenshotted; all text is checked by `check_lang.py` (0 missing keys) and tooltip lines are capped at 80 characters by the generator.
+
+## Stage 7A-render — Distant Horizons and Complementary Shaders, 2026-12-04/05
+Sandbox without GPU (Xvfb + Mesa llvmpipe), production clients, Fabric API 0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1,
+Distant Horizons 3.3.3, Complementary Reimagined/Unbound r5.10.1 (Modrinth). Details: `SHADERS.md` → *Distant Horizons*,
+`COMPLEMENTARY.md` → *How it was tested*.
+| Check | Result |
+|---|---|
+| DH: ocean during journeys | **reproduced** in the transit lane (`vessel_interiors`, x/z −3,000,000) without a shader pack: a water plane at y −64 from DH's rough-surface generator (sea level −63 of a layerless superflat), stored in DH's database and back on every visit |
+| DH after the fix (`compat.dh`, soft dependency) | log `[dh] … void dimension, Distant Horizons generates empty LODs` for earth/lunar/mars orbit and vessel interiors (build before the 7C merge; since 7C only Earth orbit and the interiors are superflat, re-checked on the merged build 2026-12-05: `[dh]` lines for `vessel_interiors` and `earth_orbit` only, lunar/Mars orbit now use the noise void generator and are left to DH); lane: no LODs (stale water hidden); fresh Earth-orbit area after 3.5 min of generation: no water; Jupiter orbit (noise void) had no water before either; no LODs of the previous dimension after a dimension change (frames 0.5–9 s after a teleport) |
+| DH with a shader pack | not re-run after the fix (the fix is independent of the pack; the 0.6.0 DH + Starhaven Shaders checks in `SHADERS.md` still apply) |
+| Complementary before/after, 14 scenes | before: Overworld clouds over the Moon, orbits, Mars, Erebus, Tempest, Titan and the lane; grey sky patches; black skies on worlds with air. After: none of these (`docs/screenshots/stage7_complementary/`) |
+| Recommended settings | Light Shaft Quality OFF removes the vacuum haze (Regular mode does not); Sun/Moon Style Reimagined removes Unbound's second sun (Overworld, Viridia, Moon) |
+| No shaders / Starhaven Shaders 0.6.0, old vs new JAR | unchanged (Moon, Earth orbit, Aurora, Viridia) |
+| Shader compile/link errors | 0 |
+| `./gradlew runGametest` | 190/190 before the merge of 7A-core/vehicles, 197/197 after, **211/211** after merging 7B/7C (base 7072232) |
+| `./gradlew runSelftest7h` (fresh world) | **ALL PASSED** (17 PASS lines; on the build with 7A-core/vehicles merged, before 7B/7C) |
+| Not tested | real GPU, Windows/macOS, DH 3.4.0, DH + Complementary together after the fix, DH on a dedicated server after the fix, methane lakes up close with Complementary, a real shuttle journey with DH (the lane was reached by teleport to the same coordinates and dimension) |
 ## Stage 7C — planetary purposes (workstream 7C, checkpoint, not a release), 2026-12-05
 This sandbox: 4 cores, 15 GB shared with other workstreams, no GPU (Mesa llvmpipe under Xvfb), no sound. Every run below
 was real (dev dedicated server or dev client); nothing was simulated except where said.

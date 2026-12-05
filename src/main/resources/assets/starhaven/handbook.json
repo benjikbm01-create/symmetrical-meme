@@ -101,6 +101,13 @@
     "place_erebus",
     "deep_space_science",
     "planetary_purposes",
+    "equipment_titanium",
+    "equipment_infernite",
+    "equipment_ferrite",
+    "equipment_abyssal",
+    "equipment_cryo",
+    "equipment_verdant",
+    "equipment_sealing",
     "stage7_wildlife"
   ]
 }

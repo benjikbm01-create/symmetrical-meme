@@ -96,6 +96,7 @@ public class PdaScreen extends Screen {
         switch (tab) {
             case HANDBOOK -> {
                 for (String id : chapters()) {
+                    if (!HandbookGates.visible(id)) continue;   // Stage 7D: equipment chapters wait for the material
                     out.add(new Entry(Component.translatable("handbook.starhaven." + id + ".title"),
                         Component.translatable("handbook.starhaven." + id + ".text"), new ItemStack(ModItems.PDA), true));
                 }

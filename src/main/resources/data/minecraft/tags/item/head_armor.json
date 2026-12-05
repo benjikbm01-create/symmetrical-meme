@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:titanium_helmet",
+    "starhaven:infernite_helmet",
+    "starhaven:ferrite_helmet",
+    "starhaven:abyssal_helmet",
+    "starhaven:cryo_helmet"
+  ]
+}

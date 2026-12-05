@@ -9,12 +9,18 @@
     "BlockItemPlaceMixin",
     "ChunkMapAccessor",
     "TrackedEntityAccessor",
-    "ServerEntityAccessor"
+    "ServerEntityAccessor",
+    "equipment.PlayerDestroySpeedMixin",
+    "equipment.BlockDropsMixin",
+    "equipment.LivingEntityProtectionMixin",
+    "equipment.FarmBlockMixin",
+    "equipment.SweetBerryBushMixin"
   ],
   "client": [
     "client.CameraMixin",
     "client.LivingEntityRendererMixin",
     "client.FogRendererMixin",
+    "client.ClientLevelSkyColorMixin",
     "client.MinecraftMusicMixin",
     "client.WorldOpenFlowsMixin",
     "client.SoundEngineMixin",
