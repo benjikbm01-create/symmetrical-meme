@@ -9,7 +9,12 @@
     "BlockItemPlaceMixin",
     "ChunkMapAccessor",
     "TrackedEntityAccessor",
-    "ServerEntityAccessor"
+    "ServerEntityAccessor",
+    "equipment.PlayerDestroySpeedMixin",
+    "equipment.BlockDropsMixin",
+    "equipment.LivingEntityProtectionMixin",
+    "equipment.FarmBlockMixin",
+    "equipment.SweetBerryBushMixin"
   ],
   "client": [
     "client.CameraMixin",

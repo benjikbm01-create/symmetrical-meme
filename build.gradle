@@ -334,6 +334,17 @@ loom {
             runDir 'build/vehicleshots'
             source sourceSets.gametest
         }
+        // Stage 7D: equipment on a player model, held items, inventory icons and suit sealing (own run dir
+        // build/equipmentshots with an "equipment-shots" marker and any world as saves/equipment; SPOILER shots)
+        equipmentShots {
+            client()
+            name 'Equipment screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'equipment', '--width', '1280', '--height', '720'
+            runDir 'build/equipmentshots'
+            source sourceSets.gametest
+        }
         kestrelShots {
             client()
             name 'Kestrel cabin screenshots'

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:titanium_shovel",
+    "starhaven:infernite_shovel",
+    "starhaven:ferrite_shovel",
+    "starhaven:abyssal_shovel"
+  ]
+}

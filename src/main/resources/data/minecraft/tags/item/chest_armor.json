@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:titanium_chestplate",
+    "starhaven:infernite_chestplate",
+    "starhaven:ferrite_chestplate",
+    "starhaven:abyssal_chestplate",
+    "starhaven:cryo_chestplate"
+  ]
+}

@@ -81,7 +81,7 @@ public final class HalcyonContent {
     /** The spores are harmless but allergenic: without a closed helmet you sneeze and feel weak for a few seconds. */
     static void spores(ServerLevel level, ServerPlayer p) {
         if (p.isCreative() || p.isSpectator() || p.getVehicle() != null || !inSporeHollows(level, p)) return;
-        if (p.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SPACESUIT_HELMET)) return;
+        if (com.starhaven.survival.Suits.isSuitPiece(p.getItemBySlot(EquipmentSlot.HEAD), EquipmentSlot.HEAD)) return;
         if (level.random.nextInt(6) != 0) return;
         p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 120, 0, true, true));
         p.displayClientMessage(Component.translatable("message.starhaven.spores").withStyle(ChatFormatting.GOLD), true);

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:cryo_helmet",
+    "starhaven:cryo_chestplate",
+    "starhaven:cryo_leggings",
+    "starhaven:cryo_boots"
+  ]
+}

@@ -391,5 +391,9 @@ public final class FabricatorRecipes {
         com.starhaven.infra.InfraContent.recipes(ALL);
         // ---- Stage 6H: deep space (com.starhaven.deepspace.DeepSpaceContent) ----
         ALL.addAll(com.starhaven.deepspace.DeepSpaceContent.fabricatorRecipes());
+        // ---- Stage 7D: equipment (the families themselves are vanilla crafting recipes) ----
+        // Suit Seal Kit: fuses family armour with a spacesuit piece at a Smithing Table (com.starhaven.equipment.SuitSeal)
+        add("suit_seal_kit", Category.EQUIPMENT, com.starhaven.equipment.EquipmentItems.SUIT_SEAL_KIT, 1, null,
+            p(ModItems.TITANIUM_INGOT, 1), p(Items.COPPER_INGOT, 1), wool2);
     }
 }

@@ -32,7 +32,8 @@
       "com.starhaven.test.ProgressionGameTests",
       "com.starhaven.test.ConservationGameTests",
       "com.starhaven.test.BalanceReport",
-      "com.starhaven.test.VehicleSeatGameTests"
+      "com.starhaven.test.VehicleSeatGameTests",
+      "com.starhaven.test.EquipmentGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -60,7 +61,8 @@
       "com.starhaven.test.DeepSpaceShots",
       "com.starhaven.test.ShowcaseShots",
       "com.starhaven.test.AudioWalk7",
-      "com.starhaven.test.VehicleShots"
+      "com.starhaven.test.VehicleShots",
+      "com.starhaven.test.EquipmentShots"
     ]
   },
   "depends": {
