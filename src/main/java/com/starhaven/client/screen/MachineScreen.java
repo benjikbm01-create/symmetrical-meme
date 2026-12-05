@@ -40,9 +40,10 @@ import java.util.Locale;
 public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiMenuScreen<M> {
 
     protected static final String K = "screen.starhaven.ui.machine.";
-    private static final String VALUE_W = "99,999 / 99,999 E/t";
+    private static final String VALUE_W = "9,999 / 9,999 E/t";
 
     protected final MachineSpecs.Spec spec;
+    private boolean compactLayout;
 
     protected MachineScreen(M menu, Inventory inventory, Component title, MachineSpecs.Spec spec) {
         super(menu, inventory, title);
@@ -117,6 +118,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
     @Override
     protected UiNode build(Ui ui) {
         boolean compact = height < 300;
+        compactLayout = compact;
         UiNode title = Parts.titleBar(this.title, null, new Chip(this::chipWord, this::statusIcon, this::tone));
         UiNode process = new Frame(Frame.Style.GRID, processRow()).pad(6, 4).grow(1).min(0, 64);
 
@@ -142,13 +144,19 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
             new Icon(this::statusIcon, () -> tone().fill()).says(this::chipWord).align(Flex.Align.START),
             Text.of(this::statusSentence).wrap().tone(this::tone).grow(1)));
 
-        UiNode inventory = Flex.row(6,
-            Text.of(Component.translatable(K + "inventory")).tone(Tone.DIM).align(Flex.Align.START),
-            SlotGrid.inventory(slots(machineSlots(), machineSlots() + 36)));
         Flex body;
         if (compact) {
-            body = Flex.col(4, title, process, new Seam(), Flex.row(8, gauges.grow(1), inventory.align(Flex.Align.END)));
+            // short windows: the gauges beside the inventory (its label above it); they scroll rather than spill
+            com.starhaven.client.ui.ScrollBox scroll = new com.starhaven.client.ui.ScrollBox(3);
+            for (UiNode k : gauges.kids()) scroll.add(k);
+            scroll.id("gauges");
+            UiNode inventory = Flex.col(2, Text.of(Component.translatable(K + "inventory")).tone(Tone.DIM),
+                SlotGrid.inventory(slots(machineSlots(), machineSlots() + 36)));
+            body = Flex.col(4, title, process, new Seam(), Flex.row(8, scroll.grow(1), inventory.align(Flex.Align.END)).grow(1).min(0, 92));
         } else {
+            UiNode inventory = Flex.row(6,
+                Text.of(Component.translatable(K + "inventory")).tone(Tone.DIM).align(Flex.Align.START),
+                SlotGrid.inventory(slots(machineSlots(), machineSlots() + 36)));
             body = Flex.col(5, title, process, new Seam(), gauges, new Seam(), Flex.row(0, Spacer.fill(), inventory, Spacer.fill()));
         }
         return new Frame(Frame.Style.PANEL, body);
@@ -206,7 +214,7 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
         if (words != null) col.add(Text.of(words).tone(Tone.ACCENT).center().lines(2).max(110, 9999));
         if (!list.isEmpty()) {
             FlowRow icons = new FlowRow(2);
-            int shown = Math.min(list.size(), 8);
+            int shown = Math.min(list.size(), compactLayout ? 4 : 8);   // short windows: one row of icons
             for (ItemStack s : list.subList(0, shown)) {
                 Flex chip = Flex.row(1, new ItemIcon(() -> s));
                 if (s.getCount() > 1) chip.add(Text.of(Component.translatable(K + "times", s.getCount())).tone(Tone.NORMAL).align(Flex.Align.CENTER));

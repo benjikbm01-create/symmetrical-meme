@@ -90,7 +90,7 @@ public class CockpitScreen extends UiMenuScreen<CockpitMenu> {
             Text.of(Component.translatable(K + "fuel_in")).tone(Tone.DIM).center(),
             SlotGrid.single(menu.slots.get(CockpitMenu.FUEL_SLOT), "drop", Component.translatable(K + "fuel_slot"))
                 .ghost(i -> new ItemStack(com.starhaven.registry.ModItems.FUEL_CANISTER)).align(Flex.Align.CENTER),
-            Text.of(Component.translatable(K + "fuel_hint")).tone(Tone.ACCENT).center().lines(2).max(120, 9999));
+            Text.of(Component.translatable(K + "fuel_hint")).tone(Tone.ACCENT).center().lines(2).width(100));
 
         UiNode picture = new Paint(120, 50, (u, g, x, y, w, h, mx, my, pt) ->
             CraftPictures.ship(g, x, y, w, h, menu.fuel() / (double) menu.fuelCapacity(), menu.condition() / 100.0))

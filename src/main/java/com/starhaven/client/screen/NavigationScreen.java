@@ -586,7 +586,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
             placed.clear();
             hoveredPlace = placeAt(mouseX, mouseY);
             long time = minecraft.level.getGameTime();
-            g.enableScissor(x, y, x + w, y + h);
+            Ui.scissor(g, x, y, x + w, y + h);
             for (int i = 0; i < 60; i++) {   // stars
                 int sx = x + 2 + Math.floorMod(i * 73 + 11, Math.max(1, w - 4)), sy = y + 2 + Math.floorMod(i * 41 + 7, Math.max(1, h - 4));
                 g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);

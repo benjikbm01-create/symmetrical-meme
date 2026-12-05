@@ -15,15 +15,19 @@ public class UiTextField extends UiNode {
 
     private final EditBox box;
     private final Component label;
+    @org.jetbrains.annotations.Nullable private Component hint;
+    private final net.minecraft.client.gui.Font font;
 
     public UiTextField(Ui ui, Component label, String value, int maxLength) {
         this.label = label;
+        this.font = ui.font;
         this.box = new EditBox(ui.font, 0, 0, 120, 16, label);
         box.setMaxLength(maxLength);
         box.setValue(value);
     }
 
     public UiTextField hint(Component hint) {
+        this.hint = hint;
         box.setHint(hint);
         return this;
     }
@@ -67,6 +71,8 @@ public class UiTextField extends UiNode {
         box.setY(y);
         box.setWidth(Math.max(10, w));
         box.setHeight(Math.max(12, h));
+        // EditBox draws its hint unclipped: show it only when it fits the box
+        if (hint != null) box.setHint(font.width(hint) <= w - 8 ? hint : Component.empty());
     }
 
     @Override

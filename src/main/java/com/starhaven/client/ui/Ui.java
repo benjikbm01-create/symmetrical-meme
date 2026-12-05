@@ -166,6 +166,16 @@ public final class Ui {
     }
 
     /** An 8x8 icon sprite tinted with {@code colour}. */
+    /**
+     * A clip area in this screen's own pixels. Vanilla's scissor ignores the pose, so under "larger text" (a scaled pose)
+     * the rectangle is moved through the pose here first.
+     */
+    public static void scissor(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        org.joml.Matrix4f m = g.pose().last().pose();
+        org.joml.Vector4f a = m.transform(new org.joml.Vector4f(x0, y0, 0, 1)), b = m.transform(new org.joml.Vector4f(x1, y1, 0, 1));
+        g.enableScissor((int) Math.floor(a.x), (int) Math.floor(a.y), (int) Math.ceil(b.x), (int) Math.ceil(b.y));
+    }
+
     public static void icon(GuiGraphics g, String name, int x, int y, int colour) {
         g.setColor(((colour >> 16) & 0xFF) / 255f, ((colour >> 8) & 0xFF) / 255f, (colour & 0xFF) / 255f, 1f);
         g.blitSprite(sprite("icon_" + name), x, y, 8, 8);

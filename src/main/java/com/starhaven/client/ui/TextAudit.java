@@ -140,11 +140,13 @@ public final class TextAudit {
                                boolean framework, boolean truncated, boolean tooltip) {
         Vector4f a = pose.transform(new Vector4f(x, y, 0, 1));
         float scale = pose.m00();
-        int inkW = Math.max(1, Math.round((width - 1 + (shadow ? 1 : 0)) * scale));
-        int inkH = Math.round((8 + (shadow ? 1 : 0)) * scale);
+        // the glyph cells' corners through the pose: start rounded down, end rounded up (never smaller than drawn)
+        int ix = (int) Math.floor(a.x + 1e-3f), iy = (int) Math.floor(a.y + 1e-3f);
+        int inkW = Math.max(1, (int) Math.ceil(a.x + (width - 1 + (shadow ? 1 : 0)) * scale - 1e-3f) - ix);
+        int inkH = Math.max(1, (int) Math.ceil(a.y + (8 + (shadow ? 1 : 0)) * scale - 1e-3f) - iy);
         int[] sc = SCISSORS.peek();
         if ((colour & 0xFC000000) == 0) colour |= 0xFF000000;   // the font draws alpha-less colours opaque
-        FRAME.add(new Draw(text, Math.round(a.x), Math.round(a.y), inkW, inkH, colour, shadow, box, sc == null ? null : sc.clone(),
+        FRAME.add(new Draw(text, ix, iy, inkW, inkH, colour, shadow, box, sc == null ? null : sc.clone(),
             framework, truncated, tooltip, scale));
     }
 
@@ -230,6 +232,7 @@ public final class TextAudit {
         int x1 = Math.min(image.getWidth(), (d.x() + d.w()) * s), y1 = Math.min(image.getHeight(), (d.y() + 8 * Math.max(1, Math.round(d.scale()))) * s);
         if (x1 <= x0 || y1 <= y0) return -1;
         List<Double> bg = new ArrayList<>();
+        List<Double> shadowLike = new ArrayList<>();
         int textHits = 0;
         int[] bgSamples = new int[]{0, 0, 0};
         int sampleCount = 0;
@@ -241,7 +244,10 @@ public final class TextAudit {
                     textHits++;
                     continue;
                 }
-                if (d.shadow() && close(rgb, shadowC, 20)) continue;
+                if (d.shadow() && close(rgb, shadowC, 20)) {
+                    shadowLike.add(UiColors.luminance(rgb));
+                    continue;
+                }
                 bg.add(UiColors.luminance(rgb));
                 if (sampleCount < 1_000_000) {
                     bgSamples[0] += rgb >> 16 & 0xFF;
@@ -251,6 +257,8 @@ public final class TextAudit {
                 }
             }
         }
+        // a fill the colour of the shadow (a hovered row): measure against it, the worst case, rather than call it empty
+        if (bg.isEmpty() && textHits > 0) bg = shadowLike;
         if (bg.isEmpty()) return 1.0;   // every pixel is within a hair of the text colour: unreadable
         bg.sort(Double::compare);
         double lb = bg.get(bg.size() / 2);
