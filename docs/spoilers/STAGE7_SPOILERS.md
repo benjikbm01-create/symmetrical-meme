@@ -59,7 +59,56 @@ best all-rounder: no family matches it in armour (20), toughness (3), attack dam
 Excavator/Trench Shovel exceed its durability, by design, and every excavated block costs durability (≈ 267 full 3×3
 digs).
 
-BALANCE_TABLE
+| item | durability | mining speed | attack damage | attack speed | enchantability | armour | toughness | knockback res. |
+|---|---|---|---|---|---|---|---|---|
+| starhaven:titanium_sword | 780 |  | 6.5 | 1.7 | 18 |  |  |  |
+| starhaven:titanium_pickaxe | 780 | 7.0 | 4.5 | 1.2 | 18 |  |  |  |
+| starhaven:titanium_axe | 780 | 7.0 | 9.0 | 1.0 | 18 |  |  |  |
+| starhaven:titanium_shovel | 780 | 7.0 | 5.0 | 1.0 | 18 |  |  |  |
+| starhaven:titanium_hoe | 780 | 7.0 | 1.0 | 3.5 | 18 |  |  |  |
+| starhaven:titanium_helmet | 242 |  |  |  | 18 | 2 | 1.0 | 0.0 |
+| starhaven:titanium_chestplate | 352 |  |  |  | 18 | 6 | 1.0 | 0.0 |
+| starhaven:titanium_leggings | 330 |  |  |  | 18 | 5 | 1.0 | 0.0 |
+| starhaven:titanium_boots | 286 |  |  |  | 18 | 2 | 1.0 | 0.0 |
+| starhaven:infernite_pickaxe | 1250 | 7.5 | 5.0 | 1.2 | 9 |  |  |  |
+| starhaven:infernite_axe | 1250 | 7.5 | 9.0 | 1.0 | 9 |  |  |  |
+| starhaven:infernite_shovel | 1250 | 7.5 | 5.5 | 1.0 | 9 |  |  |  |
+| starhaven:infernite_helmet | 330 |  |  |  | 9 | 3 | 2.0 | 0.0 |
+| starhaven:infernite_chestplate | 480 |  |  |  | 9 | 7 | 2.0 | 0.0 |
+| starhaven:infernite_leggings | 450 |  |  |  | 9 | 6 | 2.0 | 0.0 |
+| starhaven:infernite_boots | 390 |  |  |  | 9 | 3 | 2.0 | 0.0 |
+| starhaven:ferrite_pickaxe | 2400 | 5.5 | 5.0 | 1.0 | 8 |  |  |  |
+| starhaven:ferrite_shovel | 2400 | 5.5 | 5.5 | 0.8 | 8 |  |  |  |
+| starhaven:ferrite_helmet | 396 |  |  |  | 8 | 3 | 2.5 | 0.05 |
+| starhaven:ferrite_chestplate | 576 |  |  |  | 8 | 7 | 2.5 | 0.05 |
+| starhaven:ferrite_leggings | 540 |  |  |  | 8 | 5 | 2.5 | 0.05 |
+| starhaven:ferrite_boots | 468 |  |  |  | 8 | 3 | 2.5 | 0.05 |
+| starhaven:abyssal_pickaxe | 1100 | 7.0 | 4.0 | 1.2 | 16 |  |  |  |
+| starhaven:abyssal_shovel | 1100 | 7.0 | 4.5 | 1.0 | 16 |  |  |  |
+| starhaven:abyssal_helmet | 264 |  |  |  | 16 | 2 | 1.0 | 0.0 |
+| starhaven:abyssal_chestplate | 384 |  |  |  | 16 | 5 | 1.0 | 0.0 |
+| starhaven:abyssal_leggings | 360 |  |  |  | 16 | 4 | 1.0 | 0.0 |
+| starhaven:abyssal_boots | 312 |  |  |  | 16 | 2 | 1.0 | 0.0 |
+| starhaven:cryo_sword | 900 |  | 7.0 | 1.8 | 14 |  |  |  |
+| starhaven:cryo_helmet | 198 |  |  |  | 14 | 2 | 1.5 | 0.0 |
+| starhaven:cryo_chestplate | 288 |  |  |  | 14 | 6 | 1.5 | 0.0 |
+| starhaven:cryo_leggings | 270 |  |  |  | 14 | 5 | 1.5 | 0.0 |
+| starhaven:cryo_boots | 234 |  |  |  | 14 | 2 | 1.5 | 0.0 |
+| starhaven:verdant_hoe | 640 | 6.0 | 1.0 | 3.0 | 16 |  |  |  |
+| starhaven:verdant_boots | 156 |  |  |  | 16 | 1 | 0.0 | 0.0 |
+| minecraft:netherite_sword | 2031 |  | 8.0 | 1.6 | 15 |  |  |  |
+| minecraft:netherite_pickaxe | 2031 | 9.0 | 6.0 | 1.2 | 15 |  |  |  |
+| minecraft:netherite_axe | 2031 | 9.0 | 10.0 | 1.0 | 15 |  |  |  |
+| minecraft:netherite_shovel | 2031 | 9.0 | 6.5 | 1.0 | 15 |  |  |  |
+| minecraft:netherite_hoe | 2031 | 9.0 | 1.0 | 4.0 | 15 |  |  |  |
+| minecraft:netherite_helmet | 407 |  |  |  | 15 | 3 | 3.0 | 0.1 |
+| minecraft:netherite_chestplate | 592 |  |  |  | 15 | 8 | 3.0 | 0.1 |
+| minecraft:netherite_leggings | 555 |  |  |  | 15 | 6 | 3.0 | 0.1 |
+| minecraft:netherite_boots | 481 |  |  |  | 15 | 3 | 3.0 | 0.1 |
+| minecraft:diamond_pickaxe | 1561 | 8.0 | 5.0 | 1.2 | 10 |  |  |  |
+| minecraft:diamond_sword | 1561 |  | 7.0 | 1.6 | 10 |  |  |  |
+| minecraft:iron_pickaxe | 250 | 6.0 | 4.0 | 1.2 | 14 |  |  |  |
+(attack damage/speed as on the tooltip, base 1 and 4 included; armour per piece; Netherite/diamond/iron rows from vanilla.)
 
 | Set (4 pieces) | armour | toughness | knockback | specialty |
 |---|---|---|---|---|

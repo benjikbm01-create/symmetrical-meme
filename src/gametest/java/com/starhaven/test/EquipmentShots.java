@@ -65,6 +65,8 @@ public final class EquipmentShots implements ClientModInitializer {
         if (!active()) return;
         plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        // stand-ins are client-only entities: hold their facing every tick (nothing on the server turns them)
+        ClientTickEvents.START_CLIENT_TICK.register(mc -> STAND_INS.forEach(r -> face(r, YAW.getOrDefault(r, 180f))));
     }
 
     private void then(int delay, BooleanSupplier ready, Runnable action) {
@@ -140,13 +142,14 @@ public final class EquipmentShots implements ClientModInitializer {
     }
 
     private static void viewFrom(ServerPlayer p, double x, double y, double z, double tx, double ty, double tz) {
-        double dx = tx - x, dy = ty - y, dz = tz - z;
+        double dx = tx - x, dy = ty - (y + 1.62), dz = tz - z;      // from the eye, not the feet
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
         p.teleportTo(p.serverLevel(), X + x, y0 + y, Z + z, yaw, pitch);
     }
 
     private static final List<RemotePlayer> STAND_INS = new ArrayList<>();
+    private static final java.util.Map<RemotePlayer, Float> YAW = new java.util.HashMap<>();
 
     /** A client-only player model wearing a family's armour and holding its tool, facing north (toward the camera). */
     private static void standIn(int index, String fam, double x, double z, float yaw) {
@@ -166,12 +169,24 @@ public final class EquipmentShots implements ClientModInitializer {
         r.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(item(TOOL[index])));
         mc.level.addEntity(r);
         STAND_INS.add(r);
+        face(r, yaw);
+    }
+
+    private static void face(RemotePlayer r, float yaw) {
+        YAW.put(r, yaw);
+        r.setYRot(yaw);
+        r.yRotO = yaw;
+        r.setYHeadRot(yaw);
+        r.yHeadRotO = yaw;
+        r.yBodyRot = yaw;
+        r.yBodyRotO = yaw;
     }
 
     private static void clearStandIns() {
         var mc = Minecraft.getInstance();
         for (var r : STAND_INS) mc.level.removeEntity(r.getId(), Entity.RemovalReason.DISCARDED);
         STAND_INS.clear();
+        YAW.clear();
     }
 
     private static void fill(ServerLevel l, int x0, int y0r, int z0, int x1, int y1r, int z1, Block b) {
@@ -227,9 +242,9 @@ public final class EquipmentShots implements ClientModInitializer {
         then(5, () -> {
             for (int i = 0; i < FAMILIES.length; i++) standIn(i, FAMILIES[i], -6.25 + i * 2.5, 2.5, 180f);
         });
-        then(5, () -> onServer(p -> viewFrom(p, 0.0, 2.2, -6.5, 0.0, 1.0, 2.5)));
+        then(5, () -> onServer(p -> viewFrom(p, 0.0, 0.2, -5.5, 0.0, 1.0, 2.5)));
         then(40, () -> shot("lineup_front"));
-        then(5, () -> STAND_INS.forEach(r -> { r.setYRot(0); r.setYHeadRot(0); r.yBodyRot = 0; r.yBodyRotO = 0; r.yHeadRotO = 0; }));
+        then(5, () -> STAND_INS.forEach(r -> face(r, 0)));
         then(30, () -> shot("lineup_back"));
         then(5, EquipmentShots::clearStandIns);
         // each family close: front, side, back
@@ -237,17 +252,17 @@ public final class EquipmentShots implements ClientModInitializer {
             int k = i;
             String fam = FAMILIES[i];
             then(5, () -> standIn(k, fam, 0.5, 2.5, 180f));
-            then(5, () -> onServer(p -> viewFrom(p, 0.5, 1.8, -0.6, 0.5, 1.0, 2.5)));
+            then(5, () -> onServer(p -> viewFrom(p, 0.5, 0.0, -0.6, 0.5, 1.05, 2.5)));
             then(30, () -> shot(fam + "_front"));
-            then(5, () -> onServer(p -> viewFrom(p, -2.6, 1.8, 2.5, 0.5, 1.0, 2.5)));
+            then(5, () -> onServer(p -> viewFrom(p, -2.6, 0.0, 2.5, 0.5, 1.05, 2.5)));
             then(30, () -> shot(fam + "_side"));
-            then(5, () -> { var r = STAND_INS.getFirst(); r.setYRot(0); r.setYHeadRot(0); r.yBodyRot = 0; r.yBodyRotO = 0; r.yHeadRotO = 0; });
-            then(5, () -> onServer(p -> viewFrom(p, 0.5, 1.8, -0.6, 0.5, 1.0, 2.5)));
+            then(5, () -> face(STAND_INS.getFirst(), 0));
+            then(5, () -> onServer(p -> viewFrom(p, 0.5, 0.0, -0.6, 0.5, 1.05, 2.5)));
             then(30, () -> shot(fam + "_back"));
             then(5, EquipmentShots::clearStandIns);
         }
-        // tools held in first person, every one of them
-        then(5, () -> onServer(p -> viewFrom(p, 0.5, 0.0, -3.0, 0.5, 0.6, 3.0)));
+        // tools held in first person, every one of them (the hand is only drawn with the GUI on)
+        then(5, () -> { gui(true); onServer(p -> viewFrom(p, 0.5, 0.0, -3.0, 0.5, 0.6, 3.0)); });
         for (Item tool : EquipmentItems.all()) {
             if (tool instanceof net.minecraft.world.item.ArmorItem || tool == EquipmentItems.SUIT_SEAL_KIT) continue;
             String name = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(tool).getPath();
@@ -255,6 +270,7 @@ public final class EquipmentShots implements ClientModInitializer {
             then(25, () -> shot("held_fp_" + name));
         }
         // third person, wearing each family and holding its tool
+        then(5, () -> gui(false));
         for (int i = 0; i < FAMILIES.length; i++) {
             String fam = FAMILIES[i], tool = TOOL[i];
             then(5, () -> onServer(p -> {

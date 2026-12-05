@@ -257,7 +257,7 @@ public class ProgressionGameTests implements FabricGameTest {
             check(have.contains(token), "equipment not obtainable: " + token);
             if (i instanceof net.minecraft.world.item.TieredItem t) {
                 String material = item(t.getTier().getRepairIngredient().getItems()[0].getItem());
-                check(round.getOrDefault(token, 0) > round.getOrDefault(material, 0), token + " before its material " + material);
+                check(round.getOrDefault(token, 0) >= round.getOrDefault(material, 0), token + " before its material " + material);
             }
             equipment.add(BuiltInRegistries.ITEM.getKey(i).getPath() + "@" + round.getOrDefault(token, -1));
         }

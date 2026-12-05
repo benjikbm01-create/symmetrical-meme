@@ -469,3 +469,23 @@ coolant block that touched an old reactor still touches the same side of the ass
 existing field is unchanged and the marker is per block entity, so the global `StarhavenDataVersion` is not bumped.
 A code-placed controller (not loaded from a save) is never migrated. The assembled turbine looks for sky above its
 nacelle and stops ("blades blocked") while anything stands in its sweep; its output formula is unchanged.
+
+## 77. Equipment is vanilla equipment; armour seals for vacuum only by giving up a spacesuit piece (Stage 7D)
+*(Workstream 7D; renumber at the merge if another Stage 7 decision took 77. Names, abilities and numbers of the
+families are spoilers: `docs/spoilers/STAGE7_SPOILERS.md`.)* The equipment families are ordinary vanilla tools and
+armour: their vanilla item tags give every applicable vanilla enchantment (and refuse the rest, exclusivity unchanged),
+enchanting tables, anvils (repair with the family's planetary material), Mending and armour trims, with no list of our
+own to keep in step. Recipes are vanilla crafting-table recipes, taught by the vanilla recipe-book unlock advancement
+the moment the player holds the material — no research, no Fabricator step — and the PDA handbook chapter of a family
+stays hidden until one of its recipes is known (`handbook_gates.json`), so the guide never spoils what a player has not
+found. Abilities use vanilla mechanisms within vanilla limits: armour protection against one kind of damage counts as
+protection points added to the enchantments' before the vanilla cap (20 points, 80 %), set bonuses are transient
+attribute modifiers, area and smelting abilities run through the player's own game mode and the block's own loot
+table (enchantments, protection, durability and Fortune/Silk Touch behave as for a single block; nothing is
+duplicated). **Spacesuit integration:** family armour never seals against vacuum and never supplies oxygen. A Suit Seal
+Kit (Fabricator) fuses a piece with the matching spacesuit piece at a Smithing Table; the suit piece is used up and the
+armour then counts as that suit piece in every suit rule (`Suits.isSuitPiece`), carrying the suit chestplate's
+modules. Oxygen capacity, refills and every module requirement (heat/cold, pressure, radiation, radiant heat) are
+unchanged. Rejected: armour that counts as a suit without consuming one (a free suit), armour holding oxygen (breaks
+"oxygen is only moved"), a separate suit slot or second inventory (brief: no extra slots), and research-gated
+equipment. New saved data: one item component (`starhaven:suit_sealed`); no migration.

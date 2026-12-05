@@ -1,5 +1,42 @@
 # Testing
 
+## Stage 7D equipment (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Six craftable equipment families (35 items) and a suit-sealing kit. **Names, looks, abilities and numbers are spoilers**
+and are recorded only in `docs/spoilers/STAGE7_SPOILERS.md` (equipment section, with the balance table against
+Netherite); spoiler screenshots in `docs/screenshots/spoilers/equipment/`. Evidence kept apart: **automated**
+(GameTests on the dev dedicated server) and **real-client screenshots** (dev client under Xvfb). Nobody played.
+
+### GameTests — `./gradlew runGametest --max-workers=2`
+**221/221** after merging `claude/bold-maxwell-qebtye` at b964d01 (7B pilot); before the merge 213/213. One earlier run
+on the merged branch failed `stage3gametests.marsregionsandterrain` (a per-chunk timing budget, 17.4 ms, at load
+average ~15 from other workstreams' clients) and passed on the rerun; not related to 7D. New: `EquipmentGameTests` (16):
+vanilla tags/enchantability/repair material for all 35 items; every applicable vanilla enchantment accepted (326
+item/enchantment pairs), inapplicable ones refused, the enchanting table offers enchantments at level 30, exclusivity
+(Fortune/Silk Touch, Protection kinds, Depth Strider/Frost Walker) and an anvil refusing an exclusive book; anvil repair
+of all 35 items with their material (a quarter per item, levels charged); Mending from real experience orbs; armour,
+toughness and knockback values on a player; full-set bonuses switching on with the fourth piece and off with one
+removed; protection points per piece against the right damage only, real fall damage on a wearer reduced exactly as
+computed and capped at vanilla's 80 % with Feather Falling IV; the tool abilities against the real loot tables and
+game mode (no extra drops: 600 Fortune III breaks compared with a diamond pickaxe's raw drops, Silk Touch and sneaking
+respected; area work paying durability per block and refusing harder blocks and block entities; under-water mining
+speed computed by `Player.getDestroySpeed` with the eyes really in water; on-hit and on-hurt effects; crop handling
+taking its seed from the harvest; farmland); suit sealing through the real data-driven smithing recipe (enchantments
+and damage kept, wrong pieces/vanilla armour/double sealing refused, modules carried over), unsealed armour never a
+suit and holding no oxygen, a sealed set's capacity equal to the plain spacesuit's, modules installing and the
+three-module limit; recipes taught by picking up each family's material; and a balance table written from the items.
+`ProgressionGameTests` now also asserts every equipment item (and the kit) is survival-obtainable, never before its
+material (519 Starhaven items, 0 unobtainable).
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runEquipmentShots --max-workers=2`
+SHOTS_RESULT
+
+### Not tested (honestly)
+- Nobody played with the equipment; whether the trade-offs feel right needs players.
+- No production-JAR dedicated-server run in this workstream (GameTests run on the dev dedicated server; the common code
+  references no client class — the only client code is the handbook gate in `client/screen`). Left for 7J.
+- No Sodium/Iris/shader run of the armour; no multiplayer join (armour seen by another player).
+- Tooltips and the PDA chapters were not screenshotted (the text is checked by `check_lang.py`: 0 missing keys).
+
 ## Stage 7B machine model pilot (workstream checkpoint, not a release) — 2026-12-04, this sandbox (4 cores, 15 GB shared with four other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Five representative machines rebuilt as real models (`tools/art/generate_machine_models.py`, rules in
 `STAGE7_ART_DIRECTION.md`): Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2 multi-block), Wind Turbine
