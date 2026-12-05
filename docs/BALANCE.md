@@ -1,4 +1,4 @@
-# Starhaven survival balance (Stage 7A)
+# Starhaven survival balance (Stage 7A; fusion pellets changed in 7G)
 
 Legend: ✅ checked/changed · 🛠 open (a decision for a later workstream or for players). Every number below is read
 from the code at `0.7.0-stage7` (class and constant named), and the journey tables are **computed by the game's own
@@ -131,8 +131,8 @@ Every lethal hazard announces itself and has a counter the player can build befo
 |---|---|---|
 | ✅ changed | **Oxygen warnings came late wherever breathing is faster.** The "low" warning fired at 60 O₂ and "critical" at 20 O₂, but in heat/cold without Thermal Lining (2/s) that is 30 s and 10 s, in a cold Mars storm (2.5/s) 24 s and 8 s; and stepping into a cold crater with 100 O₂ never warned until the critical crossing. | Thresholds are now 60 s and 20 s of air **at the current rate** (`SurvivalTicker`, DECISIONS 74); a rate rise warns at once; the message shows the real time left. Nothing saved changes. |
 | ✅ changed | Audio: exosuit jump jets stacked 5 copies (+7 dB, louder than music); rover drive ~3.5 dB under the music for a whole drive; drills audible for hours at a base. | Lowered (AUDIO.md, "Stage 7A — mix review"; DECISIONS 73). |
-| 🛠 open | **A crossing between stars costs less fuel than a trip to Mars or Saturn.** Wayfarer from Earth orbit: Halcyon 1,536, Nyx 2,578 vs. Mars orbit 4,320, Saturn orbit 5,973. The Interstellar Drive's ×0.4 (Stage 5) makes the fold field do the work. | Kept: fuel is cheap to make (§3), so the gates between stars are the drive (138 raw items), the charted route (capstone or a 15–20 min survey) and 20–32 minutes, not fuel. Changing it would move Stage 5/6 constants that `PropulsionGameTests.existingEnginesKeepTheirEffects` pins and the handbook quotes. Decide with players. |
-| 🛠 open | **Fusion pellets make late-game fuel almost free.** 2 pellets (8,000,000 E) from 3 ice crystals + 1 raw ilmenite; one pellet equals 667 fuel-cell canisters, or — through an Atmospheric Processor on Mars at 8,000 E per canister — 500 canisters (50,000 fuel). | Late game only (Thermal Engineering, after Obsidian and Nyx). A fix belongs to 7G (industry): a pellet recipe that costs more (e.g. needs a Cryo Condenser step) or a processor that needs more than power. Not changed here. |
+| kept (7G) | **A crossing between stars costs less fuel than a trip to Mars or Saturn.** Wayfarer from Earth orbit: Halcyon 1,536, Nyx 2,578 vs. Mars orbit 4,320, Saturn orbit 5,973. The Interstellar Drive's ×0.4 (Stage 5) makes the fold field do the work. | Kept (DECISIONS 81): fuel is cheap to make (§3), so the gates between stars are the drive (138 raw items), the charted route (capstone or a 15–20 min survey) and 20–32 minutes, not fuel. Changing it would move Stage 5/6 constants that `PropulsionGameTests.existingEnginesKeepTheirEffects` pins and the handbook quotes. Revisit with players. |
+| ✅ changed (7G) | **Fusion pellets made late-game energy (and fuel made from it) almost free.** Before: 2 pellets (8,000,000 E) from 3 ice crystals + 1 raw ilmenite — 2 raw items per pellet; one pellet equalled 667 fuel-cell canisters, or through an Atmospheric Processor on Mars at 8,000 E per canister 500 canisters (50,000 fuel). | Every pellet blueprint (ilmenite or helium-3; standard or cryo) now makes **1** pellet and needs **1 Superconductor** (Arc Furnace + Cryo Condenser on a frozen world): ≈ 4⅔ raw items per pellet incl. ⅔ iridium ingot (2.3× before) plus ~96,000 E of processing and a cold-world step. Pellet energy, reactor and tests unchanged (DECISIONS 80). A pellet still makes ~500 canisters: accepted, because fuel is cheap by design (1 ice = 50 fuel at a Refinery) and travel is gated by tanks, modules, drives, routes and time. |
 | 🛠 open | The HUD's O₂ readout counts units as seconds (`Oxygen.time`), so in heat or cold the "4:05" shown lasts half as long. The warning message is now right; the HUD is the GUI workstream's. | GUI redesign: show time at the current rate (FLAG_COLD/FLAG_STORM are already synced). |
 | kept | The Battery Bank holds exactly three Batteries' charge (120,000 = 3 × 40,000) and costs three Batteries plus casing: it buys density (one block in a hull or a ship), not capacity. | Kept; documented. |
 | kept | The Skylark reaches only the Earth–Moon system (1,000 fuel, one slot) and the Kestrel outranges it everywhere. | Kept: the Skylark needs no research, costs 54 raw items, fits the narrowest Odyssey bays and is the cheap Earth–Moon ferry. |
@@ -142,3 +142,16 @@ Every lethal hazard announces itself and has a counter the player can build befo
 Whether 5 minutes of suit air is tense or punishing; whether 20–32-minute crossings are an event or a wait (the
 Wayfarer and the Odyssey can be walked during them); the fusion and fold-drive economy; the Odyssey's cost and 20-minute
 build; capstone and project lengths; the mix (nobody can listen in this sandbox).
+
+## 11. Automation (Stage 7G, `docs/STAGE7_AUTOMATION.md`)
+| Machine | Rate | Power | Notes |
+|---|---|---|---|
+| Crop Harvester | checks one column of its 9 × 9 field per tick (a sweep ≈ 4 s), picks a plant at most every 4 ticks | 2 E/t + 60 E per plant | never speeds growth: output = what the field grows while loaded |
+| Excavator | 4 + 4 × hardness ticks per block (stone 10 = 2 blocks/s; ores and deepslate 16) | 40 E/t (stone 400 E/block) | finite ground; 9 × 9 pit is 81 blocks per layer |
+| Transfer Node | 4 items / 8 ticks (≤ 10/s) | 8 E per batch that moved (2 E per item) | a hopper moves 2.5/s for nothing |
+| Sorting Hub | 16 items / 4 ticks (≤ 80/s) | 4 E per batch | |
+| Storage Vault | 108 slots | Sort 200 E; storing/taking free | |
+| Induction Furnace | half the recipe time (ore 100 ticks = 12/min) | 30 E/t = 3,000 E per ore | a furnace uses 1/8 coal per item; coal = 50 fuel = 1,600 E at the Refinery |
+| Auto-Fabricator | 160 ticks per run (7.5 runs/min) | 40 E/t = 6,400 E per run | the hand Fabricator is instant: the machine buys unattended repetition, not speed |
+Measured on a dedicated server (TESTING.md, Stage 7G): items per minute and energy per machine.
+

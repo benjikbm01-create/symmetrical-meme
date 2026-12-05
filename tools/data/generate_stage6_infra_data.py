@@ -62,8 +62,8 @@ LANG_KEYS = {
     'upgrade.starhaven.fuel_recycler.effect': '−15% fuel on every journey',
     # ---- Fabricator
     'fabricator.starhaven.desc.fusion_reactor': 'Fusion power for big habitats, stations and shipyards: up to 800 E/t from fusion pellets. Needs cooling (2+ faces against water or ice).',
-    'fabricator.starhaven.desc.fusion_fuel_pellet': 'Two pellets: deuterium from ice crystals, helium-3 from lunar ilmenite. 4,000,000 E each.',
-    'fabricator.starhaven.desc.cryo_fusion_pellet': 'Two dense pellets from Glacius\' cryo crystals: 10,000,000 E each.',
+    'fabricator.starhaven.desc.fusion_fuel_pellet': 'One pellet: deuterium from ice crystals, helium-3 from lunar ilmenite, held in a Superconductor coil (Cryo Condenser). 4,000,000 E.',   # Stage 7G: one pellet + a Superconductor
+    'fabricator.starhaven.desc.cryo_fusion_pellet': "One dense pellet from Glacius' cryo crystals, held in a Superconductor coil: 10,000,000 E.",   # Stage 7G
     'fabricator.starhaven.desc.hub_console': 'Turns your orbital station into a transportation hub: Odyssey mooring, service from the station\'s tanks, facilities.',
     'fabricator.starhaven.desc.project_console': 'A long-term science project: deliveries from many worlds, a long powered run, a lasting reward.',
     'fabricator.starhaven.desc.gene_therapy_kit': 'A medical injector from the Bio-Genome Archive\'s compounds: heals, regenerates, clears harmful effects and radiation.',

@@ -27,7 +27,7 @@ No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Fina
 | 7D | Equipment | ✅ 6 craftable families (35 items: tools, swords, armour) from planetary materials + a suit-sealing kit; vanilla enchanting/anvil/Mending/trims; recipes taught when the material is picked up; armour seals for vacuum only with a spacesuit piece (DECISIONS 79); details in the spoiler doc only |
 | 7E | Ancient exploration | ruins of three sizes, puzzles, guardians, traps, protection, rewards, 3–5 bosses, multiplayer (spoiler policy) |
 | 7F | Wildlife, farming, cooking | creature audit and balance of temperaments, drops, Overworld alien farming, foods, galley, potions, discovery log |
-| 7G | Industry and automation | Overworld-useful machines, farming/mining automation, manufacturing, storage, exploit tests |
+| 7G | Industry and automation | ✅ 7 machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault, Induction Furnace, Auto-Fabricator), local only, power-drawing, loaded-only; the Excavator never digs placed blocks; fusion pellets rebalanced (DECISIONS 80–82); exploit GameTests; see STAGE7_AUTOMATION.md |
 | 7H | Habitats and stations | construction components, modular stations, station purposes, environmental events, furniture, minor Odyssey customisation |
 | 7I | Progression and usability | recipe unlocking, searchable guide, advancements, discovery tracking, in-game config (Mod Menu) |
 | 7J | Integration and release | survival progression, dedicated server, migration, compatibility, balance, release |

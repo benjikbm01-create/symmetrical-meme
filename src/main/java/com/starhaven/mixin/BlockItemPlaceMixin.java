@@ -12,7 +12,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Stage 6: inside an Odyssey only its crew (and up) may place blocks; guests and visitors may not build. */
+/**
+ * Stage 6: inside an Odyssey only its crew (and up) may place blocks; guests and visitors may not build.
+ * Stage 7G: every block placed from an item is remembered ({@link com.starhaven.automation.PlacedBlocks}), so the
+ * Excavator never digs into something someone built.
+ */
 @Mixin(BlockItem.class)
 public abstract class BlockItemPlaceMixin {
 
@@ -22,5 +26,11 @@ public abstract class BlockItemPlaceMixin {
         if (Odysseys.mayModify(player, context.getLevel(), context.getClickedPos())) return;
         player.displayClientMessage(Component.translatable("odyssey.starhaven.crew_only_build").withStyle(ChatFormatting.GOLD), true);
         cir.setReturnValue(InteractionResult.FAIL);
+    }
+
+    @Inject(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", at = @At("RETURN"))
+    private void starhaven$rememberPlaced(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
+        if (context.getLevel().isClientSide() || !cir.getReturnValue().consumesAction()) return;
+        com.starhaven.automation.PlacedBlocks.mark(context.getLevel(), context.getClickedPos());
     }
 }
