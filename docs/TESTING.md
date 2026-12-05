@@ -7,7 +7,8 @@ Netherite); spoiler screenshots in `docs/screenshots/spoilers/equipment/`. Evide
 (GameTests on the dev dedicated server) and **real-client screenshots** (dev client under Xvfb). Nobody played.
 
 ### GameTests — `./gradlew runGametest --max-workers=2`
-**221/221** after merging `claude/bold-maxwell-qebtye` at b964d01 (7B pilot); before the merge 213/213. One earlier run
+**227/227** after merging `claude/bold-maxwell-qebtye` at 7072232 (7C planetary purposes, 7B GUI pilot; `./gradlew build
+runGametest --no-daemon`); 221/221 after the merge at b964d01; 213/213 before any merge. One earlier run
 on the merged branch failed `stage3gametests.marsregionsandterrain` (a per-chunk timing budget, 17.4 ms, at load
 average ~15 from other workstreams' clients) and passed on the rerun; not related to 7D. New: `EquipmentGameTests` (16):
 vanilla tags/enchantability/repair material for all 35 items; every applicable vanilla enchantment accepted (326
@@ -25,17 +26,25 @@ and damage kept, wrong pieces/vanilla armour/double sealing refused, modules car
 suit and holding no oxygen, a sealed set's capacity equal to the plain spacesuit's, modules installing and the
 three-module limit; recipes taught by picking up each family's material; and a balance table written from the items.
 `ProgressionGameTests` now also asserts every equipment item (and the kit) is survival-obtainable, never before its
-material (519 Starhaven items, 0 unobtainable).
+material (after the 7C merge: 523 Starhaven items, 0 unobtainable).
 
 ### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runEquipmentShots --max-workers=2`
-SHOTS_RESULT
+Dev client under Xvfb (software rendering), marker `build/equipmentshots/equipment-shots`, a copy of a flat test world as
+`saves/equipment`; the harness builds its own stage. **48 screenshots** per run, in three runs: the first was useless (the
+generic `ClientShots` plan also ran on the `starhaven.clientshot` flag and took over the camera; `ClientShots` now
+yields to `EquipmentShots` like it does to `VehicleShots`), the second was cut off by another workstream's `gradle --stop`
+after 22 shots, the third (and a fourth on the merged branch at 7072232) completed: armour on a player model from the
+front, side and back, the six families side by side, held items in first and third person, every icon in the
+inventory, and a real Smithing Table sealing a helmet (log: `sealed=true`). A tooltip that ran off the screen at GUI
+scale 2 was split into two-line entries and checked in the last run. The shots are spoilers: they are in
+`docs/screenshots/spoilers/equipment/` (34 kept) and described in the spoiler doc, not here.
 
 ### Not tested (honestly)
 - Nobody played with the equipment; whether the trade-offs feel right needs players.
 - No production-JAR dedicated-server run in this workstream (GameTests run on the dev dedicated server; the common code
   references no client class — the only client code is the handbook gate in `client/screen`). Left for 7J.
 - No Sodium/Iris/shader run of the armour; no multiplayer join (armour seen by another player).
-- Tooltips and the PDA chapters were not screenshotted (the text is checked by `check_lang.py`: 0 missing keys).
+- Only one tooltip (an armour piece) and no PDA chapter were screenshotted; all text is checked by `check_lang.py` (0 missing keys) and tooltip lines are capped at 80 characters by the generator.
 ## Stage 7C — planetary purposes (workstream 7C, checkpoint, not a release), 2026-12-05
 This sandbox: 4 cores, 15 GB shared with other workstreams, no GPU (Mesa llvmpipe under Xvfb), no sound. Every run below
 was real (dev dedicated server or dev client); nothing was simulated except where said.

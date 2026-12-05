@@ -157,4 +157,13 @@ farmland, berry bush), `client/screen/HandbookGates`. Data `tools/data/generate_
 Tests `src/gametest/java/com/starhaven/test/EquipmentGameTests.java`; screenshots `EquipmentShots`
 (`./gradlew runEquipmentShots`, marker `equipment-shots`).
 
-SCREENSHOTS
+### Screenshots (real dev client under Xvfb, `runEquipmentShots`, 2026-12-05, after the 7C merge)
+`docs/screenshots/spoilers/equipment/`: `eq_lineup_front/back` (all six families side by side on a player model),
+`eq_<family>_front/side/back` (each set on a player model, holding the family tool), `eq_held_3p_front_<family>` (the
+player wearing the set, third person), `eq_held_fp_*` (one tool per family in first person; all 14 were shot, six kept),
+`eq_inventory_icons` (every icon in the inventory, with an armour tooltip on two-line entries), `eq_smithing_seal` (a
+Smithing Table sealing a titanium helmet with the spacesuit helmet; the log confirms the result is sealed), and the
+contact sheet. Observations: the six sets read as different at a glance (light/teal, black with glowing seams,
+rust with hazard bands and a hard hat, teal porthole diver, pale crystal, green garden boots); the first long tooltip
+ran off the screen at GUI scale 2 and was split into two-line entries (checked again in the second run). Software
+rendering only (no GPU, no shaders).
