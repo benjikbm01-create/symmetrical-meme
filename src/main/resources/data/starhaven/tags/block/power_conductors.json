@@ -70,6 +70,13 @@
     "starhaven:horizon_array",
     "starhaven:fusion_reactor_part",
     "starhaven:wind_turbine_part",
-    "starhaven:orbital_collector"
+    "starhaven:orbital_collector",
+    "starhaven:crop_harvester",
+    "starhaven:excavator",
+    "starhaven:transfer_node",
+    "starhaven:sorting_hub",
+    "starhaven:storage_vault",
+    "starhaven:induction_furnace",
+    "starhaven:auto_fabricator"
   ]
 }

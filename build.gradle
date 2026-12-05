@@ -156,6 +156,30 @@ loom {
             runDir 'build/geologycheck'
             source sourceSets.gametest
         }
+        // Stage 7G: an automated farm, a quarry, a sorting line and an auto-smelter run on real terrain for N minutes
+        // (-PautomationMinutes, default 5), then their chunks unload and reload (fresh world in build/automationcheck,
+        // port 25761; see AutomationWorldCheck). Writes build/automationcheck/automation-report.txt.
+        automationCheck {
+            server()
+            name 'Automation check (fresh world in build/automationcheck)'
+            vmArg '-Dstarhaven.automationcheck=true'
+            vmArg "-Dstarhaven.automationcheck.minutes=${project.findProperty('automationMinutes') ?: '5'}"
+            vmArg '-Xmx1400m'
+            runDir 'build/automationcheck'
+            source sourceSets.gametest
+        }
+        // Stage 7G: real client screenshots of the automation machines working/idle and their screens at GUI 2 and 3
+        // (own run dir build/automationshots with an "automation-shots" marker and any Overworld save as saves/automation;
+        // see AutomationShots). Run under xvfb-run -a -s "-screen 0 1280x720x24".
+        automationShots {
+            client()
+            name 'Automation client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'automation', '--width', '1280', '--height', '720'
+            runDir 'build/automationshots'
+            source sourceSets.gametest
+        }
         // Stage 7C: real client screenshots of the new formations and orbits (marker geology-shots; a copy of
         // build/geologycheck/world in build/geologyshots/saves/geology, with geology-positions.txt beside the marker)
         geologyShots {

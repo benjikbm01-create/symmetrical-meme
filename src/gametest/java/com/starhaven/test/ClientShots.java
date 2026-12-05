@@ -80,6 +80,7 @@ public final class ClientShots implements ClientModInitializer {
         if (VehicleShots.active()) return;        // Stage 7A: vehicle seats and cameras (VehicleShots)
         if (EquipmentShots.active()) return;      // Stage 7D: equipment (EquipmentShots)
         if (WildlifeShots.active()) return;       // Stage 7F: wildlife, farming, the galley, the discovery log (WildlifeShots)
+        if (AutomationShots.active()) return;     // Stage 7G: automation (AutomationShots)
         if (InfraShots.active()) return;          // Stage 6I: the infrastructure plan runs on its own (InfraShots)
         if (DeepSpaceShots.active()) return;      // Stage 6H: the deep-space plan runs on its own (DeepSpaceShots)
         // Stage 6F: the Obsidian system has its own plan and step queue (ObsidianShots)
