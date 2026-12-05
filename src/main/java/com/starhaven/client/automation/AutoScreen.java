@@ -145,6 +145,12 @@ public abstract class AutoScreen extends UiMenuScreen<AutoMenu> {
             SlotGrid.inventory(slots(menu.playerStart(), menu.playerStart() + 36))), Spacer.fill());
     }
 
+    /** The player's inventory with its label above it (for narrow side-by-side layouts). */
+    protected UiNode inventoryStacked() {
+        return Flex.col(2, Text.of(Component.translatable(K + "inventory")).tone(Tone.DIM),
+            SlotGrid.inventory(slots(menu.playerStart(), menu.playerStart() + 36)));
+    }
+
     protected List<Slot> machineSlots(int from, int to) {
         return slots(from, to);
     }

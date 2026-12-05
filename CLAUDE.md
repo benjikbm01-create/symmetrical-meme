@@ -88,7 +88,8 @@ python3 tools/art/generate_automation_models.py                      # 7G shaped
 ./gradlew runAutomationCheck    # farm, quarry, sorting line, auto-smelter on real terrain for N min (-PautomationMinutes), then
                                 # chunk unload/reload with counts (fresh world, build/automationcheck, port 25761)
 xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots  # 7G screenshots + text check of the 7 screens (build/automationshots:
-                                # marker automation-shots, saves/automation = any Overworld save; -Dstarhaven.automationshot.only=shots|audit)
+                                # marker automation-shots, saves/automation = any Overworld save, options.txt with
+                                # onboardAccessibility:false; -Dstarhaven.automationshot.only=shots|audit; existing PNGs are kept)
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
 # ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
 python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags

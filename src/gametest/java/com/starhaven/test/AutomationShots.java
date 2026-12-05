@@ -85,9 +85,13 @@ public final class AutomationShots implements ClientModInitializer {
     private final Map<String, Integer> checks = new TreeMap<>();
     private final List<String> skipped = new ArrayList<>();
 
+    public static boolean active() {
+        return Boolean.getBoolean("starhaven.clientshot") && Files.exists(Path.of("automation-shots"));
+    }
+
     @Override
     public void onInitializeClient() {
-        if (!Boolean.getBoolean("starhaven.clientshot") || !Files.exists(Path.of("automation-shots"))) return;
+        if (!active()) return;
         TextAudit.enabled = true;
         plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
@@ -109,6 +113,10 @@ public final class AutomationShots implements ClientModInitializer {
         }
         mc.options.pauseOnLostFocus = false;
         if (mc.screen instanceof net.minecraft.client.gui.screens.PauseScreen) mc.setScreen(null);
+        if (target != null && mc.player != null && mc.player.getAbilities().mayfly) {
+            mc.player.getAbilities().flying = true;            // hover where the camera was put, never drift or fall
+            mc.player.setDeltaMovement(Vec3.ZERO);
+        }
         if (++total > 20 * 60 * 40) {
             Starhaven.LOG.error("{} giving up after 40 minutes", TAG);
             writeReport();
@@ -117,7 +125,7 @@ public final class AutomationShots implements ClientModInitializer {
         if (steps.isEmpty()) return;
         Step step = steps.peek();
         if (!step.ready().getAsBoolean()) {
-            if (++stuck > 600) {
+            if (inWorld() && ++stuck > 2400) {     // loading the world does not count; a busy server may lag
                 Starhaven.LOG.error("{} step never became ready; skipped", TAG);
                 steps.poll();
                 stuck = 0;
@@ -364,6 +372,9 @@ public final class AutomationShots implements ClientModInitializer {
         then(5, AutomationShots::inWorld, () -> onServer(p -> {
             Vec3 feet = c.eye().subtract(0, p.getEyeHeight(), 0);
             target = feet;
+            if (!p.isCreative()) p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
             p.teleportTo(p.serverLevel(), feet.x, feet.y, feet.z, c.yaw(), c.pitch());
         }));
         then(settle, AutomationShots::arrived, () -> {
@@ -415,6 +426,9 @@ public final class AutomationShots implements ClientModInitializer {
         try {
             List<TextAudit.Violation> v = new ArrayList<>(TextAudit.analyse(draws, boxes, image, scale,
                 mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+            if (mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs) {
+                v.addAll(slotLayout(cs, draws, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()));
+            }
             if (mc.screen instanceof UiMenuScreen<?> m) {
                 for (UiNode n : m.ui().nodes()) {
                     if (n.interactive() && (n.narration() == null || n.narration().getString().isBlank())) {
@@ -437,6 +451,47 @@ public final class AutomationShots implements ClientModInitializer {
         } finally {
             image.close();
         }
+    }
+
+    /** Every shown slot inside the window, on no other slot and under no text (a layout too tall or too narrow shows here). */
+    private static List<TextAudit.Violation> slotLayout(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> cs,
+                                                        List<TextAudit.Draw> draws, int gw, int gh) {
+        List<TextAudit.Violation> out = new ArrayList<>();
+        int lx, ty;
+        try {
+            var lf = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("leftPos");
+            var tf = net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.getDeclaredField("topPos");
+            lf.setAccessible(true);
+            tf.setAccessible(true);
+            lx = lf.getInt(cs);
+            ty = tf.getInt(cs);
+        } catch (ReflectiveOperationException e) {
+            return out;
+        }
+        List<int[]> seen = new ArrayList<>();
+        for (var s : cs.getMenu().slots) {
+            if (!s.isActive() || s.x < -500 || s.y < -500) continue;
+            int x = lx + s.x, y = ty + s.y;
+            if (x < 0 || y < 0 || x + 16 > gw || y + 16 > gh) {
+                out.add(new TextAudit.Violation("SLOT", "slot " + s.index, "outside the window at " + x + "," + y));
+                continue;
+            }
+            for (int[] r : seen) {
+                if (Math.abs(r[0] - x) < 16 && Math.abs(r[1] - y) < 16) {
+                    out.add(new TextAudit.Violation("SLOT", "slot " + s.index, "overlaps slot " + r[2] + " at " + x + "," + y));
+                    break;
+                }
+            }
+            for (TextAudit.Draw d : draws) {
+                boolean ownCount = d.x() >= x - 1 && d.x() + d.w() <= x + 18 && d.y() >= y - 1 && d.y() + d.h() <= y + 18;
+                if (!ownCount && d.x() < x + 16 && x < d.x() + d.w() && d.y() < y + 16 && y < d.y() + d.h()) {
+                    out.add(new TextAudit.Violation("SLOT", "slot " + s.index, "under the text \"" + d.text() + "\" at " + x + "," + y));
+                    break;
+                }
+            }
+            seen.add(new int[]{x, y, s.index});
+        }
+        return out;
     }
 
     private void writeReport() {
@@ -500,6 +555,7 @@ public final class AutomationShots implements ClientModInitializer {
         });
         then(30, AutomationShots::inWorld, () -> {
             mc().options.hideGui = true;
+            mc().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
             mc().options.fov().set(70);
         });
         if (!only.equals("audit")) {

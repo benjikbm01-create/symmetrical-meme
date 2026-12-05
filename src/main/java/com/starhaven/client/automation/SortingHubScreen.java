@@ -42,7 +42,6 @@ public class SortingHubScreen extends AutoScreen {
     @Override
     protected UiNode build(Ui ui) {
         boolean compact = height < 300;
-        boolean twoCols = width - 40 >= 400;
         UiNode title = title(onOff("start", "stop"));
         UiNode buffer = Flex.row(6, Text.of(Component.translatable(K + "hub.buffer")).tone(Tone.DIM).align(Flex.Align.CENTER),
             new SlotGrid(machineSlots(0, SortingHubBlockEntity.BUFFER), 9, 0).align(Flex.Align.CENTER),
@@ -52,6 +51,10 @@ public class SortingHubScreen extends AutoScreen {
         lw = Math.min(lw + 1, 46);
         int bw = 0;
         for (String m : MODES) bw = Math.max(bw, ui.font.width(Component.translatable(K + "hub.mode." + m)) + 18);
+        int cellW = 9 + 3 + lw + 3 + bw + 3 + 4 * 18;
+        boolean twoCols = width - 40 >= 2 * cellW + 30;
+        // too narrow for two columns and too short for six rows over the inventory: faces and inventory side by side
+        boolean sideBySide = compact && !twoCols;
         Flex faces = Flex.col(2);
         Flex row = null;
         for (Direction d : SortingHubBlockEntity.FACES) {
@@ -79,6 +82,10 @@ public class SortingHubScreen extends AutoScreen {
         }
         UiNode facesFrame = new Frame(Frame.Style.INSET, faces).pad(4, 3);
         UiNode power = powerRow(labelW(ui, "power"));
+        if (sideBySide) {
+            return new Frame(Frame.Style.PANEL, Flex.col(3, title, buffer,
+                Flex.row(8, facesFrame.grow(1), inventoryStacked().align(Flex.Align.START)), statusLine()));
+        }
         return new Frame(Frame.Style.PANEL, Flex.col(compact ? 3 : 5, title, buffer, facesFrame,
             compact ? statusLine() : Flex.col(3, power, statusLine()), new Seam(), inventory()));
     }

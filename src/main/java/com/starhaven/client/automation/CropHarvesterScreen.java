@@ -42,9 +42,11 @@ public class CropHarvesterScreen extends AutoScreen {
             Text.of(Component.translatable(K + "harvester.field")).tone(Tone.DIM).center(),
             new Paint(60, 52, this::paintField).says(() -> Component.translatable(K + "harvester.field_says", progress() + 1, total()))
                 .grow(1).max(9999, 90));
-        UiNode out = Flex.col(2,
-            Text.of(Component.translatable(K + "harvester.produce")).tone(Tone.DIM).center(),
-            new SlotGrid(machineSlots(0, CropHarvesterBlockEntity.SLOTS), 6, 0).align(Flex.Align.CENTER));
+        // short windows: the produce grid without its caption (the arrow from the field says what it is)
+        UiNode out = compact ? new SlotGrid(machineSlots(0, CropHarvesterBlockEntity.SLOTS), 6, 0)
+            : Flex.col(2,
+                Text.of(Component.translatable(K + "harvester.produce")).tone(Tone.DIM).center(),
+                new SlotGrid(machineSlots(0, CropHarvesterBlockEntity.SLOTS), 6, 0).align(Flex.Align.CENTER));
         UiNode process = new Frame(Frame.Style.GRID, Flex.row(6,
             field.grow(2).min(60, 0),
             new Paint(24, 10, (u, g, x, y, w, h, mx, my, pt) -> arrow(g, x, y, w, h, status().startsWith("working"), pt)).grow(1).min(14, 0),

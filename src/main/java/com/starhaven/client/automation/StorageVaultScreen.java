@@ -67,18 +67,20 @@ public class StorageVaultScreen extends AutoScreen {
         UiNode left = Flex.col(3, Flex.row(5, search.grow(1), count.align(Flex.Align.CENTER)), grid.grow(1).min(0, 36));
         UiNode filter = Flex.col(3,
             Text.of(Component.translatable(K + "vault.filter")).tone(Tone.DIM),
-            Flex.row(4, new SlotGrid(slots(menu.filterStart(), menu.playerStart()), wide ? 3 : 9, 0).align(Flex.Align.START),
+            Flex.row(4, new SlotGrid(slots(menu.filterStart(), menu.playerStart()), 3, 0).align(Flex.Align.START),
                 Flex.col(2,
                     new UiButton(() -> Component.translatable(deny() ? K + "filter.deny" : K + "filter.allow"), () -> button(2))
                         .kind(UiButton.Kind.LIGHT).id("mode").tooltip(() -> Component.translatable(K + "vault.filter_tip")),
                     new UiButton(() -> Component.translatable(K + "filter.clear"), () -> button(3)).kind(UiButton.Kind.LIGHT)
                         .icon("cross").id("clear"))),
-            Text.of(() -> Component.translatable(filterSet() ? K + "vault.filter_on" : K + "vault.filter_off")).wrap().tone(Tone.DIM));
+            wide ? Text.of(() -> Component.translatable(filterSet() ? K + "vault.filter_on" : K + "vault.filter_off")).wrap().tone(Tone.DIM)
+                : new com.starhaven.client.ui.Spacer(0));      // narrow: the mode button's tooltip says the same
         UiNode body;
         if (wide) {
             body = Flex.row(8, left.grow(1), Flex.col(4, new Frame(Frame.Style.INSET, filter).pad(4, 3), statusLine(), new Seam(), inventory()));
         } else {
-            body = Flex.col(4, left.grow(1), new Frame(Frame.Style.INSET, filter).pad(4, 3), statusLine(), new Seam(), inventory());
+            body = Flex.row(8, Flex.col(3, left.grow(1), statusLine()).grow(1),
+                Flex.col(4, new Frame(Frame.Style.INSET, filter).pad(4, 3), inventoryStacked()));
         }
         return new Frame(Frame.Style.PANEL, Flex.col(4, title, body.grow(1)));
     }

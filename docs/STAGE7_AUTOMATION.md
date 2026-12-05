@@ -4,7 +4,7 @@ Workstream **7G** (Stage 7 §60–67). ✅ = implemented and tested, 🛠 = plan
 renamed). Code: `com.starhaven.automation` (server), `com.starhaven.client.automation` (screens, area outline).
 Generators: `tools/data/generate_stage7_automation_data.py` (text, loot, tags, advancement, handbook chapter
 "Automation"), `tools/art/generate_automation_models.py` (shaped models in the 7B pilot style, collision boxes,
-`docs/art/contact_sheet_automation.png`). Tests: `AutomationGameTests` (16), `runAutomationCheck` (dedicated server),
+`docs/art/contact_sheet_automation.png`). Tests: `AutomationGameTests` (15), `runAutomationCheck` (dedicated server),
 `runAutomationShots` (real client, screenshots + text check). Results: `docs/TESTING.md`, "Stage 7G".
 
 ## The idea
@@ -89,7 +89,10 @@ Filters hold **ghost items** (clicking a filter slot with an item lists its kind
 All seven screens are `UiMenuScreen`s built with `client/ui` (title strip with status chip, process picture, gauges,
 status sentence, inventory), branch on the space they get (compact layouts below 300 GUI px), and pass the text check
 (`TextAudit`: overflow, clipping, overlap, contrast, size, narration) at 854×480 … 2560×1440, GUI 1–4, English and
-the +40 % pseudo-locale (`runAutomationShots`, numbers in TESTING.md). New framework-style widgets in this package:
+the +40 % pseudo-locale, plus a slot-layout check added for 7G (every shown slot inside the window, on no other slot
+and under no text) — `runAutomationShots`, 208 combinations, 0 violations (TESTING.md). The first runs found and fixed
+an inventory below the window (Sorting Hub, Transfer Node at 427 × 240), the vault grid drawn over its filter, the
+harvester's output grid over the power bar and two texts outside their dark frames. New framework-style widgets in this package:
 `SearchField` (a one-line search box whose text goes through the framework's fitted text) and `ScrollSlots` (a slot
 grid that shows only the matching slots and scrolls by whole rows; hidden slots are moved out of reach every frame).
 

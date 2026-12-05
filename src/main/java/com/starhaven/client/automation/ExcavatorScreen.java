@@ -48,8 +48,10 @@ public class ExcavatorScreen extends AutoScreen {
         Flex stats = Flex.col(1,
             Text.of(() -> Component.translatable(K + "excavator.area", size(), size())).tone(Tone.ACCENT),
             Text.of(() -> Component.translatable(K + "excavator.layer", layer(), Math.max(0, topY() - layer()))),
-            Text.of(() -> Component.translatable(K + "excavator.mined", n(menu.more(2)))).tone(Tone.GOOD),
-            Text.of(() -> Component.translatable(K + "excavator.left", n(menu.more(3)), n(menu.more(4)), n(menu.more(5)))).wrap().tone(Tone.DIM));
+            Text.of(() -> Component.translatable(K + "excavator.mined", n(menu.more(2)))).tone(Tone.GOOD));
+        // what the rules left standing, on the panel under the picture (it never fits beside the pit in a short window)
+        UiNode left = Text.of(() -> Component.translatable(K + "excavator.left", n(menu.more(3)), n(menu.more(4)), n(menu.more(5))))
+            .lines(2).tone(Tone.DIM);
         UiNode process = new Frame(Frame.Style.GRID, Flex.row(6, pit, stats.grow(3).align(Flex.Align.CENTER))).pad(6, 4).grow(1).min(0, 50);
         Flex buttons = Flex.col(3,
             new UiButton(() -> Component.translatable(K + "excavator.size", size(), size()), () -> button(2))
@@ -64,11 +66,11 @@ public class ExcavatorScreen extends AutoScreen {
         UiNode body;
         if (compact) {
             body = Flex.col(3, title, Flex.row(5, process.grow(1), buttons.align(Flex.Align.CENTER)).grow(1),
-                Flex.row(8, out.align(Flex.Align.END), Flex.col(2, power, statusLine()).grow(1).align(Flex.Align.CENTER)),
+                Flex.row(8, out.align(Flex.Align.END), Flex.col(2, left, power, statusLine()).grow(1).align(Flex.Align.CENTER)),
                 new Seam(), inventory());
         } else {
             body = Flex.col(5, title, Flex.row(5, process.grow(1), buttons.align(Flex.Align.CENTER)).grow(1),
-                Flex.row(0, Spacer.fill(), out, Spacer.fill()), power, statusLine(), new Seam(), inventory());
+                Flex.row(0, Spacer.fill(), out, Spacer.fill()), left, power, statusLine(), new Seam(), inventory());
         }
         return new Frame(Frame.Style.PANEL, body);
     }

@@ -103,24 +103,27 @@ public class AutoFabricatorScreen extends AutoScreen {
             card = Flex.col(3,
                 Flex.row(5, new ItemIcon(() -> new ItemStack(r.result())).align(Flex.Align.CENTER),
                     Text.of(name).tone(Tone.ACCENT).lines(2).grow(1).align(Flex.Align.CENTER)),
-                parts.grow(1).min(0, 18),
-                Parts.gaugeRow("clock", UiColors.TEAL, Component.translatable(K + "fab.progress"), labelW(ui, "fab.progress"),
-                    new Bar(() -> total() <= 0 ? 0 : progress() / (double) total(), () -> UiColors.TEAL)
-                        .says(() -> Component.translatable(K + "ticks", progress(), total())),
-                    () -> Component.translatable(K + "fab.made", n(menu.more(1))), "999,999"));
+                parts.grow(1).min(0, 18));
         }
+        // the run's progress sits on the panel, full width, beside the power row (it never fits a narrow card)
+        int lw = Math.max(labelW(ui, "fab.progress"), labelW(ui, "power"));
+        UiNode progressRow = Parts.gaugeRow("clock", UiColors.TEAL, Component.translatable(K + "fab.progress"), lw,
+            new Bar(() -> total() <= 0 ? 0 : progress() / (double) total(), () -> UiColors.TEAL)
+                .says(() -> Component.translatable(K + "ticks", progress(), total())),
+            () -> Component.translatable(K + "fab.made", n(menu.more(1))), "999,999");
         UiNode cardFrame = new Frame(Frame.Style.DISPLAY, card).pad(5, 4).grow(1);
         UiNode slots = Flex.col(2,
             Text.of(Component.translatable(K + "fab.ingredients")).tone(Tone.DIM),
             new SlotGrid(machineSlots(0, AutoFabricatorBlockEntity.INPUTS), 9, 0),
             Text.of(Component.translatable(K + "output")).tone(Tone.DIM),
             new SlotGrid(machineSlots(AutoFabricatorBlockEntity.INPUTS, AutoFabricatorBlockEntity.INPUTS + AutoFabricatorBlockEntity.OUTPUTS), 9, 0));
-        UiNode power = powerRow(labelW(ui, "power"));
+        UiNode power = powerRow(lw);
         if (compact) {
             return Flex.col(3, Flex.row(6, cardFrame, slots.align(Flex.Align.START)).grow(1),
-                Flex.row(8, Flex.col(2, power, statusLine()).grow(1), inventory()));
+                Flex.row(8, Flex.col(2, progressRow, power, statusLine()).grow(1), inventory()));
         }
-        return Flex.col(4, Flex.row(6, cardFrame, slots.align(Flex.Align.START)).grow(1), power, statusLine(), new Seam(), inventory());
+        return Flex.col(4, Flex.row(6, cardFrame, slots.align(Flex.Align.START)).grow(1), progressRow, power, statusLine(), new Seam(),
+            inventory());
     }
 
     private int have(FabricatorRecipe r, FabricatorRecipe.Part p) {
@@ -155,7 +158,9 @@ public class AutoFabricatorScreen extends AutoScreen {
         UiNode left = new Frame(Frame.Style.DISPLAY, Flex.col(3, search, list.grow(1))).pad(4, 3).grow(1);
         UiNode detail = new Frame(Frame.Style.DISPLAY, Flex.col(4,
             Text.of(() -> highlighted == null ? Component.translatable(K + "fab.pick") : highlighted.result().getDescription()).tone(Tone.ACCENT).lines(2),
-            Text.of(() -> highlighted == null ? Component.translatable(K + "fab.pick_hint") : highlighted.description()).wrap().lines(5).grow(1),
+            Text.of(() -> highlighted == null ? Component.translatable(K + "fab.pick_hint") : highlighted.description()).wrap().lines(5),
+            Text.of(() -> highlighted == null ? Component.empty() : Component.translatable(K + "fab.needs", needs(highlighted))).wrap().lines(4)
+                .grow(1),
             Text.of(Component.translatable(K + "fab.only_unlocked")).wrap().tone(Tone.DIM),
             Flex.row(4,
                 new UiButton(() -> Component.translatable(K + "fab.make"), () -> make(highlighted)).icon("check")
@@ -163,6 +168,17 @@ public class AutoFabricatorScreen extends AutoScreen {
                 new UiButton(() -> Component.translatable(K + "fab.clear"), () -> { button(1); highlighted = null; })
                     .kind(UiButton.Kind.LIGHT).icon("cross").id("clear")))).pad(5, 4).grow(1);
         return Flex.row(6, left, detail);
+    }
+
+    /** "2 × Copper Ingot, 2 × Redstone Dust": what one run takes. */
+    private static Component needs(FabricatorRecipe r) {
+        net.minecraft.network.chat.MutableComponent all = Component.empty();
+        for (int i = 0; i < r.parts().size(); i++) {
+            FabricatorRecipe.Part p = r.parts().get(i);
+            if (i > 0) all.append(", ");
+            all.append(Component.translatable(K + "fab.count_name", p.count(), p.name()));
+        }
+        return all;
     }
 
     private void make(@Nullable FabricatorRecipe r) {
