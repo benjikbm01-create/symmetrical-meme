@@ -175,14 +175,16 @@ the guardians: `docs/screenshots/spoilers/ruins/ancient_preview_*.png`; in-game 
 ### Where the ruins are (structure sets, chunks spacing/separation; `tools/data/generate_stage7_ruins.py`)
 | tier | worlds | spacing |
 |---|---|---|
-| small (shrine, watchtower, half-buried dome, monolith ring, broken engine) | Moon, Mars, Mercury, Venus, Europa, Titan, Enceladus, Viridia, Aetheris, Vulkar, Zephyria, Aurora, Pelagia, Ferrus, Tempest, Infernum, Noctis, Glacius, Umbra | 9/3 (Moon, Mars 8/3; Aetheris 7/2; Enceladus, Infernum 11/4; Pelagia 12/4) |
-| orbital fragment (a quarter-arc of a vast broken ring with a pod) | lunar, Mars, Jupiter, Saturn, Halcyon, Elysian, Obsidian, Nyx orbit | 12/4, never within 96 + 12 blocks of the station line |
-| complex / research facility (buried; pavilion + stair + hall + 2 wings + puzzle room + sealed vault) | Moon, Mars, Mercury, Titan, Viridia, Aurora, Ferrus, Glacius | 22/7 |
-| sunken temple (sea floor ≥ 16 deep) | Neridia, Pelagia | 20/6 |
-| vault (two puzzle rooms in a row, pit crossing, hidden closet) | Moon, Vulkar, Tempest, Noctis, Umbra | 32/10 |
-| great site | **Bastion** (Mars), **Hollow Temple** (Viridia), **Orrery Citadel** (Jupiter orbit) | 40/12 (citadel 24/8) |
+| small (shrine, watchtower, half-buried dome, monolith ring, broken engine) | Moon, Mars, Mercury, Venus, Europa, Titan, Enceladus, Viridia, Aetheris, Vulkar, Zephyria, Aurora, Ferrus, Tempest, Infernum, Noctis, Glacius, Umbra | 20/6 (Moon, Mars 18/6; Aetheris 16/5; Enceladus, Infernum 24/8) |
+| orbital fragment (a quarter-arc of a vast broken ring with a pod) | lunar, Mars, Jupiter, Saturn, Halcyon, Elysian, Obsidian, Nyx orbit | 32/10, never within 96 + 12 blocks of the station line |
+| complex / research facility (buried; pavilion + stair + hall + 2 wings + puzzle room + sealed vault) | Moon, Mars, Mercury, Titan, Viridia, Aurora, Ferrus, Glacius | 44/14 |
+| sunken temple (sea floor ≥ 16 deep) | Neridia, Pelagia | 28/9 |
+| vault (two puzzle rooms in a row, pit crossing, hidden closet) | Moon, Vulkar, Tempest, Noctis, Umbra | 64/20 |
+| great site | **Bastion** (Mars), **Hollow Temple** (Viridia), **Orrery Citadel** (Jupiter orbit) | 144/48 (citadel 96/32) |
 
-A ruin keeps clear (by placement arithmetic) of its world's larger ruins: small 3 chunks, complex/sunken 5, vault 6.
+A ruin keeps clear (by placement arithmetic) of its world's larger ruins: orbital 4 chunks, sunken 6, small 7, complex 9,
+vault 10. Pelagia has no small ruins (only sunken temples). Spacings were tuned on the first census (9/3 gave 30–45
+small ruins per km², which was spam).
 
 ### Secrets of the small ruins
 - **Shrine** and **monolith ring**: a cracked tile beside the altar (shrine) or at the centre of the glyph floor

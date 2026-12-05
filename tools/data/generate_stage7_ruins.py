@@ -72,9 +72,9 @@ ORBITS = ['lunar_orbit', 'mars_orbit', 'jupiter_orbit', 'saturn_orbit', 'halcyon
 GREAT = {'bastion': 'mars', 'hollow_temple': 'viridia', 'citadel': 'jupiter_orbit'}
 # spacing, separation (chunks) per tier; a few worlds tuned (open plains see further: fewer; cluttered: a little more)
 # (tuned on the first runRuinsCheck census: 9/3 gave 30-45 small ruins per km², which is spam; these give ~5-9)
-SPACING = {'small': (20, 6), 'complex': (44, 14), 'vault': (64, 20), 'sunken': (28, 9), 'orbital': (32, 10), 'great': (112, 36)}
+SPACING = {'small': (20, 6), 'complex': (44, 14), 'vault': (64, 20), 'sunken': (28, 9), 'orbital': (32, 10), 'great': (144, 48)}
 SMALL_TUNED = {'moon': (18, 6), 'mars': (18, 6), 'enceladus': (24, 8), 'aetheris': (16, 5), 'infernum': (24, 8)}
-GREAT_SPACING = {'citadel': (80, 26)}
+GREAT_SPACING = {'citadel': (96, 32)}
 
 # what the world itself adds to its ruins' loot: (item, min, max)
 WORLD_LOOT = {

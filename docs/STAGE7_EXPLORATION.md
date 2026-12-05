@@ -31,9 +31,8 @@ the ruins tell their story through architecture alone.
   dark.
 - **Challenges**: puzzles, damaged machinery to bring back to life, locked chambers, mechanical guardians, traps,
   platforming, hazards, and traversal in low gravity and under water.
-- **Three great guardians** — two ancient machines and one living creature — each in its own great site, each with its
-  own arena, readable telegraphed attacks with counterplay, and a unique reward. None is mandatory; there is no final
-  boss.
+- **Three great guardians**, each in its own great site, each with its own arena, readable telegraphed attacks with
+  counterplay, and a unique reward. None is mandatory; there is no final boss.
 
 ## The ancient building set ✅ (ids are a contract)
 Mined from ruins, the stone is building material like any other (every piece drops itself); everything else is crafted

@@ -48,6 +48,9 @@ public final class GreatSites {
 
     // ================================================================== the first: a fortress under the red dust
 
+    /** how high the Bastion's gate cut clears: above the highest ground its footprint allows (max slope 7) */
+    private static final int CUT = 11;
+
     static void bastion(Build b) {
         var p = b.p;
         // the ring of leaning fins round a sunken gate: what a traveller sees from afar
@@ -104,11 +107,12 @@ public final class GreatSites {
             for (int z = -4; z <= 4; z++) {
                 if (Math.abs(x) <= 3 && z >= -1 || Math.abs(x) == 4 && (z == -2 || z == -1)) continue;
                 p.set(x, -1, z, Math.abs(x) == 4 || z == -4 ? b.stone : b.tiles);
-                for (int y = 0; y <= 6; y++) p.air(x, y, z);
+                // cleared above the highest ground the footprint allows (max slope 7), never through the lintel
+                for (int y = 0; y <= CUT; y++) if (!(z == -2 && y >= 9)) p.air(x, y, z);
             }
         for (int k = 0; k <= 6; k++)
             for (int x = -2; x <= 2; x++)
-                for (int y = Math.max(0, -k); y <= 6; y++) p.air(x, y, -1 + k);
+                for (int y = Math.max(0, -k); y <= CUT; y++) p.air(x, y, -1 + k);
         b.foundations(-4, -1, -4, 4, 4);
         // the gate room: a warded sequence puzzle; its seal opens on the long hall
         Complexes.Clues none = new Complexes.Clues();
