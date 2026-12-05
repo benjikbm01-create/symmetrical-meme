@@ -4,8 +4,10 @@
 This sandbox: 4 cores, 15 GB shared with other workstreams, no GPU (Mesa llvmpipe under Xvfb), no sound. Every run below
 was real (dev dedicated server or dev client); nothing was simulated except where said.
 
-### GameTests — `./gradlew build runGametest --max-workers=2`: **203/203 passed** (before the merge of the base branch;
-after the merge: see the end of this section)
+### GameTests — `./gradlew build runGametest --max-workers=2`: **203/203 passed** on the 7C branch; **211/211 passed**
+after merging `claude/bold-maxwell-qebtye` (cfb32c3: 7B machine models and GUI pilot), build successful;
+`check_ids.py` against `starhaven-0.6.0-stage6.jar`: every id shipped before is still registered; progression audit
+487 items, 479 survival items, **0 unobtainable**, 947 rules (272 world blocks, 46 loot tables, 226 blueprints)
 New `PlanetaryGameTests` (6): the Orbital Collector in a stand-in Mars orbit (wrong place → no power → `working_carbon`,
 **one coal after exactly 1,200 ticks**); every orbit has its own catch, ≥ 1 min per item, none on a surface; every
 `GeologyTable` feature is registered and present in every listed biome at its step, and **no orbit biome carries an ore
