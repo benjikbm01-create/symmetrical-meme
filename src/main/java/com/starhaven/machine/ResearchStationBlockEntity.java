@@ -90,6 +90,7 @@ public class ResearchStationBlockEntity extends PoweredBlockEntity implements Wo
             grid.draw(POWER_PER_TICK);
             status = Status.WORKING;
             if (progress % 40 == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.25f, 1.2f);
+            progress += com.starhaven.construction.StationServices.researchBonus(level, pos);   // Stage 7H: a research room
             if (++progress >= TICKS) {
                 progress = 0;
                 items.get(0).shrink(r.samples);

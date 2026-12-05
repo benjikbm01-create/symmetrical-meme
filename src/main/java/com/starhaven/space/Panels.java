@@ -117,6 +117,7 @@ public final class Panels {
             case CREW -> crew(player);
             case com.starhaven.odyssey.OdysseyPanels.KIND -> com.starhaven.odyssey.OdysseyPanels.build(player, ref);
             case com.starhaven.infra.InfraPanels.KIND -> com.starhaven.infra.InfraPanels.build(player, ref);   // Stage 6I
+            case com.starhaven.construction.HabitatPanels.KIND -> com.starhaven.construction.HabitatPanels.build(player, ref);   // Stage 7H
             default -> null;
         };
     }
@@ -412,6 +413,10 @@ public final class Panels {
         }
         if (kind.equals(com.starhaven.infra.InfraPanels.KIND)) {   // Stage 6I: fusion reactor, hub, project consoles
             com.starhaven.infra.InfraPanels.act(player, ref, action, arg);
+            return;
+        }
+        if (kind.equals(com.starhaven.construction.HabitatPanels.KIND)) {   // Stage 7H: the Habitat Overview
+            com.starhaven.construction.HabitatPanels.act(player, ref, action, arg);
             return;
         }
         Component result = switch (kind) {

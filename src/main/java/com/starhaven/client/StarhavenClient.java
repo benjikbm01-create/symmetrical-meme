@@ -124,6 +124,7 @@ public final class StarhavenClient implements ClientModInitializer {
             com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
             StarhavenHud.render(g, delta);
             com.starhaven.client.stage3.Stage3Hud.render(g, delta);
+            com.starhaven.client.habitat.HabitatClient.hud(g, delta);   // Stage 7H: environmental event banner
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 
@@ -138,6 +139,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.deepspace.DeepSpaceClient.init();   // Stage 6H: deep space
         com.starhaven.client.planetary.PlanetaryClient.init();   // Stage 7C: planetary purposes
+        com.starhaven.client.habitat.HabitatClient.init();   // Stage 7H: habitats, stations, events
         com.starhaven.client.automation.AutomationClient.init();   // Stage 7G: industry and automation
         com.starhaven.client.audio.StarhavenAudio.init();
         com.starhaven.client.machine.MachineModelsClient.init();   // Stage 7: shaped machine models and their moving parts
@@ -205,6 +207,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
                 case com.starhaven.odyssey.OdysseyPanels.KIND -> new com.starhaven.client.odyssey.OdysseyScreen(p.data());
                 case com.starhaven.infra.InfraPanels.KIND -> new com.starhaven.client.infra.InfraScreen(p.data());   // Stage 6I
+                case com.starhaven.construction.HabitatPanels.KIND -> new com.starhaven.client.habitat.HabitatScreen(p.data());   // Stage 7H
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

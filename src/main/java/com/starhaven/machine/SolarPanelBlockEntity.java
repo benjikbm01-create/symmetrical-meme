@@ -36,7 +36,8 @@ public class SolarPanelBlockEntity extends PoweredBlockEntity {
         if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
             boolean sun = Planets.sunlit(level) && level.canSeeSky(pos.above());
             // Mars: 65 % of Earth's sunlight, and a dust storm takes up to four fifths of what is left.
-            output = sun ? (long) (EARTH_OUTPUT * multiplier * Planets.sunlight(level) / 100.0 * com.starhaven.mars.MarsWeather.solarFactor(level)) : 0;
+            output = sun ? (long) (EARTH_OUTPUT * multiplier * Planets.sunlight(level) / 100.0 * com.starhaven.mars.MarsWeather.solarFactor(level)
+                * com.starhaven.environment.EnvironmentEvents.solarFactor(level)) : 0;   // 7H: a solar flare trips the arrays
         }
     }
 

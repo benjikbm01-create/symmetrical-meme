@@ -66,7 +66,7 @@ public final class ModuleLayout {
             case OBSERVATION -> (x == 1 || x == 7) && (z == 1 || z == 7);
             // grow lamps hang where the glass roof's bars cross (they used to sit in the walls)
             case GREENHOUSE -> (x == 2 || x == 6) && (z == 2 || z == 6);
-            case FOUNDATION -> false;
+            case FOUNDATION, SEALED_ROOM -> false;
         };
     }
 
@@ -86,7 +86,7 @@ public final class ModuleLayout {
             case GLASS_CORRIDOR -> x == 0 || x == type.width - 1;
             case CORNER, T_JUNCTION, CROSS_JUNCTION -> y == 2;
             case VERTICAL_CONNECTOR -> y == 5 && (x == 0 || x == type.width - 1);
-            case AIRLOCK, FOUNDATION -> false;
+            case AIRLOCK, FOUNDATION, SEALED_ROOM -> false;
             case OBSERVATION, GREENHOUSE -> y >= 1 && y <= 4;
         };
     }

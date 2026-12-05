@@ -64,7 +64,7 @@ public final class HabitatLookGameTests implements FabricGameTest {
         ServerLevel level = h.getLevel();
         BlockPos base = h.absolutePos(new BlockPos(0, 0, 0)).offset(0, 60, 0);
         int i = 0;
-        for (ModuleType type : ModuleType.values()) {
+        for (ModuleType type : ModuleType.buildables()) {
             if (type == ModuleType.FOUNDATION) continue;
             BlockPos min = base.offset((i % 4) * 18, 0, (i / 4) * 18);
             pad(level, min, -1, -1, 15, 15);

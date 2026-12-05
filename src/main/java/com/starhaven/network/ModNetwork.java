@@ -354,6 +354,7 @@ public final class ModNetwork {
     public static void syncHabitats(ServerPlayer player) {
         List<ModuleData> list = new ArrayList<>();
         for (HabitatModule m : HabitatManager.get((ServerLevel) player.level()).modules()) {
+            if (m.room() != null) continue;   // Stage 7H: hand-built rooms have no prefab shape to preview against
             List<Integer> links = new ArrayList<>();
             for (int l : m.links()) links.add(l);
             list.add(new ModuleData(m.id, m.type.id(), m.rotation, m.min, links));

@@ -182,6 +182,7 @@ public class AutoFabricatorBlockEntity extends AutoMachine {
             } else {
                 grid.draw(POWER);
                 setStatus("working");
+                progress += com.starhaven.construction.StationServices.fabricatorBonus(level, pos);   // Stage 7H: a workshop room
                 if (++progress >= CRAFT_TICKS) {
                     progress = 0;
                     if (takeParts(level, pos, state, r)) {

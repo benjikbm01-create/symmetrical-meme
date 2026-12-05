@@ -390,6 +390,8 @@ public final class SurvivalTicker {
         } else if (dose > 0) {
             next = Math.max(0, dose - 3);
         }
+        int flare = com.starhaven.environment.EnvironmentEvents.flareDose(player, air);   // Stage 7H: a solar flare
+        if (flare > 0) next = Math.max(next, dose) + flare;
         if (next != dose) player.setAttached(ModAttachments.PLAYER, data.withRadiation(next));
         if (next >= RADIATION_SICK) {
             player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false, true));
