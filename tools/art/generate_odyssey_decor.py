@@ -670,9 +670,17 @@ def tx(name):
     return f'starhaven:block/{name}'
 
 
+# Stage 7H: the lit faces of the Odyssey's lights take a tint (the owner's lighting theme, OdysseyLook); white = as drawn
+TINTED = {'odyssey_ceiling_light': ('#u', '#d'), 'odyssey_light_strip': ('#l',)}
+
+
 def model(name, textures, elements=None, parent='minecraft:block/block'):
     m = {'parent': parent, 'textures': {k: tx(v) for k, v in textures.items()}}
     if elements is not None:
+        for e in elements:
+            for face in e['faces'].values():
+                if face['texture'] in TINTED.get(name, ()):
+                    face['tintindex'] = 0
         m['elements'] = elements
     MODELS[name] = m
     return name

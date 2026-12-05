@@ -25,7 +25,8 @@
             15,
             14
           ],
-          "texture": "#l"
+          "texture": "#l",
+          "tintindex": 0
         },
         "up": {
           "uv": [

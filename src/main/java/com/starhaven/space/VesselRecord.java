@@ -62,6 +62,8 @@ public final class VesselRecord {
     /** O₂ still to be split from the water unit already taken (not saved: at most one unit of water is lost). */
     public int waterLeft;
     public int condition = 100;
+    /** Stage 7H: the Odyssey's lighting themes, packed per zone ({@link com.starhaven.odyssey.OdysseyLook}); 0 = as built. */
+    public int look;
     public final SimpleContainer upgrades;
     /** UUID of the shell entity that currently represents the vessel; any other shell is stale and removes itself. */
     public UUID shell;
@@ -193,6 +195,7 @@ public final class VesselRecord {
         t.putInt("Water", water);
         com.starhaven.data.DataVersions.write(t);
         t.putInt("Condition", condition);
+        if (look != 0) t.putInt("Look", look);   // Stage 7H (absent in older records: as built)
         ListTag ups = new ListTag();
         for (int i = 0; i < upgrades.getContainerSize(); i++) {
             ItemStack s = upgrades.getItem(i);
@@ -305,6 +308,7 @@ public final class VesselRecord {
         v.fuel = t.getInt("Fuel");
         v.energy = t.getInt("Energy");
         v.condition = t.contains("Condition") ? t.getInt("Condition") : 100;
+        v.look = t.getInt("Look");
         for (Tag tag : t.getList("Upgrades", Tag.TAG_COMPOUND)) {
             CompoundTag item = (CompoundTag) tag;
             int slot = item.getByte("Slot") & 255;

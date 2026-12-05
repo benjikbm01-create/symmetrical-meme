@@ -6,7 +6,13 @@ import com.starhaven.construction.ConstructionBlocks;
 import com.starhaven.construction.ConstructionContent;
 import com.starhaven.construction.DisplayCaseBlock;
 import com.starhaven.environment.EnvironmentEvents;
+import com.starhaven.odyssey.OdysseyDecor;
+import com.starhaven.odyssey.OdysseyLook;
+import com.starhaven.world.Planets;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.DeltaTracker;
@@ -32,6 +38,8 @@ public final class HabitatClient {
     static String bannerKind = "";
     static int bannerPhase, bannerSeconds;
     static long bannerAt;
+    /** The Odyssey the player is aboard: its cell and look (-1 = not aboard an Odyssey); read by the chunk builders. */
+    static volatile int lookCell = Integer.MIN_VALUE, look;
 
     private HabitatClient() {}
 
@@ -49,6 +57,25 @@ public final class HabitatClient {
             bannerAt = System.currentTimeMillis();
         }));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> bannerKind = "");
+        // Stage 7H §75: the Odyssey's light colours by zone (the owner's choice, synced with the vessel status)
+        ColorProviderRegistry.BLOCK.register((state, world, pos, tint) -> {
+            if (pos == null || lookCell == Integer.MIN_VALUE || Math.floorDiv(pos.getX(), 128) != lookCell) return 0xFFFFFF;
+            BlockPos l = com.starhaven.client.audio.AudioHooks.local(pos);
+            return OdysseyLook.tint(look, l.getX(), l.getY(), l.getZ());
+        }, OdysseyDecor.CEILING_LIGHT, OdysseyDecor.LIGHT_STRIP);
+        ClientTickEvents.END_CLIENT_TICK.register(HabitatClient::watchLook);
+    }
+
+    /** Re-lights the chunks when the look of the Odyssey the player is aboard changes (or they board or leave one). */
+    private static void watchLook(Minecraft mc) {
+        var v = com.starhaven.client.ClientState.vessel;
+        boolean aboard = v != null && "odyssey".equals(v.getString("class")) && mc.level != null && Planets.isInterior(mc.level);
+        int cell = aboard ? v.getInt("cell") : Integer.MIN_VALUE, l = aboard ? v.getInt("look") : 0;
+        if (cell == lookCell && l == look) return;
+        boolean visible = l != 0 || look != 0;
+        lookCell = cell;
+        look = l;
+        if (visible && mc.levelRenderer != null) mc.levelRenderer.allChanged();
     }
 
     /** The event banner, under the Mars storm banner's place. */

@@ -1,0 +1,136 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "axis": "x"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_pane_x"
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "up": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_x_up"
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "down": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_x_down"
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "north": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_x_north"
+   }
+  },
+  {
+   "when": {
+    "axis": "x",
+    "south": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_x_south"
+   }
+  },
+  {
+   "when": {
+    "axis": "y"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_pane_y"
+   }
+  },
+  {
+   "when": {
+    "axis": "y",
+    "north": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_y_north"
+   }
+  },
+  {
+   "when": {
+    "axis": "y",
+    "south": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_y_south"
+   }
+  },
+  {
+   "when": {
+    "axis": "y",
+    "west": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_y_west"
+   }
+  },
+  {
+   "when": {
+    "axis": "y",
+    "east": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_y_east"
+   }
+  },
+  {
+   "when": {
+    "axis": "z"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_pane_z"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "up": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_z_up"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "down": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_z_down"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "west": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_z_west"
+   }
+  },
+  {
+   "when": {
+    "axis": "z",
+    "east": "true"
+   },
+   "apply": {
+    "model": "starhaven:block/pressure_window_frame_z_east"
+   }
+  }
+ ]
+}

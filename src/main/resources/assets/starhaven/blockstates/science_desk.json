@@ -1,0 +1,39 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/science_desk/body"
+   },
+   "when": {
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/science_desk/body",
+    "y": 90
+   },
+   "when": {
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/science_desk/body",
+    "y": 180
+   },
+   "when": {
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/science_desk/body",
+    "y": 270
+   },
+   "when": {
+    "facing": "west"
+   }
+  }
+ ]
+}
