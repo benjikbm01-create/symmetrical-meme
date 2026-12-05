@@ -36,7 +36,9 @@ public final class Hints {
         "fusion_reactor", "transport_hub", "hub_mooring", "science_project",
         // Stage 6H: deep space
         "deep_space_survey", "arrive_derelict_field", "arrive_abandoned_station", "arrive_elysian_derelict", "arrive_ember_nebula",
-        "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone");
+        "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone",
+        // Stage 7E: ancient ruins
+        "ancient_ruin", "ancient_ward", "ancient_guardian");
 
     private Hints() {}
 

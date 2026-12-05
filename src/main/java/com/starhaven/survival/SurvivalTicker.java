@@ -121,7 +121,7 @@ public final class SurvivalTicker {
         boolean orbit = Planets.isOrbit(player.level());
         boolean ours = player.getTags().contains(EVA_TAG);
         boolean survival = !player.isCreative() && !player.isSpectator();
-        boolean eva = orbit && survival && !insideModule(player) && !player.isPassenger();
+        boolean eva = orbit && survival && !insideModule(player) && !player.isPassenger() && !inAncientField(player);
         var abilities = player.getAbilities();
         if (eva) {
             float speed = Suits.has(player, Suits.MANEUVERING_UNIT) ? 0.045f : 0.022f;
@@ -146,6 +146,11 @@ public final class SurvivalTicker {
             player.onUpdateAbilities();
             applyGravity(player); // gravity plating takes hold the moment you step inside
         }
+    }
+
+    /** Stage 7E: inside an ancient gravity field (an orbital ruin's halls) a player walks, at the field's gravity. */
+    private static boolean inAncientField(ServerPlayer player) {
+        return com.starhaven.ancient.ruin.Wards.gravityAt(player.serverLevel(), player.blockPosition()) >= 0;
     }
 
     private static boolean insideModule(ServerPlayer player) {
@@ -429,6 +434,9 @@ public final class SurvivalTicker {
         if (Planets.isOrbit(entity.level()) && entity.level() instanceof ServerLevel level
             && HabitatManager.get(level).interiorAt(entity.blockPosition()) != null) {
             g = 1.0;
+        } else if (Planets.isOrbit(entity.level()) && entity.level() instanceof ServerLevel level) {
+            float field = com.starhaven.ancient.ruin.Wards.gravityAt(level, entity.blockPosition());
+            if (field >= 0) g = field;     // Stage 7E: an ancient gravity field
         }
         AttributeInstance gravity = entity.getAttribute(Attributes.GRAVITY);
         AttributeInstance fall = entity.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER);
