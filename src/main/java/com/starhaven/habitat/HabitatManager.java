@@ -445,6 +445,11 @@ public final class HabitatManager extends SavedData {
         return tag;
     }
 
+    /** Reads a saved habitat store exactly as loading a world does (the tests' save/load round trips). */
+    public static HabitatManager fromTag(CompoundTag tag, HolderLookup.Provider registries) {
+        return load(tag, registries);
+    }
+
     private static HabitatManager load(CompoundTag tag, HolderLookup.Provider registries) {
         HabitatManager manager = new HabitatManager();
         manager.nextId = Math.max(1, tag.getInt("NextId"));
@@ -452,6 +457,10 @@ public final class HabitatManager extends SavedData {
         int air = 0;
         for (Tag t : tag.getList("Modules", Tag.TAG_COMPOUND)) {
             HabitatModule m = HabitatModule.load((CompoundTag) t);
+            if (m.type == ModuleType.SEALED_ROOM && m.room == null) {   // Stage 7H: a room without its shape cannot be kept
+                Starhaven.LOG.warn("[habitat] hand-built room {} has no saved shape; its controller will measure it again", m.id);
+                continue;
+            }
             manager.modules.put(m.id, m);
             manager.nextId = Math.max(manager.nextId, m.id + 1);
             air += m.oxygen;

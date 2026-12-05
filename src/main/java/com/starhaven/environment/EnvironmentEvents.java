@@ -124,19 +124,33 @@ public final class EnvironmentEvents {
         return RULE == null || level.getServer().getGameRules().getBoolean(RULE);
     }
 
+    /**
+     * GameTests only: the test level, which then counts as a world with flares and meteors (the GameTest server has no
+     * Moon or orbit). Set and cleared within one test tick, so no other test ever sees an event. Null in play.
+     */
+    public static volatile ResourceKey<Level> testWorld;
+
     public static boolean flares(Level level) {
-        return FLARE_WORLDS.contains(level.dimension());
+        return FLARE_WORLDS.contains(level.dimension()) || level.dimension().equals(testWorld);
     }
 
     public static boolean meteors(Level level) {
-        return METEOR_WORLDS.contains(level.dimension());
+        return METEOR_WORLDS.contains(level.dimension()) || level.dimension().equals(testWorld);
     }
 
     /** Called once a second for every loaded world. */
     static void tick(ServerLevel level) {
+        step(level, !level.players().isEmpty());
+    }
+
+    /**
+     * One second of a world's event clock. {@code present}: someone is in this world (the tick passes whether the world
+     * has players; the tests pass it directly). Without anyone present nothing happens and nothing advances.
+     */
+    public static void step(ServerLevel level, boolean present) {
         if (!flares(level) && !meteors(level)) return;
         EnvironmentState state = EnvironmentState.get(level);
-        if (level.players().isEmpty()) return;               // nobody here: nothing happens, nothing advances
+        if (!present) return;                                // nobody here: nothing happens, nothing advances
         if (state.phase == Phase.NONE && !enabled(level)) return;
         state.clock++;
         state.setDirty();
@@ -292,13 +306,14 @@ public final class EnvironmentEvents {
     /** Under the open sky (no block at all overhead) and not in a vehicle: where meteors can reach you. */
     public static boolean exposedToSky(ServerPlayer player) {
         if (player.getVehicle() != null || player.isSpectator()) return false;
-        return player.level().canSeeSky(BlockPos.containing(player.getEyePosition()).above());
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        return player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, eye.getX(), eye.getZ()) <= eye.getY();
     }
 
     private static void meteors(ServerLevel level, EnvironmentState state) {
         for (ServerPlayer p : level.players()) {
             if (!exposedToSky(p) || level.random.nextInt(3) != 0) continue;
-            double angle = level.random.nextDouble() * Math.PI * 2, dist = 4 + level.random.nextDouble() * 10;
+            double angle = level.random.nextDouble() * Math.PI * 2, dist = 2 + level.random.nextDouble() * 12;   // now and then close enough to hurt (2.5 blocks)
             int x = Mth.floor(p.getX() + Math.cos(angle) * dist), z = Mth.floor(p.getZ() + Math.sin(angle) * dist);
             impact(level, x, z, state);
         }

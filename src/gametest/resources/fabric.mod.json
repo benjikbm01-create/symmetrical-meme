@@ -37,7 +37,8 @@
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
       "com.starhaven.test.WildlifeGameTests",
-      "com.starhaven.test.AutomationGameTests"
+      "com.starhaven.test.AutomationGameTests",
+      "com.starhaven.test.HabitatGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -51,7 +52,8 @@
       "com.starhaven.test.LandRepro",
       "com.starhaven.test.DeepSpaceWorldCheck",
       "com.starhaven.test.GeologyWorldCheck",
-      "com.starhaven.test.AutomationWorldCheck"
+      "com.starhaven.test.AutomationWorldCheck",
+      "com.starhaven.test.HabitatWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
