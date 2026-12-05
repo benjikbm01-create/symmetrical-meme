@@ -1,5 +1,22 @@
 # Testing
 
+## Stage 7A-render — Distant Horizons and Complementary Shaders, 2026-12-04/05
+Sandbox without GPU (Xvfb + Mesa llvmpipe), production clients, Fabric API 0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1,
+Distant Horizons 3.3.3, Complementary Reimagined/Unbound r5.10.1 (Modrinth). Details: `SHADERS.md` → *Distant Horizons*,
+`COMPLEMENTARY.md` → *How it was tested*.
+| Check | Result |
+|---|---|
+| DH: ocean during journeys | **reproduced** in the transit lane (`vessel_interiors`, x/z −3,000,000) without a shader pack: a water plane at y −64 from DH's rough-surface generator (sea level −63 of a layerless superflat), stored in DH's database and back on every visit |
+| DH after the fix (`compat.dh`, soft dependency) | log `[dh] … void dimension, Distant Horizons generates empty LODs` for earth/lunar/mars orbit and vessel interiors; lane: no LODs (stale water hidden); fresh Earth-orbit area after 3.5 min of generation: no water; Jupiter orbit (noise void) had no water before either; no LODs of the previous dimension after a dimension change (frames 0.5–9 s after a teleport) |
+| DH with a shader pack | not re-run after the fix (the fix is independent of the pack; the 0.6.0 DH + Starhaven Shaders checks in `SHADERS.md` still apply) |
+| Complementary before/after, 14 scenes | before: Overworld clouds over the Moon, orbits, Mars, Erebus, Tempest, Titan and the lane; grey sky patches; black skies on worlds with air. After: none of these (`docs/screenshots/stage7_complementary/`) |
+| Recommended settings | Light Shaft Quality OFF removes the vacuum haze (Regular mode does not); Sun/Moon Style Reimagined removes Unbound's second sun (Overworld, Viridia, Moon) |
+| No shaders / Starhaven Shaders 0.6.0, old vs new JAR | unchanged (Moon, Earth orbit, Aurora, Viridia) |
+| Shader compile/link errors | 0 |
+| `./gradlew runGametest` | 190/190 before the merge of 7A-core/vehicles, **197/197** after |
+| `./gradlew runSelftest7h` (fresh world) | **ALL PASSED** (17 PASS lines) |
+| Not tested | real GPU, Windows/macOS, DH 3.4.0, DH + Complementary together after the fix, DH on a dedicated server after the fix, methane lakes up close with Complementary, a real shuttle journey with DH (the lane was reached by teleport to the same coordinates and dimension) |
+
 ## Stage 7A (workstream 7A-core, checkpoint, not a release) — breathing removed, mix, audit, balance, 2026-12-04
 Sandbox: 4 cores, 15 GB, no GPU, no sound device, shared with three other Stage 7 workstreams (load average 8–15 during
 the runs). Branch from `claude/bold-maxwell-qebtye` at aa8644a (0.7.0-stage7). Nothing here was played or heard by a person.

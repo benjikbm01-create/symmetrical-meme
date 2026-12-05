@@ -77,8 +77,14 @@ Iris keeps a pack's settings in `.minecraft/shaderpacks/<pack file name>.txt`. S
 3. Start the game; the pack's settings screen shows the values. *Reset* in that screen undoes them.
 
 ## Planet liquids
-Complementary treats blocks it does not know as generic: Titan's liquid methane and Starhaven's other liquids render
-as tinted translucent liquid with the pack's reflections, lava seas (vanilla lava) glow as usual. RESULT
+Complementary gives special looks (waves, reflections, glow) only to blocks listed in its own `block.properties`;
+anything else gets its generic lit material. Starhaven's lava seas (Venus, Vulkar, Infernum) are vanilla lava and glow
+as usual; Europa's, Pelagia's and the Halcyon worlds' seas are vanilla water with Complementary's water and underwater
+fog (seen under Europa's ice: `europa_ice_before_after.jpg`). Titan's liquid methane is a Starhaven block, not a
+vanilla fluid, so the pack shades it as a plain lit block: no waves or reflections, but correct colour and lighting.
+Making it reflective would need an entry in Complementary's `block.properties`, i.e. modifying the pack, which its
+licence does not allow us to distribute; it is left as is. Methane lakes were not inspected up close with the pack
+(Titan's haze hid them in the test views).
 
 ## Unsupported / known limitations 🛠
 - **Below-the-horizon sky** (the planet under you in orbit, Earth low over the Moon's horizon) is cut by the pack.
@@ -91,4 +97,23 @@ as tinted translucent liquid with the pack's reflections, lava seas (vanilla lav
   1.8.14-beta.1.
 
 ## How it was tested
-RESULT
+2026-12-04/05, Linux sandbox without GPU (Xvfb + Mesa llvmpipe, OpenGL 4.5), production client (`prodClientShaders`,
+and `prodClientDH` without the DH JAR for a 1.6 GB heap cap) with Fabric API 0.116.18, Sodium 0.8.13, Iris
+1.8.14-beta.1, on a copy of the `compat` world. Complementary Reimagined/Unbound r5.10.1 were downloaded from Modrinth
+into `build/compat-complementary/` (not committed). The views were driven by a throw-away world datapack that
+teleports the player and sets the time (no typed commands), screenshots taken from the X display.
+- **Before** (release 0.6.0 JAR, identical sky code to the 0.7.0 start) and **after** (this build), Reimagined
+  defaults, same positions and times: Earth orbit looking down/up, Moon with Earth, Mars morning, Overworld day /
+  sunset / night, Viridia sunrise, Aurora night, Erebus, under Europa's ice, Tempest, Titan, the transit lane
+  (`docs/screenshots/stage7_complementary/<scene>_before_after.jpg`; the "after" shots have the HUD hidden). Before:
+  Overworld clouds in every airless place, grey Overworld-sky patches over Earth's atmosphere, black or wrong-coloured
+  skies on worlds with air. After: no pack clouds outside the Overworld, Starhaven's planets, nebulae, black hole,
+  storm deck and methane haze visible, sky colour and daylight from the world's own sky.
+- **Settings:** light shafts default / Regular / OFF in orbit, on the Moon, in the lane and at Erebus
+  (`*_lightshafts_compare.jpg`): only OFF removes the vacuum haze. Unbound default vs recommended at an Overworld
+  sunset, on Viridia and on the Moon (`unbound_*_default_vs_recommended.jpg`): the default draws a second sun disc in
+  all three, *Sun/Moon Style: Reimagined* removes it. `recommended_settings_overview.jpg`: the final look.
+- **Unchanged without shaders and with Starhaven Shaders 0.6.0:** Moon, Earth orbit, Aurora (and Viridia) old JAR vs
+  new JAR (`noshaders_*_old_vs_new.jpg`, `starhavenshaders_*_old_vs_new.jpg`): same image apart from star twinkle.
+- Shader compile errors: none from Complementary or Starhaven Shaders in any run (Iris logs only Complementary's
+  known warnings about biome uniforms that do not exist in 1.21.1).

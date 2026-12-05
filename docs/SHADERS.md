@@ -1,4 +1,6 @@
 # Starhaven Shaders
+(Playing with **Complementary Shaders** instead? See `COMPLEMENTARY.md` for what Starhaven adapts automatically and the
+recommended settings.)
 
 An **optional** shader pack for [Iris](https://irisshaders.dev) made for Starhaven: stylized, warm lighting with a
 look per world (amber haze on Venus, dusty butterscotch on Mars, crisp black vacuum on the Moon, deep blue under
@@ -205,8 +207,8 @@ Player report: *"with distant horizons when travelling between planets you can s
   mod is present, any failure logged and ignored (the mod runs unchanged without DH — every GameTest and self-test runs
   without it).
   - every void dimension (superflat without layers, and the interiors dimension) gets a DH **world generator override
-    that returns empty, sunlit air** chunks: no rough water, and DH spends almost nothing there (18 chunks/s instead
-    of 3); real chunks still become LODs, so a big orbital station stays visible from afar;
+    that returns empty, sunlit air** chunks: no rough water, and DH spends almost nothing there (its F3 panel showed
+    18 generated chunks/s in Earth orbit after the fix, 3/s in the lane before); real chunks still become LODs, so a big orbital station stays visible from afar;
   - the **vessel interiors dimension draws no LODs at all** (`DhApiBeforeRenderEvent` / generic objects cancelled
     there): it only holds vessel cells (one every 128 blocks, so other players' Wayfarers and Odysseys would float
     outside your windows as LODs) and the transit lane; the windows show Starhaven's sky. This also hides water that
@@ -226,8 +228,8 @@ Player report: *"with distant horizons when travelling between planets you can s
   advice for "custom worlds where the surface generator would generate incorrect terrain") avoids it at the cost of
   slower LOD generation.
 - Versions: DH **3.3.3-1.21.1** (tested; DH API 7.2). DH **3.4.0-1.21.1** was published the day before this test and
-  was not tried. Requires nothing new from DH; older DH 2.x APIs are not supported by the integration (it disables
-  itself with a log line and DH runs unchanged).
+  was not tried. Other DH versions were not tried; if DH's API differs, the integration logs a `[dh]` warning and
+  disables itself, DH then runs as before.
 
 **Known issues / not verified**
 - DH needs memory: with the 2 GB default heap (and even 1.5 GB) the client was killed or LODs never finished loading
