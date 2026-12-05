@@ -150,9 +150,11 @@ def paint_bastion(c):
         vv, uu = hl(v), hl(u if not side_face(c) else w)
         if vv % 6 == 0:
             return AL[2], {}
-        if zone in ('front', 'helm', 'shoulder', 'back') and vv % 6 == 3 and uu % 4 == 1:
+        if zone in ('front', 'helm', 'shoulder') and vv % 6 == 3 and uu % 8 not in (0, 7):
             return CY[2], {'lights': G_CYAN_DIM}
-        return (ST[2] if (uu // 3 + vv // 6) % 2 else ST[3]), {}
+        if uu % 8 == 0:
+            return ST[1], {}
+        return (ST[3] if vv % 6 == 1 else ST[2]), {}
     if m == 'frame':
         return (AL[1] if hl(v) % 3 else AL[2]), {}
     if m == 'core':

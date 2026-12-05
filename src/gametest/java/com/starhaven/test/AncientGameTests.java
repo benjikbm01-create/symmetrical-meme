@@ -93,6 +93,25 @@ public class AncientGameTests implements FabricGameTest {
     }
 
     /**
+     * Answers the server's keep-alive for a scripted player (an embedded connection has no client to answer it, and the
+     * server drops a silent connection after 30 s). Call it once a second or so.
+     */
+    public static void keepAlive(ServerPlayer p) {
+        try {
+            var c = p.connection;
+            var cls = net.minecraft.server.network.ServerCommonPacketListenerImpl.class;
+            var pending = cls.getDeclaredField("keepAlivePending");
+            pending.setAccessible(true);
+            if (!pending.getBoolean(c)) return;
+            var challenge = cls.getDeclaredField("keepAliveChallenge");
+            challenge.setAccessible(true);
+            c.handleKeepAlive(new net.minecraft.network.protocol.common.ServerboundKeepAlivePacket(challenge.getLong(c)));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("cannot answer the keep-alive of a scripted player", e);
+        }
+    }
+
+    /**
      * Builds a design's plan at a position, places it into the level, and registers it as a real structure start in
      * every chunk it touches (start in its own chunk, references everywhere), so wards find it as they do in a world.
      */
@@ -543,6 +562,7 @@ public class AncientGameTests implements FabricGameTest {
         int[] phase = {0};
         h.onEachTick(() -> {
             long now = level.getGameTime();
+            for (ServerPlayer pl : List.of(a, b)) if (!pl.isRemoved() && pl.connection != null) keepAlive(pl);
             AncientGuardian g = core.guardian(level);
             switch (phase[0]) {
                 case 0 -> {

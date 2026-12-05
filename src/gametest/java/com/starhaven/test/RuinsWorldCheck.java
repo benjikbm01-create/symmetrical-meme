@@ -283,7 +283,10 @@ public final class RuinsWorldCheck implements ModInitializer {
         int k = walkTicks % perWorld;
         // 8 blocks a second across land never visited (south of the census square)
         double x = CENTRE + 0.5, z = CENTRE + RADIUS + 300 + k * 0.4;
-        if (k % 20 == 0) walker.teleportTo(level, x, 140, z, 0, 0);
+        if (k % 20 == 0) {
+            AncientGameTests.keepAlive(walker);
+            walker.teleportTo(level, x, 140, z, 0, 0);
+        }
         if (k > 100) {
             tickNanos += server.getTickTimesNanos()[server.getTickCount() % server.getTickTimesNanos().length];
             tickSamples++;

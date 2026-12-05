@@ -205,7 +205,9 @@ public final class EncounterCheck implements ModInitializer {
         Site s = SITES.get(site);
         // the bots' bodies move as a client's would (their movement is simulated here)
         for (ServerPlayer p : bots) {
-            if (p.isRemoved() || !p.isAlive() || !server.getPlayerList().getPlayers().contains(p)) continue;
+            if (p.isRemoved() || !server.getPlayerList().getPlayers().contains(p)) continue;
+            if (tick % 20 == 0) AncientGameTests.keepAlive(p);
+            if (!p.isAlive()) continue;
             p.doTick();
             float h = p.getHealth(), before = lastHealth.getOrDefault(p.getUUID(), h);
             if (h < before) taken.merge(p.getUUID(), before - h, Float::sum);
