@@ -59,7 +59,13 @@ All on the merged tree `claude/bold-maxwell-qebtye` (JAR `release/starhaven-0.7.
   `docs/screenshots/stage7_release/prod_moon_hud_no_radiation.png` (HUD: "Vacuum" and the suit's O₂ bar, no radiation
   line) and `prod_retired_radiation_module_tooltip.png` (the retired module's tooltip). Client log: no Starhaven error
   (no audio device: "Error starting SoundSystem", expected headless). Clean `stop`: all dimensions saved.
-- **Not run here:** a person playing, `prodClientCompat` (Sodium, Iris).
+- **`prodClientCompat`** (production client, 60 mods: the built JAR, Fabric API 0.116.18, **Sodium 0.8.13, Iris
+  1.8.14**; Xvfb software GL; the `compat` test save, a Stage 1-era world): loaded into Earth orbit; 7 `[migrate]` lines
+  (vessel, vehicles, habitats v0 → v8) and no Starhaven error; the sky (Earth, the galaxy band, stars) draws
+  (`docs/screenshots/stage7_release/prod_sodium_iris_earth_orbit.png`). The singleplayer name is random each run, so this
+  player was new (no player migration line).
+- **Not run here:** a person playing; Distant Horizons (`prodClientDH`) and shader packs were covered by the 7A sky-fix
+  matrix earlier today and not repeated on this JAR.
 
 ## Stage 7J bug list (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, shared with other workstreams' builds; no GPU)
 Eight reported bugs. Decisions: `DECISIONS.md` 100–102. No release JAR built here (the lead rebuilds it).
