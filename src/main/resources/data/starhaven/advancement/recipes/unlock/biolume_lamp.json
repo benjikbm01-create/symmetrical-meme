@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:biolume_lamp"
+      }
+    },
+    "has_biolume": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:biolume"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_biolume"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:biolume_lamp"
+    ]
+  }
+}

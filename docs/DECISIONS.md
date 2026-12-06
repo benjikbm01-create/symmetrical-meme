@@ -769,3 +769,27 @@ sends `JetpackState(on)` when thrust starts and stops; the server accepts "on" o
 not riding, and forwards `JetpackFlames(entity, on)` to the players tracking the wearer (and to anyone who starts
 tracking a firing wearer). The flames go out on the server after 30 ticks without a fuel report, on landing or when
 the jetpack is taken off, so a lost packet cannot leave them burning. Two packets per burst, nothing while idle.
+
+## 94. Every crafting-type recipe joins the recipe book by its own ingredient; the Fabricator keeps its padlocks (Stage 7I)
+*(Checkpoint 7I, `docs/STAGE7_PROGRESSION.md`.)* Before 7I only the 7D equipment recipes were ever added to a
+player's recipe book; the other 130 Starhaven crafting, cooking and stonecutting recipes worked but were invisible.
+Each now has a vanilla-style unlock advancement (no display, under `minecraft:recipes/root`), written by
+`generate_stage7_progression_data.py` from the recipe files themselves: the recipe is taught the first time one of its
+ingredients is in the inventory, Starhaven ingredients preferred when the recipe has any (so Martian glass appears with
+Mars dust, not with every sand). Rejected: unlocking everything at the start (the book would list alien recipes before
+their worlds are known), research-gating vanilla recipes (crafting by hand must keep working: `doLimitedCrafting` stays
+off), a Starhaven-specific recipe list for crafting tables (duplicates the vanilla book). Fabricator blueprints keep
+their own visible padlock with its reason (discovery or research) and the Galley lists every dish: both already show
+what is missing. A GameTest fails for any recipe without a reachable, relevant unlock.
+
+## 95. The Discovery Log records ruin tiers and worlds found, never where; no version bump (Stage 7I)
+7F kept ancient ruins out of the log. 7I adds a "Ruins" page because "what have I found" is useful for a
+completionist, but only in the terms the public exploration page already uses: six tiers, and the worlds on which the
+player has *walked into* one. A tier not found yet is "???" with a general note (ruins are found by looking), never a
+world, a count per world, a direction or a list of which worlds have vaults or great sites (spoiler policy). The record
+is the structure's id path (`ruin_<tier>_<world>`) added to the player's existing discovery list the first time they
+stand inside one of its pieces (the 7E hint check every 2 s), the same mechanism as 7F's `seen_`/`found_` ids. Saved
+meaning does not change (a new id in an existing list), so `StarhavenDataVersion` stays 7 and there is no migration;
+players who explored before 7I fill the page on their next visit (there is nothing to convert from). Rejected: storing
+coordinates of found ruins (a map of ruins is what the exploration design avoids), per-ruin progress (puzzles, wards
+and reliquaries already keep their own state per ruin and per player).

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:white_dye_from_gossamer_puff"
+      }
+    },
+    "has_gossamer_puff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:gossamer_puff"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gossamer_puff"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:white_dye_from_gossamer_puff"
+    ]
+  }
+}

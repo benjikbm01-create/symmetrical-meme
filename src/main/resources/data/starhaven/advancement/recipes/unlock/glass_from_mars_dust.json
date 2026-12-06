@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glass_from_mars_dust"
+      }
+    },
+    "has_mars_dust": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mars_dust"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mars_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glass_from_mars_dust"
+    ]
+  }
+}

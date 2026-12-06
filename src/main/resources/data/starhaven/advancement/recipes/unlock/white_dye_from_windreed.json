@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:white_dye_from_windreed"
+      }
+    },
+    "has_windreed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:windreed"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_windreed"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:white_dye_from_windreed"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:slime_ball_from_buoyant_gel"
+      }
+    },
+    "has_buoyant_gel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:buoyant_gel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_buoyant_gel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:slime_ball_from_buoyant_gel"
+    ]
+  }
+}

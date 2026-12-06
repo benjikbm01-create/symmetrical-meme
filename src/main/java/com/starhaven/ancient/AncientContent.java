@@ -25,6 +25,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
@@ -112,7 +113,11 @@ public final class AncientContent {
             for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                 if (p.isSpectator()) continue;
                 var start = p.serverLevel().structureManager().getStructureWithPieceAt(p.blockPosition(), h -> h.value() instanceof RuinStructure);
-                if (start.isValid()) Hints.show(p, "ancient_ruin");
+                if (!start.isValid()) continue;
+                Hints.show(p, "ancient_ruin");
+                // Stage 7I: the Discovery Log's "Ruins" page (which tiers, on which worlds; RuinLog)
+                ResourceLocation id = server.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
+                if (id != null) RuinLog.entered(p, id);
             }
         });
         Starhaven.LOG.info("Ancient exploration ready: {} ruin designs", RuinDesigns.ALL.size());

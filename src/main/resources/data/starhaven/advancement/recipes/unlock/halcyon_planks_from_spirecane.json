@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:halcyon_planks_from_spirecane"
+      }
+    },
+    "has_spirecane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:spirecane"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_spirecane"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:halcyon_planks_from_spirecane"
+    ]
+  }
+}

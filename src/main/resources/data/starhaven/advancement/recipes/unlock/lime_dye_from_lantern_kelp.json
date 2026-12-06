@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:lime_dye_from_lantern_kelp"
+      }
+    },
+    "has_lantern_kelp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:lantern_kelp"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lantern_kelp"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:lime_dye_from_lantern_kelp"
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:coal_from_smelting_coal_world_ores"
+      }
+    },
+    "has_titan_coal_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:titan_coal_ore"
+          }
+        ]
+      }
+    },
+    "has_viridia_coal_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:viridia_coal_ore"
+          }
+        ]
+      }
+    },
+    "has_zephyria_coal_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:zephyria_coal_ore"
+          }
+        ]
+      }
+    },
+    "has_noctis_coal_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:noctis_coal_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_titan_coal_ore",
+      "has_viridia_coal_ore",
+      "has_zephyria_coal_ore",
+      "has_noctis_coal_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:coal_from_smelting_coal_world_ores"
+    ]
+  }
+}

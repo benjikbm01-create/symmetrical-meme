@@ -1,0 +1,23 @@
+{
+  "parent": "starhaven:ancient/discover",
+  "display": {
+    "icon": {
+      "id": "starhaven:ancient_glyph_stone"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ancient_surveyor.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ancient_surveyor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

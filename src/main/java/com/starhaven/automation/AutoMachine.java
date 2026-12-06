@@ -171,6 +171,15 @@ public abstract class AutoMachine extends PoweredBlockEntity implements WorldlyC
     @Override
     public abstract @Nullable AbstractContainerMenu createMenu(int id, Inventory inventory, Player player);
 
+    /** Stage 7I: the first time a player opens an automation machine, the hint cards that explain the rules. */
+    @Override
+    public void startOpen(Player player) {
+        if (!(player instanceof ServerPlayer sp)) return;
+        com.starhaven.guide.Hints.show(sp, "automation");
+        if (this instanceof ExcavatorBlockEntity) com.starhaven.guide.Hints.show(sp, "excavator");
+        if (this instanceof AutoFabricatorBlockEntity) com.starhaven.guide.Hints.show(sp, "auto_fabricator");
+    }
+
     // ------------------------------------------------------------------ client sync (renderers)
 
     /** Sends the block entity's render data to watching clients (only when something visible changed). */

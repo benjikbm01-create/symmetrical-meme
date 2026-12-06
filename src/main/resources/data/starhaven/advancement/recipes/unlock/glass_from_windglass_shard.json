@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glass_from_windglass_shard"
+      }
+    },
+    "has_windglass_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:windglass_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_windglass_shard"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glass_from_windglass_shard"
+    ]
+  }
+}

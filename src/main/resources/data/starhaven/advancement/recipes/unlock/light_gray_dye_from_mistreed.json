@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:light_gray_dye_from_mistreed"
+      }
+    },
+    "has_mistreed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mistreed"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mistreed"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:light_gray_dye_from_mistreed"
+    ]
+  }
+}

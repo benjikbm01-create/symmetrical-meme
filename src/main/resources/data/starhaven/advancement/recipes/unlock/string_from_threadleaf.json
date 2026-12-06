@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:string_from_threadleaf"
+      }
+    },
+    "has_threadleaf_fibre": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:threadleaf_fibre"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_threadleaf_fibre"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:string_from_threadleaf"
+    ]
+  }
+}

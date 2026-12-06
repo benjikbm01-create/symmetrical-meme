@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:gold_ingot_from_blasting_gold_world_ores"
+      }
+    },
+    "has_mercury_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mercury_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_venus_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:venus_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_asteroid_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:asteroid_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_vulkar_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:vulkar_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_pelagia_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:pelagia_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_ferrus_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ferrus_gold_ore"
+          }
+        ]
+      }
+    },
+    "has_infernum_gold_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:infernum_gold_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mercury_gold_ore",
+      "has_venus_gold_ore",
+      "has_asteroid_gold_ore",
+      "has_vulkar_gold_ore",
+      "has_pelagia_gold_ore",
+      "has_ferrus_gold_ore",
+      "has_infernum_gold_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:gold_ingot_from_blasting_gold_world_ores"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ancient_alloy_ingot"
+      }
+    },
+    "has_ancient_alloy_scrap": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_alloy_scrap"
+          }
+        ]
+      }
+    },
+    "has_titanium_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:titanium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ancient_alloy_scrap",
+      "has_titanium_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ancient_alloy_ingot"
+    ]
+  }
+}

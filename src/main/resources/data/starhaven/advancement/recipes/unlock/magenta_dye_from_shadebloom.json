@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:magenta_dye_from_shadebloom"
+      }
+    },
+    "has_shadebloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:shadebloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_shadebloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:magenta_dye_from_shadebloom"
+    ]
+  }
+}

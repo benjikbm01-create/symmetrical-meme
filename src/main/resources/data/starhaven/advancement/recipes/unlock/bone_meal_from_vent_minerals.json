@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:bone_meal_from_vent_minerals"
+      }
+    },
+    "has_vent_minerals": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:vent_minerals"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vent_minerals"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:bone_meal_from_vent_minerals"
+    ]
+  }
+}

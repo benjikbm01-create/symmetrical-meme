@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:infernite_ingot_from_smelting_raw_infernite"
+      }
+    },
+    "has_raw_infernite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_infernite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_infernite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:infernite_ingot_from_smelting_raw_infernite"
+    ]
+  }
+}

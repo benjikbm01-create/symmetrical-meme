@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ceramic_composite"
+      }
+    },
+    "has_ferric_clay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ferric_clay"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ferric_clay"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ceramic_composite"
+    ]
+  }
+}

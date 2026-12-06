@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:iron_ingot_from_blasting_iron_world_ores"
+      }
+    },
+    "has_moon_iron_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:moon_iron_ore"
+          }
+        ]
+      }
+    },
+    "has_mercury_iron_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mercury_iron_ore"
+          }
+        ]
+      }
+    },
+    "has_ferrus_iron_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ferrus_iron_ore"
+          }
+        ]
+      }
+    },
+    "has_glacius_iron_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:glacius_iron_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moon_iron_ore",
+      "has_mercury_iron_ore",
+      "has_ferrus_iron_ore",
+      "has_glacius_iron_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:iron_ingot_from_blasting_iron_world_ores"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:ruin_vault_moon",
+    "starhaven:ruin_vault_noctis",
+    "starhaven:ruin_vault_tempest",
+    "starhaven:ruin_vault_umbra",
+    "starhaven:ruin_vault_vulkar"
+  ]
+}

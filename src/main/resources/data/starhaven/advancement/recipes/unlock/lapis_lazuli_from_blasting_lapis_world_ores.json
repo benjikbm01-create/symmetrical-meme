@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:lapis_lazuli_from_blasting_lapis_world_ores"
+      }
+    },
+    "has_europa_lapis_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:europa_lapis_ore"
+          }
+        ]
+      }
+    },
+    "has_neridia_lapis_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:neridia_lapis_ore"
+          }
+        ]
+      }
+    },
+    "has_aurora_lapis_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:aurora_lapis_ore"
+          }
+        ]
+      }
+    },
+    "has_noctis_lapis_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:noctis_lapis_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_europa_lapis_ore",
+      "has_neridia_lapis_ore",
+      "has_aurora_lapis_ore",
+      "has_noctis_lapis_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:lapis_lazuli_from_blasting_lapis_world_ores"
+    ]
+  }
+}

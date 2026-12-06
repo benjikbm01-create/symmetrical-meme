@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:sulfur_concrete"
+      }
+    },
+    "has_sulfur": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:sulfur"
+          }
+        ]
+      }
+    },
+    "has_regolith": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#starhaven:regolith"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sulfur",
+      "has_regolith"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:sulfur_concrete"
+    ]
+  }
+}

@@ -51,6 +51,42 @@ this work: `generate_stage7_gui_all_data.py` did not import `external_guard`; fi
   the reactor's `lit` sync on a live Odyssey. They are covered by code and server-side GameTests only.
 - No dedicated-server production run of this tree.
 
+## Stage 7I progression and usability (checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Scope and design: `docs/STAGE7_PROGRESSION.md`, DECISIONS 94–95.
+
+### GameTests — `./gradlew build runGametest --max-workers=2` → **294/294 passed** (287 before + 7 new)
+- `ProgressionUsabilityGameTests` (new, 7): `everyRecipeHasAnUnlockPath` (**165** Starhaven recipes with a recipe book
+  checked, 0 problems — 130 newly taught by `recipes/unlock/*`, 35 by the 7D family unlocks; the special suit sealing is
+  exempt), `pickingUpAnIngredientTeachesTheRecipe` (real player, vanilla inventory trigger: Mars dust → Martian glass,
+  iron ingot → Fabricator), `fabricatorBlueprintsCanBeLearned`, `advancementTreeIsSound` (**244** advancement files:
+  108 with a display, all under `starhaven:root`; 136 recipe unlocks under `minecraft:recipes/root`; 95 criteria granted
+  by code, each named by the common source; every tag read exists and is non-empty; 0 problems),
+  `progressionTagsMatchTheGame`, `ruinsAreLoggedWithoutLocations`, `progressHintsAndAdvancementsFire` (a sapling really
+  planted on grass grants "A Garden from Elsewhere" through the vanilla `placed_block` trigger).
+- Mutation check of the new tests (then reverted): with one recipe unlock file removed and a bogus advancement
+  (impossible criterion nobody grants + a missing tag) added, `everyRecipeHasAnUnlockPath`,
+  `pickingUpAnIngredientTeachesTheRecipe` and `advancementTreeIsSound` failed with exactly those three findings. In that
+  same run `creaturegametests.frostglintfleesaswimmer` also failed once (not touched by 7I; passed in both clean runs
+  before and after — a timing-sensitive mob test).
+- `python3 tools/check/check_lang.py` → 0 missing translation keys. The generator is idempotent (a second run changes
+  nothing).
+
+### GUI text check — `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runGuiShots -PguiCases=discovery_log,pda`
+- **0 violations in 640 frames** (20 cases × 32 size/scale/locale/accessibility combinations: the Discovery Log's six
+  pages plain and completionist, incl. the new `discovery_log_ruins(_all)`, and every PDA tab incl. the handbook with
+  the new chapter). The case grants its discovery ids on the server while the
+  screen opens, so in that first run the Ruins page showed the empty/"???" views; a second run
+  (`-PguiCases=discovery_log_ruins`, the ids now saved in the world) showed found tiers with "Found on: The Moon, Mars":
+  **0 violations in 64 frames**. Review shots: `docs/screenshots/stage7_progression/`.
+
+### Not tested
+- No dedicated-server run, no survival playthrough by a person: the recipe toasts, hint cards and advancements were
+  run on a GameTest player, not seen in a real client session (except the Discovery Log screen above).
+- "A Room with a Purpose" (one line in `HabitatPanels.build`) has no GameTest of its own; the ruin record's hook in the
+  7E ruin check runs only where real ruins generate (not in a GameTest; `RuinLog.entered` itself is tested).
+- The HUD hint card with the new hint texts was not screenshotted (its layout wraps any text; the check's HUD case uses
+  a fixed hint).
+
 ## Stage 7A sky fixes (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' builds and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Player report: (1) sawtooth triangles along Earth's terminator, a wrong-looking dark side and fog
 (`docs/feedback/stage7_earth_lighting_report.webp`); (2) during journeys the Earth moved the wrong way; (3) with

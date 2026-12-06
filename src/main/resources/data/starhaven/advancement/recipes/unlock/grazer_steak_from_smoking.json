@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:grazer_steak_from_smoking"
+      }
+    },
+    "has_raw_grazer_meat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_grazer_meat"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_grazer_meat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:grazer_steak_from_smoking"
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:diamond_from_smelting_diamond_world_ores"
+      }
+    },
+    "has_asteroid_diamond_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:asteroid_diamond_ore"
+          }
+        ]
+      }
+    },
+    "has_aetheris_diamond_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:aetheris_diamond_ore"
+          }
+        ]
+      }
+    },
+    "has_infernum_diamond_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:infernum_diamond_ore"
+          }
+        ]
+      }
+    },
+    "has_umbra_diamond_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:umbra_diamond_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_asteroid_diamond_ore",
+      "has_aetheris_diamond_ore",
+      "has_infernum_diamond_ore",
+      "has_umbra_diamond_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:diamond_from_smelting_diamond_world_ores"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ferrite_ingot_from_smelting_raw_ferrite"
+      }
+    },
+    "has_raw_ferrite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_ferrite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_ferrite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ferrite_ingot_from_smelting_raw_ferrite"
+    ]
+  }
+}

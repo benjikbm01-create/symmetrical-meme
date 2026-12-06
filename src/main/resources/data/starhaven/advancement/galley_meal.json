@@ -1,0 +1,39 @@
+{
+  "parent": "starhaven:interstellar_route",
+  "display": {
+    "icon": {
+      "id": "starhaven:grazer_stew"
+    },
+    "title": {
+      "translate": "advancements.starhaven.galley_meal.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.galley_meal.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "cooked": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starhaven:grazer_stew",
+              "starhaven:reef_chowder",
+              "starhaven:frontier_chili",
+              "starhaven:vitalis_broth",
+              "starhaven:sweetglow_tart",
+              "starhaven:stuffed_sunpod",
+              "starhaven:trail_ration",
+              "starhaven:diver_jerky"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:titanium_ingot_from_smelting"
+      }
+    },
+    "has_raw_ilmenite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_ilmenite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_ilmenite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:titanium_ingot_from_smelting"
+    ]
+  }
+}

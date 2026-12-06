@@ -187,6 +187,10 @@ public final class HabitatPanels {
             purposes.add(l);
         }
         if (Planets.isInterior(level)) line(player, facts, NEUTRAL, Component.translatable("screen.starhaven.habitat.vessel_rooms"));
+        // Stage 7I: "A Room with a Purpose" for whoever reads a sealed base room that has one (vessel rooms give no bonus)
+        if (sealed && survey != null && !survey.purposes().isEmpty() && !Planets.isInterior(level)) {
+            com.starhaven.advancement.Milestones.award(player, "room_purpose");
+        }
 
         // ---- protection and readiness
         protections(player, level, pos, room, sealed, protect);

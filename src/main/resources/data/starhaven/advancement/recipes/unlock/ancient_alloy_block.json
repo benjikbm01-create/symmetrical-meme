@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ancient_alloy_block"
+      }
+    },
+    "has_ancient_stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_stone"
+          }
+        ]
+      }
+    },
+    "has_ancient_alloy_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_alloy_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ancient_stone",
+      "has_ancient_alloy_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ancient_alloy_block"
+    ]
+  }
+}

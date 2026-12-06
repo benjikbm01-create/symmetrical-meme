@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ancient_conduit"
+      }
+    },
+    "has_ancient_stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_stone"
+          }
+        ]
+      }
+    },
+    "has_ancient_power_cell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_power_cell"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ancient_stone",
+      "has_ancient_power_cell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ancient_conduit"
+    ]
+  }
+}

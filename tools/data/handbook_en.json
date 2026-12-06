@@ -114,7 +114,8 @@
     "hand_built_rooms",
     "station_purposes",
     "environmental_events",
-    "odyssey_look"
+    "odyssey_look",
+    "recipes_progress"
   ],
   "text": {
     "handbook.starhaven.getting_started.title": "Getting started",
@@ -346,6 +347,8 @@
     "handbook.starhaven.environmental_events.title": "Solar flares and meteor showers",
     "handbook.starhaven.environmental_events.text": "On the Moon, Mercury, in the asteroid belt and in Earth, lunar and Mars orbit (flares also on Mars), now and then something happens: never before half an hour spent there, then every 45 to 90 minutes of presence. Clocks only run while someone is in that world.\nSolar flare: a banner and a chat warning one minute ahead. For 90 seconds radiation builds up outdoors (4 a second; 1 with Radiation Shielding or inside an unlined habitat) and solar panels trip off. Full shelter: 3 solid blocks overhead, a habitat with Radiation Lining, a vessel, vehicle or emergency shelter.\nMeteor shower (not on Mars, its air burns them up): 90 seconds' warning, then a minute of small meteors striking open ground near anyone under the open sky. Any roof is enough. Meteors never break blocks, never land on a habitat and sometimes leave iron nuggets.\nMars dust storms are the third weather of the system (see Dust storms). Bases are never damaged by any of this: preparation is lining, batteries and an oxygen reserve. The Atmosphere Controller's screen shows each protection. Server operators can switch all three off with the game rule starhavenEnvironmentalEvents.",
     "handbook.starhaven.odyssey_look.title": "Odyssey lighting",
-    "handbook.starhaven.odyssey_look.text": "The Odyssey's owner or captain can colour its lights: Roles page, Ship lighting. Decks and bridge, the hangar and the crew quarters each take one of six colours (white, warm, cool blue, amber, green, violet). Everyone aboard sees the same ship."
+    "handbook.starhaven.odyssey_look.text": "The Odyssey's owner or captain can colour its lights: Roles page, Ship lighting. Decks and bridge, the hangar and the crew quarters each take one of six colours (white, warm, cool blue, amber, green, violet). Everyone aboard sees the same ship.",
+    "handbook.starhaven.recipes_progress.title": "Recipes and progress",
+    "handbook.starhaven.recipes_progress.text": "Crafting: Starhaven recipes for the crafting table, furnaces and stonecutter appear in your recipe book the first time you hold one of their ingredients. Crafting works without the book too.\nFabricator: its blueprints are listed in the Fabricator itself (and in the PDA under Blueprints). A padlock means a blueprint waits for a discovery: scan the right rock or wreckage, or finish research at a Research Station. The card says what is missing. The Auto-Fabricator repeats any blueprint you have unlocked.\nGalley: its recipe list shows every dish, with a tick when you carry everything for it. Alien potions are brewed in an ordinary Brewing Stand.\nAdvancements (press L) point to every system without forcing an order: nothing in Starhaven is required, and any world can be visited once you can reach it.\nDiscovery Log (PDA, Log): lifeforms, plants, geology, worlds, research and the kinds of ancient ruin you have found, with the worlds you found them on. Show missing lists what is still to find without saying where ruins are."
   }
 }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:lime_dye_from_lumen_fern"
+      }
+    },
+    "has_lumen_fern": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:lumen_fern"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lumen_fern"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:lime_dye_from_lumen_fern"
+    ]
+  }
+}

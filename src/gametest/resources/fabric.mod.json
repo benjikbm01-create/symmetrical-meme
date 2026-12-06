@@ -42,7 +42,8 @@
       "com.starhaven.test.WildlifeGameTests",
       "com.starhaven.test.AutomationGameTests",
       "com.starhaven.test.HabitatGameTests",
-      "com.starhaven.test.SyncGameTests"
+      "com.starhaven.test.SyncGameTests",
+      "com.starhaven.test.ProgressionUsabilityGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",

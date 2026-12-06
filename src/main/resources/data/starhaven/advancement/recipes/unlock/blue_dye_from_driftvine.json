@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:blue_dye_from_driftvine"
+      }
+    },
+    "has_driftvine": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:driftvine"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_driftvine"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:blue_dye_from_driftvine"
+    ]
+  }
+}

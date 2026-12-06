@@ -28,7 +28,8 @@ the ruins tell their story through architecture alone.
   sealed chambers, traps that always announce themselves, ancient sentinels, and per-player **reliquaries**.
 - **Natural discovery only**: no scanner points at ruins and nothing marks them on a map. Clues are what you see —
   silhouettes on the horizon, odd stone breaking the ground, exhaust stacks of buried halls, a lamp burning in the
-  dark.
+  dark. Afterwards, the Discovery Log's **Ruins** page (Stage 7I) remembers which kinds you have walked into and on
+  which worlds — never where they are, and nothing about the kinds you have not found.
 - **Challenges**: puzzles, damaged machinery to bring back to life, locked chambers, mechanical guardians, traps,
   platforming, hazards, and traversal in low gravity and under water.
 - **Three great guardians**, each in its own great site, each with its own arena, readable telegraphed attacks with
