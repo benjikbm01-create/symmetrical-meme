@@ -164,10 +164,34 @@ def write_textures(bb, names, tex_dir, out_res, written):
 # ------------------------------------------------------------------------------------------------ JSON models
 
 def hint_for(group_names):
-    """Render-hint tint index implied by group names (…_emissive -> 9, …_glass -> 8, both -> 10)."""
-    em = any(n.endswith('_emissive') for n in group_names)
-    gl = any(n.endswith('_glass') for n in group_names)
+    """Render-hint tint index implied by group names: …_emissive -> 9, …_glass -> 8, …_emissive_glass (or an
+    _emissive group inside a _glass group, or the other way round) -> 10."""
+    em = any(n.endswith('_emissive') or n.endswith('_emissive_glass') or n.endswith('_glass_emissive')
+             for n in group_names)
+    gl = any(n.endswith('_glass') or n.endswith('_glass_emissive') for n in group_names)
     return 10 if em and gl else 9 if em else 8 if gl else None
+
+
+def part_name(group_name):
+    """Model name of a moving top-level group: the group name without a ``ber_``/``anim_`` prefix (the output is
+    always ``ber_<part>.json``, so ``fan`` and ``ber_fan`` both give ``ber_fan.json``)."""
+    n = A.snake(group_name)
+    for p in ('ber_', 'anim_'):
+        if n.startswith(p) and len(n) > len(p):
+            return n[len(p):]
+    return n
+
+
+def collision_boxes(bb, off):
+    """[[x1, y1, z1, x2, y2, z2], …] in block px of the cubes in a top-level ``collision`` group (never rendered)."""
+    out = []
+    for g in bb.root.groups:
+        if g.name.lower() in A.COLLISION_GROUPS:
+            for c in g.all_cubes():
+                f = [c['from'][i] + off[i] for i in range(3)]
+                t = [c['to'][i] + off[i] for i in range(3)]
+                out.append([r4(min(f[i], t[i])) for i in range(3)] + [r4(max(f[i], t[i])) for i in range(3)])
+    return out
 
 
 def element_json(el, bb, keys, off, hint):
@@ -490,9 +514,9 @@ def animated_groups(bb, entry):
             g = bb.group_by_uuid(key)
             names.add(g.name if g else ad.get('name'))
     for s in ((entry or {}).get('animation') or {}).get('states') or []:
-        if s.get('type') in A.KEYFRAMED:
+        if any(t in A.KEYFRAMED for t in A.state_types(s)):
             names.update(s.get('groups') or [])
-    return [g for g in bb.root.groups if g.name in names]
+    return [g for g in bb.root.groups if g.name in names and g.name.lower() not in A.COLLISION_GROUPS]
 
 
 def run(a):
@@ -536,7 +560,15 @@ def run(a):
         off = bb.block_offset()
         model_dir = a.model_dir or ('item/' + name if target == 'item' else 'block/' + name)
         anim = animated_groups(bb, entry) if target == 'animated_block' else []
-        static_roots = [g for g in bb.root.groups if g not in anim]
+        static_roots = [g for g in bb.root.groups if g not in anim and g.name.lower() not in A.COLLISION_GROUPS]
+        boxes = collision_boxes(bb, off)
+        if boxes:
+            cdst = os.path.join(out, 'collision.json')
+            with open(cdst, 'w', encoding='utf-8') as fh:
+                json.dump({'id': a.id, 'unit': 'block px, north-facing model (MachineShapeData order x1,y1,z1,x2,y2,z2)',
+                           'boxes': boxes}, fh, indent=1)
+                fh.write('\n')
+            summary['collision_boxes'] = boxes
         models = {}
         if a.split_groups or target == 'animated_block':
             if bb.loose_cubes:
@@ -563,7 +595,7 @@ def run(a):
         ids = []
         for g in anim:
             els = [element_json(c, bb, keys, off, hint_for(n)) for c, n in cubes_with_hints(g)]
-            path = f'{model_dir}/ber_{A.snake(g.name)}'
+            path = f'{model_dir}/ber_{part_name(g.name)}'
             write_model(path, model_json(els, bb, keys, tex_dir, names), out_res, written)
             ids.append(f'starhaven:{path}')
             n = len(els)

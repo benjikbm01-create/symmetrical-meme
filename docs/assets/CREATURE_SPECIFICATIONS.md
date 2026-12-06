@@ -1,7 +1,8 @@
 # Creature specifications — Starhaven wildlife (public)
 
-Asset brief for the 42 wildlife species of Starhaven (Fabric mod for Minecraft Java 1.21.1, mod id `starhaven`). Written for an external asset author who cannot see the code: every number here is read from the code (species builders, generated geometry, animators, renderer). Detailed animation data: `docs/assets/parts/ANIMATIONS_CREATURES.md`. Machine-readable list: `docs/assets/manifest/creatures.json`.
+Asset brief for the 42 wildlife species of Starhaven (Fabric mod for Minecraft Java 1.21.1, mod id `starhaven`). Written for an external asset author who cannot see the code: every number here is read from the code (species builders, generated geometry, animators, renderer). Detailed animation data: `docs/assets/ANIMATION_SPECIFICATIONS.md`. Machine-readable list: `docs/assets/manifest/creatures.json`.
 
+<!-- batch:shared:start scope=creature,wildlife -->
 ## Conventions every creature section relies on
 
 These apply to all 42 sections below; each section repeats its own numbers so it can be handed over alone.
@@ -23,11 +24,11 @@ These apply to all 42 sections below; each section repeats its own numbers so it
 - **Names are the contract.** The animator finds parts by name (`root.getChild("body").getChild("tail")`). A new model
   must keep every group named in its section (same parent chain), or say which names it changes so the animator can be
   updated with it. New extra groups are welcome (secondary motion), listed with their purpose.
-- **Animation.** Today every creature is animated procedurally (formulas in `docs/assets/parts/ANIMATIONS_CREATURES.md`,
+- **Animation.** Today every creature is animated procedurally (formulas in `docs/assets/ANIMATION_SPECIFICATIONS.md`,
   added to the rest pose each frame). Deliver keyframed Blockbench animations named exactly as the clip tables say;
   Claude ports them to the game (keyframes or formulas) and wires them to the inputs below. Times: 20 ticks = 1 s.
-- **Delivery format** (`bbmodel_entity`): `incoming/<id>/<id>.bbmodel` (model + animations), `incoming/<id>/<id>.png`,
-  `incoming/<id>/<id>_glow.png`. Keep the hitbox; a model may overhang it (culling is inflated per species).
+- **Delivery format** (`bbmodel_entity`): `<id>/<id>.bbmodel` (model + animations), `<id>/<id>.png`,
+  `<id>/<id>_glow.png`. Keep the hitbox; a model may overhang it (culling is inflated per species).
 
 ## The shared animation inputs (what can drive a clip)
 
@@ -64,6 +65,7 @@ Priorities: **high** = the hostile hunters (they attack; players watch them clos
 neutral, herd, mid-size and giant species, **low** = tiny ambient fish and fliers. Every species is
 `needs_improvement`: the current models are deliberate but boxy procedural builds from `tools/art` and the brief is
 to make them more organic and readable while keeping hitboxes, names and behaviour.
+<!-- batch:shared:end -->
 
 ## Summary
 
@@ -116,6 +118,8 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 ## Europa (Sol system, sub-surface ocean under the ice) — 5 species
 
+<a id="starhaven:frostglint"></a>
+
 ### starhaven:frostglint
 
 **Frostglint** — Small schooling fish just under the ice; glowing photophores; flees, but curious about lights.
@@ -142,7 +146,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:frostglint`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:frostglint`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -165,7 +169,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Keep it tiny and readable: a cleaner fish silhouette (tapered body, forked tail), crisp photophore dots in the glow layer.
 
-**Deliver** (format `bbmodel_entity`). `incoming/frostglint/frostglint.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/frostglint/frostglint.png` + `incoming/frostglint/frostglint_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+**Deliver** (format `bbmodel_entity`). `frostglint/frostglint.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `frostglint/frostglint.png` + `frostglint/frostglint_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+
+<a id="starhaven:ventshell"></a>
 
 ### starhaven:ventshell
 
@@ -193,7 +199,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ventshell`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ventshell`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -216,7 +222,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** More convincing crustacean: overlapping plates, tapered legs with visible joints, feelers with a bend.
 
-**Deliver** (format `bbmodel_entity`). `incoming/ventshell/ventshell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ventshell/ventshell.png` + `incoming/ventshell/ventshell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.362 blocks long.
+**Deliver** (format `bbmodel_entity`). `ventshell/ventshell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ventshell/ventshell.png` + `ventshell/ventshell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.362 blocks long.
+
+<a id="starhaven:lantern_bell"></a>
 
 ### starhaven:lantern_bell
 
@@ -244,7 +252,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:lantern_bell`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:lantern_bell`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -268,7 +276,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Make the bell feel soft and translucent (alpha gradients), tentacles with more taper; keep the full-bright core.
 
-**Deliver** (format `bbmodel_entity`). `incoming/lantern_bell/lantern_bell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/lantern_bell/lantern_bell.png` + `incoming/lantern_bell/lantern_bell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.75 blocks long.
+**Deliver** (format `bbmodel_entity`). `lantern_bell/lantern_bell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `lantern_bell/lantern_bell.png` + `lantern_bell/lantern_bell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.75 blocks long.
+
+<a id="starhaven:ribbonjaw"></a>
 
 ### starhaven:ribbonjaw
 
@@ -296,7 +306,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Territorial warning: a player within 6 blocks of its home is watched; DISPLAY = 40 + min(60, linger*60/70) rises from 40 to 100 over 70 ticks while the intruder stays within 4.5 blocks; at 100 it strikes once (30 ticks), then cools down 200 ticks. When provoked (hit) the fight goal holds DISPLAY = 100 for the whole fight (strike every 25 ticks). Cleared to 0 when hurt (one tick) and when the threat leaves.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ribbonjaw`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ribbonjaw`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -320,7 +330,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Smoother ribbon taper over the 6 segments and continuous fin edge; the strobing chevrons must read at 10+ blocks.
 
-**Deliver** (format `bbmodel_entity`). `incoming/ribbonjaw/ribbonjaw.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ribbonjaw/ribbonjaw.png` + `incoming/ribbonjaw/ribbonjaw_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 4.2 blocks long.
+**Deliver** (format `bbmodel_entity`). `ribbonjaw/ribbonjaw.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ribbonjaw/ribbonjaw.png` + `ribbonjaw/ribbonjaw_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 4.2 blocks long.
+
+<a id="starhaven:veilwhale"></a>
 
 ### starhaven:veilwhale
 
@@ -348,7 +360,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Filter-feeding gape: every 360 ticks the mouth opens for 90 ticks, DISPLAY = 100*sin(pi*t/90) (a smooth open-close); cleared to 0 when hurt.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:veilwhale`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:veilwhale`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -371,9 +383,11 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** The showpiece giant: smoother head-to-fluke taper, layered veil fins with thin glowing hems, readable filter-comb gape.
 
-**Deliver** (format `bbmodel_entity`). `incoming/veilwhale/veilwhale.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/veilwhale/veilwhale.png` + `incoming/veilwhale/veilwhale_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 11 blocks long.
+**Deliver** (format `bbmodel_entity`). `veilwhale/veilwhale.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `veilwhale/veilwhale.png` + `veilwhale/veilwhale_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 11 blocks long.
 
 ## Halcyon system (Viridia, Neridia, Aetheris, Vulkar) — 12 species
+
+<a id="starhaven:mossback"></a>
 
 ### starhaven:mossback
 
@@ -401,7 +415,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:mossback`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:mossback`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -424,7 +438,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Organic silhouette (rounded barrel body, tapered neck), moss reading as a layer on the back, gentle face.
 
-**Deliver** (format `bbmodel_entity`). `incoming/mossback/mossback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/mossback/mossback.png` + `incoming/mossback/mossback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.1 blocks long.
+**Deliver** (format `bbmodel_entity`). `mossback/mossback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `mossback/mossback.png` + `mossback/mossback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.1 blocks long.
+
+<a id="starhaven:spore_crawler"></a>
 
 ### starhaven:spore_crawler
 
@@ -454,7 +470,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 (curled up / withdrawn) for 60-120 ticks when someone comes close, or 300-800 ticks of rest.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:spore_crawler`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:spore_crawler`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -477,7 +493,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Rounder shell, clearer curl-up pose (legs and eyes tucked fully inside).
 
-**Deliver** (format `bbmodel_entity`). `incoming/spore_crawler/spore_crawler.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/spore_crawler/spore_crawler.png` + `incoming/spore_crawler/spore_crawler_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `spore_crawler/spore_crawler.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `spore_crawler/spore_crawler.png` + `spore_crawler/spore_crawler_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+
+<a id="starhaven:parasol_glider"></a>
 
 ### starhaven:parasol_glider
 
@@ -507,7 +525,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 while perched (PerchGoal); it hangs UNDER the perch block: the renderer rolls the whole model 180 degrees (upside down) by rest.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:parasol_glider`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:parasol_glider`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -532,7 +550,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Thin membrane wings with gold rim, a cute face; the hanging pose must read upside-down.
 
-**Deliver** (format `bbmodel_entity`). `incoming/parasol_glider/parasol_glider.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/parasol_glider/parasol_glider.png` + `incoming/parasol_glider/parasol_glider_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `parasol_glider/parasol_glider.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `parasol_glider/parasol_glider.png` + `parasol_glider/parasol_glider_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+
+<a id="starhaven:glowmoth"></a>
 
 ### starhaven:glowmoth
 
@@ -562,7 +582,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 while perched (PerchGoal) on top of the perch block (any solid block: rests on the ground by day).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:glowmoth`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:glowmoth`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -585,7 +605,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Fluffier body, patterned wings with glowing eyespots; keep it tiny.
 
-**Deliver** (format `bbmodel_entity`). `incoming/glowmoth/glowmoth.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/glowmoth/glowmoth.png` + `incoming/glowmoth/glowmoth_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.25 blocks long.
+**Deliver** (format `bbmodel_entity`). `glowmoth/glowmoth.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `glowmoth/glowmoth.png` + `glowmoth/glowmoth_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.25 blocks long.
+
+<a id="starhaven:reefdart"></a>
 
 ### starhaven:reefdart
 
@@ -613,7 +635,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:reefdart`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:reefdart`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -636,7 +658,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Tall coin-shaped reef fish with clean banding; shares the Frostglint animator, so keep the same group names.
 
-**Deliver** (format `bbmodel_entity`). `incoming/reefdart/reefdart.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/reefdart/reefdart.png` + `incoming/reefdart/reefdart_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.25 blocks long.
+**Deliver** (format `bbmodel_entity`). `reefdart/reefdart.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `reefdart/reefdart.png` + `reefdart/reefdart_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.25 blocks long.
+
+<a id="starhaven:lantern_slug"></a>
 
 ### starhaven:lantern_slug
 
@@ -664,7 +688,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:lantern_slug`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:lantern_slug`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -687,7 +711,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Softer, wetter slug shape; cerata as tapered spikes with glowing tips.
 
-**Deliver** (format `bbmodel_entity`). `incoming/lantern_slug/lantern_slug.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/lantern_slug/lantern_slug.png` + `incoming/lantern_slug/lantern_slug_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.4 blocks long.
+**Deliver** (format `bbmodel_entity`). `lantern_slug/lantern_slug.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `lantern_slug/lantern_slug.png` + `lantern_slug/lantern_slug_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.4 blocks long.
+
+<a id="starhaven:deepwing"></a>
 
 ### starhaven:deepwing
 
@@ -715,7 +741,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:deepwing`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:deepwing`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -738,7 +764,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Giant ray: thinner wing edges, smooth wing taper to tips, glowing margin photophores; whip tail with lit tip.
 
-**Deliver** (format `bbmodel_entity`). `incoming/deepwing/deepwing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/deepwing/deepwing.png` + `incoming/deepwing/deepwing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 6.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `deepwing/deepwing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `deepwing/deepwing.png` + `deepwing/deepwing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 6.8 blocks long.
+
+<a id="starhaven:seep_crab"></a>
 
 ### starhaven:seep_crab
 
@@ -766,7 +794,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:seep_crab`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:seep_crab`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -790,7 +818,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Crab with readable carapace, one big claw; sideways gait (model faces 90°: keep that orientation).
 
-**Deliver** (format `bbmodel_entity`). `incoming/seep_crab/seep_crab.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/seep_crab/seep_crab.png` + `incoming/seep_crab/seep_crab_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+**Deliver** (format `bbmodel_entity`). `seep_crab/seep_crab.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `seep_crab/seep_crab.png` + `seep_crab/seep_crab_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+
+<a id="starhaven:cloudbell"></a>
 
 ### starhaven:cloudbell
 
@@ -818,7 +848,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Not driven (stays 0): no display clip is needed.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:cloudbell`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:cloudbell`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -841,7 +871,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Airy translucent tiers, soft ribbons; keep the full-bright heart.
 
-**Deliver** (format `bbmodel_entity`). `incoming/cloudbell/cloudbell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/cloudbell/cloudbell.png` + `incoming/cloudbell/cloudbell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `cloudbell/cloudbell.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `cloudbell/cloudbell.png` + `cloudbell/cloudbell_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.6 blocks long.
+
+<a id="starhaven:shardwing"></a>
 
 ### starhaven:shardwing
 
@@ -869,7 +901,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:shardwing`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:shardwing`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -892,7 +924,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Crystal wings as faceted planes with lit veins; light body.
 
-**Deliver** (format `bbmodel_entity`). `incoming/shardwing/shardwing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/shardwing/shardwing.png` + `incoming/shardwing/shardwing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `shardwing/shardwing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `shardwing/shardwing.png` + `shardwing/shardwing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.6 blocks long.
+
+<a id="starhaven:cinder_skink"></a>
 
 ### starhaven:cinder_skink
 
@@ -920,7 +954,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:cinder_skink`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:cinder_skink`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -942,7 +976,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Lizard with sprawled legs and a sinuous body; ember seams in the glow layer.
 
-**Deliver** (format `bbmodel_entity`). `incoming/cinder_skink/cinder_skink.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/cinder_skink/cinder_skink.png` + `incoming/cinder_skink/cinder_skink_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.875 blocks long.
+**Deliver** (format `bbmodel_entity`). `cinder_skink/cinder_skink.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `cinder_skink/cinder_skink.png` + `cinder_skink/cinder_skink_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.875 blocks long.
+
+<a id="starhaven:ash_delver"></a>
 
 ### starhaven:ash_delver
 
@@ -972,7 +1008,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 2 (buried) for 60-120 ticks when threatened, or 300-800 ticks when it decides to rest; the renderer sinks the model 0.45 blocks into the ground by rest; REST = 0 when it surfaces.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ash_delver`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ash_delver`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -995,9 +1031,11 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Chunky mole/shovel head, spade forelimbs; works buried to the shoulders (renderer sinks it 0.45 blocks).
 
-**Deliver** (format `bbmodel_entity`). `incoming/ash_delver/ash_delver.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ash_delver/ash_delver.png` + `incoming/ash_delver/ash_delver_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.9 blocks long.
+**Deliver** (format `bbmodel_entity`). `ash_delver/ash_delver.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ash_delver/ash_delver.png` + `ash_delver/ash_delver_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.9 blocks long.
 
 ## Elysian system (Zephyria, Aurora, Pelagia) — 10 species
+
+<a id="starhaven:windray"></a>
 
 ### starhaven:windray
 
@@ -1023,7 +1061,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Not driven (stays 0): no display clip is needed.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:windray`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:windray`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1045,7 +1083,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Graceful manta silhouette, thin wing tips that flex, glowing lilac hem.
 
-**Deliver** (format `bbmodel_entity`). `incoming/windray/windray.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/windray/windray.png` + `incoming/windray/windray_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 5.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `windray/windray.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `windray/windray.png` + `windray/windray_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 5.8 blocks long.
+
+<a id="starhaven:puffkin"></a>
 
 ### starhaven:puffkin
 
@@ -1071,7 +1111,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:puffkin`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:puffkin`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1093,7 +1133,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Rounder sac, cute face, little fronds; squash-and-stretch on each pulse.
 
-**Deliver** (format `bbmodel_entity`). `incoming/puffkin/puffkin.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/puffkin/puffkin.png` + `incoming/puffkin/puffkin_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+**Deliver** (format `bbmodel_entity`). `puffkin/puffkin.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `puffkin/puffkin.png` + `puffkin/puffkin_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.3 blocks long.
+
+<a id="starhaven:plumehorn"></a>
 
 ### starhaven:plumehorn
 
@@ -1119,7 +1161,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:plumehorn`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:plumehorn`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1142,7 +1184,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Woolly volume on the body, slim legs, readable ringed horns.
 
-**Deliver** (format `bbmodel_entity`). `incoming/plumehorn/plumehorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/plumehorn/plumehorn.png` + `incoming/plumehorn/plumehorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.3 blocks long.
+**Deliver** (format `bbmodel_entity`). `plumehorn/plumehorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `plumehorn/plumehorn.png` + `plumehorn/plumehorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.3 blocks long.
+
+<a id="starhaven:shimmerhorn"></a>
 
 ### starhaven:shimmerhorn
 
@@ -1168,7 +1212,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:shimmerhorn`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:shimmerhorn`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1191,7 +1235,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Elegant long-necked silhouette; branching antler-fronds that glow.
 
-**Deliver** (format `bbmodel_entity`). `incoming/shimmerhorn/shimmerhorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/shimmerhorn/shimmerhorn.png` + `incoming/shimmerhorn/shimmerhorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.2 blocks long.
+**Deliver** (format `bbmodel_entity`). `shimmerhorn/shimmerhorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `shimmerhorn/shimmerhorn.png` + `shimmerhorn/shimmerhorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.2 blocks long.
+
+<a id="starhaven:glimmerkit"></a>
 
 ### starhaven:glimmerkit
 
@@ -1217,7 +1263,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:glimmerkit`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:glimmerkit`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1239,7 +1285,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Cute proportions (big head, big eyes, big ears), bushy curling tail.
 
-**Deliver** (format `bbmodel_entity`). `incoming/glimmerkit/glimmerkit.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/glimmerkit/glimmerkit.png` + `incoming/glimmerkit/glimmerkit_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.15 blocks long.
+**Deliver** (format `bbmodel_entity`). `glimmerkit/glimmerkit.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `glimmerkit/glimmerkit.png` + `glimmerkit/glimmerkit_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.15 blocks long.
+
+<a id="starhaven:nightwisp"></a>
 
 ### starhaven:nightwisp
 
@@ -1267,7 +1315,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 while perched (PerchGoal); it hangs UNDER the perch block: the renderer rolls the whole model 180 degrees (upside down) by rest.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:nightwisp`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:nightwisp`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1292,7 +1340,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Flowing veil wings and tail veils (thin planes), glow edges; hanging roost pose.
 
-**Deliver** (format `bbmodel_entity`). `incoming/nightwisp/nightwisp.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/nightwisp/nightwisp.png` + `incoming/nightwisp/nightwisp_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.9 blocks long.
+**Deliver** (format `bbmodel_entity`). `nightwisp/nightwisp.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `nightwisp/nightwisp.png` + `nightwisp/nightwisp_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.9 blocks long.
+
+<a id="starhaven:thornmaw"></a>
 
 ### starhaven:thornmaw
 
@@ -1318,7 +1368,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Territorial warning: a player within 6 blocks of its home is watched; DISPLAY = 40 + min(60, linger*60/70) rises from 40 to 100 over 70 ticks while the intruder stays within 4.5 blocks; at 100 it strikes once (30 ticks), then cools down 200 ticks. When provoked (hit) the fight goal holds DISPLAY = 100 for the whole fight (strike every 25 ticks). Cleared to 0 when hurt (one tick) and when the threat leaves.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:thornmaw`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:thornmaw`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1341,7 +1391,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Menacing but fair: a clear quill crest that bristles, readable warning strobe; low prowling silhouette.
 
-**Deliver** (format `bbmodel_entity`). `incoming/thornmaw/thornmaw.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/thornmaw/thornmaw.png` + `incoming/thornmaw/thornmaw_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.9 blocks long.
+**Deliver** (format `bbmodel_entity`). `thornmaw/thornmaw.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `thornmaw/thornmaw.png` + `thornmaw/thornmaw_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.9 blocks long.
+
+<a id="starhaven:pearlback"></a>
 
 ### starhaven:pearlback
 
@@ -1367,7 +1419,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:pearlback`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:pearlback`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1389,7 +1441,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Domed iridescent shell, flippers with a stroke-friendly pivot.
 
-**Deliver** (format `bbmodel_entity`). `incoming/pearlback/pearlback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/pearlback/pearlback.png` + `incoming/pearlback/pearlback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `pearlback/pearlback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `pearlback/pearlback.png` + `pearlback/pearlback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.6 blocks long.
+
+<a id="starhaven:sunskipper"></a>
 
 ### starhaven:sunskipper
 
@@ -1415,7 +1469,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:sunskipper`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:sunskipper`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1437,7 +1491,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Tiny shoaling fish, clean colour bands.
 
-**Deliver** (format `bbmodel_entity`). `incoming/sunskipper/sunskipper.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/sunskipper/sunskipper.png` + `incoming/sunskipper/sunskipper_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.1 blocks long.
+**Deliver** (format `bbmodel_entity`). `sunskipper/sunskipper.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `sunskipper/sunskipper.png` + `sunskipper/sunskipper_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.1 blocks long.
+
+<a id="starhaven:shore_strider"></a>
 
 ### starhaven:shore_strider
 
@@ -1463,7 +1519,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:shore_strider`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:shore_strider`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1485,9 +1541,11 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Very long legs with knees bending backwards, long bill.
 
-**Deliver** (format `bbmodel_entity`). `incoming/shore_strider/shore_strider.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/shore_strider/shore_strider.png` + `incoming/shore_strider/shore_strider_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `shore_strider/shore_strider.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `shore_strider/shore_strider.png` + `shore_strider/shore_strider_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.8 blocks long.
 
 ## Obsidian system (Ferrus, Tempest, Infernum) — 6 species
+
+<a id="starhaven:ore_grazer"></a>
 
 ### starhaven:ore_grazer
 
@@ -1515,7 +1573,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ore_grazer`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ore_grazer`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1538,7 +1596,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Heavy armoured plates with rusted rims, mineral nodules; low head for licking lichen.
 
-**Deliver** (format `bbmodel_entity`). `incoming/ore_grazer/ore_grazer.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ore_grazer/ore_grazer.png` + `incoming/ore_grazer/ore_grazer_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `ore_grazer/ore_grazer.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ore_grazer/ore_grazer.png` + `ore_grazer/ore_grazer_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
+
+<a id="starhaven:ferrowing"></a>
 
 ### starhaven:ferrowing
 
@@ -1568,7 +1628,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 while perched (PerchGoal) on top of the perch block (magnetite).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ferrowing`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ferrowing`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1591,7 +1651,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Small gunmetal flier with filament-fringed wings (glow), perching pose with wings folded up.
 
-**Deliver** (format `bbmodel_entity`). `incoming/ferrowing/ferrowing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ferrowing/ferrowing.png` + `incoming/ferrowing/ferrowing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.45 blocks long.
+**Deliver** (format `bbmodel_entity`). `ferrowing/ferrowing.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ferrowing/ferrowing.png` + `ferrowing/ferrowing_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.45 blocks long.
+
+<a id="starhaven:storm_skimmer"></a>
 
 ### starhaven:storm_skimmer
 
@@ -1619,7 +1681,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:storm_skimmer`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:storm_skimmer`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1642,7 +1704,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Kite/delta silhouette, thin translucent-looking membrane with glowing veins.
 
-**Deliver** (format `bbmodel_entity`). `incoming/storm_skimmer/storm_skimmer.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/storm_skimmer/storm_skimmer.png` + `incoming/storm_skimmer/storm_skimmer_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.3 blocks long.
+**Deliver** (format `bbmodel_entity`). `storm_skimmer/storm_skimmer.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `storm_skimmer/storm_skimmer.png` + `storm_skimmer/storm_skimmer_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.3 blocks long.
+
+<a id="starhaven:coil_snail"></a>
 
 ### starhaven:coil_snail
 
@@ -1672,7 +1736,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Rest state.** REST = 1 (curled up / withdrawn) for 60-120 ticks when someone comes close, or 300-800 ticks of rest.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:coil_snail`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:coil_snail`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1695,7 +1759,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Proper spiral shell, soft foot; clear withdraw pose (body hidden in shell).
 
-**Deliver** (format `bbmodel_entity`). `incoming/coil_snail/coil_snail.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/coil_snail/coil_snail.png` + `incoming/coil_snail/coil_snail_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2 blocks long.
+**Deliver** (format `bbmodel_entity`). `coil_snail/coil_snail.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `coil_snail/coil_snail.png` + `coil_snail/coil_snail_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2 blocks long.
+
+<a id="starhaven:slag_beetle"></a>
 
 ### starhaven:slag_beetle
 
@@ -1723,7 +1789,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Territorial warning: a player within 6 blocks of its home is watched; DISPLAY = 40 + min(60, linger*60/70) rises from 40 to 100 over 70 ticks while the intruder stays within 4.5 blocks; at 100 it strikes once (30 ticks), then cools down 200 ticks. When provoked (hit) the fight goal holds DISPLAY = 100 for the whole fight (strike every 25 ticks). Cleared to 0 when hurt (one tick) and when the threat leaves.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:slag_beetle`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:slag_beetle`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1746,7 +1812,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Glossy volcanic-glass elytra with an ember seam; mandibles that open wide in the warning.
 
-**Deliver** (format `bbmodel_entity`). `incoming/slag_beetle/slag_beetle.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/slag_beetle/slag_beetle.png` + `incoming/slag_beetle/slag_beetle_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `slag_beetle/slag_beetle.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `slag_beetle/slag_beetle.png` + `slag_beetle/slag_beetle_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1.8 blocks long.
+
+<a id="starhaven:ember_ray"></a>
 
 ### starhaven:ember_ray
 
@@ -1774,7 +1842,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:ember_ray`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:ember_ray`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1797,9 +1865,11 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Thin ray wings with glowing ember edges, whip tail with coal tip.
 
-**Deliver** (format `bbmodel_entity`). `incoming/ember_ray/ember_ray.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/ember_ray/ember_ray.png` + `incoming/ember_ray/ember_ray_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `ember_ray/ember_ray.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `ember_ray/ember_ray.png` + `ember_ray/ember_ray_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.6 blocks long.
 
 ## Nyx system (Noctis, Glacius, Umbra) — 7 species
+
+<a id="starhaven:lumenfly"></a>
 
 ### starhaven:lumenfly
 
@@ -1825,7 +1895,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:lumenfly`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:lumenfly`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1847,7 +1917,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Tiny insect with a bright lantern abdomen; keep wings as thin planes.
 
-**Deliver** (format `bbmodel_entity`). `incoming/lumenfly/lumenfly.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/lumenfly/lumenfly.png` + `incoming/lumenfly/lumenfly_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 0.95 blocks long.
+**Deliver** (format `bbmodel_entity`). `lumenfly/lumenfly.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `lumenfly/lumenfly.png` + `lumenfly/lumenfly_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 0.95 blocks long.
+
+<a id="starhaven:duskhorn"></a>
 
 ### starhaven:duskhorn
 
@@ -1873,7 +1945,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:duskhorn`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:duskhorn`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1896,7 +1968,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Deer-like silhouette, swept horns, long legs.
 
-**Deliver** (format `bbmodel_entity`). `incoming/duskhorn/duskhorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/duskhorn/duskhorn.png` + `incoming/duskhorn/duskhorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.5 blocks long.
+**Deliver** (format `bbmodel_entity`). `duskhorn/duskhorn.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `duskhorn/duskhorn.png` + `duskhorn/duskhorn_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.5 blocks long.
+
+<a id="starhaven:gloomstalker"></a>
 
 ### starhaven:gloomstalker
 
@@ -1922,7 +1996,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Hunting/fight pose: DISPLAY = 100 for the whole chase and fight (FightGoal; strike every 25 ticks, reach 0.5 + 0.2*width blocks, up to 6 hits or 300 ticks), 0 otherwise.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:gloomstalker`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:gloomstalker`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1945,7 +2019,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** The key predator of the dark: a menacing low silhouette, a big readable frill that raises and strobes, glowing eyes visible in darkness; strong strike and chase poses.
 
-**Deliver** (format `bbmodel_entity`). `incoming/gloomstalker/gloomstalker.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/gloomstalker/gloomstalker.png` + `incoming/gloomstalker/gloomstalker_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.4 blocks long.
+**Deliver** (format `bbmodel_entity`). `gloomstalker/gloomstalker.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `gloomstalker/gloomstalker.png` + `gloomstalker/gloomstalker_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.4 blocks long.
+
+<a id="starhaven:nocturne"></a>
 
 ### starhaven:nocturne
 
@@ -1971,7 +2047,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:nocturne`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:nocturne`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -1995,7 +2071,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** House-sized translucent bell, layered alpha, very long tendrils; keep the full-bright core.
 
-**Deliver** (format `bbmodel_entity`). `incoming/nocturne/nocturne.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/nocturne/nocturne.png` + `incoming/nocturne/nocturne_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 8.6 blocks long.
+**Deliver** (format `bbmodel_entity`). `nocturne/nocturne.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `nocturne/nocturne.png` + `nocturne/nocturne_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 8.6 blocks long.
+
+<a id="starhaven:rimeback"></a>
 
 ### starhaven:rimeback
 
@@ -2021,7 +2099,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots. NOTE: neutral animals fight back when hit, and the fight goal also sets DISPLAY = 100 for the whole fight, so the same feeding pose currently doubles as the fight pose (head down = charging).
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:rimeback`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:rimeback`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -2044,7 +2122,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Shaggy volume (stepped fur layers), crystal spines that catch light (glow).
 
-**Deliver** (format `bbmodel_entity`). `incoming/rimeback/rimeback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/rimeback/rimeback.png` + `incoming/rimeback/rimeback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.1 blocks long.
+**Deliver** (format `bbmodel_entity`). `rimeback/rimeback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `rimeback/rimeback.png` + `rimeback/rimeback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 3.1 blocks long.
+
+<a id="starhaven:icewisp"></a>
 
 ### starhaven:icewisp
 
@@ -2070,7 +2150,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots; school followers within 1.8 blocks of a feeding leader copy it.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:icewisp`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:icewisp`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -2094,7 +2174,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Faceted translucent shell, bright core, tiny wings.
 
-**Deliver** (format `bbmodel_entity`). `incoming/icewisp/icewisp.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/icewisp/icewisp.png` + `incoming/icewisp/icewisp_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1 blocks long.
+**Deliver** (format `bbmodel_entity`). `icewisp/icewisp.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `icewisp/icewisp.png` + `icewisp/icewisp_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 1 blocks long.
+
+<a id="starhaven:voidskate"></a>
 
 ### starhaven:voidskate
 
@@ -2120,7 +2202,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Feeding pose: DISPLAY = 100 while it browses at a food block (60-140 ticks per spot), 0 between spots.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:voidskate`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:voidskate`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -2143,9 +2225,11 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Near-black diamond with crisp violet glowing seams; thin wing tips that undulate.
 
-**Deliver** (format `bbmodel_entity`). `incoming/voidskate/voidskate.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/voidskate/voidskate.png` + `incoming/voidskate/voidskate_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `voidskate/voidskate.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `voidskate/voidskate.png` + `voidskate/voidskate_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
 
 ## Stage 7F hunters (Infernum, Umbra) — 2 species
+
+<a id="starhaven:scorchback"></a>
 
 ### starhaven:scorchback
 
@@ -2171,7 +2255,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Hunting/fight pose: DISPLAY = 100 for the whole chase and fight (FightGoal; strike every 25 ticks, reach 0.5 + 0.2*width blocks, up to 6 hits or 300 ticks), 0 otherwise.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:scorchback`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:scorchback`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -2194,7 +2278,9 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** A clear predator read: plated six-legged body, a crest that rises, a jaw that drops onto a glowing maw, brighter seams when hunting.
 
-**Deliver** (format `bbmodel_entity`). `incoming/scorchback/scorchback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/scorchback/scorchback.png` + `incoming/scorchback/scorchback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.7 blocks long.
+**Deliver** (format `bbmodel_entity`). `scorchback/scorchback.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `scorchback/scorchback.png` + `scorchback/scorchback_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.7 blocks long.
+
+<a id="starhaven:riftcrawler"></a>
 
 ### starhaven:riftcrawler
 
@@ -2220,7 +2306,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **What the synced display value means for this species.** Hunting/fight pose: DISPLAY = 100 for the whole chase and fight (FightGoal; strike every 25 ticks, reach 0.5 + 0.2*width blocks, up to 6 hits or 300 ticks), 0 otherwise.
 
-**Animations required** (full timing, pivots and the current formulas: `docs/assets/parts/ANIMATIONS_CREATURES.md#starhaven:riftcrawler`):
+**Animations required** (full timing, pivots and the current formulas: `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:riftcrawler`):
 
 | Clip | Driven by | Loop | Duration |
 |---|---|---|---|
@@ -2243,17 +2329,17 @@ Counts: 42 species — high 3, medium 32, low 7.
 
 **Direction.** Spindly and alien: very long thin legs, pale bone blades that unfold, violet eyes; a strong rear-up strike pose.
 
-**Deliver** (format `bbmodel_entity`). `incoming/riftcrawler/riftcrawler.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `incoming/riftcrawler/riftcrawler.png` + `incoming/riftcrawler/riftcrawler_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
+**Deliver** (format `bbmodel_entity`). `riftcrawler/riftcrawler.bbmodel` (Blockbench "Modded Entity", 16 px = 1 block, feet at y = 0, facing -Z / north, box UV), `riftcrawler/riftcrawler.png` + `riftcrawler/riftcrawler_glow.png` (power-of-two sizes, at most 256 x 256), and the clips above as Blockbench animations named exactly as in the table. Keep the hitbox; the model may be up to about 2.8 blocks long.
 
 ## Ruin creatures (spoiler specs)
 
 These are specified in a separate spoiler file that the asset author receives directly. They are listed here only so
 the count is complete; their looks, attacks and animations are deliberately not described in this public file.
 
-- Ruin sentinel (`starhaven:ancient_sentinel`) — see spoiler spec.
+- Ruin creature — see spoiler spec.
 - Guardian 1 — see spoiler spec.
 - Guardian 2 — see spoiler spec.
 - Guardian 3 — see spoiler spec.
-- Guardian projectile (`starhaven:ancient_bolt`) — see spoiler spec.
+- Guardian projectile — see spoiler spec.
 
 Spoiler spec: `docs/spoilers/assets/BOSS_SPECIFICATIONS.md` (hand it over without reading).

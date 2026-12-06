@@ -42,7 +42,7 @@ def entry(aid, **kw):
     e = {'id': aid, 'name': aid.split(':')[1], 'kind': 'block', 'category': 'industrial', 'priority': 'high',
          'status': 'needs_new', 'spoiler': False, 'purpose': 'test', 'spec_doc': f'docs/assets/X.md#{aid}',
          'current': {'models': [], 'textures': [], 'renderer': 'baked_json'},
-         'deliver': {'format': 'java_block_model', 'files': [f'incoming/{aid.split(":")[1]}.bbmodel']}}
+         'deliver': {'format': 'java_block_model', 'files': [f'{aid.split(":")[1]}/{aid.split(":")[1]}.bbmodel']}}
     e.update(kw)
     return e
 
@@ -241,6 +241,45 @@ class Import(Tmp):
         self.assertIn('PIVOTS = {{8.0F, 9.0F, 1.0F}}', java)
         self.assertIn('RUNNING = new BerKeyframes.Clip(1.0F, true', java)
 
+    def test_collision_group_emissive_glass_and_part_prefix(self):
+        data = make_samples.tiny_fan_box()
+        box = {'name': 'box', 'type': 'cube', 'uuid': make_samples.uid('cube', 'collision_box'),
+               'from': [-8, 0, -8], 'to': [8, 14, 8], 'faces': {}, 'origin': [0, 0, 0], 'rotation': [0, 0, 0]}
+        data['elements'].append(box)
+        for el in data['elements']:
+            if el['name'] == 'lamp':
+                for fc in el['faces'].values():
+                    fc.pop('tint', None)                     # the group name alone sets the tint
+        for g in data['outliner']:
+            if g['name'] == 'lamp_emissive':
+                g['name'] = 'lamp_emissive_glass'
+            if g['name'] == 'fan':
+                g['name'] = 'ber_fan'
+        data['outliner'].append(make_samples.group('collision', [0, 0, 0], [box['uuid']]))
+        for an in data['animations']:
+            for b in an['animators'].values():
+                b['name'] = 'ber_fan'
+        src = os.path.join(self.tmp, 'tiny_fan_box.bbmodel')
+        with open(src, 'w') as fh:
+            json.dump(data, fh)
+        out = os.path.join(self.tmp, 'imp')
+        code, log = quiet(I.main, [src, '--id', 'starhaven:tiny_fan_box', '--target', 'animated_block', '--out', out,
+                                   '--manifest', os.path.join(self.tmp, 'none.json')])
+        self.assertEqual(code, 0, log)
+        s = json.load(open(os.path.join(out, 'import_summary.json')))
+        self.assertEqual(s['collision_boxes'], [[0, 0, 0, 16, 14, 16]])          # block px (centred grid + 8)
+        self.assertTrue(os.path.exists(os.path.join(out, 'collision.json')))
+        body = self.model(out, 'block/tiny_fan_box/body')
+        self.assertNotIn('box', [e['name'] for e in body['elements']])          # never rendered
+        lamp = [e for e in body['elements'] if e['name'] == 'lamp'][0]
+        self.assertEqual({f['tintindex'] for f in lamp['faces'].values()}, {10})  # emissive + translucent
+        self.assertTrue(os.path.exists(os.path.join(out, 'resources', 'assets', 'starhaven', 'models', 'block',
+                                                    'tiny_fan_box', 'ber_fan.json')))   # not ber_ber_fan
+        self.assertEqual(I.hint_for(['x_glass']), 8)
+        self.assertEqual(I.hint_for(['x_emissive']), 9)
+        self.assertEqual(I.hint_for(['x_emissive_glass']), 10)
+        self.assertEqual([I.part_name(n) for n in ('fan', 'ber_fan', 'anim_ring_lower')], ['fan', 'fan', 'ring_lower'])
+
     def test_block_space_keyframe_conversion(self):
         bb = A.BBModel(os.path.join(SAMPLES, 'tiny_fan_box.bbmodel'))
         anim = [a for a in bb.animations if a['name'] == 'running'][0]
@@ -366,6 +405,46 @@ class Manifest(Tmp):
                                                 os.path.join(self.tmp, 'none'), '--check'])
         self.assertEqual(code, 0, log)
 
+    def test_state_lists_sync_and_deliver_paths(self):
+        st = {'name': 'spin', 'type': ['rotate', 'translate'], 'axis': ['y', 'z'], 'pivot': [[8, 4, 8], [8, 12, 8]],
+              'groups': ['ring_lower', 'ring_upper'], 'synced': 'no', 'sync_gap': 'send `load` to clients'}
+        good = entry('starhaven:fabricator', animation={'classes': ['powered'], 'states': [st]})
+        self.assertEqual(A.state_types(st), ['rotate', 'translate'])
+        self.assertTrue(A.is_point([8, 4, 8]) and not A.is_point([[8, 4, 8]]))
+        errs, _ = A.validate_entry(good, 'x')
+        self.assertEqual([e for e in errs if 'spin' in e or 'synced' in e], [])
+        bad_sync = entry('starhaven:fabricator', animation={'classes': ['powered'], 'states': [dict(st, synced='maybe')]})
+        self.assertTrue(any('synced' in e for e in A.validate_entry(bad_sync, 'x')[0]))
+        old_path = entry('starhaven:fabricator', deliver={'format': 'item_flat', 'files': ['incoming/fabricator/x.png'],
+                                                          'optional': ['fabricator/y.png (optional)']})
+        errs = A.validate_entry(old_path, 'x')[0]
+        self.assertEqual(sum('must be a plain path' in e for e in errs), 2)
+        part = entry('starhaven:fabricator_part', deliver={'format': 'java_block_model', 'files': [],
+                                                           'with': 'starhaven:fabricator'})
+        self.assertFalse(any('deliver.files' in w for w in A.validate_entry(part, 'x')[1]))
+
+    def test_shared_headings_and_scoped_blocks(self):
+        text = ('# T\n<!-- batch:shared:start -->\nall of them\n<!-- batch:shared:end -->\n'
+                '<!-- batch:shared:start scope=creature,starhaven:jetpack -->\ncreatures only\n'
+                '<!-- batch:shared:end -->\n<a id="starhaven:a"></a>\n\n### starhaven:a · starhaven:b\nshared\n'
+                '<a id="starhaven:c"></a>\n\n### starhaven:c\nc\n')
+        self.assertEqual(A.heading_ids('### starhaven:a · starhaven:b'), ['starhaven:a', 'starhaven:b'])
+        self.assertEqual(A.spec_section(text, 'starhaven:b'), '### starhaven:a · starhaven:b\nshared\n')
+        path = os.path.join(self.tmp, 'D.md')
+        with open(path, 'w') as fh:
+            fh.write(text)
+        self.assertEqual(A.shared_block(path), 'all of them\n\ncreatures only')
+        self.assertEqual(A.shared_block(path, [{'id': 'starhaven:x', 'kind': 'block', 'category': 'industrial'}]),
+                         'all of them')
+        self.assertEqual(A.shared_block(path, [{'id': 'starhaven:x', 'kind': 'creature', 'category': 'wildlife'}]),
+                         'all of them\n\ncreatures only')
+        self.assertEqual(A.shared_block(path, [{'id': 'starhaven:jetpack', 'kind': 'armor', 'category': 'x'}]),
+                         'all of them\n\ncreatures only')
+
+    def test_armor_materials_are_registry_ids(self):
+        ids = A.armor_material_ids()
+        self.assertIn('starhaven:spacesuit', ids)
+
     def test_spec_section_cut(self):
         text = '# T\n## Power\n### starhaven:fan\nfan text\n#### detail\nmore\n### starhaven:fan_box\nbox\n## Next\n'
         self.assertEqual(A.spec_section(text, 'starhaven:fan'), '### starhaven:fan\nfan text\n#### detail\nmore\n')
@@ -408,11 +487,78 @@ class Batch(Tmp):
         self.assertTrue(os.path.exists(os.path.join(out, 'b01.zip')))
         self.assertEqual([e['id'] for e in json.load(open(os.path.join(out, 'b01', 'manifest.json')))['assets']],
                          ['starhaven:fabricator'])
+        notes = os.path.join(self.tmp, 'notes.md')
+        with open(notes, 'w') as fh:
+            fh.write('The player said: more pipes.')
+        shot = os.path.join(self.tmp, 'shot.png')
+        from PIL import Image
+        Image.new('RGBA', (8, 8)).save(shot)
+        with open(spec, 'a') as fh:
+            fh.write('<!-- batch:shared:start scope=industrial -->\n## Rules\nmachine rule\n<!-- batch:shared:end -->\n'
+                     '<!-- batch:shared:start scope=wildlife -->\ncreature rule\n<!-- batch:shared:end -->\n')
+        code, log = quiet(make_batch.main, ['starhaven:fabricator', '--name', 'b02', '--manifest', man, '--out', out,
+                                            '--notes', notes, '--attach', shot])
+        self.assertEqual(code, 0, log)
+        brief = open(os.path.join(out, 'b02', 'BRIEF.md')).read()
+        self.assertIn('## Notes for this batch', brief)
+        self.assertIn('more pipes', brief)
+        self.assertIn('### Rules', brief)                         # shared block, headings one level down
+        self.assertIn('machine rule', brief)
+        self.assertNotIn('creature rule', brief)                  # scoped to another category
+        self.assertIn('regenerate: python3 tools/assets/make_batch.py starhaven:fabricator', brief)
+        self.assertTrue(os.path.exists(os.path.join(out, 'b02', 'reference', 'attached', 'shot.png')))
+        self.assertIn('`fabricator/fabricator.bbmodel`', brief)    # delivery paths <id>/<file>
         code, log = quiet(make_batch.main, ['bosses', '--name', 's01', '--manifest', man, '--out', out, '--spoilers'])
         self.assertEqual(code, 0, log)
         brief = open(os.path.join(out, 's01', 'BRIEF.md')).read()
         self.assertTrue(brief.startswith('# SPOILERS'))
         self.assertIn('hidden_boss', brief)
+
+
+class MasterList(Tmp):
+    def test_master_list_and_progress(self):
+        import master_list as ML
+        spec = os.path.join(self.tmp, 'SPEC.md')
+        with open(spec, 'w') as fh:
+            fh.write('### starhaven:fabricator\nx\n### starhaven:battery_bank\nx\n### starhaven:crab\nx\n')
+        st = {'name': 'pulse', 'type': 'translate', 'groups': ['pulse'], 'synced': 'no', 'sync_gap': 'add `flow`'}
+        pub = [entry('starhaven:fabricator', spec_doc=spec + '#starhaven:fabricator', category='manufacturing'),
+               entry('starhaven:battery_bank', spec_doc=spec + '#starhaven:battery_bank', category='energy_storage',
+                     animation={'classes': ['level'], 'states': [st]}),
+               entry('starhaven:crab', kind='creature', category='wildlife', priority='medium',
+                     spec_doc=spec + '#starhaven:crab', deliver={'format': 'bbmodel_entity', 'files': []}),
+               entry('starhaven:old_lamp', status='ok_reference', priority='low', spec_doc=spec)]
+        spo = [entry('starhaven:secret_blade', kind='item', category='tools_weapons', spoiler=True, spec_doc=spec)]
+        for name, assets in (('pub.json', pub), ('spo.json', spo)):
+            with open(os.path.join(self.tmp, name), 'w') as fh:
+                json.dump({'assets': assets}, fh)
+        out = os.path.join(self.tmp, 'docs')
+        args = ['--manifest', os.path.join(self.tmp, 'pub.json'), '--spoiler-manifest', os.path.join(self.tmp, 'spo.json'),
+                '--out-dir', out]
+        code, log = quiet(ML.main, args)
+        self.assertEqual(code, 0, log)
+        master = open(os.path.join(out, 'ASSET_MASTER_LIST.md')).read()
+        prog = open(os.path.join(out, 'ASSET_PROGRESS.md')).read()
+        for text in (master, prog):
+            self.assertNotIn('secret_blade', text)                 # spoilers as counts only
+        self.assertIn('**4 public assets**, plus **1 spoiler assets**', master)
+        self.assertIn('| `starhaven:battery_bank` | `pulse` | add `flow` |', master)   # code gap
+        self.assertIn('`b01_pilot_machines`', prog)
+        self.assertIn('| `starhaven:crab` | `b02_wildlife` | ✅ |', prog)
+        self.assertIn('Not batched (1', prog)
+        self.assertIn('secret_blade', open(os.path.join(out, 'SPOILER_BATCHES.md')).read())
+        # filled tracker cells and the log survive a rewrite
+        prog = prog.replace('| `starhaven:crab` | `b02_wildlife` | ✅ | — |', '| `starhaven:crab` | `b02_wildlife` | ✅ | 2026-12-07 |')
+        prog = prog.replace('- YYYY-MM-DD: …', '- 2026-12-07: crab delivered')
+        with open(os.path.join(out, 'ASSET_PROGRESS.md'), 'w') as fh:
+            fh.write(prog)
+        self.assertEqual(quiet(ML.main, args + ['--check'])[0], 0)
+        quiet(ML.main, args)
+        again = open(os.path.join(out, 'ASSET_PROGRESS.md')).read()
+        self.assertIn('| `starhaven:crab` | `b02_wildlife` | ✅ | 2026-12-07 |', again)
+        self.assertIn('- 2026-12-07: crab delivered', again)
+        code, log = quiet(ML.main, args + ['--ids', 'b01_pilot_machines'])
+        self.assertEqual(log.split(), ['starhaven:battery_bank', 'starhaven:fabricator'])
 
 
 class Guard(Tmp):

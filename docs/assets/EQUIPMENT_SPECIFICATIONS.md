@@ -2,6 +2,7 @@
 
 Asset brief for the player's equipment from Stages 1-6 of Starhaven (Fabric mod for Minecraft Java 1.21.1, mod id `starhaven`): the spacesuit and its armour layers, suit modules, PDA, scanner, oxygen tanks and the other tools and consumables that need art. Written for an external asset author who cannot see the code; ids, paths and numbers are read from the code. Machine-readable list: `docs/assets/manifest/equipment.json`.
 
+<!-- batch:shared:start -->
 ## Conventions
 
 ### Item icons
@@ -45,6 +46,7 @@ using vanilla's trim overlay textures, so new icons should leave the usual trim-
 ### Dynamic textures (how states reach an icon)
 
 Item icons can switch with item model overrides on a numeric predicate that Claude registers in Java (`ItemProperties.register`), read from the item's data components: `starhaven:o2` (oxygen held), `starhaven:water`, `starhaven:detector_target`, `starhaven:suit_modules` (list on the torso), `starhaven:jetpack_fuel`; or from use state (using / gliding). Today only vanilla bars show these values. Each section lists the states worth drawing and the predicate it would use.
+<!-- batch:shared:end -->
 
 ## Summary
 
@@ -75,7 +77,7 @@ Item icons can switch with item model overrides on a numeric predicate that Clau
 | `starhaven:suit_radiant_shield` | Suit Module: Radiant Heat Shield | oxygen_life_support | low | ok_reference | keep |
 | `starhaven:suit_maneuvering_unit` | Suit Module: Maneuvering Unit | oxygen_life_support | medium | needs_improvement | item_flat |
 | `starhaven:suit_helmet_lamp` | Suit Module: Helmet Lamp | oxygen_life_support | medium | needs_improvement | item_flat |
-| `starhaven:jetpack` | Jetpack | oxygen_life_support | medium | needs_improvement | item_flat |
+| `starhaven:jetpack` | Jetpack | tools_weapons | medium | needs_new | bbmodel_entity + icon (in `VEHICLE_SPECIFICATIONS.md`) |
 | `starhaven:repair_kit` | Repair Kit | other | low | ok_reference | keep |
 | `starhaven:portable_power_cell` | Portable Power Cell | other | low | ok_reference | keep |
 | `starhaven:fuel_canister` | Fuel Canister | other | low | ok_reference | keep |
@@ -89,6 +91,8 @@ Counts: 33 assets — armor: high 5; tools_weapons: high 2, low 1, medium 4; oxy
 Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, kept registered only for old worlds); vehicle kits, packed vehicles and vehicle/ship upgrades (vehicle workstream); habitat plating items (habitat workstream); plain materials, ingots, ores and food (ordinary resource icons that already read fine).
 
 ## Armour — the spacesuit
+
+<a id="starhaven:spacesuit"></a>
 
 ### starhaven:spacesuit
 
@@ -108,7 +112,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Optional 3D (Claude integrates).** A `bbmodel_entity` "suit attachments" model (back pack with lights, helmet lamp housing, maneuvering thrusters) drawn by a custom render layer; deliver as separate groups named `pack`, `lamp`, `thrusters` so modules can toggle them.
 
-**Deliver** (`armor_layers`): `incoming/spacesuit/spacesuit_layer_1.png`, `incoming/spacesuit/spacesuit_layer_2.png` (64 x 32 RGBA, vanilla layout below).
+**Deliver** (`armor_layers`): `spacesuit/spacesuit_layer_1.png`, `spacesuit/spacesuit_layer_2.png` (64 x 32 RGBA, vanilla layout below).
+
+<a id="starhaven:spacesuit_helmet"></a>
 
 ### starhaven:spacesuit_helmet
 
@@ -127,7 +133,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Icon of a round space helmet seen three-quarter: white shell, big dark visor with a cyan glint, teal stripe, small orange lamp; readable at 16 px next to vanilla helmets.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/spacesuit_helmet/spacesuit_helmet.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `spacesuit_helmet/spacesuit_helmet.png`.
+
+<a id="starhaven:spacesuit_chestplate"></a>
 
 ### starhaven:spacesuit_chestplate
 
@@ -150,7 +158,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Suit torso icon with the chest control panel and a hint of the back pack.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/spacesuit_chestplate/spacesuit_chestplate.png`, `incoming/spacesuit_chestplate/spacesuit_chestplate_modules.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `spacesuit_chestplate/spacesuit_chestplate.png`, `spacesuit_chestplate/spacesuit_chestplate_modules.png`.
+
+<a id="starhaven:spacesuit_leggings"></a>
 
 ### starhaven:spacesuit_leggings
 
@@ -169,7 +179,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** White suit trousers with teal knee bands and orange piping.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/spacesuit_leggings/spacesuit_leggings.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `spacesuit_leggings/spacesuit_leggings.png`.
+
+<a id="starhaven:spacesuit_boots"></a>
 
 ### starhaven:spacesuit_boots
 
@@ -188,9 +200,11 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Chunky white boots with dark treads and a teal cuff.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/spacesuit_boots/spacesuit_boots.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `spacesuit_boots/spacesuit_boots.png`.
 
 ## Tools
+
+<a id="starhaven:pda"></a>
 
 ### starhaven:pda
 
@@ -208,7 +222,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A rugged handheld tablet: white frame, teal accents, lit cyan screen with a few UI lines; reads as "sci-fi datapad", not a phone. Optional: a 3D in-hand model (`java_block_model`, 1-2 px thick slab) held like a map.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/pda/pda.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `pda/pda.png`.
+
+<a id="starhaven:scanner"></a>
 
 ### starhaven:scanner
 
@@ -230,7 +246,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A pistol-grip handheld scanner with an emitter head and a small screen; teal/white with an orange trigger.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/scanner/scanner.png`, `incoming/scanner/scanner_scanning.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `scanner/scanner.png`, `scanner/scanner_scanning.png`.
+
+<a id="starhaven:habitat_builder"></a>
 
 ### starhaven:habitat_builder
 
@@ -248,7 +266,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A construction tool with a holo projector: white body, cyan hologram cube above the emitter.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/habitat_builder/habitat_builder.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `habitat_builder/habitat_builder.png`.
+
+<a id="starhaven:gravimeter"></a>
 
 ### starhaven:gravimeter
 
@@ -270,7 +290,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A round instrument with a needle and a violet graviton bead.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/gravimeter/gravimeter.png`, `incoming/gravimeter/gravimeter_needle_0.png`, `incoming/gravimeter/gravimeter_needle_1.png`, `incoming/gravimeter/gravimeter_needle_2.png`, `incoming/gravimeter/gravimeter_needle_3.png`, `incoming/gravimeter/gravimeter_needle_4.png`, `incoming/gravimeter/gravimeter_needle_5.png`, `incoming/gravimeter/gravimeter_needle_6.png`, `incoming/gravimeter/gravimeter_needle_7.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `gravimeter/gravimeter.png`, `gravimeter/gravimeter_needle_0.png`, `gravimeter/gravimeter_needle_1.png`, `gravimeter/gravimeter_needle_2.png`, `gravimeter/gravimeter_needle_3.png`, `gravimeter/gravimeter_needle_4.png`, `gravimeter/gravimeter_needle_5.png`, `gravimeter/gravimeter_needle_6.png`, `gravimeter/gravimeter_needle_7.png`.
+
+<a id="starhaven:resource_detector"></a>
 
 ### starhaven:resource_detector
 
@@ -292,7 +314,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Handheld detector with a small dish and a status light; distinct from the advanced model by colour (teal).
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/resource_detector/resource_detector.png`, `incoming/resource_detector/resource_detector_pulse.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `resource_detector/resource_detector.png`, `resource_detector/resource_detector_pulse.png`.
+
+<a id="starhaven:advanced_resource_detector"></a>
 
 ### starhaven:advanced_resource_detector
 
@@ -314,7 +338,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** The detector with a bigger dish and gold/orange trim (clearly the upgrade).
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/advanced_resource_detector/advanced_resource_detector.png`, `incoming/advanced_resource_detector/advanced_resource_detector_pulse.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `advanced_resource_detector/advanced_resource_detector.png`, `advanced_resource_detector/advanced_resource_detector_pulse.png`.
+
+<a id="starhaven:gossamer_glider"></a>
 
 ### starhaven:gossamer_glider
 
@@ -337,9 +363,11 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Folded: a bundle of white gossamer silk on a light frame. Open: a translucent white canopy with fine threads.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/gossamer_glider/gossamer_glider.png`, `incoming/gossamer_glider/gossamer_glider_open.png`, `incoming/gossamer_glider/gossamer_glider_canopy_3d.bbmodel (optional)`, `incoming/gossamer_glider/gossamer_glider_canopy_3d.png (optional)`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `gossamer_glider/gossamer_glider.png`, `gossamer_glider/gossamer_glider_open.png`, `gossamer_glider/gossamer_glider_canopy_3d.bbmodel (optional)`, `gossamer_glider/gossamer_glider_canopy_3d.png (optional)`.
 
 ## Oxygen, life support and suit modules
+
+<a id="starhaven:oxygen_tank"></a>
 
 ### starhaven:oxygen_tank
 
@@ -361,7 +389,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A white cylinder with a teal band, valve and a gauge window that shows the fill.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/oxygen_tank/oxygen_tank.png`, `incoming/oxygen_tank/oxygen_tank_fill_0.png`, `incoming/oxygen_tank/oxygen_tank_fill_1.png`, `incoming/oxygen_tank/oxygen_tank_fill_2.png`, `incoming/oxygen_tank/oxygen_tank_fill_3.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `oxygen_tank/oxygen_tank.png`, `oxygen_tank/oxygen_tank_fill_0.png`, `oxygen_tank/oxygen_tank_fill_1.png`, `oxygen_tank/oxygen_tank_fill_2.png`, `oxygen_tank/oxygen_tank_fill_3.png`.
+
+<a id="starhaven:high_capacity_oxygen_tank"></a>
 
 ### starhaven:high_capacity_oxygen_tank
 
@@ -383,7 +413,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Twin cylinders strapped together, orange band (the bigger version at a glance).
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank.png`, `incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_0.png`, `incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_1.png`, `incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_2.png`, `incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_3.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `high_capacity_oxygen_tank/high_capacity_oxygen_tank.png`, `high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_0.png`, `high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_1.png`, `high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_2.png`, `high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_3.png`.
+
+<a id="starhaven:oxygen_candle"></a>
 
 ### starhaven:oxygen_candle
 
@@ -401,7 +433,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep (style reference).
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/oxygen_candle/oxygen_candle.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `oxygen_candle/oxygen_candle.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:emergency_shelter_pack"></a>
 
 ### starhaven:emergency_shelter_pack
 
@@ -423,7 +457,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A compact orange/white pack with straps and a status light.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/emergency_shelter_pack/emergency_shelter_pack.png`, `incoming/emergency_shelter_pack/emergency_shelter_pack_charged.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `emergency_shelter_pack/emergency_shelter_pack.png`, `emergency_shelter_pack/emergency_shelter_pack_charged.png`.
+
+<a id="starhaven:water_canister"></a>
 
 ### starhaven:water_canister
 
@@ -445,7 +481,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** A jerrycan-like canister with a blue window.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/water_canister/water_canister.png`, `incoming/water_canister/water_canister_fill_0.png`, `incoming/water_canister/water_canister_fill_1.png`, `incoming/water_canister/water_canister_fill_2.png`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `water_canister/water_canister.png`, `water_canister/water_canister_fill_0.png`, `water_canister/water_canister_fill_1.png`, `water_canister/water_canister_fill_2.png`.
+
+<a id="starhaven:suit_oxygen_reserve"></a>
 
 ### starhaven:suit_oxygen_reserve
 
@@ -463,7 +501,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep; modules share one cartridge silhouette with a coloured symbol.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_oxygen_reserve/suit_oxygen_reserve.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_oxygen_reserve/suit_oxygen_reserve.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_life_support"></a>
 
 ### starhaven:suit_life_support
 
@@ -481,7 +521,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_life_support/suit_life_support.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_life_support/suit_life_support.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_thermal_lining"></a>
 
 ### starhaven:suit_thermal_lining
 
@@ -499,7 +541,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_thermal_lining/suit_thermal_lining.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_thermal_lining/suit_thermal_lining.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_radiation_shielding"></a>
 
 ### starhaven:suit_radiation_shielding
 
@@ -517,7 +561,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_radiation_shielding/suit_radiation_shielding.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_radiation_shielding/suit_radiation_shielding.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_pressure_layer"></a>
 
 ### starhaven:suit_pressure_layer
 
@@ -535,7 +581,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_pressure_layer/suit_pressure_layer.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_pressure_layer/suit_pressure_layer.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_radiant_shield"></a>
 
 ### starhaven:suit_radiant_shield
 
@@ -553,7 +601,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/suit_radiant_shield/suit_radiant_shield.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `suit_radiant_shield/suit_radiant_shield.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:suit_maneuvering_unit"></a>
 
 ### starhaven:suit_maneuvering_unit
 
@@ -575,7 +625,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Icon fine to keep; the optional worn attachment is the improvement.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/suit_maneuvering_unit/suit_maneuvering_unit.png`, `incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.bbmodel (optional)`, `incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.png (optional)`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `suit_maneuvering_unit/suit_maneuvering_unit.png`, `suit_maneuvering_unit/suit_maneuvering_unit_worn.bbmodel (optional)`, `suit_maneuvering_unit/suit_maneuvering_unit_worn.png (optional)`.
+
+<a id="starhaven:suit_helmet_lamp"></a>
 
 ### starhaven:suit_helmet_lamp
 
@@ -597,32 +649,14 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Icon fine; the visible worn lamp is the improvement.
 
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/suit_helmet_lamp/suit_helmet_lamp.png`, `incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.bbmodel (optional)`, `incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.png (optional)`.
+**Deliver** (`item_flat`, 16 x 16 RGBA each): `suit_helmet_lamp/suit_helmet_lamp.png`, `suit_helmet_lamp/suit_helmet_lamp_worn_lamp.bbmodel (optional)`, `suit_helmet_lamp/suit_helmet_lamp_worn_lamp.png (optional)`.
 
-### starhaven:jetpack
-
-**Jetpack** — Suit module: hold jump in the air for upward thrust while propellant lasts (600 ticks full; +200 per Fuel Canister); flame particles below the player.
-
-| Field | Value |
-|---|---|
-| Item id | `starhaven:jetpack` |
-| Category / priority / status | oxygen_life_support / medium / needs_improvement |
-| Stack / durability / stats | 16 |
-| Current model | `assets/starhaven/models/item/jetpack.json` (parent `minecraft:item/generated`, no overrides, no custom display) |
-| Current texture | `assets/starhaven/textures/item/jetpack.png`, 16 x 16, generated by `tools/art/generate_textures_stage3.py` |
-| Code | `src/main/java/com/starhaven/explore/Jetpack.java` (CAPACITY 600, PER_CANISTER 200), client/stage3/Stage3Client.java |
-| Dynamic today | none; nothing shows on the worn suit (HUD gauge only) |
-
-| Extra state | Trigger (Claude wires it) | What it shows |
-|---|---|---|
-| `worn` | optional: a back-mounted jetpack model while the module is installed | `bbmodel_entity` attachment on the body, about 8 x 10 x 4 px |
-| `thrust` | optional: nozzle glow while thrusting (client knows when jump is held) | emissive nozzle group |
-
-**Direction.** Icon: a compact twin-nozzle pack, white with orange nozzles. Worn: matches the suit (white/teal/orange).
-
-**Deliver** (`item_flat`, 16 x 16 RGBA each): `incoming/jetpack/jetpack.png`, `incoming/jetpack/jetpack_worn.bbmodel (optional)`, `incoming/jetpack/jetpack_worn.png (optional)`, `incoming/jetpack/jetpack_worn_glow.png (optional)`.
+**Jetpack** (`starhaven:jetpack`): the item icon and the worn model are specified together in
+`docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:jetpack` (one manifest entry, one delivery folder).
 
 ## Consumables and kits
+
+<a id="starhaven:repair_kit"></a>
 
 ### starhaven:repair_kit
 
@@ -640,7 +674,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/repair_kit/repair_kit.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `repair_kit/repair_kit.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:portable_power_cell"></a>
 
 ### starhaven:portable_power_cell
 
@@ -658,7 +694,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/portable_power_cell/portable_power_cell.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `portable_power_cell/portable_power_cell.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:fuel_canister"></a>
 
 ### starhaven:fuel_canister
 
@@ -676,7 +714,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/fuel_canister/fuel_canister.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `fuel_canister/fuel_canister.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:sample_canister"></a>
 
 ### starhaven:sample_canister
 
@@ -694,7 +734,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/sample_canister/sample_canister.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `sample_canister/sample_canister.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:vitalis_salve"></a>
 
 ### starhaven:vitalis_salve
 
@@ -712,7 +754,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/vitalis_salve/vitalis_salve.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `vitalis_salve/vitalis_salve.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:reef_tonic"></a>
 
 ### starhaven:reef_tonic
 
@@ -730,7 +774,9 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/reef_tonic/reef_tonic.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `reef_tonic/reef_tonic.png` (`item_flat`, 16 x 16).
+
+<a id="starhaven:gene_therapy_kit"></a>
 
 ### starhaven:gene_therapy_kit
 
@@ -748,7 +794,7 @@ Skipped on purpose (one line each): `starhaven:emergency_beacon` (retired item, 
 
 **Direction.** Keep.
 
-**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `incoming/gene_therapy_kit/gene_therapy_kit.png` (`item_flat`, 16 x 16).
+**Deliver.** Nothing required (keep as a style reference). If redrawn for consistency: `gene_therapy_kit/gene_therapy_kit.png` (`item_flat`, 16 x 16).
 
 ## Stage 7 equipment (spoiler spec)
 

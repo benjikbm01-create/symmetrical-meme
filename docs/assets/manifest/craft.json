@@ -34,18 +34,19 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/skylark/skylark.bbmodel",
-     "incoming/skylark/skylark.png",
-     "incoming/skylark/skylark_lights.png",
-     "incoming/skylark/skylark_strobe.png",
-     "incoming/skylark/skylark_thrust.png",
-     "incoming/skylark/preview_front.png",
-     "incoming/skylark/preview_side.png",
-     "incoming/skylark/preview_top.png",
-     "incoming/skylark/preview_three_quarter.png",
-     "incoming/skylark/preview_night.png",
-     "incoming/skylark/preview_cockpit_eye.png"
-    ]
+     "skylark/skylark.bbmodel",
+     "skylark/skylark.png",
+     "skylark/skylark_lights.png",
+     "skylark/skylark_strobe.png",
+     "skylark/skylark_thrust.png",
+     "skylark/skylark_preview_front.png",
+     "skylark/skylark_preview_side.png",
+     "skylark/skylark_preview_top.png",
+     "skylark/skylark_preview_three_quarter.png",
+     "skylark/skylark_preview_night.png",
+     "skylark/skylark_preview_cockpit_eye.png"
+    ],
+    "folder": "skylark/"
    },
    "size": {
     "blocks": [
@@ -104,33 +105,35 @@
     "states": [
      {
       "name": "strobe",
-      "groups": [
-       "_strobe"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 32,
       "speed": "on ticks 0-2 and 5-7 of 32",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer tickCount (exists)"
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "skylark_strobe"
+      ],
+      "synced": "yes"
      },
      {
       "name": "nav_lights",
-      "groups": [
-       "_lights"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists)"
+      "source": "renderer (exists)",
+      "layers": [
+       "skylark_lights"
+      ],
+      "synced": "yes"
      },
      {
       "name": "hatch_cycle",
@@ -149,7 +152,8 @@
       "loop": false,
       "on": "LANDED and a passenger boards or leaves (client sees passenger list)",
       "off": "after 30-tick hold; forced shut at COUNTDOWN",
-      "source": "passenger list (no new sync)"
+      "source": "passenger list (no new sync)",
+      "synced": "client"
      },
      {
       "name": "countdown_beacon",
@@ -157,47 +161,51 @@
        "countdown_beacon"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 100,
       "speed": "",
       "loop": true,
       "on": "STATE == COUNTDOWN (7K)",
       "off": "leaving COUNTDOWN",
-      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)",
+      "synced": "yes"
      },
      {
       "name": "igniter_glow",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 25,
       "speed": "",
       "loop": false,
       "on": "COUNTDOWN t >= 75",
       "off": "LAUNCHING",
-      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "ignition_hold_down",
       "groups": [
        "plume",
-       "_thrust",
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 30,
       "speed": "",
       "loop": false,
       "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
       "off": "lift-off at t 30",
-      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_retract",
@@ -236,55 +244,62 @@
       "loop": false,
       "on": "LAUNCHING t 50..70",
       "off": "stays up until ARRIVING t 100",
-      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 5 px)"
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 5 px)",
+      "synced": "yes"
      },
      {
       "name": "ascent_burn",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LAUNCHING t > 30",
       "off": "TRANSIT at t 140",
-      "source": "renderer (exists): thrust 1.0 * flicker"
+      "source": "renderer (exists): thrust 1.0 * flicker",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "transit_pose",
       "groups": [
-       "plume_main",
-       "_thrust"
+       "plume_main"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == TRANSIT",
       "off": "ARRIVING",
-      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "descent_burn",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 150,
       "speed": "",
       "loop": false,
       "on": "ARRIVING t 0..150",
       "off": "LANDED",
-      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_deploy",
@@ -323,7 +338,8 @@
       "loop": false,
       "on": "ARRIVING t 100..130",
       "off": "-",
-      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new",
+      "synced": "yes"
      },
      {
       "name": "landing_lights",
@@ -331,14 +347,14 @@
        "landing_lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 10,
       "speed": "",
       "loop": true,
       "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
       "off": "LANDED (+10 ticks fade)",
-      "source": "STATE (new visual)"
+      "source": "STATE (new visual)",
+      "synced": "yes"
      },
      {
       "name": "touchdown",
@@ -346,30 +362,32 @@
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "translate",
       "duration_ticks": 10,
       "speed": "",
       "loop": false,
       "on": "client sees ARRIVING/DESCENDING -> LANDED",
       "off": "-",
-      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)",
+      "synced": "client"
      },
      {
       "name": "maneuver_hover",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == MANEUVER (7K)",
       "off": "DESCENDING (0.45) -> LANDED",
-      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "docked",
@@ -385,7 +403,9 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "new synced DOCKED (dockedAt is server-only today)",
+      "synced": "no",
+      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
      }
     ]
    },
@@ -397,7 +417,8 @@
     "no main-engine plume today (add plume_main_l/_r at (+-11, 22, 38) pointing +Z)"
    ],
    "direction": "Compact, friendly lander: big glazed nose cab, twin engines, real hinged legs with shock absorbers, framed aft door; fit the 3 x 5 pad.",
-   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenskylark"
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:skylark",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:skylark"
   },
   {
    "id": "starhaven:kestrel",
@@ -433,18 +454,19 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/kestrel/kestrel.bbmodel",
-     "incoming/kestrel/kestrel.png",
-     "incoming/kestrel/kestrel_lights.png",
-     "incoming/kestrel/kestrel_strobe.png",
-     "incoming/kestrel/kestrel_thrust.png",
-     "incoming/kestrel/preview_front.png",
-     "incoming/kestrel/preview_side.png",
-     "incoming/kestrel/preview_top.png",
-     "incoming/kestrel/preview_three_quarter.png",
-     "incoming/kestrel/preview_night.png",
-     "incoming/kestrel/preview_cockpit_eye.png"
-    ]
+     "kestrel/kestrel.bbmodel",
+     "kestrel/kestrel.png",
+     "kestrel/kestrel_lights.png",
+     "kestrel/kestrel_strobe.png",
+     "kestrel/kestrel_thrust.png",
+     "kestrel/kestrel_preview_front.png",
+     "kestrel/kestrel_preview_side.png",
+     "kestrel/kestrel_preview_top.png",
+     "kestrel/kestrel_preview_three_quarter.png",
+     "kestrel/kestrel_preview_night.png",
+     "kestrel/kestrel_preview_cockpit_eye.png"
+    ],
+    "folder": "kestrel/"
    },
    "size": {
     "blocks": [
@@ -504,33 +526,35 @@
     "states": [
      {
       "name": "strobe",
-      "groups": [
-       "_strobe"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 32,
       "speed": "on ticks 0-2 and 5-7 of 32",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer tickCount (exists)"
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "kestrel_strobe"
+      ],
+      "synced": "yes"
      },
      {
       "name": "nav_lights",
-      "groups": [
-       "_lights"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists)"
+      "source": "renderer (exists)",
+      "layers": [
+       "kestrel_lights"
+      ],
+      "synced": "yes"
      },
      {
       "name": "hatch_cycle",
@@ -549,7 +573,8 @@
       "loop": false,
       "on": "LANDED and a passenger boards or leaves",
       "off": "after 30-tick hold; forced shut at COUNTDOWN",
-      "source": "passenger list (no new sync)"
+      "source": "passenger list (no new sync)",
+      "synced": "yes"
      },
      {
       "name": "countdown_beacon",
@@ -557,47 +582,51 @@
        "countdown_beacon"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 100,
       "speed": "",
       "loop": true,
       "on": "STATE == COUNTDOWN (7K)",
       "off": "leaving COUNTDOWN",
-      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)",
+      "synced": "yes"
      },
      {
       "name": "igniter_glow",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 25,
       "speed": "",
       "loop": false,
       "on": "COUNTDOWN t >= 75",
       "off": "LAUNCHING",
-      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "ignition_hold_down",
       "groups": [
        "plume",
-       "_thrust",
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 30,
       "speed": "",
       "loop": false,
       "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
       "off": "lift-off at t 30",
-      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_retract",
@@ -630,55 +659,62 @@
       "loop": false,
       "on": "LAUNCHING t 50..70",
       "off": "stays up until ARRIVING t 100",
-      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 15 px)"
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 15 px)",
+      "synced": "yes"
      },
      {
       "name": "ascent_burn",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LAUNCHING t > 30",
       "off": "TRANSIT at t 140",
-      "source": "renderer (exists): thrust 1.0 * flicker"
+      "source": "renderer (exists): thrust 1.0 * flicker",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "transit_pose",
       "groups": [
-       "plume_main",
-       "_thrust"
+       "plume_main"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == TRANSIT",
       "off": "ARRIVING",
-      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "descent_burn",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 150,
       "speed": "",
       "loop": false,
       "on": "ARRIVING t 0..150",
       "off": "LANDED",
-      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_deploy",
@@ -711,7 +747,8 @@
       "loop": false,
       "on": "ARRIVING t 100..130",
       "off": "-",
-      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new",
+      "synced": "yes"
      },
      {
       "name": "landing_lights",
@@ -719,14 +756,14 @@
        "landing_lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 10,
       "speed": "",
       "loop": true,
       "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
       "off": "LANDED (+10 ticks fade)",
-      "source": "STATE (new visual)"
+      "source": "STATE (new visual)",
+      "synced": "yes"
      },
      {
       "name": "touchdown",
@@ -734,30 +771,32 @@
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "translate",
       "duration_ticks": 10,
       "speed": "",
       "loop": false,
       "on": "client sees ARRIVING/DESCENDING -> LANDED",
       "off": "-",
-      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)",
+      "synced": "client"
      },
      {
       "name": "maneuver_hover",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == MANEUVER (7K)",
       "off": "DESCENDING (0.45) -> LANDED",
-      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "docked",
@@ -773,7 +812,9 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "new synced DOCKED (dockedAt is server-only today)",
+      "synced": "no",
+      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
      }
     ]
    },
@@ -785,7 +826,8 @@
     "closed canopy must reproduce the checked glass exactly"
    ],
    "direction": "Long, low explorer with swept delta wings and a glazed tandem canopy; the gull-wing port canopy is its signature motion.",
-   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenkestrel"
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:kestrel",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:kestrel"
   },
   {
    "id": "starhaven:condor",
@@ -821,18 +863,19 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/condor/condor.bbmodel",
-     "incoming/condor/condor.png",
-     "incoming/condor/condor_lights.png",
-     "incoming/condor/condor_strobe.png",
-     "incoming/condor/condor_thrust.png",
-     "incoming/condor/preview_front.png",
-     "incoming/condor/preview_side.png",
-     "incoming/condor/preview_top.png",
-     "incoming/condor/preview_three_quarter.png",
-     "incoming/condor/preview_night.png",
-     "incoming/condor/preview_cockpit_eye.png"
-    ]
+     "condor/condor.bbmodel",
+     "condor/condor.png",
+     "condor/condor_lights.png",
+     "condor/condor_strobe.png",
+     "condor/condor_thrust.png",
+     "condor/condor_preview_front.png",
+     "condor/condor_preview_side.png",
+     "condor/condor_preview_top.png",
+     "condor/condor_preview_three_quarter.png",
+     "condor/condor_preview_night.png",
+     "condor/condor_preview_cockpit_eye.png"
+    ],
+    "folder": "condor/"
    },
    "size": {
     "blocks": [
@@ -892,33 +935,35 @@
     "states": [
      {
       "name": "strobe",
-      "groups": [
-       "_strobe"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 32,
       "speed": "on ticks 0-2 and 5-7 of 32",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer tickCount (exists)"
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "condor_strobe"
+      ],
+      "synced": "yes"
      },
      {
       "name": "nav_lights",
-      "groups": [
-       "_lights"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists)"
+      "source": "renderer (exists)",
+      "layers": [
+       "condor_lights"
+      ],
+      "synced": "yes"
      },
      {
       "name": "ramp",
@@ -939,7 +984,8 @@
       "loop": false,
       "on": "LANDED from t 20",
       "off": "raised over COUNTDOWN t 0..40",
-      "source": "STATE, STATE_TICKS"
+      "source": "STATE, STATE_TICKS",
+      "synced": "yes"
      },
      {
       "name": "countdown_beacon",
@@ -947,47 +993,51 @@
        "countdown_beacon"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 100,
       "speed": "",
       "loop": true,
       "on": "STATE == COUNTDOWN (7K)",
       "off": "leaving COUNTDOWN",
-      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)",
+      "synced": "yes"
      },
      {
       "name": "igniter_glow",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 25,
       "speed": "",
       "loop": false,
       "on": "COUNTDOWN t >= 75",
       "off": "LAUNCHING",
-      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "ignition_hold_down",
       "groups": [
        "plume",
-       "_thrust",
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 30,
       "speed": "",
       "loop": false,
       "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
       "off": "lift-off at t 30",
-      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_retract",
@@ -1026,55 +1076,62 @@
       "loop": false,
       "on": "LAUNCHING t 50..70",
       "off": "stays up until ARRIVING t 100",
-      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 12 px)"
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 12 px)",
+      "synced": "yes"
      },
      {
       "name": "ascent_burn",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LAUNCHING t > 30",
       "off": "TRANSIT at t 140",
-      "source": "renderer (exists): thrust 1.0 * flicker"
+      "source": "renderer (exists): thrust 1.0 * flicker",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "transit_pose",
       "groups": [
-       "plume_main",
-       "_thrust"
+       "plume_main"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == TRANSIT",
       "off": "ARRIVING",
-      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "descent_burn",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 150,
       "speed": "",
       "loop": false,
       "on": "ARRIVING t 0..150",
       "off": "LANDED",
-      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_deploy",
@@ -1113,7 +1170,8 @@
       "loop": false,
       "on": "ARRIVING t 100..130",
       "off": "-",
-      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new",
+      "synced": "yes"
      },
      {
       "name": "landing_lights",
@@ -1121,14 +1179,14 @@
        "landing_lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 10,
       "speed": "",
       "loop": true,
       "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
       "off": "LANDED (+10 ticks fade)",
-      "source": "STATE (new visual)"
+      "source": "STATE (new visual)",
+      "synced": "yes"
      },
      {
       "name": "touchdown",
@@ -1136,30 +1194,32 @@
        "piston"
       ],
       "pivot": null,
-      "axis": null,
       "type": "translate",
       "duration_ticks": 10,
       "speed": "",
       "loop": false,
       "on": "client sees ARRIVING/DESCENDING -> LANDED",
       "off": "-",
-      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)",
+      "synced": "client"
      },
      {
       "name": "maneuver_hover",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == MANEUVER (7K)",
       "off": "DESCENDING (0.45) -> LANDED",
-      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick",
+      "layers": [
+       "condor_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "docked",
@@ -1175,7 +1235,9 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "new synced DOCKED (dockedAt is server-only today)",
+      "synced": "no",
+      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
      },
      {
       "name": "fan_spin",
@@ -1202,7 +1264,8 @@
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "thrust value: 0.05 + 1.2 * thrust rad/tick (new)"
+      "source": "thrust value: 0.05 + 1.2 * thrust rad/tick (new)",
+      "synced": "yes"
      }
     ]
    },
@@ -1215,7 +1278,8 @@
     "aft dismount will be moved first once the ramp exists"
    ],
    "direction": "Stubby, wide, rugged troop carrier: chunky sponsons, big ducted fans with lit rings, a real loading ramp under the tail.",
-   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavencondor"
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:condor",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:condor"
   },
   {
    "id": "starhaven:wayfarer",
@@ -1251,18 +1315,19 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/wayfarer/wayfarer.bbmodel",
-     "incoming/wayfarer/wayfarer.png",
-     "incoming/wayfarer/wayfarer_lights.png",
-     "incoming/wayfarer/wayfarer_strobe.png",
-     "incoming/wayfarer/wayfarer_thrust.png",
-     "incoming/wayfarer/preview_front.png",
-     "incoming/wayfarer/preview_side.png",
-     "incoming/wayfarer/preview_top.png",
-     "incoming/wayfarer/preview_three_quarter.png",
-     "incoming/wayfarer/preview_night.png",
-     "incoming/wayfarer/preview_cockpit_eye.png"
-    ]
+     "wayfarer/wayfarer.bbmodel",
+     "wayfarer/wayfarer.png",
+     "wayfarer/wayfarer_lights.png",
+     "wayfarer/wayfarer_strobe.png",
+     "wayfarer/wayfarer_thrust.png",
+     "wayfarer/wayfarer_preview_front.png",
+     "wayfarer/wayfarer_preview_side.png",
+     "wayfarer/wayfarer_preview_top.png",
+     "wayfarer/wayfarer_preview_three_quarter.png",
+     "wayfarer/wayfarer_preview_night.png",
+     "wayfarer/wayfarer_preview_cockpit_eye.png"
+    ],
+    "folder": "wayfarer/"
    },
    "size": {
     "blocks": [
@@ -1319,33 +1384,35 @@
     "states": [
      {
       "name": "strobe",
-      "groups": [
-       "_strobe"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 32,
       "speed": "on ticks 0-2 and 5-7 of 32",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer tickCount (exists)"
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "wayfarer_strobe"
+      ],
+      "synced": "yes"
      },
      {
       "name": "nav_lights",
-      "groups": [
-       "_lights"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists)"
+      "source": "renderer (exists)",
+      "layers": [
+       "wayfarer_lights"
+      ],
+      "synced": "yes"
      },
      {
       "name": "airlock_door",
@@ -1365,7 +1432,8 @@
       "loop": false,
       "on": "LANDED and a player within 6 blocks (client check)",
       "off": "12 ticks after nobody is near; sealed (red lamp) in other states",
-      "source": "STATE + client proximity (no new sync)"
+      "source": "STATE + client proximity (no new sync)",
+      "synced": "client"
      },
      {
       "name": "gear_retract",
@@ -1410,55 +1478,62 @@
       "loop": false,
       "on": "LAUNCHING t 20..40",
       "off": "stays up until ARRIVING t 100",
-      "source": "renderer (exists): deployed = 1 - ramp(t, 20, 40); hinged fold is new"
+      "source": "renderer (exists): deployed = 1 - ramp(t, 20, 40); hinged fold is new",
+      "synced": "yes"
      },
      {
       "name": "ascent_burn",
       "groups": [
-       "plume",
-       "_thrust"
+       "plume"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LAUNCHING t 0..100",
       "off": "TRANSIT",
-      "source": "renderer (exists): thrust ramp(t, 0, 8); rises 0.0012 t^2 blocks in code"
+      "source": "renderer (exists): thrust ramp(t, 0, 8); rises 0.0012 t^2 blocks in code",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "transit_pose",
       "groups": [
-       "plume_main",
-       "_thrust"
+       "plume_main"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE == TRANSIT",
       "off": "ARRIVING",
-      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "descent_burn",
       "groups": [
-       "plume_lift",
-       "_thrust"
+       "plume_lift"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 140,
       "speed": "",
       "loop": false,
       "on": "ARRIVING t 0..140",
       "off": "LANDED",
-      "source": "renderer (exists): thrust 1 - ramp(t, 134, 140)"
+      "source": "renderer (exists): thrust 1 - ramp(t, 134, 140)",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
      },
      {
       "name": "gear_deploy",
@@ -1503,22 +1578,26 @@
       "loop": false,
       "on": "ARRIVING t 90..120",
       "off": "-",
-      "source": "renderer (exists): deployed = ramp(t, 90, 120)"
+      "source": "renderer (exists): deployed = ramp(t, 90, 120)",
+      "synced": "yes"
      },
      {
       "name": "floodlights",
       "groups": [
-       "floodlight_*"
+       "floodlight_1",
+       "floodlight_2",
+       "floodlight_3",
+       "floodlight_4"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 10,
       "speed": "",
       "loop": true,
       "on": "ARRIVING t >= 40",
       "off": "LANDED (+10 ticks fade)",
-      "source": "STATE (new visual)"
+      "source": "STATE (new visual)",
+      "synced": "yes"
      },
      {
       "name": "radiators_deploy",
@@ -1545,7 +1624,8 @@
       "loop": false,
       "on": "TRANSIT t 0..40",
       "off": "ARRIVING t 0..40",
-      "source": "STATE (new, optional)"
+      "source": "STATE (new, optional)",
+      "synced": "yes"
      }
     ]
    },
@@ -1558,7 +1638,8 @@
     "exit point 5.0 blocks to port of the centre"
    ],
    "direction": "Long rounded deep-space hull tapering to a panoramic bridge, three large engines, rows of lit windows: a home that travels.",
-   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenwayfarer"
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:wayfarer",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:wayfarer"
   },
   {
    "id": "starhaven:odyssey",
@@ -1592,17 +1673,19 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/odyssey/odyssey.bbmodel",
-     "incoming/odyssey/odyssey.png",
-     "incoming/odyssey/odyssey_lights.png",
-     "incoming/odyssey/odyssey_strobe.png",
-     "incoming/odyssey/odyssey_thrust.png",
-     "incoming/odyssey/preview_front.png",
-     "incoming/odyssey/preview_side.png",
-     "incoming/odyssey/preview_top.png",
-     "incoming/odyssey/preview_three_quarter.png",
-     "incoming/odyssey/preview_night.png"
-    ]
+     "odyssey/odyssey.bbmodel",
+     "odyssey/odyssey.png",
+     "odyssey/odyssey_lights.png",
+     "odyssey/odyssey_strobe.png",
+     "odyssey/odyssey_thrust.png",
+     "odyssey/odyssey_preview_front.png",
+     "odyssey/odyssey_preview_side.png",
+     "odyssey/odyssey_preview_top.png",
+     "odyssey/odyssey_preview_three_quarter.png",
+     "odyssey/odyssey_preview_night.png"
+    ],
+    "folder": "odyssey/",
+    "uv": "per_face"
    },
    "size": {
     "blocks": [
@@ -1662,33 +1745,35 @@
     "states": [
      {
       "name": "lights",
-      "groups": [
-       "_lights"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists): clamp(1.3 - skyDarken, 0.5, 1)"
+      "source": "renderer (exists): clamp(1.3 - skyDarken, 0.5, 1)",
+      "layers": [
+       "odyssey_lights"
+      ],
+      "synced": "yes"
      },
      {
       "name": "strobe",
-      "groups": [
-       "_strobe"
-      ],
+      "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 40,
       "speed": "",
       "loop": true,
       "on": "always",
       "off": "-",
-      "source": "renderer (exists): ticks 0-2 and 5-7 of every 40"
+      "source": "renderer (exists): ticks 0-2 and 5-7 of every 40",
+      "layers": [
+       "odyssey_strobe"
+      ],
+      "synced": "yes"
      },
      {
       "name": "drive_glow",
@@ -1698,14 +1783,14 @@
        "drive_r"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "STATE != 0",
       "off": "parked: 0.18",
-      "source": "renderer (exists): 0.92 + 0.05 sin(1.7t) + 0.03 sin(4.9t + 1)"
+      "source": "renderer (exists): 0.92 + 0.05 sin(1.7t) + 0.03 sin(4.9t + 1)",
+      "synced": "yes"
      },
      {
       "name": "drive_spool",
@@ -1715,14 +1800,14 @@
        "drive_r"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 40,
       "speed": "",
       "loop": false,
       "on": "LAUNCHING t 0..40; ARRIVING t 100..140",
       "off": "-",
-      "source": "STATE_TICKS (new): 0.18 <-> 1.0"
+      "source": "STATE_TICKS (new): 0.18 <-> 1.0",
+      "synced": "yes"
      },
      {
       "name": "hangar_field_pulse",
@@ -1730,29 +1815,32 @@
        "hangar_field"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 60,
       "speed": "0.7 <-> 1.0 sine",
       "loop": true,
       "on": "parked",
       "off": "dim 0.4 while travelling",
-      "source": "STATE (new)"
+      "source": "STATE (new)",
+      "synced": "yes"
      },
      {
       "name": "dock_port_lamps",
       "groups": [
-       "dock_port_*"
+       "dock_port_1",
+       "dock_port_2",
+       "dock_port_3",
+       "dock_port_4"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 80,
       "speed": "1 s on / 1 s off in sequence",
       "loop": true,
       "on": "parked",
       "off": "travelling",
-      "source": "STATE (new)"
+      "source": "STATE (new)",
+      "synced": "yes"
      }
     ]
    },
@@ -1763,7 +1851,8 @@
     "shell moves in code: departing 0.006 t^2 blocks forward over 100 ticks, arriving glides in from 24 blocks behind over 140 ticks"
    ],
    "direction": "Long, calm flagship: stepped bow with a lit bridge, glass observation dome, glowing hangar well, lit gallery windows, radiators, three big drives; navy-and-teal livery, ODYSSEY on both flanks (not mirrored).",
-   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenodyssey"
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:odyssey",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:odyssey"
   },
   {
    "id": "starhaven:rover",
@@ -1795,16 +1884,17 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/rover/rover.bbmodel",
-     "incoming/rover/rover.png",
-     "incoming/rover/rover_lights.png",
-     "incoming/rover/preview_front.png",
-     "incoming/rover/preview_side.png",
-     "incoming/rover/preview_top.png",
-     "incoming/rover/preview_three_quarter.png",
-     "incoming/rover/preview_night.png",
-     "incoming/rover/preview_cockpit_eye.png"
-    ]
+     "rover/rover.bbmodel",
+     "rover/rover.png",
+     "rover/rover_lights.png",
+     "rover/rover_preview_front.png",
+     "rover/rover_preview_side.png",
+     "rover/rover_preview_top.png",
+     "rover/rover_preview_three_quarter.png",
+     "rover/rover_preview_night.png",
+     "rover/rover_preview_cockpit_eye.png"
+    ],
+    "folder": "rover/"
    },
    "size": {
     "blocks": [
@@ -1897,7 +1987,8 @@
       "loop": true,
       "on": "moving",
       "off": "stopped",
-      "source": "client wheelRoll += moved / 0.55 (exists)"
+      "source": "client wheelRoll += moved / 0.55 (exists)",
+      "synced": "client"
      },
      {
       "name": "steer",
@@ -1924,7 +2015,9 @@
       "loop": false,
       "on": "driver steering",
       "off": "centred",
-      "source": "clientSteer, driver client only (exists)"
+      "source": "clientSteer, driver client only (exists)",
+      "synced": "no",
+      "sync_gap": "clientSteer, driver client only (exists)"
      },
      {
       "name": "suspension_wheel",
@@ -1942,7 +2035,8 @@
       "loop": false,
       "on": "uneven ground",
       "off": "settles",
-      "source": "client ground sampling (new)"
+      "source": "client ground sampling (new)",
+      "synced": "client"
      },
      {
       "name": "headlights",
@@ -1950,14 +2044,14 @@
        "lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LIGHTS and ENERGY > 0",
       "off": "off",
-      "source": "synced (exists)"
+      "source": "synced (exists)",
+      "synced": "yes"
      },
      {
       "name": "roof_beacon",
@@ -1965,14 +2059,14 @@
        "roof_beacon"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 20,
       "speed": "4 ticks on per 20",
       "loop": true,
       "on": "moving with a driver",
       "off": "parked",
-      "source": "client motion (new)"
+      "source": "client motion (new)",
+      "synced": "client"
      },
      {
       "name": "charging",
@@ -1980,14 +2074,14 @@
        "charge_port_lamp"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 20,
       "speed": "",
       "loop": true,
       "on": "CHARGING > 0",
       "off": "off",
-      "source": "synced (new visual)"
+      "source": "synced (new visual)",
+      "synced": "yes"
      },
      {
       "name": "scanner_mast",
@@ -2007,7 +2101,8 @@
       "loop": true,
       "on": "UPGRADES bit 4 (SCANNER_MAST)",
       "off": "hidden",
-      "source": "synced bitmask (mast always drawn today)"
+      "source": "synced bitmask (mast always drawn today)",
+      "synced": "yes"
      },
      {
       "name": "upgrade_parts",
@@ -2016,14 +2111,14 @@
        "floodlight_bar"
       ],
       "pivot": null,
-      "axis": null,
       "type": "visibility",
       "duration_ticks": null,
       "speed": "",
       "loop": false,
       "on": "UPGRADES bits 1, 3",
       "off": "hidden",
-      "source": "synced bitmask (new)"
+      "source": "synced bitmask (new)",
+      "synced": "yes"
      },
      {
       "name": "door",
@@ -2038,7 +2133,8 @@
       "loop": false,
       "on": "driver boards or leaves",
       "off": "after 20-tick hold",
-      "source": "passenger list (new, optional)"
+      "source": "passenger list (new, optional)",
+      "synced": "yes"
      }
     ]
    },
@@ -2051,7 +2147,8 @@
     "scanner mast is drawn even without the upgrade today"
    ],
    "direction": "Sturdy, friendly expedition buggy: chunky treaded tyres, white cab with wrap-around windshield, open rear deck full of sample gear.",
-   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenrover"
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:rover",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:rover"
   },
   {
    "id": "starhaven:exosuit",
@@ -2083,16 +2180,17 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/exosuit/exosuit.bbmodel",
-     "incoming/exosuit/exosuit.png",
-     "incoming/exosuit/exosuit_lights.png",
-     "incoming/exosuit/preview_front.png",
-     "incoming/exosuit/preview_side.png",
-     "incoming/exosuit/preview_top.png",
-     "incoming/exosuit/preview_three_quarter.png",
-     "incoming/exosuit/preview_night.png",
-     "incoming/exosuit/preview_cockpit_eye.png"
-    ]
+     "exosuit/exosuit.bbmodel",
+     "exosuit/exosuit.png",
+     "exosuit/exosuit_lights.png",
+     "exosuit/exosuit_preview_front.png",
+     "exosuit/exosuit_preview_side.png",
+     "exosuit/exosuit_preview_top.png",
+     "exosuit/exosuit_preview_three_quarter.png",
+     "exosuit/exosuit_preview_night.png",
+     "exosuit/exosuit_preview_cockpit_eye.png"
+    ],
+    "folder": "exosuit/"
    },
    "size": {
     "blocks": [
@@ -2172,7 +2270,8 @@
       "loop": true,
       "on": "walking",
       "off": "rest",
-      "source": "walkPhase/walkAmount (exists): +-25.8 deg * sin(phase) * amt; starboard leg phase + pi"
+      "source": "walkPhase/walkAmount (exists): +-25.8 deg * sin(phase) * amt; starboard leg phase + pi",
+      "synced": "yes"
      },
      {
       "name": "walk_knee",
@@ -2192,7 +2291,8 @@
       "loop": true,
       "on": "walking",
       "off": "rest (60 deg bend)",
-      "source": "exists: extra bend up to 28.6 deg * max(0, sin(phase + pi/2)) * amt"
+      "source": "exists: extra bend up to 28.6 deg * max(0, sin(phase + pi/2)) * amt",
+      "synced": "yes"
      },
      {
       "name": "walk_foot",
@@ -2212,7 +2312,8 @@
       "loop": true,
       "on": "walking",
       "off": "flat",
-      "source": "exists: -14.3 deg * sin(phase) * amt"
+      "source": "exists: -14.3 deg * sin(phase) * amt",
+      "synced": "yes"
      },
      {
       "name": "walk_arms",
@@ -2239,7 +2340,8 @@
       "loop": true,
       "on": "walking",
       "off": "rest (10 deg forward)",
-      "source": "exists: +-14.3 deg opposite to the same-side leg"
+      "source": "exists: +-14.3 deg opposite to the same-side leg",
+      "synced": "yes"
      },
      {
       "name": "drill_spin",
@@ -2258,7 +2360,8 @@
       "loop": true,
       "on": "DRILL_ARM (bit 5) and the driver swinging",
       "off": "idle 0.05 rad/tick",
-      "source": "UPGRADES + player swing (exists)"
+      "source": "UPGRADES + player swing (exists)",
+      "synced": "yes"
      },
      {
       "name": "drill_thrust",
@@ -2277,7 +2380,8 @@
       "loop": false,
       "on": "driver swinging with the drill",
       "off": "-",
-      "source": "player swing (new)"
+      "source": "player swing (new)",
+      "synced": "yes"
      },
      {
       "name": "claw_grip",
@@ -2304,7 +2408,8 @@
       "loop": false,
       "on": "driver swinging/using",
       "off": "-",
-      "source": "player swing (new; static today)"
+      "source": "player swing (new; static today)",
+      "synced": "yes"
      },
      {
       "name": "jump_jets",
@@ -2322,7 +2427,9 @@
       "loop": true,
       "on": "JUMP_JETS (bit 6) firing",
       "off": "release over 6 ticks",
-      "source": "boosting() is server-only today: new synced flag"
+      "source": "boosting() is server-only today: new synced flag",
+      "synced": "no",
+      "sync_gap": "boosting() is server-only today: new synced flag"
      },
      {
       "name": "shoulder_lamps",
@@ -2330,32 +2437,36 @@
        "lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LIGHTS and ENERGY > 0",
       "off": "off",
-      "source": "synced (exists)"
+      "source": "synced (exists)",
+      "synced": "yes"
      },
      {
       "name": "upgrade_parts",
       "groups": [
-       "drill vs plain hand",
-       "jets_*",
-       "pods_*",
-       "thermal plating"
+       "drill_bit",
+       "hand_r",
+       "jets_l",
+       "jets_r",
+       "pods_l",
+       "pods_r",
+       "thermal_plating"
       ],
       "pivot": null,
-      "axis": null,
       "type": "visibility",
       "duration_ticks": null,
       "speed": "",
       "loop": false,
       "on": "UPGRADES bits 5..8",
       "off": "hidden",
-      "source": "synced bitmask (new; drill always drawn today)"
+      "source": "synced bitmask (new; drill always drawn today)",
+      "group_note": "drill on `arm_r` with the Drill upgrade, a plain hand `hand_r` without",
+      "synced": "yes"
      }
     ]
    },
@@ -2368,7 +2479,8 @@
     "jump-jet leg tuck exists in code but clients never see it (boostTicks server-only)"
    ],
    "direction": "Friendly, purposeful walker: white glazed pod on two backward-kneed legs, claw arm (port), drill arm (starboard), backpack with tanks.",
-   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenexosuit"
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:exosuit",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:exosuit"
   },
   {
    "id": "starhaven:selkie_submersible",
@@ -2400,16 +2512,17 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/selkie_submersible/selkie_submersible.bbmodel",
-     "incoming/selkie_submersible/submarine.png",
-     "incoming/selkie_submersible/submarine_lights.png",
-     "incoming/selkie_submersible/preview_front.png",
-     "incoming/selkie_submersible/preview_side.png",
-     "incoming/selkie_submersible/preview_top.png",
-     "incoming/selkie_submersible/preview_three_quarter.png",
-     "incoming/selkie_submersible/preview_night.png",
-     "incoming/selkie_submersible/preview_cockpit_eye.png"
-    ]
+     "selkie_submersible/selkie_submersible.bbmodel",
+     "selkie_submersible/submarine.png",
+     "selkie_submersible/submarine_lights.png",
+     "selkie_submersible/selkie_submersible_preview_front.png",
+     "selkie_submersible/selkie_submersible_preview_side.png",
+     "selkie_submersible/selkie_submersible_preview_top.png",
+     "selkie_submersible/selkie_submersible_preview_three_quarter.png",
+     "selkie_submersible/selkie_submersible_preview_night.png",
+     "selkie_submersible/selkie_submersible_preview_cockpit_eye.png"
+    ],
+    "folder": "selkie_submersible/"
    },
    "size": {
     "blocks": [
@@ -2489,7 +2602,8 @@
       "loop": true,
       "on": "piloted or moving",
       "off": "coasts to 0",
-      "source": "client propeller += min(1.2, moved*6 + 0.15) (exists), counter-rotating"
+      "source": "client propeller += min(1.2, moved*6 + 0.15) (exists), counter-rotating",
+      "synced": "client"
      },
      {
       "name": "headlights",
@@ -2497,14 +2611,14 @@
        "lights"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": null,
       "speed": "",
       "loop": true,
       "on": "LIGHTS and ENERGY > 0",
       "off": "off",
-      "source": "synced (exists)"
+      "source": "synced (exists)",
+      "synced": "yes"
      },
      {
       "name": "sonar_ping",
@@ -2512,14 +2626,14 @@
        "sonar_ring"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 60,
       "speed": "10-tick pulse every 60",
       "loop": true,
       "on": "SUB_SONAR (bit 15) and piloted",
       "off": "-",
-      "source": "UPGRADES + client timer (new)"
+      "source": "UPGRADES + client timer (new)",
+      "synced": "client"
      },
      {
       "name": "sample_arm_idle",
@@ -2538,7 +2652,8 @@
       "loop": true,
       "on": "piloted",
       "off": "rest",
-      "source": "client time (new, optional)"
+      "source": "client time (new, optional)",
+      "synced": "client"
      },
      {
       "name": "upgrade_parts",
@@ -2548,14 +2663,14 @@
        "pressure_bands"
       ],
       "pivot": null,
-      "axis": null,
       "type": "visibility",
       "duration_ticks": null,
       "speed": "",
       "loop": false,
       "on": "UPGRADES bits 12..14",
       "off": "hidden",
-      "source": "synced bitmask (new)"
+      "source": "synced bitmask (new)",
+      "synced": "yes"
      }
     ]
    },
@@ -2567,21 +2682,24 @@
     "texture files keep the name submarine*.png"
    ],
    "direction": "Small, round, friendly deep-sea pod: huge glass bubble, white hull with orange accents, two ducted thrusters, a sample arm.",
-   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenselkie_submersible"
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:selkie_submersible",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:selkie_submersible"
   },
   {
    "id": "starhaven:jetpack",
    "name": "Jetpack (worn on the player)",
    "kind": "armor",
-   "category": "vehicles",
+   "category": "tools_weapons",
    "priority": "medium",
    "status": "needs_new",
    "spoiler": false,
    "purpose": "Suit module that lifts the player while jump is held; today it has an inventory icon but nothing is drawn on the player.",
    "current": {
-    "models": [],
+    "models": [
+     "assets/starhaven/models/item/jetpack.json"
+    ],
     "textures": [
-     "assets/starhaven/textures/item/jetpack.png (16x16 icon only)"
+     "assets/starhaven/textures/item/jetpack.png"
     ],
     "renderer": "item_generated",
     "generator": "tools/art (item icon only)",
@@ -2594,13 +2712,13 @@
    "deliver": {
     "format": "bbmodel_entity",
     "files": [
-     "incoming/jetpack/jetpack.bbmodel",
-     "incoming/jetpack/jetpack.png",
-     "incoming/jetpack/jetpack_emissive.png",
-     "incoming/jetpack/preview_back.png",
-     "incoming/jetpack/preview_side.png",
-     "incoming/jetpack/preview_thrust.png"
-    ]
+     "jetpack/jetpack.bbmodel",
+     "jetpack/jetpack_worn.png",
+     "jetpack/jetpack_worn_thrust.png",
+     "jetpack/jetpack.png",
+     "jetpack/jetpack_preview.png"
+    ],
+    "folder": "jetpack/"
    },
    "size": {
     "blocks": [
@@ -2654,14 +2772,14 @@
        "jetpack"
       ],
       "pivot": null,
-      "axis": null,
       "type": "visibility",
       "duration_ticks": null,
       "speed": "",
       "loop": false,
       "on": "chestplate carries the jetpack module (Suits.has(player, \"jetpack\"))",
       "off": "hidden",
-      "source": "equipment, synced by vanilla"
+      "source": "equipment, synced by vanilla",
+      "synced": "yes"
      },
      {
       "name": "thrust_flames",
@@ -2688,7 +2806,9 @@
       "loop": true,
       "on": "jump held in the air with fuel (not riding, not in water)",
       "off": "fade 4 ticks",
-      "source": "local client only today: new broadcast so other players see it"
+      "source": "local client only today: new broadcast so other players see it",
+      "synced": "no",
+      "sync_gap": "local client only today: new broadcast so other players see it"
      },
      {
       "name": "nozzle_glow",
@@ -2697,14 +2817,14 @@
        "nozzle_r"
       ],
       "pivot": null,
-      "axis": null,
       "type": "emissive",
       "duration_ticks": 10,
       "speed": "",
       "loop": false,
       "on": "thrusting",
       "off": "cools over 40 ticks",
-      "source": "as thrust_flames"
+      "source": "as thrust_flames",
+      "synced": "yes"
      },
      {
       "name": "fuel_gauge",
@@ -2712,14 +2832,14 @@
        "gauge"
       ],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": "",
       "loop": false,
       "on": "always",
       "off": "-",
-      "source": "starhaven:jetpack_fuel component: lit segments = ceil(3 * fuel / 600)"
+      "source": "starhaven:jetpack_fuel component: lit segments = ceil(3 * fuel / 600)",
+      "synced": "yes"
      }
     ]
    },
@@ -2729,7 +2849,8 @@
     "existing flame particle every 4 ticks and sound starhaven:exosuit.jets stay"
    ],
    "direction": "Compact twin-nozzle pack in the white/teal suit style, orange tank caps, 3-segment fuel gauge; short warm flames (fff1c8 -> f9b35f -> f08a24).",
-   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenjetpack"
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:jetpack",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:jetpack"
   }
  ]
 }

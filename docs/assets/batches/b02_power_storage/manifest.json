@@ -1,0 +1,298 @@
+{
+ "batch": "b02_power_storage",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:fuel_cell_generator",
+   "name": "Fuel Cell Generator",
+   "kind": "block",
+   "category": "power_generation",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Backup power for nights and dust storms: burns one Fuel Canister over 10 s for 30 E/t, only while the grid needs it.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/fuel_cell_generator.json",
+     "assets/starhaven/models/block/fuel_cell_generator_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/fuel_cell_generator_front.png",
+     "assets/starhaven/textures/block/fuel_cell_generator_front_on.png",
+     "assets/starhaven/textures/block/fuel_cell_generator_side.png",
+     "assets/starhaven/textures/block/fuel_cell_generator_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fuel_cell_generator.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube, parent `minecraft:block/orientable` (front/side/top 16×16; `_on` swaps the front). No BER.",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "com/starhaven/block/MachineBlock.java",
+     "com/starhaven/machine/FuelCellBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "fuel_cell_generator/fuel_cell_generator.bbmodel",
+     "fuel_cell_generator/fuel_cell_generator_0.png",
+     "fuel_cell_generator/fuel_cell_generator_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/fuel_cell_generator/body.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/lit.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/unlit.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/ber_fan.json",
+     "assets/starhaven/textures/block/machine/fuel_cell_generator_<n>.png — texture refs starhaven:block/machine/fuel_cell_generator_<n>"
+    ],
+    "folder": "fuel_cell_generator/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "cell stack behind a side window (hero)",
+    "canister receptacle + latch",
+    "vent stack",
+    "status display",
+    "fuel inlet pipe",
+    "power gland"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "items: one slot (Fuel Canister); hoppers/Transfer Nodes insert and extract through every face (`ProcessMachine.getSlotsForFace` → slot 0)"
+   ],
+   "transparent": [
+    "side window glass (tint 8) if used"
+   ],
+   "emissive": [
+    "display + status lamp (lit layer)",
+    "cell-stack glow strips between plates (lit layer)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "cell_glow",
+      "groups": [
+       "lit"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "on/off",
+      "loop": false,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "block state `lit` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "group_note": "baked",
+      "synced": "yes"
+     },
+     {
+      "name": "exhaust_fan",
+      "groups": [
+       "fan"
+      ],
+      "pivot": [
+       8,
+       15,
+       8
+      ],
+      "pivot_note": "(8, 15, 8) — centre of the vent stack",
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "18°/tick when lit",
+      "transition": "ease in ~1 s, coast ~2 s",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "block state `lit` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Block is not `noOcclusion()` today: any non-full model needs it set (our job).",
+    "Burn progress is not synced (menu only)."
+   ],
+   "direction": "Compact white power module with an honest, visible cell stack — a hydrogen fuel cell you could service.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fuel_cell_generator",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:fuel_cell_generator"
+  },
+  {
+   "id": "starhaven:battery",
+   "name": "Battery",
+   "kind": "block",
+   "category": "energy_storage",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Stores 40,000 E for the night; keeps its charge on the item when broken.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/battery_0.json",
+     "assets/starhaven/models/block/battery_1.json",
+     "assets/starhaven/models/block/battery_2.json",
+     "assets/starhaven/models/block/battery_3.json",
+     "assets/starhaven/models/block/battery_4.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/battery_front_0.png",
+     "assets/starhaven/textures/block/battery_front_1.png",
+     "assets/starhaven/textures/block/battery_front_2.png",
+     "assets/starhaven/textures/block/battery_front_3.png",
+     "assets/starhaven/textures/block/battery_front_4.png",
+     "assets/starhaven/textures/block/battery_side.png",
+     "assets/starhaven/textures/block/battery_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/battery.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable); 5 front textures `battery_front_0..4` (charge segments).",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "com/starhaven/block/BatteryBlock.java",
+     "com/starhaven/machine/BatteryBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "battery/battery.bbmodel",
+     "battery/battery_0.png",
+     "battery/battery_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/battery/body.json",
+     "assets/starhaven/models/block/machine/battery/charge_0.json",
+     "assets/starhaven/models/block/machine/battery/charge_1.json",
+     "assets/starhaven/models/block/machine/battery/charge_2.json",
+     "assets/starhaven/models/block/machine/battery/charge_3.json",
+     "assets/starhaven/models/block/machine/battery/charge_4.json",
+     "assets/starhaven/models/block/machine/battery/ber_pulse.json",
+     "assets/starhaven/textures/block/machine/battery_<n>.png — texture refs starhaven:block/machine/battery_<n>"
+    ],
+    "folder": "battery/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block; often in rows next to each other."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "charge gauge, 4 segments (hero)",
+    "copper terminals",
+    "white cell casing",
+    "plinth"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)"
+   ],
+   "transparent": [
+    "none"
+   ],
+   "emissive": [
+    "lit charge segments (charge layers)",
+    "status lamp: red at 0, green ≥ 1"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "level"
+    ],
+    "states": [
+     {
+      "name": "charge_gauge",
+      "groups": [
+       "charge_0",
+       "charge_1",
+       "charge_2",
+       "charge_3",
+       "charge_4"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "block state `charge` 0–4",
+      "off": "—",
+      "source": "block state `charge` (synced, updated every 20 ticks)",
+      "implementation": "new (we write the BER / mapping)",
+      "group_note": "baked layers",
+      "synced": "yes"
+     },
+     {
+      "name": "flow_pulse",
+      "groups": [
+       "pulse"
+      ],
+      "pivot": null,
+      "type": "translate",
+      "type_note": "translate along the strap",
+      "duration_ticks": null,
+      "speed": "0.9 cycles/s",
+      "loop": true,
+      "on": "energy moving in/out",
+      "off": "still",
+      "source": "`flow` +1/−1/0 exists only on branch c9cd1e5 and only for the Battery Bank",
+      "implementation": "new (we write the BER / mapping)",
+      "label": "flow pulse (optional)",
+      "synced": "no",
+      "sync_gap": "extend `flow` sync to the Battery (our job)"
+     }
+    ]
+   },
+   "limitations": [
+    "Not `noOcclusion()` today (needs it for a non-full model).",
+    "The block also has an unused `lit` property (always false) — ignore it."
+   ],
+   "direction": "Friendly, compact energy cell; the gauge must read at 6 blocks.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:battery",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:battery"
+  }
+ ]
+}

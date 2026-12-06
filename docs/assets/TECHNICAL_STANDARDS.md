@@ -39,6 +39,10 @@ Rules that apply to every format:
   your notes instead), no custom model loaders, no OptiFine/CEM files.
 - `render_type` in a model JSON is a NeoForge key: Fabric ignores it. You may set it as a hint; we set render layers in
   code.
+- **Re-textures.** A plain full-cube block whose spec asks only for new face textures is delivered as the 16 × 16
+  PNGs the spec names (no `.bbmodel` needed); it still counts as `java_block_model`.
+- The format names above are the only ones the tools accept (`deliver.format` in the manifest, `--format` of the
+  validator).
 
 ## 3. Naming
 
@@ -48,17 +52,31 @@ Rules that apply to every format:
   `fusion_reactor.png`; several textures → `fusion_reactor_0.png`, `fusion_reactor_1.png` or by role
   (`fusion_reactor_glass.png`).
 - **Revisions** add `_r2`, `_r3` … before the extension (`fusion_reactor_r2.bbmodel`) with a `CHANGES_r2.md` note.
-- **Suffixes with a meaning:**
+- **Group names the tools read** (Blockbench outliner; one convention for every block, machine and decor piece):
+
+| Group | Meaning | What we make of it |
+|---|---|---|
+| `body` | everything that is always drawn | `body.json` |
+| a **state part**, named exactly as the spec's state value: `lit` / `unlit`, `active` / `idle`, `open` / `closed`, `charge_0` … `charge_4`, `level_0` …, `water_0` …, `port_north_on` … | geometry that exists only in that block state (top-level group) | one model per part, switched by the blockstate (§12A). No `state_` or `anim_` prefix |
+| a **moving part**, named as the part: `fan`, `rotor`, `drum`, `head`, `ring_lower` | a top-level group that moves; its origin is the pivot (§6) | `ber_<part>.json` drawn by a block-entity renderer (a `ber_` prefix in your name is ignored) |
+| `…_emissive` | a group (at any depth) whose faces glow: full brightness, no shading | face tint **9** |
+| `…_glass` | a group drawn translucent (glass, water, visors) | face tint **8** |
+| `…_emissive_glass` | glowing and translucent (plasma behind glass) | face tint **10** |
+| `collision` | plain cubes (no texture needed) giving the coarse collision/selection boxes; never rendered | `collision.json` → our shape code (§11) |
+| `glass`, `hull`, `plume`, bone names | entity groups: as each entity spec lists them | entity parts (§5, §12C) |
+
+  You may also type the tint (8, 9, 10) into a face's *Tint* field in Blockbench instead of using the group suffix.
+  Tint **0** is reserved for our colour providers (e.g. a survey beacon's lamp colour): use it only where a spec asks.
+- **Texture and file suffixes:**
 
 | Suffix | Meaning |
 |---|---|
-| `_on` / `_off` | the lit / unlit **state variant** of a model part or texture (`screen_on.png`; groups `lamps_on`, `lamps_off`) |
-| `_emissive` | a **group** whose faces glow (full brightness, no shading) — e.g. `display_emissive` |
-| `_glass` | a group drawn translucent (glass, water); `_emissive_glass` = glowing behind glass (plasma) |
+| `_on` / `_off` | the lit / unlit variant of a **texture** (`screen_on.png`) |
 | `_glow` | creature emissive **layer** texture (same size as the sheet, clear except lit texels) |
 | `_lights`, `_strobe`, `_thrust` | vehicle/spacecraft emissive layers: steady lights, anti-collision strobes, engine glow |
-| `ber_<part>` | a block's moving part, drawn by a block-entity renderer |
-| `_compact`, `_c<n>`, `item` | (ours) compact old-save form, multi-block cell `n`, item model — you do not need to make these unless asked |
+| `<id>_<state>.png` + `.png.mcmeta` | an animated texture strip for the `uv` state `<state>` of the spec (§10) |
+| `<id>_preview.png` | a render of your model for review (§11); not a game texture |
+| `ber_<part>`, `_compact`, `_c<n>`, `item` | (ours) block-entity part model, compact old-save form, multi-block cell `n`, item model — you do not make these files |
 
 Texture paths in the game: blocks `textures/block/<name>.png` (machines `textures/block/machine/<machine>_<n>.png`),
 items `textures/item/<name>.png`, entities `textures/entity/<name>.png` (creatures `textures/entity/creature/`),
@@ -89,10 +107,32 @@ armour `textures/models/armor/<family>_layer_<1|2>.png`. In model JSON a texture
   ≥ 3 × 3 gets a 1 px lit edge on top/left and a 1 px shaded edge on bottom/right. **No noise, no random speckle, no
   gradients from filters, no photo sources, no recolours of other games' textures, no copied assets.** Project
   textures use under ~40 distinct colours per 16 × 16 and under ~128 per sheet; the validator warns above that.
-- **Palette** — clean white-panel sci-fi: white enamel casings (≈ `#e3e8eb`, 50–70 % of a machine), graphite frames and
+- **Palette** — clean white-panel sci-fi: white enamel casings (50–70 % of a machine), graphite frames and
   mechanics (20–35 %), bare steel, rubber (matte, no glint), copper for power parts. Colour is a code, never
   decoration: **orange = power/danger, blue = oxygen, water-blue = water, green = OK/charged, amber = working,
   red = stopped/empty or aviation, cyan = information, teal = life support/habitat.** Accents ≤ 5 % of the surface.
+  The project's material ramps (`tools/art/machinekit.py`; base, lit edge, shaded edge, outline):
+
+| Material | Base | Lit | Shade | Line | Use |
+|---|---|---|---|---|---|
+| enamel | `e3e8eb` | `f8fafb` | `b4bec6` | `9ba6af` | white casings (glint `ffffff`) |
+| enamel shade | `c8d0d6` | `e3e8eb` | `9ba6af` | `7d8891` | recesses, undersides |
+| graphite | `2d3239` | `434a53` | `1d2127` | `0e1014` | frames, plinths, mechanics |
+| graphite dark | `1d2127` | `2d3239` | `121418` | `0a0b0e` | deepest recesses, slots |
+| steel | `8d969e` | `b9c2ca` | `5b646d` | `444c54` | machined metal, pipes (glint `e6eef6`) |
+| rubber | `2a2d32` | `383c42` | `1c1e22` | `141518` | hoses, feet, grips (no glint) |
+| copper | `b86a34` | `e6a066` | `7a3f1c` | `5a2c12` | terminals, coils, bus bars |
+| brass | `c9a02a` | `ecd05a` | `8a6512` | `5a420c` | fittings |
+| teal | `2bb3a8` | `68d5ca` | `16766e` | `0b3532` | life support / habitat tags |
+| orange | `f08a24` | `f9b35f` | `a24e0e` | `4a2005` | power, hazard, handles |
+| O₂ blue | `3384da` | `74b8f4` | `1d5294` | `0c274a` | oxygen bands |
+| water blue | `2a76ad` | `4fa3d6` | `184d78` | `0a2236` | water bands |
+| hazard | `f2c53d` | `ffe9a0` | `c99a22` | `1a1a1a` | yellow/black stripes (big machines only) |
+| red | `d8392f` | `ff7867` | `8a1b1b` | `3a0a0a` | stop, fault |
+| navy | `243656` | `37507a` | `172238` | `0b1220` | solar cells, dark panels |
+| glass | `b8e4f2` α 70 | `e8faff` α 150 | `7fb8cc` α 110 | `d8f4ff` α 190 | block glass (tint 8) |
+| screen (lit) | `071820` | `5fdff4` | `0b2a35` | `25a6c4` | displays (tint 9) |
+| lamps (lit) | green `6be07a`, amber `ffb347`, red `ff4a3d`, cyan `5fdff4`, blue `74b8f4` | | | | tint 9; their unlit twins are dark versions |
 - Alpha: fully opaque or fully clear (cutout). Semi-transparent texels only where the spec lists a transparent part
   (glass, water, plasma, visor).
 - Celestial textures (planets, skies, nebulae) are the only high-resolution exception and are **out of scope**.
@@ -102,16 +142,25 @@ armour `textures/models/armor/<family>_layer_<1|2>.png`. In model JSON a texture
 ### Blocks (and block parts)
 - Model JSON space: **0…16 per axis = one block**; elements may reach **−16…32** (one block beyond the cell on every
   side, vanilla's limit). **North = −Z**, east = +X, up = +Y; the face at z = 0 is the north face.
-- **The front of a machine is north** in the model (the side facing the player who placed it: screens, doors, panels).
-  Services (power glands, water inlets, fuel hatches) go on the back or sides.
+- **The front of a machine is north** in the model (the side facing the player who placed it: screens, doors, panels;
+  placement sets `facing` opposite to the player's look). Services (power glands, water inlets, fuel hatches) go on the
+  back or sides. Wall-mounted blocks are modelled with their back against the wall at z = 16.
+- **Power and oxygen sockets.** Power cables and oxygen pipes are drawn as a 6 × 6 px core (5…11) with arms to the
+  block edge, and they connect to **any** face of a conducting block. So every face that can meet a cable or pipe
+  needs a solid plate or gland covering 5…11 × 5…11 at the block boundary (the front may differ; the spec says which
+  faces conduct).
+- **Not every machine is a cube.** Use negative space, narrower bodies, raised platforms, angled parts and taller
+  multi-block forms where the spec allows; the selection outline follows your `collision` boxes.
 - `facing` rotates the model about the block's vertical centre line (8, _, 8) in the blockstate:
   north `y: 0`, east `y: 90`, south `y: 180`, west `y: 270` (clockwise seen from above). Six-way blocks also use
   up `x: 270`, down `x: 90`. Model it once, facing north; never model the other facings.
 - In Blockbench **"Java Block/Item"** the coordinates are these numbers directly. In **"Generic Model"** (centred grid,
   used for animated blocks) the block cell is **x −8…8, y 0…16, z −8…8** and still faces north (−Z); we add 8 to x and z.
 - Multi-block machines: model the whole machine in one project with the **controller cell** (the block the player
-  places) at the origin cell and the other cells around it (sizes and the controller position are in the spec). We
-  slice it into per-cell models.
+  places) at the origin cell (model 0…16 on every axis) and the other cells around it: cell x = right (+X), y = up
+  (+Y), z = back (+Z) from the controller, so a 2 × 2 × 2 machine spans 0…32 px (sizes, cell numbering and the
+  controller position are in the spec). We slice it into per-cell models; after slicing every element must stay
+  within −16…32 of its own cell, and a rotated cube must not cross a cell border.
 
 ### Entities (creatures, vehicles, spacecraft, guardians)
 - Blockbench **"Modded Entity"**: **1 unit = 1 pixel = 1/16 block**, +Y up, the **contact plane (feet, wheels, landing
@@ -168,13 +217,14 @@ How the project draws light today (✅ verified in game, also with Sodium 0.8.13
 - **Block models:** faces with **tint 9** (Blockbench face *Tint* field, or a group named `*_emissive`) are drawn at
   full brightness with no shading and no ambient occlusion — displays, lamps, gauge bars glow in a dark room. Tint 8 =
   translucent, 10 = both. The tint index is consumed by our model wrapper; no colour is applied.
-- **States, not glow tricks:** a part that is lit only while the machine runs is delivered **twice**: `…_on` (bright
-  colours, tint 9) and `…_off` (the same geometry in dim/dark colours, no tint). We switch them by block state. Lamps
+- **States, not glow tricks:** a part that is lit only while the machine runs is delivered **twice**, as two state
+  parts named after the state values (§3): e.g. `lit` (bright colours, faces in an `…_emissive` group or tint 9) and
+  `unlit` (the same geometry in dim/dark colours, no tint). We switch them by block state. Lamps
   follow the colour code; aviation red is always on.
 - **Indicators show real values** (charge 0–4, water 0–3 …): deliver one small part per level as the spec lists
   (`charge_0` … `charge_4`), not one model with everything.
 - **Moving block parts** that glow (a nozzle tip, a plasma sheath) are drawn by the BER at full brightness or as an
-  additive glow; keep such parts in their own `ber_` group.
+  additive glow; keep such parts in their own moving group (§3).
 - **Entities:** emissive **layer textures** the size of the sheet — `_glow` (creatures), `_lights` / `_strobe` /
   `_thrust` (vehicles, spacecraft) — clear everywhere except the lit texels, which carry the light's colour. We draw
   them additively at full brightness over the same geometry, with brightness driven by gameplay (night, warning
@@ -231,23 +281,47 @@ thin plates standing proud of a surface — never coplanar faces, they z-fight).
   first key).
 - Clips **add** to the rest pose; two clips playing at once on the same bone add up. Give idle motions (breathing, a
   tail sway) to different bones than locomotion, or keep them small.
-- Glow, visibility and texture states are **not** animations: deliver them as `_on`/`_off` parts or layers (§8).
+- Glow, visibility and texture states are **not** animations: deliver them as state parts (`lit`/`unlit`,
+  `charge_0` …) or layers (§8). A `uv` state is an **animated texture**: the faces of the listed group(s) use a
+  vertical strip of frames (16 px wide, or the island's size) named `<id>_<state>.png`, with
+  `<id>_<state>.png.mcmeta` = `{"animation": {"frametime": <ticks per frame>}}`. A state may combine types (the
+  manifest then lists them, e.g. `["rotate", "emissive"]`); `axis` may list several axes.
+- **Only synced state can drive a visual.** Block states (`lit`, `working`, `charge`, `level`, `open` …) reach every
+  client; block-entity and entity values only where the spec says so. Every state in a spec carries
+  `synced`: `yes` (driven by synced state today), `client` (computed on every client: a clock, motion) or `no` (the
+  value does not reach clients yet — we add the sync; deliver the animation anyway). A model must never show a state
+  the machine is not in (no fake progress bars).
+- **Who plays the clip.** Clips of moving block parts and entities are converted into Java (`BerKeyframes`, vanilla
+  `AnimationDefinition`) and played as given, at a speed weighted by the game value where the spec says so. Where a
+  spec says the pose is computed in code (spacecraft gear and plumes, the rover's suspension), your keyframes are the
+  reference for poses and timing.
 - Spacecraft use the launch/landing sequence states of the spec (countdown, ignition, hold-down, lift-off, descent
   burn, touchdown, ground hover ≤ 3 blocks). There is no free flight state.
 
 ## 11. What a delivery contains
 
-Per asset, in the batch folder (or a sub-folder named after the asset):
+One folder per batch (named as the batch, e.g. `b01_pilot_machines/`), inside it **one sub-folder per asset named
+after the id's path** (`b01_pilot_machines/fusion_reactor/`). The manifest entry's `deliver.files` lists the exact
+names, relative to the batch folder. Per asset:
 1. `<id>.bbmodel` — the editable project, textures embedded, groups and animations named per spec.
-2. Exported files for `java_block_model`: the model JSON as Blockbench exports it and the PNG(s). When the spec lists
-   state parts (`body`, `lit`, `unlit`, `charge_0` …) make **one top-level group per part, named as the part**; we cut
-   the parts from the `.bbmodel`'s groups. For entities and animated blocks the `.bbmodel` is enough; PNG sheets are
-   welcome as separate files too.
-3. Emissive/state layers (`_glow`, `_lights`, `_on` …) as listed in the spec.
-4. Optional `notes.md`: anything we should know (intended sounds/particles per keyframe, a part you could not fit).
+2. Exported files: for `java_block_model` the model JSON as Blockbench exports it (`<id>.json`) and the PNG page(s)
+   (`<id>_0.png`, `<id>_1.png` …); for animated blocks and entities the `.bbmodel` plus its PNG(s). State parts
+   (`body`, `lit`, `unlit`, `charge_0` …) and moving parts are **top-level groups named as the spec says** (§3); we
+   cut them from the `.bbmodel`, you do not export one JSON per part.
+3. Animated strips (`<id>_<state>.png` + `.png.mcmeta`) and entity emissive layers (`_glow`, `_lights`, `_strobe`,
+   `_thrust`) as listed in the spec.
+4. Blocks: a top-level **`collision`** group of 1–8 coarse cubes covering every part ≥ 2 px (thin rods and fins may
+   be left out), in the north-facing model's pixels; for a multi-block, boxes of every cell. It is both the collision
+   and the selection outline. Keep it simple: it is what players bump into and what the outline shows.
+5. `<id>_preview.png` — a render for review: a 3/4 front view and a 3/4 back view, off and running (or idle and
+   moving) side by side, transparent or plain background, up to 1024 px wide. Spacecraft and vehicles deliver one
+   render per view instead, `<id>_preview_<view>.png` (`front`, `side`, `top`, `three_quarter`, `night`, `cockpit_eye`).
+7. Files the manifest lists under `deliver.optional` may be left out; everything in `deliver.files` is expected.
+6. Optional `notes.md`: anything we should know (intended sounds/particles per keyframe, a part you could not fit).
 
 Before sending, check: every name snake_case; every face textured or removed; no cube outside the limits; pivots on
-hinges; animations named per spec and looping cleanly; texture sizes per §4; nothing copied.
+hinges; group names = the spec's state and part names; animations named per spec and looping cleanly; texture sizes
+per §4; a `collision` group on every block; nothing copied.
 
 ## 12. Exact examples from the project
 
@@ -477,6 +551,12 @@ How the current art is made, honestly:
   `MachinePilotV2Shots` screenshot runner with a furnished-habitat scene. It shows the pattern an imported animated
   machine follows: client-only angle/speed fields on the block entity integrated in the renderer, speed eased toward a
   synced server value.
+- Imported group conventions (2026-12-06, one set for every block): a top-level `collision` group (alias `collide`) is
+  not drawn; `import_bbmodel.py` writes its boxes to the staged `collision.json` (block px) for `MachineShapeData`. A
+  moving group's `ber_`/`anim_` prefix is stripped (`ber_<part>.json` either way). `…_emissive_glass` gives tint 10
+  (it gave 8 before this fix). Several copies of a moving part are separate groups (`pulse_1` … `pulse_4`, `gas_1` …
+  `gas_3`) so the clip carries their phases; a rotor is one group with its blades. Where a state's driving value does
+  not reach clients yet (`"synced": "no"` in the manifest), `ASSET_MASTER_LIST.md` lists the gap under "Code gaps".
 
 ## Manifest
 
@@ -492,11 +572,12 @@ merged by `tools/assets/build_manifest.py` into `docs/assets/asset_manifest.json
 | `category` | yes | `power_generation`, `energy_storage`, `oxygen_life_support`, `industrial`, `resource_extraction`, `manufacturing`, `agriculture_cooking`, `science`, `habitat_component`, `station_component`, `ship_interior`, `tools_weapons`, `armor`, `wildlife`, `bosses`, `vehicles`, `spacecraft`, `other` |
 | `priority`, `status` | yes | `high`/`medium`/`low`; `needs_new`/`needs_improvement`/`ok_reference` |
 | `spoiler` | yes | `true` only in spoiler fragments |
-| `current` | yes | `models`, `textures` (paths under `src/main/resources`), `renderer` (`baked_json`, `baked_json+BER`, `entity_renderer_generated_geometry`, `item_generated`, `armor_layer`), `generator`, `java` |
-| `deliver` | yes | `format` (§2) and `files` (delivery file names) |
+| `current` | yes | `models`, `textures` (paths under `src/main/resources`), `renderer` (`baked_json`, `baked_json+BER`, `entity_renderer_generated_geometry`, `item_generated`, `armor_layer`, `billboard_sprite`), `generator`, `java` |
+| `deliver` | yes | `format` (§2), `files` (paths relative to the batch folder, `<id>/<file>`, §11), `folder`; `with` = the id of the asset this one is delivered with (multi-block part cells); `optional` = files that may be delivered (e.g. a worn 3D model next to an icon); `uv` (`box`/`per_face`) only where a spec overrides §6 |
 | `spec_doc` | yes | `docs/assets/<DOC>.md#starhaven:<id>` — the section the batch tool cuts |
+| `anim_doc` | when animated | `docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:<id>` — added to the brief under the spec section |
 | `size` | recommended | `blocks` [x, y, z], `pixels` [x, y, z], `footprint_note` |
 | `orientation` | recommended | `horizontal_facing`, `axis`, `none`, `entity_yaw` |
 | `collision`, `selection`, `components`, `io`, `transparent`, `emissive`, `limitations`, `direction` | recommended | text / lists |
 | `texture` | recommended | `px_per_block`, `max_sheet` [w, h] (powers of two) |
-| `animation` | recommended | `classes` (`static`, `continuous`, `powered`, `processing`, `interaction`, `level`, `environment`, `entity`) and `states`: `name`, `groups`, `pivot`, `axis`, `type` (`rotate`, `translate`, `scale`, `uv`, `emissive`, `visibility`), `duration_ticks`, `speed`, `loop`, `on`, `off`, `source` |
+| `animation` | recommended | `classes` (`static`, `continuous`, `powered`, `processing`, `interaction`, `level`, `environment`, `entity`) and `states`: `name` (snake_case = the Blockbench animation name), `label`, `groups` (real group names the model must contain), `layers` (emissive layer textures it drives), `pivot` ([x, y, z], or one per group), `axis` (`x`/`y`/`z` or a list), `type` (`rotate`, `translate`, `scale`, `uv`, `emissive`, `visibility`, or a list), `duration_ticks`, `speed`, `loop`, `on`, `off`, `source`, `synced` (`yes`/`client`/`no`), `sync_gap` (what we must add when `no`) |

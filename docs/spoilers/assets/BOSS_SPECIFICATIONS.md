@@ -9,6 +9,7 @@
 
 Asset brief for the Stage 7E ruin creatures of Starhaven (Fabric mod, Minecraft Java 1.21.1, mod id `starhaven`): the small ruin sentinel, the three great guardians and their projectile. Written for an external asset author who cannot see the code; all numbers are read from the code. Public placeholders used elsewhere: "Ruin sentinel", "Guardian 1/2/3", "Guardian projectile".
 
+<!-- batch:shared:start -->
 ## Conventions
 
 - Vanilla `ModelPart` boxes, one atlas with box UV (Blockbench "Modded Entity"). 16 px = 1 block, feet on y = 0, facing -Z; x = left. The renderer adds yaw, the hover bob (Guardian 3), the burrow sink (Guardian 2) and the sentinel's death tip-over; do not bake them in.
@@ -23,8 +24,11 @@ Asset brief for the Stage 7E ruin creatures of Starhaven (Fabric mod, Minecraft 
 | `starhaven:hollowmaw` | Guardian 2 | 2.4 x 2.1 | 2.71 x 1.54 x 7.19 | 256 x 128 | high |
 | `starhaven:gyre_warden` | Guardian 3 | 3.0 x 3.0 | 2.55 x 2.12 x 2.55 | 128 x 128 | high |
 | `starhaven:ancient_bolt` | Guardian projectile | 0.4 x 0.4 | sprite 0.8 | 16 x 16 (x2) | medium |
+<!-- batch:shared:end -->
 
 ## Ruin creatures and guardians
+
+<a id="starhaven:ancient_sentinel"></a>
 
 ### starhaven:ancient_sentinel
 
@@ -148,7 +152,9 @@ public static final class SentinelAnim implements CreatureModel.Animator {
 }
 ```
 
-**Deliver** (format `bbmodel_entity`): `incoming/ancient_sentinel/ancient_sentinel.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `incoming/ancient_sentinel/ancient_sentinel.png` and `incoming/ancient_sentinel/ancient_sentinel_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+**Deliver** (format `bbmodel_entity`): `ancient_sentinel/ancient_sentinel.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `ancient_sentinel/ancient_sentinel.png` and `ancient_sentinel/ancient_sentinel_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+
+<a id="starhaven:bastion_engine"></a>
 
 ### starhaven:bastion_engine
 
@@ -318,7 +324,9 @@ public static final class BastionAnim implements CreatureModel.Animator {
 }
 ```
 
-**Deliver** (format `bbmodel_entity`): `incoming/bastion_engine/bastion_engine.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `incoming/bastion_engine/bastion_engine.png` and `incoming/bastion_engine/bastion_engine_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+**Deliver** (format `bbmodel_entity`): `bastion_engine/bastion_engine.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `bastion_engine/bastion_engine.png` and `bastion_engine/bastion_engine_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+
+<a id="starhaven:hollowmaw"></a>
 
 ### starhaven:hollowmaw
 
@@ -461,7 +469,9 @@ public static final class MawAnim implements CreatureModel.Animator {
 }
 ```
 
-**Deliver** (format `bbmodel_entity`): `incoming/hollowmaw/hollowmaw.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `incoming/hollowmaw/hollowmaw.png` and `incoming/hollowmaw/hollowmaw_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+**Deliver** (format `bbmodel_entity`): `hollowmaw/hollowmaw.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `hollowmaw/hollowmaw.png` and `hollowmaw/hollowmaw_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+
+<a id="starhaven:gyre_warden"></a>
 
 ### starhaven:gyre_warden
 
@@ -602,7 +612,9 @@ public static final class GyreAnim implements CreatureModel.Animator {
 }
 ```
 
-**Deliver** (format `bbmodel_entity`): `incoming/gyre_warden/gyre_warden.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `incoming/gyre_warden/gyre_warden.png` and `incoming/gyre_warden/gyre_warden_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+**Deliver** (format `bbmodel_entity`): `gyre_warden/gyre_warden.bbmodel` (Blockbench Modded Entity, box UV, 16 px = 1 block, feet at y = 0, facing -Z), `gyre_warden/gyre_warden.png` and `gyre_warden/gyre_warden_glow.png` (same size, power of two, at most 256 x 256), with the clips above. Keep the hitbox and the group names in the table (or list renames).
+
+<a id="starhaven:ancient_bolt"></a>
 
 ### starhaven:ancient_bolt
 
@@ -618,4 +630,4 @@ public static final class GyreAnim implements CreatureModel.Animator {
 
 **Look.** Acid: a lime-green glowing glob with a darker core and drips (matches the Hollowmaw's lime seams). Shard: a violet-white glowing crystal shard (matches the Gyre Warden's core). Both must read clearly against dark arenas from 15+ blocks: bright core, soft alpha edge.
 
-**Deliver** (format `item_flat`-style sprites): `incoming/ancient_bolt/bolt_acid.png` and `incoming/ancient_bolt/bolt_shard.png`, 16 x 16 (32 x 32 accepted), RGBA with soft alpha edges. Optional: a 4-frame vertical strip per kind (16 x 64) for a flicker, which Claude can wire up. Optional alternative: a tiny `bbmodel_entity` (glob / faceted shard, 4-8 px) if a 3D projectile is preferred.
+**Deliver** (format `item_flat`-style sprites): `ancient_bolt/bolt_acid.png` and `ancient_bolt/bolt_shard.png`, 16 x 16 (32 x 32 accepted), RGBA with soft alpha edges. Optional: a 4-frame vertical strip per kind (16 x 64) for a flicker, which Claude can wire up. Optional alternative: a tiny `bbmodel_entity` (glob / faceted shard, 4-8 px) if a 3D projectile is preferred.

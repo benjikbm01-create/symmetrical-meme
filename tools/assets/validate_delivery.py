@@ -159,7 +159,11 @@ def check_bbmodel(path, entry, forced_fmt):
     for k, n in kinds.items():
         if k not in ('cube', 'locator', 'null_object'):
             res.errors.append(f'{n} "{k}" element(s): only cubes (and locators) can be converted')
-    cubes = [el for el in bb.elements.values() if el.get('type', 'cube') == 'cube']
+    collision = {id(c) for g in bb.root.groups if g.name.lower() in A.COLLISION_GROUPS for c in g.all_cubes()}
+    if collision:
+        res.info.append(f'{len(collision)} collision box(es) in the "collision" group (not rendered; we turn them into '
+                        f'the collision/selection shape)')
+    cubes = [el for el in bb.elements.values() if el.get('type', 'cube') == 'cube' and id(el) not in collision]
     hidden = [el for el in cubes if el.get('visibility') is False or el.get('export') is False]
     if hidden:
         res.warnings.append(f'{len(hidden)} hidden/non-exported cube(s) are skipped by the importer')
@@ -223,7 +227,9 @@ def check_bbmodel(path, entry, forced_fmt):
                                             f'— keep 16 texels per block (1 texel per model pixel)')
                 if u1 > u0 and v1 > v0:
                     rects.setdefault(tex.index, []).append(((u0, v0, u1, v1), f'{name}/{fn}'))
-    if per_face_in_entity:
+    if per_face_in_entity and ((entry or {}).get('deliver') or {}).get('uv') == 'per_face':
+        res.info.append(f'{per_face_in_entity} cube(s) use per-face UV (allowed: the manifest says deliver.uv = per_face)')
+    elif per_face_in_entity:
         res.errors.append(f'{per_face_in_entity} cube(s) use per-face UV — entity models need box UV (vanilla '
                           f'CubeListBuilder)')
     overlaps = 0
@@ -268,7 +274,7 @@ def check_bbmodel(path, entry, forced_fmt):
     # ---- animations
     anims = {a.get('name'): a for a in bb.animations}
     for s in states:
-        if s.get('type') in A.KEYFRAMED and s.get('name') not in anims:
+        if any(t in A.KEYFRAMED for t in A.state_types(s)) and s.get('name') not in anims:
             res.errors.append(f'state "{s.get("name")}" ({s.get("type")}) needs an animation named "{s.get("name")}"')
     spec_names = {s.get('name') for s in states}
     for an, a in anims.items():
@@ -370,6 +376,12 @@ def check_png(path, entry, forced_fmt):
         return res
     fmt = forced_fmt or ((entry or {}).get('deliver') or {}).get('format')
     base = os.path.basename(path)
+    if '_preview' in stem_of(path) or stem_of(path).startswith('preview'):
+        w, h = img.size
+        if w > 2048 or h > 2048:
+            res.warnings.append(f'preview {base}: {w}x{h} — previews up to 1024x1024 are enough')
+        res.info.append(f'preview render {w}x{h} (not a game texture)')
+        return res
     if 'layer_1' in base or 'layer_2' in base:
         fmt = 'armor_layers'
     if fmt in (None, 'java_block_model', 'bbmodel_block_animated') and '/item/' in path.replace(os.sep, '/'):

@@ -1,0 +1,325 @@
+{
+ "batch": "s02",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:bastion_engine",
+   "name": "The Bastion Engine",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Never the same move twice in a row.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#bastionEngine()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/bastion_engine.png",
+     "assets/starhaven/textures/entity/ancient/bastion_engine_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/BastionEngine.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "bastion_engine/bastion_engine.bbmodel",
+     "bastion_engine/bastion_engine.png",
+     "bastion_engine/bastion_engine_glow.png"
+    ],
+    "folder": "bastion_engine/"
+   },
+   "size": {
+    "blocks": [
+     3.06,
+     3.88,
+     1.22
+    ],
+    "pixels": [
+     49.0,
+     62.0,
+     19.5
+    ],
+    "footprint_note": "hitbox 2.6 x 4.2 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 2.6 x 4.2",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "bastion_engine_glow.png layer: 0.55 + 0.1*sin(age*0.1), plus up to +0.25 ramping over the first 20 ticks of any move; while EXPOSED 0.85 + 0.15*sin(age*0.6) (the core throbs). Fades over 20 death ticks."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "idle",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = IDLE",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "slow torso sway, breathing core",
+      "synced": "yes"
+     },
+     {
+      "name": "walk",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*2, capped 1)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "legs +-0.45, shins lift 0.5, hips bob 1.2 px, arms counter-swing 0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "slam_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SLAM, 0..22 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "right arm climbs overhead (-2.7 rad), forearm -0.4, torso leans back -0.15 and twists +0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "slam_impact",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "end of SLAM wind-up (tick 24): the arm falls at once",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "fist hits the floor",
+      "synced": "yes"
+     },
+     {
+      "name": "stuck",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = STUCK, 34 ticks (26 in phase 2); EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "arm down in the floor (-0.9), torso bent +0.35, hips down 3 px, straining tremble; chest plates open",
+      "synced": "yes"
+     },
+     {
+      "name": "wave_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = WAVE, 0..30 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "crouch (hips down 4 px), arms out to the sides (zRot +-0.9), head up -0.3, tremble",
+      "synced": "yes"
+     },
+     {
+      "name": "wave_release",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = WAVE after 30 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rises from the crouch, arms swing down/forward +0.5",
+      "synced": "yes"
+     },
+     {
+      "name": "vent",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = VENT, 24 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head bowed +0.3, hips down 1 px, chest plates open, exhaust stacks venting",
+      "synced": "yes"
+     },
+     {
+      "name": "spin_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIN, 0..16 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "arms out horizontally (zRot +-1.3), torso coils back -0.6 rad",
+      "synced": "yes"
+     },
+     {
+      "name": "spin",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIN from tick 12: torso spins +0.9 rad per tick",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "full-body torso spin with arms out",
+      "synced": "yes"
+     },
+     {
+      "name": "call",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = CALL, 24 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head thrown back -0.6, arms raised outward 0.6",
+      "synced": "yes"
+     },
+     {
+      "name": "plates_open",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "EXPOSED = true (any move)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plate_l yaw +0.9, plate_r -0.9 (swing open on hinges)",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "e.g. cracked plates, brighter seams (glow layer variant)",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "collapse onto the knees, core goes dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:bastion_engine"
+  }
+ ]
+}
