@@ -132,6 +132,8 @@ public class OxygenTapBlockEntity extends BlockEntity implements OxygenNode, Mac
             }
             fillTanks = !fillTanks;
             setChanged();
+            // Stage 7J: watching clients see the valve wheel turn
+            if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
             player.displayClientMessage(Component.translatable(fillTanks ? "status.starhaven.oxygen_tap_fill_on" : "status.starhaven.oxygen_tap_fill_off")
                 .withStyle(ChatFormatting.AQUA), false);
         }
@@ -157,6 +159,19 @@ public class OxygenTapBlockEntity extends BlockEntity implements OxygenNode, Mac
         if (v == null) return Component.translatable("status.starhaven.tap_no_ship").withStyle(ChatFormatting.GOLD);
         return Component.translatable("status.starhaven.oxygen_tap", String.format("%,d", v.oxygen), String.format("%,d", v.oxygenCapacity()),
             lastOut, lastIn, RATE, Component.translatable(fillTanks ? "status.starhaven.on" : "status.starhaven.off")).withStyle(ChatFormatting.AQUA);
+    }
+
+    /** Stage 7J: the "fill tanks" switch goes to clients (the valve wheel); sent when it is switched. */
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("FillTanks", fillTanks);
+        return tag;
     }
 
     @Override

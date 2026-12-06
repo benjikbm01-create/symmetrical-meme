@@ -84,6 +84,14 @@ public class RoverEntity extends VehicleEntity {
             double dir = Vec3.directionFromRotation(0, getYRot()).dot(new Vec3(getX() - xo, 0, getZ() - zo));
             wheelRoll += (float) (Math.signum(dir) * moved / 0.55);     // wheel radius ~0.55 blocks
             suspension(moved);
+            if (!isControlledByLocalInstance()) {
+                // Stage 7J: everyone but the driver reads the steering from how the rover turns (drive() turns it
+                // strafe * 3.6° * grip a tick), so the front wheels steer on every client with no extra traffic
+                double grip = Mth.clamp(moved / 0.12, 0, 1);
+                float est = grip < 0.05 ? clientSteer * 0.9f
+                    : (float) Mth.clamp(-deltaYaw / (3.6 * grip * (dir < 0 ? -1 : 1)), -1, 1);
+                clientSteer = Mth.lerp(0.5f, clientSteer, est);
+            }
         } else if (driver() != null && tickCount % 40 == 0 && Math.abs(getX() - xo) + Math.abs(getZ() - zo) > 0.02) {
             // motor hum for everyone else while it moves (the driver hears a continuous loop on the client)
             level().playSound(driver() instanceof Player p ? p : null, blockPosition(), ModSounds.ROVER_MOTOR, SoundSource.NEUTRAL, 0.45f, 1.0f);   // Stage 7 mix: was 0.6

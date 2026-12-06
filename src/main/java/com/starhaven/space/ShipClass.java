@@ -67,6 +67,18 @@ public enum ShipClass {
         return switch (this) { case SKYLARK -> 1.4; case KESTREL -> 1.5; case WAYFARER -> 2.0; case CONDOR -> 1.8; case ODYSSEY -> 4.0; };
     }
 
+    /**
+     * Stage 7J: how far the drawn hull is moved toward the tail, in blocks, so it sits centred on the ship's footprint
+     * (the pad). The models were built with the nose further from the origin than the tail: the Skylark spans
+     * z −54..+38 px (centre 8 px = 0.5 block nose-ward; drawn centred it overhangs each end of its 5-block pad by 6 px
+     * instead of the nose by 14 px) and the Condor −87..+52 (centre 17.5 px nose-ward; centred it fits its 9-block pad
+     * instead of the nose overhanging by 15 px). The Kestrel and the Wayfarer are already centred. The renderer moves
+     * the model by this much and every seat moves with it (seats in {@code CockpitSeats} are model-relative).
+     */
+    public double drawnOffset() {
+        return switch (this) { case SKYLARK -> 0.5; case CONDOR -> 1.09375; default -> 0.0; };
+    }
+
     /** Third-person camera distance while seated: far enough back to frame the whole hull. */
     public double cameraDistance() {
         return switch (this) { case SKYLARK -> 7.5; case KESTREL -> 9.0; case WAYFARER -> 14.0; case CONDOR -> 12.0; case ODYSSEY -> 60.0; };

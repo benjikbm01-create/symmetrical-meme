@@ -42,6 +42,56 @@ public final class Jetpack {
         if (!worn(player)) return;
         setFuel(player, fuel(player) - Mth.clamp(ticks, 0, 20));
         player.fallDistance = 0;
+        if (FIRING.containsKey(player.getUUID())) {
+            if (fuel(player) <= 0) setFiring(player, false);
+            else FIRING.put(player.getUUID(), player.serverLevel().getGameTime() + FLAMES_TIMEOUT);
+        }
+    }
+
+    // ------------------------------------------------------------------ Stage 7J: flames other players see
+
+    /** Ticks the flames stay on without a thrust report (the client reports at least every 10 ticks of thrust). */
+    static final int FLAMES_TIMEOUT = 30;
+    /** Players whose jetpack is firing (server), with the game time the flames go out unless thrust is reported again. */
+    private static final java.util.Map<java.util.UUID, Long> FIRING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * The player's client says thrust started or stopped. The server checks it could (jetpack worn, fuel left, not
+     * riding) and tells the players who can see them, only when the state changes: one small packet per burst.
+     */
+    public static void setFiring(ServerPlayer player, boolean on) {
+        if (on && (!worn(player) || fuel(player) <= 0 || player.isPassenger())) on = false;
+        boolean was = FIRING.containsKey(player.getUUID());
+        if (on) FIRING.put(player.getUUID(), player.serverLevel().getGameTime() + FLAMES_TIMEOUT);
+        else FIRING.remove(player.getUUID());
+        if (was != on) {
+            var packet = new com.starhaven.network.ModNetwork.JetpackFlames(player.getId(), on);
+            for (ServerPlayer other : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+                if (other != player) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(other, packet);
+            }
+        }
+    }
+
+    /** Whether the player's jetpack is firing (server). */
+    public static boolean firing(Player player) {
+        return FIRING.containsKey(player.getUUID());
+    }
+
+    /** Flames go out after the timeout or when the player leaves; a player who comes into view of a firing one is told. */
+    public static void registerFlames() {
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (FIRING.isEmpty() || server.getTickCount() % 5 != 0) return;
+            for (var e : FIRING.entrySet()) {
+                ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
+                if (p == null) FIRING.remove(e.getKey());
+                else if (p.serverLevel().getGameTime() > e.getValue() || p.onGround() || !worn(p)) setFiring(p, false);
+            }
+        });
+        net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents.START_TRACKING.register((entity, watcher) -> {
+            if (entity instanceof ServerPlayer p && FIRING.containsKey(p.getUUID())) {
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(watcher, new com.starhaven.network.ModNetwork.JetpackFlames(p.getId(), true));
+            }
+        });
     }
 
     /** Sneak-right-click with a Fuel Canister while wearing a jetpack. */

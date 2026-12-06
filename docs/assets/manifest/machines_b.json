@@ -526,7 +526,7 @@
     "footprint_note": "recommended 1x2x1: turntable pedestal (lower cell) + dish (upper cell). Dish diameter <= 28 px, centred; it may overhang the column by up to 6 px visually (collision stays inside the cells)"
    },
    "orientation": "horizontal_facing",
-   "block_states": "facing, lit (true while aligning or once online)",
+   "block_states": "facing, lit (true while aligning or once online); mode 0 idle / 1 aligning / 2 online (Stage 7J)",
    "light": "10 when lit, 2 otherwise",
    "has_item": true,
    "collision": "full cube 0,0,0 to 16,16,16 (collision = selection) today",
@@ -577,9 +577,8 @@
       "on": "mode=1 (aligning; today: lit=true)",
       "off": "mode 0/2: stop",
       "transition": "ease 20 ticks; BER view 96",
-      "source": "proposed block state `mode` (new, synced); today only `lit`",
-      "synced": "no",
-      "sync_gap": "new synced block state: proposed block state `mode` (new, synced); today only `lit`"
+      "source": "block state `mode` = 1 (aligning) (Stage 7J; 0 idle, 2 online)",
+      "synced": "yes"
      },
      {
       "name": "locked_on",
@@ -600,9 +599,8 @@
       "on": "mode=2 (online)",
       "off": "-",
       "transition": "ease-out 40 ticks",
-      "source": "proposed `mode` (synced)",
-      "synced": "no",
-      "sync_gap": "new synced block state: proposed `mode` (synced)"
+      "source": "block state `mode` = 2 (online, locked on Earth) (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "link_pulse",
@@ -1239,7 +1237,7 @@
     "footprint_note": "desk console, screen may rise to y 16"
    },
    "orientation": "horizontal_facing",
-   "block_states": "facing, lit (true while working or complete)",
+   "block_states": "facing, lit (true while working or complete); progress 0–8 (Stage 7J)",
    "light": "11 when lit, 3 otherwise",
    "has_item": true,
    "collision": "full cube 0,0,0 to 16,16,16 (collision = selection) today",
@@ -1308,9 +1306,8 @@
       "on": "proposed block state `progress` 0-8 (new)",
       "off": "-",
       "transition": "instant",
-      "source": "needs a new synced state; today only `lit`",
-      "synced": "no",
-      "sync_gap": "new synced block state: needs a new synced state; today only `lit`"
+      "source": "block state `progress` 0–8 (eighths; 8 = complete) (Stage 7J)",
+      "synced": "yes"
      }
     ]
    },
@@ -5044,8 +5041,8 @@
     "footprint_note": "per STAGE7_MACHINE_MODELS a tall containment column: up to 1x2x1 (y 0-32) if Claude confirms headroom at the anchor and adds a part cell; otherwise 1 block"
    },
    "orientation": "horizontal_facing",
-   "block_states": "facing",
-   "light": "9 constant",
+   "block_states": "facing; lit (false/true, Stage 7J)",
+   "light": "9 while running (lit), 4 when off (Stage 7J; was 9 always)",
    "has_item": false,
    "collision": "full cube 0,0,0 to 16,16,16 (collision = selection)",
    "selection": "full cube 0,0,0 to 16,16,16 (collision = selection)",
@@ -5099,14 +5096,13 @@
       "on": "always (today); proposed: reactor running",
       "off": "proposed: dim, no swirl when the reactor is switched off",
       "transition": "instant",
-      "source": "none today; proposed new block state `lit`",
-      "synced": "no",
-      "sync_gap": "new synced block state: none today; proposed new block state `lit`"
+      "source": "block state `lit` = the reactor runs (switched on with fuel), set once a second while anyone is aboard and when switched (Stage 7J)",
+      "synced": "yes"
      }
     ]
    },
    "limitations": [
-    "No block state for on/off or load: the reactor's running state lives in the vessel record; animation can only be constant unless Claude adds a synced state (proposed `lit`)",
+    "Block state `lit` (Stage 7J) = the reactor runs (switched on with fuel); set once a second while anyone is aboard and when the panel switch is used. Load is not synced.",
     "Fixed spot in the generated interior: must stay 1 block (a taller reactor would need the interior regenerated).",
     "Shape is `Shapes.block()`; non-cube needs `noOcclusion()` (code)."
    ],
@@ -5811,7 +5807,7 @@
    },
    "limitations": [
     "Direction of flow is not synced (only \"moving\")",
-    "Not `noOcclusion()` today."
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest)."
    ],
    "direction": "Labelled service plates per STAGE7_MACHINE_MODELS: orange breaker and copper gland on a white wall plate, colour-coded yellow/orange.",
    "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:ship_power_tap",
@@ -5948,16 +5944,15 @@
       "loop": false,
       "on": "\"fill tanks\" switched",
       "off": "—",
-      "source": "BE field — **not synced**",
+      "source": "\"fill tanks\" switch in the block-entity update tag (`FillTanks`, `fillTanks()`), sent when switched (Stage 7J)",
       "implementation": "new (we write the BER / mapping)",
-      "synced": "no",
-      "sync_gap": "sync the switch in an update tag or a block state"
+      "synced": "yes"
      }
     ]
    },
    "limitations": [
     "Direction of flow is not synced (only \"moving\")",
-    "Not `noOcclusion()` today."
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest)."
    ],
    "direction": "Labelled service plates per STAGE7_MACHINE_MODELS: blue valve wheel and gauge on a white wall plate, colour-coded O2 blue.",
    "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:ship_oxygen_tap",

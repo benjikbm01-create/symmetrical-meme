@@ -28,6 +28,13 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class DeepSpaceRelay extends ProcessMachine {
 
+    /**
+     * Stage 7J: 0 idle, 1 aligning (the dish sweeps), 2 online (locked on Earth): a block state so every client sees
+     * it; set with the lit check, twice a second. Old saves load at 0 and catch up at once.
+     */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty MODE =
+        net.minecraft.world.level.block.state.properties.IntegerProperty.create("mode", 0, 2);
+
     public static final int POWER = 150, TICKS = 12_000, NOTIFY_RANGE = 32;
     public static final String[] STATUSES = {"idle", "working", "no_power", "wrong_place", "online"};
 
@@ -79,7 +86,10 @@ public class DeepSpaceRelay extends ProcessMachine {
             if (level.getGameTime() % 80 == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.4f, 0.7f);
             setChanged();
         }
-        if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(working() || status.equals("online"));
+        if ((level.getGameTime() + pos.asLong()) % 10 == 0) {
+            setLit(working() || status.equals("online"));
+            setProperty(MODE, status.equals("online") ? 2 : working() ? 1 : 0);
+        }
     }
 
     private void aligned(ServerLevel level, BlockPos pos, SpaceData data) {

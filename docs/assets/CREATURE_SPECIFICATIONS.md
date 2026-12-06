@@ -207,7 +207,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 16 ticks at amount 1 (2*pi/(0.04+0.35)) |
 | `walk_fast` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 14 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -315,7 +315,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `swim_fast` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 9 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `turn_bend` | bend = yaw change per tick / turn rate (additive, signed: + left) | additive | continuous |
 | `warn` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -423,7 +423,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 12 ticks at amount 1 (2*pi/(0.03+0.50)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 10 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -802,7 +802,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 6 ticks at amount 1 (2*pi/(0.06+1.00)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 5 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1169,7 +1169,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 10 ticks at amount 1 (2*pi/(0.04+0.60)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 8 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1220,7 +1220,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 12 ticks at amount 1 (2*pi/(0.03+0.50)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 10 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1376,7 +1376,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 10 ticks at amount 1 (2*pi/(0.04+0.60)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 8 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `warn` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1581,7 +1581,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 13 ticks at amount 1 (2*pi/(0.03+0.45)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 11 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1797,7 +1797,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.05+0.90)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `warn` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1850,7 +1850,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `fly` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 26 ticks at amount 1 (2*pi/(0.06+0.18)) |
 | `fly_fast` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 23 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1953,7 +1953,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 11 ticks at amount 1 (2*pi/(0.03+0.55)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 9 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2004,7 +2004,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 8 ticks at amount 1 (2*pi/(0.04+0.70)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 7 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2107,7 +2107,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 13 ticks at amount 1 (2*pi/(0.03+0.45)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 11 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2263,7 +2263,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.04+0.80)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2314,7 +2314,7 @@ Counts: 42 species — high 3, medium 32, low 7.
 | `walk` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.04+0.90)) |
 | `run` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 

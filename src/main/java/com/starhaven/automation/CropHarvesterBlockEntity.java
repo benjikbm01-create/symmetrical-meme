@@ -40,6 +40,8 @@ public class CropHarvesterBlockEntity extends AutoMachine {
     private int harvested;
     private int cooldown;
     private int lastHarvest = -1000;
+    /** Stage 7J: game time of the cursor sent to clients (they advance it one column a tick while lit); last sync. */
+    private long cursorAt, lastSync = -1000;
     private boolean preview = true;
 
     public CropHarvesterBlockEntity(BlockPos pos, BlockState state) {
@@ -123,6 +125,12 @@ public class CropHarvesterBlockEntity extends AutoMachine {
                     milestone(level, harvested);
                     lastHarvest = (int) (level.getGameTime() & 0x3FFFFFFF);
                     cooldown = 4;
+                    // Stage 7J: watching clients get the pick (reel) and the cursor (sensor sweep), at most twice a second
+                    if (level.getGameTime() - lastSync >= 10) {
+                        lastSync = level.getGameTime();
+                        cursorAt = lastSync;
+                        sync();
+                    }
                     if (level.random.nextInt(4) == 0) ModSounds.play(level, pos, ModSounds.MACHINE_HUM, 0.25f, 1.4f);
                     break;
                 }
@@ -132,7 +140,14 @@ public class CropHarvesterBlockEntity extends AutoMachine {
             else setStatus((level.getGameTime() & 0x3FFFFFFF) - lastHarvest < 60 ? "working_harvest" : "working");
             progress = cursor;
         }
-        if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(on && working());
+        if ((level.getGameTime() + pos.asLong()) % 10 == 0) {
+            boolean lit = on && working();
+            if (state.hasProperty(com.starhaven.block.MachineBlock.LIT) && state.getValue(com.starhaven.block.MachineBlock.LIT) != lit) {
+                cursorAt = level.getGameTime();       // Stage 7J: clients restart the sweep from the real cursor
+                sync();
+            }
+            setLit(lit);
+        }
     }
 
     /** Produce goes into any inventory touching the machine, except on the field side. */
@@ -162,8 +177,30 @@ public class CropHarvesterBlockEntity extends AutoMachine {
             new net.minecraft.world.SimpleContainer(1), data(), this);
     }
 
-    @Override protected void writeSync(CompoundTag tag) { tag.putBoolean("Preview", preview); }
-    @Override protected void readSync(CompoundTag tag) { if (tag.contains("Preview")) preview = tag.getBoolean("Preview"); }
+    @Override
+    protected void writeSync(CompoundTag tag) {
+        tag.putBoolean("Preview", preview);
+        tag.putInt("Harvested", harvested);
+        tag.putInt("Cursor", cursor);
+        tag.putLong("CursorAt", cursorAt);
+    }
+
+    @Override
+    protected void readSync(CompoundTag tag) {
+        if (tag.contains("Preview")) preview = tag.getBoolean("Preview");
+        if (tag.contains("CursorAt")) cursorAt = tag.getLong("CursorAt");
+    }
+
+    /**
+     * Stage 7J: the scanned column. On the server the real cursor; on a client the last one it was sent, advanced one
+     * column a tick while the machine is lit (the server's pace between picks), resent with each pick.
+     */
+    public int cursor() {
+        if (level == null || !level.isClientSide()) return cursor;
+        long ahead = getBlockState().hasProperty(com.starhaven.block.MachineBlock.LIT) && getBlockState().getValue(com.starhaven.block.MachineBlock.LIT)
+            ? Math.max(0, level.getGameTime() - cursorAt) : 0;
+        return (int) Math.floorMod(cursor + ahead, (long) total());
+    }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {

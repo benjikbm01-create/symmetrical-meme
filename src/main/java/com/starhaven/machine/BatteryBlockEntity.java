@@ -19,6 +19,9 @@ public class BatteryBlockEntity extends PoweredBlockEntity {
     public static final long BANK_CAPACITY = 120_000;
     private final long capacity;
     private long stored;
+    /** Stage 7J: energy moving in (+1), out (-1) or still (0) over the last second; sent to clients when it changes. */
+    private int flow;
+    private long lastStored = -1;
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.BATTERY, pos, state, CAPACITY);
@@ -39,6 +42,30 @@ public class BatteryBlockEntity extends PoweredBlockEntity {
         int charge = (int) Math.min(4, (stored * 4 + capacity / 2) / capacity);
         if (stored > 0 && charge == 0) charge = 1;
         if (state.getValue(BatteryBlock.CHARGE) != charge) level.setBlock(pos, state.setValue(BatteryBlock.CHARGE, charge), 3);
+        int f = lastStored < 0 ? 0 : Long.compare(stored, lastStored);
+        lastStored = stored;
+        if (f != flow) {
+            flow = f;
+            level.sendBlockUpdated(pos, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** +1 charging, -1 discharging, 0 still (over the last second; on clients from the update tag). */
+    public int flow() {
+        return flow;
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        tag.putLong("Stored", stored);
+        tag.putInt("Flow", flow);
+        return tag;
     }
 
     @Override public long stored() { return stored; }
@@ -79,6 +106,7 @@ public class BatteryBlockEntity extends PoweredBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         stored = tag.getLong("Stored");
+        flow = tag.getInt("Flow");           // only in update tags (never saved: a loaded battery starts still)
     }
 
     @Override

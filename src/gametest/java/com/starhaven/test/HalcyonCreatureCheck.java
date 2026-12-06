@@ -48,7 +48,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
     private record Leg(String name, ResourceKey<Level> world, int ticks, long dayTime) {}
 
     /** Stage 7F: every world with wildlife (and Viridia, Aurora and Noctis also at night), one minute each. */
-    private static final List<Leg> LEGS = List.of(
+    private static final List<Leg> LEGS = only(List.of(
         new Leg("viridia (day)", Planets.VIRIDIA_KEY, 1200, 1000),
         new Leg("viridia (night)", Planets.VIRIDIA_KEY, 1200, 18000),
         new Leg("neridia", Planets.NERIDIA_KEY, 1200, 6000),
@@ -64,7 +64,80 @@ public final class HalcyonCreatureCheck implements ModInitializer {
         new Leg("infernum", com.starhaven.obsidian.ObsidianPlanets.INFERNUM_KEY, 1200, 6000),
         new Leg("noctis (night)", Planets.NOCTIS_KEY, 1200, 18000),
         new Leg("glacius", Planets.GLACIUS_KEY, 1200, 6000),
-        new Leg("umbra", Planets.UMBRA_KEY, 1200, 6000));
+        new Leg("umbra", Planets.UMBRA_KEY, 1200, 6000)));
+
+    /**
+     * Stage 7J: {@code -Dstarhaven.creaturecheck.only=aetheris,neridia} watches only the legs whose names start with one
+     * of these (and {@code -Dstarhaven.creaturecheck.ticks=N} watches each for N ticks), for a quick look at one world.
+     */
+    private static List<Leg> only(List<Leg> all) {
+        String only = System.getProperty("starhaven.creaturecheck.only", "");
+        int ticks = Integer.getInteger("starhaven.creaturecheck.ticks", 0);
+        List<Leg> out = new ArrayList<>();
+        for (Leg l : all) {
+            if (!only.isBlank() && java.util.Arrays.stream(only.split(",")).noneMatch(p -> l.name().startsWith(p.trim()))) continue;
+            out.add(ticks > 0 ? new Leg(l.name(), l.world(), ticks, l.dayTime()) : l);
+        }
+        return out;
+    }
+
+    /** Stage 7J: every Aetheris flier at the moment it spawns, checked against its spawn rule (island band, crystal near). */
+    private int fliersSpawned;
+    private final List<String> spawnedOutOfBand = new ArrayList<>();
+
+    private void spawned(Entity e, ServerLevel level) {
+        if (!(e instanceof FlyingCreature f) || !level.dimension().equals(Planets.AETHERIS_KEY) || e.tickCount > 0) return;
+        Species sp = f.species();
+        BlockPos p = f.blockPosition();
+        fliersSpawned++;
+        if (!com.starhaven.creature.CreatureSpawning.habitatAllows(sp, level, p)) {
+            var col = com.starhaven.creature.CreatureSpawning.probeAir(level, p, Math.max(sp.ceilingMax(), 0) + 1, sp.floorMax() + 1);
+            spawnedOutOfBand.add(String.format("%s at %s (y %.2f, ground %d below, overhang %d above, block %s)", sp.id(),
+                p.toShortString(), f.getY(), col.floor(), col.ceiling(),
+                net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).getPath()));
+        }
+    }
+    /**
+     * Stage 7J: every tick of the Aetheris leg, each flier that is "lost" (no ground and no overhang near it) is noted
+     * with the goals it was running, so a flier that ever leaves its band shows how it got there.
+     */
+    private final java.util.Map<UUID, Integer> lostSince = new java.util.HashMap<>();
+    private final List<String> lostEpisodes = new ArrayList<>();
+    private int lostTicks, flierTicks, longestLost, episodes;
+
+    private void watchLost(ServerLevel level) {
+        for (Entity e : level.getAllEntities()) {
+            if (!(e instanceof FlyingCreature f) || e.distanceTo(pilot) > 128) continue;
+            flierTicks++;
+            if (!f.lost()) {
+                Integer since = lostSince.remove(e.getUUID());
+                if (since != null) longestLost = Math.max(longestLost, f.tickCount - since);
+                continue;
+            }
+            lostTicks++;
+            if (lostSince.putIfAbsent(e.getUUID(), f.tickCount) == null) {
+                episodes++;
+                if (lostEpisodes.size() < 40) {
+                    lostEpisodes.add(String.format("%s #%d at %s age %d: goals %s, home %s, speed %.2f", f.species().id(),
+                        e.getId(), e.blockPosition().toShortString(), f.tickCount, runningGoals(f), f.home().toShortString(),
+                        e.getDeltaMovement().length()));
+                }
+            }
+        }
+    }
+
+    private static String runningGoals(Mob m) {
+        try {
+            java.lang.reflect.Field fld = Mob.class.getDeclaredField("goalSelector");
+            fld.setAccessible(true);
+            var sel = (net.minecraft.world.entity.ai.goal.GoalSelector) fld.get(m);
+            return sel.getAvailableGoals().stream().filter(g -> g.isRunning())
+                .map(g -> g.getGoal().getClass().getSimpleName()).toList().toString();
+        } catch (ReflectiveOperationException ex) {
+            return "?";
+        }
+    }
+
     /** Stage 7F: animals counted per temperament over all legs (within 128 blocks of the watcher). */
     private final int[] byTemperament = new int[Species.Temperament.values().length];
     private final java.util.Map<String, Integer> bySpecies = new java.util.TreeMap<>();
@@ -79,6 +152,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
     @Override
     public void onInitialize() {
         if (!Boolean.getBoolean("starhaven.creaturecheck")) return;
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(this::spawned);
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
             server = s;
             t0 = System.currentTimeMillis();
@@ -99,6 +173,7 @@ public final class HalcyonCreatureCheck implements ModInitializer {
             pilot.getAbilities().flying = true;
             pilot.setDeltaMovement(0, 0, 0);
             if (++farmingIn == 60) farming(s);           // once the beds' light has settled
+            if (LEGS.get(leg).world().equals(Planets.AETHERIS_KEY)) watchLost(s.getLevel(Planets.AETHERIS_KEY));
             if (++waited >= LEGS.get(leg).ticks()) {
                 count(LEGS.get(leg));
                 next();
@@ -164,7 +239,10 @@ public final class HalcyonCreatureCheck implements ModInitializer {
                 check(!level.getFluidState(m.blockPosition()).is(FluidTags.LAVA), who + " is not in lava");
             }
             if (m instanceof FlyingCreature f && l.world().equals(Planets.AETHERIS_KEY)) {
-                check(!f.lost() && m.getY() > 40, who + " is in its island band");
+                boolean in = !f.lost() && m.getY() > 40;
+                var col = com.starhaven.creature.CreatureSpawning.probeAir(level, m.blockPosition(), 24, 24);
+                check(in, who + " is in its island band" + (in ? "" : String.format(" (ground %d below, overhang %d above, home %s, %d ticks old)",
+                    col.floor(), col.ceiling(), f.home().toShortString(), m.tickCount)));
             }
             if (m instanceof LandCreature && sp.ground() != null && m.onGround()) {
                 walkers++;
@@ -240,8 +318,16 @@ public final class HalcyonCreatureCheck implements ModInitializer {
         for (Species.Temperament x : ts) t.append(' ').append(x.name().toLowerCase()).append('=').append(byTemperament[x.ordinal()]);
         report.add(t.toString());
         report.add("most of each species seen at once: " + bySpecies);
-        check(byTemperament[Species.Temperament.HOSTILE.ordinal()] >= 1, "hostile hunters spawned naturally");
-        check(byTemperament[Species.Temperament.NEUTRAL.ordinal()] >= 1, "neutral animals spawned naturally");
+        report.add("aetheris fliers checked at the moment they spawned: " + fliersSpawned + ", outside their spawn rule: "
+            + spawnedOutOfBand.size() + (spawnedOutOfBand.isEmpty() ? "" : " " + spawnedOutOfBand));
+        check(spawnedOutOfBand.isEmpty(), "every Aetheris flier spawned inside its island band (" + fliersSpawned + " checked)");
+        report.add(String.format("aetheris fliers lost (no ground or overhang near): %d of %d flier-ticks, %d episodes, longest %d ticks%s",
+            lostTicks, flierTicks, episodes, longestLost, lostEpisodes.isEmpty() ? "" : ":"));
+        lostEpisodes.forEach(x -> report.add("  lost: " + x));
+        if (System.getProperty("starhaven.creaturecheck.only", "").isBlank()) {     // a partial run may skip these worlds
+            check(byTemperament[Species.Temperament.HOSTILE.ordinal()] >= 1, "hostile hunters spawned naturally");
+            check(byTemperament[Species.Temperament.NEUTRAL.ordinal()] >= 1, "neutral animals spawned naturally");
+        }
         report.add(String.format("total %.1f s", (System.currentTimeMillis() - t0) / 1000.0));
         report.add(ok ? "RESULT: ALL PASSED" : "RESULT: FAILURES");
         try {

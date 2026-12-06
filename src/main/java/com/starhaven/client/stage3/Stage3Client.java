@@ -31,6 +31,19 @@ public final class Stage3Client {
     public static int weatherLeft;
 
     private static int jetTicks;
+    /** Stage 7J: whether the server was last told this player's jetpack is firing; the other players it sees firing. */
+    private static boolean jetReported;
+    private static final java.util.Set<Integer> FIRING = new java.util.HashSet<>();
+
+    /**
+     * Stage 7J: whether {@code e}'s jetpack is firing as this client sees it: its own thrust for the local player,
+     * the server's broadcast for everyone else (for the flames on the jetpack model).
+     */
+    public static boolean jetpackFiring(net.minecraft.world.entity.Entity e) {
+        Minecraft mc = Minecraft.getInstance();
+        if (e == mc.player) return jetReported;
+        return FIRING.contains(e.getId());
+    }
     private static StormSound storm;
 
     private Stage3Client() {}
@@ -57,6 +70,14 @@ public final class Stage3Client {
             ctx.client().setScreen(new BeaconScreen(p.pos(), p.name(), p.colour())));
 
         ClientTickEvents.END_CLIENT_TICK.register(Stage3Client::tick);
+        ClientPlayNetworking.registerGlobalReceiver(ModNetwork.JetpackFlames.TYPE, (p, ctx) -> {
+            if (p.on()) FIRING.add(p.entity());
+            else FIRING.remove(p.entity());
+        });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> {
+            FIRING.clear();
+            jetReported = false;
+        });
     }
 
     private static void tick(Minecraft mc) {
@@ -65,6 +86,15 @@ public final class Stage3Client {
         boolean mars = mc.level.dimension().equals(Planets.MARS_KEY);
         if (!mars && ClientWeatherView.intensity() > 0) ClientWeatherView.set(0, 0);
         jetpack(mc, player);
+        if (!FIRING.isEmpty() && mc.level.getGameTime() % 4 == 0) {
+            // Stage 7J: other players' jetpacks show the same exhaust as your own
+            for (int id : FIRING) {
+                var other = mc.level.getEntity(id);
+                if (other != null && other != player) {
+                    mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, other.getX(), other.getY() + 0.6, other.getZ(), 0, -0.2, 0);
+                }
+            }
+        }
         if (mars) dust(mc, player);
         float intensity = ClientWeatherView.intensity();
         if (player.getVehicle() instanceof com.starhaven.vehicle.RoverEntity rover && (motor == null || motor.isStopped())) {
@@ -95,6 +125,10 @@ public final class Stage3Client {
         if (jetTicks > 0 && (!thrust || jetTicks >= 10)) {
             ClientPlayNetworking.send(new ModNetwork.JetpackBurn(jetTicks));
             jetTicks = 0;
+        }
+        if (thrust != jetReported) {                     // Stage 7J: other players see the flames (one packet per change)
+            jetReported = thrust;
+            ClientPlayNetworking.send(new ModNetwork.JetpackState(thrust));
         }
     }
 

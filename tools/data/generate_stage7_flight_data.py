@@ -257,8 +257,11 @@ def fix_generators():
             src = f.read()
         out = src
         for old, new in REPLACEMENTS:
-            # the generators wrap long strings: only whole sentences on one source line are replaced
-            out = out.replace(old, new)
+            # the generators wrap long strings: only whole sentences on one source line are replaced. Their strings are
+            # single-quoted, so an apostrophe is written \' in the source (Stage 7J: an unescaped one broke
+            # generate_stage6_data.py); a sentence left unescaped by an older run is repaired too.
+            esc = lambda s: s.replace("\\'", "'").replace("'", "\\'")   # noqa: E731
+            out = out.replace(esc(old), esc(new)).replace(new, esc(new)) if "'" in new else out.replace(esc(old), new)
         # the Stage 7C wreck sentence is split over two source lines
         new_wreck = ("'Small derelict satellites drift in some staging orbits. Once sighted (within about 100 blocks), each is a '\n"
                      "        'destination in Navigation\\'s Surface tab there: a short hop parks the ship beside it, then spacewalk across. '\n"

@@ -432,7 +432,8 @@ public final class Stage5GameTests implements FabricGameTest {
                 var rel = ship.getPassengerRidingPosition(crew.get(i)).subtract(ship.position());
                 double[] seat = table[i - 1];
                 // forward = -x, starboard (the pilot's right, + in the table) = -z when the nose points west
-                check(Math.abs(-rel.x - seat[1]) < 1e-4 && Math.abs(-rel.z - seat[2]) < 1e-4 && Math.abs(rel.y - seat[0]) < 1e-4,
+                double fwd = seat[1] - ship.shipClass().drawnOffset();      // Stage 7J: the hull is drawn centred
+                check(Math.abs(-rel.x - fwd) < 1e-4 && Math.abs(-rel.z - seat[2]) < 1e-4 && Math.abs(rel.y - seat[0]) < 1e-4,
                     ship.shipClass() + " passenger " + i + " at its generated seat: " + rel);
                 crew.get(i).setYBodyRot(0);
                 crew.get(i).setYHeadRot(0);

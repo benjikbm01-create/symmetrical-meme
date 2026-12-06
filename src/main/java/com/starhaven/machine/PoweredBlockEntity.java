@@ -16,8 +16,28 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Base of every block entity on a power grid. */
 public abstract class PoweredBlockEntity extends BlockEntity implements PowerNode, MachineBlock.TickingMachine {
 
+    /** Stage 7J: one-off moments sent to watching clients for animations (a strike, a sort, the screen opened). */
+    private final BlockEventClock events = new BlockEventClock();
+
     protected PoweredBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    public BlockEventClock events() {
+        return events;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        return events.trigger(level, id, param) || super.triggerEvent(id, param);
+    }
+
+    /** Sets one block-state property if the block has it and it differs (clients see the new state; no-op otherwise). */
+    protected <V extends Comparable<V>> void setProperty(net.minecraft.world.level.block.state.properties.Property<V> property, V value) {
+        BlockState state = getBlockState();
+        if (level != null && state.hasProperty(property) && !state.getValue(property).equals(value)) {
+            level.setBlock(worldPosition, state.setValue(property, value), 3);
+        }
     }
 
     public PowerGrid grid() {

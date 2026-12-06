@@ -127,6 +127,8 @@ public final class VehicleRenderers {
             fr.getChild("wheel_fr").xRot = roll;
             root.getChild("wheel_rl").xRot = roll;
             root.getChild("wheel_rr").xRot = roll;
+            // Stage 7J: the scanner mast (pole, camera head, dish) is only fitted with the Scanner Mast upgrade
+            root.getChild("body").getChild("mast").visible = rover.has(VehicleUpgrade.SCANNER_MAST);
         }
 
         private void poseExosuit(ExosuitEntity exo, float partial) {

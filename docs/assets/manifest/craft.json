@@ -403,9 +403,8 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)",
-      "synced": "no",
-      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "synced `DOCKED` (`docked()`), kept in step with the server's dockedAt every tick, sent on change (Stage 7J)",
+      "synced": "yes"
      }
     ]
    },
@@ -413,7 +412,7 @@
     "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
     "box UV cubes only (ModelPart); every rotated cube its own bone",
     "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
-    "current model 5.75 blocks long and 3.38 wide on a 3 x 5 pad (nose overhangs 14 px): target envelope X +-24, Z -40..40, Y 0..46",
+    "current model 5.75 blocks long and 3.38 wide on a 3 x 5 pad; since Stage 7J drawn centred (ShipClass.drawnOffset 0.5 block, so each end overhangs 6 px instead of the nose 14 px): target envelope X +-24, Z -40..40, Y 0..46 (a model built centred needs drawnOffset 0)",
     "no main-engine plume today (add plume_main_l/_r at (+-11, 22, 38) pointing +Z)"
    ],
    "direction": "Compact, friendly lander: big glazed nose cab, twin engines, real hinged legs with shock absorbers, framed aft door; fit the 3 x 5 pad.",
@@ -812,9 +811,8 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)",
-      "synced": "no",
-      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "synced `DOCKED` (`docked()`), kept in step with the server's dockedAt every tick, sent on change (Stage 7J)",
+      "synced": "yes"
      }
     ]
    },
@@ -1235,9 +1233,8 @@
       "loop": false,
       "on": "LANDED and DOCKED",
       "off": "COUNTDOWN or undock",
-      "source": "new synced DOCKED (dockedAt is server-only today)",
-      "synced": "no",
-      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
+      "source": "synced `DOCKED` (`docked()`), kept in step with the server's dockedAt every tick, sent on change (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "fan_spin",
@@ -1274,7 +1271,7 @@
     "box UV cubes only (ModelPart); every rotated cube its own bone",
     "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
     "hitbox covers the cabin, the nose overhangs it",
-    "target envelope X +-56, Z -72..72, Y 0..62",
+    "target envelope X +-56, Z -72..72, Y 0..62 (since Stage 7J the current model, Z -87..+52, is drawn 1.09375 blocks toward the tail by ShipClass.drawnOffset so it sits centred on its pad; a model built centred needs drawnOffset 0)",
     "aft dismount will be moved first once the ramp exists"
    ],
    "direction": "Stubby, wide, rugged troop carrier: chunky sponsons, big ducted fans with lit rings, a real loading ramp under the tail.",
@@ -1846,7 +1843,7 @@
    },
    "limitations": [
     "not a ModelPart model: Blockbench generic model, axis-aligned cubes, per-face UV allowed, hidden faces unmapped; we convert to OdysseyGeometry faces; keep under ~4000 faces",
-    "renderer has no X mirror: the current generator red lights show on the starboard side in game; deliver red at -X per spec, we fix the import",
+    "renderer has no X mirror: model -X is port. The generator's red lights showed on the starboard side until Stage 7J (fixed: red at -X, green at +X); deliver red at -X per spec",
     "exit point (17 blocks out, 6 up) lies inside the drawn hull; gameplay constants are about half the model size (integration fix on our side)",
     "shell moves in code: departing 0.006 t^2 blocks forward over 100 ticks, arriving glides in from 24 blocks behind over 140 ticks"
    ],
@@ -2015,9 +2012,8 @@
       "loop": false,
       "on": "driver steering",
       "off": "centred",
-      "source": "clientSteer, driver client only (exists)",
-      "synced": "no",
-      "sync_gap": "clientSteer, driver client only (exists)"
+      "source": "`clientSteer`: the driver's input on the driver's client; every other client derives it from how the rover turns (yaw change ÷ 3.6° × grip) (Stage 7J)",
+      "synced": "client"
      },
      {
       "name": "suspension_wheel",
@@ -2427,9 +2423,8 @@
       "loop": true,
       "on": "JUMP_JETS (bit 6) firing",
       "off": "release over 6 ticks",
-      "source": "boosting() is server-only today: new synced flag",
-      "synced": "no",
-      "sync_gap": "boosting() is server-only today: new synced flag"
+      "source": "synced `JETS` (`boosting()` on every client), sent when the jets start or stop (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "shoulder_lamps",
@@ -2806,9 +2801,8 @@
       "loop": true,
       "on": "jump held in the air with fuel (not riding, not in water)",
       "off": "fade 4 ticks",
-      "source": "local client only today: new broadcast so other players see it",
-      "synced": "no",
-      "sync_gap": "local client only today: new broadcast so other players see it"
+      "source": "client sends `JetpackState` on start/stop; the server checks it and sends `JetpackFlames` to the players who see the wearer; client: `Stage3Client.jetpackFiring(entity)` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "nozzle_glow",

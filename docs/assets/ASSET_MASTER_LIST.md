@@ -400,46 +400,7 @@ Stage 7 equipment families and the guardians are specified in `docs/spoilers/ass
 
 ## Code gaps: states not synced to clients
 
-**39 animation states** of public assets are driven by a value the server knows but does not send to clients yet (`"synced": "no"` in the manifest); 0 more in spoiler assets. The art can be delivered now; before the state animates in game we add the synced field or event named here (our job, not the asset author's). States marked `client` are computed on every client and need nothing.
+**0 animation states** of public assets are driven by a value the server knows but does not send to clients yet (`"synced": "no"` in the manifest); 0 more in spoiler assets. The art can be delivered now; before the state animates in game we add the synced field or event named here (our job, not the asset author's). States marked `client` are computed on every client and need nothing.
 
 | asset | state | what is missing |
 |---|---|---|
-| `starhaven:geyser_tap` | `gauge_needle` | add a surge step 0–15 to the update tag, sent on change |
-| `starhaven:lightning_harvester` | `charge_bands` | add a `charge` 0–4 block state as Battery does (our job) |
-| `starhaven:lightning_harvester` | `strike_flash` | send a block event (`level.blockEvent`) on capture |
-| `starhaven:updraft_turbine` | `fan` | output step 0–15 in the update tag (as the wind turbine) |
-| `starhaven:vent_generator` | `impeller` | add an output step 0–15 to the block-entity update tag (as `spin` for the Wind Turbine); until then a fixed speed while lit |
-| `starhaven:wave_generator` | `bob` | output step 0–15 in the update tag |
-| `starhaven:battery` | `flow_pulse` | extend `flow` sync to the Battery (our job) |
-| `starhaven:oxygen_refill_station` | `refill` | block event on refill (`level.blockEvent`) |
-| `starhaven:sorting_hub` | `port_mode_lamps` | add face modes to the AutoMachine update tag (`writeSync`) |
-| `starhaven:storage_vault` | `drawer_open` | open-count block event (as vanilla chests) |
-| `starhaven:storage_vault` | `sort_flash` | set `lit` briefly on sort, or a block event |
-| `starhaven:crop_harvester` | `reel` | sync a harvest counter/flag in `writeSync` |
-| `starhaven:crop_harvester` | `sensor_sweep` | cursor in `writeSync` (or client-side sweep, period 81 × 5 ticks) |
-| `starhaven:deep_space_relay` | `aligning_sweep` | new synced block state: proposed block state `mode` (new, synced); today only `lit` |
-| `starhaven:deep_space_relay` | `locked_on` | new synced block state: proposed `mode` (synced) |
-| `starhaven:project_console` | `progress_segments` | new synced block state: needs a new synced state; today only `lit` |
-| `starhaven:odyssey_reactor` | `plasma_swirl` | new synced block state: none today; proposed new block state `lit` |
-| `starhaven:ship_oxygen_tap` | `valve_wheel` | sync the switch in an update tag or a block state |
-| `starhaven:condor` | `docked` | new synced DOCKED (dockedAt is server-only today) |
-| `starhaven:kestrel` | `docked` | new synced DOCKED (dockedAt is server-only today) |
-| `starhaven:skylark` | `docked` | new synced DOCKED (dockedAt is server-only today) |
-| `starhaven:exosuit` | `jump_jets` | boosting() is server-only today: new synced flag |
-| `starhaven:rover` | `steer` | clientSteer, driver client only (exists) |
-| `starhaven:duskhorn` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:ember_ray` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:gloomstalker` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:mossback` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:ore_grazer` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:plumehorn` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:ribbonjaw` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:riftcrawler` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:rimeback` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:scorchback` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:seep_crab` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:shimmerhorn` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:slag_beetle` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:thornmaw` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:ventshell` | `strike` | the strike moment is server-side only: send an entity event when the creature bites/rakes |
-| `starhaven:jetpack` | `thrust_flames` | local client only today: new broadcast so other players see it |

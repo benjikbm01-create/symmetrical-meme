@@ -73,7 +73,7 @@ no section (they are listed under `static` above).
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `impeller` | `impeller` | rotate | 8, 9, 8 | y | target 6 + 1.2·step °/tick (step 0–15 of output) | yes | lit=true | lit=false (coasts to 0); ease toward target, factor 0.04/tick (as the wind rotor) | block state `lit` (synced); output step **not synced** — today: new (we write the BER / mapping) | **no** — add an output step 0–15 to the block-entity update tag (as `spin` for the Wind Turbine); until then a fixed speed while lit |
+| `impeller` | `impeller` | rotate | 8, 9, 8 | y | target 6 + 1.2·step °/tick (step 0–15 of output) | yes | lit=true | lit=false (coasts to 0); ease toward target, factor 0.04/tick (as the wind rotor) | output step 0–15 in the block-entity update tag (`Spin`, `EnvironmentGenerator.spin()`), sent when it changes (Stage 7J) | yes |
 
 <a id="starhaven:geothermal_generator"></a>
 
@@ -103,7 +103,7 @@ no section (they are listed under `static` above).
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `gauge_needle` | `needle` | rotate | 8, 9, -0.5 gauge centre on the front face (e.g. (8, 9, -0.5)) | z | angle −120°…+120° ∝ surge/40,000; ease 0.1/tick | no | always | — | surge (BE field) — **not synced** — today: new (we write the BER / mapping) | **no** — add a surge step 0–15 to the update tag, sent on change |
+| `gauge_needle` | `needle` | rotate | 8, 9, -0.5 gauge centre on the front face (e.g. (8, 9, -0.5)) | z | angle −120°…+120° ∝ surge/40,000; ease 0.1/tick | no | always | — | surge step 0–15 in the block-entity update tag (`Gauge`, `EnvironmentGenerator.gauge()`), sent when it changes (checked once a second) (Stage 7J) | yes |
 | `eruption_kick` | `valve` | rotate | valve stem base | y | a 20-tick shudder (handwheel jitters ±10°, cap lifts 1 px) during each eruption | no | GeyserVentBlock.phase(gameTime, ventPos) < 60 for a vent below (deterministic: the client can compute it, no sync needed) | phase ≥ 60 | game time + vent position (client-computable) — today: new (we write the BER / mapping) | yes |
 
 <a id="starhaven:tidal_generator"></a>
@@ -124,7 +124,7 @@ no section (they are listed under `static` above).
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `fan` | `fan` | rotate | 8, 8, 8 | y | ∝ output, max ≈ 20 °/tick | yes | lit=true | lit=false (coasts); ease 0.04/tick | `lit` synced; output **not synced** — today: new (we write the BER / mapping) | **no** — output step 0–15 in the update tag (as the wind turbine) |
+| `fan` | `fan` | rotate | 8, 8, 8 | y | ∝ output, max ≈ 20 °/tick | yes | lit=true | lit=false (coasts); ease 0.04/tick | output step 0–15 in the block-entity update tag (`Spin`, `EnvironmentGenerator.spin()`), sent when it changes (Stage 7J) | yes |
 | `streamers` | `streamers` | rotate | each streamer root | x, z | 12 ticks · period 12 ticks, random phase per streamer | yes | lit=true | hang still | `lit` — today: new (we write the BER / mapping) | yes |
 
 <a id="starhaven:wave_generator"></a>
@@ -135,7 +135,7 @@ no section (they are listed under `static` above).
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `bob` | `arm`, `ram` | rotate | 8, 6, 9 arm hinge, e.g. (8, 6, 9) | x | 120 ticks · sine, period 80–120 ticks, amplitude ∝ output | yes | lit=true | lit=false (settles level over 2 s) | `lit` synced; output **not synced** (amplitude fixed until synced) — today: new (we write the BER / mapping) | **no** — output step 0–15 in the update tag |
+| `bob` | `arm`, `ram` | rotate | 8, 6, 9 arm hinge, e.g. (8, 6, 9) | x | 120 ticks · sine, period 80–120 ticks, amplitude ∝ output | yes | lit=true | lit=false (settles level over 2 s) | output step 0–15 in the block-entity update tag (`Spin`, `EnvironmentGenerator.spin()`), sent when it changes (Stage 7J) | yes |
 
 <a id="starhaven:lightning_harvester"></a>
 
@@ -145,8 +145,8 @@ no section (they are listed under `static` above).
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `charge_bands` | `charge_0`, `charge_1`, `charge_2`, `charge_3`, `charge_4` — baked layers | visibility | — | — | step | no | stored charge level | — | stored (BE) — **not synced**; only `lit` exists — today: new (we write the BER / mapping) | **no** — add a `charge` 0–4 block state as Battery does (our job) |
-| `strike_flash` | `coils` — emissive overlay | emissive | — | — | 10 ticks · 10 ticks bright, fade over 10 | no | a strike captured | after 20 ticks | strike event — **not synced** (server particles only) — today: new (we write the BER / mapping) | **no** — send a block event (`level.blockEvent`) on capture |
+| `charge_bands` | `charge_0`, `charge_1`, `charge_2`, `charge_3`, `charge_4` — baked layers | visibility | — | — | step | no | stored charge level | — | block state `charge` 0–4 (stored charge in fifths, as the Battery), set on capture and once a second (Stage 7J) | yes |
+| `strike_flash` | `coils` — emissive overlay | emissive | — | — | 10 ticks · 10 ticks bright, fade over 10 | no | a strike captured | after 20 ticks | block event `BlockEventClock.FLASH` on capture; client: `events().ticksSince(level, FLASH)` (Stage 7J) | yes |
 
 <a id="starhaven:fissure_tap"></a>
 
@@ -191,7 +191,7 @@ no section (they are listed under `static` above).
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `charge_gauge` | `charge_0`, `charge_1`, `charge_2`, `charge_3`, `charge_4` — baked layers | visibility | — | — | step | no | block state `charge` 0–4 | — | block state `charge` (synced, updated every 20 ticks) — today: new (we write the BER / mapping) | yes |
-| `flow_pulse` (flow pulse (optional)) | `pulse` | translate | — | — | 0.9 cycles/s | yes | energy moving in/out | still | `flow` +1/−1/0 exists only on branch c9cd1e5 and only for the Battery Bank — today: new (we write the BER / mapping) | **no** — extend `flow` sync to the Battery (our job) |
+| `flow_pulse` (flow pulse (optional)) | `pulse` | translate | — | — | 0.9 cycles/s | yes | energy moving in/out | still | `flow` +1/−1/0 (charging/discharging/still over the last second) in the update tag (`Flow`), sent when it changes; Battery and Battery Bank (`BatteryBlockEntity.flow()`) (Stage 7J) | yes |
 
 <a id="starhaven:battery_bank"></a>
 
@@ -281,7 +281,7 @@ Also noted by the second machine workstream: Vehicle Charging Pad. Classificatio
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `refill` | `reel` | rotate | reel axle | x | 20 ticks · 20 ticks | no | a player refills | after 20 ticks | refill event — **not synced** — today: new (we write the BER / mapping) | **no** — block event on refill (`level.blockEvent`) |
+| `refill` | `reel` | rotate | reel axle | x | 20 ticks · 20 ticks | no | a player refills | after 20 ticks | block event `BlockEventClock.FLASH` on each refill (parameter = oxygen moved / 20); client: `events().ticksSince(level, FLASH)` (Stage 7J) | yes |
 
 <a id="starhaven:water_extractor"></a>
 
@@ -414,7 +414,7 @@ Also noted by the second machine workstream: Fuel Storage Tank. Classification: 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `distributor_drum` | `drum` | rotate | 8, 8, 8 | y | 4 ticks · one step per batch (every 4 ticks while working) | yes | lit=true | still | `lit` (synced) — today: new (we write the BER / mapping) | yes |
-| `port_mode_lamps` | `port_north_on`, `port_east_on`, `port_south_on`, `port_west_on`, `port_up_on`, `port_down_on` — one small lamp part per face | visibility | — | — | step | no | face mode ≠ off | mode off | face modes — **not synced** (menu only) — today: new (we write the BER / mapping) | **no** — add face modes to the AutoMachine update tag (`writeSync`) |
+| `port_mode_lamps` | `port_north_on`, `port_east_on`, `port_south_on`, `port_west_on`, `port_up_on`, `port_down_on` — one small lamp part per face | visibility | — | — | step | no | face mode ≠ off | mode off | face modes in the AutoMachine update tag (`Modes`, `mode(face)`), sent when a mode changes (Stage 7J) | yes |
 
 <a id="starhaven:storage_vault"></a>
 
@@ -424,8 +424,8 @@ Also noted by the second machine workstream: Fuel Storage Tank. Classification: 
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `drawer_open` | `drawer` | translate | — | z | 6 ticks · 6 ticks | no | a player has the vault screen open | screen closed | **not synced** — today: new (we write the BER / mapping) | **no** — open-count block event (as vanilla chests) |
-| `sort_flash` | `lit` — index panel | emissive | — | — | 20 ticks · 20 ticks | no | Sort pressed | — | **not synced**; `lit` is never set — today: new (we write the BER / mapping) | **no** — set `lit` briefly on sort, or a block event |
+| `drawer_open` | `drawer` | translate | — | z | 6 ticks · 6 ticks | no | a player has the vault screen open | screen closed | block event `BlockEventClock.OPENERS` with the number of players with the screen open, sent on open/close (as a chest); client: `openers()` (Stage 7J) | yes |
+| `sort_flash` | `lit` — index panel | emissive | — | — | 20 ticks · 20 ticks | no | Sort pressed | — | `lit` true for 20 ticks after a sort, plus block event `BlockEventClock.FLASH` at the moment (Stage 7J) | yes |
 
 ## Machines: Resource extraction
 
@@ -568,8 +568,8 @@ Also noted by the second machine workstream: Fuel Storage Tank. Classification: 
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `reel` | `reel` | rotate | 8, 6, 13 reel shaft, current (8, 6, 13) | x | 6 °/tick; 20 °/tick for 2 s after a pick | yes | lit=true | lit=false | `lit` (synced); a pick (status `working_harvest`) is **not synced** — today: new (we write the BER / mapping) | **no** — sync a harvest counter/flag in `writeSync` |
-| `sensor_sweep` | `sensor` | rotate | 12, 14, 10 mast top, current (12, 14, 10) | y | follows the scan cursor (81 columns) | yes | lit=true | centre | scan cursor — **not synced** (only the progress in the menu) — today: new (we write the BER / mapping) | **no** — cursor in `writeSync` (or client-side sweep, period 81 × 5 ticks) |
+| `reel` | `reel` | rotate | 8, 6, 13 reel shaft, current (8, 6, 13) | x | 6 °/tick; 20 °/tick for 2 s after a pick | yes | lit=true | lit=false | harvest counter `Harvested` in `writeSync`, sent with each pick (at most twice a second); a change = a pick (Stage 7J) | yes |
+| `sensor_sweep` | `sensor` | rotate | 12, 14, 10 mast top, current (12, 14, 10) | y | follows the scan cursor (81 columns) | yes | lit=true | centre | cursor + game time in `writeSync` (`Cursor`, `CursorAt`), sent with picks and when `lit` changes; client: `cursor()` advances one column a tick while lit (Stage 7J) | yes |
 
 ## Machines: Science
 
@@ -616,8 +616,8 @@ Deep-Space Relay. Classification: **processing, level**. Needs a small block ent
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `aligning_sweep` | `dish`, `feed` | rotate | 8, 18, 8 | y | 600 ticks · 0.6 deg/tick yaw (one turn per 30 s) plus elevation nod +-8 deg on X over 200 ticks | yes | mode=1 (aligning; today: lit=true) | mode 0/2: stop; ease 20 ticks; BER view 96 | proposed block state `mode` (new, synced); today only `lit` | **no** — new synced block state: proposed block state `mode` (new, synced); today only `lit` |
-| `locked_on` | `dish`, `feed` | rotate | 8, 18, 8 | y | 40 ticks · swing to the facing direction, elevation 30 deg, then hold | no | mode=2 (online) | -; ease-out 40 ticks | proposed `mode` (synced) | **no** — new synced block state: proposed `mode` (synced) |
+| `aligning_sweep` | `dish`, `feed` | rotate | 8, 18, 8 | y | 600 ticks · 0.6 deg/tick yaw (one turn per 30 s) plus elevation nod +-8 deg on X over 200 ticks | yes | mode=1 (aligning; today: lit=true) | mode 0/2: stop; ease 20 ticks; BER view 96 | block state `mode` = 1 (aligning) (Stage 7J; 0 idle, 2 online) | yes |
+| `locked_on` | `dish`, `feed` | rotate | 8, 18, 8 | y | 40 ticks · swing to the facing direction, elevation 30 deg, then hold | no | mode=2 (online) | -; ease-out 40 ticks | block state `mode` = 2 (online, locked on Earth) (Stage 7J) | yes |
 | `link_pulse` | `feed_tip` | emissive | — | — | 40 ticks · animated texture 4 frames x 10 ticks | yes | lit=true | lit=false (unlit texture); instant | block state `lit` (synced) | yes |
 
 <a id="starhaven:interstellar_nav_array"></a>
@@ -660,7 +660,7 @@ Project Console. Classification: **processing, level**. Baked model swaps only (
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `working` | `lit`, `unlit` | emissive | — | — | instant swap of the lit / unlit groups (baked multipart, no renderer) | no | lit=true | lit=false; instant (chunk re-mesh when the block state changes) | block state `lit` (synced) | yes |
-| `progress_segments` | `seg_1`, `seg_2`, `seg_3`, `seg_4`, `seg_5`, `seg_6`, `seg_7`, `seg_8` | visibility | — | — | segment n lit when progress >= n/8 | no | proposed block state `progress` 0-8 (new) | -; instant | needs a new synced state; today only `lit` | **no** — new synced block state: needs a new synced state; today only `lit` |
+| `progress_segments` | `seg_1`, `seg_2`, `seg_3`, `seg_4`, `seg_5`, `seg_6`, `seg_7`, `seg_8` | visibility | — | — | segment n lit when progress >= n/8 | no | proposed block state `progress` 0-8 (new) | -; instant | block state `progress` 0–8 (eighths; 8 = complete) (Stage 7J) | yes |
 
 ## Machines: Habitat components
 
@@ -814,7 +814,7 @@ Odyssey Reactor. Classification: **continuous, powered**. Animated textures only
 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `plasma_swirl` | `plasma` | uv | — | — | 48 ticks · 8 frames x 6 ticks animated texture | yes | always (today); proposed: reactor running | proposed: dim, no swirl when the reactor is switched off; instant | none today; proposed new block state `lit` | **no** — new synced block state: none today; proposed new block state `lit` |
+| `plasma_swirl` | `plasma` | uv | — | — | 48 ticks · 8 frames x 6 ticks animated texture | yes | always (today); proposed: reactor running | proposed: dim, no swirl when the reactor is switched off; instant | block state `lit` = the reactor runs (switched on with fuel), set once a second while anyone is aboard and when switched (Stage 7J) | yes |
 
 Also noted by the second machine workstream: **Odyssey Reactor** — class: `continuous`. Process: No block entity and no block state beyond `facing`; the ship's reactor state lives in the Odyssey record (server) and is shown only in the panel.
 
@@ -853,7 +853,7 @@ Ship Oxygen Tap. Classification: **processing, powered, interaction**. Animated 
 | State | Groups / layers | Type | Pivot (px) | Axis | Timing | Loop | On | Off / transition | Driven by | Synced |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `flow_chase` | `flow_arrows` | uv | — | — | 24 ticks · 3 frames x 8 ticks | yes | lit=true | lit=false (dark arrows); instant | block state `lit` (synced) | yes |
-| `valve_wheel` | `wheel` | rotate | wheel centre | z | 10 ticks · 10 ticks | no | "fill tanks" switched | — | BE field — **not synced** — today: new (we write the BER / mapping) | **no** — sync the switch in an update tag or a block state |
+| `valve_wheel` | `wheel` | rotate | wheel centre | z | 10 ticks · 10 ticks | no | "fill tanks" switched | — | "fill tanks" switch in the block-entity update tag (`FillTanks`, `fillTanks()`), sent when switched (Stage 7J) | yes |
 
 Also noted by the second machine workstream: **Ship Oxygen Tap** — class: `powered`, `interaction`. Process: `lit` = oxygen moved in or out last cycle; the "fill tanks" switch is a BE field (not a block state).
 
@@ -1110,17 +1110,17 @@ the launch/landing sequence.
 | Shuttle `ANCHOR`, `LIMIT` | synced (7K) | centre of the maneuvering area; why the last maneuvering move was refused | 7K |
 | `touchdownAt` | client field (7K) | client tick at which `ARRIVING/DESCENDING → LANDED` was seen | 7K |
 | Passenger list | vanilla, synced to all clients | a client can see a player board or leave | ✅ (used as a trigger) |
-| `DOCKED` | 🛠 new synced boolean | the shuttle is attached to a Docking Port (`dockedAt` exists but is server-only) | 🛠 we add |
+| `DOCKED` | synced boolean (Stage 7J), `docked()` | the shuttle is clamped at a Docking Port or an Odyssey bay (kept in step with the server's `dockedAt`) | ✅ |
 | `MOVE` | 🛠 new synced byte (optional) | maneuvering input direction (forward/back/strafe/turn), for RCS puffs and a ≤ 2° lean | 🛠 we add if used |
 | Vessel `STATE`, `STATE_TICKS` (Wayfarer, Odyssey) | synced | 0 `LANDED` (Odyssey: parked), 1 `LAUNCHING` (departing), 2 `TRANSIT`, 3 `ARRIVING` | ✅ |
 | Vehicle `ENERGY`, `LIGHTS`, `CHARGING`, `UPGRADES`, `OXYGEN` | synced | battery; headlights switch; > 0 for 10 ticks after a pad charge; upgrade bitmask (bit = `VehicleUpgrade` ordinal); cabin air | ✅ |
 | Rover `wheelRoll`, `bodyPitch/Roll`, `bob` | client, computed from motion on every client | wheel angle; suspension | ✅ |
-| Rover `clientSteer` | client, **driver only** | −1..1 steering input; other players see straight wheels | ✅ (limited) |
+| Rover `clientSteer` | client: the driver's input on the driver's client; every other client derives it from the rover's turn rate (Stage 7J) | −1..1 steering | ✅ |
 | Exosuit `walkPhase`, `walkAmount` | client, computed from motion on every client | stride phase (+moved·2.2 rad per tick), stride strength 0..1 | ✅ |
-| Exosuit `boosting()` | **server-only** today (`boostTicks`) | jump jets firing | 🛠 we sync it |
+| Exosuit `boosting()` | synced `JETS` (Stage 7J) | jump jets firing | ✅ |
 | Driver `swinging` | vanilla player arm swing, synced | the driver is mining/using | ✅ |
 | Sub `propeller` | client | angle, `+= min(1.2, moved·6 + 0.15 if piloted and powered)` rad per tick | ✅ |
-| Jetpack thrust | **local client only** | thrust held this tick | 🛠 we broadcast it |
+| Jetpack thrust | the wearer's client; others from the server's `JetpackFlames` broadcast (Stage 7J), `Stage3Client.jetpackFiring(entity)` | thrusting | ✅ |
 | Jetpack fuel | item data component `starhaven:jetpack_fuel` on the chestplate, visible to all clients | 0..600 ticks | ✅ |
 
 <!-- batch:shared:end -->
@@ -1561,7 +1561,7 @@ body  pivot=[0, -4, 0] abs=[0, -4, 0]  boxes=14 (underside, plate_1, plate_2, pl
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_l3`, `leg_l4`, `leg_r0`, `leg_r1`, `leg_r2`, `leg_r3`, `leg_r4`, `tail_fan` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 16 ticks at amount 1 (2*pi/(0.04+0.35)) |
 | `walk_fast` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_l3`, `leg_l4`, `leg_r0`, `leg_r1`, `leg_r2`, `leg_r3`, `leg_r4`, `tail_fan` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 14 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | (none today: a new pose; choose the groups) | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -1799,7 +1799,7 @@ seg_1  pivot=[0, -5, -12] abs=[0, -5, -12]  boxes=3 (trunk, dorsal_ribbon, ventr
 | `swim_fast` | `head`, `seg_1`, `seg_2`, `seg_3`, `seg_4`, `seg_5`, `seg_6`, `tail_tip` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 9 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `turn_bend` | `head`, `seg_1`, `seg_2`, `seg_3`, `seg_4`, `seg_5`, `seg_6` | bend = yaw change per tick / turn rate (additive, signed: + left) | additive | continuous |
 | `warn` | `frill_left`, `frill_right`, `jaw` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `frill_left`, `frill_right`, `jaw` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `frill_left`, `frill_right`, `jaw` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2002,7 +2002,7 @@ body  pivot=[0, -14, 0] abs=[0, -14, 0]  boxes=7 (torso, belly, moss, plate, pla
 | `walk` | `body`, `head`, `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `shin_l0`, `shin_l1`, `shin_l2`, `shin_r0`, `shin_r1`, `shin_r2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 12 ticks at amount 1 (2*pi/(0.03+0.50)) |
 | `run` | `body`, `head`, `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `shin_l0`, `shin_l1`, `shin_l2`, `shin_r0`, `shin_r1`, `shin_r2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 10 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head`, `neck` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head`, `neck` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head`, `neck` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -2570,7 +2570,7 @@ body  pivot=[0, -3, 0] abs=[0, -3, 0]  boxes=3 (carapace, dome, under)
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_l3`, `leg_r0`, `leg_r1`, `leg_r2`, `leg_r3` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 6 ticks at amount 1 (2*pi/(0.06+1.00)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_l3`, `leg_r0`, `leg_r1`, `leg_r2`, `leg_r3` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 5 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `claw_left`, `claw_right` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `claw_left`, `claw_right` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `claw_left`, `claw_right` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -3148,7 +3148,7 @@ body  pivot=[0, -12, 0] abs=[0, -12, 0]  boxes=2 (torso, saddle)
 | `walk` | `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 10 ticks at amount 1 (2*pi/(0.04+0.60)) |
 | `run` | `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 8 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head`, `neck` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head`, `neck` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head`, `neck` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -3234,7 +3234,7 @@ body  pivot=[0, -20, 0] abs=[0, -20, 0]  boxes=1 (torso)
 | `walk` | `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr`, `shin_fl`, `shin_fr`, `shin_hl`, `shin_hr` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 12 ticks at amount 1 (2*pi/(0.03+0.50)) |
 | `run` | `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr`, `shin_fl`, `shin_fr`, `shin_hl`, `shin_hr` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 10 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head`, `neck` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head`, `neck` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head`, `neck` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -3469,7 +3469,7 @@ body  pivot=[0, -7, 0] abs=[0, -7, 0]  boxes=1 (torso)
 | `walk` | `head`, `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 10 ticks at amount 1 (2*pi/(0.04+0.60)) |
 | `run` | `head`, `leg_fl`, `leg_fr`, `leg_hl`, `leg_hr` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 8 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `warn` | `head`, `jaw`, `quills`, `tail` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head`, `jaw`, `quills`, `tail` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head`, `jaw`, `quills`, `tail` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -3752,7 +3752,7 @@ body  pivot=[0, -9, 0] abs=[0, -9, 0]  boxes=10 (torso, plate, plate_2, plate_3,
 | `walk` | `body`, `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 13 ticks at amount 1 (2*pi/(0.03+0.45)) |
 | `run` | `body`, `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 11 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4025,7 +4025,7 @@ body  pivot=[0, -4, 0] abs=[0, -4, 0]  boxes=2 (elytra, thorax)
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.05+0.90)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `warn` | `head` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4097,7 +4097,7 @@ body  pivot=[0, -3, 0] abs=[0, -3, 0]  boxes=4 (disc, head, horn, horn_2)
 | `fly` | `tail_1`, `tail_2`, `wing_left`, `wing_left_tip`, `wing_right`, `wing_right_tip` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 26 ticks at amount 1 (2*pi/(0.06+0.18)) |
 | `fly_fast` | `tail_1`, `tail_2`, `wing_left`, `wing_left_tip`, `wing_right`, `wing_right_tip` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 23 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | (none today: a new pose; choose the groups) | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4247,7 +4247,7 @@ body  pivot=[0, -18, 0] abs=[0, -18, 0]  boxes=2 (torso, belly)
 | `walk` | `leg_l0`, `leg_l1`, `leg_r0`, `leg_r1`, `shin_l0`, `shin_l1`, `shin_r0`, `shin_r1` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 11 ticks at amount 1 (2*pi/(0.03+0.55)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_r0`, `leg_r1`, `shin_l0`, `shin_l1`, `shin_r0`, `shin_r1` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 9 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head`, `neck` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head`, `neck` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head`, `neck` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4338,7 +4338,7 @@ body  pivot=[0, -7, 0] abs=[0, -7, 0]  boxes=5 (torso, plate, plate_2, plate_3, 
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 8 ticks at amount 1 (2*pi/(0.04+0.70)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 7 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | `frill`, `head`, `tail_1`, `tail_2` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `frill`, `head`, `tail_1`, `tail_2` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `frill`, `head`, `tail_1`, `tail_2` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4497,7 +4497,7 @@ body  pivot=[0, -15, 0] abs=[0, -15, 0]  boxes=6 (torso, fringe, spine, spine_2,
 | `walk` | `leg_l0`, `leg_l1`, `leg_r0`, `leg_r1`, `shin_l0`, `shin_l1`, `shin_r0`, `shin_r1` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 13 ticks at amount 1 (2*pi/(0.03+0.45)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_r0`, `leg_r1`, `shin_l0`, `shin_l1`, `shin_r0`, `shin_r1` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 11 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `graze` | `head` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4721,7 +4721,7 @@ body  pivot=[0, -8, 0] abs=[0, -8, 0]  boxes=5 (torso, plate_0, plate_1, plate_2
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `tail_1`, `tail_2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.04+0.80)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `tail_1`, `tail_2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | `crest`, `head`, `jaw`, `tail_1` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `crest`, `head`, `jaw`, `tail_1` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `crest`, `head`, `jaw`, `tail_1` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 
@@ -4824,7 +4824,7 @@ body  pivot=[0, -10, 0] abs=[0, -10, 0]  boxes=1 (thorax)
 | `walk` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `shin_l0`, `shin_l1`, `shin_l2`, `shin_r0`, `shin_r1`, `shin_r2` | swimAmount 0..1 (speed / reference speed, smoothed 0.15/tick); cycle phase advances idleBeat + beat*amount | loop | 7 ticks at amount 1 (2*pi/(0.04+0.90)) |
 | `run` | `leg_l0`, `leg_l1`, `leg_l2`, `leg_r0`, `leg_r1`, `leg_r2`, `shin_l0`, `shin_l1`, `shin_l2`, `shin_r0`, `shin_r1`, `shin_r2` | swimAmount above 1 (up to 1.4; fleeing/chasing); the phase speed caps at amount 1.2 | loop | 6 ticks (2*pi/(idleBeat + 1.2*beat)) |
 | `hunt` | `arm_left`, `arm_right`, `blade_left`, `blade_right`, `head` | synced DISPLAY 0..100 (smoothed client-side +30%/tick toward the target) | hold while on | about 10 ticks in, holds, about 10 ticks out |
-| `strike` | `arm_left`, `arm_right`, `blade_left`, `blade_right`, `head` | NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
+| `strike` | `arm_left`, `arm_right`, `blade_left`, `blade_right`, `head` | One bite/rake per hit (synced since Stage 7J: entity event 4 when it lands, client `anim().strike(partial)`); the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger. | once | 8-12 ticks |
 | `hurt` | (author's choice) | NEW (optional): vanilla hurtTime 10 -> 0 is known on the client with no extra sync; today only the red tint | once | 10 ticks |
 | `death` | (author's choice) | NEW (optional): vanilla deathTime 0 -> 20; today the renderer tips the body 90 degrees onto its side and the glow fades over 20 ticks | once, hold last frame | 20 ticks |
 

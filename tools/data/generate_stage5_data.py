@@ -8,6 +8,7 @@ Run: python3 tools/data/generate_stage5_data.py
 import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
+import extra_states  # noqa: E402  (Stage 7J: block-state properties added later, e.g. the relay's mode)
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'main', 'resources')
 ASSETS = os.path.join(ROOT, 'assets', 'starhaven')
@@ -207,10 +208,13 @@ LANG = {
     'hint.starhaven.interstellar_route.text': 'Fit an Interstellar Drive to a Wayfarer (Shipyard Console), fill its tanks, and pick a Halcyon destination in Navigation. The jump takes 20 minutes (16 with an Ion Drive); walk around inside while it flies. Make sure you can make fuel there, or bring enough for the way home.',
     'item.starhaven.upgrade_interstellar_drive': 'Ship Upgrade: Interstellar Drive',
     'tooltip.starhaven.upgrade_interstellar_drive': 'Wayfarer only. A fold-field coil: the only way to reach another star. The jump also costs 60% less fuel.',
-    'upgrade.starhaven.interstellar_drive.effect': 'Wayfarer only: makes the jump to Halcyon, at 40% of the fuel',
+    # Stage 6D text (generate_stage6_propulsion_data.py writes it too; kept identical, Stage 7J)
+    'upgrade.starhaven.interstellar_drive.effect': 'Vessels only: the jump between stars, at 40% of the fuel',
     'fabricator.starhaven.desc.upgrade_interstellar_drive': 'Wayfarer upgrade: a fold-field coil for the 40-light-year jump to Halcyon. Without it no ship can reach another star; with it the jump costs 60% less fuel.',
     'nav.starhaven.interstellar_vessel': '%s is another star: only a Wayfarer (with an Interstellar Drive) can make the jump.',
-    'nav.starhaven.needs_route': 'The course to %s is not charted: learn the route from an Interstellar Navigation Array.',
+    # Stage 6D text (generate_stage6_galaxy_data.py writes it too): kept identical so a rerun of this file never brings
+    # back the Stage 5 sentence (Stage 7J)
+    'nav.starhaven.needs_route': 'The course to %s is not charted: Halcyon\'s route comes from an Interstellar Navigation Array, further stars from a Deep-Space Observatory survey.',
     # ---------------------------------------------------------------- habitat living
     'block.starhaven.habitat_elevator': 'Elevator Pad',
     'fabricator.starhaven.desc.habitat_elevator': 'Place pads above each other (up to 32 blocks apart, standing room over each). Stand on one: jump to ride up to the next pad, sneak to ride down. No power needed.',
@@ -326,7 +330,7 @@ def machine(name):
             variants[f'facing={facing},lit={str(lit).lower()}'] = v
     shaped = name in ('battery_bank', 'oxygen_generator', 'fusion_reactor', 'wind_turbine', 'fabricator')  # Stage 7: see
     if not shaped:                                                    # tools/art/shaped_machines.py
-        write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': variants})
+        write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': extra_states.expand(name, variants)})
     for suffix, front in (('', f'{name}_front'), ('_on', f'{name}_front_on')):
         write(os.path.join(ASSETS, 'models', 'block', f'{name}{suffix}.json'), {
             'parent': 'minecraft:block/orientable',

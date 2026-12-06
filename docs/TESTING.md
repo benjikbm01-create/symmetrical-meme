@@ -1,5 +1,56 @@
 # Testing
 
+## Stage 7J bug list (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, shared with other workstreams' builds; no GPU)
+Eight reported bugs. Decisions: `DECISIONS.md` 100–102. No release JAR built here (the lead rebuilds it).
+
+**GameTests** (`./gradlew build runGametest --max-workers=2`): **292/292 passed** (the 287 of the baseline + 5 new in
+`SyncGameTests`). The first run had 1 failure, a real bug in the new code: `hubModesAndVaultMomentsReachClients` saw the
+Storage Vault's open count as 2 after open, open, close in one tick, because vanilla merges identical block events in a
+tick (open → "1", open → "2", close → "1" again is dropped). Fixed: the vault now sends the count from its tick when it
+changed (at most once per tick). `ancientgametests.excavatorneverdigsintoaruin` passed in both runs (no flake seen).
+`odysseyHullIsClickableFromTheAirlock`, the `VehicleSeatGameTests` and `passengersSitInTheirGeneratedSeats` pass after
+the Skylark/Condor drawn offset (their expected seat positions now subtract `ShipClass.drawnOffset()`).
+
+| Item | Result | Evidence |
+|---|---|---|
+| 1. 39 "Code gaps" states | ✅ all synced (send on change) | GameTests `lightningHarvesterSendsTheStrikeAndItsCharge`, `batteryFlowReachesClients`, `hubModesAndVaultMomentsReachClients`, `creatureStrikeIsAnEntityEvent`, `newBlockStatesHaveSafeDefaults`; manifest Code gaps 39 → **0** (`ASSET_MASTER_LIST.md`); `extra_states.py --check` 4 blockstates, 0 gaps |
+| 2. Odyssey exterior mirrored on X | ✅ nav lights swapped in `generate_odyssey_exterior.py` (−X red/port, +X green/starboard) | 352 texels changed in `odyssey_lights.png`; `docs/art/odyssey_exterior_preview.png` viewed (red on port); `odysseyHullIsClickableFromTheAirlock` passes |
+| 3. Skylark overhangs its pad | ✅ partly: drawn centred (`drawnOffset` 0.5 block) | nose overhang 14 px → 6 px at each end, 3 px at each wing tip (the model is 5.75 × 3.38 on a 5 × 3 pad, so it cannot fit exactly without new art); Condor (15 px) now fits; Kestrel, Wayfarer already fit |
+| 4. Rover mast without the upgrade | ✅ `poseRover` hides the mast unless `SCANNER_MAST` | code only; no client screenshot |
+| 5a. hydroponic tray water | ✅ `water` 0..3 mapped to 4 models (window 0–3 rows) | `generate_textures_stage2.py`; contact sheet regenerated |
+| 5b. `odyssey_reactor` always lit | ✅ new `lit` state (light 9 lit / 4 off) following the reactor | `newBlockStatesHaveSafeDefaults` |
+| 5c. `storage_vault` never lit | ✅ lit for 20 ticks after a sort | `hubModesAndVaultMomentsReachClients` |
+| 5d. `noOcclusion()` / x-ray | ✅ none wrong today; guard added | `tools/check/check_occlusion.py` on the GameTest dump: **1329 occluding states of 296 blocks, 0 leave an occluding side open** (a fake input with the vault, a slab and a rib marked occluding is flagged, so the check bites) |
+| 6. Shardwing outside its band | ✅ | see below |
+| 7. Handbook regression | ✅ the generator sources carry the Stage 6D odyssey_engines text | rerunning `generate_stage5_data.py` + `generate_stage6_data.py` leaves the tree unchanged |
+| 8. Moon titanium | ✅ checked | see below |
+
+**Item 6, Shardwing** (`./gradlew runCreatureCheck -PcreatureOnly=aetheris`, same world in `build/creaturecheck`):
+spawn-time band check 0 out of band in 65, 115 and 106 spawns. In flight, before the fix (7200 ticks, 363.1 s): 1293 of
+161016 flier-ticks outside the band (0.80 %), 33 episodes, 31 of them in the school (formation) goal, longest 70 ticks.
+After the fix (a formation slot outside the band falls back to the mirrored slot, behind the leader, or stops
+steering; 359.9 s): 360 of 181558 (0.20 %), 16 episodes, longest 70 ticks; ALL PASSED. The remaining episodes are the
+normal "lost" recovery (a bird pushed out by terrain and steering back), not a spawn outside its band.
+
+**Item 8, Moon ilmenite** (`./gradlew runOreCheck`, new census `OreWorldCheck.moonIlmenite`, seed 20261201, 289
+chunks; "before" = the Moon ore/feature/biome JSON of `86b355d^` swapped in for one run, "after" = this tree): total 24198 → 16878 blocks; within 3 blocks of the surface 3517 → 168; open to the sky
+1445 → 96; at y ≥ 55 6785 → 426; touching air (caves) 2291 → 2422. Titanium is now a cave/underground ore, as intended.
+Both runs: ALL PASSED, 115 checks (169.5 s / 186.3 s).
+
+**Asset and text checks:** `check_lang.py` 0 missing keys; `build_manifest.py --check` 219 public + 50 spoiler assets,
+0 errors, 0 warnings, up to date; `master_list.py --check` up to date; `test_assets.py` 31 tests OK (it failed before
+this work: `generate_stage7_gui_all_data.py` did not import `external_guard`; fixed).
+
+**Generator order:** running `generate_stage6_obsidian_data.py` alone rewrites 6 creature discovery texts that
+`generate_stage7_wildlife_data.py` then restores. The documented order is right; running one generator alone is not.
+
+**Not tested:**
+- No real-client screenshots: the Odyssey lights were checked on the generator preview only, and the rover mast, the
+  Skylark on its pad and the hydroponic tray window were not seen in game.
+- Not seen on a client: the jetpack flames broadcast, the rover steering seen by other players, the exosuit jets, and
+  the reactor's `lit` sync on a live Odyssey. They are covered by code and server-side GameTests only.
+- No dedicated-server production run of this tree.
+
 ## Stage 7A sky fixes (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' builds and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Player report: (1) sawtooth triangles along Earth's terminator, a wrong-looking dark side and fog
 (`docs/feedback/stage7_earth_lighting_report.webp`); (2) during journeys the Earth moved the wrong way; (3) with

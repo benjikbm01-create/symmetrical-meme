@@ -11,6 +11,7 @@ the keys the screens build from enums and status lists, must exist after the mer
 
 Run: python3 tools/data/generate_stage7_gui_all_data.py      (idempotent; only adds/updates these keys)
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 import re

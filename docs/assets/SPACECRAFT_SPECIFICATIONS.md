@@ -1091,10 +1091,16 @@ corridors; the name ODYSSEY on both flanks (not mirrored).
 
 ## 5. Known issues found while writing this spec
 
-- Skylark: the model is 5.75 blocks long on a 5-block pad (nose overhangs 14 px) and 3.38 wide on a 3-wide pad.
+- Skylark: the model is 5.75 blocks long on a 5-block pad and 3.38 wide on a 3-wide pad. Stage 7J: the renderer
+  now draws it centred on its footprint (`ShipClass.drawnOffset()` 0.5 block toward the tail; the seats move with
+  it), so instead of the nose overhanging by 14 px each end overhangs by 6 px and each wing tip by 3 px; only a
+  model inside the target envelope (Z −40..+40, X ±24) fits exactly. The Condor (Z −87..+52, nose 15 px past its
+  9-block pad) is drawn centred the same way (1.09375 blocks) and now fits; the Kestrel and the Wayfarer were already
+  centred and fit.
 - Odyssey: the gameplay constants (`HULL_WIDTH` 30, `HULL_LENGTH` 110) are about half the drawn hull (62–74 wide,
   134.5 long). Leaving the ship puts you 17 blocks out and 6 up, which is **inside** the drawn main body (X ±31,
-  Y 6..16). The renderer also has no X mirror, so the generator's "+x = port" ends up on the starboard side in game:
-  today the red navigation lights show on the starboard side. Deliver per this spec (red at −X); we fix the import.
-- Shuttles: `dockedAt` and the maneuvering input are server-only, so docking clamps and maneuvering RCS/tilt need new
+  Y 6..16). The renderer has no X mirror, so the generator's old "+x = port" ended up on the starboard side in game
+  (red navigation lights on the starboard side). ✅ Fixed in Stage 7J: `generate_odyssey_exterior.py` now treats −X
+  as port (red) and +X as starboard (green), matching this spec; deliver with red at −X.
+- Shuttles: ✅ `DOCKED` is synced since Stage 7J (docking clamps); the maneuvering input is still server-only, so RCS/tilt need new
   synced data (we add it).

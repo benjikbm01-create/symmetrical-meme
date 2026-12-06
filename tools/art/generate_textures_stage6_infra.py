@@ -31,6 +31,8 @@ from generate_textures import _panel, OUT_LIT, OUT_SHADOW  # noqa: E402
 from generate_textures_stage2 import circle, render_model, write_json  # noqa: E402
 from generate_textures_stage5 import SILVER  # noqa: E402
 from generate_textures_stage5_worlds import _font  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+import extra_states  # noqa: E402  (Stage 7J: block-state properties added later, e.g. the console's progress)
 
 ASSETS = g1.ASSETS
 TEX = g1.TEX
@@ -401,7 +403,7 @@ def main():
     for block, st in STATES.items():
         if block in SHAPED:
             continue
-        write_json(os.path.join(ASSETS, 'blockstates', block + '.json'), st)
+        write_json(os.path.join(ASSETS, 'blockstates', block + '.json'), {**st, 'variants': extra_states.expand(block, st['variants'])})
         write_json(os.path.join(ASSETS, 'models/item', block + '.json'), {'parent': f'starhaven:block/{block}'})
     for n, _ in ITEM_TEX:
         write_json(os.path.join(ASSETS, 'models/item', n + '.json'),

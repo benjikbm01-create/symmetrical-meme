@@ -13,6 +13,7 @@ Run: python3 tools/data/generate_stage6_data.py
 import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
+import extra_states  # noqa: E402  (Stage 7J: block-state properties added later, e.g. the reactor's lit)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', 'src', 'main', 'resources')
@@ -324,14 +325,16 @@ HANDBOOK = [
      'Owner, captain, pilot, crew and guest. Crew and up may build and break inside the ship; pilots, captains and the owner fly it; captains manage people (only the owner names captains). Guests may walk and use shared rooms. The Comms Console lists everyone, invites online players as guests or crew, and turns your whole crew into the ship\'s crew in one click. Boarding is for the ship\'s people unless a captain makes it public.\n'
      'Berths: right-click a berth\'s plaque or bunk to claim it (one per person per ship); its bunk and locker are then yours alone. Resting on your own bunk sets your respawn point there, used only while life support is online.'),
     ('odyssey_docking', 'Hangar bays and docking',
-     'Each bay is a docking port open to space above through the hangar field (craft pass through it, people on foot do not). Bay 1 (starboard) takes craft up to 7 blocks wide (Condor); Bays 2 and 3 (port) up to 4 (Skylark, Kestrel). A shuttle in a bay travels with the ship. From the same orbit or any other place, a shuttle\'s navigation lists "Odyssey name · Bay n" while the ship is parked: choose it and the journey ends on the pad. A busy bay sends you to the ship\'s next free bay; a ship that has left sends you to the orbit\'s own docks. Inside the hangar, Navigation's Surface tab moves a shuttle from bay to bay by itself; G maneuvers it on the deck.\n'
+     'Each bay is a docking port open to space above through the hangar field (craft pass through it, people on foot do not). Bay 1 (starboard) takes craft up to 7 blocks wide (Condor); Bays 2 and 3 (port) up to 4 (Skylark, Kestrel). A shuttle in a bay travels with the ship. From the same orbit or any other place, a shuttle\'s navigation lists "Odyssey name · Bay n" while the ship is parked: choose it and the journey ends on the pad. A busy bay sends you to the ship\'s next free bay; a ship that has left sends you to the orbit\'s own docks. Inside the hangar, Navigation\'s Surface tab moves a shuttle from bay to bay by itself; G maneuvers it on the deck.\n'
      'Nothing lifts off while the ship is under way, and the ship does not depart while a shuttle is moving in the hangar.'),
     ('odyssey_expeditions', 'Shuttle expeditions',
      'Travel to a planet\'s orbit aboard the Odyssey, prepare aboard, board a shuttle in a bay and launch to the surface. Explore, then fly back to the ship\'s bay. Unload the hold, switch on bay service to refuel and refill the shuttle from the ship (10 fuel and 60 O₂ a second), and continue. The bridge shows every shuttle that left a bay and has not come back.'),
     ('odyssey_cargo', 'Cargo and fuel',
      'The ship has no cargo hold of its own: build storage aboard (lockers, chests). Fuel reaches the ship\'s tanks from Fuel Canisters or Fuel Storage Tanks near the engineering console (Load fuel), or from a shuttle that unloads in a bay (into the ship\'s tanks; only what they cannot take goes to the Fuel Storage Tanks beside the bay). The bridge lists fuel depots in each orbit: ferry fuel up with a shuttle.'),
     ('odyssey_engines', 'Engine upgrades',
-     'The Odyssey has 8 upgrade slots, fitted by a captain at the engineering console (it never docks at a Shipyard): Fuel Pod, Efficient Engine, Battery Pack, Oxygen Tanks, shielding, Deep-Space Drive, Ion Drive and, for other stars, the Interstellar Drive. It burns three times a shuttle\'s base fuel on each route.'),
+     # Stage 6D text (the same as ODYSSEY_ENGINES in generate_stage6_propulsion_data.py, which also rewrites it): an
+     # older copy here put the pre-6D text back into handbook_en.json and en_us.json on every rerun (Stage 7J bug list)
+     'The Odyssey has 8 upgrade slots, fitted by a captain at the engineering console (it never docks at a Shipyard): Fuel Pod, Efficient Engine, Battery Pack, Oxygen Tanks, shielding, Deep-Space Drive, Ion Drive, the Fusion Drive (400 E per second of cruise from its battery) and, for other stars, the Interstellar Drive or the Fold Drive Mk II (3,000 E per light year). It burns three times a shuttle\'s base fuel on each route. The Engines page compares them with real journeys for the flagship.'),
     ('odyssey_emergencies', 'Emergencies',
      'No power: life support stops, the air stays but nobody can breathe it; switch on the reactor or carry power aboard. No air: load water, run oxygen generators into a tap, or pour tanks into the air. Low fuel: ferry fuel with a shuttle. Someone stranded: the ship can wait, or come back; a shuttle away is shown on the bridge. If you die aboard you wake on your own berth only while life support is online; otherwise at the world spawn.'),
     ('odyssey_customising', 'Making it home',
@@ -362,7 +365,7 @@ def facing_variants(name, lit=None):
                 v['y'] = y
             key = f'facing={facing}' + ('' if on is None else f',lit={str(on).lower()}')
             variants[key] = v
-    write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': variants})
+    write(os.path.join(ASSETS, 'blockstates', f'{name}.json'), {'variants': extra_states.expand(name, variants)})
 
 
 def machine(name):

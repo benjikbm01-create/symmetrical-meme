@@ -35,6 +35,15 @@ public class ExosuitEntity extends VehicleEntity {
     /** Walk cycle for the renderer (client). */
     public float walkPhase, walkPhaseO, walkAmount;
     private int boostTicks;
+    /** Stage 7J: the jump jets are firing (server's boostTicks, sent when it starts or stops) for every client's flames. */
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Boolean> JETS = net.minecraft.network.syncher.SynchedEntityData
+        .defineId(ExosuitEntity.class, net.minecraft.network.syncher.EntityDataSerializers.BOOLEAN);
+
+    @Override
+    protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(JETS, false);
+    }
 
     public ExosuitEntity(EntityType<? extends ExosuitEntity> type, Level level) {
         super(type, level);
@@ -90,7 +99,7 @@ public class ExosuitEntity extends VehicleEntity {
     }
 
     public boolean boosting() {
-        return boostTicks > 0;
+        return level().isClientSide() ? entityData.get(JETS) : boostTicks > 0;
     }
 
     @Override
@@ -104,6 +113,7 @@ public class ExosuitEntity extends VehicleEntity {
             return;
         }
         if (boostTicks > 0) boostTicks--;
+        entityData.set(JETS, boostTicks > 0);
         if (!drilled.isEmpty()) collectDrilled();
         if (driver() instanceof ServerPlayer sp) {
             applyPilotBonuses(sp, true);

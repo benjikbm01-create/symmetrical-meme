@@ -62,6 +62,20 @@ public abstract class WildCreature extends PathfinderMob implements Wildlife {
     @Override public Species species() { return species; }
     @Override public CreatureAnim anim() { return anim; }
 
+    /** Stage 7J: a landed bite or rake is sent to watching clients as an entity event (the strike clip). */
+    @Override
+    public boolean doHurtTarget(net.minecraft.world.entity.Entity target) {
+        boolean hit = super.doHurtTarget(target);
+        if (hit && !level().isClientSide()) level().broadcastEntityEvent(this, CreatureAnim.STRIKE_EVENT);
+        return hit;
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == CreatureAnim.STRIKE_EVENT) anim.strike();
+        else super.handleEntityEvent(id);
+    }
+
     @Override
     public BlockPos home() {
         if (home == null) home = blockPosition();

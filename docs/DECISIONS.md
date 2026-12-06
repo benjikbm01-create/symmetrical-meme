@@ -735,3 +735,37 @@ forces the *Reimagined* sun/moon style there (Unbound's styles discard the moon 
 nebulae stay "custom sky". Accepted limit: the pack still fades whatever is well below the horizon (about a tenth of
 its brightness at −30°), so on a journey the place left fades as it sinks behind and below the ship; without shaders
 and with Starhaven Shaders it stays fully visible.
+
+## 100. Animation states reach clients by the smallest fitting channel, only when they change (Stage 7J)
+The 39 animation states the server knew but clients did not (ASSET_MASTER_LIST "Code gaps") are now sent, each by the
+cheapest channel that fits what it is. A **visible machine condition** that is also useful to every client and to
+resource packs is a block state with a default, so old saves load unchanged: Lightning Harvester `charge` 0–4 (as the
+Battery), Deep-Space Relay `mode` 0–2, Project Console `progress` 0–8, Odyssey Reactor `lit` (it used to glow at full
+light always). A **number only a renderer needs** goes in the block-entity update tag, re-sent only when it changes
+(generator output steps, the Geyser Tap's surge step, the Battery's flow, the Sorting Hub's face modes, the Ship Oxygen
+Tap's switch, the Crop Harvester's pick counter and cursor — at most twice a second while picking; the client advances
+the cursor itself in between). A **moment** (a strike captured, a suit refilled, a vault sorted, a screen opened) is a
+vanilla block event, as a chest's lid: one small packet to players within 64 blocks when it happens, recorded on each
+client by a `BlockEventClock`, nothing saved. A creature's bite is an entity event (byte 4). Entity flags that
+change rarely are synched data (shuttle `DOCKED`, exosuit `JETS`). Where every client can work the value out from
+motion it already sees, nothing is sent (the rover's steering, read from its turn rate). Rejected: a periodic
+full-state broadcast (traffic for nothing while idle) and new block states for values that change many times a second
+(chunk re-meshing on every change).
+
+## 101. A model drawn off-centre is centred by the renderer, not by moving parked ships (Stage 7J)
+The Skylark (Z −54..+38 px) and Condor (Z −87..+52) models put their centre 0.5 and 1.09 blocks nose-ward of the
+entity origin, so a parked shuttle's nose hung over the pad's end (14 and 15 px). The ship's footprint, pads, dock
+geometry and collision are all centred on the origin and stay so; the renderer moves the drawn hull by
+`ShipClass.drawnOffset()` toward the tail and every seat moves with it (seats in `CockpitSeats` stay model-relative, so
+`check_cockpit`/`check_occupants` still hold). The Condor now fits its pad; the Skylark overhangs each end by 6 px and
+each wing tip by 3 px, which only a model inside its target envelope can fix. Rejected: shifting `Docks.park` (it would
+fix docks only, not landings on pads, Odyssey bays or the footprint checks) and re-generating the models with moved
+geometry (the delivered models will be redone to the spec's centred envelopes anyway; a delivered centred model sets
+its `drawnOffset` to 0).
+
+## 102. Jetpack flames: the wearer's client says when it fires, the server checks and tells those who see the wearer (Stage 7J)
+Thrust is client-side (it moves the local player), so only the wearer's client knew when the jetpack fired. Now it
+sends `JetpackState(on)` when thrust starts and stops; the server accepts "on" only with a jetpack worn, fuel left and
+not riding, and forwards `JetpackFlames(entity, on)` to the players tracking the wearer (and to anyone who starts
+tracking a firing wearer). The flames go out on the server after 30 ticks without a fuel report, on landing or when
+the jetpack is taken off, so a lost packet cannot leave them burning. Two packets per burst, nothing while idle.
