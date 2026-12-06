@@ -624,7 +624,8 @@ public class NavigationScreen extends UiScreen implements PanelView {
                 Component label = Component.translatable(K + "ring", String.format("%,d", rings()[i - 1]));
                 int lw = ui.font.width(label) + 1;
                 int ly = cy + rad * i / 4 - Ui.LINE + 1;
-                if (ly + Ui.LINE < y + h) ui.text(g, label, cx + 3, ly, lw, Ui.LINE, 0xFF5E7688, true, Text.HAlign.START, mouseX, mouseY);
+                // a label the visible area would cut (small windows, larger text) is left out rather than drawn in part
+                if (ly + Ui.LINE < y + h && inScissor(g, cx + 3, ly) && inScissor(g, cx + 3 + lw, ly + Ui.LINE)) ui.text(g, label, cx + 3, ly, lw, Ui.LINE, 0xFF92A9B8, true, Text.HAlign.START, mouseX, mouseY);
             }
             g.disableScissor();
             com.starhaven.client.ui.TextAudit.box(x, y, w, h);
@@ -758,6 +759,12 @@ public class NavigationScreen extends UiScreen implements PanelView {
     public void tick() {
         super.tick();
         if (galaxy != null && galaxyShown()) galaxy.tick();
+    }
+
+    /** Whether a point (in this screen's possibly scaled space, see larger text) is inside the clip area in force. */
+    private static boolean inScissor(GuiGraphics g, int x, int y) {
+        org.joml.Vector3f v = g.pose().last().pose().transformPosition(new org.joml.Vector3f(x, y, 0));
+        return g.containsPointInScissor((int) Math.floor(v.x), (int) Math.ceil(v.y) - 1);
     }
 
     private boolean galaxyShown() {

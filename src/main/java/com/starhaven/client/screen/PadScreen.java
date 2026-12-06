@@ -3,6 +3,7 @@ package com.starhaven.client.screen;
 import com.starhaven.client.ui.Flex;
 import com.starhaven.client.ui.Frame;
 import com.starhaven.client.ui.Parts;
+import com.starhaven.client.ui.ScrollBox;
 import com.starhaven.client.ui.Spacer;
 import com.starhaven.client.ui.Text;
 import com.starhaven.client.ui.Ui;
@@ -86,7 +87,8 @@ public class PadScreen extends UiScreen implements PanelView {
     protected UiNode build(Ui ui) {
         boolean established = data.getBoolean("established");
         UiNode title = Parts.titleBar(Component.translatable(K + "title"), () -> Component.literal(data.getString("name")));
-        Flex info = Flex.col(4,
+        // scrolls when large text and long translations need more room than the window has
+        ScrollBox info = new ScrollBox(4,
             Text.of(Component.translatable(established ? K + "status_established" : K + "status_new")).tone(established ? Tone.GOOD : Tone.ACCENT).wrap(),
             Text.of(Component.translatable(K + "explain")).wrap().tone(Tone.NORMAL),
             Parts.check(() -> data.getBoolean("surface"), () -> Component.translatable(K + "check_surface")),
@@ -103,7 +105,7 @@ public class PadScreen extends UiScreen implements PanelView {
         establish.id("establish");
         UiButton back = new UiButton(() -> Component.translatable(K + "back"), () -> minecraft.setScreen(new DockScreen(data))).kind(UiButton.Kind.LIGHT);
         back.id("back");
-        UiNode body = new Frame(Frame.Style.DISPLAY, Flex.col(6, info, field,
+        UiNode body = new Frame(Frame.Style.DISPLAY, Flex.col(6, info.grow(1), field,
             Text.of(Component.translatable(data.getBoolean("manageable") ? K + "name_help" : K + "name_owner", data.getString("owner"))).wrap().tone(Tone.DIM)));
         return new Frame(Frame.Style.PANEL, Flex.col(5, title, body.grow(1), Flex.row(4, Spacer.fill(), back, establish)));
     }
