@@ -6,6 +6,9 @@
     "starhaven:ceiling_panel",
     "starhaven:structural_frame",
     "starhaven:pressure_window",
-    "starhaven:atmosphere_controller"
+    "starhaven:atmosphere_controller",
+    "starhaven:battery",
+    "starhaven:battery_bank",
+    "starhaven:fuel_cell_generator"
   ]
 }

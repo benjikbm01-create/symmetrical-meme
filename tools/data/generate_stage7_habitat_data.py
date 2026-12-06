@@ -251,7 +251,7 @@ CHAPTERS = {
         'striking open ground near anyone under the open sky. Any roof is enough. Meteors never break blocks, never land '
         'on a habitat and sometimes leave iron nuggets.',
         'Mars dust storms are the third weather of the system (see Dust storms). Bases are never damaged by any of '
-        'this: preparation is lining, batteries and an oxygen reserve. The Atmosphere Controller\'s screen shows each '
+        'this: preparation is a roof, batteries and an oxygen reserve. The Atmosphere Controller\'s screen shows each '
         'protection. Server operators can switch all three off with the game rule starhavenEnvironmentalEvents.']),
     'odyssey_look': ('Odyssey lighting', [
         'The Odyssey\'s owner or captain can colour its lights: Roles page, Ship lighting. Decks and bridge, the hangar '
@@ -261,7 +261,10 @@ CHAPTERS = {
 
 SIMPLE_TAGS = {
     'airtight': ['starhaven:' + b for b in ['hull_panel', 'floor_panel', 'ceiling_panel', 'structural_frame',
-                                            'pressure_window', 'atmosphere_controller']],
+                                            'pressure_window', 'atmosphere_controller',
+                                            # wall-mounted power blocks that were full cubes before their shaped
+                                            # models (b01/b02): a room sealed with one stays sealed
+                                            'battery', 'battery_bank', 'fuel_cell_generator']],
     'airtight_when_closed': ['starhaven:airlock_hatch', 'minecraft:iron_door', 'minecraft:iron_trapdoor'],
     'not_airtight': ['#minecraft:leaves'],
     'room/rest': ['starhaven:bunk', '#minecraft:beds'],

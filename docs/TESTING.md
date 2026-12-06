@@ -37,9 +37,11 @@ script).
   - Unload/reload: away 4000 blocks for 10 s, then back: `overview_day_reloaded` matches `overview_day` by eye (the
     pixel difference is the clouds).
   - Items: both 3D item models render in the inventory (`items_inventory`).
-- **Behaviour change to note**: the Battery no longer has a full collision shape, so a Battery placed as part of a
-  hand-built room wall no longer counts as airtight (`RoomScan` uses the full-block collision test). Same as the Battery
-  Bank since b01.
+- **Airtight walls kept** (fixed after the merge): the Battery no longer has a full collision shape, which would have made a
+  Battery built into a hand-built room wall leak in an existing base. The Battery, Battery Bank and Fuel Cell Generator are
+  now in `#starhaven:airtight` (`generate_stage7_habitat_data.py`), so they seal exactly as before; new GameTest
+  `shapedPowerBlocksStillSealWalls`. After the fix: `./gradlew build runGametest` **304/304**. The same run also fixed a
+  stale pre-radiation-removal sentence in that generator (its output already had the right text).
 - **Not tested**: a real GPU; Sodium/Iris and the shader pack with these models (`prodClientCompat` not run); a
   dedicated server with the production JAR (common code changed only by client-only, never-saved fan fields on
   `FuelCellBlockEntity` and `noOcclusion()` on two blocks); multiplayer; facings other than north in screenshots

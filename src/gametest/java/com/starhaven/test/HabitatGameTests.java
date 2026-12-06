@@ -174,6 +174,22 @@ public class HabitatGameTests implements FabricGameTest {
         h.succeed();
     }
 
+    /** Power blocks that were full cubes before their shaped models (b01/b02 art) still seal a wall they are built into,
+     * so a room an older world sealed with one does not start leaking after the update. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void shapedPowerBlocksStillSealWalls(GameTestHelper h) {
+        String[] ids = {"battery", "battery_bank", "fuel_cell_generator"};
+        for (int i = 0; i < ids.length; i++) {
+            net.minecraft.world.level.block.Block b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.starhaven.Starhaven.id(ids[i]));
+            check(b != net.minecraft.world.level.block.Blocks.AIR, ids[i] + " is registered");
+            BlockPos rel = new BlockPos(i, 1, 0);
+            h.setBlock(rel, b.defaultBlockState());
+            BlockPos abs = h.absolutePos(rel);
+            check(RoomScan.seals(h.getLevel(), abs, h.getLevel().getBlockState(abs)), ids[i] + " keeps air in");
+        }
+        h.succeed();
+    }
+
     /** A store written before 7H (DataVersion 4, no rooms) loads with the same meaning; a room without its shape is dropped. */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void habitatDataFromBefore7HLoadsUnchanged(GameTestHelper h) {
