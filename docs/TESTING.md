@@ -1,5 +1,66 @@
 # Testing
 
+## Stage 7A sky fixes (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' builds and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Player report: (1) sawtooth triangles along Earth's terminator, a wrong-looking dark side and fog
+(`docs/feedback/stage7_earth_lighting_report.webp`); (2) during journeys the Earth moved the wrong way; (3) with
+Complementary Reimagined r5.4, journeys showed a distorted Earth, a "massive jagged surface underneath the spacecraft"
+and heavy fog. Decisions: `DECISIONS.md` 90–93; settings and limits: `COMPLEMENTARY.md` → *Space travel*.
+
+Setup: production clients (`./gradlew prodClientSkyfix`, harness `src/gametest/java/com/starhaven/test/SkyFixShots.java`,
+own run dir per configuration `run/skyfix-m-<config>`), Fabric API 0.116.18, Sodium 0.8.13, Iris 1.8.14-beta.1,
+Distant Horizons 3.3.3, **Complementary Reimagined r5.4** (the reported version; r5.10.1 also checked for its option
+names), Starhaven Shaders from this branch. "Before" = the released `release/starhaven-0.7.0-stage7.jar`, "after" =
+this branch's JAR. Journeys are real vessel states on the integrated server, not a still sky: a Skylark in its
+`TRANSIT` state at its lane position with the player seated, the Wayfarer/Odyssey in their journey state with the
+player aboard; the harness sets the progress (state ticks) and waits until the client's `JourneyView` reports it.
+Not flown from a pad (launch and lane entry belong to 7K). Scenes: Skylark Earth → Moon (`j_earth_moon`) at 2/10/50/90 %, with forward, down and back views;
+Wayfarer and Odyssey Earth orbit → lunar orbit at 10/50 %, bridge plus side/aft windows. 26 shots per configuration
+and phase, plus the five reported views (Moon → Earth half/crescent/wide, Earth below from Earth orbit, Moon below
+from lunar orbit).
+
+| Check | Before (0.7.0) | After (this branch) |
+|---|---|---|
+| **No shaders** | terminator fine (vanilla interpolates vertex colours); Earth seen from the back view rises **above** the ship and stays to starboard as the Moon grows | Earth sinks below and behind the ship and shrinks (10 % below the ship, 50 % a small disk behind-low, 90 % a dot); Moon grows ahead; no change to anything else |
+| **Starhaven Shaders** | same journey direction problem; no fog, clouds or jagged surface | same direction fix; no pipeline swap (the log shows no `[shaders]` line: Starhaven's own pack is left alone) |
+| **Complementary r5.4** | Overworld volumetric clouds at fixed y 192/288 (r5.4 ignores Iris' cloud height) fill the lane (y 180) and the orbit cells (y 64): the **jagged surface** under and around the ship, lit orange; grey haze from light shafts + border/atmospheric fog; bodies darkened (colour² of the custom-sky branch) and Earth's limb ragged; Earth rising behind | log `[shaders] starhaven:vessel_interiors: space pipeline from ComplementaryReimagined_r5.4.zip with CLOUD_STYLE_DEFINE=0 LIGHTSHAFT_QUALI_DEFINE=0 BORDER_FOG=false ATMOSPHERIC_FOG=false ATM_FOG_ALTITUDE=0 AURORA_STYLE_DEFINE=0 RAINBOWS=0 SUN_MOON_STYLE_DEFINE=1 SUN_MOON_HORIZON=false` (also for `moon`, `earth_orbit`, `lunar_orbit`); **no clouds, no jagged surface, no fog**; the Moon is bright and grows ahead (moon stage, DECISIONS 93); Earth sinks behind/below and is faded by the pack below the horizon; Overworld keeps the user's settings (pipelines are per dimension) |
+| **Complementary r5.4 + DH** | as above, the clouds reach further (DH render distance); DH itself added **no** terrain or water in the lane (the 7A-render fix holds) | same as Complementary alone; DH generic cloud objects cancelled in Starhaven dimensions (`DhCompat`); no LODs in the lane |
+| Reported views (Complementary) | Earth orbit / lunar orbit "below": the cloud deck as a flat jagged slab with pink fog; Moon → Earth: grey haze across the frame | no slab, no haze; terminator smooth (`reported_views_cr54.png`, row "after"); the bodies well below the horizon stay dim under the pack (accepted limit) |
+| Terminator sawtooth (symptom 1) | Complementary's `gbuffers_skytextured` uses `flat` vertex colours: the old per-vertex sky light became one colour per triangle | per-pixel light (`SkyLight`, DECISIONS 90) — **same root as the "distorted Earth" of symptom 3** (both are the pack treating Starhaven's bodies as flat-shaded sky geometry), plus the clouds/fog above |
+| Extreme coordinates (lane x/z ≈ −3,000,000) | no precision artifacts seen | none |
+| Shader compile/link errors | 0 | 0 (variant pipelines compiled from the pack's own zip) |
+
+Root causes, one line each: jagged surface = Complementary's volumetric clouds at fixed altitudes in a dimension it
+treats as the Overworld (`dimension.world0=*`); fog = light shafts + border/atmospheric fog in vacuum; distorted
+Earth = flat per-vertex light (fixed in 90) and the custom-sky colour² + horizon fade (moon stage, 93); wrong
+direction = the origin was placed on the course's side and its parallax followed size linearly (91: course azimuth
+−20°, elevation 8°; origin pulled towards the anti-apex by 1/distance²). DH was not the cause.
+
+Builds and checks after merging `claude/bold-maxwell-qebtye` at 1761cdf (7K flight amendment, 7B GUI-all), one
+conflict in `DECISIONS.md` (7K's 89 kept before 90–93):
+- `./gradlew build --max-workers=2` — success.
+- `./gradlew runGametest --max-workers=2` — **287/287** on the second run; the first run had 286/287
+  (`ancientgametests.excavatorneverdigsintoaruin`: "the ground right beside the ruin is protected", a 7E/7G test
+  unrelated to the sky; passed on the immediate rerun). Before this merge: 277/277 (one load-induced timing failure of
+  `stage3gametests.marsregionsandterrain` while two clients ran, passed alone).
+- `python3 tools/check/check_lang.py` — 0 missing keys.
+- The screenshot matrix ran on the build before the 7K/GUI-all merge (sky code unchanged by that merge except two
+  reduced-motion lines).
+
+Screenshots (`docs/screenshots/stage7_sky_fixes/`): `matrix_<plain|shs|cr54|cr54dh>_skylark_earth_moon.png` and
+`matrix_<…>_wayfarer_odyssey.png` (rows before/after), `reported_views_cr54.png` (before / after / no shaders),
+`cr54_before_skylark_10_back.png`, `cr54_after_skylark_10_back.png`, `cr54_after_skylark_90_forward.png`; the
+terminator sheets from the earlier pass (`terminators_*.png`, `terminator_reported_view_closeup.png`); `first_pass/`
+holds journeys from the first parallax version (course before tuning) for the Kestrel, Condor, Mars and Halcyon routes.
+
+Not tested / gaps: a real GPU (everything is llvmpipe); Complementary **Unbound** and other packs with the new
+per-dimension pipelines (only r5.4 Reimagined was run; the overrides are applied only when the pack has the option,
+so other packs get fewer or none); worlds with air (the "air" variant: clouds off only) not screenshot-tested; the
+place left is hard to see from the Odyssey and Wayfarer side windows after the fix (it sits ~8° below the horizon
+behind the starboard quarter, under the sills, and under Complementary it is faded by the pack's below-horizon fade);
+Complementary still tints the sky below the horizon orange in the orbit "below" views (its own sky colour, no clouds
+or fog); the routes in `first_pass/` were not re-shot with the tuned course; DH + Complementary on a dedicated
+server; a real multiplayer journey.
+
 ## Stage 7K flight amendment (workstream 7K-flight, checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, load average ~11–12, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Brief: `docs/STAGE7_AMENDMENT_FLIGHT.md` (no manual local flight; ground maneuvering, pad trips, orbital
 repositioning, the launch sequence; derelicts and hangar bays automated). Merged `claude/bold-maxwell-qebtye` at 86b355d
