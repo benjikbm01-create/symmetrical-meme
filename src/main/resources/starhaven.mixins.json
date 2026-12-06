@@ -13,6 +13,7 @@
     "ExplosionWardMixin",
     "PistonWardMixin",
     "BucketWardMixin",
+    "LevelEntityLookupMixin",
     "equipment.PlayerDestroySpeedMixin",
     "equipment.BlockDropsMixin",
     "equipment.LivingEntityProtectionMixin",

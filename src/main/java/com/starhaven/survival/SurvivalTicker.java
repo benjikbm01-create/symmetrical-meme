@@ -187,8 +187,7 @@ public final class SurvivalTicker {
             if (d < best) { best = d; ship = v; }
         }
         if (ship != null) {
-            Vec3 side = new Vec3(com.starhaven.odyssey.Odysseys.HULL_WIDTH / 2.0 + 2, 6, 0).yRot(-ship.yaw * net.minecraft.util.Mth.DEG_TO_RAD);
-            to = ship.ground.add(side);
+            to = com.starhaven.odyssey.Odysseys.airlockPoint(ship);
             player.teleportTo(level, to.x, to.y, to.z, player.getYRot(), player.getXRot());
         } else if (s != null) {
             Dock dock = data.docksOf(s.id).stream().findFirst().orElse(null);

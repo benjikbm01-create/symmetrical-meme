@@ -41,13 +41,16 @@ Totals for one ship: 16 Structural Truss, 16 Flagship Hull Plating, 2 Reactor Co
 5. The Odyssey appears beside the yard with a quarter-charged battery (125,000 E) and empty fuel, air and water.
 
 ## 4. Boarding
-- From a spacewalk, right-click the hull to go aboard (sneak-click shows its status). You arrive in **Embarkation &
-  Airlocks**, at the bow of the lower deck, facing the ship.
+- From a spacewalk, right-click the hull to go aboard (sneak-click shows its status): anywhere on the main body,
+  sponsons or docking ports, from up to 3 blocks away (the normal reach). You arrive in **Embarkation & Airlocks**, at
+  the bow of the lower deck, facing the ship.
 - A newly commissioned ship's rooms are put together over about six seconds (one slice of the ship a tick); until
   then the hull says the ship is still being fitted out and nobody can board.
 - Or fly a shuttle into one of its hangar bays (see 10).
 - Only the ship's people may board, unless a captain opens boarding to everyone (visitors then count as guests).
-- The two airlock hatches (either side of Embarkation) take you outside, beside the hull, while the ship is parked.
+- The two airlock hatches (either side of Embarkation) take you outside while the ship is parked: you float two blocks
+  off the forward docking port, facing it, so a right-click straight ahead takes you back in. A tether that reels you
+  back from a spacewalk brings you to the same spot.
 
 ## 4a. The ship, deck by deck
 Upper deck — command and living (bow to stern):

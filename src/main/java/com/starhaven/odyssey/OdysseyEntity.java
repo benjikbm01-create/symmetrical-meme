@@ -27,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
  * own: it shows the {@link VesselRecord}, and a shell that is not the record's current shell (left behind by a journey,
  * or a copy from an old save) removes itself the moment it ticks. Right-click from a spacewalk to go aboard; sneak-click
  * for the ship's status. It is never pushed and nothing collides with it (no one gets stuck on a hull this size).
+ * Its box is the drawn hull ({@link Odysseys#drawnHullBox}), so a click anywhere on the hull reaches it; because the
+ * hull spans many entity sections, {@code LevelEntityLookupMixin} adds loaded shells to entity look-ups by box.
  */
 public class OdysseyEntity extends Entity {
 
@@ -34,6 +36,9 @@ public class OdysseyEntity extends Entity {
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(OdysseyEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STATE_TICKS = SynchedEntityData.defineId(OdysseyEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<String> NAME = SynchedEntityData.defineId(OdysseyEntity.class, EntityDataSerializers.STRING);
+
+    /** Loaded shells (both sides), for {@code LevelEntityLookupMixin}. At most a handful exist at a time. */
+    public static final java.util.Set<OdysseyEntity> LOADED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public OdysseyEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -73,8 +78,27 @@ public class OdysseyEntity extends Entity {
     }
 
     @Override
+    protected AABB makeBoundingBox() {
+        return Odysseys.drawnHullBox(position(), getYRot());
+    }
+
+    /** Joined to a level (a real callback) or taken out of it (the NULL callback): keeps {@link #LOADED} current. */
+    @Override
+    public void setLevelCallback(net.minecraft.world.level.entity.EntityInLevelCallback callback) {
+        super.setLevelCallback(callback);
+        if (callback == net.minecraft.world.level.entity.EntityInLevelCallback.NULL) LOADED.remove(this);
+        else LOADED.add(this);
+    }
+
+    @Override
+    public boolean ignoreExplosion(net.minecraft.world.level.Explosion explosion) {
+        return true;
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        setBoundingBox(makeBoundingBox());   // the turn arrives separately from the position on clients
         if (level().isClientSide()) {
             int s = stateInt();
             if (s == 1 || s == 3) {
@@ -95,8 +119,8 @@ public class OdysseyEntity extends Entity {
         entityData.set(STATE_TICKS, record.stateTicks);
         entityData.set(NAME, record.name);
         Vec3 at = Odysseys.shellPosition(record);
-        setPos(at.x, at.y, at.z);
         setYRot(record.yaw);
+        setPos(at.x, at.y, at.z);
     }
 
     @Override
@@ -142,10 +166,10 @@ public class OdysseyEntity extends Entity {
         return false;
     }
 
-    /** The model is far larger than the click box: cull by the whole hull, not by the box. */
+    /** The box covers the hull; the radiator wings and antenna reach a little beyond it. */
     @Override
     public AABB getBoundingBoxForCulling() {
-        return getBoundingBox().inflate(Odysseys.HULL_LENGTH / 2.0, 12, Odysseys.HULL_LENGTH / 2.0);
+        return getBoundingBox().inflate(16, 8, 16);
     }
 
     @Override
