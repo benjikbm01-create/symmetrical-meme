@@ -137,12 +137,11 @@ public final class Stage4WorldGameTests implements FabricGameTest {
         check(belt.fuel() > 0 && belt.fuel() < 2400, "the belt is reachable from Mars orbit with a Kestrel: " + belt.fuel() + " fuel");
         SimpleContainer outer = new SimpleContainer(3);
         outer.setItem(0, new ItemStack(ModItems.UPGRADE_DEEP_SPACE_DRIVE));
-        outer.setItem(1, new ItemStack(ModItems.UPGRADE_RADIATION_SHIELDING));
         outer.setItem(2, new ItemStack(ModItems.UPGRADE_FUEL_POD));
         ShipStats far = ShipStats.of(ShipClass.KESTREL, outer);
         var farOpts = Travel.options(server, new Travel.Ship(far, Planets.ASTEROID_BELT, 3600, 100, true, -1, true));
         var jup = farOpts.stream().filter(o -> o.planet().equals("jupiter_orbit") && o.kind() == Travel.Kind.NEW_STATION).findFirst().orElseThrow();
-        check(jup.problem() == null, "with drive, shielding and a fuel pod, Jupiter is in reach from the belt: " + jup.problem() + " (" + jup.fuel() + ")");
+        check(jup.problem() == null, "with drive and a fuel pod (no radiation shielding since radiation was removed), Jupiter is in reach from the belt: " + jup.problem() + " (" + jup.fuel() + ")");
         int toSaturnDirect = far.fuelCost(Planets.EARTH_ORBIT, Planets.SATURN_ORBIT), staged = far.fuelCost(Planets.JUPITER_ORBIT, Planets.SATURN_ORBIT);
         check(staged < toSaturnDirect, "staging through Jupiter is cheaper than going direct: " + staged + " < " + toSaturnDirect);
         int saturn = Travel.ticks(Planets.EARTH_ORBIT, Planets.SATURN_ORBIT);

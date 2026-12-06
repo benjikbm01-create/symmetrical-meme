@@ -18,8 +18,12 @@ public enum Upgrade {
     OXYGEN_TANKS(() -> ModItems.UPGRADE_OXYGEN_TANKS, true, true),
     /** Stage 4: reflective ceramic tiles; needed to approach Mercury and Venus. */
     THERMAL_SHIELDING(() -> ModItems.UPGRADE_THERMAL_SHIELDING, true, true),
-    /** Stage 4: water-jacketed crew section; needed in Jupiter's radiation belts, and halves crew dose in orbits. */
-    RADIATION_SHIELDING(() -> ModItems.UPGRADE_RADIATION_SHIELDING, true, true),
+    /**
+     * Stage 4: a water-jacketed crew section for Jupiter's radiation belts. Retired with radiation (DECISIONS 111): it
+     * fits no ship any more and does nothing; one already installed can be taken out and salvaged. Kept (never removed
+     * or reordered) so old ships load.
+     */
+    RADIATION_SHIELDING(() -> ModItems.UPGRADE_RADIATION_SHIELDING, false, false),
     /** Stage 4: reinforced hull; needed to land on Venus. */
     PRESSURE_HULL(() -> ModItems.UPGRADE_PRESSURE_HULL, true, true),
     /** Stage 4: the long-range engine: needed for Jupiter and Saturn, and a quarter less fuel between planets. */
@@ -62,7 +66,13 @@ public enum Upgrade {
         return item.get();
     }
 
+    /** Retired with radiation: no ship takes it, and it has no effect where it is still installed. */
+    public boolean retired() {
+        return this == RADIATION_SHIELDING;
+    }
+
     public boolean fits(ShipClass ship) {
+        if (retired()) return false;
         if (only != null) return only.contains(ship);
         return ship.vessel() ? vessel : shuttles;
     }

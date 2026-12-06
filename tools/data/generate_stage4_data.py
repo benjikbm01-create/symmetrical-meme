@@ -112,33 +112,46 @@ for i, n in ITEMS.items():
 
 TOOLTIPS = {
     'raw_iridium': 'From metallic asteroids. Smelt into Iridium Ingots. Two samples start Deep-Space Propulsion research.',
-    'iridium_ingot': 'The hardest metal you can get: drives, pressure hulls, radiation shielding.',
+    'iridium_ingot': 'The hardest metal you can get: drives, pressure hulls, energy cells.',
     'sulfur': 'Venus\' yellow crust. Used in Pressure Ceramic.',
     'pressure_ceramic': 'Takes crushing pressure: Venus surface, the deep ocean.',
     'vent_minerals': 'Metal sulfides from Europa\'s hydrothermal vents.',
     'thermal_survey_data': 'From a survey bunker on Mercury. Research: Extreme Environments.',
     'probe_telemetry': 'From a lander wrecked on Venus. Research: Pressure Engineering.',
     'mining_survey_log': 'From a prospector\'s camp in the asteroid belt. Research: Asteroid Mining.',
-    'magnetosphere_data': 'From a derelict station in Jupiter orbit. Research: Jovian Radiation.',
+    'magnetosphere_data': 'From a derelict station in Jupiter orbit. Research: Jovian Magnetosphere.',
     'ocean_samples': 'From a flooded lab on Europa\'s sea floor. Research: Oceanography.',
     'ring_particle_data': 'From a survey buoy in Saturn\'s rings. Research: Ring Dynamics.',
     'hydrocarbon_samples': 'From a methane rig on Titan. Research: Hydrocarbon Chemistry.',
     'plume_crystal': 'Frozen spray from an Enceladus geyser. Research: Cryogenics.',
     'suit_pressure_layer': 'Ceramic plates against crushing pressure and acid: Venus\' surface, Europa\'s deep ocean.',
     'upgrade_thermal_shielding': 'Reflective tiles: needed to approach Mercury and Venus.',
-    'upgrade_radiation_shielding': 'Water-jacketed crew section: needed in Jupiter\'s radiation belts.',
+    # radiation removed (DECISIONS 111): the retired gear keeps its name and says it is retired
+    'upgrade_radiation_shielding': 'Retired: radiation no longer exists in Starhaven, so this is not needed.',
+    'suit_radiation_shielding': 'Retired: radiation no longer exists in Starhaven, so this is not needed.',
+    'radiation_retired': 'Retired: radiation no longer exists in Starhaven, so this is not needed.',
+    'radiation_retired_use': 'Use it (right-click) to salvage it into the materials it was made of.',
     'upgrade_pressure_hull': 'Reinforced hull: needed to land on Venus.',
     'upgrade_deep_space_drive': 'Long-range engine: needed for Jupiter and Saturn; a quarter less fuel between planets.',
 }
 for i, t in TOOLTIPS.items():
     T[f'tooltip.starhaven.{i}'] = t
 T['tooltip.starhaven.plating.insulation'] = 'On Mercury, Venus, Europa, Titan and Enceladus an uninsulated habitat uses twice the air.'
-T['tooltip.starhaven.plating.radiation'] = 'In Jupiter orbit and on Europa, keeps the radiation belts out of the habitat.'
 T['tooltip.starhaven.plating.pressure'] = 'On Venus and under Europa\'s ocean, keeps a module from being crushed.'
 T['tooltip.starhaven.plating.use'] = 'Right-click a module\'s hull to fit it to the whole module (one per module).'
 T['message.starhaven.plating_no_module'] = 'Right-click the hull of a habitat module.'
 T['message.starhaven.plating_already'] = 'This %s already has it.'
 T['message.starhaven.plating_fitted'] = '%s fitted to the %s.'
+# radiation removed (DECISIONS 110-114): what a player sees when old radiation gear is converted or salvaged
+T['message.starhaven.radiation_retired_salvaged'] = '%s is no longer needed (radiation was removed): salvaged into its materials.'
+T['message.starhaven.radiation_module_removed'] = ('Radiation was removed: your suit\'s Radiation Shielding module came out and its '
+                                                   'materials are back in your bag. The module slot is free.')
+T['message.starhaven.radiation_ward_converted'] = ('Radiation was removed: %s Radiation Ward item(s) converted (bottles to Awkward '
+                                                   'Potions with their Vitalis Root back, arrows to plain arrows).')
+T['message.starhaven.radiation_removed'] = ('Radiation has been removed from Starhaven: no dose, no sickness, and no shielding '
+                                            'needed anywhere. Old radiation gear can be used to salvage it.')
+T['message.starhaven.module_retired'] = ('Radiation Shielding is no longer needed (radiation was removed): use the module to '
+                                         'salvage it instead.')
 T['message.starhaven.habitat_crushed'] = 'A habitat module is being crushed! Fit Habitat Pressure Plating, then repair it with the Habitat Builder.'
 T['message.starhaven.venus_pressure'] = 'Crushing pressure! You need the Pressure Layer suit module on Venus.'
 T['message.starhaven.ocean_pressure'] = 'The deep ocean is crushing your suit: fit the Pressure Layer module or go up.'
@@ -148,15 +161,14 @@ FAB = {
     'upgrade_thermal_shielding': 'Reflective ceramic tiles: approach Mercury and Venus.',
     'upgrade_pressure_hull': 'Land on Venus. Needs Extreme Environments research.',
     'upgrade_deep_space_drive': 'Reach Jupiter and Saturn; −25% fuel between planets.',
-    'upgrade_radiation_shielding': 'Survive Jupiter\'s radiation belts in your ship.',
     'suit_pressure_layer': 'Suit module: crushing pressure and acid (Venus, the deep ocean).',
     'pressure_ceramic': 'Pressure-proof ceramic for plating and hulls.',
     'habitat_insulation': 'Insulates one habitat module (hot and frozen worlds).',
-    'habitat_radiation_lining': 'Shields one habitat module from radiation belts.',
     'habitat_pressure_plating': 'Pressure-proofs one habitat module (Venus, underwater).',
     'asteroid_drill': 'Drills raw iridium (or iron) from metallic asteroids. 30 E/t.',
     'methane_harvester': 'Turns Titan\'s methane lakes, or Neridia\'s methane seeps, into Fuel Canisters. 15 E/t.',
     'large_oxygen_storage_tank_iridium': 'Two Large Oxygen Storage Tanks, iridium-wound.',
+    'energy_cell_jovian': 'Two Energy Cells wound with iridium, the way Jupiter\'s magnetosphere drives its currents: Iridium Ingot + 2 Sulfur + Battery.',
 }
 for r, d in FAB.items():
     T[f'fabricator.starhaven.desc.{r}'] = d
@@ -170,8 +182,9 @@ RESEARCH = {
                              'Unlocks: Pressure Ceramic, Habitat Pressure Plating, the Submersible.'),
     'asteroid_mining': ('Asteroid Mining', 'The prospector\'s notes on drilling metal asteroids.', 'Unlocks: Asteroid Drill.'),
     'deep_space_propulsion': ('Deep-Space Propulsion', 'Iridium makes engines that last the long crossings.',
-                              'Unlocks: Deep-Space Drive, Radiation Shielding.'),
-    'jovian_radiation': ('Jovian Radiation', 'Years of magnetometer readings from Jupiter orbit.', 'Unlocks: Habitat Radiation Lining.'),
+                              'Unlocks: Deep-Space Drive.'),
+    'jovian_radiation': ('Jovian Magnetosphere', 'Years of magnetometer readings from Jupiter orbit.',
+                         'Unlocks: Jovian Energy Cells (two Energy Cells from an iridium winding, Jupiter\'s sulfur and a Battery).'),
     'oceanography': ('Oceanography', 'Samples from the vents of an alien ocean.', 'Unlocks: Submersible upgrades.'),
     'ring_dynamics': ('Ring Dynamics', 'How Saturn\'s rings sort their ice.', 'Unlocks: iridium-wound Large Oxygen Storage Tanks.'),
     'hydrocarbon_chemistry': ('Hydrocarbon Chemistry', 'Titan\'s methane, measured and pumped.', 'Unlocks: Methane Harvester.'),
@@ -187,7 +200,7 @@ PLANETS = {
     'mercury': ('Mercury', 'Crater on crater under a Sun three times wider than Earth\'s. Scorching by day, frozen in the shadowed valleys where ice survives. Long cliffs where the shrinking planet cracked. Solar panels work wonders here.'),
     'venus': ('Venus', 'A volcanic world under an amber overcast: crushing, scorching, acidic air. Glowing fissures, sulfur crusts, folded highlands. Bring a pressure hull, the Pressure Layer and insulated, pressure-plated habitats.'),
     'asteroid_belt': ('Asteroid Belt', 'Rock, nickel-iron and ice drifting in near-zero gravity. Ships moor beside the asteroids. Iridium for the long journeys lies in the metal ones.'),
-    'jupiter_orbit': ('Jupiter Orbit', 'No surface, only stations above the cloud bands of the giant — and the strongest radiation belts in the solar system. The staging point for Europa.'),
+    'jupiter_orbit': ('Jupiter Orbit', 'No surface, only stations above the cloud bands of the giant. The staging point for Europa.'),
     'europa': ('Europa', 'An ice shell over a dark ocean, Jupiter filling the sky. Cracks and ice caves lead down to the water; vents glow on the sea floor.'),
     'saturn_orbit': ('Saturn Orbit', 'The rings spread out below. The staging point of the outer system: Titan and Enceladus are short hops from here.'),
     'titan': ('Titan', 'Amber haze over dark dunes and lakes of liquid methane. Thick, cold, unbreathable air. A Methane Harvester turns the lakes into fuel.'),
@@ -243,7 +256,7 @@ ARRIVE = {
     'mercury': 'Mercury: the Sun is enormous and the ground scorching. Thermal Lining halves your oxygen use; solar panels give four times Earth\'s power. Ice hides in the deep shadowed valleys. Find the old Helios survey bunker for its data.',
     'venus': 'Venus: never step out without the Pressure Layer module. Lava fills the fissures. Habitats need Pressure Plating and Insulation. A wrecked lander lies somewhere near.',
     'asteroid_belt': 'The asteroid belt: almost no gravity — jumps carry far. Metal asteroids hold iridium; an Asteroid Drill brings it up. A prospector\'s camp is anchored nearby.',
-    'jupiter_orbit': 'Jupiter orbit: the radiation belts are fierce. Keep spacewalks short (Radiation Shielding module), line your station\'s modules. A derelict station drifts somewhere out there.',
+    'jupiter_orbit': 'Jupiter orbit: no surface, only the giant and its moons. Found a station here: it is the staging point for Europa. A derelict station drifts somewhere out there.',
     'europa': 'Europa: the ocean is under the ice. Cracks and ice caves lead down; the deep needs the Pressure Layer. A flooded lab sits on the sea floor beside the vents.',
     'saturn_orbit': 'Saturn orbit: the staging point for Titan and Enceladus (short hops from here). A survey buoy floats among ring ice.',
     'titan': 'Titan: thick, cold haze. The lakes are liquid methane: a Methane Harvester on the shore makes rocket fuel. A methane rig stands by a lake.',

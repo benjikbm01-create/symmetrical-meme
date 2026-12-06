@@ -312,13 +312,13 @@ hints = {
     'mars_ice': ('Water on Mars', 'Ice lies under the dust and on the poles. Mine it for Ice Crystals, or build a Water Extractor on top of a deposit for a steady supply.'),
     'detector': ('Resource Detector', 'Right-click to pulse; the nearest deposit shows with an arrow and distance. Sneak-right-click to choose what to look for.'),
     'beacon': ('Survey Beacon', 'Name it and pick a colour. It shows on the compass at the top of the screen and on the PDA map — mark ore, sites and the way home.'),
-    'shelter': ('Emergency shelter', '5 minutes of air, protection from storms, cold and radiation. Sneak-right-click the core to pack it up; it refills in breathable air.'),
+    'shelter': ('Emergency shelter', '5 minutes of air, protection from storms and cold. Sneak-right-click the core to pack it up; it refills in breathable air.'),
     'rover_kit': ('Pathfinder Rover', 'Right-click it to get in. W/S drive, A/D steer, Space brakes, Shift gets out, E opens the rover screen. Sneak-right-click from outside for the cargo hold.'),
     'rover': ('Driving', 'The cab is pressurised while the battery has charge. Driving uses power: charge it on a Vehicle Charging Pad connected to solar panels or batteries.'),
     'charging': ('Charging', 'Charging pads draw real power from their grid (up to 60 E/t). No power, no charge.'),
     'garage': ('Garage Console', 'Install or remove upgrades here, and — with Vehicle Logistics research — pack a vehicle into a crate to carry it to another world.'),
     'vehicle_transport': ('Vehicle crates', 'A packed vehicle is the vehicle itself: put the crate in your spacecraft hold, fly, and right-click the ground to unpack it.'),
-    'exosuit': ('Strider Exosuit', 'Walk with WASD where you look, jump with Space, mine as usual (much faster, with longer reach). Sealed against vacuum, cold, radiation and dust. E opens its storage.')}
+    'exosuit': ('Strider Exosuit', 'Walk with WASD where you look, jump with Space, mine as usual (much faster, with longer reach). Sealed against vacuum, cold and dust. E opens its storage.')}
 for k, (t, x) in hints.items():
     T[f'hint.starhaven.{k}.title'] = t
     T[f'hint.starhaven.{k}.text'] = x

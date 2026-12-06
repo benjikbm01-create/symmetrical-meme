@@ -46,7 +46,7 @@ import java.util.List;
  *   <li><b>water mining</b>: no under-water or floating slowdown ({@code PlayerDestroySpeedMixin});</li>
  *   <li><b>frost ward</b> (full cold set): melee attackers are slowed.</li>
  * </ul>
- * Nothing here supplies oxygen or answers a Starhaven hazard: vacuum, cold breathing, pressure, radiation and radiant
+ * Nothing here supplies oxygen or answers a Starhaven hazard: vacuum, cold breathing, pressure and radiant
  * heat are still met by the spacesuit and its modules (sealed family armour counts as suit pieces, see {@link SuitSeal}).
  */
 public final class EquipmentAbilities {

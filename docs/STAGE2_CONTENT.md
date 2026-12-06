@@ -44,7 +44,7 @@ engineering_console, vessel_hatch. weathered_hull drops itself (decorative block
 ## Items (flat 16×16 icons)
 station_kit · photonic_crystal · salvaged_components · probe_data_core · rover_drive_unit · outpost_research_log ·
 upgrade_fuel_pod · upgrade_efficient_engine · upgrade_cargo_pod · upgrade_heat_shield · upgrade_battery_pack ·
-repair_kit · suit_oxygen_reserve · suit_thermal_lining · suit_radiation_shielding · suit_maneuvering_unit ·
+repair_kit · suit_oxygen_reserve · suit_thermal_lining · suit_radiation_shielding (retired: no recipe, salvages on use — DECISIONS 111) · suit_maneuvering_unit ·
 suit_helmet_lamp. (Ships are built at the Shipyard Console onto a docking port: no ship kit items.)
 
 ## Entities (ship pipeline: `tools/art/generate_ship_textures.py` → `ShipGeometry.kestrel()` / `ShipGeometry.wayfarer()`)

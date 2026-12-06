@@ -62,7 +62,7 @@ the reward (a `research_` id, crew-shared); anyone who later comes within 12 blo
 | **Advanced Propulsion Lab** `propulsion_lab` | Titan | test stand: 8 ferrite, 8 infernite · injectors: 4 thermal nozzle, 8 sulfur (Venus), 4 pressure ceramic · field coils: 2 graviton lattice, 4 superconductor, 16 fuel canister | 30 min, 300 E/t | blueprint **Fuel Recycler** (`research_project_propulsion_lab`) |
 
 Reward items: **Gene-Therapy Kit** `gene_therapy_kit` (Survival; 2 vitalis root, 1 reef tonic, 2 lumicap gel, 1 sunpod):
-heals 8 hearts, Regeneration II 20 s, Resistance 60 s, clears every harmful effect and the radiation dose (advancement
+heals 8 hearts, Regeneration II 20 s, Resistance 60 s, clears every harmful effect (advancement
 `gene_therapy`). **Fuel Recycler** `upgrade_fuel_recycler` (Spacecraft; 1 graviton lattice, 1 thermal nozzle,
 2 infernite, 2 superconductor, 2 circuit board): `Upgrade.FUEL_RECYCLER` (appended), any craft, every journey ×0.85 fuel
 (`Propulsion.legFuelFactor`).

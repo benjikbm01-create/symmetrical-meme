@@ -347,6 +347,10 @@ public class ProgressionGameTests implements FabricGameTest {
     private static Map<String, String> notSurvivalByDesign() {
         Map<String, String> m = new TreeMap<>();
         m.put("emergency_beacon", "Emergency Recovery Beacon, retired in Stage 5 (id kept, salvages into parts, no recipe)");
+        // radiation removed (DECISIONS 111): the gear that existed only for it is retired the same way
+        m.put("suit_radiation_shielding", "Suit Module: Radiation Shielding, retired with radiation (id kept, salvages into parts, no recipe)");
+        m.put("upgrade_radiation_shielding", "Ship Upgrade: Radiation Shielding, retired with radiation (id kept, salvages into parts, no recipe)");
+        m.put("habitat_radiation_lining", "Habitat Radiation Lining, retired with radiation (id kept, salvages into parts, no recipe)");
         // the Odyssey's protected structure (unbreakable in survival, no loot table): items exist for creative building only
         for (String s : List.of("odyssey_hull", "odyssey_deck", "odyssey_hangar_field", "odyssey_viewport")) {
             m.put(s, "protected Odyssey structure (unbreakable, no drops): creative building only");
@@ -390,10 +394,10 @@ public class ProgressionGameTests implements FabricGameTest {
                 needs.add(Need.of(know("ship_shuttle"), know("ship_wayfarer"), know("ship_odyssey")));
                 // routeProblem: leaving the Earth-Moon system needs Deep-Space Navigation (research_deep_space)
                 if (!p.system().equals("earth")) needs.add(Need.of(know(Research.DEEP_SPACE.id())));
-                // routeProblem: Mercury/Venus thermal shielding; Jupiter/Saturn deep-space drive; Jupiter radiation shielding
+                // routeProblem: Mercury/Venus thermal shielding; Jupiter/Saturn deep-space drive (no radiation shielding
+                // since radiation was removed)
                 if (p.system().equals("mercury") || p.system().equals("venus")) needs.add(Need.of(item(Upgrade.THERMAL_SHIELDING.item())));
                 if (p.system().equals("jupiter") || p.system().equals("saturn")) needs.add(Need.of(item(Upgrade.DEEP_SPACE_DRIVE.item())));
-                if (p.system().equals("jupiter")) needs.add(Need.of(item(Upgrade.RADIATION_SHIELDING.item())));
                 // routeProblem: landing through an atmosphere (Mars, Titan, Venus) needs a Heat Shield; Venus a Pressure Hull
                 if (p == Planets.MARS || p == Planets.TITAN || p == Planets.VENUS) needs.add(Need.of(item(Upgrade.HEAT_SHIELD.item())));
                 if (p == Planets.VENUS) needs.add(Need.of(item(Upgrade.PRESSURE_HULL.item())));

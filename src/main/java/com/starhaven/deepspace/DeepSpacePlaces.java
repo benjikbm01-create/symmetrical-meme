@@ -48,7 +48,7 @@ public final class DeepSpacePlaces {
         0x8C93A0, OUTER_BELT, 11.0, EnumSet.of(Planet.Hazard.DARK));
     /** Threshold Station: an abandoned research station above Tarrow, Halcyon's outermost giant. */
     public static final Planet ABANDONED_STATION = new Planet("abandoned_station", "tarrow", true, ABANDONED_STATION_KEY, false, 0.0, 45,
-        0x9FB4B8, "halcyon", 3.4, EnumSet.of(Planet.Hazard.RADIATION));
+        0x9FB4B8, "halcyon", 3.4, EnumSet.noneOf(Planet.Hazard.class));
     /** The seed ark Amaranth, adrift above the ice giant Corvane at the edge of the Elysian system. */
     public static final Planet ELYSIAN_DERELICT = new Planet("elysian_derelict", "corvane", true, ELYSIAN_DERELICT_KEY, false, 0.0, 40,
         0x8FC8B0, "elysian", 4.1, EnumSet.noneOf(Planet.Hazard.class));
@@ -57,7 +57,7 @@ public final class DeepSpacePlaces {
         0xFF7A4A, "obsidian", 6.0, EnumSet.noneOf(Planet.Hazard.class));
     /** Erebus: a black hole a short hop from Nyx. Its accretion disk lights the place; a marked tidal zone is lethal. */
     public static final Planet EREBUS = new Planet("erebus_black_hole", "erebus", true, EREBUS_KEY, false, 0.0, 30,
-        0xFFB060, "nyx", 9.0, EnumSet.of(Planet.Hazard.RADIATION));
+        0xFFB060, "nyx", 9.0, EnumSet.noneOf(Planet.Hazard.class));
 
     /** In discovery order. */
     public static final List<Planet> ALL = List.of(DERELICT_FIELD, ABANDONED_STATION, ELYSIAN_DERELICT, EMBER_NEBULA, EREBUS);

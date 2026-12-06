@@ -88,7 +88,6 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         Vec3 abs = Vec3.atBottomCenterOf(h.absolutePos(BlockPos.ZERO)).add(rel).subtract(0.5, 0, 0.5);
         p.teleportTo(h.getLevel(), abs.x, abs.y, abs.z, 0, 0);
         p.setDeltaMovement(Vec3.ZERO);
-        p.setAttached(ModAttachments.PLAYER, p.getAttachedOrCreate(ModAttachments.PLAYER).withRadiation(0));
         return p;
     }
 
@@ -105,7 +104,7 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         var list = new ArrayList<>(data.discoveries());
         list.removeIf(id -> id.startsWith("research_site_") || id.startsWith("visited_") || id.startsWith("anomaly_")
             || id.equals(DeepSpaceContent.DERELICT_SALVAGE) || id.equals(DeepSpaceContent.STATION_ARCHIVES));
-        p.setAttached(ModAttachments.PLAYER, new PlayerData(data.suitOxygen(), list, data.hints(), data.welcomed(), 0, data.dataVersion()));
+        p.setAttached(ModAttachments.PLAYER, new PlayerData(data.suitOxygen(), list, data.hints(), data.welcomed(), data.dataVersion()));
     }
 
     private static void power(GameTestHelper h, BlockPos at) {
@@ -214,7 +213,7 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         check(ln.lootTables().contains(DeepSpaceSites.loot("derelict_science")) && ln.count(ModBlocks.TELESCOPE) == 1, "Lantern: labs and its sensor dome");
         SitePlan th = DeepSpaceSites.plan(DeepSpaceSites.byId("threshold"), seed);
         check(th.count(DeepSpaceBlocks.LEAKING_REACTOR_CORE) == 1 && th.count(DeepSpaceBlocks.ARC_CONDUIT) == 3 && th.count(DeepSpaceBlocks.HULL_BREACH) == 1
-            && th.count(DeepSpaceBlocks.SIGNAL_SOURCE) == 1, "Threshold: one leak, three conduits, one breach, the signal");
+            && th.count(DeepSpaceBlocks.SIGNAL_SOURCE) == 1, "Threshold: one (now harmless) cracked core, three conduits, one breach, the signal");
         check(th.lootTables().contains(DeepSpaceSites.loot("station_archive")), "Threshold: the archive");
         SitePlan am = DeepSpaceSites.plan(DeepSpaceSites.byId("amaranth"), seed);
         check(am.lootTables().contains(DeepSpaceSites.loot("ark_seed_vault")) && am.count(DeepSpaceBlocks.CRYO_POD) >= 20, "Amaranth: the vault and the sleeper bay");
@@ -235,7 +234,7 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         // the hazard logs stand outside the hazards they warn of
         BlockPos core = th.positions(DeepSpaceBlocks.LEAKING_REACTOR_CORE).get(0);
         double nearestLog = th.positions(DeepSpaceBlocks.SHIP_LOG).stream().mapToDouble(l -> Math.sqrt(l.distSqr(core))).min().orElse(0);
-        check(nearestLog > Hazards.LEAK_RADIUS, "no log inside the dose radius (" + nearestLog + ")");
+        check(nearestLog > Hazards.LEAK_RADIUS, "no log beside the reactor core (" + nearestLog + ")");
         h.succeed();
     }
 
@@ -289,10 +288,9 @@ public final class DeepSpaceGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void hazardRulesAreBoundedAndTelegraphed(GameTestHelper h) {
-        check(Hazards.BREACH_WARN > Hazards.BREACH_PULL && Hazards.LEAK_WARN > Hazards.LEAK_RADIUS && Hazards.ARC_WARN > Hazards.ARC_RADIUS,
+        check(Hazards.BREACH_WARN > Hazards.BREACH_PULL && Hazards.ARC_WARN > Hazards.ARC_RADIUS,
             "every warning ring is wider than its hazard");
         check(Hazards.breachPull(Hazards.BREACH_PULL + 0.1) == 0 && Hazards.breachPull(1) > Hazards.breachPull(5), "the pull ends at its radius");
-        check(Hazards.leakDose(Hazards.LEAK_RADIUS + 0.1, false) == 0 && Hazards.leakDose(3, true) < Hazards.leakDose(3, false), "the dose ends at its radius, shielding cuts it");
         int warn = 0;
         for (int t = 0; t < Hazards.ARC_PERIOD; t++) if (Hazards.arcPhase(t).equals("warning")) warn++;
         check(warn == Hazards.ARC_WARN_TICKS && Hazards.arcPhase(Hazards.ARC_PERIOD - 1).equals("discharge")
@@ -302,17 +300,18 @@ public final class DeepSpaceGameTests implements FabricGameTest {
         h.succeed();
     }
 
+    /** Radiation removed (DECISIONS 114): the cracked core of Threshold Station still stands but harms nobody. */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-    public void reactorLeakDosesOnlyWithinItsRadius(GameTestHelper h) {
+    public void crackedReactorCoreIsHarmless(GameTestHelper h) {
         BlockPos core = new BlockPos(1, 2, 1);
         h.setBlock(core, DeepSpaceBlocks.LEAKING_REACTOR_CORE);
-        ServerPlayer near = player(h, new Vec3(3.5, 1, 1.5));
-        ServerPlayer far = player(h, new Vec3(10.5, 1, 1.5));
-        h.runAfterDelay(90, () -> {
-            int a = near.getAttachedOrCreate(ModAttachments.PLAYER).radiation(), b = far.getAttachedOrCreate(ModAttachments.PLAYER).radiation();
-            check(a > 0, "the player 2 blocks from the core took a dose: " + a);
-            check(b == 0, "the player 9 blocks away (warning ring only) took none: " + b);
-            done(h, near, far);
+        ServerPlayer near = player(h, new Vec3(2.5, 1, 1.5));
+        h.runAfterDelay(120, () -> {
+            check(h.getBlockState(core).is(DeepSpaceBlocks.LEAKING_REACTOR_CORE), "the old block id still exists and stays");
+            check(near.getHealth() == near.getMaxHealth() && near.getActiveEffects().isEmpty(),
+                "6 s beside the core: full health, no effect (" + near.getHealth() + ", " + near.getActiveEffects() + ")");
+            check(!near.getAttachedOrCreate(ModAttachments.PLAYER).hasSeenHint("radiation_leak"), "no radiation-leak hint");
+            done(h, near);
         });
     }
 

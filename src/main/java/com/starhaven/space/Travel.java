@@ -180,7 +180,8 @@ public final class Travel {
      * <ul>
      *   <li>leaving the Earth–Moon system: the course (Deep-Space Navigation research);</li>
      *   <li>Mercury and Venus, close to the Sun: Thermal Shielding;</li>
-     *   <li>the Jupiter system's radiation belts: Radiation Shielding; Jupiter and Saturn: the Deep-Space Drive;</li>
+     *   <li>Jupiter and Saturn: the Deep-Space Drive (the Jupiter system no longer needs Radiation Shielding:
+     *       radiation was removed, DECISIONS 111);</li>
      *   <li>landing through an atmosphere (Mars, Titan, Venus): a Heat Shield; Venus' surface: a Pressure Hull;</li>
      *   <li>a ship that can carry the fuel at all (else: a Fuel Pod, a bigger ship, or staging through an orbit).</li>
      * </ul>
@@ -207,9 +208,6 @@ public final class Travel {
         }
         if (leaving && (p.system().equals("jupiter") || p.system().equals("saturn")) && !ship.stats().has(Upgrade.DEEP_SPACE_DRIVE)) {
             return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.DEEP_SPACE_DRIVE.item().getDescription());
-        }
-        if (leaving && p.system().equals("jupiter") && !ship.stats().has(Upgrade.RADIATION_SHIELDING)) {
-            return Component.translatable("nav.starhaven.needs_upgrade", p.displayName(), Upgrade.RADIATION_SHIELDING.item().getDescription());
         }
         if (cost > ship.stats().fuelCapacity()) {
             return Component.translatable(p.body().equals("mars") ? "nav.starhaven.mars_out_of_range" : "nav.starhaven.out_of_range",

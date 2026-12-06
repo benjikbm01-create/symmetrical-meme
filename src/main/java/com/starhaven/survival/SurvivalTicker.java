@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The environment acting on players: once a second they breathe (consume or refill oxygen), take vacuum damage when
- * out of air, feel crater cold and orbital radiation, and get the planet's gravity; in orbit, several times a second,
+ * out of air, feel crater cold, and get the planet's gravity; in orbit, several times a second,
  * zero-gravity spacewalking is switched on outside pressurised modules and off inside them. Also welcomes new players
  * with a PDA and recovers spacewalkers who drift too far from their station.
  */
@@ -52,14 +52,13 @@ public final class SurvivalTicker {
     private static final net.minecraft.resources.ResourceLocation SAFE_FALL_ID = Starhaven.id("planet_safe_fall");
     /** Player tag: this player's flight was granted by zero-g spacewalking (so we may take it away again). */
     private static final String EVA_TAG = "starhaven_eva";
-    public static final int RADIATION_SICK = 300;
     /** Spacewalkers further than this from every station are pulled back by their suit tether. */
     public static final int TETHER_RANGE = 160;
     /** A spacewalker within this many blocks of a spacecraft is tethered to it (Stage 5). */
     public static final int SHIP_TETHER_RANGE = 96;
 
-    /** Environment flags for the HUD. */
-    public static final int FLAG_COLD = 1, FLAG_RADIATION = 2, FLAG_EVA = 4, FLAG_LAMP = 8, FLAG_STORM = 16, FLAG_MARS = 32;
+    /** Environment flags for the HUD (bit 2 was the radiation warning until radiation was removed; never reuse it). */
+    public static final int FLAG_COLD = 1, FLAG_EVA = 4, FLAG_LAMP = 8, FLAG_STORM = 16, FLAG_MARS = 32;
 
     private SurvivalTicker() {}
 
@@ -102,7 +101,6 @@ public final class SurvivalTicker {
     private static void tick(MinecraftServer server) {
         boolean second = server.getTickCount() % 20 == 0;
         boolean quick = server.getTickCount() % 5 == 0;
-        if (second) Hazards.stormNotices(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player.level().dimension().equals(Planets.ENCELADUS_KEY)) Hazards.geysers(player);
             if (quick) spacewalk(player);
@@ -211,6 +209,7 @@ public final class SurvivalTicker {
 
     private static void breathe(ServerPlayer player) {
         com.starhaven.data.Migrations.player(player);
+        RadiationRetired.tick(player);   // radiation removed: old shielding modules and Radiation Ward potions convert
         if (player.getInventory().countItem(net.minecraft.world.item.Items.RAW_IRON) > 0
             || player.getInventory().countItem(net.minecraft.world.item.Items.IRON_INGOT) > 0) Hints.show(player, "first_iron");
         Breathing.Air air = Breathing.air(player);
@@ -287,8 +286,6 @@ public final class SurvivalTicker {
         if (!creative) destinationHazards(player, air, suit);
         if (cold) flags |= FLAG_COLD;
         if (com.starhaven.world.Planets.isMars(player.level())) flags |= FLAG_MARS;
-        int dose = radiation(player, air);
-        if (dose > 0) flags |= FLAG_RADIATION;
         if (player.getTags().contains(EVA_TAG)) flags |= FLAG_EVA;
         if (helmetLamp(player)) flags |= FLAG_LAMP;
         int[] supply = Breathing.supply(player, air);
@@ -304,7 +301,7 @@ public final class SurvivalTicker {
                 }
             }
         }
-        ModNetwork.sendEnvironment(player, air, flags, dose, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus, breathingRate);
+        ModNetwork.sendEnvironment(player, air, flags, supply == null ? -1 : supply[0], supply == null ? 0 : supply[1], habitatStatus, breathingRate);
     }
 
     /** A craft's reservoir crossing 10 % (and running dry) warns everyone breathing from it. */
@@ -373,47 +370,6 @@ public final class SurvivalTicker {
     /** Deep crater floors on the Moon never see the Sun: bitterly cold. */
     public static boolean inCraterShadow(ServerPlayer player) {
         return player.level().dimension().equals(Planets.MOON_KEY) && player.getY() < MoonTerrain.BASE_HEIGHT - 10;
-    }
-
-    /** Spacewalks in orbit build up a radiation dose; it fades again under shielding (anywhere else). */
-    private static int radiation(ServerPlayer player, Breathing.Air air) {
-        PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
-        int dose = data.radiation();
-        boolean orbit = Planets.isOrbit(player.level());
-        boolean belts = Planets.has(player.level(), com.starhaven.world.Planet.Hazard.RADIATION);
-        boolean exposed = (orbit || belts || com.starhaven.mars.MarsWorld.irradiated(player)) && air == Breathing.Air.VACUUM && !player.isCreative();
-        // Jupiter's belts reach into habitats without Radiation Lining (and into an unshielded ship)
-        // (Mercury's radiation is the Sun's: it bites outdoors, but any sealed habitat there is shielding enough)
-        if (belts && Hazards.inJovianSpace(player.serverLevel()) && !player.isCreative() && air == Breathing.Air.HABITAT) exposed = !habitatLined(player);
-        int next = dose;
-        if (exposed) {
-            // In orbit +1 a second; on Mars' surface (thin atmosphere) +1 every 2 s; shielding cuts both by four.
-            int period = (belts ? 10 : orbit ? 20 : 40) * (Suits.has(player, Suits.RADIATION_SHIELDING) ? 4 : 1);
-            if (belts && air == Breathing.Air.HABITAT) period = 40;
-            if (com.starhaven.wildlife.WildEffects.radiationWard(player)) period *= 2;   // Stage 7F: Potion of Radiation Ward
-            int storm = Hazards.stormMultiplier(player, air);   // Stage 5: Jovian radiation storms
-            if (player.server.getTickCount() % period < 20) next = dose + storm * (belts && air == Breathing.Air.VACUUM && !Suits.has(player, Suits.RADIATION_SHIELDING) ? 2 : 1);
-            if (dose == 120) Hints.show(player, "radiation");
-        } else if (dose > 0) {
-            next = Math.max(0, dose - 3);
-        }
-        int flare = com.starhaven.environment.EnvironmentEvents.flareDose(player, air);   // Stage 7H: a solar flare
-        if (flare > 0) next = Math.max(next, dose) + flare;
-        if (next != dose) player.setAttached(ModAttachments.PLAYER, data.withRadiation(next));
-        if (next >= RADIATION_SICK) {
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0, true, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.HUNGER, 60, 0, true, false, true));
-            if (dose < RADIATION_SICK) {
-                player.displayClientMessage(Component.translatable("message.starhaven.radiation_sick").withStyle(ChatFormatting.RED), false);
-            }
-        }
-        return next;
-    }
-
-    private static boolean habitatLined(ServerPlayer player) {
-        var habitats = HabitatManager.get(player.serverLevel());
-        var m = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
-        return m == null || HabitatManager.allHave(habitats.habitat(m), com.starhaven.habitat.HabitatModule.Plating.RADIATION);
     }
 
     /** Helmet lamp: lights dark places away from Earth (night vision while it is dark around you). */

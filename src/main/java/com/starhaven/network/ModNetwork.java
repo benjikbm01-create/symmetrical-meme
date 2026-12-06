@@ -107,17 +107,16 @@ public final class ModNetwork {
      *  habitat around the player (sent even when it is not breathable, with its air in supply/supplyCapacity). */
     /** Stage 7: {@code rate} is the suit's breathing rate in hundredths of O₂ per second while it is being drawn on (the
      *  same rate the server's low-oxygen warnings use: heat, cold and dust storms raise it), 0 while it is not. */
-    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity, int habitat, int rate) implements CustomPacketPayload {
+    public record Environment(int air, int flags, int supply, int supplyCapacity, int habitat, int rate) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
         public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.of((buf, e) -> {
             ByteBufCodecs.VAR_INT.encode(buf, e.air());
             ByteBufCodecs.VAR_INT.encode(buf, e.flags());
-            ByteBufCodecs.VAR_INT.encode(buf, e.radiation());
             ByteBufCodecs.INT.encode(buf, e.supply());
             ByteBufCodecs.VAR_INT.encode(buf, e.supplyCapacity());
             ByteBufCodecs.VAR_INT.encode(buf, e.habitat());
             ByteBufCodecs.VAR_INT.encode(buf, Math.max(0, e.rate()));
-        }, buf -> new Environment(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+        }, buf -> new Environment(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
             ByteBufCodecs.INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
         @Override public Type<Environment> type() { return TYPE; }
     }
@@ -384,14 +383,14 @@ public final class ModNetwork {
             at == null ? 0 : at.getZ(), range));
     }
 
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat) {
-        sendEnvironment(player, air, flags, radiation, supply, supplyCapacity, habitat, 0);
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int supply, int supplyCapacity, int habitat) {
+        sendEnvironment(player, air, flags, supply, supplyCapacity, habitat, 0);
     }
 
     /** {@code rate}: O₂ per second the suit is breathing now (0 when it is not drawn on). */
-    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat,
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int supply, int supplyCapacity, int habitat,
                                        double rate) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity, habitat,
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, supply, supplyCapacity, habitat,
             (int) Math.round(Math.max(0, rate) * 100)));
     }
 

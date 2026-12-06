@@ -286,7 +286,7 @@ public final class PropulsionShots implements ClientModInitializer {
             VesselRecord o = Odysseys.create(p.server, l, at, 0, "Odyssey Aurora", p.getUUID(), p.getGameProfile().getName());
             o.upgrades.setItem(0, new ItemStack(ModItems.UPGRADE_DEEP_SPACE_DRIVE));
             o.upgrades.setItem(1, new ItemStack(PropulsionContent.UPGRADE_FUSION_DRIVE));
-            o.upgrades.setItem(2, new ItemStack(ModItems.UPGRADE_RADIATION_SHIELDING));
+            o.upgrades.setItem(2, new ItemStack(ModItems.UPGRADE_OXYGEN_TANKS));
             o.upgrades.setItem(3, new ItemStack(ModItems.UPGRADE_ION_DRIVE));
             o.upgrades.setItem(4, new ItemStack(ModItems.UPGRADE_FUEL_POD));
             o.fuel = 30_000;

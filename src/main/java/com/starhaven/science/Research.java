@@ -34,6 +34,7 @@ public enum Research {
     PRESSURE_ENGINEERING(() -> ModItems.PROBE_TELEMETRY, 1, List.of("research_extreme_environments")),
     ASTEROID_MINING(() -> ModItems.MINING_SURVEY_LOG, 1, List.of()),
     DEEP_SPACE_PROPULSION(() -> ModItems.RAW_IRIDIUM, 2, List.of("research_deep_space")),
+    /** Shown as "Jovian Magnetosphere" since radiation was removed (id kept): unlocks the Jovian Energy Cell recipe. */
     JOVIAN_RADIATION(() -> ModItems.MAGNETOSPHERE_DATA, 1, List.of()),
     OCEANOGRAPHY(() -> ModItems.OCEAN_SAMPLES, 1, List.of("research_pressure_engineering")),
     RING_DYNAMICS(() -> ModItems.RING_PARTICLE_DATA, 1, List.of()),

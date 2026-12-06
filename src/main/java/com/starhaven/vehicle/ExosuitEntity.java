@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Strider Exosuit: a walking exploration suit you sit inside. It walks where you look (WASD like on foot, a little
- * faster), steps up whole blocks without jumping, shields you from vacuum, cold, radiation and dust, and makes you a
+ * faster), steps up whole blocks without jumping, shields you from vacuum, cold and dust, and makes you a
  * much faster miner with longer reach. With the Drill Arm, mined ore and rock go straight into its storage; with Jump
  * Jets, holding jump in the air lifts you up cliffs. Battery: 30,000 E (about 20 minutes of walking).
  */

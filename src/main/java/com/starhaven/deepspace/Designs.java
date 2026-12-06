@@ -25,7 +25,7 @@ import java.util.function.Supplier;
  *   <li>{@link #amaranth} — the seed ark <i>Amaranth</i>: a long spine, a sleeper bay of empty cryo pods, three glass
  *       garden drums (one shattered, one still green), the seed vault.</li>
  *   <li>{@link #threshold} — Threshold Station: a hub with a comms mast and four arms (observatory, reactor with a
- *       radiation leak, power room with arcing conduits, habitation ring with a hull breach).</li>
+ *       cracked, now harmless core, power room with arcing conduits, habitation ring with a hull breach).</li>
  *   <li>{@link #erebusWatch} — the observation post at Erebus: a crew module, an observation dome and the instrument
  *       platform with its Horizon Array, all facing the hole.</li>
  *   <li>{@link #cinderRig} — a gas-skimming rig in the Ember Nebula with its old Nebula Gas Collector.</li>
@@ -454,7 +454,7 @@ public final class Designs {
         p.set(n[0] + 4, 1, n[1] - 3, facing(ModBlocks.LAB_BENCH, Direction.WEST));
         locker(p, n[0] + 4, 1, n[1] + 2, Direction.WEST, "station_archive");
         log(p, n[0] - 4, 1, n[1] + 2, Direction.EAST, 12);
-        // east: the reactor with its radiation leak (log at the door, outside the dose radius)
+        // east: the reactor with its cracked core (harmless since radiation was removed; layout unchanged)
         int[] e = moduleAt(Direction.EAST);
         module(p, e, panel, floor, 9);
         for (int x = -6; x <= 6; x++) for (int z = -6; z <= 6; z++) for (int y : new int[]{1, 8}) {

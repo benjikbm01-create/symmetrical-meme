@@ -29,7 +29,7 @@ Fabric 1.21.1, Java 21, Mojang mappings + Parchment. Only dependency: Fabric API
 | `space` | `SpaceData` (world-wide SavedData on the Overworld: stations, docks, vessels), `Station`, `Dock`, `Docks` (pad geometry, connected tanks, docked ships), `Stations` (founding), `ShipClass`/`ShipStats`/`Upgrade`, `Destination`, `Travel` (destination list, costs, arrival with fallbacks), `Shipyard`, `Panels` (server side of the panel screens), `VesselRecord`/`Vessels`/`WayfarerEntity`/`Interiors` (the walkable vessel). |
 | `science` | `Research` (sample → unlock), `Observatory` (telescope), `Sites` (deterministic lunar sites + their world-gen feature + terminal looting). |
 | `furniture` | `Furniture` (sit, rest, status), `SeatEntity`. |
-| `survival` | adds `Suits` (chestplate modules), EVA/radiation/cold/helmet lamp in `SurvivalTicker`. |
+| `survival` | adds `Suits` (chestplate modules), EVA/cold/helmet lamp in `SurvivalTicker` (radiation removed in Stage 7; `RadiationRetired` converts old gear). |
 | `mixin` | `CropBlockMixin`: crops accept Hydroponic Trays; on airless worlds crops grow only in breathable air. |
 
 ### Places and travel
@@ -73,7 +73,7 @@ site, so no site registry is needed.
 | Package | Responsibility |
 |---|---|
 | `world` | adds `MarsTerrain` (height density function from continent/erosion/canyon/latitude/volcanism noises; `region()` classifies a column into one of six regions) and the `starhaven:mars` biome source that reads the same climate, so terrain shape and region always agree. `Planets` now has six places (+ Mars, Mars orbit) and a 6×6 fuel table. |
-| `mars` | `MarsWorld` (features: boulders, sites; cold/radiation rules), `MarsSites` (one site per 256×256 cell; in every 2×2 block of cells one each of survey station, mining rig, cargo lander, and an unfinished habitat or buried lab), `MarsWeather` (SavedData on the Mars level: CALM → WARNING → STORM → CLEARING; paused with nobody on Mars; synced by the `Weather` payload), `ClientWeatherView`. |
+| `mars` | `MarsWorld` (features: boulders, sites; cold rules), `MarsSites` (one site per 256×256 cell; in every 2×2 block of cells one each of survey station, mining rig, cargo lander, and an unfinished habitat or buried lab), `MarsWeather` (SavedData on the Mars level: CALM → WARNING → STORM → CLEARING; paused with nobody on Mars; synced by the `Weather` payload), `ClientWeatherView`. |
 | `vehicle` | `VehicleEntity` (shared base: battery, cargo, 3 upgrade slots, headlights, charging flag, seat from `VehicleSeats`, `CockpitVehicle`), `RoverEntity`, `ExosuitEntity`, `VehicleControls` (client input → `VehicleControls.Input`), `VehicleMenu`, `VehicleUpgrade`, `Garage` (console, `near()`), `ChargingPadBlock(Entity)`, `VehicleKitItem`, `PackedVehicleItem`, `PowerCellItem`. |
 | `explore` | `Detector` (nearest target block using palette checks per section), `ResourceDetectorItem`, `Waypoints` (beacons, habitats, vehicles, ships, docks, visited sites → compass and PDA map), `SurveyBeaconBlock(Entity)`, `ShelterPackItem`/`ShelterCoreBlock(Entity)`, `Jetpack`. |
 | `machine` | adds `ProcessMachine` (shared menu/status base), `WaterExtractorBlockEntity`, `AtmosphericProcessorBlockEntity`, `FuelCellBlockEntity`; `BatteryBlockEntity` gains per-block capacity (Battery Bank). |
@@ -256,7 +256,7 @@ current supply in the `Environment` packet.
 `Planet` records carry `system`, `au` and `hazards`; `Planets.fuelCost/transitTicks/distanceKm` keep the Stage 1–3
 tables for the first six places and compute the rest (climb + log-distance transfer + descent). `Travel.routeProblem`
 explains what a route still needs (research, upgrades, range, heat shield). Hazards act in `SurvivalTicker`
-(`extremeTemperature`, `destinationHazards`, radiation belts) and `HabitatManager` (insulation doubles breathing on
+(`extremeTemperature`, `destinationHazards`) and `HabitatManager` (insulation doubles breathing on
 hot/cold worlds, unplated modules are crushed on Venus and under Europa's ocean). The navigation screen has a second,
 solar-system map with reachability and visited markers.
 

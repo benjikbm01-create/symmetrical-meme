@@ -186,10 +186,10 @@ BLOCKS = {
 }
 POTIONS = {
     'skystride': 'Skystride', 'tidecurrent': 'Tidecurrent', 'delving': 'Delving', 'quillguard': 'Quillguard',
-    'radiation_ward': 'Radiation Ward', 'hushed': 'Hushed Step',
+    'radiation_ward': 'Radiation Ward (retired)', 'hushed': 'Hushed Step',
 }
 EFFECTS = {
-    'radiation_ward': ('Radiation Ward', 'Radiation builds half as fast (shielding still does the real work).'),
+    'radiation_ward': ('Radiation Ward', 'Does nothing: radiation was removed. Carried potions turn back into Awkward Potions.'),
     'hushed': ('Hushed Step', 'Wildlife does not notice you unless you hurt it.'),
     'quillguard': ('Quillguard', 'Whatever strikes you in melee is pricked back.'),
 }
@@ -331,7 +331,7 @@ CHAPTERS = {
         'Chowder, Frontier Chili (fire resistance), Vitalis Broth (regeneration), Sweetglow Tart (night vision), Stuffed '
         'Sunpod, Trail Ration and Diver\'s Jerky (expedition food).',
         'POTIONS (Brewing Stand, Awkward Potion +): Buoyant Gel - Skystride; Shimmer Scale - Tidecurrent; Delver Claw - '
-        'Delving; Predator Fang - Quillguard; Vitalis Root - Radiation Ward; Shadebloom - Hushed Step; Ember Gland - Fire '
+        'Delving; Predator Fang - Quillguard; Shadebloom - Hushed Step; Ember Gland - Fire '
         'Resistance. Redstone lengthens them; gunpowder (from sulfur) makes them splash. No potion replaces oxygen or a suit '
         'module.',
         'FARMING AT HOME. Alien plants grow on dirt and grass; bone meal spreads them to their liking (shade, warmth, cold, '

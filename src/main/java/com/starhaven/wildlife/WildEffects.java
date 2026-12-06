@@ -14,8 +14,8 @@ import org.jetbrains.annotations.Nullable;
  * Stage 7F: the three status effects of the alien potions (the others use vanilla effects). None touches oxygen, fuel
  * or power, and none replaces equipment:
  * <ul>
- *   <li><b>Radiation Ward</b> ({@code radiation_ward}): the radiation dose builds half as fast (the suit's Radiation
- *       Shielding and a lined habitat still do the real work; see {@code SurvivalTicker.radiation});</li>
+ *   <li><b>Radiation Ward</b> ({@code radiation_ward}): retired with radiation (DECISIONS 111). The id stays registered
+ *       so old saves load; it does nothing, and {@code RadiationRetired} clears it from players;</li>
  *   <li><b>Hushed Step</b> ({@code hushed}): wildlife does not notice you — skittish animals stay, territorial ones do
  *       not warn, hunters only notice you within 3 blocks — until you hurt one;</li>
  *   <li><b>Quillguard</b> ({@code quillguard}): something that strikes you in melee is pricked back (2 damage, +1 per
@@ -30,7 +30,7 @@ public final class WildEffects {
 
     private WildEffects() {}
 
-    /** A plain effect: what it does is checked where it matters (radiation, wildlife goals, the damage event). */
+    /** A plain effect: what it does is checked where it matters (wildlife goals, the damage event). */
     static final class Plain extends MobEffect {
         Plain(MobEffectCategory category, int colour) {
             super(category, colour);
@@ -51,10 +51,5 @@ public final class WildEffects {
             int level = entity.getEffect(QUILLGUARD).getAmplifier();
             attacker.hurt(entity.damageSources().thorns(entity), 2 + level);
         });
-    }
-
-    /** Whether radiation builds half as fast for this player (Radiation Ward). */
-    public static boolean radiationWard(LivingEntity e) {
-        return RADIATION_WARD != null && e.hasEffect(RADIATION_WARD);
     }
 }

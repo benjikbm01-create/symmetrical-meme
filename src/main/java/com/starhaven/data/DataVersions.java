@@ -22,8 +22,10 @@ public final class DataVersions {
     public static final int FINITE_OXYGEN = 4;
     /** Stage 7K: no manual local flight (a ship saved airborne in local flight is set down once, on load). */
     public static final int NO_LOCAL_FLIGHT = 7;
+    /** Radiation removed: retired radiation gear in a player's inventory is converted once (see {@code RadiationRetired}). */
+    public static final int NO_RADIATION = 8;
     /** The version this build writes. */
-    public static final int CURRENT = NO_LOCAL_FLIGHT;
+    public static final int CURRENT = NO_RADIATION;
 
     /** The NBT key used by every store for its version. */
     public static final String KEY = "StarhavenDataVersion";

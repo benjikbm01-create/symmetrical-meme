@@ -160,8 +160,7 @@ public final class FabricatorRecipes {
             p(ModItems.TITANIUM_INGOT, 6), p(ModItems.OXYGEN_TANK, 2), p(Items.COPPER_INGOT, 4));
         add("suit_thermal_lining", Category.EQUIPMENT, ModItems.SUIT_THERMAL_LINING, 1, geology,
             Part.tag(ItemTags.WOOL, 6, Component.translatable("fabricator.starhaven.any_wool")), p(ModItems.TITANIUM_INGOT, 2), p(Items.COPPER_INGOT, 2));
-        add("suit_radiation_shielding", Category.EQUIPMENT, ModItems.SUIT_RADIATION_SHIELDING, 1, "observation_earth",
-            p(ModItems.TITANIUM_INGOT, 4), p(Items.GOLD_INGOT, 2), p(ModItems.CIRCUIT_BOARD, 1));
+        // (Suit Module: Radiation Shielding was retired with radiation: no recipe; old ones salvage into their parts)
         add("suit_maneuvering_unit", Category.EQUIPMENT, ModItems.SUIT_MANEUVERING_UNIT, 1, orbital,
             p(ModItems.TITANIUM_INGOT, 3), p(ModItems.CIRCUIT_BOARD, 2), p(ModItems.FUEL_CANISTER, 1));
         add("suit_helmet_lamp", Category.EQUIPMENT, ModItems.SUIT_HELMET_LAMP, 1, life,
@@ -252,8 +251,7 @@ public final class FabricatorRecipes {
             p(ModItems.IRIDIUM_INGOT, 4), p(ModItems.TITANIUM_INGOT, 8), p(ModItems.CERAMIC_COMPOSITE, 4));
         add("upgrade_deep_space_drive", Category.SPACECRAFT, ModItems.UPGRADE_DEEP_SPACE_DRIVE, 1, propulsion,
             p(ModItems.IRIDIUM_INGOT, 6), p(ModItems.PHOTONIC_CRYSTAL, 2), p(ModItems.ROCKET_ENGINE, 1), p(ModItems.CIRCUIT_BOARD, 4));
-        add("upgrade_radiation_shielding", Category.SPACECRAFT, ModItems.UPGRADE_RADIATION_SHIELDING, 1, propulsion,
-            p(ModItems.IRIDIUM_INGOT, 3), p(ModItems.TITANIUM_INGOT, 6), p(ModItems.WATER_CANISTER, 2));
+        // (Ship Upgrade: Radiation Shielding was retired with radiation: no recipe; old ones salvage into their parts)
         // suit, habitat specialisations, materials
         add("suit_pressure_layer", Category.EQUIPMENT, ModItems.SUIT_PRESSURE_LAYER, 1, extreme,
             p(ModItems.CERAMIC_COMPOSITE, 6), p(ModItems.TITANIUM_INGOT, 4), p(Items.LEATHER, 2));
@@ -261,8 +259,11 @@ public final class FabricatorRecipes {
             p(ModItems.CERAMIC_COMPOSITE, 2), p(ModItems.SULFUR, 2), p(ModItems.VENUS_BASALT, 2));
         add("habitat_insulation", Category.HABITAT, ModItems.HABITAT_INSULATION, 2, extreme,
             p(Items.GOLD_INGOT, 1), p(Items.WHITE_WOOL, 4), p(ModItems.STRUCTURAL_PANEL, 2));
-        add("habitat_radiation_lining", Category.HABITAT, ModItems.HABITAT_RADIATION_LINING, 2, jovian,
-            p(ModItems.IRIDIUM_INGOT, 1), p(ModItems.WATER_CANISTER, 1), p(ModItems.STRUCTURAL_PANEL, 2));
+        // (Habitat Radiation Lining was retired with radiation: no recipe; old ones salvage into their parts.) The Jovian
+        // research (id research_jovian_radiation, now "Jovian Magnetosphere") unlocks a magnetometer-wound Energy Cell
+        // recipe instead: Jupiter's sulfur and an iridium winding (DECISIONS 111).
+        add("energy_cell_jovian", Category.ELECTRONICS, ModItems.ENERGY_CELL, 2, jovian,
+            p(ModItems.IRIDIUM_INGOT, 1), p(ModItems.SULFUR, 2), p(ModItems.BATTERY, 1));
         add("habitat_pressure_plating", Category.HABITAT, ModItems.HABITAT_PRESSURE_PLATING, 2, pressure,
             p(ModItems.PRESSURE_CERAMIC, 2), p(ModItems.TITANIUM_INGOT, 2));
         // destination machines

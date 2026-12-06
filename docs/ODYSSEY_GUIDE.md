@@ -179,7 +179,7 @@ collect → back to "Odyssey · Bay n" → unload the hold → bay service refue
 
 ## 13. Engine and ship upgrades
 Eight slots, fitted by a captain on the Engineering page (the Odyssey never docks at a Shipyard): Fuel Pod, Efficient
-Engine, Battery Pack, Oxygen Tanks, Thermal / Radiation Shielding, Pressure Hull, Heat Shield, Deep-Space Drive, Ion
+Engine, Battery Pack, Oxygen Tanks, Thermal Shielding, Pressure Hull, Heat Shield, Deep-Space Drive, Ion
 Drive and the Interstellar Drive (other stars; you also need the route). Removing a Battery Pack, Oxygen Tanks or Fuel
 Pod is refused while it would throw away what the bigger tank holds.
 

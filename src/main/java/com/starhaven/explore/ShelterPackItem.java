@@ -24,7 +24,7 @@ import java.util.List;
 
 /**
  * Emergency Shelter Pack: right-click to inflate a small pressurised pod around you (3×3×3 inside) with the oxygen
- * the pack holds (up to 10 minutes for one person) — shelter from vacuum, cold, radiation and dust storms when you are
+ * the pack holds (up to 10 minutes for one person) — shelter from vacuum, cold and dust storms when you are
  * far from a habitat. Sneak-right-click its core to pack it up again (the oxygen left goes with it). It is charged at a
  * Suit Refill Station or in an Oxygen Generator's tank slot; it never refills by itself. Not a home: the air runs out.
  */

@@ -1,8 +1,8 @@
 # Stage 4 — Creative-mode test guide
 
 A route through everything Stage 4 adds, for a tester in a **Creative** world. Creative skips item costs (kits and
-upgrades are in the Starhaven tab, the Fabricator builds for free) and switches off oxygen, cold, heat, pressure and
-radiation — parts marked **(Survival)** switch to Survival to feel them. Research is still needed for blueprints and
+upgrades are in the Starhaven tab, the Fabricator builds for free) and switches off oxygen, cold, heat and
+pressure — parts marked **(Survival)** switch to Survival to feel them. Research is still needed for blueprints and
 routes; the samples are in the creative tab too (or come from each destination's abandoned site).
 
 Vanilla commands used only to save time: `/gamemode`, `/time`, optionally `/give`. None is needed in play.
@@ -39,7 +39,7 @@ Vanilla commands used only to save time: `/gamemode`, `/time`, optionally `/give
    dot: green = a route is open now, orange = something is missing (the right panel says what), cyan = visited.
 2. Fit upgrades at a Shipyard Console and watch the reasons change: **Thermal Shielding** (Mercury, Venus), **Pressure
    Hull** + **Heat Shield** (Venus surface), **Deep-Space Drive** (Jupiter, Saturn; −25 % fuel between planets),
-   **Radiation Shielding** (the Jupiter system), **Fuel Pod** for range. Three slots: choose per journey.
+   **Fuel Pod** for range (Radiation Shielding is retired: radiation was removed). Three slots: choose per journey.
 3. Fuel: Mars orbit → asteroid belt is within a Kestrel's tanks; Jupiter and Saturn are reached by staging through the
    belt or Jupiter orbit. Moons are short hops from their giant's orbit.
 
@@ -54,8 +54,8 @@ from the dimension's origin; the arrival hint names it) and right-click its term
    fitted with **Habitat Pressure Plating** (right-click its hull). Site: a crashed lander.
 3. **Asteroid belt** — floating rocks of carbon, nickel-iron and ice; near-zero gravity. Place an **Asteroid Drill** on
    nickel-iron with power: raw iridium (or iron) every 10–20 s. Site: a prospector's camp.
-4. **Jupiter orbit** — Jupiter enormous below, Io and Europa crossing. (Survival) radiation builds twice as fast on a
-   spacewalk; line station modules with **Habitat Radiation Lining**. Site: a derelict research station.
+4. **Jupiter orbit** — Jupiter enormous below, Io and Europa crossing. No radiation (removed in Stage 7):
+   no shielding or lining needed. Site: a derelict research station.
 5. **Europa** — cream ice plains, red-brown ridges, chaos terrain, Jupiter overhead. Find a crack or an ice cave and go
    down: the ocean lies ~40 blocks under the surface, the sea floor ~30 below that, with glowing vents. Site: a flooded
    lab on the sea floor (next to vents).

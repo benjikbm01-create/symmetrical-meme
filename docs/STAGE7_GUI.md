@@ -164,7 +164,7 @@ done below.
   room list with "you are here", room notes, a legend of icons and words).
 - ✅ **PDA**: seven tabs; the **handbook is searchable** (title and text, live) and **organised in sections** (All,
   Basics, Habitats, Power & resources, Ships & travel, Odyssey, Places, Science) with a match count; scrolling text;
-  the map tab's chart; the status tab's air (time left at the current breathing rate) and radiation gauges; Crew,
+  the map tab's chart; the status tab's air gauge (time left at the current breathing rate; the radiation gauge was removed with radiation); Crew,
   Galaxy and **Settings** buttons.
 - ✅ **Survey beacon** (preview of the lamp and its compass mark, named colour swatches), **module picker** (list +
   floor plan from above with doorways and glass, parts have/need, "Use this module"), **galaxy map standalone**

@@ -260,7 +260,7 @@ final class Stage3Loop {
             check(BuiltInRegistries.BLOCK.getKey(under.getBlock()).getNamespace().equals("starhaven"), "Martian ground");
         });
 
-        t.run("Mars: gravity, unbreathable air, cold nights, radiation", () -> {
+        t.run("Mars: gravity, unbreathable air, cold nights (no radiation since it was removed)", () -> {
             double g = t.pilot.getAttributeValue(Attributes.GRAVITY);
             check(Math.abs(g - 0.08 * 0.38) < 0.002, "0.38 g: " + g);
             check(t.pilot.getAttributeValue(Attributes.SAFE_FALL_DISTANCE) > 7.5, "falls scale with gravity");
@@ -282,7 +282,9 @@ final class Stage3Loop {
             t.note("regions within ~600 blocks: " + seen);
             check(seen.size() >= 3, "several regions within reach");
         });
-        t.await("  ... radiation builds up outside", () -> t.data(t.pilot).radiation() > 0, 200, () -> {});
+        t.await("  ... 5 s outside: no radiation sickness", () -> t.waited >= 100, 200, () ->
+            check(!t.pilot.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS) && !t.pilot.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER),
+                "no radiation sickness on Mars"));
 
         t.run("atmospheric sample and Martian resources near the landing", () -> {
             hold(t.pilot, ModItems.SAMPLE_CANISTER).use(mars(), t.pilot, InteractionHand.MAIN_HAND);

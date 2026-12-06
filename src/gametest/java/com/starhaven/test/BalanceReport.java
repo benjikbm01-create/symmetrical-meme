@@ -73,7 +73,7 @@ public final class BalanceReport implements FabricGameTest {
 
     /** The modules that change whether (or for how much fuel) a journey can be flown. */
     private static final List<Upgrade> ROUTE_MODULES = List.of(Upgrade.INTERSTELLAR_DRIVE, Upgrade.THERMAL_SHIELDING,
-        Upgrade.DEEP_SPACE_DRIVE, Upgrade.RADIATION_SHIELDING, Upgrade.HEAT_SHIELD, Upgrade.PRESSURE_HULL, Upgrade.FUEL_POD,
+        Upgrade.DEEP_SPACE_DRIVE, Upgrade.HEAT_SHIELD, Upgrade.PRESSURE_HULL, Upgrade.FUEL_POD,
         Upgrade.EFFICIENT_ENGINE);
     private static final Map<String, Plan> PLANS = new java.util.HashMap<>();
 

@@ -17,10 +17,25 @@ public class UpgradeItem extends Item {
         super(properties);
     }
 
+    /** A retired upgrade (Radiation Shielding) salvages into its materials when used. */
+    @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+                                                                   net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        Upgrade u = Upgrade.of(stack);
+        if (u == null || !u.retired()) return super.use(level, player, hand);
+        com.starhaven.survival.RadiationRetired.salvageInHand(player, stack);
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         Upgrade u = Upgrade.of(stack);
         if (u == null) return;
+        if (u.retired()) {
+            com.starhaven.survival.RadiationRetired.tooltip(tooltip);
+            return;
+        }
         tooltip.add(u.effect().copy().withStyle(ChatFormatting.AQUA));
         StringBuilder fits = new StringBuilder();
         for (ShipClass c : ShipClass.values()) {

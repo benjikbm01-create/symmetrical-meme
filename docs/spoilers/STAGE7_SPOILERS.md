@@ -49,8 +49,7 @@ Plus the ✅ **Suit Seal Kit** (Fabricator, Equipment: 1 titanium ingot, 1 coppe
 | Verdant | **Harvest**: use on a ripe crop → harvested with the hoe's loot (Fortune works) and replanted with one seed taken out of that harvest (no seed, no replant; unripe: nothing); on soil tills 3×3 (sneak: one) at 1 durability a block | Boots: **garden step** — never trample farmland, berry bushes neither hurt nor slow | — |
 Protection points are added to the enchantments' points before vanilla's cap (`CombatRules`: 20 points = 80 %): a
 titanium set with Feather Falling IV boots reaches exactly the cap (tested). Starhaven hazards keep their counters:
-vacuum (the suit), cold/heat breathing (Thermal Lining), Venus/Europa pressure (Pressure Layer), radiation (Radiation
-Shielding), Infernum radiant heat (Radiant Heat Shield; it is fire damage, so fire protection — enchanted or infernite —
+vacuum (the suit), cold/heat breathing (Thermal Lining), Venus/Europa pressure (Pressure Layer), Infernum radiant heat (Radiant Heat Shield; it is fire damage, so fire protection — enchanted or infernite —
 softens it within the same cap, as Fire Protection always did), Glacius deep cold (Thermal Lining; freeze damage, same).
 
 ### Suit sealing (spacesuit integration, §30)

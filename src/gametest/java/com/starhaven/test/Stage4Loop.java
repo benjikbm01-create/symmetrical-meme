@@ -51,8 +51,8 @@ import static com.starhaven.test.WorldSelfTest.give;
 /**
  * Stage 4 on a real server: one Kestrel flies the grand tour — Earth → Mercury → Venus → the asteroid belt → Jupiter
  * orbit (new station) → Europa → Saturn orbit (new station) → Titan → Enceladus — through the navigation computer's
- * real launch path. At every stop: the ground and biome are the place's own, the hazards act (heat, pressure, the
- * radiation belts), and that place's abandoned site exists with its data terminal. The machines run where they
+ * real launch path. At every stop: the ground and biome are the place's own, the hazards act (heat, pressure; no
+ * radiation since it was removed), and that place's abandoned site exists with its data terminal. The machines run where they
  * belong (asteroid drill, methane harvester), Europa has an ocean under the ice, and Enceladus its geysers.
  *
  * <p>Harness shortcuts, reported in the log: the pilot starts with research, a suit, full tanks and the Kestrel; the
@@ -169,23 +169,23 @@ final class Stage4Loop {
         site(SiteKind.PROSPECTOR, ModItems.MINING_SURVEY_LOG);
         board();
 
-        leg(Planets.JUPITER_ORBIT, true, Upgrade.DEEP_SPACE_DRIVE, Upgrade.RADIATION_SHIELDING, Upgrade.FUEL_POD);
-        t.run("Jupiter orbit: a new station; the radiation belts dose twice as fast as other orbits", () -> {
+        leg(Planets.JUPITER_ORBIT, true, Upgrade.DEEP_SPACE_DRIVE, Upgrade.FUEL_POD);
+        t.run("Jupiter orbit: a new station, reached without radiation shielding (radiation was removed)", () -> {
             check(t.pilot.level().dimension().equals(Planets.JUPITER_ORBIT_KEY), "in Jupiter orbit");
             t.pilot.stopRiding();
             BlockPos out = t.pilot.blockPosition().offset(0, 0, 12);
             t.moveTo(t.pilot, (ServerLevel) t.pilot.level(), out.getX() + 0.5, out.getY() + 3, out.getZ() + 0.5, 0);
-            oxygenBefore = t.pilot.getAttachedOrCreate(ModAttachments.PLAYER).radiation();
+            oxygenBefore = (int) t.pilot.getHealth();
         });
-        t.await("Jupiter orbit: dose rises outside", () -> t.waited >= 100, 120, () -> {
-            int dose = t.pilot.getAttachedOrCreate(ModAttachments.PLAYER).radiation() - oxygenBefore;
-            t.note("radiation dose in 5 s of spacewalk at Jupiter: +" + dose);
-            check(dose >= 8, "the belts: +2 a second: " + dose);
+        t.await("Jupiter orbit: a spacewalk does no harm beyond the vacuum the suit handles", () -> t.waited >= 100, 120, () -> {
+            t.note("health after 5 s of spacewalk at Jupiter: " + t.pilot.getHealth() + " (before " + oxygenBefore + ")");
+            check(t.pilot.getHealth() >= oxygenBefore && !t.pilot.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS)
+                && !t.pilot.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER), "no radiation sickness in the belts");
         });
         site(SiteKind.MAGNETOSPHERE, ModItems.MAGNETOSPHERE_DATA);
         boardFromDock();
 
-        leg(Planets.EUROPA, false, Upgrade.DEEP_SPACE_DRIVE, Upgrade.RADIATION_SHIELDING, Upgrade.FUEL_POD);
+        leg(Planets.EUROPA, false, Upgrade.DEEP_SPACE_DRIVE, Upgrade.FUEL_POD);
         stop(Planets.EUROPA, Set.of(ModBlocks.EUROPA_ICE, ModBlocks.EUROPA_CHAOS_ICE, ModBlocks.EUROPA_FROST));
         t.run("Europa: an ocean under the ice shell, vents on the sea floor", () -> {
             ServerLevel e = (ServerLevel) t.pilot.level();

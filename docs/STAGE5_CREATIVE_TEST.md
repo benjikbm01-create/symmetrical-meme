@@ -1,7 +1,7 @@
 # Stage 5 — Creative-mode test guide
 
 A route through everything Stage 5 (The Frontier Update) adds, for a tester in a **Creative** world. Creative skips
-item costs and switches off oxygen, cold, heat, pressure and radiation; parts marked **(Survival)** need Survival to
+item costs and switches off oxygen, cold, heat and pressure; parts marked **(Survival)** need Survival to
 feel them. Research is still needed for blueprints, routes and capstones; samples are in the Starhaven creative tab.
 
 Vanilla commands used only to save time: `/gamemode`, `/time`, `/weather`, optionally `/give`. None is needed in play.
@@ -56,8 +56,7 @@ Each machine's screen and right-click status line says what it needs when it is 
    per minute appears on your PDA map as an approximate marker.
 
 ## F. Dynamic hazards (Survival)
-1. Jupiter orbit / Europa surface: every 40 min a **radiation storm** (60 s warning, 3 min long); outside shelter the
-   dose climbs four times as fast. Europa's ice and water, lined habitats and ships protect you.
+1. (Removed in Stage 7: the Jovian radiation storms went with radiation, DECISIONS 112.)
 2. Venus: pressure depends on height — safe bare above y 96, with the Pressure Layer down to y 52, below that even the
    layer strains (HUD says which).
 3. Enceladus: stand on a geyser vent and wait — a rumble 3 s before it throws you up and the cold bites.

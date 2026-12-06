@@ -116,7 +116,7 @@ LANG = {
     'fabricator.starhaven.desc.battery_bank_cells': 'A Battery Bank from two Energy Cells.',
     # ---------------------------------------------------------------- ship upgrades: every effect line exists (fixes raw keys)
     'upgrade.starhaven.thermal_shielding.effect': 'Approach Mercury and Venus',
-    'upgrade.starhaven.radiation_shielding.effect': 'Enter Jupiter\'s belts; half crew dose',
+    'upgrade.starhaven.radiation_shielding.effect': 'Retired: no effect (radiation was removed). Take it out and use it to salvage it',
     'upgrade.starhaven.pressure_hull.effect': 'Land on Venus',
     'upgrade.starhaven.deep_space_drive.effect': 'Jupiter, Saturn; −25% fuel & time between planets',
     'upgrade.starhaven.ion_drive.effect': 'Every journey takes 45% less time',
@@ -287,11 +287,7 @@ LANG = {
     'pda.starhaven.tab.database': 'Scans',
     'pda.starhaven.tab.blueprints': 'Recipes',
     # ---------------------------------------------------------------- dynamic hazards
-    'message.starhaven.jovian_storm_warning': 'Radiation storm in 60 s: Jupiter\'s magnetosphere is flaring. Get inside a habitat with Radiation Lining, a ship, or under Europa\'s ice.',
-    'message.starhaven.jovian_storm_start': 'Radiation storm: outside, your dose builds four times as fast for about 3 minutes.',
-    'message.starhaven.jovian_storm_end': 'The radiation storm is over.',
-    'hint.starhaven.jovian_storm.title': 'Radiation storms',
-    'hint.starhaven.jovian_storm.text': 'Every 40 minutes Jupiter\'s magnetosphere flares for 3 minutes, with a 60 s warning. Shelter: a habitat with Radiation Lining, a sealed ship or vehicle, Europa\'s ocean or ice caves. The suit\'s Radiation Shielding module helps but does not cancel it.',
+    # (the Jovian radiation storms were removed with radiation, DECISIONS 112: no messages, no hint)
     'message.starhaven.venus_pressure_depth': 'Crushing pressure: without the Pressure Layer only the high tessera (above y %s) is survivable.',
     'message.starhaven.venus_pressure_deep': 'Even the Pressure Layer is strained this deep: climb above y %s.',
     'message.starhaven.geyser_warning': 'The ice trembles under you: the geyser is about to erupt — step aside!',

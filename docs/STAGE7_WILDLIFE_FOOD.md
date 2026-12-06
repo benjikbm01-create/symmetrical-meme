@@ -163,12 +163,12 @@ Awkward Potion + ingredient; redstone lengthens; gunpowder (from sulfur, 7C) spl
 | Tidecurrent | Shimmer Scale (Sunskippers, Reefdarts, Frostglints) | Dolphin's Grace | 1:30 / 4:00 |
 | Delving | Delver Claw (Ash Delvers) | Haste I (glowstone: Haste II 1:30) | 3:00 / 8:00 |
 | Quillguard | Predator Fang (Thornmaws, Ribbonjaws, the hunters) | melee attackers are pricked (2 damage) | 1:30 / 4:00 |
-| Radiation Ward | Vitalis Root (Aurora crop) | radiation dose builds half as fast | 3:00 / 8:00 |
+| ~~Radiation Ward~~ (retired, DECISIONS 111) | — (was Vitalis Root) | none: ids kept, carried potions turn back into Awkward Potion + Vitalis Root | — |
 | Hushed Step | Shadebloom (Noctis flower) | wildlife does not notice you | 2:00 / 5:00 |
 | Fire Resistance (vanilla) | Ember Gland | an alien route to the vanilla potion | 3:00 / 8:00 |
 
 Three new effects (`radiation_ward`, `hushed`, `quillguard`); 13 potion ids, 14 brewing steps. **No oxygen,
-water-breathing or suit-module potion**: Radiation Ward only slows the dose (shielding and lined habitats do the real
+water-breathing or suit-module potion**: (Radiation Ward only slowed the dose, and was retired with radiation; shielding and lined habitats did the real
 work); Fire Resistance never touches the suit's heater oxygen use.
 
 ## 7. Discovery Log ✅

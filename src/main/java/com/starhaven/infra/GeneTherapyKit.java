@@ -27,8 +27,8 @@ import java.util.List;
 
 /**
  * Gene-Therapy Kit (Stage 6I, unlocked by the Bio-Genome Archive): a medical injector made from the archive's living
- * compounds. Heals 8 hearts, Regeneration II for 20 s and Resistance for 60 s, clears every harmful effect, and repairs
- * radiation damage (the accumulated orbital dose falls to zero). Single use.
+ * compounds. Heals 8 hearts, Regeneration II for 20 s and Resistance for 60 s, and clears every harmful effect. Single
+ * use. (It also zeroed the radiation dose until radiation was removed, DECISIONS 110; its other effects are unchanged.)
  */
 public class GeneTherapyKit extends HintItem {
 
@@ -56,8 +56,6 @@ public class GeneTherapyKit extends HintItem {
         user.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 1));
         user.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1200, 0));
         if (user instanceof ServerPlayer sp) {
-            PlayerData data = sp.getAttachedOrCreate(ModAttachments.PLAYER);
-            if (data.radiation() > 0) sp.setAttached(ModAttachments.PLAYER, data.withRadiation(0));
             sp.displayClientMessage(Component.translatable("infra.starhaven.gene_therapy_used").withStyle(ChatFormatting.LIGHT_PURPLE), true);
             Milestones.award(sp, "gene_therapy");
         }

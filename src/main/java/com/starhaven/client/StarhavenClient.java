@@ -150,7 +150,6 @@ public final class StarhavenClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Environment.TYPE, (p, ctx) -> {
             ClientState.air = Breathing.Air.values()[Math.max(0, Math.min(Breathing.Air.values().length - 1, p.air()))];
             ClientState.envFlags = p.flags();
-            ClientState.radiation = p.radiation();
             ClientState.supply = p.supply();
             ClientState.supplyCapacity = p.supplyCapacity();
             ClientState.habitatStatus = p.habitat();

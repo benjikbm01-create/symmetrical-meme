@@ -338,37 +338,31 @@ public class HabitatGameTests implements FabricGameTest {
     }
 
     @GameTest(template = FIELD, timeoutTicks = 200, skyAccess = true)
-    public void eventsWarnFirstAndShelterWorks(GameTestHelper h) {
+    public void eventsWarnFirstAndFlaresHarmNobody(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         ServerPlayer p = survivalPlayer(h);
         AtmosphereControllerBlockEntity c = buildRoom(h);
         try {
             c.check(level);
             HabitatModule room = c.room(level);
-            check(EnvironmentEvents.flareDose(p, Breathing.Air.VACUUM) == 0, "no flares on Earth");
+            check(!EnvironmentEvents.flares(level), "no flares on Earth");
+            float health = p.getHealth();
             inEventWorld(level, () -> {
                 EnvironmentState state = EnvironmentEvents.state(level);
                 check(EnvironmentEvents.start(level, EnvironmentEvents.Kind.SOLAR_FLARE), "a flare can start here");
                 check(state.phase() == EnvironmentEvents.Phase.WARNING && state.left() == EnvironmentEvents.FLARE_WARNING_S,
                     "a flare begins with a " + EnvironmentEvents.FLARE_WARNING_S + " s warning");
-                check(EnvironmentEvents.solarFactor(level) == 1 && EnvironmentEvents.flareDose(p, Breathing.Air.VACUUM) == 0,
-                    "nothing happens during the warning");
+                check(EnvironmentEvents.solarFactor(level) == 1, "nothing happens during the warning");
                 for (int i = 0; i < EnvironmentEvents.FLARE_WARNING_S; i++) EnvironmentEvents.step(level, true);
                 check(state.phase() == EnvironmentEvents.Phase.ACTIVE, "then it arrives: " + state.phase());
                 check(EnvironmentEvents.solarFactor(level) == 0, "solar panels trip off");
-                // out in the open: the full dose; under a roof of 3 blocks or in a lined habitat: none
+                // radiation removed (DECISIONS 113): out in the open under the flare, nothing happens to a person
                 p.teleportTo(h.absolutePos(new BlockPos(12, 1, 12)).getX() + 0.5, h.absolutePos(new BlockPos(12, 1, 12)).getY(),
                     h.absolutePos(new BlockPos(12, 1, 12)).getZ() + 0.5);
-                check(EnvironmentEvents.flareDose(p, Breathing.Air.VACUUM) == 4, "exposed: 4 a second");
-                check(EnvironmentEvents.flareDose(p, Breathing.Air.VEHICLE) == 0, "a vehicle shelters");
-                for (int y = 4; y <= 6; y++) h.setBlock(new BlockPos(12, y, 12), Blocks.STONE);
-                check(EnvironmentEvents.flareDose(p, Breathing.Air.VACUUM) == 0, "three solid blocks overhead shelter");
-                BlockPos inside = h.absolutePos(new BlockPos(5, 2, 5));
-                p.teleportTo(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
-                check(EnvironmentEvents.flareDose(p, Breathing.Air.HABITAT) == 1, "an unlined habitat cuts the dose to 1");
-                HabitatManager.get(level).fit(room, HabitatModule.Plating.RADIATION);
-                check(EnvironmentEvents.flareDose(p, Breathing.Air.HABITAT) == 0, "a lined habitat shelters fully");
+                check(EnvironmentEvents.exposedToSky(p), "the player stands under the open sky");
                 for (int i = 0; i < EnvironmentEvents.FLARE_ACTIVE_S; i++) EnvironmentEvents.step(level, true);
+                check(p.getHealth() == health && p.getActiveEffects().isEmpty() && !p.getAttachedOrCreate(com.starhaven.registry.ModAttachments.PLAYER)
+                    .hasSeenHint("radiation"), "a whole flare in the open: no harm, no effect (" + p.getHealth() + ", " + p.getActiveEffects() + ")");
                 check(state.phase() == EnvironmentEvents.Phase.NONE && EnvironmentEvents.solarFactor(level) == 1, "the flare passes");
                 check(state.untilNext() >= EnvironmentEvents.GAP_MIN_S, "the next one is at least 45 min of presence away");
             });

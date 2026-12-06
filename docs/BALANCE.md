@@ -118,12 +118,12 @@ path to the Moon, Mars or the first base costs more than a Skylark.
 | Vacuum without the full suit | 3 / s | message at once; the suit |
 | Out of oxygen | 2 / s | warnings at 60 s and 20 s of air; candle, tanks, any craft |
 | Venus pressure / acid | 2 / 1 per s | Pressure Layer module |
-| Radiation | sickness at 300 dose (orbit +1/s, Jovian +2/s, Mars ½/s) | PDA dose, Radiation Shielding ×¼, fades 3/s under shelter |
+| Radiation | removed in Stage 7 (DECISIONS 110); it was sickness at 300 dose (orbit +1/s, Jovian +2/s, Mars ½/s) | — |
 | Tempest lightning | 6 (3 hearts) | 45 s storm warning, 2.5 s of static before a strike; any roof, a vehicle or a lightning rod |
 | Infernum radiant heat | 2 / s within 4 blocks of lava or a fissure | hint + message; the Radiant Heat Shield (made from Halcyon rhenium before you go) |
 | Glacius deep cold | freezing, then 1 per period | message; Thermal Lining, light, a habitat |
 | Umbra tidal zone | 2 every 2 s after 3 s | warning band at 260, zone at 320 |
-| Deep-space arcs / reactor leaks / breaches | 3 / dose 4 (1 shielded) / pull | 30-tick sparks; warning radius 11; hold on, seal with a panel |
+| Deep-space arcs / breaches (the cracked core is harmless) | 3 / pull | 30-tick sparks; warning radius 11; hold on, seal with a panel |
 Every lethal hazard announces itself and has a counter the player can build before meeting it. ✅
 
 ## 9. Outliers and changes

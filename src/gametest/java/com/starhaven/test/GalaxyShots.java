@@ -150,7 +150,7 @@ public final class GalaxyShots implements ClientModInitializer {
         list.removeIf(id -> id.startsWith("research_route_") || id.equals(InterstellarNavArray.ROUTE)
             || Planets.aroundStar(Planets.HALCYON_STAR).stream().anyMatch(pl -> id.equals("visited_" + pl.id())));
         p.setAttached(ModAttachments.PLAYER, new com.starhaven.survival.PlayerData(data.suitOxygen(), list, data.hints(), data.welcomed(),
-            data.radiation(), data.dataVersion()));
+            data.dataVersion()));
     }
 
     private static boolean playing() {

@@ -51,7 +51,7 @@ import java.util.UUID;
  * connection — no real client; their movement is simulated by ticking them as a client's movement packets would). The
  * harness places each great site's real plan (the same code the world generator uses) at a far spot of its own world.
  *
- * <p>Per guardian: the bots wear spacesuits (life support and radiation shielding), carry a diamond sword (Sharpness
+ * <p>Per guardian: the bots wear spacesuits (life support), carry a diamond sword (Sharpness
  * III), a shield and a bow. They read the guardian's announced attack exactly as a player reads the wind-up on screen:
  * step out of a marked area, jump a ring, raise the shield against a blockable blow or projectile, get out of reach of
  * a blast, and attack when it lies open. Every guardian is first fought by bots that do not dodge (a lost fight: its
@@ -202,7 +202,6 @@ public final class EncounterCheck implements ModInitializer {
         p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
         Suits.install(p, Suits.LIFE_SUPPORT);
-        Suits.install(p, Suits.RADIATION_SHIELDING);
         ItemStack tank = new ItemStack(ModItems.OXYGEN_TANK);
         if (Oxygen.capacity(tank) > 0) Oxygen.setStored(tank, Oxygen.capacity(tank));
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);

@@ -735,3 +735,52 @@ forces the *Reimagined* sun/moon style there (Unbound's styles discard the moon 
 nebulae stay "custom sky". Accepted limit: the pack still fades whatever is well below the horizon (about a tenth of
 its brightness at −30°), so on a journey the place left fades as it sinks behind and below the ship; without shaders
 and with Starhaven Shaders it stays fully visible.
+
+## 110. Radiation is removed from Starhaven (player request, 2026-12-06)
+A player asked: "remove radiation please its annoying". Radiation was a dose (0 – about 300+) that rose during
+spacewalks in orbit, on Mars' surface, at Mercury, in the Jupiter system (also inside unlined habitats), near the cracked
+reactor at Threshold Station, at Erebus and outdoors in a solar flare, faster in Jovian storms; at 300 it caused
+Weakness and Hunger until it faded (3 a second once out of exposure). It added a gauge and a HUD line to watch and three
+pieces of gear to buy, but no decision: the answer was always "fit the shielding", and it duplicated oxygen as the
+"get back inside" clock. So it goes entirely: no dose, no sickness, no HUD/PDA gauge, no radiation hazard on any place
+(`Planet.Hazard.RADIATION` removed — it was never saved), no shielding requirement on any route (the Jupiter system
+needed Ship Upgrade: Radiation Shielding). `PlayerData` no longer has the `radiation` field: older saves' key is
+ignored on load and dropped on the next save. The player store goes to data version 8 (`DataVersions.NO_RADIATION`)
+with a one-time migration (DECISIONS 111). Oxygen, cold, heat, pressure, toxic air and gravity stay as they were.
+Rejected: a game rule or difficulty toggle (two ways to play to test and document for a mechanic nobody wanted), and
+keeping the dose but making it slower (still a gauge to watch, still gear to buy).
+
+## 111. Radiation gear is retired like the Recovery Beacon; what players own is refunded
+Following DECISIONS 49, every id stays registered (`suit_radiation_shielding`, `upgrade_radiation_shielding`,
+`habitat_radiation_lining`, the `radiation_ward` effect, the `radiation_ward` / `long_radiation_ward` potions, the
+`research_jovian_radiation` research and the `RADIATION` habitat plating / ship upgrade constants, which are saved by
+ordinal or name). Nothing makes them any more (no Fabricator recipe, no salvage-archive recipe at Threshold Station,
+no brewing mix), they are hidden from the creative tab, their tooltip says they are no longer needed, and using one
+salvages it into what it cost: suit module → 4 titanium, 2 gold, 1 circuit board; ship upgrade → 3 iridium,
+6 titanium, 2 water canisters; lining (made two at a time) → 1 structural panel each, 1 iridium + 1 water canister per
+pair (rounded up). A suit module still installed in a suit is taken out and refunded the first time the suit is worn
+(and in the migration), freeing the slot. Radiation Ward potions in a player's inventory become Awkward Potions of the
+same bottle plus the Vitalis Root they were brewed with; tipped arrows become plain arrows; the inert effect is
+cleared. An upgrade still installed in a ship does nothing (it fits no ship class any more) and the Shipyard Console
+takes it out as before; lining already fitted to a habitat module stays fitted and does nothing. Research keeps its
+id: the Jovian research is shown as "Jovian Magnetosphere" and now unlocks a Jovian Energy Cell recipe (two energy
+cells from iridium, sulfur and a battery) so the magnetometer sample still has a use; Earth observation (which
+unlocked the suit module) is knowledge only, like other observations. No 7D equipment ability or 7E reward depended on
+radiation, so nothing needed replacing there.
+
+## 112. The Jovian radiation storms are removed
+Their only effect was a faster dose in the Jupiter system. No messages, no hint, no HUD notice; the game rule
+`starhavenEnvironmentalEvents` keeps its other meanings (DECISIONS 86, 113).
+
+## 113. Solar flares stay, as a power event only (amends DECISIONS 86)
+Flares had two effects: a dose outdoors (4 a second; 1 with shielding or in an unlined habitat) and solar panels
+tripping off for 90 s. The second is a real preparation decision (batteries, a generator), so flares stay with exactly
+their old schedule, warning, HUD banner, sound, advancement and game rule, but harm nobody. Their texts now say so, and
+the Atmosphere Controller's room screen shows one "solar panels trip off, keep batteries charged" line instead of the
+lining lines. Meteor showers and Mars dust storms are unchanged.
+
+## 114. Threshold Station's cracked reactor core is harmless decoration
+`leaking_reactor_core` (id kept, shown as "Cracked Reactor Core") stays in the generated station (structure layout
+unchanged, so old worlds and new ones match) and keeps a faint glow and hum, but does nothing. The station keeps its
+other two hazards (the hull breach and the arcing conduits). Rejected: swapping it for another hazard block (it would
+change already-generated sites and add a third copy of a hazard the station already has).
