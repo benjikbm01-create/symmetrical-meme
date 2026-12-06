@@ -49,7 +49,7 @@ final class MigrationCheck {
     }
 
     void plan() {
-        t.run("!the world records its releases: the old ones kept, 0.6.0 added, data version " + DataVersions.CURRENT, () -> {
+        t.run("!the world records its releases: the old ones kept, this release added, data version " + DataVersions.CURRENT, () -> {
             WorldInfo info = WorldInfo.get(t.server);
             ListTag history;
             try {
@@ -63,7 +63,9 @@ final class MigrationCheck {
             for (int i = 0; i < history.size(); i++) h.add(history.getString(i));
             t.note("history: " + h);
             check(info.dataVersion() == DataVersions.CURRENT, "data version " + info.dataVersion());
-            check(h.size() >= 2 && h.get(h.size() - 1).startsWith("0.6.0"), "0.6.0 appended");
+            String release = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Starhaven.MOD_ID).orElseThrow()
+                .getMetadata().getVersion().getFriendlyString();
+            check(h.size() >= 2 && h.get(h.size() - 1).startsWith(release), release + " appended");
             check(h.stream().anyMatch(s -> s.startsWith("0.5.")), "an older 0.5 release is in the history");
         });
         t.run("the old saved data loaded: vessels, their interiors, docks and stations", () -> {
@@ -89,6 +91,30 @@ final class MigrationCheck {
             // the exact count before the update is compared offline (tools/check/world_summary.py on the pristine copy)
             check(!known.isEmpty(), "research kept: " + known.size());
             check(items > 0, "inventory kept");
+        });
+        // Radiation removed (DECISIONS 110-111, data version 8): whatever radiation gear the old pilot carried converts once,
+        // on the first second online. Holds for any old world; the counts are in the [migrate] line and the note.
+        t.await("radiation gear an older world kept is converted once (data version " + DataVersions.CURRENT + ")", () -> t.waited >= 40, 60, () -> {
+            var data = pilot.getAttachedOrCreate(com.starhaven.registry.ModAttachments.PLAYER);
+            check(data.dataVersion() == DataVersions.CURRENT, "player data version " + data.dataVersion());
+            var inv = pilot.getInventory();
+            List<net.minecraft.world.item.ItemStack> all = new ArrayList<>(inv.items);
+            all.addAll(inv.armor);
+            all.addAll(inv.offhand);
+            int retired = 0;
+            for (var s : all) {
+                check(!com.starhaven.survival.Suits.modules(s).contains(com.starhaven.survival.Suits.RETIRED_RADIATION_SHIELDING),
+                    "no Radiation Shielding module left in " + s.getHoverName().getString());
+                var pot = s.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                check(pot == null || pot.potion().isEmpty() || !pot.potion().get().unwrapKey().orElseThrow().location().getPath().contains("radiation"),
+                    "no Radiation Ward left: " + s.getHoverName().getString());
+                if (com.starhaven.survival.RadiationRetired.retired(s.getItem())) retired += s.getCount();
+            }
+            check(com.starhaven.wildlife.WildEffects.RADIATION_WARD == null || !pilot.hasEffect(com.starhaven.wildlife.WildEffects.RADIATION_WARD),
+                "Radiation Ward effect cleared");
+            StringBuilder bag = new StringBuilder();
+            for (var s : inv.items) if (!s.isEmpty()) bag.append(s.getCount()).append(' ').append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()).append(", ");
+            t.note("after the migration: " + retired + " retired item(s) left to salvage; bag: " + bag);
         });
         t.run("every Stage 6 dimension exists and generates on first use (no world reset)", () -> {
             int n = 0;

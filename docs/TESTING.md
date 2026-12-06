@@ -32,7 +32,23 @@ All on the merged tree `claude/bold-maxwell-qebtye` (JAR `release/starhaven-0.7.
     pressed; the check now waits for lift-off. (Phases 4–6 had failed only in cascade.)
   - **Harness setup mistake (not a game fault):** a fresh `build/selftest8` without `odyssey.build_seconds=30` waited the
     real 20-minute build and its players ran out of air.
-- **Not run here:** migration on world copies, production dedicated server, real client, `prodClientCompat`.
+- **`runDeepSpaceCheck`** (fresh world, port 25800): **56 PASS, 0 FAIL**, every site generated and matched with its plan,
+  187.8 s (the leaking core is now the harmless Cracked Reactor Core; the station layout is unchanged).
+- **Migration on copies of real Stage 5 (0.5.0, data 4) worlds** (`runSelftestMigr -PmigrPhase=migr6`, dev dedicated
+  server, `build/selftest-migr`; `MigrationCheck` now expects the running release, not 0.6.0, and has a radiation step):
+  - **A: end of phases 1–6**, with old radiation gear *written into the pilot's save offline first* (nbtlib: Radiation
+    Shielding module in the chestplate's `starhaven:suit_modules`, a ship upgrade, 2 linings, a Radiation Ward potion,
+    4 tipped arrows, a saved dose of 250 and an active Radiation Ward effect — the copy never had any, so this part is
+    synthetic). **8/8 PASS**. Log: `[migrate] player starhaven-pilot v4 -> v8: radiation removed: dose cleared, 1 suit
+    module(s) refunded, 5 Radiation Ward potion(s) converted, Radiation Ward effect cleared, 3 retired item(s) left to
+    salvage`; the bag afterwards holds the module's titanium, gold and circuit board, an Awkward Potion, 4 plain arrows,
+    and the upgrade and linings to salvage by hand. **Second start of the same world: 8/8, no `[migrate]` line** (once only).
+  - **B: the grand-tour world** (Wayfarer "Long Reach", Halcyon Gate): **8/8 PASS**, one `[migrate]` line (nothing to
+    convert). `world_summary.py` before/after: history + data version, the 3 routes the check teaches, and 40 E / 2 O₂ of
+    life support while the pilot was aboard; vessel, docks, stations, habitats and 15 inventory stacks unchanged.
+  - Not tested: a 0.6.0 world (no copy here; 0.6.0 → 0.7.0 changes only spacecraft data, covered by the 7K migration
+    GameTests).
+- **Not run here:** production dedicated server, real client, `prodClientCompat`.
 
 ## Stage 7J bug list (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, shared with other workstreams' builds; no GPU)
 Eight reported bugs. Decisions: `DECISIONS.md` 100–102. No release JAR built here (the lead rebuilds it).
