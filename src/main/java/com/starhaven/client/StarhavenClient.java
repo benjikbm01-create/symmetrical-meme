@@ -38,10 +38,15 @@ public final class StarhavenClient implements ClientModInitializer {
     private static boolean jumpWasDown;
     /** R: rotate the Habitat Builder's module / choose which port connects. Shown in the builder HUD. */
     public static final KeyMapping ROTATE = new KeyMapping("key.starhaven.rotate_module", org.lwjgl.glfw.GLFW.GLFW_KEY_R, "key.categories.starhaven");
-    /** Stage 5 local flight: take off from the ground (G) and land / auto-land on a nearby pad (L). */
     private static boolean elevatorJump, elevatorSneak;
+    /**
+     * The ship key (Stage 7K; Stage 5's local-flight "take off", same id so a player's binding is kept): G starts ground
+     * maneuvering when landed, sets the ship down while maneuvering, and aborts a launch countdown. The Stage 5 "land"
+     * key is gone with manual flight.
+     */
     public static final KeyMapping TAKEOFF = new KeyMapping("key.starhaven.takeoff", org.lwjgl.glfw.GLFW.GLFW_KEY_G, "key.categories.starhaven");
-    public static final KeyMapping LAND = new KeyMapping("key.starhaven.land", org.lwjgl.glfw.GLFW.GLFW_KEY_L, "key.categories.starhaven");
+    /** Last maneuvering keys sent, and when (resent every few ticks while held). */
+    private static int lastManeuver = 0, maneuverSentAt;
 
     @Override
     public void onInitializeClient() {
@@ -101,13 +106,12 @@ public final class StarhavenClient implements ClientModInitializer {
             net.minecraft.client.renderer.entity.NoopRenderer::new);
         KeyBindingHelper.registerKeyBinding(ROTATE);
         KeyBindingHelper.registerKeyBinding(TAKEOFF);
-        KeyBindingHelper.registerKeyBinding(LAND);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            boolean takeoff = TAKEOFF.consumeClick(), land = LAND.consumeClick();
-            if ((takeoff || land) && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
-                ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), takeoff ? "takeoff" : "land"));
-                if (!takeoff) ship.landingRequested();
+            boolean shipKey = TAKEOFF.consumeClick();
+            if (shipKey && mc.player != null && mc.player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) {
+                ClientPlayNetworking.send(new ModNetwork.ShipCommand(ship.getId(), "maneuver"));
             }
+            maneuverKeys(mc);
             // Elevator Pads: a fresh jump or sneak while standing on one asks the server for a ride
             boolean jump = mc.options.keyJump.isDown(), sneak = mc.options.keyShift.isDown();
             if (mc.player != null && mc.screen == null && !mc.player.isPassenger() && mc.level != null
@@ -196,6 +200,31 @@ public final class StarhavenClient implements ClientModInitializer {
                 ClientState.transitStart = mc.level.getGameTime();
             }
         });
+    }
+
+    /**
+     * Stage 7K ground maneuvering: while the pilot's ship is in maneuvering mode, the held movement keys go to the server
+     * (W/S forward and back, A/D turn, A/D with Sprint held slide sideways). The server moves the ship.
+     */
+    private static void maneuverKeys(Minecraft mc) {
+        if (mc.player == null || !(mc.player.getVehicle() instanceof SkylarkEntity ship) || ship.getFirstPassenger() != mc.player
+            || ship.state() != SkylarkEntity.State.MANEUVER) {
+            lastManeuver = 0;
+            return;
+        }
+        boolean free = mc.screen == null;
+        int f = !free ? 0 : (mc.options.keyUp.isDown() ? 1 : 0) - (mc.options.keyDown.isDown() ? 1 : 0);
+        int side = !free ? 0 : (mc.options.keyLeft.isDown() ? 1 : 0) - (mc.options.keyRight.isDown() ? 1 : 0);
+        boolean slide = free && mc.options.keySprint.isDown();
+        int strafe = slide ? side : 0, turn = slide ? 0 : side;
+        int packed = (f + 1) * 9 + (strafe + 1) * 3 + (turn + 1) + 1;
+        int now = mc.player.tickCount;
+        boolean held = f != 0 || strafe != 0 || turn != 0;
+        if (packed != lastManeuver || (held && now - maneuverSentAt >= 3)) {
+            ClientPlayNetworking.send(new ModNetwork.ShipManeuver(ship.getId(), (byte) f, (byte) strafe, (byte) turn));
+            lastManeuver = packed;
+            maneuverSentAt = now;
+        }
     }
 
     private static void openPanel(Minecraft mc, ModNetwork.PanelData p) {

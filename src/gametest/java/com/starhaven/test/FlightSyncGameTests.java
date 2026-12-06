@@ -14,7 +14,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Hotfix 0.5.1: the client/server hand-over of local flight and the cockpit's ship id. The network side (latency,
+ * Hotfix 0.5.1: the cockpit's ship id and the trackers' position base (since Stage 7K the server moves the ship in
+ * every state, ground maneuvering included). The network side (latency,
  * packets) is covered for real by the landing repro on a dedicated server ({@code tools/check/run_landrepro.sh}).
  */
 public class FlightSyncGameTests implements FabricGameTest {
@@ -63,8 +64,8 @@ public class FlightSyncGameTests implements FabricGameTest {
     }
 
     /**
-     * Landing with L hands the ship from the pilot's client to the server: the ship's tracker must send its absolute
-     * position on its next update (resets every client's position base), once.
+     * Stage 7K: there is no client control any more. Entering and leaving ground maneuvering still asks the tracker for
+     * the absolute position once (every client's base agrees with the server), and nothing is ever handed to a client.
      */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void landingHandOverResyncsTrackers(GameTestHelper h) {
@@ -78,14 +79,15 @@ public class FlightSyncGameTests implements FabricGameTest {
         ship.setFuel(500);
         pilot.startRiding(ship, true);
         check(ship.hasPassenger(pilot), "pilot seated");
-        ship.command(pilot, "takeoff");
-        check(ship.state() == SkylarkEntity.State.FLYING, "take-off: " + ship.state());
-        check(resyncPending(ship), "take-off asks the tracker for an absolute position");
+        ship.command(pilot, "maneuver");
+        check(ship.state() == SkylarkEntity.State.MANEUVER, "maneuvering: " + ship.state());
+        check(resyncPending(ship), "lifting into the hover asks the tracker for an absolute position");
+        check(ship.getControllingPassenger() == null, "the server moves the ship");
         h.runAfterDelay(2, () -> {
             check(!resyncPending(ship), "sent on the next tracker update");
-            ship.command(pilot, "land");
-            check(ship.state() == SkylarkEntity.State.DESCENDING, "land: " + ship.state());
-            check(resyncPending(ship), "landing asks the tracker for an absolute position");
+            ship.command(pilot, "maneuver");
+            check(ship.state() == SkylarkEntity.State.DESCENDING, "setting down: " + ship.state());
+            check(resyncPending(ship), "leaving the hover asks the tracker for an absolute position");
             check(ship.getControllingPassenger() == null, "the server steers the descent");
         });
         h.runAfterDelay(4, () -> check(!resyncPending(ship), "sent on the next tracker update"));

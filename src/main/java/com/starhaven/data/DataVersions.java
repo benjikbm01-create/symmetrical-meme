@@ -10,6 +10,8 @@ import com.starhaven.Starhaven;
  * <ul>
  *   <li>0 — anything written before Stage 4 (no version field). Oxygen was counted in ticks of breathing.</li>
  *   <li>4 — Stage 4: finite oxygen in O₂ units (1 unit = 1 s of breathing); reservoirs on ships and vehicles.</li>
+ *   <li>7 — Stage 7K: manual local spacecraft flight retired. A shuttle saved flying or hovering is set down safely on
+ *       load (its saved state is converted once; ground maneuvering, pad trips and orbital repositioning replace it).</li>
  * </ul>
  */
 public final class DataVersions {
@@ -18,8 +20,10 @@ public final class DataVersions {
     public static final int LEGACY = 0;
     /** Stage 4: finite oxygen. */
     public static final int FINITE_OXYGEN = 4;
+    /** Stage 7K: no manual local flight (a ship saved airborne in local flight is set down once, on load). */
+    public static final int NO_LOCAL_FLIGHT = 7;
     /** The version this build writes. */
-    public static final int CURRENT = FINITE_OXYGEN;
+    public static final int CURRENT = NO_LOCAL_FLIGHT;
 
     /** The NBT key used by every store for its version. */
     public static final String KEY = "StarhavenDataVersion";

@@ -56,7 +56,7 @@ Nothing marked 🛠 below is in the game. Real test results and what was *not* t
   problems show in tooltips, Jupiter/Saturn explain "gas giant: land on its moons", empty orbits say how to found a
   station (and that a Wayfarer cannot). Screenshots `s5_nav_*`.
 - Docking ports: a ship landed beside the pad is named with its distance, and **Bring it onto the pad** hops it on (5
-  fuel); local flight (G, then L near a pad) does the same by hand.
+  fuel); ground maneuvering (G, Stage 7K) does the same by hand.
 - Selkie: ±12° steering deadzone with a smooth gradient to full turn rate at 75°; pitch deadzone ±8°; holds depth with
   power (piloted or parked), floats up slowly with an empty battery. GameTests cover both.
 - Screen audit: `tools/check/check_lang.py` checks every literal and enum-built translation key (0 missing); lists
@@ -104,6 +104,6 @@ needs its own terrain, hazard, resource, site, sky and a reason to go there.
 
 ## Needs a person playing (Stage 5)
 - Journey lengths at 100 % (`travel.time_percent`): do 3 min to Mars and 20 min to Halcyon feel right?
-- Local flight feel (mouse steering with the deadzone, speed, fuel burn) and auto-landing on pads.
+- Stage 7K: ground maneuvering feel (speed 2.2 m/s, turn rate, hover height), countdown length (5 s) and launch camera shake.
 - Capstone lengths (10 + 20 minutes of steady power) and the fuel for the Halcyon round trip.
 - Every Stage 5 screen at GUI scales 1–4 with full inventories.

@@ -22,8 +22,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 /**
  * Stage 7C: a small derelict satellite drifting in a staging orbit — a few blocks of hull, a broken solar wing, a dim
  * beacon light and one barrel of salvage (a loot table per orbit). Rare (about one per 48 chunks), never within reach of
- * the station slots, at station height ± 50 so a spacewalker or a shuttle in local flight can reach it. Orbits stay
- * ore-free: this is salvage, not a vein. Only in newly generated chunks.
+ * the station slots, at station height ± 50 so a spacewalker can reach it. Stage 7K: once sighted it is a destination
+ * in that orbit (ship.Derelicts: a short timed hop parks the ship beside it). Orbits stay ore-free: this is salvage, not
+ * a vein. Only in newly generated chunks.
  */
 public final class OrbitalWreck extends Feature<OrbitalWreck.Config> {
 

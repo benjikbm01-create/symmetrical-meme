@@ -21,6 +21,11 @@ public abstract class PanelScreen extends Screen implements PanelView {
 
     protected final String kind;
     protected CompoundTag data;
+
+    /** The panel data the server sent (tests open sub-pages from it). */
+    public CompoundTag panelData() {
+        return data;
+    }
     protected int left, top;
     protected final int w, h;
 

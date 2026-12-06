@@ -117,6 +117,22 @@ loom {
             runDir 'build/selftest8'
             source sourceSets.gametest
         }
+        // Stage 7K: landing-pad trips and orbital repositioning on a fresh world (build/selftestflight, port 25761), then
+        // the same world after a restart in the middle of a crossing
+        selftestFlight {
+            server()
+            name 'SelfTest flight (Stage 7K pad trips and repositioning, fresh world)'
+            vmArg '-Dstarhaven.selftest=flight'
+            runDir 'build/selftestflight'
+            source sourceSets.gametest
+        }
+        selftestFlightB {
+            server()
+            name 'SelfTest flight b (Stage 7K after a restart mid-crossing)'
+            vmArg '-Dstarhaven.selftest=flightb'
+            runDir 'build/selftestflight'
+            source sourceSets.gametest
+        }
         // Stage 5D: generate the Halcyon worlds for real on a dedicated server and count what came out (fresh world)
         halcyonCheck {
             server()
@@ -494,6 +510,18 @@ loom {
             vmArg '-Xmx1400m'
             programArgs '--quickPlaySingleplayer', 'equipment', '--width', '1280', '--height', '720'
             runDir 'build/equipmentshots'
+            source sourceSets.gametest
+        }
+        // Stage 7K: launch countdown, lift-off, landing, ground maneuvering and the Navigation Surface tab in a real
+        // client (own run dir build/flightshots with a "flight-shots" marker and any Overworld save as saves/flight;
+        // the plan builds its own field at 7400, 7400; see FlightShots). Run under xvfb-run -a -s "-screen 0 1280x720x24".
+        flightShots {
+            client()
+            name 'Flight screenshots (Stage 7K)'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'flight', '--width', '1280', '--height', '720'
+            runDir 'build/flightshots'
             source sourceSets.gametest
         }
         kestrelShots {

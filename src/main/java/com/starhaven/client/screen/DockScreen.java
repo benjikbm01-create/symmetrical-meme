@@ -42,6 +42,13 @@ public class DockScreen extends PanelScreen {
                 Component.translatable("dock.starhaven.access." + data.getString("access"))), b -> act("access", ""))
             .bounds(left + W - 94, top + 4, 88, 14).build());
         access.active = data.getBoolean("manageable");
+        if (data.getBoolean("surface")) {
+            // Stage 7K: establish this pad as a destination of landing-pad trips (and name it) on its own page
+            Button pad = addRenderableWidget(Button.builder(Component.translatable(data.getBoolean("established") ? "dock.starhaven.pad_trips_on"
+                : "dock.starhaven.pad_trips"), b -> minecraft.setScreen(new PadScreen(data))).bounds(left + W - 186, top + 4, 88, 14).build());
+            pad.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(data.getBoolean("established")
+                ? "dock.starhaven.pad_trips_on_tip" : "dock.starhaven.pad_trips_tip")));
+        }
         access.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("dock.starhaven.access_help",
             data.getString("owner").isEmpty() ? "—" : data.getString("owner"))));
         boolean ship = data.contains("ship");

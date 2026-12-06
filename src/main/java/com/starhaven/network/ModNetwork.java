@@ -172,8 +172,7 @@ public final class ModNetwork {
         @Override public Type<PanelAction> type() { return TYPE; }
     }
 
-    /** The cockpit's Navigation button. */
-    /** Stage 5: a pilot's flight key ("takeoff", "land") for the ship they sit in; the server validates it. */
+    /** Stage 7K: the pilot's ship key ("maneuver": ground maneuvering / set down / abort the countdown); validated by the server. */
     /** Client → server: the player on an Elevator Pad jumped (up) or sneaked (down). The server checks everything. */
     public record ElevatorRide(boolean up) implements CustomPacketPayload {
         public static final Type<ElevatorRide> TYPE = new Type<>(Starhaven.id("elevator_ride"));
@@ -186,6 +185,18 @@ public final class ModNetwork {
         public static final StreamCodec<ByteBuf, ShipCommand> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ShipCommand::ship,
             ByteBufCodecs.STRING_UTF8, ShipCommand::command, ShipCommand::new);
         @Override public Type<ShipCommand> type() { return TYPE; }
+    }
+
+    /**
+     * Stage 7K: the keys the pilot holds while ground maneuvering (forward, slide, turn: -1, 0 or 1 each), sent while
+     * they change and every few ticks while held. The server moves the ship; it ignores anyone but the pilot.
+     */
+    public record ShipManeuver(int ship, byte forward, byte strafe, byte turn) implements CustomPacketPayload {
+        public static final Type<ShipManeuver> TYPE = new Type<>(Starhaven.id("ship_maneuver"));
+        public static final StreamCodec<ByteBuf, ShipManeuver> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ShipManeuver::ship,
+            ByteBufCodecs.BYTE, ShipManeuver::forward, ByteBufCodecs.BYTE, ShipManeuver::strafe, ByteBufCodecs.BYTE, ShipManeuver::turn,
+            ShipManeuver::new);
+        @Override public Type<ShipManeuver> type() { return TYPE; }
     }
 
     public record OpenNavigation() implements CustomPacketPayload {
@@ -260,6 +271,12 @@ public final class ModNetwork {
         ServerPlayNetworking.registerGlobalReceiver(ShipCommand.TYPE, (p, ctx) -> {
             if (ctx.player().level().getEntity(p.ship()) instanceof com.starhaven.ship.SkylarkEntity ship) ship.command(ctx.player(), p.command());
         });
+        PayloadTypeRegistry.playC2S().register(ShipManeuver.TYPE, ShipManeuver.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ShipManeuver.TYPE, (p, ctx) -> {
+            if (ctx.player().getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship && ship.getId() == p.ship()) {
+                ship.maneuverInput(ctx.player(), p.forward(), p.strafe(), p.turn());
+            }
+        });
         PayloadTypeRegistry.playC2S().register(ElevatorRide.TYPE, ElevatorRide.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ElevatorRide.TYPE, (p, ctx) -> com.starhaven.habitat.Elevators.ride(ctx.player(), p.up()));
         PayloadTypeRegistry.playC2S().register(RotateModule.TYPE, RotateModule.CODEC);
@@ -291,14 +308,17 @@ public final class ModNetwork {
         }
         com.starhaven.space.Destination to = com.starhaven.space.Destination.decode(planetId);
         if (to == null) return;
-        Component problem = ship.launchProblem(to);
+        if (ship.getFirstPassenger() != player) {
+            player.displayClientMessage(Component.translatable("cockpit.starhaven.pilot_only").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        // Stage 7K: every launch starts with the countdown (validated now, and again at ignition)
+        Component problem = ship.beginLaunch(to);
         if (problem != null) {
             player.displayClientMessage(problem.copy().withStyle(ChatFormatting.RED), true);
             return;
         }
         player.closeContainer();
-        ship.launch(to);
-        player.displayClientMessage(Component.translatable("message.starhaven.launching", to.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA), true);
     }
 
     public static void sendPanel(ServerPlayer player, String kind, CompoundTag data, boolean open) {

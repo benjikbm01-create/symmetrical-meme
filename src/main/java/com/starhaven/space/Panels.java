@@ -260,7 +260,84 @@ public final class Panels {
             stations.add(x);
         }
         t.put("stations", stations);
+        if (s != null) {
+            CompoundTag local = local(player, s);
+            if (local != null) t.put("local", local);
+        }
         return t;
+    }
+
+    /**
+     * Stage 7K, Navigation's Surface tab: the landing pads this pilot established on this world (or the Odyssey's bays
+     * in its hangar) and the regions orbital repositioning can reach - eight directions at four distances from the ship.
+     * Regions are only coordinates: nothing about what is there is looked up or sent (no ruins, ores or hidden sites).
+     */
+    @Nullable
+    private static CompoundTag local(ServerPlayer player, SkylarkEntity s) {
+        if (!com.starhaven.ship.LocalTrips.available(s)) return null;
+        ServerLevel level = (ServerLevel) s.level();
+        CompoundTag local = new CompoundTag();
+        boolean interior = com.starhaven.world.Planets.isInterior(level), orbit = com.starhaven.world.Planets.isOrbit(level);
+        local.putInt("x", s.getBlockX());
+        local.putInt("z", s.getBlockZ());
+        local.putBoolean("orbit", orbit);
+        local.putBoolean("hangar", interior);
+        int extra = SkylarkEntity.COUNTDOWN_TICKS + SkylarkEntity.HOLD_TICKS + SkylarkEntity.ASCENT_TICKS + SkylarkEntity.DESCENT_TICKS;
+        ListTag pads = new ListTag();
+        for (com.starhaven.ship.LocalTrips.Trip trip : com.starhaven.ship.LocalTrips.pads(s, player)) {
+            CompoundTag x = tripTag(player, trip, extra);
+            Dock d = SpaceData.get(player.server).dock(trip.destination().dock());
+            if (d != null) {
+                x.putInt("dx", d.pos.getX() - s.getBlockX());
+                x.putInt("dz", d.pos.getZ() - s.getBlockZ());
+            }
+            pads.add(x);
+        }
+        local.put("pads", pads);
+        // Stage 7K: in an orbit, the derelict satellites this pilot has sighted (never one nobody has seen)
+        ListTag wrecks = new ListTag();
+        for (com.starhaven.ship.LocalTrips.Trip trip : com.starhaven.ship.Derelicts.trips(s, player)) {
+            CompoundTag x = tripTag(player, trip, extra);
+            KnownWreck w = SpaceData.get(player.server).wreck(trip.destination().wreck());
+            if (w != null) {
+                x.putInt("dx", w.pos.getX() - s.getBlockX());
+                x.putInt("dz", w.pos.getZ() - s.getBlockZ());
+            }
+            wrecks.add(x);
+        }
+        local.put("wrecks", wrecks);
+        ListTag regions = new ListTag();
+        int[] rings = orbit ? com.starhaven.ship.LocalTrips.ORBIT_RINGS : com.starhaven.ship.LocalTrips.SURFACE_RINGS;
+        local.putIntArray("rings", rings);
+        if (!interior) {
+            for (int dir = 0; dir < 8; dir++) {
+                double a = Math.toRadians(dir * 45);
+                for (int dist : rings) {
+                    int dx = (int) Math.round(Math.sin(a) * dist), dz = (int) Math.round(-Math.cos(a) * dist);   // 0 = north (-z)
+                    CompoundTag x = tripTag(player, com.starhaven.ship.LocalTrips.regionTrip(s, s.getBlockX() + dx, s.getBlockZ() + dz), extra);
+                    x.putInt("dir", dir);
+                    x.putInt("dist", dist);
+                    x.putInt("dx", dx);
+                    x.putInt("dz", dz);
+                    regions.add(x);
+                }
+            }
+        }
+        local.put("regions", regions);
+        if (!regions.isEmpty()) com.starhaven.guide.Hints.show(player, "orbital_reposition");
+        return local;
+    }
+
+    private static CompoundTag tripTag(ServerPlayer player, com.starhaven.ship.LocalTrips.Trip trip, int extra) {
+        CompoundTag x = new CompoundTag();
+        x.putString("dest", trip.destination().encode());
+        x.putString("kind", trip.kind().name());
+        x.putString("name", json(player, trip.name()));
+        x.putInt("fuel", trip.fuel());
+        x.putInt("ticks", trip.ticks() + extra);
+        x.putInt("blocks", trip.distance());
+        if (trip.problem() != null) x.putString("problem", json(player, trip.problem()));
+        return x;
     }
 
     private static CompoundTag dock(ServerPlayer player, CompoundTag ref) {
@@ -273,6 +350,12 @@ public final class Panels {
         t.putString("owner", d.ownerName);
         t.putString("access", d.access.name().toLowerCase());
         t.putBoolean("manageable", d.manageable(player));
+        // Stage 7K: a pad on a planet's surface becomes a landing-pad destination once you have been here and established it
+        Component establish = Docks.establishProblem(level, d);
+        t.putBoolean("surface", d.vessel < 0 && d.station < 0 && !com.starhaven.world.Planets.isOrbit(level) && !com.starhaven.world.Planets.isInterior(level));
+        t.putBoolean("established", d.establishedFor(player.getUUID()));
+        t.putBoolean("allowed", d.allows(player));
+        if (establish != null) t.putString("establishProblem", json(player, establish));
         Station st = d.station >= 0 ? SpaceData.get(player.server).station(d.station) : null;
         t.putString("station", st == null ? "" : st.name);
         com.starhaven.world.Planet place = com.starhaven.odyssey.Odysseys.placeOf(player.server, d);
@@ -444,11 +527,11 @@ public final class Panels {
         if (s != null) {
             if (!s.hasPassenger(player)) return Component.translatable("cockpit.starhaven.sit_first").withStyle(ChatFormatting.RED);
             if (s.pilot() != player) return Component.translatable("cockpit.starhaven.pilot_only").withStyle(ChatFormatting.RED);
-            Component problem = s.launchProblem(dest);
+            // Stage 7K: every launch starts with the countdown (cancellable with the ship key until ignition)
+            Component problem = s.beginLaunch(dest);
             if (problem != null) return problem.copy().withStyle(ChatFormatting.RED);
             player.closeContainer();
-            s.launch(dest);
-            return Component.translatable("message.starhaven.launching", dest.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA);
+            return null;
         }
         VesselRecord v = vessel(player, ref);
         if (v == null || com.starhaven.odyssey.Odysseys.is(v)) return null;
@@ -488,6 +571,23 @@ public final class Panels {
                 d.name = arg.trim().substring(0, Math.min(32, arg.trim().length()));
                 data.touch();
                 return Component.translatable("message.starhaven.dock_renamed", d.name).withStyle(ChatFormatting.GREEN);
+            }
+            case "establish" -> {
+                // Stage 7K: you stand at this pad: it becomes a destination of your landing-pad trips (and you may name it)
+                if (!d.allows(player)) return Component.translatable("dock.starhaven.taxi_private", d.ownerName).withStyle(ChatFormatting.GOLD);
+                Component why = Docks.establishProblem(level, d);
+                if (why != null) return why.copy().withStyle(ChatFormatting.GOLD);
+                String name = arg.trim();
+                if (!name.isEmpty() && d.manageable(player)) d.name = name.substring(0, Math.min(32, name.length()));
+                if (d.owner == null) {   // an ownerless (pre-Stage 5) pad: whoever establishes it first looks after it
+                    d.owner = player.getUUID();
+                    d.ownerName = player.getGameProfile().getName();
+                }
+                d.established.add(player.getUUID());
+                data.touch();
+                com.starhaven.guide.Hints.show(player, "pad_trips");
+                com.starhaven.advancement.Milestones.award(player, "pad_established");
+                return Component.translatable("trip.starhaven.established", d.name).withStyle(ChatFormatting.GREEN);
             }
             case "rename_station" -> {
                 Station st = d.station >= 0 ? data.station(d.station) : null;

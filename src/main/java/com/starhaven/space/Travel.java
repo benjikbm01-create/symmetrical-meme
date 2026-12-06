@@ -1,6 +1,7 @@
 package com.starhaven.space;
 
 import com.starhaven.ship.LandingSites;
+import com.starhaven.ship.LocalTrips;
 import com.starhaven.world.Planet;
 import com.starhaven.world.Planets;
 import net.minecraft.core.BlockPos;
@@ -129,6 +130,9 @@ public final class Travel {
             // Stage 6: a hangar bay is wherever its ship is parked (not listed while the ship travels, nor from inside it)
             Planet p = com.starhaven.odyssey.Odysseys.placeOf(server, d);
             if (p == null) continue;
+            // Stage 7K: a shuttle reaches a pad on the surface it stands on by a landing-pad trip (Navigation's Surface
+            // tab, only pads it has established), not by a journey through orbit
+            if (d.vessel < 0 && !p.orbit() && p.equals(ship.here()) && ship.stats().ship().shuttle()) continue;
             if (d.vessel >= 0 && (!ship.stats().ship().shuttle() || home != null && home.vessel == d.vessel)) continue;
             Station s = d.station >= 0 ? data.station(d.station) : null;
             VesselRecord carrier = d.vessel >= 0 ? data.vessel(d.vessel) : null;
@@ -260,6 +264,12 @@ public final class Travel {
         Planet planet = dest.planetOrEarth();
         ServerLevel level = server.getLevel(planet.dimension());
         if (level == null) level = server.overworld();
+        if (dest.region() != null) {
+            // Stage 7K: orbital repositioning - the ground surveyed at departure, checked again now (never fails)
+            BlockPos site = LocalTrips.findSite(level, dest.region(), ship, self);
+            if (site == null) site = LandingSites.find(level, null, dest.region());
+            return new Arrival(level, Vec3.atBottomCenterOf(site), yaw, -1, null);
+        }
         if (dest.newStation()) {
             Dock dock = Stations.found(level, planet, stationName);
             return new Arrival(level, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), dock.id,
@@ -290,7 +300,9 @@ public final class Travel {
             }
             if (dock != null) {
                 ServerLevel dl = server.getLevel(dock.dimension);
-                if (dl != null && Docks.padClear(dl, dock, ship, self)) {
+                // (Stage 7K: on a planet the pad must also be open to the sky - the descent comes straight down)
+                if (dl != null && Docks.padClear(dl, dock, ship, self) && (planet.orbit()
+                    || Docks.skyClear(dl, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), ship))) {
                     return new Arrival(dl, Docks.park(dock.pos, dock.facing, ship), Docks.parkYaw(dock.facing), dock.id, null);
                 }
             }

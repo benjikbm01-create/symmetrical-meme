@@ -528,6 +528,14 @@ public final class GuiShots implements ClientModInitializer {
             near(p, DOCK);
             Panels.openDock(p, DOCK);
         }), s -> s instanceof com.starhaven.client.screen.DockScreen));
+        // Stage 7K: the Docking Port's "Pad trips" page (opened from the dock screen the server sends)
+        out.add(new Case("pad", false, () -> onServer(p -> {
+            near(p, DOCK);
+            Panels.openDock(p, DOCK);
+        }), s -> {
+            if (s instanceof com.starhaven.client.screen.DockScreen d && d.panelData() != null) mc().setScreen(new com.starhaven.client.screen.PadScreen(d.panelData()));
+            return s instanceof com.starhaven.client.screen.PadScreen;
+        }));
         out.add(new Case("shipyard", false, () -> onServer(p -> {
             near(p, CONSOLE);
             Panels.openShipyard(p, CONSOLE);
@@ -733,6 +741,7 @@ public final class GuiShots implements ClientModInitializer {
         String only = System.getProperty("starhaven.guishot.only", "all");
         if (only.equals("all") || only.equals("shots")) pilotShots();
         if (only.equals("wildlife")) audit(c -> c.name().equals("menu_galley") || c.name().startsWith("discovery_log"));
+        else if (only.equals("flight")) audit(c -> c.name().equals("pad") || c.name().equals("dock") || c.name().startsWith("navigation_"));
         else if (!only.equals("shots")) audit(only.equals("pilot"));
         else then(5, () -> true, () -> mc().stop());
     }

@@ -28,7 +28,7 @@ ids are permanent (never renamed or removed; retired things stay registered). âœ
 | condor | entity (`SkylarkEntity` family) | Condor dropship: pilot + 5 passengers, 3,200 fuel, 18 cargo, 3 upgrade slots, needs a 7-wide pad; blueprint at the Shipyard Console after Vehicle Logistics |
 | landing_pad, landing_pad_marking (facing), landing_light | blocks | decorative pad surface (registered pads are still Docking Ports) |
 | survey_scanner | process machine | in orbit: one site of the world below per minute at 60 E/t, max 24 finds (discovery ids `survey_<dim>_<x>_<z>`) |
-| ship_command | C2S payload | `takeoff` / `land` for local flight (keys G / L) |
+| ship_command | C2S payload | Stage 5: `takeoff` / `land` for local flight (G / L). Stage 7K: `maneuver` (G: ground maneuvering, set down, abort the countdown); local flight retired (DECISIONS 89) |
 | elevator_ride | C2S payload | Elevator Pad ride request (server validates) |
 | crews (`starhaven_crews`) | SavedData | crews, invitations, founder; shares `research_*` and `survey_*` discoveries |
 

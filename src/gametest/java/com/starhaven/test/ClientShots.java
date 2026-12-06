@@ -78,6 +78,7 @@ public final class ClientShots implements ClientModInitializer {
         if (NyxShots.active()) return;            // Stage 6G: the Nyx plan runs on its own (NyxShots)
         if (MachinePilotShots.active()) return;   // Stage 7B: the machine model pilot (MachinePilotShots)
         if (VehicleShots.active()) return;        // Stage 7A: vehicle seats and cameras (VehicleShots)
+        if (FlightShots.active()) return;         // Stage 7K: launch, landing, maneuvering, Navigation's Surface tab (FlightShots)
         if (EquipmentShots.active()) return;      // Stage 7D: equipment (EquipmentShots)
         if (WildlifeShots.active()) return;       // Stage 7F: wildlife, farming, the galley, the discovery log (WildlifeShots)
         if (AutomationShots.active()) return;     // Stage 7G: automation (AutomationShots)
@@ -1609,14 +1610,14 @@ public final class ClientShots implements ClientModInitializer {
         }));
         then(60, () -> arrived() && chunksAround(), () -> onServer(p -> {
             p.startRiding(ship[0], true);
-            ship[0].command(p, "takeoff");
+            ship[0].command(p, "maneuver");
         }));
         then(40, inWorld, () -> {
             Minecraft.getInstance().setScreen(null);
             gui(true);
             camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
         });
-        then(20, inWorld, () -> onServer(p -> ship[0].command(p, "land")));
+        then(20, inWorld, () -> onServer(p -> ship[0].command(p, "maneuver")));
         for (int i = 0; i < 200; i++) {
             int tick = i;
             then(1, inWorld, () -> {

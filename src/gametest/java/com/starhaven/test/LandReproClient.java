@@ -29,8 +29,9 @@ import java.util.List;
 
 /**
  * Landing-shake reproduction harness (hotfix 0.5.1), client side ({@code -Dstarhaven.landrepro=client}, joins a
- * dedicated server, ideally through a latency proxy). Plays each scenario like a player: G to take off, climb, fly
- * (fast, turning, ...), L to land, then watches the landed ship for 15 s. Logs per client tick ({@code [landcli]})
+ * dedicated server, ideally through a latency proxy). Plays each scenario like a player. Since Stage 7K there is no
+ * manual flight: G starts ground maneuvering, W/A/D move and turn the hovering ship (the server moves it from the held
+ * keys), G sets it down (onto the pad in "pad"), then the landed ship is watched for 15 s. Logs per client tick ({@code [landcli]})
  * the client's copy of the ship next to the latest server probe, every position packet the client receives for the
  * ship ({@code [landpkt]}), and a summary per scenario ({@code [landsum]}).
  */
@@ -232,7 +233,7 @@ public final class LandReproClient implements ClientModInitializer {
                 }
             }
             case "takeoff" -> {
-                if (ship != null && ship.state() == SkylarkEntity.State.FLYING) phase("fly");
+                if (ship != null && ship.state() == SkylarkEntity.State.MANEUVER) phase("fly");
                 else if (phaseTicks > 200) {
                     Starhaven.LOG.error("[landsum] {} FAIL: no take-off", name());
                     next(mc);
@@ -241,7 +242,6 @@ public final class LandReproClient implements ClientModInitializer {
             case "fly" -> fly(mc, ship);
             case "landing" -> {
                 if (phaseTicks == 10) releaseAll();   // the pilot keeps the keys down a moment after pressing L
-                if (phaseTicks < 10 && name().startsWith("turn")) mc.player.setYRot(mc.player.getYRot() + 5);
                 if (phaseTicks == 15) shot("landing");
                 LandRepro.Probe dp = probe;
                 if (ship != null && dp != null && phaseTicks > 10) {
@@ -277,7 +277,7 @@ public final class LandReproClient implements ClientModInitializer {
                     var menu = cs.getMenu();
                     var e = mc.level.getEntity(menu.shipId());
                     boolean seated = e != null && e.hasPassenger(mc.player);   // exactly CockpitScreen.seated()
-                    String when = phase.equals("cockpit_open") ? "after local-flight landing" : "after journey arrival";
+                    String when = phase.equals("cockpit_open") ? "after a ground-maneuver set-down" : "after journey arrival";
                     Starhaven.LOG.info("[landsum] {} cockpit {}: {} (menu ship id {}, riding id {}, screen says {})", name(), when,
                         seated && ship != null && menu.shipId() == ship.getId() ? "PASS" : "FAIL", menu.shipId(),
                         ship == null ? -1 : ship.getId(), seated ? "Navigation enabled" : "sit in the pilot seat");
@@ -325,33 +325,19 @@ public final class LandReproClient implements ClientModInitializer {
         }
     }
 
-    /** The scripted flight of each scenario (from the moment the client steers the ship). */
+    /** The scripted ground maneuver of each scenario (W forward, A turning; "pad" ends near the pad and docks). */
     private void fly(Minecraft mc, SkylarkEntity ship) {
         var o = mc.options;
         String n = name();
         int t = phaseTicks;
-        boolean climb = t <= 25;
-        key(o.keyJump, climb);
-        int cruise = n.startsWith("hover") ? 0 : n.startsWith("fast") ? 150 : n.startsWith("pad") ? 20 : n.startsWith("turn") ? 90 : 80;
-        key(o.keyUp, !climb && t <= 25 + cruise);
-        if (n.startsWith("turn") && t > 25 + 60) mc.player.setYRot(mc.player.getYRot() + 5);
-        if (n.startsWith("shift")) {
-            // no L: fly down onto the ground with Shift (the manual touchdown)
-            // the pilot lets go of Shift once the hull rests on the ground (holding it on a landed ship = step out)
-            if (ship != null && t > 25 + cruise + 5 && ship.getDeltaMovement().y == 0 && ship.isControlledByLocalInstance()) touched = true;
-            key(o.keyShift, t > 25 + cruise && !touched);
-            if (ship != null && ship.state() == SkylarkEntity.State.LANDED) {
-                landPressedAt = clientTick;
-                phase("landing");
-            } else if (t > 25 + cruise + 600) {
-                Starhaven.LOG.error("[landsum] {} FAIL: never touched down", n);
-                next(mc);
-            }
-            return;
-        }
-        if (t == 25 + Math.max(cruise, 20)) {
-            Starhaven.LOG.info("[landcli] ct={} pressing L (speed {} b/t)", clientTick, f(ship == null ? 0 : ship.getDeltaMovement().length()));
-            press(StarhavenClient.LAND);
+        int cruise = n.startsWith("hover") || n.startsWith("shift") ? 0 : n.startsWith("fast") ? 150 : n.startsWith("pad") ? 180
+            : n.startsWith("turn") ? 90 : 80;
+        key(o.keyUp, t <= cruise);
+        key(o.keyLeft, n.startsWith("turn") && t > 30 && t <= cruise);
+        if (t == Math.max(cruise, 20) + 5) {
+            releaseAll();
+            Starhaven.LOG.info("[landcli] ct={} pressing G to set down (speed {} b/t)", clientTick, f(ship == null ? 0 : ship.position().subtract(ship.xo, ship.yo, ship.zo).length()));
+            press(StarhavenClient.TAKEOFF);
             landPressedAt = clientTick;
             phase("landing");
         }

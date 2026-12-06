@@ -202,7 +202,7 @@ public class HabitatGameTests implements FabricGameTest {
         check(m != null && m.type == ModuleType.ROOM && m.room() == null, "a prefab module loads as before, with no room shape");
         check(m.oxygen() == 1234 && m.has(HabitatModule.Plating.PRESSURE), "its air and plating are kept");
         check(loaded.module(8) == null, "a room without a shape is dropped (its controller measures it again)");
-        check(DataVersions.CURRENT == DataVersions.FINITE_OXYGEN, "7H adds optional data only: no version bump needed");
+        check(DataVersions.CURRENT >= DataVersions.FINITE_OXYGEN, "7H adds optional data only (the 7K bump is for spacecraft)");
 
         // vessel records without a look are as built; a look survives save and load
         CompoundTag v = new CompoundTag();

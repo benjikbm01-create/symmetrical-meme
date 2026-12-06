@@ -630,3 +630,36 @@ ruins register one `ExcavationRules.protect` rule: the Excavator never digs insi
 solved or not, nor through an active ward. Rejected: a ruin locator or scanner (natural discovery only), warding whole
 ruins or areas round them (would block ordinary play and bases), retrogenerating ruins into old chunks (risks
 destroying builds), saving guardians (duplication and stuck fights after restarts).
+
+## 89. No manual local flight: ground maneuvering, pad trips and orbital repositioning, every launch a sequence (Stage 7K)
+*(Workstream 7K-flight, `docs/STAGE7_AMENDMENT_FLIGHT.md`; supersedes the Stage 5 "arcade local flight" allowance.)*
+Free local flight (G to fly, L to land) let a ship hop over every cliff, ravine and biome, which made rovers, exosuits
+and the jetpack pointless and skipped the planet itself. It is gone. A ship moves in exactly three ways inside one
+dimension, and all three are server-authoritative (the client only sends which keys are held; the server moves the
+ship in every state, so there is no hand-over of control and the 0.5.1 landing-shake bug cannot come back):
+**ground maneuvering** (G on a landed ship: a hover of 1.4 blocks, never over 3, slower than walking, turning in place,
+within 24 blocks of the last real landing spot, following the ground a step at a time — no cliffs, drops or water,
+collisions with blocks, ships, vehicles and creatures — burning a little fuel; G again sets it down),
+**landing-pad trips** (only to surface Docking Port pads the player stood at and established on the port's "Pad trips"
+page — size, obstruction and open sky checked; a custom name from whoever looks after the pad; fuel and time by
+distance, always below the price of a trip by orbit; at least 24 blocks, closer is maneuvering), and **orbital
+repositioning** (Navigation's Surface tab: eight directions at fixed distances — 500 to 4,000 blocks on a surface,
+150 to 1,200 in an orbit — at the full take-off-plus-landing price; the landing site is searched on dry, open ground
+near the chosen point; the map shows nothing but where and what it costs, so no structure, ore or creature is ever
+revealed). Local trips reuse the journey lane: crew and passengers stay aboard, cargo, fuel, air and the interior
+travel as one entity, and a restart mid-crossing resumes like any journey. Every launch (journeys, pad trips,
+repositioning) is the same sequence: a 5 s countdown (the fuel is held back, G aborts and gives it back, a save during
+the countdown stores full tanks and loads landed), ignition with a 1.5 s hold-down, a slow lift-off that accelerates
+and pitches over, then the lane; every landing is a descent burn, dust and touchdown. Camera shake follows the phase
+and is scaled by the vanilla Screen Effect Scale and a `client.reduced_motion` option. The visible phase is published as
+`SkylarkEntity.FlightPhase` with `phaseProgress`, derived from the synced state and its tick count, so the external ship
+assets animate against fixed names. Saves: data version 7 (`NO_LOCAL_FLIGHT`) sets any ship saved in manual flight down
+where it is (moved to dry ground first if it hovered over water or nothing), with fuel and crew untouched; a lift-off
+interrupted by a restart refunds its fuel. Two things that needed local flight are automated: the Stage 7C
+**derelict satellites** in staging orbits become destinations once a player has sighted one (within 96 blocks; stored as
+`KnownWreck`, listed only for those who saw it) and a short timed hop parks the ship 12–26 blocks beside it for a
+tethered spacewalk; **Odyssey hangar bays** are reached and left by journeys (Sol tab, assisted docking) and bay to bay
+by a pad trip in the hangar. Rejected: keeping manual flight behind an upgrade (still bypasses the
+planet), a free-form map click for repositioning (an exploration oracle), vertical controls while maneuvering (that is
+flight again), letting the client move the ship (the old desync), and listing wrecks nobody has seen (a salvage
+radar).
