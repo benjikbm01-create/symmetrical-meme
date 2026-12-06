@@ -31,10 +31,10 @@ No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Fina
 | 7H | Habitats and stations | ✅ hand-built rooms of any shape (7 construction blocks; an Atmosphere Controller seals them and finds leaks), 3 furniture blocks, room purposes with base-only bonuses (quarters, laboratory, workshop + repair bay, greenhouse, observation deck), solar flares and meteor showers (warned, shelter by preparation, only where players are, never break bases, game rule), Odyssey lighting themes (DECISIONS 84–87); see STAGE7_HABITATS.md |
 | 7I | Progression and usability | ✅ recipe unlocking (every crafting/cooking/stonecutting recipe joins the recipe book by its own ingredient; Fabricator padlocks audited), advancements for every Stage 7 system (10 new, tree checked by GameTest), discovery tracking (Discovery Log "Ruins" page: tiers and worlds found, never where), first-time hints for 7C/7D/7F potions/7G, handbook chapter "Recipes and progress" (DECISIONS 94–95; see STAGE7_PROGRESSION.md); searchable guide and in-game config (Mod Menu) were done in 7B GUI-all |
 | 7K | Spacecraft movement (player amendment) | ✅ local flight replaced by ground maneuvering, pad-to-pad transport, orbital repositioning; launch countdown, derelict hops (`STAGE7_AMENDMENT_FLIGHT.md`; DECISIONS 89); not yet tuned by a person playing |
-| 7J | Integration and release | survival progression, dedicated server, migration, compatibility, balance, release |
+| 7J | Integration and release | ✅ bug list (state sync, lights, centring), radiation removed (player request), GameTests 303/303, self-test chain 1–8b on fresh worlds, deep-space check, migration of two 0.5.0 world copies, production dedicated server + client, Sodium/Iris; report `STAGE7_REPORT.md`. Not played by a person yet |
 
-## Interim build (2026-12-06)
-`release/starhaven-0.7.0-stage7.jar` was pushed as an **in-progress Stage 7 update** at the player's request: 7A, 7C–7H
-and the GUI pilot are in; GameTests 276/276 on that tree. Not yet in it: the remaining GUI screens, the model pilot v2,
-the flight amendment (7K), the sky fixes, 7I and the 7J release testing (no dedicated-server, migration or compatibility
-run on this build yet). The final 0.7.0 JAR replaces it when 7J is done.
+## Release (2026-12-06)
+`release/starhaven-0.7.0-stage7.jar` is the final 0.7.0 build (it replaces the interim build pushed earlier the same day):
+every checkpoint above, the flight amendment, the sky fixes and radiation removal. Completion report:
+`STAGE7_REPORT.md`. The remaining art (models, textures, animations) comes from the external artist (`docs/assets/`).
+Stage 8 waits for the player's feedback on Stage 7.
