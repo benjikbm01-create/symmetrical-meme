@@ -7,6 +7,7 @@ assets/starhaven/handbook.json).
 Run: python3 tools/data/generate_stage7_automation_data.py      (idempotent; only adds/updates Stage 7G keys and files)
 Models and textures: tools/art/generate_automation_models.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import glob
 import json
 import os

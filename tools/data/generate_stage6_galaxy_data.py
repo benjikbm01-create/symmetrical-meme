@@ -8,6 +8,7 @@ keep their place); tag values are appended once; handbook chapters are inserted 
 
 Run: python3 tools/data/generate_stage6_galaxy_data.py
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 import sys

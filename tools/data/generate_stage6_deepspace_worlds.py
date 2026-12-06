@@ -11,6 +11,7 @@ Feature order: every deep-space biome lists only deep_space_site (step 10), used
 cycle is possible. Music: the Stage 6 audio pools music.derelict (wrecks, the station) and music.deep_space (nebula, black
 hole); the site ambience comes from client.audio.AudioHooks (keywords in the dimension ids).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

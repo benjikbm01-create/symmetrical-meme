@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the Mars and Mars-orbit datapack (dimensions, noises, noise settings with surface rules, region biomes,
 ores, boulders, sites, carvers). Run: python3 tools/data/generate_mars_data.py"""
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

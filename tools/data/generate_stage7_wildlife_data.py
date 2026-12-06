@@ -9,6 +9,7 @@ Run AFTER the older generators (it updates the creature texts they write):
     python3 tools/data/generate_stage7_wildlife_data.py
 Textures and models: tools/art/generate_textures_stage7_wildlife.py; hunter models: tools/art/generate_creatures_stage7.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

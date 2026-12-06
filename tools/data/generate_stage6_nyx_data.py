@@ -8,6 +8,7 @@ new keys appended)
 
 Then run tools/data/generate_ore_data.py (ore names and tooltips need the host block names written here).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 
