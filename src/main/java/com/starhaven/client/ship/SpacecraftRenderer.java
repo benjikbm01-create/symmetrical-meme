@@ -74,17 +74,24 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
         float thrust;
         float deployed;
         float pitch;
+        // a shuttle's launch starts with the hold-down (7K): the engines build thrust on the clamps before it lifts
+        int hold = entity instanceof SkylarkEntity ? SkylarkEntity.HOLD_TICKS : 0;
         if (state == SkylarkEntity.State.LAUNCHING) {
-            thrust = ramp(t, 0, 8);
-            deployed = 1 - ramp(t, 20, 40);
-            pitch = SkylarkEntity.flightPitch(state, t, style.flightPitch()); // the pilot's seat uses the same pitch
+            thrust = hold > 0 ? 0.15f + 0.85f * ramp(t, 0, hold) : ramp(t, 0, 8);
+            deployed = 1 - ramp(t, hold + 20, hold + 40);
+            pitch = SkylarkEntity.flightPitch(state, t, style.flightPitch(), hold); // the pilot's seat uses the same pitch
         } else if (state == SkylarkEntity.State.TRANSIT) {
             thrust = 0.7f;          // cruising between worlds: gear up, engines lit
             deployed = 0;
             pitch = 0;
-        } else if (state == SkylarkEntity.State.FLYING) {
-            thrust = 0.6f;          // local flight: gear up
-            deployed = 0;
+        } else if (state == SkylarkEntity.State.COUNTDOWN) {
+            // the igniters glow in the last seconds of the countdown, gear down
+            thrust = 0.12f * ramp(t, SkylarkEntity.COUNTDOWN_TICKS - 25, SkylarkEntity.COUNTDOWN_TICKS);
+            deployed = 1;
+            pitch = 0;
+        } else if (state == SkylarkEntity.State.MANEUVER || state == SkylarkEntity.State.FLYING) {
+            thrust = 0.35f;         // ground maneuvering: hovering on low thrust, gear out for the set-down
+            deployed = 1;
             pitch = 0;
         } else if (state == SkylarkEntity.State.DESCENDING) {
             thrust = 0.45f;         // setting down: gear out

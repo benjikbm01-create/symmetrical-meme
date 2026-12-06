@@ -41,6 +41,9 @@ public final class StarhavenConfig {
     public static final Entry KESTREL = entry("oxygen.ship.kestrel", 7200, "Kestrel (medium ship) reservoir (120 min).");
     /** Client: Starhaven's Overworld sky (lit Moon with true phases, Milky Way, planets). 0 = vanilla sky. */
     public static final Entry OVERWORLD_SKY = entry("client.overworld_sky", 1, "1 = Starhaven's Overworld sky (lit Moon with real phases, Milky Way, planets), 0 = vanilla sky.");
+    /** Client (Stage 7K): 1 = no camera shake from launches and landings. Vanilla's "Screen Effects" slider scales it too. */
+    public static final Entry REDUCED_MOTION = entry("client.reduced_motion", 0,
+        "1 = no camera shake from spacecraft launches and landings (vanilla's Screen Effects slider also scales it), 0 = shake.");
     /** Stage 5: how long the capstone projects take, in percent (100 = 10 min relay alignment, 20 min route charting). */
     public static final Entry CAPSTONE_TIME_PERCENT = entry("capstone.time_percent", 100, "Capstone project durations in percent (100 = relay 10 min, route 20 min).");
     public static final Entry CONDOR = entry("oxygen.ship.condor", 14400, "Condor dropship reservoir (six people for 40 min, or one for 4 h).");
@@ -103,7 +106,7 @@ public final class StarhavenConfig {
     public static void apply(Map<String, Integer> values) {
         values.forEach((k, v) -> {
             Entry e = ENTRIES.get(k);
-            if (e != null && v != null && v > 0) e.value = v;
+            if (e != null && v != null && v > 0 && !k.startsWith("client.")) e.value = v;   // client settings stay the player's
         });
     }
 

@@ -116,7 +116,7 @@ public class CockpitMenu extends AbstractContainerMenu {
     }
 
     public SkylarkEntity.State state() {
-        return SkylarkEntity.State.values()[Math.max(0, Math.min(3, data.get(2)))];
+        return SkylarkEntity.State.values()[Math.max(0, Math.min(SkylarkEntity.State.values().length - 1, data.get(2)))];
     }
 
     public int fuelCapacity() {

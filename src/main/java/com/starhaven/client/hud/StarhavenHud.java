@@ -233,35 +233,67 @@ public final class StarhavenHud {
 
     // ------------------------------------------------------------------ transit
 
-    /** Stage 5 local flight: speed, height above ground, fuel and the keys; "G to take off" when seated on the ground. */
+    /**
+     * The pilot's ship panel (Stage 7K): "G: ground maneuver" when landed; the launch countdown with its abort key,
+     * ignition and lift-off; while ground maneuvering the height, the area used, the fuel, the keys and why the last
+     * move was refused; "setting down" during a set-down.
+     */
     private static void flight(GuiGraphics g, Minecraft mc, LocalPlayer player) {
         if (!(player.getVehicle() instanceof com.starhaven.ship.SkylarkEntity ship) || ship.getFirstPassenger() != player) return;
+        if (mc.screen != null) return;
         var st = ship.state();
         Font font = mc.font;
         int x = 6, y = g.guiHeight() / 2 - 30;
-        if (st == com.starhaven.ship.SkylarkEntity.State.LANDED) {
-            Component line = Component.translatable("hud.starhaven.flight_ready",
-                com.starhaven.client.StarhavenClient.TAKEOFF.getTranslatedKeyMessage());
-            g.fill(x - 2, y - 2, x + font.width(line) + 4, y + 10, 0x90081420);
-            g.drawString(font, line, x, y, UiTheme.CYAN, false);
-            return;
+        Component key = com.starhaven.client.StarhavenClient.TAKEOFF.getTranslatedKeyMessage();
+        int t = ship.stateTicks();
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        int head = UiTheme.CYAN;
+        switch (st) {
+            case LANDED -> lines.add(Component.translatable("hud.starhaven.flight_ready", key));
+            case COUNTDOWN -> {
+                int left = Math.max(0, (com.starhaven.ship.SkylarkEntity.COUNTDOWN_TICKS - t + 19) / 20);
+                lines.add(Component.translatable("hud.starhaven.countdown", left));
+                lines.add(Component.translatable("hud.starhaven.countdown_abort", key));
+                head = UiTheme.ORANGE;
+            }
+            case LAUNCHING -> {
+                if (t > com.starhaven.ship.SkylarkEntity.HOLD_TICKS + 60) return;
+                lines.add(Component.translatable(t < com.starhaven.ship.SkylarkEntity.HOLD_TICKS ? "hud.starhaven.ignition" : "hud.starhaven.liftoff"));
+                head = UiTheme.ORANGE;
+            }
+            case DESCENDING -> lines.add(Component.translatable("hud.starhaven.flight_descending"));
+            case MANEUVER -> {
+                double ground = com.starhaven.ship.Maneuvering.groundBelow(mc.level, ship.getX(), ship.getZ(), ship.getY() + 0.5);
+                String height = Double.isFinite(ground) ? String.format(java.util.Locale.ROOT, "%.1f", Math.max(0, ship.getY() - ground)) : "-";
+                var anchor = ship.maneuverAnchor();
+                double dx = ship.getX() - (anchor.getX() + 0.5), dz = ship.getZ() - (anchor.getZ() + 0.5);
+                int used = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+                int cap = Math.max(1, ship.stats().fuelCapacity());
+                lines.add(Component.translatable("hud.starhaven.maneuver"));
+                lines.add(Component.translatable("hud.starhaven.maneuver_stats", height, used, com.starhaven.ship.Maneuvering.RADIUS, ship.fuel(), cap));
+                lines.add(Component.translatable("hud.starhaven.maneuver_keys", mc.options.keyUp.getTranslatedKeyMessage(),
+                    mc.options.keyDown.getTranslatedKeyMessage(), mc.options.keyLeft.getTranslatedKeyMessage(),
+                    mc.options.keyRight.getTranslatedKeyMessage(), mc.options.keySprint.getTranslatedKeyMessage()));
+                lines.add(Component.translatable("hud.starhaven.maneuver_setdown", key));
+                var limit = ship.maneuverLimit();
+                if (limit != com.starhaven.ship.Maneuvering.Limit.NONE) {
+                    lines.add(Component.translatable("hud.starhaven.maneuver_limit." + limit.name().toLowerCase(java.util.Locale.ROOT)));
+                }
+            }
+            default -> { }
         }
-        if (st != com.starhaven.ship.SkylarkEntity.State.FLYING && st != com.starhaven.ship.SkylarkEntity.State.DESCENDING) return;
-        double speed = new net.minecraft.world.phys.Vec3(ship.getX() - ship.xo, ship.getY() - ship.yo, ship.getZ() - ship.zo).length() * 20;
-        int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, ship.getBlockX(), ship.getBlockZ());
-        int alt = Math.max(0, ship.getBlockY() - ground);
-        int cap = Math.max(1, ship.stats().fuelCapacity());
-        Component[] lines = {
-            Component.translatable(st == com.starhaven.ship.SkylarkEntity.State.DESCENDING ? "hud.starhaven.flight_descending" : "hud.starhaven.flight_on"),
-            Component.translatable("hud.starhaven.flight_stats", Math.round(speed), alt, ship.fuel(), cap),
-            Component.translatable("hud.starhaven.flight_keys", com.starhaven.client.StarhavenClient.LAND.getTranslatedKeyMessage())};
+        if (lines.isEmpty()) return;
         int w = 0;
         for (Component c : lines) w = Math.max(w, font.width(c));
-        g.fill(x - 2, y - 2, x + w + 4, y + 32, 0x90081420);
-        g.fill(x - 2, y - 2, x, y + 32, UiTheme.TEAL);
-        for (int i = 0; i < lines.length; i++) {
-            int colour = i == 1 && ship.fuel() < cap / 10 ? UiTheme.ORANGE : i == 0 ? UiTheme.CYAN : UiTheme.TEXT;
-            g.drawString(font, lines[i], x + 2, y + i * 11, colour, false);
+        int h = lines.size() * 11;
+        g.fill(x - 2, y - 2, x + w + 4, y + h, 0x90081420);
+        g.fill(x - 2, y - 2, x, y + h, st == com.starhaven.ship.SkylarkEntity.State.LANDED ? UiTheme.TEAL : head);
+        int cap = Math.max(1, ship.stats().fuelCapacity());
+        for (int i = 0; i < lines.size(); i++) {
+            int colour = i == 0 ? head : UiTheme.TEXT;
+            if (st == com.starhaven.ship.SkylarkEntity.State.MANEUVER && i == 1 && ship.fuel() < cap / 10) colour = UiTheme.ORANGE;
+            if (st == com.starhaven.ship.SkylarkEntity.State.MANEUVER && i == 4) colour = UiTheme.ORANGE;
+            g.drawString(font, lines.get(i), x + 2, y + i * 11, colour, false);
         }
     }
 

@@ -41,6 +41,17 @@ public final class Dock {
     public Access access = Access.PUBLIC;
     public String ownerName = "";
 
+    /**
+     * Stage 7K: players who have physically visited this pad and established it as a destination (by the Docking Port
+     * screen or by landing on it). Only they get it in Navigation's landing-pad list; its owner always has it.
+     */
+    public final java.util.Set<java.util.UUID> established = new java.util.HashSet<>();
+
+    /** Whether {@code player} has established this pad (Odyssey hangar bays need no establishing: they are your ship). */
+    public boolean establishedFor(java.util.UUID player) {
+        return vessel >= 0 || player.equals(owner) || established.contains(player);
+    }
+
     /** Whether {@code player} may see this pad in navigation and land on it. */
     public boolean allows(net.minecraft.server.level.ServerPlayer player) {
         if (vessel >= 0) return com.starhaven.odyssey.Odysseys.mayUseBays(player.server, vessel, player.getUUID());
@@ -75,6 +86,11 @@ public final class Dock {
         if (owner != null) t.putUUID("Owner", owner);
         t.putString("OwnerName", ownerName);
         t.putString("Access", access.name());
+        if (!established.isEmpty()) {
+            net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+            for (java.util.UUID u : established) list.add(NbtUtils.createUUID(u));
+            t.put("Established", list);
+        }
         if (vessel >= 0) {
             t.putInt("Vessel", vessel);
             t.putInt("Bay", bay);
@@ -93,6 +109,13 @@ public final class Dock {
         d.ownerName = t.getString("OwnerName");
         d.vessel = t.contains("Vessel") ? t.getInt("Vessel") : -1;   // absent before Stage 6: an ordinary dock
         d.bay = t.getInt("Bay");
+        for (net.minecraft.nbt.Tag u : t.getList("Established", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) {   // absent before 7K
+            try {
+                d.established.add(NbtUtils.loadUUID(u));
+            } catch (IllegalArgumentException e) {
+                // a malformed entry from hand-edited data: skip it
+            }
+        }
         try {
             d.access = t.contains("Access") ? Access.valueOf(t.getString("Access")) : Access.PUBLIC;
         } catch (IllegalArgumentException e) {
