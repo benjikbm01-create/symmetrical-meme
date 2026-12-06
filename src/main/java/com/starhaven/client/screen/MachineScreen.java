@@ -188,7 +188,8 @@ public abstract class MachineScreen<M extends AbstractContainerMenu> extends UiM
         boolean hasSlot = slot >= 0 && slot < machineSlots();
         String header = input ? (hasSlot ? "in" : "from") : (hasSlot ? "out" : "makes");
         Flex col = Flex.col(2).justify(Flex.Align.CENTER);
-        col.add(Text.of(Component.translatable(K + header)).tone(Tone.DIM).center());
+        // short windows: no "IN"/"OUT" header (the slot's arrow and its tooltip say it), so a second row of icons fits
+        if (!compactLayout) col.add(Text.of(Component.translatable(K + header)).tone(Tone.DIM).center());
         if (hasSlot) {
             SlotGrid grid = SlotGrid.single(menu.slots.get(slot), input ? "down" : "up",
                 Component.translatable(input ? K + "in_slot" : K + "out_slot"));
