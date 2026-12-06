@@ -17,6 +17,7 @@ delivered Blockbench models (`art_src/<id>/`, installed by `python3 tools/assets
   run the same day had 1 failure, `syncgametests.batteryFlowReachesClients` ("discharging: 0"). That code is unchanged
   by this work, and the test passed on the next two runs, so it looks timing-dependent (it samples the 20-tick flow
   window with a 1-tick margin). It is not investigated further here.
+- **Release JAR rebuilt after the merge** (`release/starhaven-0.7.0-stage7.jar`, 88,003,444 bytes, sha256 `b4f54649…3873`): started on the production dedicated server (`build/prodserver7`, Fabric Loader 0.16.14 + Fabric API 0.116.18, `nogui`) on the existing release-test world: ready in 3.1 s, no Starhaven error (only the usual vanilla "No data fixer registered" lines for modded entities and the offline key fetch), clean `stop`. Not re-run: `prodClientCompat` (Sodium/Iris), a real GPU, multiplayer.
 - **Generator protection**: running `tools/art/generate_machine_models.py` skipped 160 writes to the externally owned
   files. Every installed model, texture and `MachineShapeData.java` was byte-identical afterwards.
 - **Found in game and fixed**: the first client run logged `Expected between 1 and 6 unique faces, got 0` for
