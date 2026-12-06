@@ -238,8 +238,29 @@ public final class GuiShots implements ClientModInitializer {
         mouseAt(mc().getWindow().getGuiScaledWidth() - 1, mc().getWindow().getGuiScaledHeight() - 1);
     }
 
+    private static volatile boolean bossBar;
+
+    /** A vanilla boss bar for the player (the /bossbar command's kind), or none: the top-centre HUD must start below it. */
+    private static void bossBar(boolean on) {
+        if (bossBar == on) return;
+        bossBar = on;
+        onServer(p -> {
+            var bars = p.server.getCustomBossEvents();
+            var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("starhaven", "guishot");
+            var bar = bars.get(id);
+            if (on) {
+                if (bar == null) bar = bars.create(id, net.minecraft.network.chat.Component.literal("A boss bar (test)"));
+                bar.addPlayer(p);
+            } else if (bar != null) {
+                bar.removeAllPlayers();
+                bars.remove(bar);
+            }
+        });
+    }
+
     private static void close() {
         Minecraft mc = mc();
+        bossBar(false);
         if (mc.player != null && mc.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.player.closeContainer();
         else mc.setScreen(null);
     }
@@ -597,6 +618,16 @@ public final class GuiShots implements ClientModInitializer {
                 ClientState.hintShownAt = mc().level.getGameTime() - 20;
             });
         }, s -> s == null));
+        // the same with a vanilla boss bar showing: compass and hint card move down below it (minimaps keep the top left)
+        out.add(new Case("hud_moon_bossbar", false, () -> {
+            onServer(p -> near(p, BASE));
+            bossBar(true);
+            mc().execute(() -> {
+                ClientState.hints.clear();
+                ClientState.currentHint = "vacuum";
+                ClientState.hintShownAt = mc().level.getGameTime() - 20;
+            });
+        }, s -> s == null));
         // aboard a vessel (a Wayfarer docked on the Moon): its helm's Navigation and its engineering console
         out.add(new Case("vessel_navigation", false, () -> onServer(p -> {
             board(p, WAYFARER, false);
@@ -638,12 +669,12 @@ public final class GuiShots implements ClientModInitializer {
 
     /** The cases that change worlds wait a little longer before they are checked. */
     private static int openDelay(Case c) {
-        return c.name().startsWith("vessel_") || c.name().startsWith("odyssey_") ? 40 : c.name().equals("hud_moon") ? 30 : 3;
+        return c.name().startsWith("vessel_") || c.name().startsWith("odyssey_") ? 40 : c.name().startsWith("hud_moon") ? 30 : 3;
     }
 
     private static boolean ready(Case c) {
         if (c.name().equals("odyssey_deck_map")) return playing() && mc().level.dimension().equals(Planets.INTERIORS_KEY);
-        if (c.name().equals("hud_moon")) return onMoon() && mc().screen == null;
+        if (c.name().startsWith("hud_moon")) return onMoon() && mc().screen == null;
         return c.isOpen().test(mc().screen);
     }
 

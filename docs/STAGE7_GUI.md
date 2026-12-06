@@ -179,8 +179,15 @@ done below.
   low-oxygen warnings use: heat, cold, dust storms) in the Environment packet (`rate`, hundredths of O₂/s; 0 when the
   suit is not drawn on → the client uses the plain 1 O₂/s); the HUD and the PDA show `O₂ ÷ rate`, and "Breathing ×2"
   when the rate is raised.
-- ✅ Placement: "auto" (the old stacking columns, plus top-centre, top-left and under-crosshair stacks) or pinned by
+- ✅ Placement: "auto" (the old stacking columns, plus top-centre and under-crosshair stacks) or pinned by
   the **HUD editor**; per-element size (50–200 %) and visibility; saved per client (`hud.<element>.place`).
+- ✅ **Nothing in the top-left corner on "auto"** (player request: minimap mods draw there). The hint card and the
+  vessel panel moved to the top centre, stacked in a fixed order under the compass, the journey panel and the storm and
+  event banners, so none of them overlap; the whole top-centre stack starts below vanilla boss bars when any show
+  (counted through a client accessor mixin). The hint card is at most 220 px wide (half the screen on small windows) and
+  wraps inside its plate; it no longer slides in. Elements a player already pinned in the HUD editor stay where they are.
+- ✅ The 7H environmental-event banner (solar flare / meteor shower) is the HUD's `EVENT` element (movable, scalable,
+  hideable) instead of its own drawing.
 
 ### Accessibility and the settings screen
 - ✅ **Larger text** (`UiScale`): Starhaven screens drawn one or two GUI-scale steps larger (always a whole number of

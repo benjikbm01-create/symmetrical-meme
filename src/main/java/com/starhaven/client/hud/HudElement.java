@@ -12,13 +12,14 @@ public enum HudElement {
     HAZARDS(Zone.RIGHT),
     JETPACK(Zone.RIGHT),
     VEHICLE(Zone.LEFT),
-    VESSEL(Zone.TOP_LEFT),
-    HINTS(Zone.TOP_LEFT),
     FLIGHT(Zone.MID_LEFT),
+    // the top centre, stacked downwards in this order (below vanilla boss bars), so banners never cover the hint card
     COMPASS(Zone.TOP),
     TRANSIT(Zone.TOP),
     STORM(Zone.TOP),
     EVENT(Zone.TOP),   // Stage 7H: solar flare / meteor shower countdown
+    HINTS(Zone.TOP),   // was the top left until minimaps asked for that corner
+    VESSEL(Zone.TOP),
     WAYPOINT(Zone.TOP),
     BUILDER(Zone.TOP),
     SCANNER(Zone.CENTER),

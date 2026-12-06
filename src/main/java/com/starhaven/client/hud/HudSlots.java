@@ -4,8 +4,9 @@ package com.starhaven.client.hud;
  * Where Starhaven's HUD elements go when they are on "auto" (the HUD editor can also pin each one to a spot), so they
  * never cover the hotbar, hearts, food, armour or each other at any GUI scale. Columns: survival readouts (oxygen,
  * hazards, jetpack) on the right, the vehicle panel on the left — beside the hotbar when the screen is wide enough,
- * otherwise stacked above the vanilla bars; the vessel panel and hints at the top left; the compass, storm banner,
- * waypoint, builder and journey panel down the top centre; scanner and detector read-outs under the crosshair.
+ * otherwise stacked above the vanilla bars; down the top centre (below any vanilla boss bars) the compass, journey
+ * panel, storm and event banners, the hint card, the vessel panel, waypoint and builder; scanner and detector read-outs
+ * under the crosshair. Nothing sits in the top-left corner on "auto" any more: that is where minimap mods draw.
  * Each element asks for its height and gets the top y of its slot; elements stack in the order they ask.
  */
 public final class HudSlots {
@@ -20,6 +21,11 @@ public final class HudSlots {
 
     /** Start of a frame (called once, before any Starhaven HUD element draws). */
     public static void begin(int guiWidth, int guiHeight) {
+        begin(guiWidth, guiHeight, 0);
+    }
+
+    /** As {@link #begin(int, int)}, with the top-centre stack starting at {@code topStart} (below the boss bars). */
+    public static void begin(int guiWidth, int guiHeight, int topStart) {
         w = guiWidth;
         h = guiHeight;
         int side = w / 2 - HOTBAR_HALF - GAP * 2;            // free width beside the hotbar on each side
@@ -37,7 +43,7 @@ public final class HudSlots {
             leftX = Math.max(3, w / 2 - HOTBAR_HALF);
             leftY = h - VANILLA_BARS;
         }
-        topY = 4;
+        topY = Math.max(4, topStart);
         topLeftY = 6;
         centerY = h / 2 + 12;
     }
@@ -77,7 +83,7 @@ public final class HudSlots {
         return y;
     }
 
-    /** The top left: vessel panel, then the hint card (downwards). */
+    /** The top left (no element uses it on "auto" since Stage 7: minimaps live there). */
     public static int takeTopLeft(int height) {
         int y = topLeftY;
         topLeftY += height;

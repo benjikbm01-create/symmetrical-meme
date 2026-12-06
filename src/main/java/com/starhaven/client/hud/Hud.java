@@ -85,12 +85,25 @@ public final class Hud {
         if (audit) TextAudit.beginFrame();
         try {
             Ctx c = new Ctx(mc, player, mc.font, mc.level.getGameTime(), delta.getGameTimeDeltaPartialTick(true), g.guiWidth(), g.guiHeight());
-            HudSlots.begin(c.width(), c.height());
+            HudSlots.begin(c.width(), c.height(), bossBarsBottom(mc, c.height()));
             if (ClientState.inTransit(c.time()) && transitOverlay(g, c)) return;
             for (HudElement e : HudElement.values()) place(g, c, e, false);
         } finally {
             if (audit) TextAudit.endFrame();
         }
+    }
+
+    /** Below the vanilla boss bars (12 px down, 19 px each, no further than a third of the screen), or 0 without any. */
+    static int bossBarsBottom(Minecraft mc, int guiHeight) {
+        int n = ((com.starhaven.mixin.client.BossHealthOverlayAccessor) mc.gui.getBossOverlay()).starhaven$events().size();
+        if (n == 0) return 0;
+        int y = 12, shown = 0;
+        while (shown < n) {
+            shown++;
+            y += 19;
+            if (y >= guiHeight / 3) break;
+        }
+        return y - 5;
     }
 
     /** Where an element goes this frame (x, y, scale), or null when it shows nothing / is hidden. */
@@ -135,7 +148,7 @@ public final class Hud {
                 }
             }
         }
-        if (e == HudElement.HINTS && !preview && !pl.custom()) x -= hintSlide(c);
+        // the hint card no longer slides in: in the top centre a moving card would cross the compass and banners
         g.pose().pushPose();
         g.pose().translate(x, y, 0);
         g.pose().scale(scale, scale, 1);
@@ -411,14 +424,9 @@ public final class Hud {
 
     // ------------------------------------------------------------------ hints
 
+    /** The hint card in the top centre: at most 220 wide (its text wraps inside), never wider than the screen allows. */
     private static int hintWidth(Ctx c) {
-        return Math.max(120, Math.min(200, c.width() / 2 - 104));
-    }
-
-    private static int hintSlide(Ctx c) {
-        if (reduced()) return 0;
-        long age = c.time() - ClientState.hintShownAt;
-        return age < 6 ? (int) ((6 - age) * 30) : age > HINT_TICKS - 6 ? (int) ((age - (HINT_TICKS - 6)) * 30) : 0;
+        return Math.max(120, Math.min(220, Math.min(c.width() - 16, c.width() / 2)));
     }
 
     private static final Part HINTS = new Part() {
