@@ -200,3 +200,19 @@ done below.
   broadcasts to every player.
 - 🛠 Keyboard: Tab/arrows/Enter work on every framework widget; the galaxy map's own side-panel buttons are still
   mouse-only (as before).
+
+### Text check of every screen (7B-gui-all, real client)
+- ✅ `runGuiShots` checks **78 cases × 32 combinations = 2,496 frames**: every Starhaven screen and view (20 machine
+  menus, Oxygen Generator, Fabricator, Navigation ×3 tabs and the vessel's Navigation/Engineering aboard a docked
+  Wayfarer, cockpit, rover, observatory, dock, shipyard ×3, crew, 6I ×3, PDA ×7 + a handbook search, module picker,
+  settings ×5, HUD editor, galaxy map, beacon, deck maps, the Odyssey's five pages, the HUD on the Moon and each of the
+  14 HUD elements alone) at 854×480, 1280×720, 1920×1080 and 2560×1440 with every GUI scale vanilla allows, in English
+  and the pseudo-locale (+40 %), then larger text (three combinations), high contrast (two) and the colour-blind
+  palette (one). Rules: OVERFLOW, CLIPPED, OVERLAP, CONTRAST (measured on the pixels), SMALL, CUT_NO_TOOLTIP,
+  NARRATION, LEGACY (not a framework screen), EMPTY (a HUD case with no text).
+- ✅ Result: **0 violations in 2,496 frames** (78 cases; the machine menus re-checked after their last change) —
+  `docs/TESTING.md` (Stage 7B GUI, every screen) and `docs/screenshots/stage7_gui/gui-audit-report-all.txt`.
+- Not covered by the check: item tooltips (vanilla), chat and vanilla screens, the galaxy map's in-map buttons by
+  keyboard. `-PguiCases=a,b` re-checks only the cases whose names start with those prefixes.
+- Clip areas under "larger text": vanilla's `enableScissor` ignores the pose, so screens that clip (galaxy map,
+  Navigation maps) use `Ui.scissor`, which moves the rectangle through the pose first.
