@@ -663,3 +663,75 @@ by a pad trip in the hangar. Rejected: keeping manual flight behind an upgrade (
 planet), a free-form map click for repositioning (an exploration oracle), vertical controls while maneuvering (that is
 flight again), letting the client move the ship (the old desync), and listing wrecks nobody has seen (a salvage
 radar).
+
+## 90. Sky light is looked up per pixel, never carried in vertex colours (Stage 7A sky fixes)
+Player report: the lighting on Earth (seen from the Moon, Complementary Reimagined loaded) broke into big sawtooth
+triangles along the day/night terminator. Cause: `CelestialRenderer` lit every planet and moon per vertex (the light
+in the vertex colour of a coarse camera-facing cap, 18 × 40 quads for a body in the sky), and Complementary's
+`gbuffers_skytextured` declares the vertex colour `flat` (and ignores its alpha), so each triangle took the light of
+one corner; without shaders the same mesh interpolated a smoothstep across 9° quads. Rule from now on: **sky geometry
+carries no light in its vertex colours.** A body is drawn in one flat colour and its light comes from texture lookups
+(`SkyLight`: night-side darkness by n·sun and ambient, the atmosphere's haze by n·sun and fresnel, its back-lit rim),
+because texture coordinates are interpolated per pixel in every pipeline. City lights, which need a second texture,
+are drawn on their own mesh of rings of constant n·sun (their fade steps ring by ring even when flat). The shadow
+pass, whose darkness is texture alpha, uses vanilla's `position_tex` shader with its colour as the shader colour:
+`position_tex_color` discards every pixel under alpha 0.1, which cut the soft start of the shadow off into a visible
+step on the lit side (Mars, Saturn and Jupiter showed it from orbit). Rejected: a
+finer mesh (180 k triangles for the Earth from the Moon to hide flat shading), a custom core shader (Iris would not
+treat it as sky), destination-alpha compositing (packs own the framebuffer format).
+
+## 91. Journey skies follow parallax along a course (Stage 7A sky fixes)
+Player report: flying from the Earth to the Moon, the Earth moves the wrong way. The Stage 6 journey sky blended the
+place left from below the ship towards the starboard quarter *above* the horizon (azimuth 112°→140°, elevation
++18°→+12°), so from the cockpit it swung sideways and rose. Now every journey has a `course` (azimuth −20°, elevation
++8° from the heading, in `skies/transit.json`): the destination grows out of the course point and only near the end
+slides to where its own sky will show it; the place left turns along the great circle towards the opposite point,
+its angle from that point shrinking as 1/distance² (distance from its angular size; squared like the destination's
+approach, so by mid-journey it sits just below the horizon behind the ship, where aft windows and shader packs still
+show it, instead of still 26° down), so it slides under the ship and falls back behind it, below the horizon, while it
+shrinks; the interstellar origin star falls back to the same point
+and star streaks race out of the course point. The cost: from a Wayfarer's side windows (which sit above eye level)
+the place left is seen only up close to the aft starboard windows; physical readability won over the Stage 6 window
+placement. The course is a little to port and above the nose (+8°), so the destination stays in every forward window
+and stays above the horizon, where shader packs that fade custom sky below it (Complementary) still draw it; the
+place left ends low on the starboard quarter (azimuth 160°, 8° below) rather than hidden straight behind the engines.
+
+## 92. Foreign shader packs get dimension-specific settings, built automatically per Starhaven dimension (Stage 7A sky fixes)
+Player report (Complementary Reimagined **r5.4**): during journeys "Earth appears distorted, there is a massive jagged
+surface underneath the spacecraft, and space has excessive atmospheric fog". Reproduced in a real client (Complementary
+alone, with Distant Horizons, Starhaven Shaders, no shaders; `docs/TESTING.md`, *Stage 7A sky fixes*): the jagged
+surface is Complementary's own blocky volumetric cloud layer, the fog its light shafts plus border/atmospheric fog,
+the distortion its custom-sky treatment of Starhaven's planets (and, from the Moon, the flat-shaded terminator of
+DECISIONS 90). Neither Distant Horizons nor the depth buffer, draw order or coordinates caused it: with Starhaven
+Shaders or no shaders the same journey is clean, and DH only stretches the same clouds further out. The 0.7.0 fix (a
+cloud height of 10⁷ through Iris' `cloudHeight`) works for r5.10 but **r5.4 ignores `cloudHeight`** and draws its
+clouds at a fixed y 192 — twelve blocks above the transit lane (y 180) and 128 above every vessel cell. Complementary
+maps every unknown dimension to its Overworld programs and none of these effects can be turned off from outside them;
+its options are global, so turning clouds off for space would also take them from the Overworld.
+
+Decision: when Iris builds the pipeline for a **Starhaven dimension** while a pack other than Starhaven Shaders is active,
+it builds it from a second copy of the same pack with the user's own settings plus a few overrides
+(`client.compat.IrisSpacePipelines`, injected at the head of Iris' `createPipeline` by `mixin.iris.IrisPipelineMixin`,
+a mixin applied only when Iris is installed and reached entirely by reflection — Iris stays optional). Airless places
+(orbits, the vessel interiors and transit lane, deep space, the Moon and other airless worlds): clouds, light shafts,
+border and atmospheric fog, aurora, pack nebulae, rainbows and the pack's stars off, sun/moon style *Reimagined* and its
+hard horizon cut off. Worlds with air: only the pack's clouds off (and the sun/moon style). Only options the pack
+really has, with values it allows, are set; lighting, shadows, ambient occlusion, reflections, water, bloom and
+anti-aliasing stay exactly as the user set them, and every other dimension (the Overworld included) keeps the pack
+untouched. DH's own cloud objects are cancelled in Starhaven dimensions too (`DhCompat`). Rejected: toggling shaders off
+during travel (what the player asked us not to require; seconds of recompiling on every journey and no Complementary
+lighting), changing the pack's option file (global, and the user's file), shifting Iris' camera uniforms so the
+clouds move out of sight (breaks world-space effects, and fog and light shafts stay), moving the transit lane (owned by
+the ship workstream; vessel cells would still sit under the clouds), and shipping a patched pack (licence).
+
+## 93. Starhaven's sky bodies use the pack's moon stage in those pipelines (Stage 7A sky fixes)
+Complementary treats custom sky textures ("Custom Sky") as `colour² × smoothstep(√(view·up))`: the destination 8°
+above the horizon came out at a tenth of its brightness (the Moon ahead of a Skylark was a dark disc) and anything
+below the horizon vanished. Its moon stage keeps the colours (bright parts ×1.3, dark ones darker) and, with
+`SUN_MOON_HORIZON` off, fades only gently below the horizon. So, in a space pipeline built under DECISIONS 92 (and only
+there), Starhaven sets Iris' render stage to *moon* while it draws its suns, planets, moons, rings and their
+atmospheres (`IrisSpacePipelines.bodiesBegin/End`, the same `setPhase` call Iris makes for the vanilla moon), and
+forces the *Reimagined* sun/moon style there (Unbound's styles discard the moon stage). The starfield, galaxy band and
+nebulae stay "custom sky". Accepted limit: the pack still fades whatever is well below the horizon (about a tenth of
+its brightness at −30°), so on a journey the place left fades as it sinks behind and below the ship; without shaders
+and with Starhaven Shaders it stays fully visible.

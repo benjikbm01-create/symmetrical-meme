@@ -106,11 +106,13 @@ occupants show through it whatever order entities are drawn in).
 ## Stage 7 — shader packs and Distant Horizons
 | Class | Role |
 |---|---|
-| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (Earth orbit, vessel interiors) (no rough-surface water), no LOD rendering in `vessel_interiors` |
+| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (Earth orbit, vessel interiors) (no rough-surface water), no LOD rendering in `vessel_interiors`, no DH cloud objects in Starhaven dimensions |
 | `client.compat.ShaderPacks` | Iris through reflection: is a *foreign* pack (not Starhaven Shaders) active? |
+| `client.compat.IrisSpacePipelines`, `mixin.iris.IrisPipelineMixin` (+ `IrisMixinPlugin`, `starhaven.iris.mixins.json`) | Stage 7A sky fixes: Iris builds a Starhaven dimension's pipeline from a second copy of the foreign pack with per-dimension overrides (airless: no clouds, light shafts, fog, aurora, pack stars; with air: no clouds); sky bodies drawn in the pack's moon stage there (DECISIONS 92, 93). The mixin targets Iris by name and is applied only when Iris is installed |
 | `mixin.client.ClientLevelSkyColorMixin`, `CelestialRenderer.packSkyColour` | for a foreign pack, a Starhaven world's `skyColor` is its own sky (packs build their sky and ambient from it) |
 | `getCloudHeight()` of every Starhaven `DimensionSpecialEffects` | 10,000,000 for a foreign pack (its clouds out of sight), NaN otherwise |
 | `CelestialRenderer.beginFlat` | untextured sky geometry (atmosphere shells, lightning, journey streaks) drawn as textured with a white texel so packs keep it (`gbuffers_skytextured`) |
+| `client.sky.celestial.SkyLight` | Stage 7A: the light of planets and moons as lookup textures (night-side darkness by n·sun and ambient, atmosphere haze by n·sun and fresnel, the back-lit rim), because packs read sky vertex colours as `flat` and ignore their alpha (see *Stage 3.5 — celestial rendering*) |
 See `SHADERS.md` and `COMPLEMENTARY.md`.
 
 ## Stage 3.5 — celestial rendering
@@ -118,12 +120,24 @@ See `SHADERS.md` and `COMPLEMENTARY.md`.
 |---|---|
 | `client.sky.celestial.SkyProfile` / `SkyProfiles` | The data model of a sky and its loader (`assets/*/skies/*.json`, reloaded with resources). |
 | `client.sky.celestial.CelestialRenderer` | Draws a profile each frame: dome gradient (day/night/sunset, storm tint), high clouds, star buffer (two twinkle groups, crowded into the galactic band), galactic band strip, nebula billboards, sun glow and core (and sunset flare), bodies as lit camera-facing sphere caps (ground, night lights, clouds, atmosphere shell, rings split behind/in front), aurora curtains. `horizon()` gives the fog colour. |
+| `client.sky.celestial.SkyLight` | Stage 7A: lookup textures built in memory (`DynamicTexture`) for the light of bodies; see below. |
 | `client.sky.celestial.Meteors` | Shooting stars and showers, deterministic per second of game time (no state). |
 | `client.sky.celestial.SkyQuality` | `config/starhaven-client.properties`: high / medium / low. |
 | `MoonSky`, `MarsSky`, `OrbitSky` | Now only register dimension effects and route each dimension (and vessel windows / transit) to its profile. |
 
 The celestial sphere turns once a day around the east–west axis; `season_tilt` swings the sun's path north and south
 over a 16-day cycle (the Moon's sky uses this for occasional eclipses of the Sun by the Earth).
+
+**Light of bodies (Stage 7A, DECISIONS 90).** No light is carried in vertex colours. Ground and clouds are drawn in one
+flat colour; one shade layer over the outermost cap takes its darkness from `SkyLight.SHADE` (u = n·sun, v = the body's
+`ambient`), black in space and the dome's colour behind the body by day under an atmosphere (`skyFade`); city lights
+are drawn after it on their own mesh of rings of constant n·sun around the anti-sun point, clipped to the visible cap;
+the atmosphere shell takes its haze from `SkyLight.HAZE` (n·sun, fresnel) and its back-lit ring from `SkyLight.RIM`
+(fresnel), several additive passes when `atmosphere_strength` > 1. Texture coordinates are interpolated per pixel in
+every pipeline, so the terminator is smooth whatever the tessellation; shader packs (Complementary's
+`gbuffers_skytextured`) declare the vertex colour `flat` and ignore its alpha, which had cut the terminator into a
+sawtooth of triangles. The shade layer is drawn with vanilla's `position_tex` shader (colour as the shader colour),
+because `position_tex_color` discards alpha under 0.1 and would cut its soft edge into a step.
 
 ### Journey sky (Stage 6) ✅
 During every timed journey — a shuttle crossing the transit lane, the crew inside a Wayfarer or the Odyssey while it is
@@ -151,23 +165,26 @@ below grows or shrinks between `surface_size` and the orbit sky's size. *Within 
 moon hops, Halcyon's worlds): both shrink/grow to `far.system`. *Between the Sun's planets*: to `far.planet` (a
 bright point) while the Sun stays put (`sun`), its size and colour easing from the origin's sky to the destination's.
 *Between stars* (`Planets.interstellar`): planets fade out to `far.star`; the origin star dwindles to a point and moves
-behind (`star.behind_*`), the destination star grows from a point ahead (`star.azimuth/elevation`), and the light on
+behind (to the point opposite the course), the destination star grows from a point ahead (`star.azimuth/elevation`), and the light on
 the bodies passes from the star left to `star.light_*` mid-journey (a little wide of the visible star, so the arriving
 planet shows a lit face instead of a thin crescent: beauty over realism).
 
 **Sizes and motion.** `size = near · (far/near)^(progress^recede)` for the place left and the mirror image for the
 destination (`recede` 0.55: the place left shrinks fast at first, the destination swells mostly near the end, as real
-recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions are relative
-to the heading (`origin`/`destination`: azimuth and elevation at the start and end; the place left hangs on the
-starboard quarter, 112°→140°, so a vessel's side windows show it; the destination just right of dead ahead). While it
-is still large, the place left hangs where its own sky showed it and drifts behind as it shrinks (blend weighted by
-`(size/near)²` and the first `settle` of the journey); the destination settles where its own sky will show it only in
-the last `settle` and once nearly full size, so a vessel's windows neither jump on arrival nor lose the body early. A
+recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions follow
+parallax along the ship's `course` (Stage 7A, DECISIONS 91; azimuth −20°, elevation +8° relative to the heading): the
+place left starts where its own sky showed it (below the ship) and turns along the great circle towards the point
+opposite the course by `1 − (sin(size/2)/sin(near/2))²` — its angle from that point shrinks as 1/distance² — so it
+slides under the ship and settles behind it, low on the starboard quarter (towards azimuth 160°, −8°); the
+destination grows out of the course point and turns towards where its own sky will show it by
+`(sin(size/2)/sin(near/2))²`, so a vessel's windows neither jump on arrival nor lose the body early. Before Stage 7 the
+place left was blended towards the starboard quarter *above* the horizon (112°→140°, +18°→+12°): from the cockpit it
+rose and swung sideways instead of falling away. A
 body seen from low above (surface ↔ orbit) is tipped so its visible face shows the latitudes a view from orbit shows,
 not its pole (`CelestialRenderer.drawBodyAt(..., tipDeg)`). `streaks`: thin star
-streaks racing outward from the point ahead (strength by kind: 0 within a system, 0.18 between planets, 1 between
-stars), faded in and out over the first and last 6 % of the journey. Elevations are chosen for the vessels' windows,
-which sit at and above eye level (`docs/screenshots/stage6_journey_sky/`).
+streaks racing outward from the course point (strength by kind: 0 within a system, 0.18 between planets, 1 between
+stars), faded in and out over the first and last 6 % of the journey (`docs/screenshots/stage6_journey_sky/`,
+`docs/screenshots/stage7_sky_fixes/`).
 
 ## Stage 4 packages
 | Package | Contents |
