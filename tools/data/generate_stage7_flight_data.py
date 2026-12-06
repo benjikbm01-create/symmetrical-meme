@@ -12,6 +12,8 @@ Run: python3 tools/data/generate_stage7_flight_data.py      (idempotent)
 import json
 import os
 
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RES = os.path.join(ROOT, 'src/main/resources')
 ASSETS = os.path.join(RES, 'assets/starhaven')
@@ -87,6 +89,15 @@ LANG_KEYS = {
     'trip.starhaven.pad_roofed': 'Something is above the pad: an automated landing needs open sky.',
     'trip.starhaven.establish_surface_only': 'Only pads on a world\'s surface are landing-pad destinations.',
     'trip.starhaven.established': '%s is established: your pad trips can go there now.',
+    'trip.starhaven.wreck_sighted': 'Derelict satellite sighted, %s blocks away. Navigation\'s Surface tab lists it now: a '
+                                    'short hop parks the ship beside it.',
+    'trip.starhaven.wreck_name': 'Derelict satellite %s',
+    'trip.starhaven.wreck_close': 'Within reach (closer than %s blocks): step out on a tether, or ground maneuver with G.',
+    'trip.starhaven.wreck_gone': 'Nothing is left of that derelict.',
+    'trip.starhaven.wreck_unknown': 'You have not sighted this derelict yet.',
+    'trip.starhaven.wreck_started': 'Autopilot: a short hop to derelict satellite %s, about %s.',
+    'trip.starhaven.wreck_arrived': 'Keeping station beside the derelict. Step out on a tether and spacewalk across to its '
+                                    'open hatch.',
     # ---- Docking Port
     'dock.starhaven.pad_trips': 'Pad trips…',
     'dock.starhaven.pad_trips_on': 'Pad trips ✔',
@@ -122,7 +133,12 @@ LANG_KEYS = {
     NAV + 'pads_head': 'Your pads',
     NAV + 'bays_head': 'Hangar bays',
     NAV + 'pads_none': 'No pads yet. Visit a Docking Port on this world and establish it (Pad trips…).',
-    NAV + 'pads_orbit': 'In orbit, docks are journeys: see the Sol tab.',
+    NAV + 'wrecks_head': 'Derelicts sighted',
+    NAV + 'wrecks_none': 'No derelicts sighted in this orbit. Come within about 100 blocks of one (look for its blinking '
+                         'beacon) and it is listed here. Docks in orbit are journeys: see the Sol tab.',
+    NAV + 'kind_wreck': 'Short hop to a derelict (autopilot, station-keeping)',
+    NAV + 'wreck_note': 'The ship keeps station a dozen blocks from the wreck. The rest is a tethered spacewalk to its '
+                        'open hatch.',
     NAV + 'kind_pad': 'Landing-pad trip (autopilot)',
     NAV + 'kind_region': 'Orbital repositioning (autopilot)',
     NAV + 'blocks': '%s blocks',
@@ -145,6 +161,10 @@ LANG_KEYS = {
     'hint.starhaven.pad_trips.title': 'Pad trips',
     'hint.starhaven.pad_trips.text': 'This pad is now a destination. From anywhere on this world, Navigation\'s Surface tab hops your '
                                      'ship here on autopilot.',
+    'hint.starhaven.derelict_sighted.title': 'Derelict sighted',
+    'hint.starhaven.derelict_sighted.text': 'Wrecks you have seen become destinations in that orbit. In the pilot seat open '
+                                            'Navigation, Surface, pick the derelict and Launch: the ship hops over and keeps '
+                                            'station beside it.',
     'hint.starhaven.orbital_reposition.title': 'Orbital repositioning',
     'hint.starhaven.orbital_reposition.text': 'Navigation\'s Surface map takes the ship up to orbit and down in another region of this '
                                               'world, on safe open ground near the point you pick.',
@@ -184,9 +204,16 @@ LOCAL_FLIGHT = ('Ground maneuvering and local trips', [
     'At ignition the engines build thrust on the clamps, the ship lifts off slowly, speeds up and pitches over; a '
     'landing ends with a descent burn, dust and touchdown. Camera shake follows Minecraft\'s Screen Effects slider, '
     'and client.reduced_motion = 1 in config/starhaven.properties turns it off.',
-    'In an Odyssey\'s hangar the bays are your pads: the Surface tab lists them and the ship docks itself. A trip that '
-    'is cut short by a restart or a disconnect carries on (or lands) when the crew is back.',
+    'In an Odyssey\'s hangar the bays are your pads: the Surface tab lists them and the ship docks itself. Docking into '
+    'a hangar from outside and leaving it are journeys in Navigation\'s Sol tab, flown and docked by the autopilot.',
+    'Derelict satellites: once you have sighted one in an orbit (within about 100 blocks: look for its blinking beacon), '
+    'the Surface tab there lists it. A short timed hop parks the ship a dozen blocks from it; spacewalk across on a '
+    'tether for the salvage. Navigation never lists a wreck nobody has seen.',
+    'A trip that is cut short by a restart or a disconnect carries on (or lands) when the crew is back.',
 ])
+
+WRECK_TEXT = ('Once sighted (within about 100 blocks), each is a destination in Navigation\'s Surface tab there: a short '
+              'hop parks the ship beside it, then spacewalk across. A beacon light shows where they are.')
 
 # sentence replacements in chapters other generators own (applied to handbook_en.json and those generators)
 REPLACEMENTS = [
@@ -197,15 +224,16 @@ REPLACEMENTS = [
     (' Inside the hangar you can also fly (G) and land (L) onto a free bay.',
      ' Inside the hangar, Navigation\'s Surface tab moves a shuttle from bay to bay by itself; G maneuvers it on the deck.'),
     ('A shuttle in local flight reaches them; a beacon light shows where they are.',
-     'Reposition a shuttle in the orbit (Navigation, Surface) close to one, then spacewalk across; a beacon light shows '
-     'where they are.'),
+     WRECK_TEXT),
+    ('Reposition a shuttle in the orbit (Navigation, Surface) close to one, then spacewalk across; a beacon light shows '
+     'where they are.', WRECK_TEXT),
     ('Then press Launch. Nothing may be above the ship.',
      'Then press Launch: a 5-second countdown starts (G aborts it). Nothing may be above the ship.'),
 ]
 
 GENERATORS = ['generate_stage6_data.py', 'generate_stage7_planetary_data.py']
 
-HINTS = ['launch_countdown', 'pad_trips', 'orbital_reposition']
+HINTS = ['launch_countdown', 'pad_trips', 'orbital_reposition', 'derelict_sighted']
 
 
 def advancements():
@@ -232,10 +260,14 @@ def fix_generators():
             # the generators wrap long strings: only whole sentences on one source line are replaced
             out = out.replace(old, new)
         # the Stage 7C wreck sentence is split over two source lines
-        out = out.replace("'Small derelict satellites drift in some staging orbits. A shuttle in local flight reaches them; a beacon light '\n"
+        new_wreck = ("'Small derelict satellites drift in some staging orbits. Once sighted (within about 100 blocks), each is a '\n"
+                     "        'destination in Navigation\\'s Surface tab there: a short hop parks the ship beside it, then spacewalk across. '\n"
+                     "        'A beacon light shows where they are.'")
+        for old_wreck in ("'Small derelict satellites drift in some staging orbits. A shuttle in local flight reaches them; a beacon light '\n"
                           "        'shows where they are.'",
                           "'Small derelict satellites drift in some staging orbits. Reposition a shuttle in the orbit (Navigation, '\n"
-                          "        'Surface) close to one, then spacewalk across; a beacon light shows where they are.'")
+                          "        'Surface) close to one, then spacewalk across; a beacon light shows where they are.'"):
+            out = out.replace(old_wreck, new_wreck)
         if out != src:
             with open(path, 'w', encoding='utf-8') as f:
                 f.write(out)
@@ -245,6 +277,7 @@ def main():
     with open(LANG, encoding='utf-8') as f:
         data = json.load(f)
     data.update(LANG_KEYS)
+    data.pop(NAV + 'pads_orbit', None)   # replaced by the sighted-derelicts list
     with open(HANDBOOK, encoding='utf-8') as f:
         book = json.load(f)
     if 'local_flight' not in book['chapters']:

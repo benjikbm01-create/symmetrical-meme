@@ -655,6 +655,11 @@ and is scaled by the vanilla Screen Effect Scale and a `client.reduced_motion` o
 `SkylarkEntity.FlightPhase` with `phaseProgress`, derived from the synced state and its tick count, so the external ship
 assets animate against fixed names. Saves: data version 7 (`NO_LOCAL_FLIGHT`) sets any ship saved in manual flight down
 where it is (moved to dry ground first if it hovered over water or nothing), with fuel and crew untouched; a lift-off
-interrupted by a restart refunds its fuel. Rejected: keeping manual flight behind an upgrade (still bypasses the
+interrupted by a restart refunds its fuel. Two things that needed local flight are automated: the Stage 7C
+**derelict satellites** in staging orbits become destinations once a player has sighted one (within 96 blocks; stored as
+`KnownWreck`, listed only for those who saw it) and a short timed hop parks the ship 12–26 blocks beside it for a
+tethered spacewalk; **Odyssey hangar bays** are reached and left by journeys (Sol tab, assisted docking) and bay to bay
+by a pad trip in the hangar. Rejected: keeping manual flight behind an upgrade (still bypasses the
 planet), a free-form map click for repositioning (an exploration oracle), vertical controls while maneuvering (that is
-flight again), and letting the client move the ship (the old desync).
+flight again), letting the client move the ship (the old desync), and listing wrecks nobody has seen (a salvage
+radar).

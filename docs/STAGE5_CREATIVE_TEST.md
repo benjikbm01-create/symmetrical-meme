@@ -34,12 +34,14 @@ Vanilla commands used only to save time: `/gamemode`, `/time`, `/weather`, optio
 | Europa, Titan, Enceladus | Cryo Condenser | 2 alloy → Superconductor, twice as fast near a geyser |
 Each machine's screen and right-click status line says what it needs when it is not working.
 
-## D. Journeys, local flight, passengers
+## D. Journeys, ground maneuvering, passengers
 1. Board a Skylark on Earth, open Navigation, go to Earth orbit: the ship climbs, then crosses a **transit lane**
    (HUD transit panel with progress and ETA: 20 s to orbit, 1 min to the Moon, about 3 min to Mars, 8–12 min to Saturn,
    20 min to Halcyon). The journey pauses while nobody aboard is online.
-2. Landed: press **G** to take off. Mouse steers, W/S thrust, A/D slide, Space up, Shift down (you cannot fall out).
-   Fuel burns while you fly. Press **L**: it lands where it is, or auto-lands on a free registered pad within 48 blocks.
+2. Landed: press **G** to ground maneuver (Stage 7K; manual local flight is retired): a low hover, W/S move, A/D
+   turn, Sprint + A/D slide, within 24 blocks of the landing spot, a little fuel. **G** again sets it down (onto a pad
+   within 2 blocks). Further on the same world: Navigation's **Surface** tab (pad trips to pads you established,
+   orbital repositioning by region). Every launch counts down from 5 (G aborts it, fuel back).
 3. Build a **Condor** (Shipyard Console, needs Vehicle Logistics research). Five friends can take seats; only the pilot
    plots journeys. A Kestrel takes one passenger.
 4. Fit an **Ion Drive** (Shipyard, after Cryogenics): journeys take 45 % less time.

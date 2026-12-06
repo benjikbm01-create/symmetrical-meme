@@ -9,12 +9,18 @@ import org.jetbrains.annotations.Nullable;
  * Where a journey ends: a planet's surface (your last landing site there), a docking port, or a brand-new station
  * founded on arrival (needs an Orbital Station Kit in the cargo). Stage 7K adds a <em>region</em>: approximate
  * coordinates on the planet the ship is on (orbital repositioning); the ship lands on safe ground near them. A docking
- * port on the same planet as the ship is a landing-pad trip ({@link com.starhaven.ship.LocalTrips}).
+ * port on the same planet as the ship is a landing-pad trip ({@link com.starhaven.ship.LocalTrips}). A <em>wreck</em>
+ * (Stage 7K) is a derelict satellite the pilot has sighted in this orbit ({@link KnownWreck}): the region is then the
+ * spot beside it where the ship keeps station.
  */
-public record Destination(String planet, int dock, boolean newStation, @Nullable BlockPos region) {
+public record Destination(String planet, int dock, boolean newStation, @Nullable BlockPos region, int wreck) {
 
     public Destination(String planet, int dock, boolean newStation) {
-        this(planet, dock, newStation, null);
+        this(planet, dock, newStation, null, -1);
+    }
+
+    public Destination(String planet, int dock, boolean newStation, @Nullable BlockPos region) {
+        this(planet, dock, newStation, region, -1);
     }
 
     public static Destination surface(Planet p) {
@@ -34,13 +40,25 @@ public record Destination(String planet, int dock, boolean newStation, @Nullable
         return new Destination(p.id(), -1, false, at.immutable());
     }
 
+    /** Stage 7K: a short hop to a sighted derelict satellite in orbit {@code p}, keeping station at {@code beside}. */
+    public static Destination wreck(Planet p, KnownWreck w, BlockPos beside) {
+        return new Destination(p.id(), -1, false, beside.immutable(), w.id);
+    }
+
+    /** The same destination with another region (the surveyed site, the spot beside a wreck). */
+    public Destination withRegion(BlockPos at) {
+        return new Destination(planet, dock, newStation, at.immutable(), wreck);
+    }
+
     public Planet planetOrEarth() {
         return Planets.byId(planet).orElse(Planets.EARTH);
     }
 
     public String encode() {
         String base = planet + "|" + dock + "|" + (newStation ? 1 : 0);
-        return region == null ? base : base + "|" + region.getX() + "," + region.getY() + "," + region.getZ();
+        if (region == null) return base;
+        String r = base + "|" + region.getX() + "," + region.getY() + "," + region.getZ();
+        return wreck >= 0 ? r + "|w" + wreck : r;
     }
 
     public static Destination decode(String s) {
@@ -55,7 +73,8 @@ public record Destination(String planet, int dock, boolean newStation, @Nullable
                 else if (c.length == 2) region = new BlockPos(Integer.parseInt(c[0].trim()), 0, Integer.parseInt(c[1].trim()));
                 else return null;
             }
-            return new Destination(a[0], Integer.parseInt(a[1]), a[2].equals("1"), region);
+            int wreck = a.length >= 5 && a[4].startsWith("w") ? Integer.parseInt(a[4].substring(1)) : -1;
+            return new Destination(a[0], Integer.parseInt(a[1]), a[2].equals("1"), region, wreck);
         } catch (NumberFormatException e) {
             return null;
         }

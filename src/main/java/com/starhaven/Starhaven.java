@@ -82,6 +82,7 @@ public final class Starhaven implements ModInitializer {
         });
         ServerTickEvents.END_SERVER_TICK.register(com.starhaven.space.Vessels::tick);
         ServerTickEvents.END_SERVER_TICK.register(com.starhaven.ship.LaneReturns::tick);   // Stage 7K: nobody left in the lane
+        ServerTickEvents.END_SERVER_TICK.register(com.starhaven.ship.Derelicts::tick);     // Stage 7K: sighted wrecks become destinations
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(com.starhaven.data.WorldInfo::onServerStarted);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ModNetwork.sendBalance(handler.player);

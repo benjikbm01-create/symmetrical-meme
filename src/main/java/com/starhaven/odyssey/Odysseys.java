@@ -734,7 +734,7 @@ public final class Odysseys {
         return Component.translatable("odyssey.starhaven.bay_sealed", v.name);
     }
 
-    /** The hangar volume a shuttle in local flight stays inside (the open field above the bays included). */
+    /** The hangar volume a shuttle stays inside while ground maneuvering (the open field above the bays included). */
     public static AABB flightBox(BlockPos cellOrigin) {
         return new AABB(cellOrigin.getX() + 1.5, cellOrigin.getY() + 1, cellOrigin.getZ() + 1.5,
             cellOrigin.getX() + OdysseyLayout.W - 1.5, cellOrigin.getY() + OdysseyLayout.H + 24, cellOrigin.getZ() + OdysseyLayout.L - 1.5);

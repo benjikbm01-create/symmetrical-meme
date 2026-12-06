@@ -512,6 +512,18 @@ loom {
             runDir 'build/equipmentshots'
             source sourceSets.gametest
         }
+        // Stage 7K: launch countdown, lift-off, landing, ground maneuvering and the Navigation Surface tab in a real
+        // client (own run dir build/flightshots with a "flight-shots" marker and any Overworld save as saves/flight;
+        // the plan builds its own field at 7400, 7400; see FlightShots). Run under xvfb-run -a -s "-screen 0 1280x720x24".
+        flightShots {
+            client()
+            name 'Flight screenshots (Stage 7K)'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'flight', '--width', '1280', '--height', '720'
+            runDir 'build/flightshots'
+            source sourceSets.gametest
+        }
         kestrelShots {
             client()
             name 'Kestrel cabin screenshots'

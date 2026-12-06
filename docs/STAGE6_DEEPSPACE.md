@@ -92,7 +92,8 @@ All four scanned → advancement `deep_space_anomalies`. Hint `anomaly` explains
 The hole lies toward +X. x ≥ 260: warning band (HUD says how far the line is, light streaks, hint `tidal_zone`, nothing
 else). x ≥ 320 (a line of red `tidal_buoy` lights every 32 blocks, z ±512, at y 64/100/136): pushed back 0.35 b/t (the
 craft you ride is pushed instead), nausea; on foot after 3 s, 2 damage every 2 s. On foot the suit tether reels you in
-long before (the post anchors to x ≈ 200), so the zone matters to shuttles in local flight.
+long before (the post anchors to x ≈ 200), so the zone mattered to shuttles in Stage 5 local flight (since Stage 7K a
+ship there only ground-maneuvers within 24 blocks of where it arrived).
 
 ## Discovery ✅ (Deep-Space Observatory anomaly surveys, `SurveyTarget.Kind.ANOMALY`; survey id = place id)
 | survey | resolvable when the player knows | calibration (consumed once) | length | teaches |

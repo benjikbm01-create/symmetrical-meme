@@ -134,9 +134,9 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase7h")) stage5.planHalcyonOnly();
             else if (phase.equals("phase8")) stage6.planPhase8();      // Stage 6: the Odyssey expedition loop
             else if (phase.equals("phase8b")) stage6.planPhase8b();
-            else if (phase.equals("migr6")) new MigrationCheck(this).plan();
+            else if (phase.equals("migr6")) new MigrationCheck(this).plan();             // Stage 6J: a copy of a 0.5.x world
             else if (phase.equals("flight")) new FlightLoop(this).plan();              // Stage 7K: pad trips, repositioning
-            else if (phase.equals("flightb")) new FlightLoop(this).planAfterRestart();  // ... after a restart mid-crossing   // Stage 6J: a copy of a 0.5.x world
+            else if (phase.equals("flightb")) new FlightLoop(this).planAfterRestart();  // ... after a restart mid-crossing
             else if (phase.equals("phase7")) {
                 stage4.planPhase7();
                 stage5.planHalcyon();   // Stage 5: the road to Halcyon after the solar-system tour

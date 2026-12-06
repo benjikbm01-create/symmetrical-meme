@@ -611,7 +611,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Travel.Option option = trip == null && level() instanceof ServerLevel server ? Travel.validate(server.getServer(), travelInfo(), to) : null;
         int cost = trip != null ? trip.fuel() : option == null ? 0 : option.fuel();
         tripTicks = trip != null ? trip.ticks() : 0;
-        tripKind = local == null ? 0 : local == LocalTrips.Kind.PAD ? 1 : 2;
+        tripKind = local == null ? 0 : switch (local) { case PAD -> 1; case REGION -> 2; case WRECK -> 3; };
         setFuel(fuel() - cost);
         launchFuel = cost;
         if (option != null) {   // Stage 6D: first fusion journey (a Condor pays its containment as fuel, already in the cost)
@@ -619,7 +619,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             for (Entity e : getPassengers()) if (e instanceof net.minecraft.server.level.ServerPlayer p) riders.add(p);
             com.starhaven.propulsion.PropulsionEvents.departed(riders, stats(), planet(), to.planetOrEarth(), 0);
         }
-        setCondition(condition() - (local == LocalTrips.Kind.PAD ? 1 : stats().wear(planet())));   // a pad hop barely wears the hull
+        setCondition(condition() - (local == LocalTrips.Kind.PAD || local == LocalTrips.Kind.WRECK ? 1 : stats().wear(planet())));   // a short hop barely wears the hull
         if (dockedAt < 0 && !Planets.isInterior(level())) landingSites.put(planet().id(), blockPosition());
         if (level() instanceof ServerLevel sl) {   // Stage 6: leaving an Odyssey's hangar: the carrier tracks it as away
             var carrier = com.starhaven.odyssey.Odysseys.at(sl, blockPosition());
@@ -1110,7 +1110,10 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Component problem = launchProblem(to);
         if (problem != null) return problem;
         if (!(level() instanceof ServerLevel level)) return null;
-        if (to.region() != null && Planets.isOrbit(level)) to = Destination.region(planet(), to.region().atY(getBlockY()));
+        if (to.wreck() >= 0) {   // a sighted derelict: the spot beside it comes from the server's record, not the client
+            LocalTrips.Trip wreckTrip = LocalTrips.trip(this, to);
+            if (wreckTrip != null) to = wreckTrip.destination();
+        } else if (to.region() != null && Planets.isOrbit(level)) to = Destination.region(planet(), to.region().atY(getBlockY()));
         int cost = departureCost(to);
         setFuel(fuel() - cost);
         reservedFuel = cost;
@@ -1152,9 +1155,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         reservedFuel = 0;
         Component problem = to == null ? Component.translatable("nav.starhaven.unavailable") : departureProblem(to);
         if (problem == null && to.region() != null) {
-            BlockPos site = LocalTrips.findSite(level, to.region(), shipClass(), this);
+            com.starhaven.space.KnownWreck wreck = to.wreck() >= 0 ? SpaceData.get(level.getServer()).wreck(to.wreck()) : null;
+            BlockPos site = wreck != null ? Derelicts.parkSpot(level, wreck, shipClass(), this, position()) : null;
+            if (site == null) site = LocalTrips.findSite(level, to.region(), shipClass(), this);
             if (site == null) problem = Component.translatable("trip.starhaven.no_site", to.region().getX(), to.region().getZ());
-            else to = Destination.region(planet(), site);
+            else to = to.withRegion(site);
         }
         if (problem != null) {
             abortCountdown(problem);
@@ -1374,6 +1379,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             tripName = Component.translatable("trip.starhaven.hop_started", d == null ? to.displayName() : Component.literal(d.name), Travel.duration(ticks));
         } else if (tripKind == 2 && dest.region() != null) {
             tripName = Component.translatable("trip.starhaven.reposition_started", dest.region().getX(), dest.region().getZ(), Travel.duration(ticks));
+        } else if (tripKind == 3) {
+            tripName = Component.translatable("trip.starhaven.wreck_started", dest.wreck(), Travel.duration(ticks));
         }
         launchFuel = 0;   // under way now: a restart from here on resumes the crossing
         Vec3 at = lanePosition(getUUID());
@@ -1459,6 +1466,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
             if (kind == 1) com.starhaven.advancement.Milestones.award(p, "pad_trip");
             if (kind == 2) com.starhaven.advancement.Milestones.award(p, "orbital_reposition");
+            if (kind == 3) p.displayClientMessage(Component.translatable("trip.starhaven.wreck_arrived").withStyle(ChatFormatting.AQUA), false);
         }
         level.playSound(null, blockPosition(), dockedAt >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 2, 1f);
         com.starhaven.odyssey.Odysseys.shuttleSettled(this, level, dockedAt);

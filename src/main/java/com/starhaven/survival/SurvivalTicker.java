@@ -161,8 +161,8 @@ public final class SurvivalTicker {
 
     private static boolean tooFar(ServerPlayer player) {
         if (player.server.getTickCount() % 20 != 0) return false;
-        // Stage 5: your own spacecraft is an anchor too, so a derelict far from any station can be reached by flying
-        // there (local flight) and stepping out: the tether only reels you in when you drift away from both
+        // Stage 5: your own spacecraft is an anchor too, so a derelict far from any station can be reached by a hop
+        // there (Stage 7K: Navigation, Surface) and stepping out: the tether only reels you in when you drift away from both
         if (!player.serverLevel().getEntitiesOfClass(com.starhaven.ship.SkylarkEntity.class, player.getBoundingBox().inflate(SHIP_TETHER_RANGE)).isEmpty()) return false;
         // Stage 6: a parked Odyssey anchors spacewalkers around its hull too
         if (!player.serverLevel().getEntitiesOfClass(com.starhaven.odyssey.OdysseyEntity.class, player.getBoundingBox().inflate(TETHER_RANGE)).isEmpty()) return false;

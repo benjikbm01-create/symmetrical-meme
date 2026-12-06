@@ -294,6 +294,18 @@ public final class Panels {
             pads.add(x);
         }
         local.put("pads", pads);
+        // Stage 7K: in an orbit, the derelict satellites this pilot has sighted (never one nobody has seen)
+        ListTag wrecks = new ListTag();
+        for (com.starhaven.ship.LocalTrips.Trip trip : com.starhaven.ship.Derelicts.trips(s, player)) {
+            CompoundTag x = tripTag(player, trip, extra);
+            KnownWreck w = SpaceData.get(player.server).wreck(trip.destination().wreck());
+            if (w != null) {
+                x.putInt("dx", w.pos.getX() - s.getBlockX());
+                x.putInt("dz", w.pos.getZ() - s.getBlockZ());
+            }
+            wrecks.add(x);
+        }
+        local.put("wrecks", wrecks);
         ListTag regions = new ListTag();
         int[] rings = orbit ? com.starhaven.ship.LocalTrips.ORBIT_RINGS : com.starhaven.ship.LocalTrips.SURFACE_RINGS;
         local.putIntArray("rings", rings);

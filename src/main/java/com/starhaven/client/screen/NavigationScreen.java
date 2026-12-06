@@ -391,9 +391,17 @@ public class NavigationScreen extends UiScreen implements PanelView {
         return out;
     }
 
+    /** The Surface tab's choices: established pads (or hangar bays), sighted derelicts (in an orbit), regions. */
+    private static final String[] LOCAL_LISTS = {"pads", "wrecks", "regions"};
+
+    /** The list beside the map: derelicts you have sighted in an orbit, your landing pads (or the bays) elsewhere. */
+    private String sideList() {
+        return local().getBoolean("orbit") ? "wrecks" : "pads";
+    }
+
     @Nullable
     private CompoundTag chosenLocalOption() {
-        for (String key : new String[]{"pads", "regions"}) {
+        for (String key : LOCAL_LISTS) {
             for (CompoundTag o : localList(key)) if (o.getString("dest").equals(chosenLocal)) return o;
         }
         return null;
@@ -414,9 +422,11 @@ public class NavigationScreen extends UiScreen implements PanelView {
         int m = margin(width, height);
         int inner = width - 2 * m - 16;
         int rightW = Mth.clamp(inner * 2 / 5, 150, 300);
+        String side = sideList();
+        boolean orbit = local().getBoolean("orbit");
         if (chosenLocalOption() == null) {
-            List<CompoundTag> pads = localList("pads");
-            chosenLocal = pads.isEmpty() ? "" : pads.getFirst().getString("dest");
+            List<CompoundTag> first = localList(side);
+            chosenLocal = first.isEmpty() ? "" : first.getFirst().getString("dest");
         }
         boolean hangar = local().getBoolean("hangar");
         UiNode map = new Frame(Frame.Style.DISPLAY, Flex.col(3,
@@ -426,23 +436,23 @@ public class NavigationScreen extends UiScreen implements PanelView {
                 place(data.getString("here")), local().getInt("x"), local().getInt("z"))).tone(Tone.WARN),
             Text.of(Component.translatable(hangar ? K + "surface_help_hangar" : K + "surface_help")).wrap().tone(Tone.DIM))).grow(1);
 
-        List<CompoundTag> padList = localList("pads");
-        ListView<CompoundTag> pads = new ListView<>(() -> localList("pads"), 12, this::paintLocal, o -> Component.translatable(K + "dest_says",
+        List<CompoundTag> padList = localList(side);
+        ListView<CompoundTag> pads = new ListView<>(() -> localList(side), 12, this::paintLocal, o -> Component.translatable(K + "dest_says",
             text(o.getString("name")), Component.literal(String.valueOf(o.getInt("fuel"))),
             o.contains("problem") ? text(o.getString("problem")) : Component.translatable(K + "route_open")))
             .selection(() -> {
                 CompoundTag o = chosenLocalOption();
-                return o != null && o.getString("kind").equals("PAD") ? o : null;
+                return o != null && o.getString("kind").equals(orbit ? "WRECK" : "PAD") ? o : null;
             }, o -> {
                 chosenLocal = o.getString("dest");
                 rebuildWidgets();
             }).rows(Math.max(1, Math.min(4, padList.size())));
         pads.id("pads");
         UiNode padPanel = new Frame(Frame.Style.DISPLAY, Flex.col(2,
-            Flex.row(4, Text.of(Component.translatable(hangar ? K + "bays_head" : K + "pads_head")).tone(Tone.ACCENT).grow(1),
+            Flex.row(4, Text.of(Component.translatable(orbit ? K + "wrecks_head" : hangar ? K + "bays_head" : K + "pads_head")).tone(Tone.ACCENT).grow(1),
                 Text.of(Component.translatable(K + "fuel_head")).tone(Tone.DIM).end()),
             padList.isEmpty()
-                ? Text.of(Component.translatable(local().getBoolean("orbit") ? K + "pads_orbit" : K + "pads_none")).wrap().tone(Tone.DIM)
+                ? Text.of(Component.translatable(orbit ? K + "wrecks_none" : K + "pads_none")).wrap().tone(Tone.DIM)
                 : pads.grow(1).min(0, 12)));
         UiNode trip = new Frame(Frame.Style.DISPLAY, localTrip(ui)).grow(5).min(0, 40);
         UiButton launch = new UiButton(() -> Component.translatable(K + "launch"), () -> act("launch", chosenLocal))
@@ -481,10 +491,10 @@ public class NavigationScreen extends UiScreen implements PanelView {
             box.add(Text.of(Component.translatable(K + "surface_pick")).wrap().tone(Tone.DIM));
             return box;
         }
-        boolean pad = o.getString("kind").equals("PAD");
+        boolean pad = o.getString("kind").equals("PAD"), wreck = o.getString("kind").equals("WRECK");
         int cost = o.getInt("fuel");
         box.add(Text.of(text(o.getString("name"))).tone(Tone.TITLE).lines(2));
-        box.add(Text.of(Component.translatable(pad ? K + "kind_pad" : K + "kind_region")).tone(Tone.DIM));
+        box.add(Text.of(Component.translatable(pad ? K + "kind_pad" : wreck ? K + "kind_wreck" : K + "kind_region")).tone(Tone.DIM));
         int labelW = Parts.widest(ui, Component.translatable(K + "journey"), Component.translatable(K + "distance"), Component.translatable(K + "fuel"));
         box.add(stat("clock", UiColors.CYAN, K + "journey", labelW, Travel.duration(o.getInt("ticks"))));
         box.add(stat("route", UiColors.TEAL, K + "distance", labelW, Component.translatable(K + "blocks", String.format("%,d", o.getInt("blocks")))));
@@ -500,7 +510,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
         box.add(Parts.check(() -> cost <= fuelNow(), () -> Component.translatable(K + "check_fuel")));
         box.add(Parts.check(() -> data.getBoolean("seated"), () -> Component.translatable(data.getBoolean("seated") ? K + "check_seated" : "cockpit.starhaven.sit_first")));
         box.add(Parts.check(() -> data.getBoolean("landed"), () -> Component.translatable(data.getBoolean("landed") ? K + "check_landed" : K + "not_landed")));
-        box.add(Text.of(Component.translatable(pad ? K + "pad_note" : local().getBoolean("orbit") ? K + "region_note_orbit" : K + "region_note")).wrap().tone(Tone.WARN));
+        box.add(Text.of(Component.translatable(pad ? K + "pad_note" : wreck ? K + "wreck_note" : local().getBoolean("orbit") ? K + "region_note_orbit" : K + "region_note")).wrap().tone(Tone.WARN));
         return box;
     }
 
@@ -561,7 +571,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
             if (!contains(mx, my)) return null;
             CompoundTag best = null;
             double bestD = 6 * 6;
-            for (String key : new String[]{"pads", "regions"}) {
+            for (String key : LOCAL_LISTS) {
                 for (CompoundTag o : localList(key)) {
                     int[] p = at(o);
                     double d = (mx - p[0]) * (mx - p[0]) + (my - p[1]) * (my - p[1]);
@@ -596,6 +606,13 @@ public class NavigationScreen extends UiScreen implements PanelView {
                 boolean sel = o.getString("dest").equals(chosenLocal);
                 if (sel) g.fill(p[0] - 5, p[1] - 5, p[0] + 6, p[1] + 6, UiColors.TEAL);
                 Ui.icon(g, "pin", p[0] - 3, p[1] - 4, o.contains("problem") ? 0xFF92A9B8 : UiColors.CYAN);
+            }
+            for (CompoundTag o : localList("wrecks")) {   // sighted derelicts: an amber diamond (its beacon light)
+                int[] p = at(o);
+                boolean sel = o.getString("dest").equals(chosenLocal);
+                if (sel) g.fill(p[0] - 5, p[1] - 5, p[0] + 6, p[1] + 6, UiColors.TEAL);
+                int c = o.contains("problem") ? 0xFF92A9B8 : 0xFFF2B33D;
+                for (int i = 0; i <= 3; i++) g.fill(p[0] - 3 + i, p[1] - i, p[0] + 4 - i, p[1] + 1 + i, c);
             }
             // the ship, nose to the north of the map
             long time = minecraft.level.getGameTime();
@@ -635,8 +652,8 @@ public class NavigationScreen extends UiScreen implements PanelView {
         @Override
         public boolean keyPressed(int key, int scan, int modifiers) {
             if (!focused) return false;
-            List<CompoundTag> all = new ArrayList<>(localList("pads"));
-            all.addAll(localList("regions"));
+            List<CompoundTag> all = new ArrayList<>();
+            for (String list : LOCAL_LISTS) all.addAll(localList(list));
             if (all.isEmpty()) return false;
             int i = -1;
             for (int k = 0; k < all.size(); k++) if (all.get(k).getString("dest").equals(chosenLocal)) i = k;

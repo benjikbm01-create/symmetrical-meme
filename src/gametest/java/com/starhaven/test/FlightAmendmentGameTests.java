@@ -295,6 +295,79 @@ public class FlightAmendmentGameTests implements FabricGameTest {
         h.succeed();
     }
 
+    // ------------------------------------------------------------------ derelict satellites (7C wrecks without local flight)
+
+    /**
+     * A real Stage 7C wreck (the lunar orbit's configured feature) placed in the lunar orbit: once sighted it is a
+     * destination of the pilot who saw it (and nobody else), the hop's fuel and time follow the distance like a pad
+     * trip, the ship keeps station on free space beside it, and the sighting survives a save and load. The GameTest
+     * server has no Starhaven dimensions, so here the wreck drifts high above the (flat) test level; the whole hop in a
+     * real lunar orbit runs in the dedicated-server self-test ({@code runSelftestFlightB}).
+     */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100, batch = "flight7k_wreck", skyAccess = true)
+    public void derelictSightedBecomesDestination(GameTestHelper h) {
+        var server = h.getLevel().getServer();
+        net.minecraft.server.level.ServerLevel lunar = server.getLevel(Planets.LUNAR_ORBIT_KEY);
+        net.minecraft.server.level.ServerLevel orbit = lunar != null ? lunar : h.getLevel();
+        BlockPos origin = new BlockPos(9_040, 100, 9_040);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) orbit.getChunk((origin.getX() >> 4) + dx, (origin.getZ() >> 4) + dz);
+        var feature = orbit.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
+            .get(com.starhaven.Starhaven.id("wreck_lunar_orbit"));
+        check(feature != null, "the lunar orbit's wreck feature");
+        check(feature.place(orbit, orbit.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(7), origin), "a wreck placed");
+        BlockPos barrel = null;
+        for (var be : orbit.getChunkAt(origin).getBlockEntities().values()) {
+            if (be instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity && com.starhaven.ship.Derelicts.isWreck(orbit, be.getBlockPos())) barrel = be.getBlockPos();
+        }
+        check(barrel != null, "the wreck's salvage barrel is recognised");
+        // a Kestrel keeping station 60 blocks east of it, and two players: one who sights it, one who does not
+        SkylarkEntity ship = ModEntities.KESTREL.create(orbit);
+        ship.moveTo(barrel.getX() + 60.5, barrel.getY() - 1, barrel.getZ() + 0.5, 0, 0);
+        orbit.addFreshEntity(ship);
+        ship.setFuel(ship.stats().fuelCapacity());
+        ServerPlayer seer = h.makeMockServerPlayerInLevel(), other = h.makeMockServerPlayerInLevel();
+        SpaceData data = SpaceData.get(server);
+        check(com.starhaven.ship.Derelicts.record(seer, orbit, barrel), "sighted: new to them");
+        check(!com.starhaven.ship.Derelicts.record(seer, orbit, barrel), "sighting it again changes nothing");
+        var w = data.wreckAt(orbit.dimension(), barrel);
+        check(w != null && w.seenBy(seer.getUUID()) && !w.seenBy(other.getUUID()), "only the one who saw it knows it");
+        // the hop: a WRECK trip with distance-based fuel and time; its code round-trips
+        LocalTrips.Trip trip = com.starhaven.ship.Derelicts.trip(ship, w);
+        check(trip.kind() == LocalTrips.Kind.WRECK && trip.problem() == null, "a wreck trip: " + trip.problem());
+        check(Math.abs(trip.distance() - 60) <= 1, "60 blocks: " + trip.distance());
+        check(trip.fuel() == LocalTrips.padFuel(ship.stats(), ship.planet(), Planets.gravity(orbit), trip.distance()), "pad-trip fuel");
+        check(trip.ticks() == LocalTrips.padTicks(trip.distance()), "pad-trip time");
+        Destination dest = trip.destination();
+        check(dest.wreck() == w.id && Destination.decode(dest.encode()).equals(dest), "the destination code round-trips: " + dest.encode());
+        if (lunar != null) {
+            check(LocalTrips.kind(ship, dest) == LocalTrips.Kind.WRECK, "a local trip in this orbit");
+            check(LocalTrips.trip(ship, dest).problem() != null, "with nobody at the controls (nobody who saw it) it is not open");
+        } else {
+            check(LocalTrips.kind(ship, dest) == null, "never a local trip outside an orbit");
+        }
+        // too close: a tether, not a trip
+        ship.setPos(barrel.getX() + 10.5, barrel.getY() - 1, barrel.getZ() + 0.5);
+        check(com.starhaven.ship.Derelicts.trip(ship, w).problem() != null, "within reach: spacewalk instead");
+        ship.setPos(barrel.getX() + 60.5, barrel.getY() - 1, barrel.getZ() + 0.5);
+        // where it keeps station: free space for the whole hull, a dozen to two dozen blocks from the barrel
+        BlockPos spot = com.starhaven.ship.Derelicts.parkSpot(orbit, w, ShipClass.KESTREL, ship, ship.position());
+        check(spot != null, "a spot beside the wreck");
+        double off = Math.sqrt(Math.pow(spot.getX() - barrel.getX(), 2) + Math.pow(spot.getZ() - barrel.getZ(), 2));
+        check(off >= 11 && off <= 27 && Math.abs(spot.getY() - barrel.getY()) <= 1, "beside it: " + off + " blocks, y " + spot.getY());
+        check(orbit.noCollision(Docks.footprint(Vec3.atBottomCenterOf(spot), 0, ShipClass.KESTREL, Docks.padHeight(ShipClass.KESTREL))), "nothing in the hull's space");
+        check(spot.getX() > barrel.getX(), "on the side the ship comes from");
+        // the record survives a save and load (optional data in the space store)
+        CompoundTag saved = data.save(new CompoundTag(), server.registryAccess());
+        var w2 = SpaceData.load(saved, server.registryAccess()).wreck(w.id);
+        check(w2 != null && w2.pos.equals(barrel) && w2.seenBy(seer.getUUID()) && w2.dimension.equals(orbit.dimension()), "saved and loaded");
+        // a ship on the ground never takes a wreck code as a local trip
+        SkylarkEntity grounded = landedShip(h, null);
+        check(LocalTrips.kind(grounded, dest) == null, "not a local trip from the ground");
+        ship.discard();
+        grounded.discard();
+        h.succeed();
+    }
+
     // ------------------------------------------------------------------ the migration
 
     /** A ship an older world saved in Stage 5 manual flight loads setting down, then lands with its fuel and crew space. */

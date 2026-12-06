@@ -102,8 +102,9 @@ CHAPTERS = {
         'melting ice. Plume Crystal Clusters break into Plume Crystals (by hand) for suit life support and Cryogenic Cores.',
         'Sulfur Concrete: 2 sulfur and 6 regolith (any world) make 8 blocks tougher than stone. Sulfur and coal make '
         'gunpowder; vent minerals make fertiliser (bone meal).',
-        'Small derelict satellites drift in some staging orbits. Reposition a shuttle in the orbit (Navigation, '
-        'Surface) close to one, then spacewalk across; a beacon light shows where they are.']),
+        'Small derelict satellites drift in some staging orbits. Once sighted (within about 100 blocks), each is a '
+        'destination in Navigation\'s Surface tab there: a short hop parks the ship beside it, then spacewalk across. '
+        'A beacon light shows where they are.']),
 }
 
 REGOLITH = ['starhaven:lunar_regolith', 'starhaven:mars_dust', 'starhaven:mars_regolith', 'starhaven:mercury_regolith',

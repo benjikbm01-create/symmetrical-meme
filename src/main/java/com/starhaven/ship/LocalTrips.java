@@ -53,7 +53,8 @@ public final class LocalTrips {
     /** How far from the chosen coordinates the landing survey looks for safe ground. */
     public static final int SITE_SEARCH = 48;
 
-    public enum Kind { PAD, REGION }
+    /** PAD: a landing-pad trip; REGION: orbital repositioning; WRECK: a hop to a sighted derelict in orbit ({@link Derelicts}). */
+    public enum Kind { PAD, REGION, WRECK }
 
     /** One choice in Navigation's Surface tab. */
     public record Trip(Kind kind, Destination destination, Component name, int fuel, int ticks, int distance,
@@ -67,6 +68,10 @@ public final class LocalTrips {
     @Nullable
     public static Kind kind(SkylarkEntity ship, Destination dest) {
         if (!(ship.level() instanceof ServerLevel level)) return null;
+        if (dest.wreck() >= 0) {
+            com.starhaven.space.KnownWreck w = SpaceData.get(level.getServer()).wreck(dest.wreck());
+            return w != null && w.dimension.equals(level.dimension()) && Planets.isOrbit(level) ? Kind.WRECK : null;
+        }
         if (dest.region() != null) return Kind.REGION;
         if (dest.dock() < 0 || dest.newStation()) return null;
         Dock d = SpaceData.get(level.getServer()).dock(dest.dock());
@@ -201,6 +206,15 @@ public final class LocalTrips {
         if (kind == null) return null;
         if (kind == Kind.REGION) return regionTrip(ship, dest.region().getX(), dest.region().getZ());
         ServerLevel level = (ServerLevel) ship.level();
+        if (kind == Kind.WRECK) {   // only a wreck this pilot sighted; the spot beside it is worked out here, never taken from the client
+            com.starhaven.space.KnownWreck w = SpaceData.get(level.getServer()).wreck(dest.wreck());
+            Trip t = Derelicts.trip(ship, w);
+            ServerPlayer pilot = ship.pilot();
+            if (pilot == null || !w.seenBy(pilot.getUUID())) {
+                return new Trip(t.kind(), t.destination(), t.name(), t.fuel(), t.ticks(), t.distance(), Component.translatable("trip.starhaven.wreck_unknown"));
+            }
+            return t;
+        }
         Dock d = SpaceData.get(level.getServer()).dock(dest.dock());
         ServerPlayer pilot = ship.pilot();
         VesselRecord carrier = Planets.isInterior(level) ? hangarOf(ship) : null;

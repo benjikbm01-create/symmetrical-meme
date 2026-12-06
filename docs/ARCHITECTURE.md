@@ -212,7 +212,12 @@ drop / water / band / collision `Limit`s and the fuel burn; `descendServer` sets
 sends trackers an absolute position (no stale client base). **Local trips** (`LocalTrips`): pad trips to established
 surface pads (`Dock.established`, set on the Docking Port's Pad trips page `PadScreen` → `Panels` "establish", checked
 by `Docks.establishProblem`) and regions (Navigation's Surface tab), both through the journey lane like a journey
-(`tripKind`, `tripTicks`, `Destination.region`); `findSite` picks dry, open ground near a region. **Launch sequence**:
+(`tripKind`, `tripTicks`, `Destination.region`); `findSite` picks dry, open ground near a region. **Derelicts**
+(`Derelicts`, `KnownWreck` in `SpaceData` "Wrecks", optional data): every 2 s a player in an orbit sights any Stage 7C
+wreck within 96 blocks (a barrel with derelict hull above or below it, read from loaded chunks' block entities); a
+sighted wreck is a third local trip in that orbit (`Destination.wreck`, `tripKind` 3: pad-trip fuel and time, the ship
+keeps station 12–26 blocks from it, `parkSpot`), listed only for players who saw it. Docking into an Odyssey hangar
+and leaving it stay journeys (Sol tab); bay to bay inside the hangar is a pad trip. **Launch sequence**:
 `beginLaunch` reserves the fuel (`reservedFuel`) and counts down (`COUNTDOWN_TICKS`), G aborts (`abortCountdown`);
 then LAUNCHING (hold-down `HOLD_TICKS`, ascent `ASCENT_TICKS`), the lane, ARRIVING (`DESCENT_TICKS`) and touchdown.
 `FlightPhase` + `phaseProgress` publish the visible phase for assets; `CameraMixin` shakes the camera from

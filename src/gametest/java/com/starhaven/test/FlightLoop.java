@@ -339,7 +339,89 @@ final class FlightLoop {
         t.run("passenger can step out once landed", () -> {
             b.stopRiding();
             WorldSelfTest.check(b.getVehicle() == null, "stepped out");
+            WorldSelfTest.check(b.startRiding(ship(), true), "and back in for the trip to the Moon");
         });
+        derelicts();
+    }
+
+    // ------------------------------------------------------------------ the 7C derelicts, reached without local flight
+
+    private BlockPos barrel;
+
+    private ServerLevel lunarOrbit() {
+        return t.server.getLevel(Planets.LUNAR_ORBIT_KEY);
+    }
+
+    /**
+     * Both journey to the lunar orbit; a real Stage 7C wreck (the orbit's own configured feature) drifts 70 blocks
+     * away. Coming within sight records it; Navigation's Surface tab then lists it, and a short hop parks the Kestrel
+     * beside it (the trip's fuel, both aboard, cargo kept).
+     */
+    private void derelicts() {
+        t.run("journey from North Pad to the lunar orbit (Navigation, Sol)", () -> {
+            SkylarkEntity k = ship();
+            k.setFuel(k.stats().fuelCapacity());   // harness: tanks topped up for the Moon and back
+            Destination to = Destination.surface(Planets.LUNAR_ORBIT);
+            var why = k.launchProblem(to);
+            WorldSelfTest.check(why == null, "the lunar orbit is reachable: " + (why == null ? "" : why.getString()));
+            Panels.act(a, Panels.NAV, shipRef(k), "launch", to.encode());
+            WorldSelfTest.check(k.departing(), "counting down: " + k.state());
+        });
+        t.await("arrived in the lunar orbit", () -> ship() != null && ship().state() == SkylarkEntity.State.LANDED
+            && ship().level().dimension() == Planets.LUNAR_ORBIT_KEY, 6000, () -> {
+                bothAboard("in the lunar orbit");
+                SkylarkEntity k = ship();
+                CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
+                WorldSelfTest.check(nav.contains("local") && nav.getCompound("local").getList("wrecks", Tag.TAG_COMPOUND).isEmpty(),
+                    "no derelict listed before one is sighted");
+                t.note("keeping station at " + k.blockPosition().toShortString() + ", fuel " + k.fuel());
+            });
+        t.run("!harness: a real lunar-orbit wreck (its configured feature) 70 blocks away", () -> {
+            SkylarkEntity k = ship();
+            ServerLevel orbit = lunarOrbit();
+            BlockPos origin = k.blockPosition().offset(70, 0, 8);
+            var feature = orbit.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
+                .get(com.starhaven.Starhaven.id("wreck_lunar_orbit"));
+            WorldSelfTest.check(feature != null && feature.place(orbit, orbit.getChunkSource().getGenerator(),
+                net.minecraft.util.RandomSource.create(11), origin), "wreck placed");
+            for (var be : orbit.getChunkAt(origin).getBlockEntities().values()) {
+                if (be instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity && com.starhaven.ship.Derelicts.isWreck(orbit, be.getBlockPos())) barrel = be.getBlockPos();
+            }
+            WorldSelfTest.check(barrel != null, "its salvage barrel");
+            t.note("wreck at " + barrel.toShortString() + ", " + (int) Math.sqrt(barrel.distSqr(k.blockPosition())) + " blocks from the ship");
+        });
+        t.await("sighted: both aboard know it (every 2 s, within 96 blocks)", () -> {
+            var w = SpaceData.get(t.server).wreckAt(Planets.LUNAR_ORBIT_KEY, barrel);
+            return w != null && w.seenBy(a.getUUID()) && w.seenBy(b.getUUID());
+        }, 200, () -> {});
+        int[] cost = {0};
+        t.run("hop to the derelict (Navigation, Surface: the wreck list)", () -> {
+            SkylarkEntity k = ship();
+            fuelBefore = k.fuel();
+            CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
+            var wrecks = nav.getCompound("local").getList("wrecks", Tag.TAG_COMPOUND);
+            WorldSelfTest.check(wrecks.size() == 1, "one derelict listed: " + wrecks.size());
+            CompoundTag w = (CompoundTag) wrecks.getFirst();
+            WorldSelfTest.check(w.getString("kind").equals("WRECK") && !w.contains("problem"), "open: " + w.getString("problem"));
+            cost[0] = w.getInt("fuel");
+            t.note("derelict hop: " + w.getInt("blocks") + " blocks, " + cost[0] + " fuel, " + w.getInt("ticks") / 20 + " s in all");
+            Panels.act(a, Panels.NAV, shipRef(k), "launch", w.getString("dest"));
+            WorldSelfTest.check(k.state() == SkylarkEntity.State.COUNTDOWN, "counting down");
+        });
+        t.await("crossing to the derelict", () -> ship() != null && ship().state() == SkylarkEntity.State.TRANSIT, 400, () -> bothAboard("hop"));
+        t.await("keeping station beside the derelict", () -> ship() != null && ship().state() == SkylarkEntity.State.LANDED
+            && ship().level().dimension() == Planets.LUNAR_ORBIT_KEY, 2400, () -> {
+                SkylarkEntity k = ship();
+                bothAboard("beside the derelict");
+                double off = Math.hypot(k.getX() - (barrel.getX() + 0.5), k.getZ() - (barrel.getZ() + 0.5));
+                WorldSelfTest.check(off >= 10 && off <= 28 && Math.abs(k.getY() - barrel.getY()) <= 3, "beside it: " + String.format("%.1f", off)
+                    + " blocks, height " + String.format("%.1f", k.getY() - barrel.getY()));
+                WorldSelfTest.check(lunarOrbit().noCollision(k, k.getBoundingBox().deflate(0.05)), "not inside the wreck");
+                WorldSelfTest.check(fuelBefore - k.fuel() == cost[0], "the hop's fuel, nothing more: " + (fuelBefore - k.fuel()));
+                WorldSelfTest.check(diamonds(k) == 7, "cargo kept");
+                t.note("parked " + String.format("%.1f", off) + " blocks from the wreck; spacewalk distance within the ship tether ("
+                    + com.starhaven.survival.SurvivalTicker.SHIP_TETHER_RANGE + ")");
+            });
     }
 
     private static void write(String key, int value) {
