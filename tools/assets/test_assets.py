@@ -371,6 +371,121 @@ class Import(Tmp):
                 os.environ['STARHAVEN_EXTERNAL_ASSETS'] = old[2]
 
 
+class Cells(Tmp):
+    """Multi-block machines: a whole-machine project sliced per cell (batch b01: Wind Turbine 1x3x1, Fusion Reactor
+    2x2x2), cut faces dropped and UVs cut proportionally (face rotation respected), rotated cubes kept whole, compact
+    forms, per-cell collision, a moving part that leaves -16..32 modelled around its pivot."""
+
+    def test_clip_keeps_each_face_texel_for_texel(self):
+        el = {'from': [0, 8, 0], 'to': [16, 24, 16], 'faces': {
+            'north': {'uv': [0, 0, 16, 16], 'texture': 0}, 'up': {'uv': [0, 0, 16, 16], 'texture': 0},
+            'east': {'uv': [0, 0, 16, 16], 'texture': 0}}}
+        cells = A.slice_cells([el], (0, 0, 0), [1, 2, 1])
+        low, high = cells[0][0], cells[1][0]
+        self.assertEqual((low['from'], low['to']), ([0, 8, 0], [16, 16, 16]))
+        self.assertEqual(low['faces']['north']['uv'], [0, 8, 16, 16])     # north: v1 at the top, so the lower half
+        self.assertEqual(high['faces']['north']['uv'], [0, 0, 16, 8])
+        self.assertNotIn('up', low['faces'])                               # the cut face inside the cube is dropped
+        self.assertIn('up', high['faces'])
+        el['faces']['north']['rotation'] = 90                              # vertex i takes UV corner (i + 1) % 4
+        cells = A.slice_cells([el], (0, 0, 0), [1, 2, 1])
+        self.assertEqual(cells[0][0]['faces']['north']['uv'], [8, 0, 16, 16])
+        self.assertEqual(cells[1][0]['faces']['north']['uv'], [0, 0, 8, 16])
+        # a rotated cube is never cut: it goes whole to the cell holding its centre
+        rot = {'from': [6, 14, 6], 'to': [10, 19, 10], 'rotation': [0, 45, 0], 'origin': [8, 16, 8],
+               'faces': {'north': {'uv': [0, 0, 4, 5], 'texture': 0}}}
+        cells = A.slice_cells([rot], (0, 0, 0), [1, 2, 1])
+        self.assertEqual(list(cells), [1])
+        self.assertEqual(cells[1][0]['from'], [6, 14, 6])
+        # a 2 x 2 x 2 machine: cell index x + 2z + 4y (MachineForms.FUSION)
+        big = {'from': [10, 10, 10], 'to': [22, 22, 22], 'faces': {'south': {'uv': [0, 0, 12, 12], 'texture': 0}}}
+        cells = A.slice_cells([big], (0, 0, 0), [2, 2, 2])
+        self.assertEqual(sorted(cells), list(range(8)))
+        self.assertEqual(cells[7][0]['faces']['south']['uv'], [6, 0, 12, 6])   # far half on x, upper half on y
+        self.assertEqual(cells[0][0]['faces'], {})                             # its south face lies in cells 2/3/6/7
+
+    def tower(self):
+        img = make_samples.Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+        pk = make_samples.Packer(img)
+        c = make_samples.face_cube
+        mast = c('mast', [-2, 0, -2], [2, 24, 2], pk, make_samples.WHITE)
+        brace = c('brace', [-3, 14, 3], [3, 18, 4], pk, make_samples.GRAPHITE, rotation=[0, 22.5, 0], origin=[0, 16, 3.5])
+        screen = c('screen', [-3, 4, -3], [3, 6, -2.5], pk, make_samples.CYAN, tint=9)
+        blade = c('blade', [-1, 26, -3.5], [1, 40, -2.5], pk, make_samples.GRAPHITE)
+        box = {'name': 'b', 'type': 'cube', 'uuid': make_samples.uid('cube', 'tower_box'), 'from': [-3, 0, -3],
+               'to': [3, 24, 3], 'faces': {}, 'origin': [0, 0, 0], 'rotation': [0, 0, 0]}
+        # a cube whose faces all have no texture (as delivered in b01's fusion reactor): invisible, must be left out
+        ghost = {'name': 'ghost', 'type': 'cube', 'uuid': make_samples.uid('cube', 'tower_ghost'), 'from': [-1, 2, -1],
+                 'to': [1, 4, 1], 'origin': [0, 0, 0], 'rotation': [0, 0, 0],
+                 'faces': {f: {'uv': [0, 0, 1, 1], 'texture': None} for f in ('north', 'east', 'south', 'west', 'up', 'down')}}
+        g = make_samples.group
+        rotor = g('rotor', [0, 26, -3], [blade['uuid']])
+        out = [g('body', [0, 0, 0], [mast['uuid'], brace['uuid'], ghost['uuid']]), g('lit', [0, 0, 0], [screen['uuid']]), rotor,
+               g('collision', [0, 0, 0], [box['uuid']])]
+        anims = [make_samples.animation('spin', 1.0, 'loop', {rotor['uuid']: {'name': 'rotor', 'type': 'bone', 'keyframes': [
+            make_samples.kf('rotation', 0, 0, 0, 0, key='t'), make_samples.kf('rotation', 1.0, 0, 0, 360, key='t')]}})]
+        data = make_samples.project('tower', 'free', False, (64, 64), [mast, brace, screen, blade, box, ghost], out,
+                                    [make_samples.texture('tower_0.png', img, 0, particle=True)], anims)
+        src = os.path.join(self.tmp, 'tower.bbmodel')
+        with open(src, 'w') as fh:
+            json.dump(data, fh)
+        with open(os.path.join(self.tmp, 'none.json'), 'w') as fh:
+            json.dump({'assets': []}, fh)
+        return src
+
+    def test_import_cells_compact_item(self):
+        src = self.tower()
+        out = os.path.join(self.tmp, 'imp')
+        code, log = quiet(I.main, [src, '--id', 'starhaven:tower', '--target', 'animated_block', '--split-groups',
+                                   '--cells', '1,2,1', '--whole-groups', 'lit', '--compact', '--item', 'body', 'lit', 'rotor',
+                                   '--out', out, '--manifest', os.path.join(self.tmp, 'none.json')])
+        self.assertEqual(code, 0, log)
+        m = lambda rel: json.load(open(os.path.join(out, 'resources', 'assets', 'starhaven', 'models', 'block', 'tower',
+                                                    rel + '.json')))
+        c0, c1 = m('body_c0'), m('body_c1')
+        for rel in ('body_c0', 'body_c1', 'compact_body', 'item'):
+            names = [e['name'] for e in m(rel)['elements']]
+            self.assertNotIn('ghost', names, rel)
+            self.assertTrue(all(e['faces'] for e in m(rel)['elements']), rel)
+        mast0 = [e for e in c0['elements'] if e['name'] == 'mast'][0]
+        mast1 = [e for e in c1['elements'] if e['name'] == 'mast'][0]
+        self.assertEqual((mast0['from'], mast0['to']), ([6, 0, 6], [10, 16, 10]))
+        self.assertEqual((mast1['from'], mast1['to']), ([6, 0, 6], [10, 8, 10]))   # cell-local px
+        h0 = mast0['faces']['north']['uv'][3] - mast0['faces']['north']['uv'][1]
+        h1 = mast1['faces']['north']['uv'][3] - mast1['faces']['north']['uv'][1]
+        self.assertAlmostEqual((h0 + h1) * 4, 24)                    # 24 texels of the 64 px page in all, none lost
+        self.assertAlmostEqual(h0 / h1, 2)
+        brace = [e for e in c1['elements'] if e['name'] == 'brace'][0]
+        self.assertEqual(brace['rotation']['origin'], [8, 0, 11.5])   # whole, moved with its cell
+        self.assertNotIn('brace', [e['name'] for e in c0['elements']])
+        self.assertEqual(m('lit_c0')['elements'][0]['from'], [5, 4, 5])
+        self.assertFalse(os.path.exists(os.path.join(out, 'resources', 'assets', 'starhaven', 'models', 'block', 'tower',
+                                                     'lit_c1.json')))
+        comp = [e for e in m('compact_body')['elements'] if e['name'] == 'mast'][0]
+        self.assertEqual((comp['from'], comp['to']), ([7, 0, 7], [9, 12, 9]))   # x 1/2 about (8, 0, 8)
+        rotor = m('ber_rotor')['elements'][0]
+        self.assertEqual((rotor['from'], rotor['to']), ([7, 8, 7.5], [9, 22, 8.5]))   # pivot (8, 26, 5) -> (8, 8, 8)
+        self.assertIn('ber_rotor_compact', [os.path.basename(p)[:-5] for p in
+                                            glob.glob(os.path.join(out, 'resources', '**', '*.json'), recursive=True)])
+        self.assertEqual(len(m('item')['elements']), 4)
+        s = json.load(open(os.path.join(out, 'import_summary.json')))
+        self.assertEqual(s['collision_cells'], {'0': [[5, 0, 5, 11, 16, 11]], '1': [[5, 0, 5, 11, 8, 11]]})
+        self.assertEqual(s['collision_compact'], [[6.5, 0, 6.5, 9.5, 12, 9.5]])
+        self.assertEqual(s['ber_parts'][0]['model_centred_on_pivot'], True)
+        for f in glob.glob(os.path.join(out, 'resources', '**', '*.json'), recursive=True):
+            self.assertEqual(A.check_json_model(json.load(open(f)), f)[0], [])
+
+    def test_validator_counts_per_cell(self):
+        src = self.tower()
+        e = entry('starhaven:tower', kind='block_multiblock', size={'blocks': [1, 2, 1]},
+                  deliver={'format': 'bbmodel_block_animated', 'files': []})
+        r = V.check_bbmodel(src, e, None)
+        self.assertEqual(r.errors, [])                              # the mast leaves -16..32 of one cell: fine whole
+        self.assertTrue(any('sliced into cells {0: 2, 1: 2}' in i for i in r.info), r.info)
+        r = V.check_bbmodel(src, dict(e, size={'blocks': [1, 1, 1]}), None)
+        self.assertTrue(any('leaves -16..32' in x for x in r.errors))   # a single block may not
+
+
 class Manifest(Tmp):
     def write(self, d, name, assets):
         os.makedirs(d, exist_ok=True)

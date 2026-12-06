@@ -82,6 +82,14 @@ the machines above (bent panels, open covers, sparks) so derelicts read as real 
 ✅ The representative pilot is built and checked in game: Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2
 multi-block), Wind Turbine (1 × 3 × 1 multi-block) and Fabricator — `tools/art/generate_machine_models.py`, rules in
 `docs/STAGE7_ART_DIRECTION.md`, screenshots in `docs/screenshots/stage7_models_pilot/`, results in `docs/TESTING.md`.
+✅ 2026-12-06 — replaced by the first external art delivery (batch `b01_pilot_machines`, Blockbench models by the
+external artist): the five pilot machines now use the delivered models, imported by `tools/assets/integrate_b01.py`
+(multi-blocks sliced per cell, compact forms, collision from each model's `collision` group), sources in
+`art_src/<id>/`; moving parts drawn by `BatteryBankRenderer`, `OxygenGeneratorRenderer`, `FusionCoreRenderer`,
+`WindTurbineRenderer`, `FabricatorRenderer` from synced state only (flow, lit, load, spin, working). Screenshots in
+`docs/screenshots/b01_integration/`, results in `docs/TESTING.md`, tracker `docs/assets/ASSET_PROGRESS.md`; the
+generated 7B pilot models stay in git history and in `tools/art/generate_machine_models.py` (which now leaves these
+files alone).
 🛠 Every other machine above, following the art direction. The plan's pilot list (Fuel Refinery, Oxygen Storage Tank,
 Research Station, Docking Port) was replaced by the brief's five (adding the Fusion Reactor) to cover a multi-block.
 

@@ -1,0 +1,86 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/oxygen_generator_0",
+  "p1": "starhaven:block/machine/oxygen_generator_electrolysis_bubbles",
+  "particle": "starhaven:block/machine/oxygen_generator_0"
+ },
+ "elements": [
+  {
+   "name": "gas_bubble",
+   "from": [
+    5.75,
+    13.5,
+    12.5
+   ],
+   "to": [
+    6.25,
+    14,
+    13
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "down": {
+     "uv": [
+      3.75,
+      7,
+      4,
+      7.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}

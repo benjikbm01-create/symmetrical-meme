@@ -2,67 +2,69 @@
  "parent": "minecraft:block/block",
  "textures": {
   "p0": "starhaven:block/machine/oxygen_generator_0",
+  "p1": "starhaven:block/machine/oxygen_generator_electrolysis_bubbles",
   "particle": "starhaven:block/machine/oxygen_generator_0"
  },
  "elements": [
   {
+   "name": "water_fill",
    "from": [
-    2.5,
-    3.0,
-    1.5
+    3,
+    3,
+    3
    ],
    "to": [
-    7.5,
-    6.0,
-    6.5
+    7,
+    6,
+    7
    ],
    "faces": {
-    "up": {
-     "uv": [
-      5.5,
-      13.0,
-      6.75,
-      14.25
-     ],
-     "texture": "#p0",
-     "tintindex": 8
-    },
     "north": {
      "uv": [
-      7.25,
-      13.0,
-      8.5,
-      13.75
-     ],
-     "texture": "#p0",
-     "tintindex": 8
-    },
-    "south": {
-     "uv": [
-      7.25,
-      13.0,
-      8.5,
-      13.75
-     ],
-     "texture": "#p0",
-     "tintindex": 8
-    },
-    "west": {
-     "uv": [
-      7.25,
-      13.0,
-      8.5,
-      13.75
+      2.5,
+      8,
+      3.5,
+      8.75
      ],
      "texture": "#p0",
      "tintindex": 8
     },
     "east": {
      "uv": [
-      7.25,
-      13.0,
-      8.5,
-      13.75
+      2.5,
+      8,
+      3.5,
+      8.75
+     ],
+     "texture": "#p0",
+     "tintindex": 8
+    },
+    "south": {
+     "uv": [
+      2.5,
+      8,
+      3.5,
+      8.75
+     ],
+     "texture": "#p0",
+     "tintindex": 8
+    },
+    "west": {
+     "uv": [
+      2.5,
+      8,
+      3.5,
+      8.75
+     ],
+     "texture": "#p0",
+     "tintindex": 8
+    },
+    "up": {
+     "uv": [
+      0.25,
+      8,
+      1.25,
+      9
      ],
      "texture": "#p0",
      "tintindex": 8

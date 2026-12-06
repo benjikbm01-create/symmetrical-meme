@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class WindTurbineRenderer implements BlockEntityRenderer<EnvironmentGenerator> {
 
-    /** Rotor pivot in north-facing model pixels (generate_machine_models.py: nacelle nose), full and compact form. */
+    /** Rotor pivot in north-facing model pixels (batch b01 notes: (8, 41, 1); compact = x 1/3 about (8, 0, 8)), full and compact. */
     private static final float PX = 8, PY = 41, PZ = 1;
     private static final float CX = 8, CY = 41 / 3f, CZ = 1 / 3f + 16 / 3f;
     private static final float THIRD = (float) (2 * Math.PI / 3);

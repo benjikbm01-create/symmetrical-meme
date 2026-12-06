@@ -269,6 +269,10 @@ public class FusionReactor extends PoweredBlockEntity implements WorldlyContaine
     /** Stage 7: what clients need to draw the core (its load), nothing else. */
     public int load() { return load; }
 
+    // client-side confinement-ring state (the renderer integrates the angle; never read on the server, never saved)
+    public float ringAngle, ringSpeed;
+    public double ringTime = -1;
+
     public com.starhaven.machine.FormKeeper form() { return form; }
 
     @Override

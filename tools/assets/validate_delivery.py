@@ -177,6 +177,15 @@ def check_bbmodel(path, entry, forced_fmt):
                           f'(bone)')
     rects = {}
     per_face_in_entity = 0
+    # a multi-block machine is modelled whole (size.blocks) and sliced per cell by the importer; the parts a block
+    # entity renderer moves are drawn from the controller and may sweep outside the cells (rotor blades)
+    cells = A.machine_blocks(entry) if block_like else None
+    moving = set()
+    if cells:
+        anim_names = A.animated_group_names(bb, entry)
+        moving = {id(c) for g in bb.root.groups if g.name in anim_names for c in g.all_cubes()}
+    lo_ok = -16
+    hi_ok = [16 * (cells or [1, 1, 1])[i] + 16 for i in range(3)]
     for el in cubes:
         name = el.get('name', '?')
         f, t = el.get('from', [0, 0, 0]), el.get('to', [0, 0, 0])
@@ -185,7 +194,12 @@ def check_bbmodel(path, entry, forced_fmt):
         if block_like:
             ff = [f[i] + off[i] for i in range(3)]
             tt = [t[i] + off[i] for i in range(3)]
-            if any(v < -16 or v > 32 for v in ff + tt):
+            if id(el) in moving:
+                pass
+            elif cells and any(v < lo_ok or v > hi_ok[i % 3] for i, v in enumerate(ff + tt)):
+                res.errors.append(f'cube "{name}": {ff}..{tt} (block space) leaves the machine frame -16..'
+                                  f'{hi_ok} by more than one block')
+            elif not cells and any(v < -16 or v > 32 for v in ff + tt):
                 res.errors.append(f'cube "{name}": {ff}..{tt} (block space) leaves -16..32 — split the model into cells')
             nz = [r for r in rot if r != 0]
             if len(nz) > 1:
@@ -255,8 +269,27 @@ def check_bbmodel(path, entry, forced_fmt):
     # ---- budget
     kind = (entry or {}).get('kind', 'entity' if fmt == 'bbmodel_entity' else 'block')
     visible = [c for c in cubes if c not in hidden]
+    faceless = [c for c in visible if not any(fc and fc.get('texture') is not None and fc.get('texture') is not False
+                                              for fc in (c.get('faces') or {}).values())]
+    if faceless:
+        names = sorted({c.get('name', 'cube') for c in faceless})
+        res.warnings.append(f'{len(faceless)} cube(s) with no textured face (invisible; the importer leaves them out): '
+                            f'{", ".join(names[:5])}')
+        visible = [c for c in visible if c not in faceless]
     rec, hard = A.CUBE_BUDGET.get(kind, (64, 128))
-    if hard and len(visible) > hard:
+    if cells:
+        # the budget holds per cell model, after slicing (moving parts are counted as renderer parts)
+        static = [c for c in visible if id(c) not in moving]
+        per_cell = A.slice_cells(static, off, cells)
+        counts = {i: len(v) for i, v in sorted(per_cell.items())}
+        res.info.append(f'multi-block {cells[0]}x{cells[1]}x{cells[2]}: {len(static)} still cubes sliced into cells '
+                        f'{counts}; {len(visible) - len(static)} cubes in moving parts')
+        for i, n in counts.items():
+            if hard and n > hard:
+                res.errors.append(f'cell {i}: {n} cubes after slicing — over the hard budget of {hard}')
+            elif rec and n > rec:
+                res.warnings.append(f'cell {i}: {n} cubes after slicing — over the recommended {rec}')
+    elif hard and len(visible) > hard:
         res.errors.append(f'{len(visible)} cubes — over the hard budget of {hard} for a {kind}')
     elif rec and len(visible) > rec:
         res.warnings.append(f'{len(visible)} cubes — over the recommended {rec} for a {kind}')

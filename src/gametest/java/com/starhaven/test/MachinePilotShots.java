@@ -44,7 +44,10 @@ import java.util.function.Consumer;
  * powering the Oxygen Generator with water in its slot, pellets and ice around the Fusion Reactor with empty banks to
  * fill, the open-sky wind on the turbine, a craft started at the Fabricator — and shoots each close up from several
  * angles and from an ordinary 6-7 block distance, plus the items in the inventory. Saves
- * {@code screenshots/pilot_<scene>.png}. Optional {@code -Dstarhaven.pilotOnly=<prefix>} limits the scenes.
+ * {@code screenshots/pilot_<scene>.png}. Optional {@code -Dstarhaven.pilotOnly=<prefix>} limits the scenes. Existing
+ * shots are kept (a {@code _later} shot with its scene: delete both to retake). Batch b01 added the top views and
+ * their pairs a moment later (the moving parts), the sight-tube close-up, the charging/discharging banks (solar panel on
+ * the deck, an Oxygen Generator in the dark room), a state line per shot and an unload/reload round trip.
  */
 public final class MachinePilotShots implements ClientModInitializer {
 
@@ -117,6 +120,8 @@ public final class MachinePilotShots implements ClientModInitializer {
     }
 
     private static void shot(String name) {
+        // a "_later" shot belongs to the scene just before it: kept like that scene (delete both to retake the pair)
+        if (name.endsWith("_later") && Files.exists(Path.of("screenshots", "pilot_" + name + ".png"))) return;
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, "pilot_" + name + ".png", mc.getMainRenderTarget(),
             msg -> Starhaven.LOG.info("[pilotshot] {} -> {}", name, msg.getString()));
@@ -185,7 +190,18 @@ public final class MachinePilotShots implements ClientModInitializer {
         switch (name) {
             case "battery_bank" -> {
                 l.setBlockAndUpdate(at, ModBlocks.BATTERY_BANK.defaultBlockState().setValue(MachineBlock.FACING, f));
-                if (l.getBlockEntity(at) instanceof BatteryBlockEntity b) b.setStored(on ? b.capacity() * 3 / 4 : 0);
+                if (l.getBlockEntity(at) instanceof BatteryBlockEntity b) b.setStored(on ? b.capacity() / 4 : 0);
+                if (on) {
+                    // energy really moving (the synced flow drives the strap pulses): a solar panel charges the bank on
+                    // the deck; in the dark room the bank discharges into a running Oxygen Generator beside it
+                    if (at.getZ() < ROOM_Z / 2) {    // the deck (the sealed room is further along z)
+                        l.setBlockAndUpdate(at.east(), ModBlocks.SOLAR_PANEL.defaultBlockState());
+                    } else {
+                        l.setBlockAndUpdate(at.east(), ModBlocks.OXYGEN_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, f));
+                        if (l.getBlockEntity(at) instanceof BatteryBlockEntity b) b.setStored(b.capacity() * 3 / 4);
+                        if (l.getBlockEntity(at.east()) instanceof OxygenGeneratorBlockEntity g) g.setItem(OxygenGeneratorBlockEntity.SLOT_WATER, new ItemStack(Items.WATER_BUCKET));
+                    }
+                }
             }
             case "oxygen_generator" -> {
                 l.setBlockAndUpdate(at, ModBlocks.OXYGEN_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, f));
@@ -235,6 +251,27 @@ public final class MachinePilotShots implements ClientModInitializer {
             if (l.getBlockEntity(at) instanceof FusionReactor r && r.fuel().getCount() < 2) r.setItem(0, new ItemStack(InfraItems.FUSION_FUEL_PELLET, 4));
         }
         for (BlockPos at : new BlockPos[]{deck(4, true), room(4)}) FabricatorBlock.startWork(l, at);
+        // keep energy flowing through the running banks and the oxygen generators running (room in their buffers)
+        if (l.getBlockEntity(deck(0, true)) instanceof BatteryBlockEntity b && b.stored() > b.capacity() * 9 / 10) b.setStored(b.capacity() / 4);
+        if (l.getBlockEntity(room(0)) instanceof BatteryBlockEntity b && b.stored() < b.capacity() / 5) b.setStored(b.capacity() * 3 / 4);
+        for (BlockPos at : new BlockPos[]{deck(1, true), room(1), room(0).east()}) {
+            if (l.getBlockEntity(at) instanceof OxygenGeneratorBlockEntity g) {
+                g.o2Take(OxygenGeneratorBlockEntity.BUFFER);
+                if (g.water() < 4) g.setItem(OxygenGeneratorBlockEntity.SLOT_WATER, new ItemStack(Items.WATER_BUCKET));
+            }
+        }
+        // what the animated parts are driven by, for the record
+        StringBuilder sb = new StringBuilder("[pilotshot] state:");
+        for (BlockPos at : new BlockPos[]{deck(0, true), room(0)}) {
+            if (l.getBlockEntity(at) instanceof BatteryBlockEntity b) sb.append(" bank flow=").append(b.flow()).append(" stored=").append(b.stored());
+        }
+        for (BlockPos at : new BlockPos[]{deck(1, true), room(1), room(0).east()}) {
+            if (l.getBlockEntity(at) instanceof OxygenGeneratorBlockEntity g) sb.append(" o2gen ").append(g.status()).append(" lit=").append(l.getBlockState(at).getValue(MachineBlock.LIT));
+        }
+        for (BlockPos at : new BlockPos[]{deck(2, true), room(2)}) {
+            if (l.getBlockEntity(at) instanceof FusionReactor r) sb.append(" reactor lit=").append(l.getBlockState(at).getValue(MachineBlock.LIT)).append(" load=").append(r.load());
+        }
+        Starhaven.LOG.info(sb.toString());
     }
 
     // ------------------------------------------------------------------ cameras
@@ -324,6 +361,19 @@ public final class MachinePilotShots implements ClientModInitializer {
                 then(5, MachinePilotShots::inWorld, () -> shot(m + "_day_off_rotor_later"));
             }
             if (m.equals("fabricator")) then(10, MachinePilotShots::inWorld, () -> shot(m + "_day_on_side_later"));
+            if (!m.equals("wind_turbine")) {
+                // batch b01: from above (the strap pulses, the gas in the sight tube, the rings, the print on the bed),
+                // and the same camera a second later (the parts have moved; the print has grown a layer)
+                scene(m + "_day_on_top", on.add(-0.35 * k, 1.25 * k, -0.75 * k), on.add(0, 0.25 * k, 0), true, 30);
+                then(20, MachinePilotShots::inWorld, () -> shot(m + "_day_on_top_later"));
+                scene(m + "_day_off_top", off.add(-0.35 * k, 1.25 * k, -0.75 * k), off.add(0, 0.25 * k, 0), true, 30);
+            }
+            if (m.equals("oxygen_generator")) {
+                // the gas bubbles in the sight tube (x 6..8.5, y 13.75, z 12.75 px): close, from behind and above
+                Vec3 tube = Vec3.atLowerCornerOf(deck(i, true)).add(7.25 / 16, 13.75 / 16, 12.75 / 16);
+                scene(m + "_day_on_tube", tube.add(-0.35, 0.45, 0.75), tube, true, 30);
+                then(4, MachinePilotShots::inWorld, () -> shot(m + "_day_on_tube_later"));
+            }
             // ordinary viewing distance (6-7 blocks, eye height above the deck)
             Vec3 pair = off.add(on).scale(0.5);
             scene(m + "_day_distance", new Vec3(pair.x - 2.0, Y + 1.62, pair.z - 6.5 - (k - 1)), pair, true, 40);
@@ -331,7 +381,20 @@ public final class MachinePilotShots implements ClientModInitializer {
             Vec3 r = centre(m, room(i));
             scene(m + "_dark_front", r.add(-0.45 * k, 0.6 * k, -1.7 * k), r, true, 40);
             scene(m + "_dark_distance", new Vec3(r.x - 1.5, Y + 1.62, r.z - 6.2), r, true, 40);
+            if (m.equals("battery_bank")) {
+                // discharging into the Oxygen Generator beside it: the pulses glow on the straps in the dark
+                scene(m + "_dark_top", r.add(-0.35, 1.25, -0.75), r.add(0, 0.25, 0), true, 30);
+                then(10, MachinePilotShots::inWorld, () -> shot(m + "_dark_top_later"));
+            }
         }
+        // unload and reload: away beyond view and simulation distance, back, the whole deck again (the idle machines'
+        // moving parts must stand where the baked models expect them; batch b01)
+        then(5, MachinePilotShots::inWorld, () -> onServer(p -> {
+            target = new Vec3(4000, Y + 6, 4000);
+            p.teleportTo(p.server.overworld(), 4000, Y + 6, 4000, 0, 30);
+        }));
+        then(200, MachinePilotShots::arrived, () -> Starhaven.LOG.info("[pilotshot] away, chunks unloaded"));
+        scene("overview_day_reloaded", mid.add(-6, 7, -16), mid.add(0, 0, 1), true, 80);
         // compact (old-save) forms next to an assembled reactor
         Vec3 cm = Vec3.atLowerCornerOf(COMPACT).add(2.5, 0.6, 0.5);
         scene("compact_forms", cm.add(-1.5, 1.4, -4.2), cm, true, 40);

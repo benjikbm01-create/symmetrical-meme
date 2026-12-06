@@ -6368,9 +6368,11 @@ These block textures belong to assets of the other specification documents (mach
 | `machine/fusion_reactor_2.png` | `starhaven:fusion_reactor` | listed in its current textures |
 | `machine/fusion_reactor_3.png` | `starhaven:fusion_reactor` | listed in its current textures |
 | `machine/fusion_reactor_4.png` | `starhaven:fusion_reactor` | listed in its current textures |
+| `machine/fusion_reactor_plasma_swirl.png` | `starhaven:fusion_reactor` | listed in its current textures |
 | `machine/induction_furnace_0.png` | `starhaven:induction_furnace` | listed in its current textures |
 | `machine/oxygen_generator_0.png` | `starhaven:oxygen_generator` | listed in its current textures |
 | `machine/oxygen_generator_1.png` | `starhaven:oxygen_generator` | listed in its current textures |
+| `machine/oxygen_generator_electrolysis_bubbles.png` | `starhaven:oxygen_generator` | listed in its current textures |
 | `machine/science_desk_0.png` | `starhaven:science_desk` | listed in its current textures |
 | `machine/sorting_hub_0.png` | `starhaven:sorting_hub` | listed in its current textures |
 | `machine/storage_cabinet_0.png` | `starhaven:storage_cabinet` | listed in its current textures |

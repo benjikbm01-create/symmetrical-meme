@@ -24,6 +24,8 @@ final class ModelDraw {
     private static final RandomSource RANDOM = RandomSource.create(42L);
     private static final Direction[] SIDES = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
     private static final Vector3f POS = new Vector3f(), NORMAL = new Vector3f();
+    /** {@code glowLight} value that leaves the emissive quads out. */
+    static final int SKIP_GLOW = Integer.MIN_VALUE;
 
     private ModelDraw() {}
 
@@ -33,12 +35,27 @@ final class ModelDraw {
 
     /** All quads of {@code model} with colour multiplier (r, g, b, a in 0..1), the given light and overlay. */
     static void draw(PoseStack.Pose pose, VertexConsumer vc, BakedModel model, float r, float g, float b, float a, int light, int overlay) {
+        draw(pose, vc, model, r, g, b, a, light, overlay, light);
+    }
+
+    /**
+     * As {@link #draw(PoseStack.Pose, VertexConsumer, BakedModel, float, float, float, float, int, int)}, but the quads
+     * the model marks emissive (tint index 9 or 10, the render hints of {@link MachineRenderModel}) take
+     * {@code glowLight} — {@code LightTexture.FULL_BRIGHT} to make them glow, or {@link #SKIP_GLOW} to leave them out
+     * (a lamp that is off).
+     */
+    static void draw(PoseStack.Pose pose, VertexConsumer vc, BakedModel model, float r, float g, float b, float a, int light,
+                     int overlay, int glowLight) {
         Matrix4f m = pose.pose();
         Matrix3f n = pose.normal();
         for (Direction side : SIDES) {
             List<BakedQuad> quads = model.getQuads(null, side, RANDOM);
             for (int i = 0, size = quads.size(); i < size; i++) {
                 BakedQuad q = quads.get(i);
+                int tint = q.getTintIndex();
+                boolean glow = tint == 9 || tint == 10;
+                if (glow && glowLight == SKIP_GLOW) continue;
+                int ql = glow ? glowLight : light;
                 int[] v = q.getVertices();
                 var dir = q.getDirection().getNormal();
                 n.transform(dir.getX(), dir.getY(), dir.getZ(), NORMAL);
@@ -49,7 +66,7 @@ final class ModelDraw {
                     float cr = (c & 0xFF) / 255f * r, cg = ((c >> 8) & 0xFF) / 255f * g, cb = ((c >> 16) & 0xFF) / 255f * b;
                     int argb = ((int) (a * 255) << 24) | ((int) (cr * 255) << 16) | ((int) (cg * 255) << 8) | (int) (cb * 255);
                     vc.addVertex(POS.x, POS.y, POS.z, argb, Float.intBitsToFloat(v[o + 4]), Float.intBitsToFloat(v[o + 5]),
-                        overlay, light, NORMAL.x, NORMAL.y, NORMAL.z);
+                        overlay, ql, NORMAL.x, NORMAL.y, NORMAL.z);
                 }
             }
         }
@@ -92,5 +109,10 @@ final class ModelDraw {
     static void rotateZ(PoseStack.Pose p, float rad) {
         p.pose().rotateZ(rad);
         p.normal().rotateZ(rad);
+    }
+
+    static void rotateY(PoseStack.Pose p, float rad) {
+        p.pose().rotateY(rad);
+        p.normal().rotateY(rad);
     }
 }
