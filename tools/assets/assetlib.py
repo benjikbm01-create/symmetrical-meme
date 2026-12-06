@@ -34,7 +34,8 @@ ENUMS = {
     'status': {'needs_new', 'needs_improvement', 'ok_reference'},
     'orientation': {'horizontal_facing', 'axis', 'none', 'entity_yaw'},
 }
-RENDERERS = {'baked_json', 'baked_json+BER', 'entity_renderer_generated_geometry', 'item_generated', 'armor_layer'}
+RENDERERS = {'baked_json', 'baked_json+BER', 'entity_renderer_generated_geometry', 'item_generated', 'armor_layer',
+             'billboard_sprite'}
 FORMATS = {'java_block_model', 'bbmodel_entity', 'bbmodel_block_animated', 'item_flat', 'armor_layers'}
 ANIM_CLASSES = {'static', 'continuous', 'powered', 'processing', 'interaction', 'level', 'environment', 'entity'}
 STATE_TYPES = {'rotate', 'translate', 'scale', 'uv', 'emissive', 'visibility'}
@@ -43,6 +44,7 @@ REQUIRED = ['id', 'name', 'kind', 'category', 'priority', 'status', 'spoiler', '
             'spec_doc']
 RECOMMENDED = ['size', 'orientation', 'collision', 'selection', 'components', 'io', 'transparent', 'emissive',
                'texture', 'animation', 'limitations', 'direction']
+AXES = ('x', 'y', 'z')
 ID_RE = re.compile(r'^starhaven:[a-z0-9_]+$')
 NAME_RE = re.compile(r'^[a-z0-9_]+$')
 
@@ -91,8 +93,10 @@ def validate_entry(e, where=''):
         else:
             if dl.get('format') not in FORMATS:
                 errs.append(tag + f'deliver.format "{dl.get("format")}" is not one of {sorted(FORMATS)}')
-            if not isinstance(dl.get('files', []), list) or not dl.get('files'):
+            if not isinstance(dl.get('files', []), list) or (not dl.get('files') and e.get('status') != 'ok_reference'):
                 warns.append(tag + 'deliver.files should list the delivery file names')
+            if dl.get('uv') not in (None, 'box', 'per_face'):
+                errs.append(tag + f'deliver.uv "{dl.get("uv")}" must be "box" or "per_face"')
     size = e.get('size')
     if isinstance(size, dict):
         for k in ('blocks', 'pixels'):
@@ -120,16 +124,24 @@ def validate_entry(e, where=''):
             elif n in names:
                 errs.append(tag + f'animation state "{n}" listed twice')
             names.add(n)
-            if s.get('type') not in STATE_TYPES:
-                errs.append(tag + f'state "{n}": type "{s.get("type")}" is not one of {sorted(STATE_TYPES)}')
-            for g in s.get('groups', []) or []:
+            types = state_types(s)
+            if not types or any(t not in STATE_TYPES for t in types):
+                errs.append(tag + f'state "{n}": type {s.get("type")!r} must be one of {sorted(STATE_TYPES)} '
+                                  f'or a list of them')
+            groups = s.get('groups', []) or []
+            for g in groups:
                 if not NAME_RE.match(str(g)):
                     errs.append(tag + f'state "{n}": group "{g}" must be lowercase snake_case')
-            if s.get('axis') is not None and s.get('axis') not in ('x', 'y', 'z'):
-                warns.append(tag + f'state "{n}": axis "{s.get("axis")}" is not x, y or z')
+            ax = s.get('axis')
+            if ax is not None and not (ax and all(a in AXES for a in (ax if isinstance(ax, list) else [ax]))):
+                warns.append(tag + f'state "{n}": axis {ax!r} must be x, y, z or a list of them')
             p = s.get('pivot')
-            if p is not None and not (isinstance(p, list) and len(p) == 3):
-                errs.append(tag + f'state "{n}": pivot must be [x, y, z]')
+            if p is not None and not is_point(p):
+                if not (isinstance(p, list) and p and all(is_point(q) for q in p)):
+                    errs.append(tag + f'state "{n}": pivot must be [x, y, z] or a list of [x, y, z] (one per group)')
+                elif len(p) != len(groups):
+                    errs.append(tag + f'state "{n}": {len(p)} pivots for {len(groups)} groups (one per group, '
+                                      f'same order)')
     elif anim is not None:
         errs.append(tag + 'animation must be an object')
     sd = e.get('spec_doc')
