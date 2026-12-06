@@ -1,5 +1,108 @@
 # Testing
 
+## Stage 7E ancient exploration (workstream checkpoint, not a release) — 2026-12-05/06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Spoiler policy: this section gives counts, tiers and numbers only. Guardian names, attacks, puzzle answers and the
+great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full reports with names stay in `build/`.
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+- **269/269 passed** on the 7E branch after merging `claude/bold-maxwell-qebtye` at c2099ed (7F wildlife, 7G
+  automation); **238/238** before that merge. Ancient tests (`AncientGameTests`, batches `ancient_arena`,
+  `ancient_reliquary` and default): every design × five world palettes builds consistently (65 plans); a small ruin
+  placed chunk by chunk equals the whole; **33 warded rooms, 45 390 standing places, every one has a way out on foot**
+  (seals closed, and again with crumbling floors fallen); wards hold against mining, building, buckets, explosions and
+  pistons until solved, then lift; all three puzzle kinds solve and open their seals; a guardian wakes, resets after
+  everyone leaves and keeps its telegraph timings; reliquaries give each eligible player exactly one share and nothing
+  to anyone else; every wind-up ≥ 0.6 s; 284 ruin loot tables roll; the relics follow vanilla conventions
+  (enchantable, repairable, no guns); decor blocks turn but not inside a ward; the progression audit (0 unobtainable)
+  includes every ruin block and spawn. New with the merge: **`excavatorNeverDigsIntoARuin`** — natural stone inside a
+  ruin's box is `PROTECTED` for 7G's Excavator (the same stone 40 blocks away is `DIG`), a puzzle room and the block
+  beside the ruin are protected, two blocks out is not, and a solved ruin stays protected from the Excavator.
+- `python3 tools/check/check_lang.py`: 0 missing keys.
+
+### World check — `./gradlew runRuinsCheck --max-workers=2` (fresh world, seed 7700777, dev dedicated server)
+Census of every ruin structure set's candidate chunks within 2048 blocks of (20000, 20000) in all 28 worlds with ruins
+(16.8 km² each), then a sample of each tier generated in full for real and checked:
+- **2 726 ruins started.** Density per km²: small ruins 2.7 (floating-island world) to 8.8 (Mars), most 5–8;
+  complexes 1.0–1.8; vaults 0.4–0.8; sunken temples 2.3 on the ocean world, 0.2 on the deep-sea world (needs ≥ 16
+  blocks of water); orbital fragments 3.6–3.9 in each of eight orbits; great sites 0.2 per km² on each of the two
+  planets that have one, 0.5 in the orbit that has one. Nearest neighbour (any tier) ≥ 110 blocks everywhere.
+- **62 ruins generated in full: 223 checks passed, 0 failed.** Blocks standing as planned: 95 881 of 95 927 (99.95 %);
+  complexes, sunken temples and orbital fragments 100 %, the rest within 0.15 % (terrain features moved a few).
+  Every buried entrance open to the sky; every warded room found through the chunk's own references with its
+  controller configured; every gravity field found. Chunk generation (terrain included) 18–1008 ms per chunk on this
+  loaded machine; placing a ruin's pieces costs 0.4–31 ms for a small ruin, 9–42 ms for a complex or vault, 20–211 ms
+  for a great site, spread over its chunks.
+  Census and generation took 230 s.
+- **The first run of the day failed once**: a great site's entrance stair was covered by a block of fallen dust on
+  steep ground (the cut above the stair stopped below the highest ground the site allows). Fixed (the cut clears above
+  it); the rerun passed — but it sampled a different site of that kind (great-site spacing was widened in between),
+  so the exact failing spot was not re-checked.
+- Density was retuned from an earlier census the same day (small ruins had been 30–45 per km²: spam) and great
+  sites made rarer (one per ~5 km² on their planets).
+- **MSPT** (`-PwalkOnly` with ruins vs `-PruinsOff`, fresh world each, a spectator flying 24 blocks/s for 2 400 ticks
+  over new land on two planets): average tick 1.86 ms with ruins vs 2.83 ms without, median 0.97 vs 1.05 ms, 95th
+  percentile 3.90 vs 7.12 ms, worst 173 vs 845 ms. The difference is noise from the shared machine, and **honestly the
+  walk proves little**: chunk generation here fell behind the flight, so only one small ruin (227 blocks, 7.4 ms of
+  world-gen thread time) was placed during the walk. What the numbers do show: ruin placement runs on world-gen
+  threads, not the server tick; its cost per ruin is the census figure above.
+
+### Guardian encounters — `./gradlew runEncounterCheck --max-workers=2` (dev dedicated server, fresh world)
+Each of the three great guardians fought in its real great-site plan by **two scripted players** — server-side fake
+players on embedded connections (no real client; their movement is simulated by ticking them as movement packets
+would), spacesuits with life support and radiation shielding, diamond sword (Sharpness III), shield, bow.
+Every guardian is fought twice. **Attempt 1: the bots stand and fight without dodging** — every guardian must win:
+its attacks land, both bots die, and the arena must reset (guardian gone, nobody eligible). **Attempt 2: the bots read
+the wind-ups** (step out of marked areas, jump rings, raise the shield, leave a blast's reach, strike while it is open)
+and must win; at the first guardian one bot disconnects mid-fight and reconnects 15 s later. Then both bots claim the
+reliquary twice (the second claim must give nothing) and a third player who did not fight must get nothing.
+Final run: **50 checks passed, 0 failed.**
+
+| guardian | attempt 1 (no dodging) | reset after the last death | attempt 2 (dodging) | hits on dodging bots |
+|---|---|---|---|---|
+| 1 | both bots dead at 32.2 s, 14 hits landed | 196 ticks | won in 53.5 s (bot b away from 60 % for 15 s) | 7 |
+| 2 | both bots dead at 43.1 s, 14 hits | 199 ticks | won in 90.0 s | 0 |
+| 3 | both bots dead at 47.9 s, 20 hits | 192 ticks | won in 60.3 s | 6 |
+
+Health scaled for two players: ×1.6. Every guardian used every one of its moves across the two attempts (checked).
+Each bot got exactly one unique reward; the absent player none; the arena's ward was lifted for good.
+
+The check was not passing honestly at first, and fixing it found real bugs:
+- **Harness**: the bots were teleported into another dimension and, having no client to acknowledge it, stayed
+  "changing dimension" — invulnerable. The first "all passed" run had the guardians land **0 hits** and the
+  no-dodge bots *win*. Fixed (the bots acknowledge like a client), and the check now fails if attacks do not land, if
+  non-dodging bots win, or if a move never comes up. Respawned bots were also not handed their connection (a client's
+  respawn request does that), so they never got back into the arena.
+- **Game bug**: a guardian's "not the same move twice in a row" rule counted its pause as a move, so at close range
+  two guardians repeated one move forever and some of their moves never came. Fixed in `AncientGuardian`.
+- **Balance**: guardian 2 lost to bots that never dodged (38 s); one of its telegraphs, its health, two damages and its
+  pauses were retuned; guardian 3 sometimes lost to non-dodgers and got more health. Exact numbers: spoiler file.
+
+### Real client — screenshots
+`xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runRuinsShots --max-workers=2` (dev client, 1280 × 720, GUI hidden,
+Mesa llvmpipe) on a copy of the census world: every scene goes to a ruin the world check really generated.
+- **Public set, 18 shots** in `docs/screenshots/stage7_ruins/`: the five small ruin kinds, small ruins on ten
+  different worlds, the entrances of a complex, a research facility and a vault, a sunken temple under water and an
+  orbital fragment. Exteriors only.
+- **Spoiler set, 14 shots** in `docs/screenshots/spoilers/ruins/` (plus the three guardian model previews): interiors,
+  puzzle rooms, the three great sites, their arenas and the three guardians posed in their arenas (an unbound guardian
+  placed by the harness holding a wind-up — not a live fight), and a sentinel in a ruin.
+- Iterated: the first pass framed the small ruins too far away, the sunken temple was a blue wall (the shot now waits
+  for underwater vision to clear) and the orbital fragment a speck; the guardians were brought closer; the first shot
+  of a run can come before the first dimension has loaded (the harness waits up to 150 s now). The general client
+  harness also started in the same run (it now stands aside for `ruins-shots`).
+- Interiors and underwater shots give the spectator camera Night Vision: the ruins are dark inside by design (old
+  lamps, no daylight).
+
+### Not tested / known gaps
+- Nobody played the ruins or fought a guardian with a real client and a human; the fights are scripted bots that read
+  the server's attack state (a human reads the animation and particles; the telegraph durations are what the
+  GameTests guarantee).
+- No production-JAR dedicated server run for 7E alone (a dev dedicated server ran the world and encounter checks).
+- The MSPT walk outran chunk generation on this machine (see above).
+- Multiplayer with more than two players, and mobs from other mods in arenas, were not tried.
+- Old worlds: no migration is needed (ruins only appear in new chunks; the ruin store is created on first use) — not
+  re-tested on a copy of a 0.6 world in this workstream.
+
 ## Stage 7F wildlife, farming, cooking, potions, discovery log (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Design and numbers: `docs/STAGE7_WILDLIFE_FOOD.md`. Evidence kept apart: **automated** (GameTests on the dev server,
 the creature check on a dev dedicated server), **real-client screenshots** (dev client under Xvfb) and the **GUI text
