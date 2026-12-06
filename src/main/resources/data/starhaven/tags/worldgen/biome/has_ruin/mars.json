@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:mars_plains",
+    "starhaven:mars_canyons",
+    "starhaven:mars_highlands",
+    "starhaven:mars_polar",
+    "starhaven:mars_volcanic",
+    "starhaven:mars_dust_basin"
+  ]
+}

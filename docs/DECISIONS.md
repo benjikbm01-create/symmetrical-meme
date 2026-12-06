@@ -614,3 +614,19 @@ Six light colours for three zones (decks and bridge, hangar and bays, crew quart
 light strips (whose models got a tint index). No new blocks, no interior rebuilding, no per-player state; everyone
 aboard sees the same ship. Rejected for 7H: swappable furniture or rooms (the interior is one generated design with
 anchors other systems depend on), paint for the exterior model (art cost, little play value).
+
+## 88. Ancient ruins are vanilla structures in new land; wards cover rooms, not land, and are found from the chunk (Stage 7E)
+*(Workstream 7E, `docs/STAGE7_EXPLORATION.md`; details that would spoil play only in `docs/spoilers/STAGE7_SPOILERS.md`.)*
+Ruins are one custom structure type whose single piece rebuilds a deterministic plan (design, world palette, origin,
+rotation, seed) and places it chunk by chunk, so they appear only in newly generated chunks: an existing world needs no
+migration and nothing is ever placed into old land. Protection ("wards") covers only puzzle rooms, sealed chambers and
+guardian arenas plus a two-block shell, and is found through the chunk's own structure references — never a whole
+ruin, never land round it, never a base, and never a chunk generated before 0.7. Wards stop mining, building, liquids,
+explosions and pistons, never movement or use; seals only open; a GameTest walks every standing place in every warded
+room of every design and finds a way out. Completion is saved per world (`starhaven_ruins`, versioned). Guardians are
+never saved (a restart or an empty arena resets the fight; nobody is ever trapped mid-fight), and rewards are claimed
+per player once from a reliquary (no item is shared between players, nothing can be claimed twice). For Stage 7G the
+ruins register one `ExcavationRules.protect` rule: the Excavator never digs inside any ruin piece's box (plus one block),
+solved or not, nor through an active ward. Rejected: a ruin locator or scanner (natural discovery only), warding whole
+ruins or areas round them (would block ordinary play and bases), retrogenerating ruins into old chunks (risks
+destroying builds), saving guardians (duplication and stuck fights after restarts).

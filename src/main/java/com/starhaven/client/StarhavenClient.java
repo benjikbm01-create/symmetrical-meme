@@ -136,6 +136,7 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.deepspace.DeepSpaceClient.init();   // Stage 6H: deep space
         com.starhaven.client.planetary.PlanetaryClient.init();   // Stage 7C: planetary purposes
+        com.starhaven.client.ancient.AncientClient.init();   // Stage 7E: ancient ruins and guardians
         com.starhaven.client.wildlife.WildlifeClient.init();     // Stage 7F: galley, saplings, hunters, plant tooltips
         com.starhaven.client.habitat.HabitatClient.init();   // Stage 7H: habitats, stations, events
         com.starhaven.client.automation.AutomationClient.init();   // Stage 7G: industry and automation

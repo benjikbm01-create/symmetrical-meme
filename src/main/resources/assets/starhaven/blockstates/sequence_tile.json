@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "glyph=0,lit=false": {
+      "model": "starhaven:block/sequence_tile_0"
+    },
+    "glyph=0,lit=true": {
+      "model": "starhaven:block/sequence_tile_0_lit"
+    },
+    "glyph=1,lit=false": {
+      "model": "starhaven:block/sequence_tile_1"
+    },
+    "glyph=1,lit=true": {
+      "model": "starhaven:block/sequence_tile_1_lit"
+    },
+    "glyph=2,lit=false": {
+      "model": "starhaven:block/sequence_tile_2"
+    },
+    "glyph=2,lit=true": {
+      "model": "starhaven:block/sequence_tile_2_lit"
+    },
+    "glyph=3,lit=false": {
+      "model": "starhaven:block/sequence_tile_3"
+    },
+    "glyph=3,lit=true": {
+      "model": "starhaven:block/sequence_tile_3_lit"
+    }
+  }
+}

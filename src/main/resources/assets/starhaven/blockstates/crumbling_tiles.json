@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "starhaven:block/crumbling_tiles_0"
+    },
+    "stage=1": {
+      "model": "starhaven:block/crumbling_tiles_1"
+    },
+    "stage=2": {
+      "model": "starhaven:block/crumbling_tiles_2"
+    },
+    "stage=3": {
+      "model": "starhaven:block/crumbling_tiles_3"
+    }
+  }
+}

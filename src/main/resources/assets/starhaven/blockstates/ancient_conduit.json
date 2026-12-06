@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "starhaven:block/ancient_conduit"
+    },
+    "powered=true": {
+      "model": "starhaven:block/ancient_conduit_on"
+    }
+  }
+}
