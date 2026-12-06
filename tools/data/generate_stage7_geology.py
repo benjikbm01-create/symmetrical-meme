@@ -115,11 +115,11 @@ def wreck(orbit, accent):
 # id -> (world, step, biomes, 1-in-N chunks, (feature type, config), description for the docs)
 FEATURES = {
     # ---- the Moon: lava tubes with skylight pits (shelter from radiation; ilmenite and ice in the walls) and mare outcrops
-    'geo_moon_lava_tube': ('moon', CAVES, ['lunar_surface'], 12, chamber(
-        'moon', s('lunar_basalt'), s('lunar_ice'), s('ilmenite_ore'), AIR, (6, 9), (0, 55), 2.2, 0.6, 0.035, 0.06),
+    'geo_moon_lava_tube': ('moon', CAVES, ['lunar_surface'], 8, chamber(   # player feedback: titanium in caves, not on the surface
+        'moon', s('lunar_basalt'), s('lunar_ice'), s('ilmenite_ore'), AIR, (6, 9), (0, 55), 2.2, 0.6, 0.035, 0.12),
         'lava tube: a long basalt tunnel, often with a skylight pit; lunar ice and ilmenite in its walls'),
-    'geo_moon_ilmenite_outcrop': ('moon', ORES, ['lunar_surface'], 9, deposit(
-        'moon', s('ilmenite_ore'), s('lunar_basalt'), (3, 5), True, 0.5), 'ilmenite outcrop: a mare basalt mound rich in ilmenite'),
+    'geo_moon_ilmenite_outcrop': ('moon', ORES, ['lunar_surface'], 48, deposit(   # rare: surface titanium is a lucky find
+        'moon', s('ilmenite_ore'), s('lunar_basalt'), (2, 4), True, 0.3), 'ilmenite outcrop: a mare basalt mound rich in ilmenite'),
     # ---- Mars: hoodoos and arches in the sediments, hematite beds, glacier caves under the poles
     'geo_mars_hoodoos': ('mars', VEGETAL, ['mars_dust_basin', 'mars_canyons', 'mars_plains'], 5, spires(
         'mars', s('layered_sediment'), s('mars_rock'), s('mars_basalt'), (4, 12), 6, 5, 0.3, 1.3, band_every=2,
