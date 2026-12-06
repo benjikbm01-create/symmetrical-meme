@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "facing=north,shape=vertical,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_plain"
+    },
+    "facing=north,shape=vertical,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_rib"
+    },
+    "facing=north,shape=vertical,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_light"
+    },
+    "facing=north,shape=roof,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_plain"
+    },
+    "facing=north,shape=roof,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_rib"
+    },
+    "facing=north,shape=roof,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_light"
+    },
+    "facing=north,shape=roof_corner,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_plain"
+    },
+    "facing=north,shape=roof_corner,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_rib"
+    },
+    "facing=north,shape=roof_corner,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_light"
+    },
+    "facing=east,shape=vertical,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_plain",
+      "y": 90
+    },
+    "facing=east,shape=vertical,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_rib",
+      "y": 90
+    },
+    "facing=east,shape=vertical,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_light",
+      "y": 90
+    },
+    "facing=east,shape=roof,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_plain",
+      "y": 90
+    },
+    "facing=east,shape=roof,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_rib",
+      "y": 90
+    },
+    "facing=east,shape=roof,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_light",
+      "y": 90
+    },
+    "facing=east,shape=roof_corner,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_plain",
+      "y": 90
+    },
+    "facing=east,shape=roof_corner,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_rib",
+      "y": 90
+    },
+    "facing=east,shape=roof_corner,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_light",
+      "y": 90
+    },
+    "facing=south,shape=vertical,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_plain",
+      "y": 180
+    },
+    "facing=south,shape=vertical,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_rib",
+      "y": 180
+    },
+    "facing=south,shape=vertical,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_light",
+      "y": 180
+    },
+    "facing=south,shape=roof,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_plain",
+      "y": 180
+    },
+    "facing=south,shape=roof,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_rib",
+      "y": 180
+    },
+    "facing=south,shape=roof,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_light",
+      "y": 180
+    },
+    "facing=south,shape=roof_corner,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_plain",
+      "y": 180
+    },
+    "facing=south,shape=roof_corner,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_rib",
+      "y": 180
+    },
+    "facing=south,shape=roof_corner,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_light",
+      "y": 180
+    },
+    "facing=west,shape=vertical,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_plain",
+      "y": 270
+    },
+    "facing=west,shape=vertical,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_rib",
+      "y": 270
+    },
+    "facing=west,shape=vertical,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_vertical_light",
+      "y": 270
+    },
+    "facing=west,shape=roof,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_plain",
+      "y": 270
+    },
+    "facing=west,shape=roof,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_rib",
+      "y": 270
+    },
+    "facing=west,shape=roof,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_light",
+      "y": 270
+    },
+    "facing=west,shape=roof_corner,trim=plain": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_plain",
+      "y": 270
+    },
+    "facing=west,shape=roof_corner,trim=rib": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_rib",
+      "y": 270
+    },
+    "facing=west,shape=roof_corner,trim=light": {
+      "model": "starhaven:block/habitat_hull_edge_roof_corner_light",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,1614 @@
+{
+ "batch": "t03_habitats",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:habitat_wall_panel",
+   "name": "Habitat Wall Panel",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Wall Panel: the wall of a habitat module (plain, stripe, vent and hatch styles).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Every habitat wall on every world, inside and out; `habitat_panel` is also the plain face of the collar, hazard frame, hull edge, rib, roof and ceiling light.",
+   "reads_with": [
+    "habitat_roof",
+    "habitat_rib",
+    "habitat_floor",
+    "habitat_window",
+    "habitat_hazard_frame"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_wall_panel_plain.json",
+     "assets/starhaven/models/block/habitat_wall_panel_stripe.json",
+     "assets/starhaven/models/block/habitat_wall_panel_vent.json",
+     "assets/starhaven/models/block/habitat_wall_panel_hatch.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_panel.png",
+     "assets/starhaven/textures/block/habitat_panel_hatch.png",
+     "assets/starhaven/textures/block/habitat_panel_stripe.png",
+     "assets/starhaven/textures/block/habitat_panel_vent.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_wall_panel.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_wall_panel/habitat_panel.png",
+     "habitat_wall_panel/habitat_panel_hatch.png",
+     "habitat_wall_panel/habitat_panel_stripe.png",
+     "habitat_wall_panel/habitat_panel_vent.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_panel.png",
+     "assets/starhaven/textures/block/habitat_panel_hatch.png",
+     "assets/starhaven/textures/block/habitat_panel_stripe.png",
+     "assets/starhaven/textures/block/habitat_panel_vent.png"
+    ],
+    "folder": "habitat_wall_panel/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_panel.png": {
+      "path": "assets/starhaven/textures/block/habitat_panel.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_ceiling_light",
+       "habitat_collar",
+       "habitat_hazard_frame",
+       "habitat_hull_edge",
+       "habitat_rib",
+       "habitat_roof"
+      ],
+      "today": {
+       "colours": 3,
+       "isolated": 0.01,
+       "contrast": 8.2,
+       "seam_x": 0.0,
+       "seam_y": 21.55
+      }
+     },
+     "habitat_panel_hatch.png": {
+      "path": "assets/starhaven/textures/block/habitat_panel_hatch.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "north"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.02,
+       "contrast": 45.6,
+       "seam_x": 0.0,
+       "seam_y": 2.09
+      }
+     },
+     "habitat_panel_stripe.png": {
+      "path": "assets/starhaven/textures/block/habitat_panel_stripe.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "north",
+       "south"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.01,
+       "contrast": 44.0,
+       "seam_x": 0.0,
+       "seam_y": 3.53
+      }
+     },
+     "habitat_panel_vent.png": {
+      "path": "assets/starhaven/textures/block/habitat_panel_vent.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "north",
+       "south"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.0,
+       "contrast": 75.3,
+       "seam_x": 0.0,
+       "seam_y": 1.38
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `habitat_ceiling_light`, `habitat_collar`, `habitat_hazard_frame`, `habitat_hull_edge`, `habitat_rib`, `habitat_roof` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Clean but flat; the stripe and vent styles are close to the plain one.",
+   "direction": "White enamel panel with graphite seams on the block edges, a lit top-left bevel; stripe = a teal life-support band, vent = a recessed graphite grille, hatch = a service hatch with a handle. Calm enough for a whole wall.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_wall_panel"
+  },
+  {
+   "id": "starhaven:habitat_roof",
+   "name": "Habitat Roof",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Roof: the roof plating of a module (and `habitat_ceiling`, its inside face).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Every module roof; the ceiling texture is the inside of the roof, rib and hull edge.",
+   "reads_with": [
+    "habitat_wall_panel",
+    "habitat_rib",
+    "habitat_ceiling_light"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_roof.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_ceiling.png",
+     "assets/starhaven/textures/block/habitat_roof.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_roof.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_roof/habitat_ceiling.png",
+     "habitat_roof/habitat_roof.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_ceiling.png",
+     "assets/starhaven/textures/block/habitat_roof.png"
+    ],
+    "folder": "habitat_roof/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_ceiling.png": {
+      "path": "assets/starhaven/textures/block/habitat_ceiling.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_hull_edge",
+       "habitat_rib"
+      ],
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 24.8,
+       "seam_x": 3.83,
+       "seam_y": 3.83
+      }
+     },
+     "habitat_roof.png": {
+      "path": "assets/starhaven/textures/block/habitat_roof.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_hull_edge",
+       "habitat_rib"
+      ],
+      "today": {
+       "colours": 3,
+       "isolated": 0.03,
+       "contrast": 11.2,
+       "seam_x": 9.78,
+       "seam_y": 9.78
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `habitat_hull_edge`, `habitat_rib` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Roof: weatherproof plating, slightly darker than the walls; ceiling: a calm light panel grid that makes rooms feel lit.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_roof"
+  },
+  {
+   "id": "starhaven:habitat_rib",
+   "name": "Habitat Rib",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Rib: the structural rib between module sections.",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Corners and frames of modules, the base ring, the dome's frame.",
+   "reads_with": [
+    "habitat_wall_panel",
+    "habitat_roof"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_rib_wall.json",
+     "assets/starhaven/models/block/habitat_rib_roof.json",
+     "assets/starhaven/models/block/habitat_rib_cross.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_rib.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_rib.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_rib/habitat_rib.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_rib.png"
+    ],
+    "folder": "habitat_rib/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_rib.png": {
+      "path": "assets/starhaven/textures/block/habitat_rib.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_base",
+       "habitat_dome_glass",
+       "habitat_hull_edge"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 16.9,
+       "seam_x": 0.0,
+       "seam_y": 1.89
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `habitat_base`, `habitat_dome_glass`, `habitat_hull_edge` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Graphite structural member with bolts and a teal tag, reading as the frame the panels hang on.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_rib"
+  },
+  {
+   "id": "starhaven:habitat_floor",
+   "name": "Habitat Floor",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Floor: the floor plate of every module.",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "interior",
+   "where": "Inside every habitat (also the top of the base and the floor trim).",
+   "reads_with": [
+    "habitat_floor_trim",
+    "habitat_base"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_floor.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_floor.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_floor.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py, tools/art/generate_textures.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_floor/habitat_floor.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_floor.png"
+    ],
+    "folder": "habitat_floor/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_floor.png": {
+      "path": "assets/starhaven/textures/block/habitat_floor.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_floor_trim"
+      ],
+      "today": {
+       "colours": 4,
+       "isolated": 0.17,
+       "contrast": 20.9,
+       "seam_x": 2.07,
+       "seam_y": 2.07
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `habitat_floor_trim` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Calm graphite-and-steel floor plate with anti-slip tread, seams on the block edges; darker than the walls.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_floor"
+  },
+  {
+   "id": "starhaven:habitat_floor_trim",
+   "name": "Habitat Floor Trim",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Floor Trim: the edge strip where floor meets wall (straight and corner).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "interior",
+   "where": "Along every inside wall of a module.",
+   "reads_with": [
+    "habitat_floor",
+    "habitat_wall_panel"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_floor_trim.json",
+     "assets/starhaven/models/block/habitat_floor_trim_corner.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_floor_trim.png",
+     "assets/starhaven/textures/block/habitat_floor_trim_corner.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_floor_trim.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_floor_trim/habitat_floor_trim.png",
+     "habitat_floor_trim/habitat_floor_trim_corner.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_floor_trim.png",
+     "assets/starhaven/textures/block/habitat_floor_trim_corner.png"
+    ],
+    "folder": "habitat_floor_trim/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_floor_trim.png": {
+      "path": "assets/starhaven/textures/block/habitat_floor_trim.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.13,
+       "contrast": 34.9,
+       "seam_x": 1.26,
+       "seam_y": 2.59
+      }
+     },
+     "habitat_floor_trim_corner.png": {
+      "path": "assets/starhaven/textures/block/habitat_floor_trim_corner.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.11,
+       "contrast": 43.7,
+       "seam_x": 2.22,
+       "seam_y": 2.22
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "A teal or white skirting strip matching the floor plate; the corner version turns 90 degrees cleanly.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_floor_trim"
+  },
+  {
+   "id": "starhaven:habitat_base",
+   "name": "Habitat Base",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Base: the foundation ring a module stands on.",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Under every module, touching the ground of each world.",
+   "reads_with": [
+    "habitat_floor",
+    "habitat_rib",
+    "lunar_regolith",
+    "mars_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_base.json",
+     "assets/starhaven/models/block/habitat_base_leg.json",
+     "assets/starhaven/models/block/habitat_base_corner.json",
+     "assets/starhaven/models/block/habitat_base_corner_leg.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_base.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_base.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_base/habitat_base.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_base.png"
+    ],
+    "folder": "habitat_base/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_base.png": {
+      "path": "assets/starhaven/textures/block/habitat_base.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "north",
+       "west"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.0,
+       "contrast": 45.7,
+       "seam_x": 0.0,
+       "seam_y": 14.55
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Heavy graphite foundation with feet and hazard marks; must sit well on grey and rust ground alike.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_base"
+  },
+  {
+   "id": "starhaven:habitat_window",
+   "name": "Habitat Window Frame",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Window Frame: a window module (frame and pane).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Window walls of modules.",
+   "reads_with": [
+    "habitat_wall_panel",
+    "habitat_glass"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_window_pane_x.json",
+     "assets/starhaven/models/block/habitat_window_frame_x_up.json",
+     "assets/starhaven/models/block/habitat_window_frame_x_down.json",
+     "assets/starhaven/models/block/habitat_window_frame_x_north.json",
+     "assets/starhaven/models/block/habitat_window_frame_x_south.json",
+     "assets/starhaven/models/block/habitat_window_pane_z.json",
+     "assets/starhaven/models/block/habitat_window_frame_z_up.json",
+     "assets/starhaven/models/block/habitat_window_frame_z_down.json",
+     "assets/starhaven/models/block/habitat_window_frame_z_west.json",
+     "assets/starhaven/models/block/habitat_window_frame_z_east.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_window_frame.png",
+     "assets/starhaven/textures/block/habitat_window_pane.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_window.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_window/habitat_window_frame.png",
+     "habitat_window/habitat_window_pane.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_window_frame.png",
+     "assets/starhaven/textures/block/habitat_window_pane.png"
+    ],
+    "folder": "habitat_window/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)",
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_window_frame.png": {
+      "path": "assets/starhaven/textures/block/habitat_window_frame.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_dome_glass"
+      ],
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 20.5,
+       "seam_x": 3.83,
+       "seam_y": 3.83
+      }
+     },
+     "habitat_window_pane.png": {
+      "path": "assets/starhaven/textures/block/habitat_window_pane.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.04,
+       "contrast": 5.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable.",
+    "Also drawn by `habitat_dome_glass` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "White frame with a graphite gasket; the pane translucent pale glass with one gloss streak (TECHNICAL_STANDARDS §7).",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_window"
+  },
+  {
+   "id": "starhaven:habitat_glass",
+   "name": "Habitat Window",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Window glass (full block).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Glass walls and the observation module.",
+   "reads_with": [
+    "habitat_window",
+    "habitat_dome_glass"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_glass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_glass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_glass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py, tools/art/render_habitat_preview.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_glass/habitat_glass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_glass.png"
+    ],
+    "folder": "habitat_glass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_glass.png": {
+      "path": "assets/starhaven/textures/block/habitat_glass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.05,
+       "contrast": 22.9,
+       "seam_x": 3.49,
+       "seam_y": 3.49
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "",
+   "direction": "Clean translucent glass with a thin frame line, as the block glass ramp of §4.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_glass"
+  },
+  {
+   "id": "starhaven:habitat_dome_glass",
+   "name": "Habitat Dome Glass",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Dome Glass: the panes of the greenhouse/observation dome.",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "The dome module.",
+   "reads_with": [
+    "habitat_rib",
+    "habitat_window"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_dome_glass_lamp.json",
+     "assets/starhaven/models/block/habitat_dome_glass_lamp_diagonal.json",
+     "assets/starhaven/models/block/habitat_dome_glass_flat.json",
+     "assets/starhaven/models/block/habitat_dome_glass_bar.json",
+     "assets/starhaven/models/block/habitat_dome_glass_cross.json",
+     "assets/starhaven/models/block/habitat_dome_glass_diagonal.json",
+     "assets/starhaven/models/block/habitat_dome_glass_hub.json",
+     "assets/starhaven/models/block/habitat_dome_glass_slope.json",
+     "assets/starhaven/models/block/habitat_dome_glass_slope_rib.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_dome_pane.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_dome_glass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_dome_glass/habitat_dome_pane.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_dome_pane.png"
+    ],
+    "folder": "habitat_dome_glass/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_dome_pane.png": {
+      "path": "assets/starhaven/textures/block/habitat_dome_pane.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.03,
+       "contrast": 7.0,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "",
+   "direction": "Translucent panes in a thin hex/triangle frame, so the dome reads as a geodesic structure.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_dome_glass"
+  },
+  {
+   "id": "starhaven:habitat_collar",
+   "name": "Habitat Port Collar",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Port Collar: the docking collar joining two modules (face and lip).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Between modules, round every port.",
+   "reads_with": [
+    "habitat_wall_panel",
+    "habitat_hazard_frame"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_collar_top.json",
+     "assets/starhaven/models/block/habitat_collar_bottom.json",
+     "assets/starhaven/models/block/habitat_collar_west.json",
+     "assets/starhaven/models/block/habitat_collar_east.json",
+     "assets/starhaven/models/block/habitat_collar_top_west.json",
+     "assets/starhaven/models/block/habitat_collar_top_east.json",
+     "assets/starhaven/models/block/habitat_collar_bottom_west.json",
+     "assets/starhaven/models/block/habitat_collar_bottom_east.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_collar.png",
+     "assets/starhaven/textures/block/habitat_collar_lip.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_collar.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_collar/habitat_collar.png",
+     "habitat_collar/habitat_collar_lip.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_collar.png",
+     "assets/starhaven/textures/block/habitat_collar_lip.png"
+    ],
+    "folder": "habitat_collar/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_collar.png": {
+      "path": "assets/starhaven/textures/block/habitat_collar.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 13.8,
+       "seam_x": 5.45,
+       "seam_y": 6.23
+      }
+     },
+     "habitat_collar_lip.png": {
+      "path": "assets/starhaven/textures/block/habitat_collar_lip.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "north",
+       "east",
+       "west"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.0,
+       "contrast": 22.0,
+       "seam_x": 15.0,
+       "seam_y": 15.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Heavy ring plating with a hazard-striped lip and clamp bolts.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_collar"
+  },
+  {
+   "id": "starhaven:habitat_hazard_frame",
+   "name": "Airlock Door Frame",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Airlock Door Frame: the hazard-striped frame round an airlock (and its lamp).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Round every airlock door.",
+   "reads_with": [
+    "habitat_collar",
+    "habitat_wall_panel"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_hazard_frame_top.json",
+     "assets/starhaven/models/block/habitat_hazard_frame_west.json",
+     "assets/starhaven/models/block/habitat_hazard_frame_east.json",
+     "assets/starhaven/models/block/habitat_hazard_frame_top_west.json",
+     "assets/starhaven/models/block/habitat_hazard_frame_top_east.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_airlock_lamp.png",
+     "assets/starhaven/textures/block/habitat_hazard.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_hazard_frame.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_hazard_frame/habitat_airlock_lamp.png",
+     "habitat_hazard_frame/habitat_hazard.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_airlock_lamp.png",
+     "assets/starhaven/textures/block/habitat_hazard.png"
+    ],
+    "folder": "habitat_hazard_frame/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_airlock_lamp.png": {
+      "path": "assets/starhaven/textures/block/habitat_airlock_lamp.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.0,
+       "contrast": 51.6,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     },
+     "habitat_hazard.png": {
+      "path": "assets/starhaven/textures/block/habitat_hazard.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.12,
+       "contrast": 90.3,
+       "seam_x": 1.0,
+       "seam_y": 1.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Yellow/black hazard border (one of the few places hazard stripes belong), the lamp face a dark lens that reads as an airlock status light.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_hazard_frame"
+  },
+  {
+   "id": "starhaven:habitat_hull_edge",
+   "name": "Habitat Hull Edge",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Hull Edge: the rounded edge between wall and roof (its light strip).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Top edges of every module; the light strip runs along the inside.",
+   "reads_with": [
+    "habitat_roof",
+    "habitat_wall_panel"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_hull_edge_vertical_plain.json",
+     "assets/starhaven/models/block/habitat_hull_edge_vertical_rib.json",
+     "assets/starhaven/models/block/habitat_hull_edge_vertical_light.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_plain.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_rib.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_light.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_corner_plain.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_corner_rib.json",
+     "assets/starhaven/models/block/habitat_hull_edge_roof_corner_light.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_light_strip.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_hull_edge.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_hull_edge/habitat_light_strip.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_light_strip.png"
+    ],
+    "folder": "habitat_hull_edge/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_light_strip.png": {
+      "path": "assets/starhaven/textures/block/habitat_light_strip.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "north",
+       "east",
+       "west"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 39.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "A warm white light strip in a graphite channel.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_hull_edge"
+  },
+  {
+   "id": "starhaven:habitat_light",
+   "name": "Habitat Light",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Light: a light panel block (also inside the dome and ceiling light).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "interior",
+   "where": "Ceilings and walls of rooms.",
+   "reads_with": [
+    "habitat_roof",
+    "habitat_ceiling_light"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_light.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_light.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_light.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py, tools/art/generate_textures.py, tools/art/render_habitat_preview.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_light/habitat_light.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_light.png"
+    ],
+    "folder": "habitat_light/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (lit)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_light.png": {
+      "path": "assets/starhaven/textures/block/habitat_light.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "habitat_ceiling_light",
+       "habitat_dome_glass"
+      ],
+      "today": {
+       "colours": 7,
+       "isolated": 0.03,
+       "contrast": 27.5,
+       "seam_x": 6.26,
+       "seam_y": 6.26
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it.",
+    "Also drawn by `habitat_ceiling_light`, `habitat_dome_glass` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "A diffuser panel of warm white light in a slim white frame: the brightest thing in the room.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_light"
+  },
+  {
+   "id": "starhaven:habitat_ceiling_light",
+   "name": "Habitat Ceiling Light",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Habitat Ceiling Light (its roof face).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "interior",
+   "where": "Module ceilings.",
+   "reads_with": [
+    "habitat_roof",
+    "habitat_light"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/habitat_ceiling_light.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/habitat_roof_light.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/habitat_ceiling_light.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_habitat_hull.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "habitat_ceiling_light/habitat_roof_light.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/habitat_roof_light.png"
+    ],
+    "folder": "habitat_ceiling_light/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "habitat_roof_light.png": {
+      "path": "assets/starhaven/textures/block/habitat_roof_light.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.03,
+       "contrast": 73.9,
+       "seam_x": 1.69,
+       "seam_y": 1.69
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Roof plating with an inset light panel.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:habitat_ceiling_light"
+  },
+  {
+   "id": "starhaven:deck_plating",
+   "name": "Deck Plating",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Deck Plating: the station/landing deck (top and side).",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "structure",
+   "where": "Foundations of station modules and landing decks; floors of abandoned outposts.",
+   "reads_with": [
+    "habitat_base",
+    "landing_pad"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/deck_plating.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/deck_plating.png",
+     "assets/starhaven/textures/block/deck_plating_side.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/deck_plating.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage2.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "deck_plating/deck_plating.png",
+     "deck_plating/deck_plating_side.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/deck_plating.png",
+     "assets/starhaven/textures/block/deck_plating_side.png"
+    ],
+    "folder": "deck_plating/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "deck_plating.png": {
+      "path": "assets/starhaven/textures/block/deck_plating.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.15,
+       "contrast": 86.3,
+       "seam_x": 1.5,
+       "seam_y": 1.5
+      }
+     },
+     "deck_plating_side.png": {
+      "path": "assets/starhaven/textures/block/deck_plating_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.02,
+       "contrast": 74.3,
+       "seam_x": 0.75,
+       "seam_y": 8.76
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top is a hazard-cornered grate that tiles into a loud grid of yellow corners.",
+   "direction": "Graphite grating with a white edge trim; hazard marks only on the edges so a large deck stays calm.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:deck_plating"
+  },
+  {
+   "id": "starhaven:sulfur_concrete",
+   "name": "Sulfur Concrete",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sulfur Concrete: cast building block for bases on airless worlds.",
+   "world": "habitat",
+   "batch": "t03_habitats",
+   "coverage": "common",
+   "where": "Player-built walls and floors of permanent bases (Moon, Mercury, Mars …).",
+   "reads_with": [
+    "habitat_base",
+    "lunar_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sulfur_concrete.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sulfur_concrete.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sulfur_concrete.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_planetary.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sulfur_concrete/sulfur_concrete.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sulfur_concrete.png"
+    ],
+    "folder": "sulfur_concrete/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sulfur_concrete.png": {
+      "path": "assets/starhaven/textures/block/sulfur_concrete.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.08,
+       "contrast": 26.6,
+       "seam_x": 2.76,
+       "seam_y": 3.68
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Cast concrete with formwork seams and a faint warm sulfur tint; calm, buildable, not a stone texture.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sulfur_concrete"
+  }
+ ]
+}

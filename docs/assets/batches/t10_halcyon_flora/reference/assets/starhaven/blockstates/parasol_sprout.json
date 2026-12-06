@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "starhaven:block/parasol_sprout"
+    },
+    "stage=1": {
+      "model": "starhaven:block/parasol_sprout"
+    }
+  }
+}

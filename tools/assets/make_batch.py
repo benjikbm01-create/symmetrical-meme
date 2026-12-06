@@ -20,7 +20,9 @@ feedback); ``--attach FILE`` copies an extra reference (a screenshot of the curr
 ``<!-- batch:shared:end -->`` (conventions of that asset class): each goes into the brief once when one of the
 batch's assets comes from that document (and, with a scope, has a listed kind, category or id); an entry's
 ``anim_doc`` section is added under its spec section. The brief records the command that made it.
-``--zip`` also writes ``<out>/<name>.zip``. Spoiler assets (``"spoiler": true``) are left out with a note
+A batch of block textures (``deliver.format`` ``png_texture``; select it by its ``batch`` name, e.g.
+``make_batch.py t01_moon --name t01_moon``) also gets ``reference/contact_sheet_<name>.png``: every current file of
+the batch at 6 x, the seamless ones tiled 3 x 3. ``--zip`` also writes ``<out>/<name>.zip``. Spoiler assets (``"spoiler": true``) are left out with a note
 unless ``--spoilers`` is given; then the brief starts with the spoiler banner.
 """
 import argparse
@@ -61,7 +63,8 @@ def select(manifest, selectors):
             else:
                 unknown.append(s)
         else:
-            hits = [e for e in manifest.values() if (e.get('category') == s or e.get('kind') == s or s == 'all')
+            hits = [e for e in manifest.values() if (e.get('category') == s or e.get('kind') == s or s == 'all'
+                                                     or e.get('batch') == s)
                     and (prio is None or e.get('priority') == prio)]
             if not hits:
                 unknown.append(s)
@@ -99,6 +102,29 @@ def references(e):
         if f and os.path.exists(f + '.mcmeta'):          # an animated texture: its frame timing comes along
             found.append((p + '.mcmeta', f + '.mcmeta'))
     return found, missing
+
+
+def texture_sheet(entries, out, name):
+    """Renders ``reference/contact_sheet_<name>.png`` for the block-texture entries of a batch: one row per block,
+    every file at 6 x (nearest neighbour) and seamless ones also tiled 3 x 3. Returns its reference path or None."""
+    groups = []
+    for e in entries:
+        specs = A.texture_specs(e)
+        if not specs:
+            continue
+        items = []
+        for fn, sp in specs.items():
+            src = resolve(sp.get('path', ''))
+            if src:
+                items.append((fn[:-4], src, sp.get('tiling') in ('seamless', 'seamless_x')))
+        if items:
+            groups.append((f'{e["id"]} ({e.get("name", "")})', items))
+    if not groups:
+        return None
+    rel = f'contact_sheet_{name}.png'
+    A.contact_sheet(groups, os.path.join(out, 'reference', rel),
+                    title=f'{name}: the current textures (6 x, nearest neighbour; seamless ones tiled 3 x 3)')
+    return rel
 
 
 def demote(md):
@@ -161,9 +187,15 @@ def brief(entries, name, spoilers, omitted, ref_list, notes=None, cmd=None):
         if opt:
             line += '; optional: ' + ', '.join(f'`{f}`' for f in opt)
         lines.append(line)
-    lines += ['', 'Always include the editable `.bbmodel` (textures embedded) where the format has one. A revision of '
-              'an asset is named `<id>_r2.bbmodel`, `<id>_r3.bbmodel`, … with a short `CHANGES_r2.md` saying what '
-              'changed.', '', '']
+    if any((e.get('deliver') or {}).get('format') == A.TEXTURE_FORMAT for e in entries):
+        lines += ['', 'Block textures (`png_texture`): only the PNGs listed (same file names as today; an animated '
+                  'file with its `.png.mcmeta`), no `.bbmodel`, no model JSON. A revision replaces the files in place '
+                  'with a short `CHANGES_r2.md` in the block\'s folder saying what changed.']
+    if any((e.get('deliver') or {}).get('format') != A.TEXTURE_FORMAT for e in entries):
+        lines += ['', 'Always include the editable `.bbmodel` (textures embedded) where the format has one. A '
+                  'revision of an asset is named `<id>_r2.bbmodel`, `<id>_r3.bbmodel`, … with a short '
+                  '`CHANGES_r2.md` saying what changed.']
+    lines += ['', '']
     if notes:
         lines += ['## Notes for this batch', '', notes.strip(), '']
     lines += ['## Technical essentials', '', demote(essentials(STANDARDS)), '']
@@ -256,6 +288,9 @@ def main(argv=None):
         os.makedirs(os.path.join(out, 'reference', 'attached'), exist_ok=True)
         shutil.copy2(src, os.path.join(out, 'reference', rel))
         refs.append(rel)
+    sheet = texture_sheet(entries, out, name)
+    if sheet:
+        refs.insert(0, sheet)
     clean = [{k: v for k, v in e.items() if not k.startswith('_')} for e in entries]
     with open(os.path.join(out, 'BRIEF.md'), 'w', encoding='utf-8') as fh:
         fh.write(brief(clean, name, a.spoilers, omitted, refs, notes, cmd))

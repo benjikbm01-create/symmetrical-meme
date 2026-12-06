@@ -1,0 +1,1864 @@
+{
+ "batch": "t14_obsidian",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:ferrus_rock",
+   "name": "Ferrus Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ferrus Rock: dark iron-rich bedrock.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Everywhere on Ferrus; host of its ores.",
+   "reads_with": [
+    "rust_sand",
+    "ironstone",
+    "magnetite",
+    "ferrus_iron_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ferrus_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ferrus_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ferrus_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ferrus_rock/ferrus_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ferrus_rock.png"
+    ],
+    "folder": "ferrus_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ferrus_rock.png": {
+      "path": "assets/starhaven/textures/block/ferrus_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 24.5,
+       "seam_x": 0.76,
+       "seam_y": 1.62
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Cobble cells.",
+   "direction": "Dark iron-brown rock with rust stains and rare glints.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_rock"
+  },
+  {
+   "id": "starhaven:rust_sand",
+   "name": "Rust Sand",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rust Sand: iron-red dune sand.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Rust dunes.",
+   "reads_with": [
+    "ferrus_rock",
+    "rustcap"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rust_sand.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rust_sand.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rust_sand.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rust_sand/rust_sand.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rust_sand.png"
+    ],
+    "folder": "rust_sand/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rust_sand.png": {
+      "path": "assets/starhaven/textures/block/rust_sand.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.38,
+       "contrast": 24.3,
+       "seam_x": 1.1,
+       "seam_y": 1.1
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal stripes that tile into a pattern.",
+   "direction": "Fine rust sand with soft ripples.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rust_sand"
+  },
+  {
+   "id": "starhaven:ironstone",
+   "name": "Ironstone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ironstone: banded metallic rock.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Iron mountains.",
+   "reads_with": [
+    "ferrus_rock",
+    "magnetite"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ironstone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ironstone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ironstone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ironstone/ironstone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ironstone.png"
+    ],
+    "folder": "ironstone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ironstone.png": {
+      "path": "assets/starhaven/textures/block/ironstone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 29.5,
+       "seam_x": 0.0,
+       "seam_y": 1.49
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Horizontal bars.",
+   "direction": "Banded grey/red iron formation with metallic glints.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ironstone"
+  },
+  {
+   "id": "starhaven:magnetite",
+   "name": "Magnetite",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Magnetite (top and side).",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "accent",
+   "where": "Formations on Ferrus.",
+   "reads_with": [
+    "ironstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/magnetite.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/magnetite_side.png",
+     "assets/starhaven/textures/block/magnetite_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/magnetite.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "magnetite/magnetite_side.png",
+     "magnetite/magnetite_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/magnetite_side.png",
+     "assets/starhaven/textures/block/magnetite_top.png"
+    ],
+    "folder": "magnetite/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "magnetite_side.png": {
+      "path": "assets/starhaven/textures/block/magnetite_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 18.8,
+       "seam_x": 0.77,
+       "seam_y": 0.0
+      }
+     },
+     "magnetite_top.png": {
+      "path": "assets/starhaven/textures/block/magnetite_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 34.6,
+       "seam_x": 0.77,
+       "seam_y": 0.88
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Purple grid.",
+   "direction": "Blue-black octahedral crystals, metallic.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:magnetite"
+  },
+  {
+   "id": "starhaven:ferrus_lode",
+   "name": "Ferrus Lode",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ferrus Lode: a rich iron seam for the Deep Drill.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "rare",
+   "where": "Plains of Ferrus.",
+   "reads_with": [
+    "ferrus_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ferrus_lode.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ferrus_lode.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ferrus_lode.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ferrus_lode/ferrus_lode.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ferrus_lode.png"
+    ],
+    "folder": "ferrus_lode/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ferrus_lode.png": {
+      "path": "assets/starhaven/textures/block/ferrus_lode.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 13,
+       "isolated": 0.44,
+       "contrast": 66.0,
+       "seam_x": 0.93,
+       "seam_y": 1.2
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dense metallic ore seam, unmistakably richer than ores.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_lode"
+  },
+  {
+   "id": "starhaven:metal_lichen",
+   "name": "Metal Lichen",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Metal Lichen: crust that feeds on metal (carpet).",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Rock surfaces.",
+   "reads_with": [
+    "ferrus_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/metal_lichen.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/metal_lichen.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/metal_lichen.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "metal_lichen/metal_lichen.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/metal_lichen.png"
+    ],
+    "folder": "metal_lichen/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "metal_lichen.png": {
+      "path": "assets/starhaven/textures/block/metal_lichen.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.25,
+       "contrast": 36.0,
+       "seam_x": 0.65,
+       "seam_y": 0.74
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Patchy grey-green metallic lichen.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:metal_lichen"
+  },
+  {
+   "id": "starhaven:rustcap",
+   "name": "Rustcap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rustcap: rust-coloured fungus.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Plains.",
+   "reads_with": [
+    "rust_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rustcap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rustcap.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rustcap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rustcap/rustcap.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rustcap.png"
+    ],
+    "folder": "rustcap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rustcap.png": {
+      "path": "assets/starhaven/textures/block/rustcap.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.11,
+       "contrast": 38.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Rust mushrooms.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rustcap"
+  },
+  {
+   "id": "starhaven:wireweed",
+   "name": "Wireweed",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Wireweed: wiry iron-stemmed plant.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Plains.",
+   "reads_with": [
+    "ferrus_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/wireweed.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/wireweed.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/wireweed.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "wireweed/wireweed.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/wireweed.png"
+    ],
+    "folder": "wireweed/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "wireweed.png": {
+      "path": "assets/starhaven/textures/block/wireweed.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.28,
+       "contrast": 28.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Wiry grey stems.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:wireweed"
+  },
+  {
+   "id": "starhaven:tempest_turf",
+   "name": "Tempest Turf",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tempest Turf: storm-grass turf (top and side).",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Storm plains.",
+   "reads_with": [
+    "tempest_stone",
+    "storm_grass",
+    "spire_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tempest_turf.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tempest_turf_side.png",
+     "assets/starhaven/textures/block/tempest_turf_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tempest_turf.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tempest_turf/tempest_turf_side.png",
+     "tempest_turf/tempest_turf_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tempest_turf_side.png",
+     "assets/starhaven/textures/block/tempest_turf_top.png"
+    ],
+    "folder": "tempest_turf/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tempest_turf_side.png": {
+      "path": "assets/starhaven/textures/block/tempest_turf_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.14,
+       "contrast": 24.3,
+       "seam_x": 0.0,
+       "seam_y": 2.09
+      }
+     },
+     "tempest_turf_top.png": {
+      "path": "assets/starhaven/textures/block/tempest_turf_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.33,
+       "contrast": 24.9,
+       "seam_x": 0.87,
+       "seam_y": 1.18
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal dashes.",
+   "direction": "Wind-combed blue-green grass lying one way.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tempest_turf"
+  },
+  {
+   "id": "starhaven:tempest_stone",
+   "name": "Tempest Stone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tempest Stone: grey bedrock.",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Everywhere under the turf.",
+   "reads_with": [
+    "tempest_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tempest_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tempest_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tempest_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tempest_stone/tempest_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tempest_stone.png"
+    ],
+    "folder": "tempest_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tempest_stone.png": {
+      "path": "assets/starhaven/textures/block/tempest_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "tempest_turf"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 24.3,
+       "seam_x": 0.64,
+       "seam_y": 2.67
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `tempest_turf` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Brick-like.",
+   "direction": "Wet slate grey stone with fractures.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tempest_stone"
+  },
+  {
+   "id": "starhaven:spire_rock",
+   "name": "Spire Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Spire Rock: copper-veined conductive rock (top and side).",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "accent",
+   "where": "Spires on the plains.",
+   "reads_with": [
+    "tempest_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/spire_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/spire_rock_side.png",
+     "assets/starhaven/textures/block/spire_rock_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/spire_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "spire_rock/spire_rock_side.png",
+     "spire_rock/spire_rock_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/spire_rock_side.png",
+     "assets/starhaven/textures/block/spire_rock_top.png"
+    ],
+    "folder": "spire_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "spire_rock_side.png": {
+      "path": "assets/starhaven/textures/block/spire_rock_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.12,
+       "contrast": 38.4,
+       "seam_x": 1.94,
+       "seam_y": 1.14
+      }
+     },
+     "spire_rock_top.png": {
+      "path": "assets/starhaven/textures/block/spire_rock_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.04,
+       "contrast": 28.2,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Vertical stripes.",
+   "direction": "Dark rock with branching copper veins.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:spire_rock"
+  },
+  {
+   "id": "starhaven:fulgurite",
+   "name": "Fulgurite",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Fulgurite: lightning-fused glass (translucent).",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "rare",
+   "where": "Where lightning struck turf.",
+   "reads_with": [
+    "tempest_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/fulgurite.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/fulgurite.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fulgurite.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "fulgurite/fulgurite.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/fulgurite.png"
+    ],
+    "folder": "fulgurite/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "fulgurite.png": {
+      "path": "assets/starhaven/textures/block/fulgurite.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.14,
+       "contrast": 23.0,
+       "seam_x": 0.0,
+       "seam_y": 0.17
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "Repeated lightning sign.",
+   "direction": "Fused sandy glass with a branching white core.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:fulgurite"
+  },
+  {
+   "id": "starhaven:storm_grass",
+   "name": "Storm Grass",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Storm Grass.",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Plains.",
+   "reads_with": [
+    "tempest_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/storm_grass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/storm_grass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/storm_grass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "storm_grass/storm_grass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/storm_grass.png"
+    ],
+    "folder": "storm_grass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "storm_grass.png": {
+      "path": "assets/starhaven/textures/block/storm_grass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.28,
+       "contrast": 34.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Blue grass bent by wind.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:storm_grass"
+  },
+  {
+   "id": "starhaven:ion_reed",
+   "name": "Ion Reed",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ion Reed: violet reed.",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Valleys.",
+   "reads_with": [
+    "tempest_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ion_reed.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ion_reed.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ion_reed.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ion_reed/ion_reed.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ion_reed.png"
+    ],
+    "folder": "ion_reed/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ion_reed.png": {
+      "path": "assets/starhaven/textures/block/ion_reed.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.21,
+       "contrast": 36.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Violet reed.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ion_reed"
+  },
+  {
+   "id": "starhaven:static_bloom",
+   "name": "Static Bloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Static Bloom: glows and sparks in storms.",
+   "world": "tempest",
+   "batch": "t14_obsidian",
+   "coverage": "accent",
+   "where": "Plains.",
+   "reads_with": [
+    "tempest_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/static_bloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/static_bloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/static_bloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "static_bloom/static_bloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/static_bloom.png"
+    ],
+    "folder": "static_bloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (in storms)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "static_bloom.png": {
+      "path": "assets/starhaven/textures/block/static_bloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.32,
+       "contrast": 74.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Pale blue flower with spark-like petals.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:static_bloom"
+  },
+  {
+   "id": "starhaven:infernum_basalt",
+   "name": "Infernum Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Infernum Basalt (top and side).",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Everywhere; host of ores.",
+   "reads_with": [
+    "pyroclast",
+    "magma_fissure"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/infernum_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/infernum_basalt_side.png",
+     "assets/starhaven/textures/block/infernum_basalt_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/infernum_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "infernum_basalt/infernum_basalt_side.png",
+     "infernum_basalt/infernum_basalt_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/infernum_basalt_side.png",
+     "assets/starhaven/textures/block/infernum_basalt_top.png"
+    ],
+    "folder": "infernum_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "infernum_basalt_side.png": {
+      "path": "assets/starhaven/textures/block/infernum_basalt_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.05,
+       "contrast": 16.6,
+       "seam_x": 0.9,
+       "seam_y": 0.44
+      }
+     },
+     "infernum_basalt_top.png": {
+      "path": "assets/starhaven/textures/block/infernum_basalt_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.07,
+       "contrast": 14.1,
+       "seam_x": 1.44,
+       "seam_y": 1.75
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Black basalt; side columnar, top rough.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:infernum_basalt"
+  },
+  {
+   "id": "starhaven:pyroclast",
+   "name": "Pyroclast",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Pyroclast: loose volcanic gravel.",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "dominant",
+   "where": "Ash basins.",
+   "reads_with": [
+    "infernum_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/pyroclast.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/pyroclast.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/pyroclast.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "pyroclast/pyroclast.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/pyroclast.png"
+    ],
+    "folder": "pyroclast/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "pyroclast.png": {
+      "path": "assets/starhaven/textures/block/pyroclast.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.27,
+       "contrast": 21.7,
+       "seam_x": 1.11,
+       "seam_y": 0.79
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Brown-black gravel.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:pyroclast"
+  },
+  {
+   "id": "starhaven:magma_fissure",
+   "name": "Magma Fissure",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Magma Fissure: glowing magma crack.",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "accent",
+   "where": "Fissure fields.",
+   "reads_with": [
+    "infernum_basalt",
+    "pyre_cap"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/magma_fissure.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/magma_fissure.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/magma_fissure.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "magma_fissure/magma_fissure.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/magma_fissure.png"
+    ],
+    "folder": "magma_fissure/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "magma_fissure.png": {
+      "path": "assets/starhaven/textures/block/magma_fissure.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.3,
+       "contrast": 64.2,
+       "seam_x": 1.09,
+       "seam_y": 0.57
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "Orange with dark blobs in a grid.",
+   "direction": "Cracked dark crust over bright orange magma.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:magma_fissure"
+  },
+  {
+   "id": "starhaven:pyre_cap",
+   "name": "Pyre Cap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Pyre Cap: glows like coal.",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "accent",
+   "where": "Beside fissures.",
+   "reads_with": [
+    "magma_fissure"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/pyre_cap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/pyre_cap.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/pyre_cap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "pyre_cap/pyre_cap.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/pyre_cap.png"
+    ],
+    "folder": "pyre_cap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "pyre_cap.png": {
+      "path": "assets/starhaven/textures/block/pyre_cap.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.21,
+       "contrast": 69.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Ember-red cap.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:pyre_cap"
+  },
+  {
+   "id": "starhaven:glass_thorn",
+   "name": "Glass Thorn",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glass Thorn: volcanic glass spines.",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Basalt plains.",
+   "reads_with": [
+    "infernum_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glass_thorn.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glass_thorn.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glass_thorn.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glass_thorn/glass_thorn.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glass_thorn.png"
+    ],
+    "folder": "glass_thorn/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glass_thorn.png": {
+      "path": "assets/starhaven/textures/block/glass_thorn.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.16,
+       "contrast": 32.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Black glass spikes.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glass_thorn"
+  },
+  {
+   "id": "starhaven:thermal_bloom",
+   "name": "Thermal Bloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Thermal Bloom: pale flower opening in heat.",
+   "world": "infernum",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Fissures.",
+   "reads_with": [
+    "infernum_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/thermal_bloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/thermal_bloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/thermal_bloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "thermal_bloom/thermal_bloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/thermal_bloom.png"
+    ],
+    "folder": "thermal_bloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "thermal_bloom.png": {
+      "path": "assets/starhaven/textures/block/thermal_bloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.35,
+       "contrast": 74.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Pale flower.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:thermal_bloom"
+  },
+  {
+   "id": "starhaven:ferrite_plating",
+   "name": "Ferrite Plating",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ferrite Plating: blast-resistant cladding.",
+   "world": "ferrus",
+   "batch": "t14_obsidian",
+   "coverage": "common",
+   "where": "Player builds (Stage 6).",
+   "reads_with": [
+    "ironstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ferrite_plating.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ferrite_plating.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ferrite_plating.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ferrite_plating/ferrite_plating.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ferrite_plating.png"
+    ],
+    "folder": "ferrite_plating/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ferrite_plating.png": {
+      "path": "assets/starhaven/textures/block/ferrite_plating.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.11,
+       "contrast": 30.5,
+       "seam_x": 3.12,
+       "seam_y": 6.78
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dark metallic plates with rivets.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ferrite_plating"
+  }
+ ]
+}

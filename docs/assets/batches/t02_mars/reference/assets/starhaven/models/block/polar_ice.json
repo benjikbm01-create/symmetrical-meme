@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/polar_ice_top",
+    "side": "starhaven:block/polar_ice_side",
+    "bottom": "starhaven:block/polar_ice_top"
+  }
+}

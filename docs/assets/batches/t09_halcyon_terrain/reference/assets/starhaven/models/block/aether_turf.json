@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/aether_turf_top",
+    "side": "starhaven:block/aether_turf_side",
+    "bottom": "starhaven:block/skystone"
+  }
+}

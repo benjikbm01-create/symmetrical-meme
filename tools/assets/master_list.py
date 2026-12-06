@@ -31,14 +31,18 @@ SPOILER_PLAN = os.path.join(A.SPOILER_ASSETS, 'SPOILER_BATCHES.md')
 
 CATEGORY_ORDER = ['power_generation', 'energy_storage', 'oxygen_life_support', 'industrial', 'resource_extraction',
                   'manufacturing', 'agriculture_cooking', 'science', 'habitat_component', 'station_component',
-                  'ship_interior', 'spacecraft', 'vehicles', 'wildlife', 'armor', 'tools_weapons', 'bosses', 'other']
+                  'ship_interior', 'spacecraft', 'vehicles', 'wildlife', 'armor', 'tools_weapons', 'bosses', 'other',
+                  'terrain', 'ores', 'flora', 'building_blocks', 'ancient_ruins']
 CATEGORY_TITLE = {'power_generation': 'Power generation', 'energy_storage': 'Energy storage',
                   'oxygen_life_support': 'Oxygen and life support', 'industrial': 'Industrial',
                   'resource_extraction': 'Resource extraction', 'manufacturing': 'Manufacturing',
                   'agriculture_cooking': 'Agriculture and cooking', 'science': 'Science',
                   'habitat_component': 'Habitat', 'station_component': 'Station', 'ship_interior': 'Ship interior',
                   'spacecraft': 'Spacecraft', 'vehicles': 'Vehicles', 'wildlife': 'Wildlife', 'armor': 'Armour',
-                  'tools_weapons': 'Tools and weapons', 'bosses': 'Bosses', 'other': 'Other'}
+                  'tools_weapons': 'Tools and weapons', 'bosses': 'Bosses', 'other': 'Other',
+                  'terrain': 'Block textures: terrain', 'ores': 'Block textures: ores',
+                  'flora': 'Block textures: plants, wood and crops', 'building_blocks': 'Block textures: building blocks',
+                  'ancient_ruins': 'Block textures: ruins'}
 PRIORITIES = ['high', 'medium', 'low']
 STATUSES = ['needs_new', 'needs_improvement', 'ok_reference']
 MACHINE_KINDS = ('block', 'block_multiblock')
@@ -161,11 +165,40 @@ def machine_weight(e):
     return 2 if (e.get('deliver') or {}).get('format') == 'bbmodel_block_animated' else 1
 
 
+def texture_batch_order():
+    """{batch name: rank} of the block-texture batches (hand-over order of tools/assets/texture_catalog.py, then the
+    spoiler catalogue)."""
+    names = []
+    try:
+        import texture_catalog
+        names += [b['name'] for b in texture_catalog.BATCHES]
+    except ImportError:
+        pass
+    path = os.path.join(A.SPOILER_ASSETS, 'texture_catalog_spoilers.json')
+    if os.path.exists(path):
+        import json
+        with open(path, encoding='utf-8') as fh:
+            names += [b['name'] for b in json.load(fh).get('BATCHES', [])]
+    return {n: i for i, n in enumerate(names)}
+
+
+def texture_batches(entries):
+    """[(batch name, [entries])] of block-texture assets, grouped by their ``batch`` field in hand-over order."""
+    rank = texture_batch_order()
+    by = collections.OrderedDict()
+    for e in entries:
+        by.setdefault(e.get('batch') or 't99_unbatched', []).append(e)
+    return sorted(by.items(), key=lambda kv: (rank.get(kv[0], 10 ** 6), kv[0]))
+
+
 def plan(manifest):
-    """[(batch name, [entries])] over every public asset that needs work, plus the ok_reference entries apart."""
+    """[(batch name, [entries])] over every public asset that needs work, plus the ok_reference entries apart.
+    Block textures (kind ``texture_block``) come last, in their own ``tNN_<world>`` batches."""
     entries = sorted([e for e in manifest.values() if not e.get('spoiler')], key=doc_order)
+    textures = [e for e in entries if e.get('kind') == A.TEXTURE_KIND and e.get('status') != 'ok_reference']
+    tex_ids = {e['id'] for e in textures}
     order = {e['id']: i for i, e in enumerate(entries)}
-    todo = [e for e in entries if e.get('status') != 'ok_reference']
+    todo = [e for e in entries if e.get('status') != 'ok_reference' and e['id'] not in tex_ids]
     keep = [e for e in entries if e.get('status') == 'ok_reference']
     parts = collections.defaultdict(list)          # parent id -> part cells delivered with it
     for e in todo:
@@ -244,16 +277,19 @@ def plan(manifest):
             suffix, members = b
             n += 1
             batches.append((f'b{n:02d}_{suffix}', with_parts(members)))
+    batches += texture_batches(textures)
     listed = [e['id'] for _, b in batches for e in b] + [e['id'] for e in keep]
     assert sorted(listed) == sorted(e['id'] for e in entries), 'every public id must be in exactly one batch'
     return batches, keep
 
 
 def spoiler_plan(spoilers):
-    """[(sNN, [entries])]: one equipment family (shared id prefix) or one boss per batch, high priority first."""
+    """[(sNN, [entries])]: one equipment family (shared id prefix) or one boss per batch, high priority first; then the
+    spoiler block-texture batches (stNN_…) by their ``batch`` field."""
     entries = sorted([e for e in spoilers.values() if e.get('spoiler')], key=doc_order)
     order = {e['id']: i for i, e in enumerate(entries)}
-    todo = [e for e in entries if e.get('status') != 'ok_reference']
+    textures = [e for e in entries if e.get('kind') == A.TEXTURE_KIND and e.get('status') != 'ok_reference']
+    todo = [e for e in entries if e.get('status') != 'ok_reference' and e.get('kind') != A.TEXTURE_KIND]
     bosses = [[e] for e in todo if e.get('kind') in ('boss', 'creature', 'entity')]
     boss_ids = {b[0]['id'] for b in bosses}
     fam = collections.OrderedDict()
@@ -270,7 +306,7 @@ def spoiler_plan(spoilers):
     def rank(b):
         return (min(PRIORITIES.index(e.get('priority', 'low')) for e in b), min(order[e['id']] for e in b))
     batches.sort(key=rank)
-    return [(f's{i:02d}', b) for i, b in enumerate(batches, 1)]
+    return [(f's{i:02d}', b) for i, b in enumerate(batches, 1)] + texture_batches(textures)
 
 
 # ------------------------------------------------------------------------------------------------ master list
@@ -362,7 +398,7 @@ def read_existing(path):
         cells = [c.strip() for c in ln.strip().strip('|').split('|')]
         if len(cells) == 8 and re.match(r'^`starhaven:[a-z0-9_]+`$', cells[0]):
             rows[cells[0].strip('`')] = cells[3:8]
-        elif len(cells) == 5 and re.match(r'^`s\d+`$', cells[0]):
+        elif len(cells) == 5 and re.match(r'^`st?\d+[a-z]?(_[a-z0-9_]+)?`$', cells[0]):
             srows[cells[0].strip('`')] = cells[2:5]
     m = re.search(r'\n## Log\n(.*)\Z', text, re.S)
     if m:
@@ -386,7 +422,7 @@ def progress(pub, spo, existing):
          '## Legend', '',
          '| Column | Meaning | Filled when |', '|---|---|---|',
          '| id | registry id (`starhaven:<name>`), exactly as in the manifest | generated |',
-         '| batch | proposed batch (`b<NN>_<category or asset>`, spoiler batches `s<NN>`) | generated |',
+         '| batch | proposed batch (`b<NN>_<category or asset>`, block textures `t<NN>_<world>`, spoiler batches `s<NN>`/`st<NN>_…`) | generated |',
          '| spec | ✅ = spec section exists and `build_manifest.py --check` passes for the id | generated |',
          '| delivered | date the files were placed in `incoming/<batch>/`, or `—` | step 3 |',
          '| validated | ✅ = `validate_delivery.py` passed with 0 errors; ❌ = report has errors (link the revision request) | step 4 |',
@@ -406,6 +442,12 @@ def progress(pub, spo, existing):
          'a multi-block alone with its part cells. Batches 1–3 are ready to hand in `docs/assets/batches/` (spoiler '
          'batches s01–s05 in `docs/spoilers/assets/batches/`; each `BRIEF.md` records the command that made it); make the next ones with '
          '`python3 tools/assets/make_batch.py $(python3 tools/assets/master_list.py --ids <batch>) --name <batch>`.', '',
+         '**Block textures** (kind `texture_block`, the player\'s request of 2026-12-06 to remake every block texture) '
+         'follow in their own batches `t01_moon` … `t18_odyssey_decor`, one world or system per batch (the Moon first, '
+         'then Mars), at most 40 files each, all made and committed in `docs/assets/batches/` (spoiler texture batches '
+         '`st01`/`st02` in `docs/spoilers/assets/batches/`). They are made by `python3 tools/assets/texture_assets.py '
+         '--batches` (which adds the batch notes, the in-game screenshots and the contact sheet); see '
+         '[`TEXTURE_SPECIFICATIONS.md`](TEXTURE_SPECIFICATIONS.md).', '',
          '| batch | assets | priorities | formats | ids |', '|---|---|---|---|---|']
     for name, es in batches:
         pr = '/'.join(p for p in PRIORITIES if any(e['priority'] == p for e in es))

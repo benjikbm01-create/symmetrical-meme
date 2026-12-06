@@ -1,0 +1,821 @@
+{
+ "batch": "t17_deep_space",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:derelict_hull",
+   "name": "Derelict Hull",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Derelict Hull: dark plating of derelict ships.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Derelicts.",
+   "reads_with": [
+    "rusted_grating",
+    "cracked_viewport"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/derelict_hull.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/derelict_hull.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/derelict_hull.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "derelict_hull/derelict_hull.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/derelict_hull.png"
+    ],
+    "folder": "derelict_hull/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "derelict_hull.png": {
+      "path": "assets/starhaven/textures/block/derelict_hull.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.05,
+       "contrast": 13.2,
+       "seam_x": 3.24,
+       "seam_y": 3.47
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Cold graphite plating, worn and dented.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:derelict_hull"
+  },
+  {
+   "id": "starhaven:scorched_hull",
+   "name": "Scorched Hull",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Scorched Hull: fire-blackened plating.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Derelicts.",
+   "reads_with": [
+    "derelict_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/scorched_hull.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/scorched_hull.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/scorched_hull.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "scorched_hull/scorched_hull.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/scorched_hull.png"
+    ],
+    "folder": "scorched_hull/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "scorched_hull.png": {
+      "path": "assets/starhaven/textures/block/scorched_hull.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.12,
+       "contrast": 15.5,
+       "seam_x": 2.56,
+       "seam_y": 2.74
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Black-brown scorched plating.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:scorched_hull"
+  },
+  {
+   "id": "starhaven:livery_hull",
+   "name": "Livery Hull",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Livery Hull: freighter plating with a faded orange stripe.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "The freighter derelict.",
+   "reads_with": [
+    "derelict_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/livery_hull.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/livery_hull.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/livery_hull.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "livery_hull/livery_hull.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/livery_hull.png"
+    ],
+    "folder": "livery_hull/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "livery_hull.png": {
+      "path": "assets/starhaven/textures/block/livery_hull.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.04,
+       "contrast": 30.6,
+       "seam_x": 1.56,
+       "seam_y": 2.13
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Faded orange stripe on dark plating.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:livery_hull"
+  },
+  {
+   "id": "starhaven:rusted_grating",
+   "name": "Rusted Grating",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rusted Grating.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Derelict decks.",
+   "reads_with": [
+    "derelict_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rusted_grating.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rusted_grating.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rusted_grating.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rusted_grating/rusted_grating.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rusted_grating.png"
+    ],
+    "folder": "rusted_grating/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rusted_grating.png": {
+      "path": "assets/starhaven/textures/block/rusted_grating.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.07,
+       "contrast": 27.1,
+       "seam_x": 1.35,
+       "seam_y": 1.72
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Rust-red grating.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rusted_grating"
+  },
+  {
+   "id": "starhaven:cracked_viewport",
+   "name": "Cracked Viewport",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cracked Viewport (translucent).",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Derelict windows.",
+   "reads_with": [
+    "derelict_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cracked_viewport.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cracked_viewport.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cracked_viewport.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cracked_viewport/cracked_viewport.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cracked_viewport.png"
+    ],
+    "folder": "cracked_viewport/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cracked_viewport.png": {
+      "path": "assets/starhaven/textures/block/cracked_viewport.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.05,
+       "contrast": 55.5,
+       "seam_x": 1.44,
+       "seam_y": 1.44
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "",
+   "direction": "Glass with a spider-web crack.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cracked_viewport"
+  },
+  {
+   "id": "starhaven:weathered_panel",
+   "name": "Weathered Station Panel",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Weathered Station Panel.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Abandoned stations.",
+   "reads_with": [
+    "weathered_floor"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/weathered_panel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/weathered_panel.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/weathered_panel.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "weathered_panel/weathered_panel.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/weathered_panel.png"
+    ],
+    "folder": "weathered_panel/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "weathered_panel.png": {
+      "path": "assets/starhaven/textures/block/weathered_panel.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.05,
+       "contrast": 31.3,
+       "seam_x": 5.8,
+       "seam_y": 5.8
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Grey aged wall panel.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:weathered_panel"
+  },
+  {
+   "id": "starhaven:weathered_floor",
+   "name": "Weathered Station Floor",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Weathered Station Floor.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Abandoned stations.",
+   "reads_with": [
+    "weathered_panel"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/weathered_floor.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/weathered_floor.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/weathered_floor.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "weathered_floor/weathered_floor.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/weathered_floor.png"
+    ],
+    "folder": "weathered_floor/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "weathered_floor.png": {
+      "path": "assets/starhaven/textures/block/weathered_floor.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.16,
+       "contrast": 24.9,
+       "seam_x": 3.67,
+       "seam_y": 4.36
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Worn decking.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:weathered_floor"
+  },
+  {
+   "id": "starhaven:weathered_hull",
+   "name": "Weathered Hull Panel",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Weathered Hull Panel (side and top).",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Abandoned sites on many worlds.",
+   "reads_with": [
+    "salvage_debris"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/weathered_hull.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/weathered_hull.png",
+     "assets/starhaven/textures/block/weathered_hull_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/weathered_hull.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage2.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "weathered_hull/weathered_hull.png",
+     "weathered_hull/weathered_hull_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/weathered_hull.png",
+     "assets/starhaven/textures/block/weathered_hull_top.png"
+    ],
+    "folder": "weathered_hull/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "weathered_hull.png": {
+      "path": "assets/starhaven/textures/block/weathered_hull.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 17,
+       "isolated": 0.05,
+       "contrast": 29.8,
+       "seam_x": 2.79,
+       "seam_y": 6.12
+      }
+     },
+     "weathered_hull_top.png": {
+      "path": "assets/starhaven/textures/block/weathered_hull_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 22.7,
+       "seam_x": 4.98,
+       "seam_y": 5.65
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dusty old white panel.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:weathered_hull"
+  },
+  {
+   "id": "starhaven:salvage_debris",
+   "name": "Salvage Debris",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Salvage Debris.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "structure",
+   "where": "Crash sites.",
+   "reads_with": [
+    "weathered_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/salvage_debris.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/salvage_debris.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/salvage_debris.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage2.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "salvage_debris/salvage_debris.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/salvage_debris.png"
+    ],
+    "folder": "salvage_debris/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "salvage_debris.png": {
+      "path": "assets/starhaven/textures/block/salvage_debris.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 14,
+       "isolated": 0.23,
+       "contrast": 84.7,
+       "seam_x": 3.11,
+       "seam_y": 3.34
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal stamp.",
+   "direction": "Twisted panels and cable.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:salvage_debris"
+  },
+  {
+   "id": "starhaven:ember_rock",
+   "name": "Ember Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ember Rock: rock of the Ember Nebula.",
+   "world": "deep_space",
+   "batch": "t17_deep_space",
+   "coverage": "dominant",
+   "where": "Ember Nebula field.",
+   "reads_with": [],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ember_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ember_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ember_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_deepspace.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ember_rock/ember_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ember_rock.png"
+    ],
+    "folder": "ember_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 3)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ember_rock.png": {
+      "path": "assets/starhaven/textures/block/ember_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.11,
+       "contrast": 34.9,
+       "seam_x": 0.73,
+       "seam_y": 0.08
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "Diagonal glowing stripes.",
+   "direction": "Dark rock with faintly glowing veins.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ember_rock"
+  }
+ ]
+}

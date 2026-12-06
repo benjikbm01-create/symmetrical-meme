@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/ancient_reliquary",
+    "side": "starhaven:block/ancient_reliquary_side",
+    "top": "starhaven:block/ancient_reliquary_top"
+  }
+}

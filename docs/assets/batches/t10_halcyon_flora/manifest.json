@@ -1,0 +1,1908 @@
+{
+ "batch": "t10_halcyon_flora",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:glowfrond",
+   "name": "Glowfrond",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowfrond: glowing undergrowth of Viridia.",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Jungle floor.",
+   "reads_with": [
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowfrond.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowfrond.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowfrond.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowfrond/glowfrond.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowfrond.png"
+    ],
+    "folder": "glowfrond/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowfrond.png": {
+      "path": "assets/starhaven/textures/block/glowfrond.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.25,
+       "contrast": 59.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Curling teal fronds with cyan glowing tips.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowfrond"
+  },
+  {
+   "id": "starhaven:spirecane",
+   "name": "Spirecane",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Spirecane: Halcyon's fast-growing jointed cane (up to six high).",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Viridia soil, hydroponic trays.",
+   "reads_with": [
+    "viridia_soil",
+    "halcyon_planks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/spirecane.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/spirecane.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/spirecane.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "spirecane/spirecane.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/spirecane.png"
+    ],
+    "folder": "spirecane/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "spirecane.png": {
+      "path": "assets/starhaven/textures/block/spirecane.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.1,
+       "contrast": 72.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "Yellow stripes.",
+   "direction": "Jointed pale-gold cane with leaf sheaths; stacks seamlessly vertically.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:spirecane"
+  },
+  {
+   "id": "starhaven:sporebell",
+   "name": "Sporebell",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sporebell: a bell flower that sheds spores.",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Spore hollows.",
+   "reads_with": [
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sporebell.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sporebell.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sporebell.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sporebell/sporebell.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sporebell.png"
+    ],
+    "folder": "sporebell/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sporebell.png": {
+      "path": "assets/starhaven/textures/block/sporebell.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.15,
+       "contrast": 44.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Magenta bell with spore dots.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sporebell"
+  },
+  {
+   "id": "starhaven:parasol_cap",
+   "name": "Parasol Cap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Parasol Cap: the cap of a giant parasol fungus (top, side, gills).",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Spore hollows: giant fungus trees.",
+   "reads_with": [
+    "sporewood",
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/parasol_cap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/parasol_cap_bottom.png",
+     "assets/starhaven/textures/block/parasol_cap_side.png",
+     "assets/starhaven/textures/block/parasol_cap_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/parasol_cap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "parasol_cap/parasol_cap_bottom.png",
+     "parasol_cap/parasol_cap_side.png",
+     "parasol_cap/parasol_cap_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/parasol_cap_bottom.png",
+     "assets/starhaven/textures/block/parasol_cap_side.png",
+     "assets/starhaven/textures/block/parasol_cap_top.png"
+    ],
+    "folder": "parasol_cap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "parasol_cap_bottom.png": {
+      "path": "assets/starhaven/textures/block/parasol_cap_bottom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.3,
+       "contrast": 48.5,
+       "seam_x": 1.06,
+       "seam_y": 0.47
+      }
+     },
+     "parasol_cap_side.png": {
+      "path": "assets/starhaven/textures/block/parasol_cap_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.09,
+       "contrast": 43.2,
+       "seam_x": 0.15,
+       "seam_y": 3.57
+      }
+     },
+     "parasol_cap_top.png": {
+      "path": "assets/starhaven/textures/block/parasol_cap_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.33,
+       "contrast": 39.1,
+       "seam_x": 0.6,
+       "seam_y": 0.9
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Top: cream-violet cap skin; side: the rim; bottom: glowing gills (faint).",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:parasol_cap"
+  },
+  {
+   "id": "starhaven:sporewood",
+   "name": "Sporewood",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sporewood: the fibrous stem of a parasol fungus (side and end).",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Parasol fungus stems; makes Halcyon Planks.",
+   "reads_with": [
+    "parasol_cap",
+    "halcyon_planks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sporewood.json",
+     "assets/starhaven/models/block/sporewood_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sporewood_side.png",
+     "assets/starhaven/textures/block/sporewood_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sporewood.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sporewood/sporewood_side.png",
+     "sporewood/sporewood_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sporewood_side.png",
+     "assets/starhaven/textures/block/sporewood_top.png"
+    ],
+    "folder": "sporewood/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sporewood_side.png": {
+      "path": "assets/starhaven/textures/block/sporewood_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.05,
+       "contrast": 40.9,
+       "seam_x": 0.96,
+       "seam_y": 0.74
+      }
+     },
+     "sporewood_top.png": {
+      "path": "assets/starhaven/textures/block/sporewood_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.06,
+       "contrast": 52.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Pale fibrous stem with vertical fibres; the end shows rings of fibre.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sporewood"
+  },
+  {
+   "id": "starhaven:halcyon_planks",
+   "name": "Halcyon Planks",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Halcyon Planks: boards from sporewood or spirecane.",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Player builds.",
+   "reads_with": [
+    "sporewood",
+    "spirecane"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/halcyon_planks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/halcyon_planks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/halcyon_planks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "halcyon_planks/halcyon_planks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/halcyon_planks.png"
+    ],
+    "folder": "halcyon_planks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "halcyon_planks.png": {
+      "path": "assets/starhaven/textures/block/halcyon_planks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 39.2,
+       "seam_x": 0.0,
+       "seam_y": 3.67
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Light cream boards with fibre grain, clearly not oak.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:halcyon_planks"
+  },
+  {
+   "id": "starhaven:parasol_sprout",
+   "name": "Parasol Sprout",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Parasol Sprout: sapling of the parasol tree.",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/parasol_sprout.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/parasol_sprout.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/parasol_sprout.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "parasol_sprout/parasol_sprout.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/parasol_sprout.png"
+    ],
+    "folder": "parasol_sprout/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "parasol_sprout.png": {
+      "path": "assets/starhaven/textures/block/parasol_sprout.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.26,
+       "contrast": 59.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "A small parasol mushroom sprout.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:parasol_sprout"
+  },
+  {
+   "id": "starhaven:skybell",
+   "name": "Skybell",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Skybell: a glowing gas bladder hanging under islands.",
+   "world": "aetheris",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Undersides of Aetheris' islands.",
+   "reads_with": [
+    "skystone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/skybell.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/skybell.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/skybell.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "skybell/skybell.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/skybell.png"
+    ],
+    "folder": "skybell/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "skybell.png": {
+      "path": "assets/starhaven/textures/block/skybell.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.18,
+       "contrast": 55.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "A translucent-looking blue bladder on a stalk, glowing.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:skybell"
+  },
+  {
+   "id": "starhaven:aether_moss",
+   "name": "Aether Moss",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aether Moss: powder-blue moss carpet.",
+   "world": "aetheris",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Island tops.",
+   "reads_with": [
+    "aether_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aether_moss.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aether_moss.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aether_moss.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aether_moss/aether_moss.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aether_moss.png"
+    ],
+    "folder": "aether_moss/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aether_moss.png": {
+      "path": "assets/starhaven/textures/block/aether_moss.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.12,
+       "contrast": 48.9,
+       "seam_x": 0.59,
+       "seam_y": 1.24
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Cloud-like blobs.",
+   "direction": "Low powder-blue moss tufts (carpet).",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aether_moss"
+  },
+  {
+   "id": "starhaven:driftvine",
+   "name": "Driftvine",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Driftvine: hangs under blocks.",
+   "world": "aetheris",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Under islands.",
+   "reads_with": [
+    "skystone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/driftvine.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/driftvine.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/driftvine.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "driftvine/driftvine.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/driftvine.png"
+    ],
+    "folder": "driftvine/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "driftvine.png": {
+      "path": "assets/starhaven/textures/block/driftvine.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.5,
+       "contrast": 41.6,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Hanging blue tendrils.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:driftvine"
+  },
+  {
+   "id": "starhaven:windreed",
+   "name": "Windreed",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Windreed: silver reed combed by the wind.",
+   "world": "aetheris",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Island tops.",
+   "reads_with": [
+    "aether_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/windreed.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/windreed.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/windreed.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "windreed/windreed.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/windreed.png"
+    ],
+    "folder": "windreed/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "windreed.png": {
+      "path": "assets/starhaven/textures/block/windreed.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.3,
+       "contrast": 47.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Silver reeds leaning one way.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:windreed"
+  },
+  {
+   "id": "starhaven:cinderbrush",
+   "name": "Cinderbrush",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cinderbrush: charred shrub.",
+   "world": "vulkar",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Ash wastes.",
+   "reads_with": [
+    "vulkar_ash"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cinderbrush.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cinderbrush.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cinderbrush.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cinderbrush/cinderbrush.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cinderbrush.png"
+    ],
+    "folder": "cinderbrush/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cinderbrush.png": {
+      "path": "assets/starhaven/textures/block/cinderbrush.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.05,
+       "contrast": 47.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Black twiggy shrub with ash grey tips.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cinderbrush"
+  },
+  {
+   "id": "starhaven:ashcap",
+   "name": "Ashcap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ashcap: grey fungus of the ash wastes.",
+   "world": "vulkar",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Ash wastes.",
+   "reads_with": [
+    "vulkar_ash"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ashcap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ashcap.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ashcap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ashcap/ashcap.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ashcap.png"
+    ],
+    "folder": "ashcap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ashcap.png": {
+      "path": "assets/starhaven/textures/block/ashcap.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.18,
+       "contrast": 34.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Small grey mushrooms.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ashcap"
+  },
+  {
+   "id": "starhaven:emberbloom",
+   "name": "Emberbloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Emberbloom: glowing flower by the lava.",
+   "world": "vulkar",
+   "batch": "t10_halcyon_flora",
+   "coverage": "accent",
+   "where": "Lava edges.",
+   "reads_with": [
+    "vulkar_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/emberbloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/emberbloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/emberbloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "emberbloom/emberbloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/emberbloom.png"
+    ],
+    "folder": "emberbloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "emberbloom.png": {
+      "path": "assets/starhaven/textures/block/emberbloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.35,
+       "contrast": 73.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Orange flower glowing like embers.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:emberbloom"
+  },
+  {
+   "id": "starhaven:ember_moss",
+   "name": "Ember Moss",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ember Moss: faintly glowing moss near lava (carpet).",
+   "world": "vulkar",
+   "batch": "t10_halcyon_flora",
+   "coverage": "accent",
+   "where": "Near lava.",
+   "reads_with": [
+    "vulkar_basalt",
+    "vulkar_ash"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ember_moss.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ember_moss.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ember_moss.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ember_moss/ember_moss.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ember_moss.png"
+    ],
+    "folder": "ember_moss/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ember_moss.png": {
+      "path": "assets/starhaven/textures/block/ember_moss.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.21,
+       "contrast": 33.8,
+       "seam_x": 0.71,
+       "seam_y": 0.37
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "Orange dots evenly spread.",
+   "direction": "Dark moss with ember-orange glowing tips in clusters.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ember_moss"
+  },
+  {
+   "id": "starhaven:glowcoral",
+   "name": "Glowcoral",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowcoral: bioluminescent coral (full block).",
+   "world": "neridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "accent",
+   "where": "Neridia's reefs.",
+   "reads_with": [
+    "reefstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowcoral.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowcoral.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowcoral.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowcoral/glowcoral.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowcoral.png"
+    ],
+    "folder": "glowcoral/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowcoral.png": {
+      "path": "assets/starhaven/textures/block/glowcoral.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.05,
+       "contrast": 58.4,
+       "seam_x": 1.05,
+       "seam_y": 1.38
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "Repeating blue branches.",
+   "direction": "Branching bright-blue coral that glows, readable under water.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowcoral"
+  },
+  {
+   "id": "starhaven:tidefan",
+   "name": "Tidefan",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tidefan: violet sea fan.",
+   "world": "neridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Under water.",
+   "reads_with": [
+    "reefstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tidefan.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tidefan.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tidefan.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tidefan/tidefan.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tidefan.png"
+    ],
+    "folder": "tidefan/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tidefan.png": {
+      "path": "assets/starhaven/textures/block/tidefan.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.0,
+       "contrast": 38.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Violet lace fan.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tidefan"
+  },
+  {
+   "id": "starhaven:lantern_kelp",
+   "name": "Lantern Kelp",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lantern Kelp: glowing kelp.",
+   "world": "neridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Under water.",
+   "reads_with": [
+    "neridia_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lantern_kelp.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lantern_kelp.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lantern_kelp.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lantern_kelp/lantern_kelp.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lantern_kelp.png"
+    ],
+    "folder": "lantern_kelp/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lantern_kelp.png": {
+      "path": "assets/starhaven/textures/block/lantern_kelp.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.28,
+       "contrast": 63.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Kelp with lime glowing bulbs.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lantern_kelp"
+  },
+  {
+   "id": "starhaven:brinebloom",
+   "name": "Brinebloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Brinebloom: salt-loving beach flower.",
+   "world": "neridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "common",
+   "where": "Beaches.",
+   "reads_with": [
+    "neridia_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/brinebloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/brinebloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/brinebloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "brinebloom/brinebloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/brinebloom.png"
+    ],
+    "folder": "brinebloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "brinebloom.png": {
+      "path": "assets/starhaven/textures/block/brinebloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.14,
+       "contrast": 45.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Red salt-crusted flower.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:brinebloom"
+  },
+  {
+   "id": "starhaven:sunpod_crop",
+   "name": "Sunpod",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sunpod: a Halcyon crop (4 growth stages).",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "interior",
+   "where": "Farms on Viridia soil and hydroponic trays in habitats.",
+   "reads_with": [
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sunpod_crop_stage0.json",
+     "assets/starhaven/models/block/sunpod_crop_stage1.json",
+     "assets/starhaven/models/block/sunpod_crop_stage2.json",
+     "assets/starhaven/models/block/sunpod_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sunpod_crop_stage0.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage1.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage2.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sunpod_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): crop sprite (four quads in a # shape). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sunpod_crop/sunpod_crop_stage0.png",
+     "sunpod_crop/sunpod_crop_stage1.png",
+     "sunpod_crop/sunpod_crop_stage2.png",
+     "sunpod_crop/sunpod_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sunpod_crop_stage0.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage1.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage2.png",
+     "assets/starhaven/textures/block/sunpod_crop_stage3.png"
+    ],
+    "folder": "sunpod_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sunpod_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/sunpod_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.7,
+       "contrast": 19.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sunpod_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/sunpod_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.57,
+       "contrast": 21.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sunpod_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/sunpod_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.44,
+       "contrast": 32.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sunpod_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/sunpod_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.34,
+       "contrast": 67.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Stage 0 sprout, 1 leaves, 2 young pods, 3 ripe golden pods.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sunpod_crop"
+  },
+  {
+   "id": "starhaven:threadleaf_crop",
+   "name": "Threadleaf",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Threadleaf: a fibre crop (4 growth stages).",
+   "world": "viridia",
+   "batch": "t10_halcyon_flora",
+   "coverage": "interior",
+   "where": "Farms and trays.",
+   "reads_with": [
+    "viridia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/threadleaf_crop_stage0.json",
+     "assets/starhaven/models/block/threadleaf_crop_stage1.json",
+     "assets/starhaven/models/block/threadleaf_crop_stage2.json",
+     "assets/starhaven/models/block/threadleaf_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/threadleaf_crop_stage0.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage1.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage2.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/threadleaf_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): crop sprite (four quads in a # shape). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "threadleaf_crop/threadleaf_crop_stage0.png",
+     "threadleaf_crop/threadleaf_crop_stage1.png",
+     "threadleaf_crop/threadleaf_crop_stage2.png",
+     "threadleaf_crop/threadleaf_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/threadleaf_crop_stage0.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage1.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage2.png",
+     "assets/starhaven/textures/block/threadleaf_crop_stage3.png"
+    ],
+    "folder": "threadleaf_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "threadleaf_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/threadleaf_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.5,
+       "contrast": 37.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "threadleaf_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/threadleaf_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.29,
+       "contrast": 48.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "threadleaf_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/threadleaf_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.15,
+       "contrast": 51.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "threadleaf_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/threadleaf_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.03,
+       "contrast": 49.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Fine thread-like leaves growing into a tuft with fibre seed heads.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:threadleaf_crop"
+  }
+ ]
+}

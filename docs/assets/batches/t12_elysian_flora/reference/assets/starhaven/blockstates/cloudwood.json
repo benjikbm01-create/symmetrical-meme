@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "starhaven:block/cloudwood"
+    },
+    "axis=z": {
+      "model": "starhaven:block/cloudwood_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "starhaven:block/cloudwood_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

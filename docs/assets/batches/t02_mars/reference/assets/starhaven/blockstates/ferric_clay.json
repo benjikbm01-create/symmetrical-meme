@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "starhaven:block/ferric_clay"
+      },
+      {
+        "model": "starhaven:block/ferric_clay",
+        "y": 90
+      },
+      {
+        "model": "starhaven:block/ferric_clay",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/ferric_clay",
+        "y": 270
+      }
+    ]
+  }
+}

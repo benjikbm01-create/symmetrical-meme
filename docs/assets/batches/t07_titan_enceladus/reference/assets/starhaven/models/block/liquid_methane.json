@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "top": "starhaven:block/liquid_methane_top",
+    "side": "starhaven:block/liquid_methane_side",
+    "bottom": "starhaven:block/liquid_methane_side"
+  }
+}

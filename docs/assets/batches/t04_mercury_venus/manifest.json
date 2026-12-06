@@ -1,0 +1,766 @@
+{
+ "batch": "t04_mercury_venus",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:mercury_regolith",
+   "name": "Mercurian Regolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Mercurian Regolith: dark scorched topsoil of Mercury.",
+   "world": "mercury",
+   "batch": "t04_mercury_venus",
+   "coverage": "dominant",
+   "where": "The whole surface of Mercury.",
+   "reads_with": [
+    "mercury_rock",
+    "mercury_hollows",
+    "impact_glass"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mercury_regolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mercury_regolith_bottom.png",
+     "assets/starhaven/textures/block/mercury_regolith_side.png",
+     "assets/starhaven/textures/block/mercury_regolith_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mercury_regolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mercury_regolith/mercury_regolith_bottom.png",
+     "mercury_regolith/mercury_regolith_side.png",
+     "mercury_regolith/mercury_regolith_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mercury_regolith_bottom.png",
+     "assets/starhaven/textures/block/mercury_regolith_side.png",
+     "assets/starhaven/textures/block/mercury_regolith_top.png"
+    ],
+    "folder": "mercury_regolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mercury_regolith_bottom.png": {
+      "path": "assets/starhaven/textures/block/mercury_regolith_bottom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 9.1,
+       "seam_x": 0.0,
+       "seam_y": 0.59
+      }
+     },
+     "mercury_regolith_side.png": {
+      "path": "assets/starhaven/textures/block/mercury_regolith_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.1,
+       "contrast": 20.2,
+       "seam_x": 0.57,
+       "seam_y": 1.17
+      }
+     },
+     "mercury_regolith_top.png": {
+      "path": "assets/starhaven/textures/block/mercury_regolith_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.12,
+       "contrast": 18.3,
+       "seam_x": 0.88,
+       "seam_y": 1.24
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: a regular field of identical dark pits; side shows hard bands.",
+   "direction": "Dark brown-grey powder with glassy glints and small craters, distinctly darker and browner than the Moon.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mercury_regolith"
+  },
+  {
+   "id": "starhaven:mercury_rock",
+   "name": "Mercurian Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Mercurian Rock: Mercury's bedrock.",
+   "world": "mercury",
+   "batch": "t04_mercury_venus",
+   "coverage": "dominant",
+   "where": "Under the regolith, crater walls, caves; host of Mercury's ores.",
+   "reads_with": [
+    "mercury_regolith",
+    "mercury_iron_ore",
+    "mercury_gold_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mercury_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mercury_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mercury_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mercury_rock/mercury_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mercury_rock.png"
+    ],
+    "folder": "mercury_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mercury_rock.png": {
+      "path": "assets/starhaven/textures/block/mercury_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.16,
+       "contrast": 30.4,
+       "seam_x": 1.27,
+       "seam_y": 1.15
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Dark blocky cells with white dots.",
+   "direction": "Charcoal-brown rock with fractures and rare bright glints.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mercury_rock"
+  },
+  {
+   "id": "starhaven:mercury_hollows",
+   "name": "Hollows Crust",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hollows Crust: the bright blue-white crust of Mercury's hollows.",
+   "world": "mercury",
+   "batch": "t04_mercury_venus",
+   "coverage": "accent",
+   "where": "Patches in crater floors and the hollows caverns.",
+   "reads_with": [
+    "mercury_regolith",
+    "mercury_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mercury_hollows.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mercury_hollows.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mercury_hollows.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mercury_hollows/mercury_hollows.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mercury_hollows.png"
+    ],
+    "folder": "mercury_hollows/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mercury_hollows.png": {
+      "path": "assets/starhaven/textures/block/mercury_hollows.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.08,
+       "contrast": 52.2,
+       "seam_x": 1.02,
+       "seam_y": 0.85
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "White blocks with a brick-like pattern.",
+   "direction": "Bright, flaky, eroded crust with shallow pits — strange and pale.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mercury_hollows"
+  },
+  {
+   "id": "starhaven:impact_glass",
+   "name": "Impact Glass",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Impact Glass: green glass melted by impacts.",
+   "world": "mercury",
+   "batch": "t04_mercury_venus",
+   "coverage": "accent",
+   "where": "Melt sheets and caverns on Mercury.",
+   "reads_with": [
+    "mercury_rock",
+    "mercury_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/impact_glass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/impact_glass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/impact_glass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "impact_glass/impact_glass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/impact_glass.png"
+    ],
+    "folder": "impact_glass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "impact_glass.png": {
+      "path": "assets/starhaven/textures/block/impact_glass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.13,
+       "contrast": 41.2,
+       "seam_x": 0.18,
+       "seam_y": 0.07
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Dark green with evenly spread bright dots.",
+   "direction": "Dark bottle-green glass with flow lines and bubbles, glossy highlights.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:impact_glass"
+  },
+  {
+   "id": "starhaven:venus_regolith",
+   "name": "Venusian Regolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Venusian Regolith: hot rust-brown soil of Venus.",
+   "world": "venus",
+   "batch": "t04_mercury_venus",
+   "coverage": "dominant",
+   "where": "The plains of Venus.",
+   "reads_with": [
+    "venus_basalt",
+    "venus_tessera",
+    "sulfur_crust"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/venus_regolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/venus_regolith_bottom.png",
+     "assets/starhaven/textures/block/venus_regolith_side.png",
+     "assets/starhaven/textures/block/venus_regolith_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/venus_regolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "venus_regolith/venus_regolith_bottom.png",
+     "venus_regolith/venus_regolith_side.png",
+     "venus_regolith/venus_regolith_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/venus_regolith_bottom.png",
+     "assets/starhaven/textures/block/venus_regolith_side.png",
+     "assets/starhaven/textures/block/venus_regolith_top.png"
+    ],
+    "folder": "venus_regolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "venus_regolith_bottom.png": {
+      "path": "assets/starhaven/textures/block/venus_regolith_bottom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 11.2,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     },
+     "venus_regolith_side.png": {
+      "path": "assets/starhaven/textures/block/venus_regolith_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.03,
+       "contrast": 19.2,
+       "seam_x": 0.0,
+       "seam_y": 2.85
+      }
+     },
+     "venus_regolith_top.png": {
+      "path": "assets/starhaven/textures/block/venus_regolith_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.13,
+       "contrast": 29.6,
+       "seam_x": 0.72,
+       "seam_y": 0.91
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: one cracked tile repeated; side and bottom with regular dots.",
+   "direction": "Baked rust-brown soil with heat-cracked plates of varying size, seamless.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:venus_regolith"
+  },
+  {
+   "id": "starhaven:venus_basalt",
+   "name": "Venusian Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Venusian Basalt: dark basalt with glowing seams.",
+   "world": "venus",
+   "batch": "t04_mercury_venus",
+   "coverage": "dominant",
+   "where": "Bedrock of Venus; lava tubes and fumaroles; host of Venus' ores.",
+   "reads_with": [
+    "venus_regolith",
+    "venus_tessera",
+    "venus_gold_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/venus_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/venus_basalt.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/venus_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "venus_basalt/venus_basalt.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/venus_basalt.png"
+    ],
+    "folder": "venus_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "venus_basalt.png": {
+      "path": "assets/starhaven/textures/block/venus_basalt.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.07,
+       "contrast": 31.5,
+       "seam_x": 0.64,
+       "seam_y": 0.85
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Black bricks with orange seams that form a perfect grid when tiled.",
+   "direction": "Smoky black basalt; a few thin dull-orange heat cracks that wander and never line up block to block.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:venus_basalt"
+  },
+  {
+   "id": "starhaven:venus_tessera",
+   "name": "Tessera Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tessera Rock: folded, deformed highland rock.",
+   "world": "venus",
+   "batch": "t04_mercury_venus",
+   "coverage": "common",
+   "where": "The tessera highlands.",
+   "reads_with": [
+    "venus_basalt",
+    "venus_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/venus_tessera.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/venus_tessera_side.png",
+     "assets/starhaven/textures/block/venus_tessera_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/venus_tessera.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "venus_tessera/venus_tessera_side.png",
+     "venus_tessera/venus_tessera_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/venus_tessera_side.png",
+     "assets/starhaven/textures/block/venus_tessera_top.png"
+    ],
+    "folder": "venus_tessera/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "venus_tessera_side.png": {
+      "path": "assets/starhaven/textures/block/venus_tessera_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.19,
+       "contrast": 30.3,
+       "seam_x": 1.53,
+       "seam_y": 2.15
+      }
+     },
+     "venus_tessera_top.png": {
+      "path": "assets/starhaven/textures/block/venus_tessera_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.27,
+       "contrast": 28.7,
+       "seam_x": 1.32,
+       "seam_y": 1.66
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal / zigzag stripes that read as a pattern.",
+   "direction": "Tightly folded tan-grey rock layers, irregular, readable as crumpled strata.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:venus_tessera"
+  },
+  {
+   "id": "starhaven:sulfur_crust",
+   "name": "Sulfur Crust",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sulfur Crust: yellow sulfur deposits.",
+   "world": "venus",
+   "batch": "t04_mercury_venus",
+   "coverage": "accent",
+   "where": "Round fumaroles and in lava tubes on Venus; mined for sulfur.",
+   "reads_with": [
+    "venus_basalt",
+    "venus_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sulfur_crust.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sulfur_crust.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sulfur_crust.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sulfur_crust/sulfur_crust.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sulfur_crust.png"
+    ],
+    "folder": "sulfur_crust/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sulfur_crust.png": {
+      "path": "assets/starhaven/textures/block/sulfur_crust.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.11,
+       "contrast": 38.3,
+       "seam_x": 1.01,
+       "seam_y": 1.36
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Flat yellow blobs, too saturated and toy-like.",
+   "direction": "Crystalline mustard-yellow crust with darker hollows.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sulfur_crust"
+  }
+ ]
+}

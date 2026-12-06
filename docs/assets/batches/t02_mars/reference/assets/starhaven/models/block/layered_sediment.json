@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/layered_sediment_top",
+    "side": "starhaven:block/layered_sediment_side",
+    "bottom": "starhaven:block/layered_sediment_top"
+  }
+}

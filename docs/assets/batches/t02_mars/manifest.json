@@ -1,0 +1,940 @@
+{
+ "batch": "t02_mars",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:mars_regolith",
+   "name": "Martian Regolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Martian Regolith: rust-orange soil, the ground of Mars.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "dominant",
+   "where": "The top layer of the plains, highlands and canyons; what the player walks on most on Mars.",
+   "reads_with": [
+    "mars_dust",
+    "mars_rock",
+    "ferric_clay",
+    "layered_sediment",
+    "mars_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_regolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_regolith_bottom.png",
+     "assets/starhaven/textures/block/mars_regolith_side.png",
+     "assets/starhaven/textures/block/mars_regolith_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_regolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_regolith/mars_regolith_bottom.png",
+     "mars_regolith/mars_regolith_side.png",
+     "mars_regolith/mars_regolith_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_regolith_bottom.png",
+     "assets/starhaven/textures/block/mars_regolith_side.png",
+     "assets/starhaven/textures/block/mars_regolith_top.png"
+    ],
+    "folder": "mars_regolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_regolith_bottom.png": {
+      "path": "assets/starhaven/textures/block/mars_regolith_bottom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.04,
+       "contrast": 4.9,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     },
+     "mars_regolith_side.png": {
+      "path": "assets/starhaven/textures/block/mars_regolith_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.06,
+       "contrast": 13.7,
+       "seam_x": 0.0,
+       "seam_y": 7.59
+      }
+     },
+     "mars_regolith_top.png": {
+      "path": "assets/starhaven/textures/block/mars_regolith_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.08,
+       "contrast": 15.7,
+       "seam_x": 0.75,
+       "seam_y": 1.28
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Top: orange with dark blobs in a regular spacing; side: horizontal stripes that line up into bars when stacked (seam_y 7.6 measured); bottom almost a flat fill.",
+   "direction": "Gritty rust soil with small stones and wind-scoured texture, seamless; the side shows the soil grading into rock; the bottom is the darker, damp-looking underside.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_regolith"
+  },
+  {
+   "id": "starhaven:mars_dust",
+   "name": "Martian Dust",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Martian Dust: soft butterscotch dust in drifts and basins.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "dominant",
+   "where": "The dust basins and drifts on top of the plains; two random variants of the top.",
+   "reads_with": [
+    "mars_regolith",
+    "mars_rock",
+    "layered_sediment"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_dust.json",
+     "assets/starhaven/models/block/mars_dust_b.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_dust_side.png",
+     "assets/starhaven/textures/block/mars_dust_top.png",
+     "assets/starhaven/textures/block/mars_dust_top_b.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_dust.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_dust/mars_dust_side.png",
+     "mars_dust/mars_dust_top.png",
+     "mars_dust/mars_dust_top_b.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_dust_side.png",
+     "assets/starhaven/textures/block/mars_dust_top.png",
+     "assets/starhaven/textures/block/mars_dust_top_b.png"
+    ],
+    "folder": "mars_dust/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_dust_side.png": {
+      "path": "assets/starhaven/textures/block/mars_dust_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.0,
+       "contrast": 5.9,
+       "seam_x": 0.61,
+       "seam_y": 2.52
+      }
+     },
+     "mars_dust_top.png": {
+      "path": "assets/starhaven/textures/block/mars_dust_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 8.5,
+       "seam_x": 0.46,
+       "seam_y": 0.25
+      }
+     },
+     "mars_dust_top_b.png": {
+      "path": "assets/starhaven/textures/block/mars_dust_top_b.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 8.4,
+       "seam_x": 0.48,
+       "seam_y": 0.81
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "The blockstate picks between several models at random (variants such as `_b`): every variant file is delivered and all of them must tile with each other.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Pale stripes of nearly one colour; the side is a 3-colour fill.",
+   "direction": "Fine wind ripples (curved, irregular, not parallel stripes), very calm; the two top variants differ in ripple layout but not brightness. Lighter than regolith.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_dust"
+  },
+  {
+   "id": "starhaven:mars_rock",
+   "name": "Martian Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Martian Rock: the red-brown bedrock of Mars.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "dominant",
+   "where": "Under the soil everywhere, cliffs, hoodoos and arches, caves; host of the Mars ores.",
+   "reads_with": [
+    "mars_regolith",
+    "mars_basalt",
+    "layered_sediment",
+    "mars_copper_ore",
+    "mars_redstone_ore",
+    "hematite_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_rock/mars_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_rock.png"
+    ],
+    "folder": "mars_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_rock.png": {
+      "path": "assets/starhaven/textures/block/mars_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.1,
+       "contrast": 16.0,
+       "seam_x": 0.65,
+       "seam_y": 1.02
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Blocky cells with dark outlines like brown cobblestone.",
+   "direction": "Massive rust-brown rock with fractures and a few embedded pebbles; leave space for ores.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_rock"
+  },
+  {
+   "id": "starhaven:mars_basalt",
+   "name": "Martian Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Martian Basalt: dark volcanic rock of the volcanic region.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "common",
+   "where": "Volcanic fields and the lower canyon walls; columnar where exposed.",
+   "reads_with": [
+    "mars_rock",
+    "volcanic_cinder",
+    "mars_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_basalt_side.png",
+     "assets/starhaven/textures/block/mars_basalt_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_basalt/mars_basalt_side.png",
+     "mars_basalt/mars_basalt_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_basalt_side.png",
+     "assets/starhaven/textures/block/mars_basalt_top.png"
+    ],
+    "folder": "mars_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_basalt_side.png": {
+      "path": "assets/starhaven/textures/block/mars_basalt_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.04,
+       "contrast": 15.6,
+       "seam_x": 1.1,
+       "seam_y": 0.0
+      }
+     },
+     "mars_basalt_top.png": {
+      "path": "assets/starhaven/textures/block/mars_basalt_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.05,
+       "contrast": 21.7,
+       "seam_x": 0.75,
+       "seam_y": 1.51
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "The side looks like dark bricks (vertical rectangles in rows).",
+   "direction": "Warm black basalt; the side reads as columnar jointing (vertical, irregular), the top as hexagon-ish column ends.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_basalt"
+  },
+  {
+   "id": "starhaven:layered_sediment",
+   "name": "Layered Sediment",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Layered Sediment: banded sedimentary rock of the canyons.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "common",
+   "where": "Canyon walls and arches: whole cliffs of it. Two random side variants.",
+   "reads_with": [
+    "mars_rock",
+    "mars_regolith",
+    "mars_dust",
+    "ferric_clay"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/layered_sediment.json",
+     "assets/starhaven/models/block/layered_sediment_b.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/layered_sediment_side.png",
+     "assets/starhaven/textures/block/layered_sediment_side_b.png",
+     "assets/starhaven/textures/block/layered_sediment_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/layered_sediment.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "layered_sediment/layered_sediment_side.png",
+     "layered_sediment/layered_sediment_side_b.png",
+     "layered_sediment/layered_sediment_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/layered_sediment_side.png",
+     "assets/starhaven/textures/block/layered_sediment_side_b.png",
+     "assets/starhaven/textures/block/layered_sediment_top.png"
+    ],
+    "folder": "layered_sediment/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "layered_sediment_side.png": {
+      "path": "assets/starhaven/textures/block/layered_sediment_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.04,
+       "contrast": 12.0,
+       "seam_x": 0.81,
+       "seam_y": 0.95
+      }
+     },
+     "layered_sediment_side_b.png": {
+      "path": "assets/starhaven/textures/block/layered_sediment_side_b.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.04,
+       "contrast": 11.5,
+       "seam_x": 0.54,
+       "seam_y": 1.1
+      }
+     },
+     "layered_sediment_top.png": {
+      "path": "assets/starhaven/textures/block/layered_sediment_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.0,
+       "contrast": 6.1,
+       "seam_x": 0.43,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "The blockstate picks between several models at random (variants such as `_b`): every variant file is delivered and all of them must tile with each other.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Soft ochre bands; fine, but the bands are too uniform to read as strata from far away.",
+   "direction": "Strong horizontal strata in ochre, tan and rust that read from 50 blocks; seamless left-right, the band layout of the two variants offset so a cliff does not look striped like a flag.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:layered_sediment"
+  },
+  {
+   "id": "starhaven:ferric_clay",
+   "name": "Ferric Clay",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ferric Clay: iron-rich red clay of the plains.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "accent",
+   "where": "Beds in the plains near water ice; research material.",
+   "reads_with": [
+    "mars_regolith",
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ferric_clay.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ferric_clay.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ferric_clay.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ferric_clay/ferric_clay.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ferric_clay.png"
+    ],
+    "folder": "ferric_clay/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ferric_clay.png": {
+      "path": "assets/starhaven/textures/block/ferric_clay.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.02,
+       "contrast": 7.4,
+       "seam_x": 0.11,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Flat red with a few lines: almost a solid colour.",
+   "direction": "Smooth, slightly glossy brick-red clay with drying cracks; redder and smoother than regolith.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ferric_clay"
+  },
+  {
+   "id": "starhaven:volcanic_cinder",
+   "name": "Volcanic Cinder",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Volcanic Cinder: loose glassy cinder of the volcanic region.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "accent",
+   "where": "Volcanic fields round the vents and the hematite beds.",
+   "reads_with": [
+    "mars_basalt",
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/volcanic_cinder.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/volcanic_cinder.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/volcanic_cinder.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "volcanic_cinder/volcanic_cinder.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/volcanic_cinder.png"
+    ],
+    "folder": "volcanic_cinder/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "volcanic_cinder.png": {
+      "path": "assets/starhaven/textures/block/volcanic_cinder.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.16,
+       "contrast": 18.7,
+       "seam_x": 0.88,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Dark with orange dots evenly spread: reads as glowing embers everywhere.",
+   "direction": "Porous dark red-black cinder grains, an occasional dull orange glint; not glowing.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:volcanic_cinder"
+  },
+  {
+   "id": "starhaven:polar_ice",
+   "name": "Polar Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Polar Ice: the ice of the Martian polar caps (also in Mercury's shadowed craters).",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "common",
+   "where": "The polar region's caps and glacier caves; small deposits in Mercury's polar craters.",
+   "reads_with": [
+    "mars_regolith",
+    "subsurface_ice",
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/polar_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/polar_ice_side.png",
+     "assets/starhaven/textures/block/polar_ice_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/polar_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "polar_ice/polar_ice_side.png",
+     "polar_ice/polar_ice_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/polar_ice_side.png",
+     "assets/starhaven/textures/block/polar_ice_top.png"
+    ],
+    "folder": "polar_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "polar_ice_side.png": {
+      "path": "assets/starhaven/textures/block/polar_ice_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.03,
+       "contrast": 33.9,
+       "seam_x": 0.0,
+       "seam_y": 3.35
+      }
+     },
+     "polar_ice_top.png": {
+      "path": "assets/starhaven/textures/block/polar_ice_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.03,
+       "contrast": 8.2,
+       "seam_x": 1.46,
+       "seam_y": 1.7
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Top almost plain white; side white with brown stripes that tile into bars.",
+   "direction": "Dusty white ice with wind-polished swirls; the side shows annual layers of ice and rust dust, irregular so a stacked wall does not stripe.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:polar_ice"
+  },
+  {
+   "id": "starhaven:subsurface_ice",
+   "name": "Subsurface Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Subsurface Ice: ice lenses in the Martian soil.",
+   "world": "mars",
+   "batch": "t02_mars",
+   "coverage": "rare",
+   "where": "Under the plains, highlands and dust basins; glacier caves. Mined for water.",
+   "reads_with": [
+    "mars_regolith",
+    "mars_rock",
+    "polar_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/subsurface_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/subsurface_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/subsurface_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "subsurface_ice/subsurface_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/subsurface_ice.png"
+    ],
+    "folder": "subsurface_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "subsurface_ice.png": {
+      "path": "assets/starhaven/textures/block/subsurface_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 13,
+       "isolated": 0.14,
+       "contrast": 60.9,
+       "seam_x": 0.48,
+       "seam_y": 0.37
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Blue blobs stamped on brown in a regular grid.",
+   "direction": "Rust soil with veins and lenses of blue-white ice, irregular, granular.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:subsurface_ice"
+  }
+ ]
+}

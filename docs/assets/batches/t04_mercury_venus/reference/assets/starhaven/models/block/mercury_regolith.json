@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starhaven:block/mercury_regolith_top",
+    "side": "starhaven:block/mercury_regolith_side",
+    "bottom": "starhaven:block/mercury_regolith_bottom"
+  }
+}

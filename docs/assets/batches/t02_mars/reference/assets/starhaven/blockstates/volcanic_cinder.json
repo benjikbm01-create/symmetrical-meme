@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "starhaven:block/volcanic_cinder"
+      },
+      {
+        "model": "starhaven:block/volcanic_cinder",
+        "y": 90
+      },
+      {
+        "model": "starhaven:block/volcanic_cinder",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/volcanic_cinder",
+        "y": 270
+      }
+    ]
+  }
+}

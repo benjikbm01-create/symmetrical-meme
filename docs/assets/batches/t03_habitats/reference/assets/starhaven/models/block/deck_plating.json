@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "starhaven:block/deck_plating_side",
+    "top": "starhaven:block/deck_plating",
+    "bottom": "starhaven:block/deck_plating_side"
+  }
+}

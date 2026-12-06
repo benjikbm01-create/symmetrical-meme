@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "corner=false,facing=north,leg=false": {
+      "model": "starhaven:block/habitat_base"
+    },
+    "corner=false,facing=east,leg=false": {
+      "model": "starhaven:block/habitat_base",
+      "y": 90
+    },
+    "corner=false,facing=south,leg=false": {
+      "model": "starhaven:block/habitat_base",
+      "y": 180
+    },
+    "corner=false,facing=west,leg=false": {
+      "model": "starhaven:block/habitat_base",
+      "y": 270
+    },
+    "corner=false,facing=north,leg=true": {
+      "model": "starhaven:block/habitat_base_leg"
+    },
+    "corner=false,facing=east,leg=true": {
+      "model": "starhaven:block/habitat_base_leg",
+      "y": 90
+    },
+    "corner=false,facing=south,leg=true": {
+      "model": "starhaven:block/habitat_base_leg",
+      "y": 180
+    },
+    "corner=false,facing=west,leg=true": {
+      "model": "starhaven:block/habitat_base_leg",
+      "y": 270
+    },
+    "corner=true,facing=north,leg=false": {
+      "model": "starhaven:block/habitat_base_corner"
+    },
+    "corner=true,facing=east,leg=false": {
+      "model": "starhaven:block/habitat_base_corner",
+      "y": 90
+    },
+    "corner=true,facing=south,leg=false": {
+      "model": "starhaven:block/habitat_base_corner",
+      "y": 180
+    },
+    "corner=true,facing=west,leg=false": {
+      "model": "starhaven:block/habitat_base_corner",
+      "y": 270
+    },
+    "corner=true,facing=north,leg=true": {
+      "model": "starhaven:block/habitat_base_corner_leg"
+    },
+    "corner=true,facing=east,leg=true": {
+      "model": "starhaven:block/habitat_base_corner_leg",
+      "y": 90
+    },
+    "corner=true,facing=south,leg=true": {
+      "model": "starhaven:block/habitat_base_corner_leg",
+      "y": 180
+    },
+    "corner=true,facing=west,leg=true": {
+      "model": "starhaven:block/habitat_base_corner_leg",
+      "y": 270
+    }
+  }
+}

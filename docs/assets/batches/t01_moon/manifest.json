@@ -1,0 +1,440 @@
+{
+ "batch": "t01_moon",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:lunar_regolith",
+   "name": "Lunar Regolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lunar Regolith: the powdery grey topsoil of the Moon.",
+   "world": "moon",
+   "batch": "t01_moon",
+   "coverage": "dominant",
+   "where": "The surface of the whole Moon (every biome), a few blocks deep over lunar rock; the floor of every crater and the ground round the player's first base.",
+   "reads_with": [
+    "lunar_rock",
+    "lunar_basalt",
+    "anorthosite",
+    "lunar_ice",
+    "habitat_base"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lunar_regolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lunar_regolith.png",
+     "assets/starhaven/textures/block/lunar_regolith_side.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lunar_regolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lunar_regolith/lunar_regolith.png",
+     "lunar_regolith/lunar_regolith_side.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lunar_regolith.png",
+     "assets/starhaven/textures/block/lunar_regolith_side.png"
+    ],
+    "folder": "lunar_regolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lunar_regolith.png": {
+      "path": "assets/starhaven/textures/block/lunar_regolith.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.1,
+       "contrast": 9.4,
+       "seam_x": 0.36,
+       "seam_y": 0.81
+      }
+     },
+     "lunar_regolith_side.png": {
+      "path": "assets/starhaven/textures/block/lunar_regolith_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.03,
+       "contrast": 9.4,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Top: one flat grey with the same three crater dots on every block; from the air the Moon is a uniform sheet and the terrain reads only through ambient occlusion. Side: almost a flat fill with a faint band.",
+   "direction": "Fine powder with soft micro-craters (lit rim top-left, shadow bottom-right), a few pebbles and a hint of footprint-soft texture; calm enough to cover kilometres, varied enough that no crater repeats every block. The side shows the powder over a slightly darker, grittier layer so terraces and crater rims read.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lunar_regolith"
+  },
+  {
+   "id": "starhaven:lunar_rock",
+   "name": "Lunar Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lunar Rock: the Moon's bedrock (its \"stone\").",
+   "world": "moon",
+   "batch": "t01_moon",
+   "coverage": "dominant",
+   "where": "Everything under the regolith; exposed in crater walls, lava tubes, every cave and mine. Host of the Moon's iron, copper and ilmenite ores.",
+   "reads_with": [
+    "lunar_regolith",
+    "lunar_basalt",
+    "moon_iron_ore",
+    "moon_copper_ore",
+    "ilmenite_ore",
+    "anorthosite"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lunar_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lunar_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lunar_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lunar_rock/lunar_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lunar_rock.png"
+    ],
+    "folder": "lunar_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lunar_rock.png": {
+      "path": "assets/starhaven/textures/block/lunar_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.08,
+       "contrast": 26.0,
+       "seam_x": 1.46,
+       "seam_y": 1.76
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Reads like vanilla cobblestone in grey: rounded cells with dark outlines that line up into a grid when tiled (seam ratio 1.5-1.8 measured).",
+   "direction": "Massive grey rock with angular fractures and a few vesicles, more like stone than cobble; seamless; the ores of t08 are painted on top of it, so leave room (no big feature in the middle).",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lunar_rock"
+  },
+  {
+   "id": "starhaven:lunar_basalt",
+   "name": "Mare Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Mare Basalt: dark volcanic rock of the lunar seas (maria).",
+   "world": "moon",
+   "batch": "t01_moon",
+   "coverage": "common",
+   "where": "Under the regolith of the dark maria regions, in lava tube walls and the ilmenite outcrops.",
+   "reads_with": [
+    "lunar_regolith",
+    "lunar_rock",
+    "ilmenite_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lunar_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lunar_basalt.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lunar_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lunar_basalt/lunar_basalt.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lunar_basalt.png"
+    ],
+    "folder": "lunar_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lunar_basalt.png": {
+      "path": "assets/starhaven/textures/block/lunar_basalt.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 9.8,
+       "seam_x": 0.23,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Dark grey with scattered dots; fine as a colour, but featureless at a distance.",
+   "direction": "Cool dark grey basalt with small gas vesicles and a faint flow direction; clearly darker and cooler than lunar rock.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lunar_basalt"
+  },
+  {
+   "id": "starhaven:lunar_ice",
+   "name": "Lunar Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lunar Ice: water ice frozen in permanently shadowed craters.",
+   "world": "moon",
+   "batch": "t01_moon",
+   "coverage": "rare",
+   "where": "Pockets in the shadowed floors of polar craters and lava tubes: a prize to find (oxygen and water).",
+   "reads_with": [
+    "lunar_rock",
+    "lunar_regolith",
+    "lunar_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lunar_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lunar_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lunar_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lunar_ice/lunar_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lunar_ice.png"
+    ],
+    "folder": "lunar_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lunar_ice.png": {
+      "path": "assets/starhaven/textures/block/lunar_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.07,
+       "contrast": 57.2,
+       "seam_x": 0.81,
+       "seam_y": 0.56
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Five stamped crystals on near-black: reads as a gem block, not ice, and repeats obviously.",
+   "direction": "Frost-white and pale blue ice mixed with grey regolith grains — dirty, granular, glinting; it must pop out of a dark crater floor but still look like part of the ground.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lunar_ice"
+  },
+  {
+   "id": "starhaven:anorthosite",
+   "name": "Anorthosite",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Anorthosite: the bright, chalky rock of the lunar highlands.",
+   "world": "moon",
+   "batch": "t01_moon",
+   "coverage": "common",
+   "where": "Veins and outcrops in the highlands; research material (grows Photonic Crystals in orbit).",
+   "reads_with": [
+    "lunar_rock",
+    "lunar_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/anorthosite.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/anorthosite.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/anorthosite.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage2.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "anorthosite/anorthosite.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/anorthosite.png"
+    ],
+    "folder": "anorthosite/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "anorthosite.png": {
+      "path": "assets/starhaven/textures/block/anorthosite.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.2,
+       "contrast": 18.3,
+       "seam_x": 0.8,
+       "seam_y": 0.66
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "White with scattered grey specks, close to the regolith in value.",
+   "direction": "Bright, slightly warm white rock with feldspar-like blocky crystal faces; brighter than regolith, never pure white.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:anorthosite"
+  }
+ ]
+}

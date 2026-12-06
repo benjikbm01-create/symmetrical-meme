@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "starhaven:block/glowwood"
+    },
+    "axis=z": {
+      "model": "starhaven:block/glowwood_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "starhaven:block/glowwood_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

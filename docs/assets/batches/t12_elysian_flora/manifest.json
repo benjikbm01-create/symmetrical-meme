@@ -1,0 +1,1585 @@
+{
+ "batch": "t12_elysian_flora",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:glowwood",
+   "name": "Glowwood",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowwood: trunk of Aurora's giant trees (side and end).",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Giant glowwood forests.",
+   "reads_with": [
+    "glowwood_leaves",
+    "duskbloom_leaves",
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowwood.json",
+     "assets/starhaven/models/block/glowwood_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowwood_side.png",
+     "assets/starhaven/textures/block/glowwood_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowwood.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowwood/glowwood_side.png",
+     "glowwood/glowwood_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowwood_side.png",
+     "assets/starhaven/textures/block/glowwood_top.png"
+    ],
+    "folder": "glowwood/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (seams)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowwood_side.png": {
+      "path": "assets/starhaven/textures/block/glowwood_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.04,
+       "contrast": 41.6,
+       "seam_x": 0.0,
+       "seam_y": 1.25
+      }
+     },
+     "glowwood_top.png": {
+      "path": "assets/starhaven/textures/block/glowwood_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 40.6,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Blue-violet bark with glowing teal seams.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowwood"
+  },
+  {
+   "id": "starhaven:glowwood_leaves",
+   "name": "Glowwood Leaves",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowwood Leaves: luminous teal canopy.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Forest canopies.",
+   "reads_with": [
+    "glowwood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowwood_leaves.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowwood_leaves.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowwood_leaves.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowwood_leaves/glowwood_leaves.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowwood_leaves.png"
+    ],
+    "folder": "glowwood_leaves/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowwood_leaves.png": {
+      "path": "assets/starhaven/textures/block/glowwood_leaves.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.49,
+       "contrast": 59.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Teal leaves with glowing veins, cut-out edges.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_leaves"
+  },
+  {
+   "id": "starhaven:glowwood_planks",
+   "name": "Glowwood Planks",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowwood Planks: deep blue boards.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Player builds.",
+   "reads_with": [
+    "glowwood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowwood_planks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowwood_planks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowwood_planks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowwood_planks/glowwood_planks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowwood_planks.png"
+    ],
+    "folder": "glowwood_planks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowwood_planks.png": {
+      "path": "assets/starhaven/textures/block/glowwood_planks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.04,
+       "contrast": 26.5,
+       "seam_x": 0.0,
+       "seam_y": 3.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Deep blue planks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_planks"
+  },
+  {
+   "id": "starhaven:glowwood_sapling",
+   "name": "Glowwood Sapling",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowwood Sapling.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowwood_sapling.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowwood_sapling.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowwood_sapling.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowwood_sapling/glowwood_sapling.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowwood_sapling.png"
+    ],
+    "folder": "glowwood_sapling/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowwood_sapling.png": {
+      "path": "assets/starhaven/textures/block/glowwood_sapling.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.24,
+       "contrast": 80.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "A young glowing sapling.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_sapling"
+  },
+  {
+   "id": "starhaven:duskbloom_leaves",
+   "name": "Duskbloom Blossom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Duskbloom Blossom: magenta blossom of a duskbloom tree.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Tree crowns.",
+   "reads_with": [
+    "glowwood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/duskbloom_leaves.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/duskbloom_leaves.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/duskbloom_leaves.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "duskbloom_leaves/duskbloom_leaves.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/duskbloom_leaves.png"
+    ],
+    "folder": "duskbloom_leaves/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "duskbloom_leaves.png": {
+      "path": "assets/starhaven/textures/block/duskbloom_leaves.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.44,
+       "contrast": 57.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Magenta blossom clusters, softly glowing.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:duskbloom_leaves"
+  },
+  {
+   "id": "starhaven:prism_grass",
+   "name": "Prism Grass",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Prism Grass: many-coloured meadow grass.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Prism meadows.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/prism_grass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/prism_grass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/prism_grass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "prism_grass/prism_grass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/prism_grass.png"
+    ],
+    "folder": "prism_grass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "prism_grass.png": {
+      "path": "assets/starhaven/textures/block/prism_grass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.02,
+       "contrast": 28.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Grass blades in prism colours.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:prism_grass"
+  },
+  {
+   "id": "starhaven:lumen_fern",
+   "name": "Lumen Fern",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lumen Fern: glowing fern.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Forest floor.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lumen_fern.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lumen_fern.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lumen_fern.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lumen_fern/lumen_fern.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lumen_fern.png"
+    ],
+    "folder": "lumen_fern/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lumen_fern.png": {
+      "path": "assets/starhaven/textures/block/lumen_fern.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.34,
+       "contrast": 58.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Lime glowing fern.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lumen_fern"
+  },
+  {
+   "id": "starhaven:aurora_lily",
+   "name": "Aurora Lily",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aurora Lily: pale blue lily.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Meadows.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aurora_lily.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aurora_lily.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aurora_lily.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aurora_lily/aurora_lily.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aurora_lily.png"
+    ],
+    "folder": "aurora_lily/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (faint)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aurora_lily.png": {
+      "path": "assets/starhaven/textures/block/aurora_lily.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.19,
+       "contrast": 60.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Pale blue lily.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aurora_lily"
+  },
+  {
+   "id": "starhaven:mistreed",
+   "name": "Mistreed",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Mistreed: silver reed of riverbanks.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Mist vales.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mistreed.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mistreed.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mistreed.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mistreed/mistreed.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mistreed.png"
+    ],
+    "folder": "mistreed/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mistreed.png": {
+      "path": "assets/starhaven/textures/block/mistreed.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.32,
+       "contrast": 30.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Tall silver reed.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mistreed"
+  },
+  {
+   "id": "starhaven:glowcap",
+   "name": "Glowcap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glowcap: glowing cave fungus.",
+   "world": "aurora",
+   "batch": "t12_elysian_flora",
+   "coverage": "accent",
+   "where": "Caves and shade.",
+   "reads_with": [
+    "aurora_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glowcap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glowcap.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glowcap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glowcap/glowcap.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glowcap.png"
+    ],
+    "folder": "glowcap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glowcap.png": {
+      "path": "assets/starhaven/textures/block/glowcap.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.33,
+       "contrast": 52.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Cluster of glowing teal caps.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glowcap"
+  },
+  {
+   "id": "starhaven:cloudwood",
+   "name": "Cloudwood",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cloudwood: the pale trunk of a plume tree.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Zephyria's plume trees.",
+   "reads_with": [
+    "plume_leaves"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cloudwood.json",
+     "assets/starhaven/models/block/cloudwood_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cloudwood_side.png",
+     "assets/starhaven/textures/block/cloudwood_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cloudwood.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cloudwood/cloudwood_side.png",
+     "cloudwood/cloudwood_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cloudwood_side.png",
+     "assets/starhaven/textures/block/cloudwood_top.png"
+    ],
+    "folder": "cloudwood/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cloudwood_side.png": {
+      "path": "assets/starhaven/textures/block/cloudwood_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.1,
+       "contrast": 31.9,
+       "seam_x": 0.0,
+       "seam_y": 0.16
+      }
+     },
+     "cloudwood_top.png": {
+      "path": "assets/starhaven/textures/block/cloudwood_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 53.3,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Pale smooth bark with light rings.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood"
+  },
+  {
+   "id": "starhaven:cloudwood_planks",
+   "name": "Cloudwood Planks",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cloudwood Planks: pale boards.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Player builds.",
+   "reads_with": [
+    "cloudwood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cloudwood_planks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cloudwood_planks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cloudwood_planks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cloudwood_planks/cloudwood_planks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cloudwood_planks.png"
+    ],
+    "folder": "cloudwood_planks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cloudwood_planks.png": {
+      "path": "assets/starhaven/textures/block/cloudwood_planks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 41.4,
+       "seam_x": 0.0,
+       "seam_y": 3.74
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Pale light planks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood_planks"
+  },
+  {
+   "id": "starhaven:cloudwood_sapling",
+   "name": "Cloudwood Sapling",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cloudwood Sapling.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cloudwood_sapling.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cloudwood_sapling.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cloudwood_sapling.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cloudwood_sapling/cloudwood_sapling.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cloudwood_sapling.png"
+    ],
+    "folder": "cloudwood_sapling/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cloudwood_sapling.png": {
+      "path": "assets/starhaven/textures/block/cloudwood_sapling.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.32,
+       "contrast": 81.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Young plume tree.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood_sapling"
+  },
+  {
+   "id": "starhaven:plume_leaves",
+   "name": "Plume Leaves",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Plume Leaves: coral-pink foliage.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Plume trees.",
+   "reads_with": [
+    "cloudwood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/plume_leaves.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/plume_leaves.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/plume_leaves.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "plume_leaves/plume_leaves.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/plume_leaves.png"
+    ],
+    "folder": "plume_leaves/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "plume_leaves.png": {
+      "path": "assets/starhaven/textures/block/plume_leaves.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.47,
+       "contrast": 51.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Feathery coral-pink leaves.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:plume_leaves"
+  },
+  {
+   "id": "starhaven:zephyr_grass",
+   "name": "Zephyr Grass",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Zephyr Grass: feathery meadow grass.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Meadows.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/zephyr_grass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/zephyr_grass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/zephyr_grass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "zephyr_grass/zephyr_grass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/zephyr_grass.png"
+    ],
+    "folder": "zephyr_grass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "zephyr_grass.png": {
+      "path": "assets/starhaven/textures/block/zephyr_grass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.16,
+       "contrast": 32.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Feathery mint grass.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_grass"
+  },
+  {
+   "id": "starhaven:skyblossom",
+   "name": "Skyblossom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Skyblossom: coral-pink meadow flower.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Meadows.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/skyblossom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/skyblossom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/skyblossom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "skyblossom/skyblossom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/skyblossom.png"
+    ],
+    "folder": "skyblossom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "skyblossom.png": {
+      "path": "assets/starhaven/textures/block/skyblossom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.51,
+       "contrast": 32.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Pink flower.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:skyblossom"
+  },
+  {
+   "id": "starhaven:cascade_fern",
+   "name": "Cascade Fern",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cascade Fern: teal fern by waterfalls.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Waterfall spray.",
+   "reads_with": [
+    "zephyr_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cascade_fern.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cascade_fern.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cascade_fern.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cascade_fern/cascade_fern.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cascade_fern.png"
+    ],
+    "folder": "cascade_fern/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cascade_fern.png": {
+      "path": "assets/starhaven/textures/block/cascade_fern.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.45,
+       "contrast": 40.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Teal fern.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cascade_fern"
+  },
+  {
+   "id": "starhaven:cliffbell",
+   "name": "Cliffbell",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cliffbell: glowing lavender bells under overhangs.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Under landmass overhangs.",
+   "reads_with": [
+    "zephyr_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cliffbell.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cliffbell.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cliffbell.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cliffbell/cliffbell.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cliffbell.png"
+    ],
+    "folder": "cliffbell/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cliffbell.png": {
+      "path": "assets/starhaven/textures/block/cliffbell.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.03,
+       "contrast": 52.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Hanging lavender bells.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:cliffbell"
+  },
+  {
+   "id": "starhaven:gossamer_puff",
+   "name": "Gossamer Puff",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gossamer Puff: white seed puff.",
+   "world": "zephyria",
+   "batch": "t12_elysian_flora",
+   "coverage": "common",
+   "where": "Meadows.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gossamer_puff.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gossamer_puff.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gossamer_puff.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gossamer_puff/gossamer_puff.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gossamer_puff.png"
+    ],
+    "folder": "gossamer_puff/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gossamer_puff.png": {
+      "path": "assets/starhaven/textures/block/gossamer_puff.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.25,
+       "contrast": 37.0,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "White fluffy seed head.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gossamer_puff"
+  }
+ ]
+}
