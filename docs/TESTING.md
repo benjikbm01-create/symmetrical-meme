@@ -88,6 +88,104 @@ airlock point; `OdysseyEntity` taken as the lead's) before the report, and the G
   (each chain is 20–60 min on this shared machine); 🛠 the release run must do them.
 - Production JAR on a plain Fabric server with a real client joining: not done here (dev servers only).
 
+## Stage 7B GUI, every screen — HUD, accessibility, settings (workstream 7B-gui-all, checkpoint), 2026-12-05/06
+Sandbox: 4 cores, 15 GB, no GPU (Mesa llvmpipe under Xvfb, screen 2560×1440), no sound device; shared with other
+workstreams (one client at a time: my runs waited for theirs; a first audit run was cut off by a `gradlew --stop`
+from elsewhere at 03:57 and repeated with `--no-daemon`). Dev client `runGuiShots` (`-Xmx1400m`, run dir
+`build/guishots`, marker `gui-shots`, a fresh copy of `build/selftest7/world` as `saves/gui` for every run). The stage
+is built on the integrated server with the real code paths: every block whose block entity opens a menu (one per menu
+type, now including 7C's Orbital Collector), a running Oxygen Generator, a Fabricator, a Kestrel, a rover, a docking
+port with a **Wayfarer docked on it** (`Vessels.create`), a shipyard console, the 6I consoles, the player in a full
+spacesuit, and a **commissioned Odyssey** in Earth orbit (`Odysseys.create`, interior built in 256 ticks). The harness
+keeps the stage's chunks loaded (test only) so the Kestrel and rover keep their entity ids while the player visits the
+vessels. Nothing was played by a person.
+
+- `./gradlew build --max-workers=2`: OK. `./gradlew runGametest`: **205/205** before the merge of
+  `claude/bold-maxwell-qebtye` at 7072232 (7C), **211/211** after it, **212/212** with the new
+  `SettingsGameTests.serverRulesOnlyForOperatorsAndInRange` (a mock player who is not an operator changes nothing; with
+  an ops entry of level 4 the value is clamped to 10–400 and to a step of 5; a file-only key is refused; the value is put
+  back), and **228/228** after merging `claude/bold-maxwell-qebtye` at 2d227ce (7A render, 7D equipment). `check_lang.py`: 0 missing;
+  `generate_stage7_gui_all_data.py` checks every `K + "…"` key of the converted screens: 0 missing.
+- **Text-check runs** on this branch (three full, two of the machine menus only). Run 1 (before the fixes below): 584 violations in 2,496 frames — 508 of
+  them a 1-pixel rounding difference between the box and the ink under the fractional pose of "larger text" (the audit
+  rounded the ink's start and height separately), 47 pseudo-locale overlaps (machine "Inventory" label beside the gauges
+  in short windows, the cockpit's fuel hint, the shipyard name hint), and two real **larger-text bugs**: vanilla's
+  scissor ignores the pose, so the galaxy map was clipped to two thirds and its side panel was empty, and the Sol/galaxy
+  maps of the Navigation the same (`Ui.scissor` now moves the clip area through the pose); a hovered row whose fill is
+  the colour of the dim text's shadow read as 1.00:1 (the measure now uses those pixels as background). Run 2: every
+  normal, pseudo, high-contrast and colour-blind frame clean except the Orbital Collector's "+3 more" falling out of its
+  display in short windows (5 frames, now one row of three icons); the larger-text frames still showed the 1-pixel
+  difference from the other side (boxes rounded half-up, ink floored), so boxes and ink now both cover every GUI pixel
+  they touch. Run 3 (full, audit only): **10 violations in 2,496 frames**, all the "+N more" of the Deep Drill and the
+  Orbital Collector in the 240-px-high windows; run 4 (machines only) showed the shorter "+N" still wrapping in the
+  narrow OUT column and was stopped; the compact layout now leaves out the IN/OUT headers so a second icon row fits.
+- **Text check, final result** (`gui-audit-report.txt`, copied to `docs/screenshots/stage7_gui/gui-audit-report-all.txt`):
+  **78 cases, 2,496 frames, 0 violations.** The 22 machine-menu cases (704 frames) come from run 5
+  (`-PguiOnly=audit -PguiCases=menu_`, after the last `MachineScreen` change), the other 56 cases (1,792 frames) from run
+  3 (nothing they use changed afterwards). Each case is checked in 32 combinations: 854×480 (GUI 1–2), 1280×720 (1–3),
+  1920×1080 (1–4), 2560×1440 (1–4) in English and the pseudo-locale, plus larger text at 1920×1080 GUI 2, 2560×1440
+  GUI 3 and 1280×720 GUI 2 pseudo, high contrast at 1920×1080 GUI 3 and 1280×720 GUI 2, colour-blind at 1920×1080 GUI 3.
+  Cases: every machine menu (21 Starhaven menus, the Fuel Refinery and Orbital Collector included, + a vanilla chest as control), Oxygen Generator, Fabricator, Navigation ×3
+  tabs, vessel Navigation and Engineering aboard the docked Wayfarer, cockpit, rover, observatory, dock, shipyard ×3,
+  crew, Fusion/Hub/Project consoles, PDA ×7 tabs + handbook search, module picker, settings ×5 tabs, HUD editor, galaxy
+  map, beacon, deck map, Odyssey bridge/people/engineering/life support/engines + its deck map, the HUD on the Moon and
+  each of the 14 HUD elements alone. Skipped frames: none.
+- **Review screenshots** (`docs/screenshots/stage7_gui/all/`, 200 files; 172 from run 2 at the final look of those
+  screens, 28 from run 1 — the first 1920×1080 GUI 3 machine/Fabricator/Navigation shots of run 2 were skipped because
+  the world was still loading under the load of two other workstreams' clients): every screen and view at 1920×1080 GUI 3 and
+  1280×720 GUI 2 (machines ×20, cockpit, rover, observatory, dock, shipyard ×3 tabs, crew, 6I ×3, PDA ×7 tabs + a
+  handbook search, module picker, settings ×5 tabs, HUD editor, every HUD element alone ×14, the HUD on the Moon, galaxy
+  map, beacon, deck map, vessel navigation and engineering aboard the Wayfarer, Odyssey bridge/people/engineering/life
+  support/engines and its deck map with "you are here"); states (hover, keyboard focus, handbook section hover, HUD
+  editor with an element chosen); accessibility modes (larger text, high contrast, colour-blind palette) on the Oxygen
+  Generator, the Arc Furnace, the PDA handbook, the settings, the dock and the HUD. Inspected; iterations made after
+  looking: pictures drawn at a whole-number scale instead of small in a big display; the HUD editor drew the live HUD
+  under its previews (duplicates) and item icons above its panel; the vessel preview showed a missing key; high contrast
+  was barely visible (displays now plain black, plating whiter); the research station's 34 samples pushed its picture
+  out (8 icons + "+26 more" with the list as tooltip); engineering diagram labels; editable server rules listed first;
+  cockpit and rover did not open after the first visit to a vessel (entity ids changed on chunk reload — harness fix).
+- Findings fixed between audit runs: selected list rows (`ListView`) were too light for dim/warn text (3.95–4.11:1) and
+  then too close to a text shadow colour for the pixel measure (a darker blue now); scroll boxes of rows said nothing
+  to the narrator (they now read their rows); the shipyard name box shrank to 28 px so its hint ran out; the HUD
+  editor's non-chosen previews overlapped its panel (only the chosen element is checked there now; each element is
+  checked alone in its own case) and its panel covered the chosen element (it now takes the other half); HUD plates
+  slightly more opaque (4.27:1 over a bright sky).
+- **Oxygen time left**: the server's current breathing rate now travels in the Environment packet; the HUD and the PDA
+  divide by it. Checked in the code path and in the client (HUD on the Moon: "3:19" for the suit at the plain rate);
+  the raised-rate path (cold/heat/storm: "Breathing ×2") was not run in a real world — only reviewed.
+- **Not covered**: item tooltips are vanilla-drawn (not checked); the galaxy map's own side panel is checked but its
+  small in-map buttons are mouse-only; Mod Menu was compiled against (11.0.0) but not run with Mod Menu installed;
+  the server-side check of a rule edit (`StarhavenConfig.edit`) is covered by the GameTest above, but the packet
+  itself was not sent from a real operator's client; no production server/client run in this workstream (the dev
+  client on the integrated server only); nothing heard (no audio device).
+### 7B-gui-all, final: top-centre HUD, merges up to ccc43fd — 2026-12-06 (same sandbox; this time no other client ran)
+- Merged `claude/bold-maxwell-qebtye` at ccc43fd (asset docs and tools, Moon ilmenite). The ilmenite commit had
+  regenerated `handbook.starhaven.odyssey_engines.text` from an older generator (Fusion Drive and Fold Drive Mk II
+  gone); the merge keeps the Stage 6D text.
+- `./gradlew build runGametest --max-workers=2`: build OK, **277/277** GameTests pass. `check_lang.py`: 0 missing;
+  `generate_stage7_gui_all_data.py`: 410 keys, 0 missing.
+- **HUD moved off the top left** (player request: minimap mods draw there). On "auto" the hint card and the vessel
+  panel now stack down the top centre under the compass, journey panel and storm/event banners; the stack starts
+  below vanilla boss bars (counted through `BossHealthOverlayAccessor`); the hint card is at most 220 GUI px wide and
+  wraps (its title is now measured at the width it is drawn at). Tempest's storm-interference label takes the next
+  free line of that stack instead of y = 4 over the compass. Positions pinned in the HUD editor are untouched (only
+  the "auto" layout changed; the saved `hud.<element>.place` values are read as before).
+- **`runGuiShots` (full: review shots + text check)**, `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runGuiShots
+  --no-daemon --max-workers=2`, fresh copy of `build/selftest7/world` as `saves/gui`, 03:21–05:09:
+  **101 cases, 3,232 frames, 0 violations** (`docs/screenshots/stage7_gui/gui-audit-report-all.txt`). New against the
+  78-case run: the 7G automation machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault,
+  Induction Furnace, Auto-Fabricator), the 7F Galley and Discovery Log (×10), the 7H Atmosphere Controller and Science
+  Desk, the `EVENT` HUD element alone, and `hud_moon_bossbar` (the HUD on the Moon with a `/bossbar`-style vanilla boss
+  bar for the player). 246 review screenshots; the 60 new or changed ones copied to `docs/screenshots/stage7_gui/all/`
+  (new cases, every `hud_moon*`, `hud_element_hints/vessel/event`, the accessibility HUD shots).
+- Looked at: `hud_moon` and `hud_moon_bossbar` at 1920×1080 GUI 3 and 1280×720 GUI 2 — compass under the boss bar's
+  name and bar, the hint card under the compass, wrapped to three lines inside its plate, top left empty; the vessel
+  panel alone at the top centre; the HUD with larger text / high contrast / colour-blind palette; the Sorting Hub
+  menu. GUI 3 at 1280×720 and the other scales were covered by the text check only (no review shot).
+- **Not covered**: the Tempest interference label was not seen in a real storm (code path reviewed only); vanilla
+  status-effect icons in the top right could meet a 220-px hint card on very narrow screens with five or more effects
+  (not checked); no production server/client run in this workstream; Mod Menu not run.
+
 ## Stage 7E ancient exploration (workstream checkpoint, not a release) — 2026-12-05/06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Spoiler policy: this section gives counts, tiers and numbers only. Guardian names, attacks, puzzle answers and the
 great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full reports with names stay in `build/`.

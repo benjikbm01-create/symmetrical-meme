@@ -133,7 +133,7 @@ public final class GalaxyShots implements ClientModInitializer {
     }
 
     private static GalaxyMapScreen map() {
-        return Minecraft.getInstance().screen instanceof GalaxyMapScreen m ? m : null;
+        return Minecraft.getInstance().screen instanceof com.starhaven.client.galaxy.GalaxyScreen gs ? gs.map() : Minecraft.getInstance().screen instanceof GalaxyMapScreen m ? m : null;
     }
 
     private static void hoverStar(Planets.Star s) {
@@ -166,7 +166,7 @@ public final class GalaxyShots implements ClientModInitializer {
     private void mapShots(String prefix, int scale) {
         then(5, GalaxyShots::playing, () -> guiScale(scale));
         then(5, GalaxyShots::playing, () -> {
-            Minecraft.getInstance().setScreen(new GalaxyMapScreen(null));
+            Minecraft.getInstance().setScreen(new com.starhaven.client.galaxy.GalaxyScreen(null));
             mouseAway();
         });
         then(30, () -> map() != null, () -> shot(prefix + "_gui" + scale));

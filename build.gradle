@@ -12,6 +12,8 @@ base {
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
     mavenCentral()
+    // Stage 7: Mod Menu's API, compile-only (optional at run time: the "modmenu" entrypoint is only read when Mod Menu is installed)
+    maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'com.terraformersmc' } }
     // Distant Horizons' API, compile-only (soft dependency: com.starhaven.compat.dh, loaded only when DH is present)
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
@@ -483,6 +485,7 @@ loom {
             name 'GUI screenshots and text check'
             vmArg '-Dstarhaven.guishot=true'
             vmArg "-Dstarhaven.guishot.only=${project.findProperty('guiOnly') ?: 'all'}"
+            vmArg "-Dstarhaven.guishot.cases=${project.findProperty('guiCases') ?: ''}"
             vmArg '-Xmx1400m'
             programArgs '--quickPlaySingleplayer', 'gui', '--width', '1280', '--height', '720'
             runDir 'build/guishots'
@@ -544,6 +547,7 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:11.0.0"
     // only DH's public API classes (com.seibel.distanthorizons.api.*) are used; never bundled, never needed at runtime
     compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
 }

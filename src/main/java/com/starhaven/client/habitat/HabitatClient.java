@@ -83,9 +83,22 @@ public final class HabitatClient {
         return !bannerKind.isEmpty() && bannerPhase != 0;
     }
 
+    /** Stage 7B: the banner's phase (1 warning, 2 active; 0 none), for the HUD's event element. */
+    public static int bannerPhase() {
+        return bannerShown() ? bannerPhase : 0;
+    }
+
+    /** Stage 7B: the banner's line with its countdown (the HUD's event element draws it), or a sample for the editor. */
+    public static Component bannerText(boolean sample) {
+        if (sample && !bannerShown()) return Component.translatable("hud.starhaven.event.solar_flare.warning", 45);
+        int seconds = Math.max(0, bannerSeconds - (int) ((System.currentTimeMillis() - bannerAt) / 1000));
+        return Component.translatable("hud.starhaven.event." + bannerKind + (bannerPhase == 1 ? ".warning" : ".active"), seconds);
+    }
+
     /**
      * The event banner: in the Mars storm banner's place under the compass, or just under it while a storm banner shows.
-     * The hint card leaves room for both (see StarhavenHud#hint).
+     * The hint card leaves room for both (see StarhavenHud#hint). Stage 7B: no longer called — the banner is the HUD's
+     * {@code EVENT} element ({@code client.hud.Hud}), which the HUD editor can move, scale and hide.
      */
     public static void hud(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();

@@ -48,6 +48,6 @@ public final class PlanClient {
 
     /** Opens the galaxy map in planning mode for the ship of that screen reference; closing it returns to {@code parent}. */
     public static void openPlanner(Screen parent, CompoundTag ref, boolean odyssey) {
-        Minecraft.getInstance().setScreen(new GalaxyMapScreen(parent, ref, odyssey));
+        Minecraft.getInstance().setScreen(new com.starhaven.client.galaxy.GalaxyScreen(parent, ref, odyssey));
     }
 }

@@ -35,6 +35,6 @@ public final class GalaxyClient {
 
     /** Opens the galaxy map; closing it returns to {@code parent} (null: back to the game). */
     public static void open(@Nullable Screen parent) {
-        Minecraft.getInstance().setScreen(new GalaxyMapScreen(parent));
+        Minecraft.getInstance().setScreen(new GalaxyScreen(parent));
     }
 }

@@ -78,6 +78,21 @@ public class ListView<T> extends UiNode {
     }
 
     @Override
+    public boolean hasState() {
+        return true;
+    }
+
+    @Override
+    public int state() {
+        return scroll;
+    }
+
+    @Override
+    public void restore(int state) {
+        scroll = Math.max(0, state);
+    }
+
+    @Override
     protected int prefW(Ui ui) {
         return 80;
     }
@@ -117,7 +132,7 @@ public class ListView<T> extends UiNode {
             boolean isSel = Objects.equals(item, sel);
             boolean hov = mouseX >= x && mouseX < x + rw && mouseY >= ry && mouseY < ry + rowH;
             if (isSel) {
-                g.fill(x, ry, x + rw, ry + rowH, 0xFF1D4A58);
+                g.fill(x, ry, x + rw, ry + rowH, 0xFF102458);   // dark enough for DIM and WARN text (4.5:1), and unlike any text shadow
                 g.fill(x, ry, x + 2, ry + rowH, UiColors.TEAL);
             } else if (hov && !scrollOnly) {
                 g.fill(x, ry, x + rw, ry + rowH, 0xFF17303F);

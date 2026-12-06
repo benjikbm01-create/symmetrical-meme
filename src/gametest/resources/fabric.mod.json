@@ -37,6 +37,7 @@
       "com.starhaven.test.VehicleSeatGameTests",
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
+      "com.starhaven.test.SettingsGameTests",
       "com.starhaven.test.AncientGameTests",
       "com.starhaven.test.WildlifeGameTests",
       "com.starhaven.test.AutomationGameTests",

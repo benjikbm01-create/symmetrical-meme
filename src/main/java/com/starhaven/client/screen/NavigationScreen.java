@@ -745,13 +745,12 @@ public class NavigationScreen extends UiScreen implements PanelView {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         UiNode g = ui == null ? null : ui.find("galaxy");
-        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx, my, button);
+        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx / uiScale, my / uiScale, button);
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    protected void renderOver(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         if (galaxyShown() && galaxy != null && !ui.hasTooltip()) galaxy.renderEmbeddedTooltip(g, mouseX, mouseY);
     }
 
@@ -893,7 +892,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
             placed.clear();
             hoveredPlace = placeAt(mouseX, mouseY);
             long time = minecraft.level.getGameTime();
-            g.enableScissor(x, y, x + w, y + h);
+            Ui.scissor(g, x, y, x + w, y + h);
             for (int i = 0; i < 60; i++) {   // stars
                 int sx = x + 2 + Math.floorMod(i * 73 + 11, Math.max(1, w - 4)), sy = y + 2 + Math.floorMod(i * 41 + 7, Math.max(1, h - 4));
                 g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);

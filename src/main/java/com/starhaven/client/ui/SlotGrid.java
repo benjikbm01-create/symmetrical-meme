@@ -23,6 +23,8 @@ public class SlotGrid extends UiNode {
     private boolean big;
     @Nullable private String emptyIcon;
     @Nullable private Component says;
+    /** What belongs in an empty slot, drawn faded (e.g. the observatory's calibration sample). */
+    @Nullable private java.util.function.IntFunction<net.minecraft.world.item.ItemStack> ghost;
 
     public SlotGrid(List<Slot> slots, int cols, int gapAfterRows) {
         this.slots = slots;
@@ -44,8 +46,21 @@ public class SlotGrid extends UiNode {
         return g;
     }
 
+    /** The slots shown now (a vehicle's cargo grows with its upgrades: inactive slots take no room). */
+    private List<Slot> shown() {
+        List<Slot> out = new java.util.ArrayList<>(slots.size());
+        for (Slot s : slots) if (s.isActive()) out.add(s);
+        return out;
+    }
+
+    /** Draws a faded item in each empty slot (index in this grid → what goes there, or empty). */
+    public SlotGrid ghost(java.util.function.IntFunction<net.minecraft.world.item.ItemStack> ghost) {
+        this.ghost = ghost;
+        return this;
+    }
+
     private int rows() {
-        return (slots.size() + cols - 1) / cols;
+        return (shown().size() + cols - 1) / cols;
     }
 
     private int cell() {
@@ -54,7 +69,7 @@ public class SlotGrid extends UiNode {
 
     @Override
     protected int prefW(Ui ui) {
-        return Math.min(cols, slots.size()) * cell();
+        return Math.min(cols, Math.max(1, shown().size())) * cell();
     }
 
     @Override
@@ -64,14 +79,20 @@ public class SlotGrid extends UiNode {
 
     @Override
     protected void arrange(Ui ui) {
-        int gw = Math.min(cols, slots.size()) * cell();
+        List<Slot> shown = shown();
+        for (Slot s : slots) {
+            if (s.isActive()) continue;
+            ((SlotAccessor) s).starhaven$setX(-10_000);
+            ((SlotAccessor) s).starhaven$setY(-10_000);
+        }
+        int gw = Math.min(cols, shown.size()) * cell();
         int ox = x + Math.max(0, (w - gw) / 2);
         int oy = y + Math.max(0, (h - prefH(ui, w)) / 2);
-        for (int i = 0; i < slots.size(); i++) {
+        for (int i = 0; i < shown.size(); i++) {
             int r = i / cols, c = i % cols;
             int sx = ox + c * cell(), sy = oy + r * cell() + (gapAfterRows > 0 && r >= gapAfterRows ? 4 : 0);
             int inset = big ? 5 : 1;
-            SlotAccessor a = (SlotAccessor) slots.get(i);
+            SlotAccessor a = (SlotAccessor) shown.get(i);
             a.starhaven$setX(sx + inset - ui.originX);
             a.starhaven$setY(sy + inset - ui.originY);
         }
@@ -80,8 +101,21 @@ public class SlotGrid extends UiNode {
     @Override
     protected void draw(Ui ui, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         for (Slot s : slots) {
+            if (!s.isActive()) continue;
             int sx = s.x + ui.originX - (big ? 5 : 1), sy = s.y + ui.originY - (big ? 5 : 1);
             g.blitSprite(Ui.sprite(big ? "slot_big" : "slot"), sx, sy, cell(), cell());
+            if (ghost != null && !s.hasItem()) {
+                net.minecraft.world.item.ItemStack want = ghost.apply(slots.indexOf(s));
+                if (want != null && !want.isEmpty()) {
+                    int in = big ? 5 : 1;
+                    g.renderFakeItem(want, sx + in, sy + in);
+                    g.pose().pushPose();
+                    g.pose().translate(0, 0, 200);
+                    g.fill(sx + in, sy + in, sx + in + 16, sy + in + 16, 0xA0C6CED4);
+                    g.pose().popPose();
+                    continue;
+                }
+            }
             if (big && emptyIcon != null && !s.hasItem()) Ui.icon(g, emptyIcon, sx + 9, sy + 9, 0xFF5E5E5E);
         }
     }

@@ -15,9 +15,16 @@ import org.jetbrains.annotations.Nullable;
 public abstract class UiScreen extends Screen {
 
     protected Ui ui;
+    /** Larger text: this screen is drawn at this factor of the GUI scale ({@link UiScale}); 1 normally. */
+    protected float uiScale = 1f;
 
     protected UiScreen(Component title) {
         super(title);
+    }
+
+    /** Whether "larger text" scales this screen (the HUD editor works in the HUD's own pixels). */
+    protected boolean largerText() {
+        return true;
     }
 
     /** The screen's node tree (called on open, on resize and on {@link #rebuildWidgets}). */
@@ -34,7 +41,11 @@ public abstract class UiScreen extends Screen {
 
     @Override
     protected void init() {
+        uiScale = largerText() ? UiScale.factor() : 1f;
+        width = Math.round(minecraft.getWindow().getGuiScaledWidth() / uiScale);
+        height = Math.round(minecraft.getWindow().getGuiScaledHeight() / uiScale);
         ui = new Ui(this, font);
+        ui.scale = uiScale;
         ui.setRoot(build(ui));
         for (UiNode n : ui.nodes()) addWidget(n);
         layoutNow();
@@ -48,7 +59,9 @@ public abstract class UiScreen extends Screen {
     @Override
     protected void rebuildWidgets() {
         String focus = focusedId(getFocused());
+        java.util.Map<String, Integer> state = ui == null ? java.util.Map.of() : ui.saveState();
         super.rebuildWidgets();
+        ui.restoreState(state);
         refocus(this, ui, focus);
     }
 
@@ -72,8 +85,51 @@ public abstract class UiScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        ui.renderTooltip(g);
+        boolean scaled = uiScale != 1f;
+        if (scaled) {
+            g.pose().pushPose();
+            g.pose().scale(uiScale, uiScale, 1);
+            mouseX = (int) Math.floor(mouseX / uiScale);
+            mouseY = (int) Math.floor(mouseY / uiScale);
+        }
+        TextAudit.boxScale = uiScale;
+        try {
+            super.render(g, mouseX, mouseY, partialTick);
+            renderOver(g, mouseX, mouseY, partialTick);
+            ui.renderTooltip(g);
+        } finally {
+            TextAudit.boxScale = 1f;
+            if (scaled) g.pose().popPose();
+        }
+    }
+
+    /** Drawn after the widgets and before the tooltip (in the screen's own scale). */
+    protected void renderOver(GuiGraphics g, int mouseX, int mouseY, float partialTick) {}
+
+    // larger text: the mouse arrives in GUI pixels; the screen thinks in its own, bigger pixels
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        return super.mouseClicked(mx / uiScale, my / uiScale, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        return super.mouseReleased(mx / uiScale, my / uiScale, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        return super.mouseDragged(mx / uiScale, my / uiScale, button, dx / uiScale, dy / uiScale);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        return super.mouseScrolled(mx / uiScale, my / uiScale, dx, dy);
+    }
+
+    @Override
+    public void mouseMoved(double mx, double my) {
+        super.mouseMoved(mx / uiScale, my / uiScale);
     }
 
     @Override

@@ -18,6 +18,7 @@ import java.util.List;
 public abstract class UiMenuScreen<M extends AbstractContainerMenu> extends AbstractContainerScreen<M> {
 
     protected Ui ui;
+    protected float uiScale = 1f;
 
     protected UiMenuScreen(M menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -36,11 +37,15 @@ public abstract class UiMenuScreen<M extends AbstractContainerMenu> extends Abst
 
     @Override
     protected void init() {
+        uiScale = UiScale.factor();
+        width = Math.round(minecraft.getWindow().getGuiScaledWidth() / uiScale);
+        height = Math.round(minecraft.getWindow().getGuiScaledHeight() / uiScale);
         int m = UiScreen.margin(width, height);
         imageWidth = width - 2 * m;
         imageHeight = height - 2 * m;
         super.init();
         ui = new Ui(this, font);
+        ui.scale = uiScale;
         ui.originX = leftPos;
         ui.originY = topPos;
         for (Slot s : menu.slots) {
@@ -61,7 +66,9 @@ public abstract class UiMenuScreen<M extends AbstractContainerMenu> extends Abst
     @Override
     protected void rebuildWidgets() {
         String focus = UiScreen.focusedId(getFocused());
+        java.util.Map<String, Integer> state = ui == null ? java.util.Map.of() : ui.saveState();
         super.rebuildWidgets();
+        ui.restoreState(state);
         UiScreen.refocus(this, ui, focus);
     }
 
@@ -76,9 +83,61 @@ public abstract class UiMenuScreen<M extends AbstractContainerMenu> extends Abst
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        if (hoveredSlot != null && hoveredSlot.hasItem() && menu.getCarried().isEmpty()) renderTooltip(g, mouseX, mouseY);
-        else ui.renderTooltip(g);
+        boolean scaled = uiScale != 1f;
+        if (scaled) {
+            g.pose().pushPose();
+            g.pose().scale(uiScale, uiScale, 1);
+            mouseX = (int) Math.floor(mouseX / uiScale);
+            mouseY = (int) Math.floor(mouseY / uiScale);
+        }
+        TextAudit.boxScale = uiScale;
+        try {
+            super.render(g, mouseX, mouseY, partialTick);
+            if (hoveredSlot != null && hoveredSlot.hasItem() && menu.getCarried().isEmpty()) renderTooltip(g, mouseX, mouseY);
+            else ui.renderTooltip(g);
+        } finally {
+            TextAudit.boxScale = 1f;
+            if (scaled) g.pose().popPose();
+        }
+    }
+
+    /** Item tooltips: kept inside this screen's own (possibly larger) pixels. */
+    @Override
+    protected void renderTooltip(GuiGraphics g, int x, int y) {
+        if (uiScale == 1f) {
+            super.renderTooltip(g, x, y);
+            return;
+        }
+        if (!menu.getCarried().isEmpty() || hoveredSlot == null || !hoveredSlot.hasItem()) return;
+        java.util.List<net.minecraft.util.FormattedCharSequence> lines = new java.util.ArrayList<>();
+        for (Component c : getTooltipFromContainerItem(hoveredSlot.getItem())) lines.add(c.getVisualOrderText());
+        g.renderTooltip(font, lines, ui.positioner(), x, y);
+    }
+
+    // larger text: the mouse arrives in GUI pixels; the screen thinks in its own, bigger pixels
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        return super.mouseClicked(mx / uiScale, my / uiScale, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        return super.mouseReleased(mx / uiScale, my / uiScale, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        return super.mouseDragged(mx / uiScale, my / uiScale, button, dx / uiScale, dy / uiScale);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        return super.mouseScrolled(mx / uiScale, my / uiScale, dx, dy);
+    }
+
+    @Override
+    public void mouseMoved(double mx, double my) {
+        super.mouseMoved(mx / uiScale, my / uiScale);
     }
 
     @Override

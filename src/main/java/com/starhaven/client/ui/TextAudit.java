@@ -24,6 +24,8 @@ public final class TextAudit {
 
     /** Switched on by the client test harness only. */
     public static volatile boolean enabled;
+    /** Larger text: framework boxes are given in the screen's own pixels; this converts them to GUI pixels. */
+    public static float boxScale = 1f;
 
     /** One text draw: GUI pixels after the pose transform. */
     public record Draw(String text, int x, int y, int w, int h, int colour, boolean shadow, @Nullable int[] box,
@@ -79,7 +81,35 @@ public final class TextAudit {
 
     /** A panel or display that text inside it must stay within (UiTheme frames, framework frames). */
     public static void box(int x, int y, int w, int h) {
-        if (enabled && inFrame) BOXES.add(new int[]{x, y, x + w, y + h});
+        if (!enabled || !inFrame) return;
+        float s = boxScale;
+        BOXES.add(new int[]{lo(x * s), lo(y * s), hi((x + w) * s), hi((y + h) * s)});
+    }
+
+    /** A box drawn under a pose (HUD elements moved or scaled by the HUD editor). */
+    public static void box(int x, int y, int w, int h, Matrix4f pose) {
+        if (!enabled || !inFrame) return;
+        BOXES.add(transform(new int[]{x, y, x + w, y + h}, pose));
+    }
+
+    private static int[] transform(int[] b, Matrix4f pose) {
+        Vector4f a = pose.transform(new Vector4f(b[0], b[1], 0, 1)), c = pose.transform(new Vector4f(b[2], b[3], 0, 1));
+        return new int[]{lo(a.x), lo(a.y), hi(c.x), hi(c.y)};
+    }
+
+    // boxes and ink both cover every GUI pixel they touch (a scaled pose puts edges on half pixels)
+    private static int lo(float v) {
+        return (int) Math.floor(v + 1e-3f);
+    }
+
+    private static int hi(float v) {
+        return (int) Math.ceil(v - 1e-3f);
+    }
+
+    public static void pushScissor(int x0, int y0, int x1, int y1, Matrix4f pose) {
+        if (!enabled || !inFrame) return;
+        int[] t = transform(new int[]{x0, y0, x1, y1}, pose);
+        pushScissor(t[0], t[1], t[2], t[3]);
     }
 
     public static void pushScissor(int x0, int y0, int x1, int y1) {
@@ -111,19 +141,21 @@ public final class TextAudit {
     /** From {@link Text}: a line of framework text and the box it was fitted to. */
     public static void fitted(String text, int width, int x, int y, int colour, boolean shadow, Matrix4f pose, int[] box,
                               boolean truncated, boolean tooltip) {
-        if (!enabled || !inFrame || text.isBlank()) return;
-        record(text, width, x, y, colour, shadow, pose, box, true, truncated, tooltip);
+        if (!enabled || !inFrame || suppress > 0 || text.isBlank()) return;
+        record(text, width, x, y, colour, shadow, pose, box == null ? null : transform(box, pose), true, truncated, tooltip);
     }
 
     private static void record(String text, int width, int x, int y, int colour, boolean shadow, Matrix4f pose, @Nullable int[] box,
                                boolean framework, boolean truncated, boolean tooltip) {
         Vector4f a = pose.transform(new Vector4f(x, y, 0, 1));
         float scale = pose.m00();
-        int inkW = Math.max(1, Math.round((width - 1 + (shadow ? 1 : 0)) * scale));
-        int inkH = Math.round((8 + (shadow ? 1 : 0)) * scale);
+        // the glyph cells' corners through the pose: start rounded down, end rounded up (never smaller than drawn)
+        int ix = lo(a.x), iy = lo(a.y);
+        int inkW = Math.max(1, hi(a.x + (width - 1 + (shadow ? 1 : 0)) * scale) - ix);
+        int inkH = Math.max(1, hi(a.y + (8 + (shadow ? 1 : 0)) * scale) - iy);
         int[] sc = SCISSORS.peek();
         if ((colour & 0xFC000000) == 0) colour |= 0xFF000000;   // the font draws alpha-less colours opaque
-        FRAME.add(new Draw(text, Math.round(a.x), Math.round(a.y), inkW, inkH, colour, shadow, box, sc == null ? null : sc.clone(),
+        FRAME.add(new Draw(text, ix, iy, inkW, inkH, colour, shadow, box, sc == null ? null : sc.clone(),
             framework, truncated, tooltip, scale));
     }
 
@@ -209,6 +241,7 @@ public final class TextAudit {
         int x1 = Math.min(image.getWidth(), (d.x() + d.w()) * s), y1 = Math.min(image.getHeight(), (d.y() + 8 * Math.max(1, Math.round(d.scale()))) * s);
         if (x1 <= x0 || y1 <= y0) return -1;
         List<Double> bg = new ArrayList<>();
+        List<Double> shadowLike = new ArrayList<>();
         int textHits = 0;
         int[] bgSamples = new int[]{0, 0, 0};
         int sampleCount = 0;
@@ -220,7 +253,10 @@ public final class TextAudit {
                     textHits++;
                     continue;
                 }
-                if (d.shadow() && close(rgb, shadowC, 20)) continue;
+                if (d.shadow() && close(rgb, shadowC, 20)) {
+                    shadowLike.add(UiColors.luminance(rgb));
+                    continue;
+                }
                 bg.add(UiColors.luminance(rgb));
                 if (sampleCount < 1_000_000) {
                     bgSamples[0] += rgb >> 16 & 0xFF;
@@ -230,6 +266,8 @@ public final class TextAudit {
                 }
             }
         }
+        // a fill the colour of the shadow (a hovered row): measure against it, the worst case, rather than call it empty
+        if (bg.isEmpty() && textHits > 0) bg = shadowLike;
         if (bg.isEmpty()) return 1.0;   // every pixel is within a hair of the text colour: unreadable
         bg.sort(Double::compare);
         double lb = bg.get(bg.size() / 2);

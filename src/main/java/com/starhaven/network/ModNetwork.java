@@ -74,6 +74,19 @@ public final class ModNetwork {
     }
 
     /** Client → server: name and colour typed into a Survey Beacon. */
+    /**
+     * Stage 7: an operator changes one server gameplay setting from the Starhaven settings screen. The server checks the
+     * sender's permission (operator, or the host of a single-player world), that the key is one of the editable ones
+     * ({@link com.starhaven.config.StarhavenConfig#EDITABLE}) and that the value is inside its range, then saves it and
+     * sends every player the new values. Clients never change a rule themselves.
+     */
+    public record ServerSetting(String key, int value) implements CustomPacketPayload {
+        public static final Type<ServerSetting> TYPE = new Type<>(Starhaven.id("server_setting"));
+        public static final StreamCodec<ByteBuf, ServerSetting> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, ServerSetting::key,
+            ByteBufCodecs.VAR_INT, ServerSetting::value, ServerSetting::new);
+        @Override public Type<ServerSetting> type() { return TYPE; }
+    }
+
     public record BeaconEdit(net.minecraft.core.BlockPos pos, String name, int colour) implements CustomPacketPayload {
         public static final Type<BeaconEdit> TYPE = new Type<>(Starhaven.id("beacon_edit"));
         public static final StreamCodec<ByteBuf, BeaconEdit> CODEC = StreamCodec.composite(net.minecraft.core.BlockPos.STREAM_CODEC, BeaconEdit::pos,
@@ -92,12 +105,20 @@ public final class ModNetwork {
     /** @param supply O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter), -1 if none */
     /** {@code habitat}: 0 outside a habitat, else 1 + {@link com.starhaven.habitat.HabitatManager.Status} ordinal of the
      *  habitat around the player (sent even when it is not breathable, with its air in supply/supplyCapacity). */
-    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity, int habitat) implements CustomPacketPayload {
+    /** Stage 7: {@code rate} is the suit's breathing rate in hundredths of O₂ per second while it is being drawn on (the
+     *  same rate the server's low-oxygen warnings use: heat, cold and dust storms raise it), 0 while it is not. */
+    public record Environment(int air, int flags, int radiation, int supply, int supplyCapacity, int habitat, int rate) implements CustomPacketPayload {
         public static final Type<Environment> TYPE = new Type<>(Starhaven.id("environment"));
-        public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Environment::air,
-            ByteBufCodecs.VAR_INT, Environment::flags, ByteBufCodecs.VAR_INT, Environment::radiation,
-            ByteBufCodecs.INT, Environment::supply, ByteBufCodecs.VAR_INT, Environment::supplyCapacity,
-            ByteBufCodecs.VAR_INT, Environment::habitat, Environment::new);
+        public static final StreamCodec<ByteBuf, Environment> CODEC = StreamCodec.of((buf, e) -> {
+            ByteBufCodecs.VAR_INT.encode(buf, e.air());
+            ByteBufCodecs.VAR_INT.encode(buf, e.flags());
+            ByteBufCodecs.VAR_INT.encode(buf, e.radiation());
+            ByteBufCodecs.INT.encode(buf, e.supply());
+            ByteBufCodecs.VAR_INT.encode(buf, e.supplyCapacity());
+            ByteBufCodecs.VAR_INT.encode(buf, e.habitat());
+            ByteBufCodecs.VAR_INT.encode(buf, Math.max(0, e.rate()));
+        }, buf -> new Environment(ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf),
+            ByteBufCodecs.INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf), ByteBufCodecs.VAR_INT.decode(buf)));
         @Override public Type<Environment> type() { return TYPE; }
     }
 
@@ -251,6 +272,8 @@ public final class ModNetwork {
         PayloadTypeRegistry.playC2S().register(JetpackBurn.TYPE, JetpackBurn.CODEC);
         PayloadTypeRegistry.playC2S().register(VehicleBoost.TYPE, VehicleBoost.CODEC);
         PayloadTypeRegistry.playC2S().register(BeaconEdit.TYPE, BeaconEdit.CODEC);
+        PayloadTypeRegistry.playC2S().register(ServerSetting.TYPE, ServerSetting.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ServerSetting.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.edit(ctx.player(), p.key(), p.value()));
         ServerPlayNetworking.registerGlobalReceiver(JetpackBurn.TYPE, (p, ctx) -> com.starhaven.explore.Jetpack.burn(ctx.player(), p.ticks()));
         ServerPlayNetworking.registerGlobalReceiver(VehicleBoost.TYPE, (p, ctx) -> {
             if (ctx.player().getVehicle() instanceof com.starhaven.vehicle.ExosuitEntity e && e.getId() == p.entity()) e.boost();
@@ -362,7 +385,14 @@ public final class ModNetwork {
     }
 
     public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat) {
-        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity, habitat));
+        sendEnvironment(player, air, flags, radiation, supply, supplyCapacity, habitat, 0);
+    }
+
+    /** {@code rate}: O₂ per second the suit is breathing now (0 when it is not drawn on). */
+    public static void sendEnvironment(ServerPlayer player, Breathing.Air air, int flags, int radiation, int supply, int supplyCapacity, int habitat,
+                                       double rate) {
+        ServerPlayNetworking.send(player, new Environment(air.ordinal(), flags, radiation, supply, supplyCapacity, habitat,
+            (int) Math.round(Math.max(0, rate) * 100)));
     }
 
     public static void sendHint(ServerPlayer player, String id) {

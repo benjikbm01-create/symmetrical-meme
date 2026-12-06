@@ -1,95 +1,139 @@
 package com.starhaven.client.stage3;
 
-import com.starhaven.client.UiTheme;
+import com.starhaven.client.screen.CraftPictures;
+import com.starhaven.client.ui.Bar;
+import com.starhaven.client.ui.Chip;
+import com.starhaven.client.ui.Flex;
+import com.starhaven.client.ui.FlowRow;
+import com.starhaven.client.ui.Frame;
+import com.starhaven.client.ui.Icon;
+import com.starhaven.client.ui.Paint;
+import com.starhaven.client.ui.Parts;
+import com.starhaven.client.ui.Seam;
+import com.starhaven.client.ui.SlotGrid;
+import com.starhaven.client.ui.Spacer;
+import com.starhaven.client.ui.Text;
+import com.starhaven.client.ui.Ui;
+import com.starhaven.client.ui.UiButton;
+import com.starhaven.client.ui.UiColors;
+import com.starhaven.client.ui.UiColors.Tone;
+import com.starhaven.client.ui.UiMenuScreen;
+import com.starhaven.client.ui.UiNode;
+import com.starhaven.client.ui.UiScreen;
+import com.starhaven.vehicle.VehicleEntity;
 import com.starhaven.vehicle.VehicleMenu;
 import com.starhaven.vehicle.VehicleUpgrade;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 
-/** Rover / exosuit screen: battery and charging, headlights, recover, cargo, upgrades (garage), pack for transport. */
-public class VehicleScreen extends AbstractContainerScreen<VehicleMenu> {
+/**
+ * Rover / exosuit / submersible screen (Stage 7): the vehicle from the side with its battery and headlights, the battery
+ * gauge and whether it charges, cab air, the three buttons (lights, recover, pack — each says why when it cannot be
+ * used), the upgrade slots with what each installed upgrade does, the cargo hold and the inventory. Same menu, slots and
+ * buttons as before.
+ */
+public class VehicleScreen extends UiMenuScreen<VehicleMenu> {
 
-    private Button lights, recover, pack;
+    private static final String K = "screen.starhaven.ui.vehicle.";
 
     public VehicleScreen(VehicleMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
-        imageWidth = 176;
-        imageHeight = 254;
-        inventoryLabelY = VehicleMenu.INV_Y - 11;
-    }
-
-    @Override
-    protected void init() {
-        super.init();
-        lights = addRenderableWidget(Button.builder(Component.translatable("vehicle.starhaven.lights"), b -> click(VehicleMenu.BUTTON_LIGHTS))
-            .bounds(leftPos + 8, topPos + 56, 52, 16).build());
-        recover = addRenderableWidget(Button.builder(Component.translatable("vehicle.starhaven.recover"), b -> click(VehicleMenu.BUTTON_RECOVER))
-            .bounds(leftPos + 62, topPos + 56, 52, 16).build());
-        recover.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("vehicle.starhaven.recover_help")));
-        pack = addRenderableWidget(Button.builder(Component.translatable("vehicle.starhaven.pack"), b -> click(VehicleMenu.BUTTON_PACK))
-            .bounds(leftPos + 116, topPos + 56, 52, 16).build());
     }
 
     private void click(int id) {
         if (minecraft.gameMode != null) minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
     }
 
-    @Override
-    protected void containerTick() {
-        super.containerTick();
-        boolean garage = menu.garage();
-        pack.active = (menu.flags() & VehicleMenu.FLAG_PACKABLE) != 0;
-        pack.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
-            !garage ? "vehicle.starhaven.pack_garage" : pack.active ? "vehicle.starhaven.pack_help" : "vehicle.starhaven.pack_research")));
-        lights.visible = menu.kind() == 0 || menu.kind() == 2;
-        lights.setMessage(Component.translatable((menu.flags() & VehicleMenu.FLAG_LIGHTS) != 0 ? "vehicle.starhaven.lights_on" : "vehicle.starhaven.lights_off"));
+    private boolean flag(int f) {
+        return (menu.flags() & f) != 0;
     }
 
-    @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        int x = leftPos, y = topPos;
-        UiTheme.frame(g, x, y, imageWidth, imageHeight);
-        UiTheme.title(g, font, x, y, imageWidth, title);
-        // status
-        UiTheme.display(g, x + 6, y + 18, imageWidth - 12, 36);
-        int e = menu.energy(), cap = menu.capacity();
-        g.drawString(font, Component.translatable("vehicle.starhaven.battery", String.format("%,d", e), String.format("%,d", cap)), x + 10, y + 22, UiTheme.TEXT, false);
-        UiTheme.bar(g, x + 10, y + 33, imageWidth - 20, 6, e / (double) cap, e < cap / 10 ? UiTheme.NO_GO : 0xFF5BC8F5);
-        int flags = menu.flags();
-        Component state = (flags & VehicleMenu.FLAG_CHARGING) != 0 ? Component.translatable("vehicle.starhaven.charging")
-            : e == 0 ? Component.translatable("vehicle.starhaven.flat") : Component.translatable("vehicle.starhaven.not_charging");
-        g.drawString(font, state, x + 10, y + 43, (flags & VehicleMenu.FLAG_CHARGING) != 0 ? UiTheme.GO : e == 0 ? UiTheme.NO_GO : UiTheme.TEXT_DIM, false);
-        Component air = Component.translatable((flags & VehicleMenu.FLAG_AIR) != 0 ? "vehicle.starhaven.air_ok" : "vehicle.starhaven.air_off");
-        g.drawString(font, air, x + imageWidth - 10 - font.width(air), y + 43, (flags & VehicleMenu.FLAG_AIR) != 0 ? UiTheme.GO : UiTheme.NO_GO, false);
-        // upgrades
-        String upLabel = Component.translatable(menu.garage() ? "vehicle.starhaven.upgrades" : "vehicle.starhaven.upgrades_garage").getString();
-        g.drawString(font, UiTheme.fit(font, upLabel, VehicleMenu.UPGRADE_X - 12), x + 8, y + VehicleMenu.UPGRADE_Y - 2, UiTheme.TEXT_DARK, false);
-        for (Slot s : menu.slots) {
-            if (!s.isActive()) continue;
-            UiTheme.slot(g, x + s.x, y + s.y);
-        }
-        // the first installed upgrade's effect is spelled out under the slots (each upgrade's tooltip has the rest)
-        for (int i = 0; i < 3; i++) {
+    private double battery() {
+        return menu.energy() / (double) menu.capacity();
+    }
+
+    private boolean hasLights() {
+        return menu.kind() == 0 || menu.kind() == 2;
+    }
+
+    private Component chargeState() {
+        return flag(VehicleMenu.FLAG_CHARGING) ? Component.translatable("vehicle.starhaven.charging")
+            : menu.energy() == 0 ? Component.translatable("vehicle.starhaven.flat") : Component.translatable("vehicle.starhaven.not_charging");
+    }
+
+    private Tone chargeTone() {
+        return flag(VehicleMenu.FLAG_CHARGING) ? Tone.GOOD : menu.energy() == 0 ? Tone.BAD : Tone.DIM;
+    }
+
+    private Component upgradeEffects() {
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        boolean any = false;
+        for (int i = 0; i < VehicleEntity.UPGRADE_SLOTS; i++) {
             VehicleUpgrade u = VehicleUpgrade.of(menu.slots.get(i).getItem());
             if (u == null) continue;
-            g.drawString(font, UiTheme.fit(font, u.effect().getString(), 112), x + 8, y + VehicleMenu.UPGRADE_Y + 8, UiTheme.TEXT_DIM, false);
-            break;
+            if (any) out.append("\n");
+            out.append("• ").append(u.effect());
+            any = true;
         }
-        g.drawString(font, Component.translatable("vehicle.starhaven.cargo", menu.cargoSlots()), x + 8, y + VehicleMenu.CARGO_Y - 10, UiTheme.TEXT_DARK, false);
+        return any ? out : Component.translatable(menu.garage() ? K + "no_upgrades" : K + "upgrades_garage_only");
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, UiTheme.TEXT_DARK, false);
-    }
+    protected UiNode build(Ui ui) {
+        boolean compact = height < 300;
+        UiNode title = Parts.titleBar(this.title, null,
+            new Chip(() -> Component.translatable(flag(VehicleMenu.FLAG_AIR) ? K + "air_on" : K + "air_off"),
+                () -> "air", () -> flag(VehicleMenu.FLAG_AIR) ? Tone.GOOD : Tone.WARN),
+            new Chip(() -> Component.translatable(flag(VehicleMenu.FLAG_CHARGING) ? K + "chip_charging" : menu.energy() == 0 ? K + "chip_flat" : K + "chip_battery",
+                Math.round(battery() * 100)), () -> "battery", this::chargeTone));
 
-    @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        renderTooltip(g, mouseX, mouseY);
+        UiNode picture = new Paint(120, 50, (u, g, x, y, w, h, mx, my, pt) ->
+            CraftPictures.vehicle(g, x, y, w, h, menu.kind(), battery(), flag(VehicleMenu.FLAG_LIGHTS), minecraft.level.getGameTime() + pt))
+            .says(this::chargeState).grow(1).max(9999, 64);
+
+        int labelW = Parts.widest(ui, Component.translatable(K + "battery"));
+        UiNode batteryRow = Parts.gaugeRow("battery", 0xFF5BC8F5, Component.translatable(K + "battery"), labelW,
+            new Bar(this::battery, () -> battery() < 0.1 ? UiColors.bad() : 0xFF5BC8F5)
+                .says(() -> Component.translatable("vehicle.starhaven.battery", String.format("%,d", menu.energy()), String.format("%,d", menu.capacity()))),
+            () -> Component.translatable(K + "energy", String.format("%,d", menu.energy()), String.format("%,d", menu.capacity())), "99,999 / 99,999 E");
+        UiNode chargeLine = Flex.row(4, new Icon(() -> flag(VehicleMenu.FLAG_CHARGING) ? "bolt" : menu.energy() == 0 ? "warning" : "power",
+                () -> chargeTone().fill()).align(Flex.Align.START),
+            Text.of(this::chargeState).wrap().tone(this::chargeTone).grow(1));
+
+        UiButton lights = new UiButton(() -> Component.translatable(flag(VehicleMenu.FLAG_LIGHTS) ? "vehicle.starhaven.lights_on" : "vehicle.starhaven.lights_off"),
+            () -> click(VehicleMenu.BUTTON_LIGHTS)).kind(UiButton.Kind.LIGHT).icon("sun").id("lights");
+        UiButton recover = new UiButton(() -> Component.translatable("vehicle.starhaven.recover"), () -> click(VehicleMenu.BUTTON_RECOVER))
+            .kind(UiButton.Kind.LIGHT).icon("reset").id("recover");
+        recover.tooltip(() -> Component.translatable("vehicle.starhaven.recover_help"));
+        UiButton pack = new UiButton(() -> Component.translatable("vehicle.starhaven.pack"), () -> click(VehicleMenu.BUTTON_PACK))
+            .kind(UiButton.Kind.LIGHT).icon("tank").enabledWhen(() -> flag(VehicleMenu.FLAG_PACKABLE)).id("pack");
+        pack.tooltip(() -> Component.translatable(!menu.garage() ? "vehicle.starhaven.pack_garage"
+            : flag(VehicleMenu.FLAG_PACKABLE) ? "vehicle.starhaven.pack_help" : "vehicle.starhaven.pack_research"));
+        FlowRow buttons = new FlowRow(4);
+        if (hasLights()) buttons.add(lights);
+        buttons.add(recover).add(pack);
+
+        UiNode upgrades = Flex.col(2,
+            Text.of(Component.translatable(menu.garage() ? "vehicle.starhaven.upgrades" : "vehicle.starhaven.upgrades_garage")).tone(Tone.DIM),
+            Flex.row(6, new SlotGrid(slots(0, VehicleEntity.UPGRADE_SLOTS), VehicleEntity.UPGRADE_SLOTS, 0).align(Flex.Align.START),
+                Text.of(this::upgradeEffects).wrap().lines(3).tone(Tone.NORMAL).grow(1)));
+
+        UiNode top = new Frame(Frame.Style.GRID, picture).pad(6, 4).grow(compact ? 0 : 1).min(0, 50);
+        UiNode info = Flex.col(3, batteryRow, chargeLine, buttons, upgrades);
+
+        int cargoFrom = VehicleEntity.UPGRADE_SLOTS, cargoTo = VehicleEntity.UPGRADE_SLOTS + VehicleEntity.MAX_CARGO;
+        Flex cargo = Flex.col(2,
+            Text.of(() -> Component.translatable("vehicle.starhaven.cargo", menu.cargoSlots())).tone(Tone.DIM),
+            new SlotGrid(slots(cargoFrom, cargoTo), 9, 0));
+        UiNode inventory = Flex.col(2,
+            Text.of(Component.translatable("screen.starhaven.ui.oxygen.inventory")).tone(Tone.DIM),
+            SlotGrid.inventory(slots(cargoTo, cargoTo + 36)));
+        boolean side = width - 2 * UiScreen.margin(width, height) - 16 >= 9 * 18 * 2 + 30;
+        UiNode storage = side ? Flex.row(10, Spacer.fill(), cargo, inventory, Spacer.fill())
+            : Flex.col(4, Flex.row(0, Spacer.fill(), cargo, Spacer.fill()), Flex.row(0, Spacer.fill(), inventory, Spacer.fill()));
+        Flex body = compact
+            ? Flex.col(4, title, Flex.row(8, top.grow(1), info.grow(1)), new Seam(), storage)
+            : Flex.col(5, title, top, info, new Seam(), storage);
+        return new Frame(Frame.Style.PANEL, body);
     }
 }

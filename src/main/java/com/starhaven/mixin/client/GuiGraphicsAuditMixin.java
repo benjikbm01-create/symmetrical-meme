@@ -35,7 +35,7 @@ public abstract class GuiGraphicsAuditMixin {
 
     @Inject(method = "enableScissor", at = @At("HEAD"))
     private void starhaven$auditScissor(int x0, int y0, int x1, int y1, CallbackInfo ci) {
-        if (TextAudit.enabled) TextAudit.pushScissor(x0, y0, x1, y1);
+        if (TextAudit.enabled) TextAudit.pushScissor(x0, y0, x1, y1);   // vanilla scissors ignore the pose (Ui.scissor moves them)
     }
 
     @Inject(method = "disableScissor", at = @At("HEAD"))

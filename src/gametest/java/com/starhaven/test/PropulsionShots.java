@@ -152,7 +152,7 @@ public final class PropulsionShots implements ClientModInitializer {
     }
 
     private static GalaxyMapScreen map() {
-        return Minecraft.getInstance().screen instanceof GalaxyMapScreen m ? m : null;
+        return Minecraft.getInstance().screen instanceof com.starhaven.client.galaxy.GalaxyScreen gs ? gs.map() : Minecraft.getInstance().screen instanceof GalaxyMapScreen m ? m : null;
     }
 
     private static VesselRecord vessel(ServerPlayer p, int id) {

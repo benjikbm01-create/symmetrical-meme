@@ -34,6 +34,8 @@ public final class Ui {
     public final Screen screen;
     private UiNode root;
     private final List<UiNode> nodes = new ArrayList<>();
+    /** Larger text: the screen's drawing scale (1 normally). */
+    float scale = 1f;
     /** Menu screens: GUI position of the slot origin (leftPos, topPos). */
     int originX, originY;
     @Nullable private List<FormattedCharSequence> tooltip;
@@ -83,7 +85,35 @@ public final class Ui {
 
     /** Draws this frame's tooltip (call last, above everything). */
     public void renderTooltip(GuiGraphics g) {
-        if (tooltip != null) g.renderTooltip(font, tooltip, tooltipX, tooltipY);
+        if (tooltip != null) g.renderTooltip(font, tooltip, positioner(), tooltipX, tooltipY);
+    }
+
+    /** Places tooltips inside this screen (its own pixels, which are bigger with "larger text"). */
+    public net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner positioner() {
+        return (sw, sh, x, y, w, h) -> {
+            int W = screen.width, H = screen.height;
+            int tx = x + 12, ty = y - 12;
+            if (tx + w > W - 4) tx = Math.max(4, x - 12 - w);
+            if (tx + w > W - 4) tx = Math.max(4, W - 4 - w);
+            if (ty + h + 3 > H) ty = H - h - 3;
+            if (ty < 4) ty = 4;
+            return new org.joml.Vector2i(tx, ty);
+        };
+    }
+
+    /** Saves scroll positions (and other per-node state) by node id, so a rebuild keeps them. */
+    public java.util.Map<String, Integer> saveState() {
+        java.util.Map<String, Integer> out = new java.util.HashMap<>();
+        for (UiNode n : nodes) if (n.id() != null && n.hasState()) out.put(n.id(), n.state());
+        return out;
+    }
+
+    public void restoreState(java.util.Map<String, Integer> state) {
+        if (state.isEmpty()) return;
+        for (UiNode n : nodes) {
+            Integer v = n.id() == null ? null : state.get(n.id());
+            if (v != null && n.hasState()) n.restore(v);
+        }
     }
 
     public boolean hasTooltip() {
@@ -136,6 +166,16 @@ public final class Ui {
     }
 
     /** An 8x8 icon sprite tinted with {@code colour}. */
+    /**
+     * A clip area in this screen's own pixels. Vanilla's scissor ignores the pose, so under "larger text" (a scaled pose)
+     * the rectangle is moved through the pose here first.
+     */
+    public static void scissor(GuiGraphics g, int x0, int y0, int x1, int y1) {
+        org.joml.Matrix4f m = g.pose().last().pose();
+        org.joml.Vector4f a = m.transform(new org.joml.Vector4f(x0, y0, 0, 1)), b = m.transform(new org.joml.Vector4f(x1, y1, 0, 1));
+        g.enableScissor((int) Math.floor(a.x), (int) Math.floor(a.y), (int) Math.ceil(b.x), (int) Math.ceil(b.y));
+    }
+
     public static void icon(GuiGraphics g, String name, int x, int y, int colour) {
         g.setColor(((colour >> 16) & 0xFF) / 255f, ((colour >> 8) & 0xFF) / 255f, (colour & 0xFF) / 255f, 1f);
         g.blitSprite(sprite("icon_" + name), x, y, 8, 8);

@@ -125,10 +125,7 @@ public final class StarhavenClient implements ClientModInitializer {
         });
         // one HUD pass in a fixed order, so the shared layout (HudSlots) is reset once per frame
         HudRenderCallback.EVENT.register((g, delta) -> {
-            com.starhaven.client.hud.HudSlots.begin(g.guiWidth(), g.guiHeight());
-            StarhavenHud.render(g, delta);
-            com.starhaven.client.stage3.Stage3Hud.render(g, delta);
-            com.starhaven.client.habitat.HabitatClient.hud(g, delta);   // Stage 7H: environmental event banner
+            StarhavenHud.render(g, delta);   // Stage 7: every element of client.hud.Hud (placement inside)
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(BuilderPreview::render);
 
@@ -157,6 +154,7 @@ public final class StarhavenClient implements ClientModInitializer {
             ClientState.supply = p.supply();
             ClientState.supplyCapacity = p.supplyCapacity();
             ClientState.habitatStatus = p.habitat();
+            ClientState.breathingRate = p.rate() / 100.0;
         });
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.VesselStatus.TYPE, (p, ctx) -> {
             ClientState.vessel = p.data();

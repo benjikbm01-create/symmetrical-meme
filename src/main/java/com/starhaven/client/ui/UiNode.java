@@ -201,6 +201,18 @@ public abstract class UiNode implements GuiEventListener, NarratableEntry {
         return new ScreenRectangle(x, y, w, h);
     }
 
+    // ------------------------------------------------------------------ state kept across rebuilds (scroll positions)
+
+    public boolean hasState() {
+        return false;
+    }
+
+    public int state() {
+        return 0;
+    }
+
+    public void restore(int state) {}
+
     // ------------------------------------------------------------------ narration
 
     /** What the narrator says for this node (label, value, state), or null for decoration. */

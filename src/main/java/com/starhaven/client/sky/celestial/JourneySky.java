@@ -157,6 +157,8 @@ final class JourneySky {
             default -> st.system();
         };
         streakStrength = strength * CelestialRenderer.smooth(0, 0.06f, t) * CelestialRenderer.smooth(1, 0.94f, t);
+        // Stage 7 accessibility: reduced motion keeps only a faint hint of the warp / journey streaks
+        if (com.starhaven.client.settings.ClientSettings.reducedMotion()) streakStrength *= 0.15f;
     }
 
     // ================================================================== drawing

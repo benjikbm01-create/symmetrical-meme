@@ -31,7 +31,7 @@ public final class Parts {
     /** A checklist line: ✓ or ✗ (with the word in the narration) and the text, wrapping. */
     public static Flex check(Supplier<Boolean> ok, Supplier<Component> text) {
         return Flex.row(3,
-            new Icon(() -> ok.get() ? "check" : "cross", () -> ok.get() ? UiColors.GO : UiColors.ORANGE)
+            new Icon(() -> ok.get() ? "check" : "cross", () -> ok.get() ? UiColors.good() : UiColors.warn())
                 .says(() -> Component.translatable(ok.get() ? "narration.starhaven.ui.ok" : "narration.starhaven.ui.missing"))
                 .align(Flex.Align.START),
             Text.of(text).wrap().tone(() -> ok.get() ? UiColors.Tone.NORMAL : UiColors.Tone.WARN).grow(1));
