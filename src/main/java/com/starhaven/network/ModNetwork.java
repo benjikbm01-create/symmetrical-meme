@@ -308,14 +308,17 @@ public final class ModNetwork {
         }
         com.starhaven.space.Destination to = com.starhaven.space.Destination.decode(planetId);
         if (to == null) return;
-        Component problem = ship.launchProblem(to);
+        if (ship.getFirstPassenger() != player) {
+            player.displayClientMessage(Component.translatable("cockpit.starhaven.pilot_only").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        // Stage 7K: every launch starts with the countdown (validated now, and again at ignition)
+        Component problem = ship.beginLaunch(to);
         if (problem != null) {
             player.displayClientMessage(problem.copy().withStyle(ChatFormatting.RED), true);
             return;
         }
         player.closeContainer();
-        ship.launch(to);
-        player.displayClientMessage(Component.translatable("message.starhaven.launching", to.planetOrEarth().displayName()).withStyle(ChatFormatting.AQUA), true);
     }
 
     public static void sendPanel(ServerPlayer player, String kind, CompoundTag data, boolean open) {

@@ -165,7 +165,8 @@ The bridge lists, for every orbit, its fuel depots (stations' docks with fuel ta
 - **Returning**: from the same orbit or any other place, Navigation lists **"Odyssey *name* · Bay n"** while the ship
   is parked and you may board it. Choose it: the journey ends on the pad (assisted docking). If that bay is taken you
   are sent to the ship's next free bay that takes your craft; if the ship has left, to the orbit's own docks.
-- Inside the hangar you can also fly (G) and land (L): landing picks a free bay of this ship.
+- Inside the hangar, **G** lifts a landed shuttle into a low hover to park it more precisely (G again sets it down), and
+  Navigation's **Surface** tab lists this ship's bays as short pad trips.
 - **Bay service**: on the Docking Port screen, crew switch a bay's **Service** on; the bay then moves up to
   **10 fuel and 60 O₂ a second** from the ship's reserves into the docked craft. Nothing is filled for free.
 

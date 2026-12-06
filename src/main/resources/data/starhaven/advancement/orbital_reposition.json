@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:skylark_kit"
+    },
+    "title": {
+      "translate": "advancements.starhaven.orbital_reposition.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.orbital_reposition.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:local_flight"
+}

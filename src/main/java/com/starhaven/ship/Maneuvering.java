@@ -103,8 +103,10 @@ public final class Maneuvering {
         if (!Planets.isOrbit(level)) {
             double[] g = ground(level, at, yaw, c, Math.max(ship.getY(), groundNow == null ? ship.getY() : groundNow[0]) + 0.5);
             if (g == null) return Limit.WATER;
-            if (g[0] == Double.NEGATIVE_INFINITY || g[1] < g[0] - 2.5) return Limit.DROP;
+            if (g[0] == Double.NEGATIVE_INFINITY) return Limit.DROP;
+            // a corner running into higher ground is a cliff (checked before the hole under the middle)
             if (groundNow != null && g[0] - groundNow[0] > STEP_UP) return Limit.CLIFF;
+            if (g[1] < g[0] - 2.5) return Limit.DROP;
             if (groundNow != null && groundNow[0] - g[0] > STEP_DOWN) return Limit.DROP;
             if (Math.abs(g[0] - anchor.y) > BAND) return Limit.BAND;
             y = Math.max(y, g[0] + 0.15);

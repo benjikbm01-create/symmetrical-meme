@@ -539,7 +539,7 @@ final class Stage6Loop {
             check(moon != null && !moon.contains("problem"), "the Moon is reachable from the bay: " + (moon == null ? "-" : moon.getString("problem")));
             fuelBefore = kestrel.fuel();
             Panels.act(a, Panels.NAV, nref, "launch", Destination.surface(Planets.MOON).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "lifting off through the open hangar field");
+            check(kestrel.departing(), "lifting off through the open hangar field");
             check(ship.away.containsKey(kestrelId), "the carrier tracks Scout as away");
             t.note("Scout launches with " + fuelBefore + " fuel; route " + moon.getInt("fuel"));
         });
@@ -592,7 +592,7 @@ final class Stage6Loop {
             }
             check(dest != null, "the Odyssey's bay is a destination");
             Panels.act(a, Panels.NAV, nref, "launch", dest);
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "lifting off from the Moon");
+            check(kestrel.departing(), "lifting off from the Moon");
         });
         t.await("  ... Scout descends into bay 1 (assisted docking)", () -> a.getVehicle() instanceof SkylarkEntity s
             && s.level().dimension().equals(Planets.INTERIORS_KEY) && s.state() == SkylarkEntity.State.LANDED && s.dockedAt() == bay1.id, 3_000, () -> {

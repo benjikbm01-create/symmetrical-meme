@@ -492,7 +492,7 @@ public final class VehicleShots implements ClientModInitializer {
             if (p.getVehicle() instanceof SkylarkEntity s) s.launch(com.starhaven.space.Destination.surface(com.starhaven.world.Planets.MOON));
         }));
         then(0, () -> Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LAUNCHING
-            && s.stateTicks() >= 72, () -> { Minecraft.getInstance().setScreen(null); camera(CameraType.THIRD_PERSON_BACK); look(80, 10); });
+            && s.stateTicks() >= 72 + SkylarkEntity.HOLD_TICKS, () -> { Minecraft.getInstance().setScreen(null); camera(CameraType.THIRD_PERSON_BACK); look(80, 10); });
         then(2, () -> shot("skylark_climbout_3p_side"));
         then(1, () -> { camera(CameraType.FIRST_PERSON); look(0, 5); });
         then(2, () -> shot("skylark_climbout_fp"));

@@ -153,6 +153,55 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         return entityData.get(STATE_TICKS);
     }
 
+    /** Ticks after touchdown that count as the {@link FlightPhase#TOUCHDOWN} phase (gear settling, dust). */
+    public static final int TOUCHDOWN_TICKS = 20;
+
+    /**
+     * Stage 7K: the visible flight phase, for animations, effects and sound (the ship asset spec refers to these names).
+     * Derived from the synced {@link State} and its synced tick count, so the server and every client agree; with
+     * {@link #phaseProgress} (0..1 through the phase). Names are a contract: do not rename.
+     * <ul>
+     *   <li>PARKED: on the ground, a pad or station-keeping in an orbit; engines off.</li>
+     *   <li>COUNTDOWN: the launch countdown ({@link #COUNTDOWN_TICKS}); the pilot may abort; igniters vent in the last second.</li>
+     *   <li>IGNITION: engines lit, clamps holding the ship down while thrust builds ({@link #HOLD_TICKS}).</li>
+     *   <li>LIFTOFF: the climb ({@link #ASCENT_TICKS}): slow at first, accelerating, gear retracting, the gentle pitch-over.</li>
+     *   <li>CRUISE: crossing the transit lane (journeys and local trips alike); progress over the crossing.</li>
+     *   <li>DESCENT_BURN: the automated landing ({@link #DESCENT_TICKS}): braking burn from 90 blocks, gear out, dust near the ground.</li>
+     *   <li>TOUCHDOWN: the first {@link #TOUCHDOWN_TICKS} on the ground after a landing (gear compressing, dust burst).</li>
+     *   <li>HOVER: ground maneuvering, a low hover on light thrust, gear out.</li>
+     *   <li>SETTLING: setting down from a hover (or onto a pad), slow and straight.</li>
+     * </ul>
+     */
+    public enum FlightPhase { PARKED, COUNTDOWN, IGNITION, LIFTOFF, CRUISE, DESCENT_BURN, TOUCHDOWN, HOVER, SETTLING }
+
+    public FlightPhase flightPhase() {
+        int t = stateTicks();
+        return switch (state()) {
+            case LANDED -> t < TOUCHDOWN_TICKS && tickCount > t + 5 ? FlightPhase.TOUCHDOWN : FlightPhase.PARKED;
+            case COUNTDOWN -> FlightPhase.COUNTDOWN;
+            case LAUNCHING -> t < HOLD_TICKS ? FlightPhase.IGNITION : FlightPhase.LIFTOFF;
+            case TRANSIT -> FlightPhase.CRUISE;
+            case ARRIVING -> FlightPhase.DESCENT_BURN;
+            case MANEUVER -> FlightPhase.HOVER;
+            case DESCENDING, FLYING -> FlightPhase.SETTLING;
+        };
+    }
+
+    /** How far through its {@link #flightPhase()} the ship is, 0..1 (HOVER, SETTLING and PARKED: always 0). */
+    public float phaseProgress(float partial) {
+        float t = stateTicks() + partial;
+        float p = switch (flightPhase()) {
+            case COUNTDOWN -> t / COUNTDOWN_TICKS;
+            case IGNITION -> t / HOLD_TICKS;
+            case LIFTOFF -> (t - HOLD_TICKS) / ASCENT_TICKS;
+            case CRUISE -> t / Math.max(1, journeyTicks());
+            case DESCENT_BURN -> t / DESCENT_TICKS;
+            case TOUCHDOWN -> t / TOUCHDOWN_TICKS;
+            default -> 0f;
+        };
+        return Mth.clamp(p, 0f, 1f);
+    }
+
     /** The place this shuttle left, while it crosses the transit lane ("" otherwise; also known on the client). */
     public String journeyFrom() {
         String j = entityData.get(JOURNEY);
@@ -268,13 +317,13 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         State old = state();
         entityData.set(STATE, state.ordinal());
         entityData.set(STATE_TICKS, 0);
-        // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
-        // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
-        // copies drift apart and fight (a shaking camera and lag until a relog).
-        if (old != state && (old == State.FLYING || state == State.FLYING) && !level().isClientSide()) {
+        // Stage 7K: the server moves the ship in every state (ground maneuvering included: the pilot's client only
+        // sends the held keys), so control is never handed to a client and no client keeps a stale position base.
+        // Entering and leaving maneuvering still sends the absolute position once (Hotfix 0.5.1, see TrackerSync),
+        // so every copy starts and ends the hover from exactly the server's spot. FLYING is a retired Stage 5 state.
+        boolean hover = old == State.FLYING || state == State.FLYING || old == State.MANEUVER || state == State.MANEUVER;
+        if (old != state && hover && !level().isClientSide()) {
             syncPilot();
-            // Hotfix 0.5.1: every client's position base for the ship is stale after manual flight (see TrackerSync);
-            // the tracker's next update sends the absolute position, before the new state, so both sides agree again
             TrackerSync.absoluteNext(this);
         }
     }
@@ -561,6 +610,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         tripTicks = trip != null ? trip.ticks() : 0;
         tripKind = local == null ? 0 : local == LocalTrips.Kind.PAD ? 1 : 2;
         setFuel(fuel() - cost);
+        launchFuel = cost;
         if (option != null) {   // Stage 6D: first fusion journey (a Condor pays its containment as fuel, already in the cost)
             java.util.List<net.minecraft.server.level.ServerPlayer> riders = new java.util.ArrayList<>();
             for (Entity e : getPassengers()) if (e instanceof net.minecraft.server.level.ServerPlayer p) riders.add(p);
@@ -670,6 +720,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private int tripTicks;
     /** 0 an ordinary journey, 1 a landing-pad trip, 2 orbital repositioning (for the arrival's advancement). */
     private int tripKind;
+    /** Fuel this launch spent, until the ship reaches the lane: a lift-off cut short by a restart gives it back. */
+    private int launchFuel;
     /** The pilot's held keys while maneuvering (server), and the game time they were last heard. */
     private float inForward, inStrafe, inTurn;
     private long inputAt = -100;
@@ -942,6 +994,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         // straight down: quickly from high up, gently for the last blocks
         double g = Maneuvering.groundBelow(level, getX(), getZ(), getY());
         if (onSolidGround() || getY() <= level.getMinBuildHeight()) {
+            if (Double.isFinite(g) && getY() > g && getY() - g < 0.5) setPos(getX(), g, getZ());   // rest on it, no gap
             settle(level, -1);
             return;
         }
@@ -1310,6 +1363,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         } else if (tripKind == 2 && dest.region() != null) {
             tripName = Component.translatable("trip.starhaven.reposition_started", dest.region().getX(), dest.region().getZ(), Travel.duration(ticks));
         }
+        launchFuel = 0;   // under way now: a restart from here on resumes the crossing
         Vec3 at = lanePosition(getUUID());
         java.util.List<Entity> riders = new java.util.ArrayList<>(getPassengers());
         for (Entity e : riders) e.stopRiding();
@@ -1463,9 +1517,22 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             entityData.set(STATE_TICKS, Math.max(0, tag.getInt("StateTicks")));
             entityData.set(JOURNEY, transitFrom + "|" + transitTicks);
         } else if (saved == State.LANDED || saved == State.LAUNCHING) {
-            // A flight interrupted by a save/quit finishes as a landing where the shuttle was heading.
+            // A lift-off interrupted by a save/quit: back on the ground where it started. Stage 7K: with the fuel it
+            // had spent (and a station kit it was carrying up) returned - the ship never left, so nothing is lost.
             setState(State.LANDED);
             if (saved == State.LAUNCHING && groundPos != Vec3.ZERO) setPos(groundPos);
+            int spent = tag.getInt("LaunchFuel");
+            if (saved == State.LAUNCHING && spent > 0) {
+                setFuel(fuel() + spent);
+                Destination was = Destination.decode(tag.getString("Destination"));
+                if (was != null && was.newStation()) {
+                    ItemStack kit = new ItemStack(ModItems.STATION_KIT);
+                    if (!foundingName.isEmpty()) kit.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(foundingName));
+                    cargo.addItem(kit);
+                }
+                entityData.set(DESTINATION, "");
+                Starhaven.LOG.info("[flight] {} lift-off interrupted by a restart: back on the ground, {} fuel returned", getUUID(), spent);
+            }
         } else {
             setState(State.ARRIVING);
         }
@@ -1517,6 +1584,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         tag.put("Departure", NbtUtils.writeBlockPos(departure));
         tag.putInt("StateTicks", stateTicks());
         tag.putInt("TripTicks", tripTicks);
+        if (state() == State.LAUNCHING && launchFuel > 0) tag.putInt("LaunchFuel", launchFuel);
         tag.putInt("TripKind", tripKind);
         if (parkAnchor != null) {
             tag.putDouble("ParkAnchorX", parkAnchor.x);

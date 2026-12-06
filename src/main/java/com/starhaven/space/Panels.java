@@ -267,9 +267,6 @@ public final class Panels {
         return t;
     }
 
-    /** Stage 7K: the distances (blocks) Navigation offers for orbital repositioning, in each of eight directions. */
-    public static final int[] REGION_DISTANCES = {500, 1000, 2000, 4000};
-
     /**
      * Stage 7K, Navigation's Surface tab: the landing pads this pilot established on this world (or the Odyssey's bays
      * in its hangar) and the regions orbital repositioning can reach - eight directions at four distances from the ship.
@@ -298,10 +295,12 @@ public final class Panels {
         }
         local.put("pads", pads);
         ListTag regions = new ListTag();
+        int[] rings = orbit ? com.starhaven.ship.LocalTrips.ORBIT_RINGS : com.starhaven.ship.LocalTrips.SURFACE_RINGS;
+        local.putIntArray("rings", rings);
         if (!interior) {
             for (int dir = 0; dir < 8; dir++) {
                 double a = Math.toRadians(dir * 45);
-                for (int dist : REGION_DISTANCES) {
+                for (int dist : rings) {
                     int dx = (int) Math.round(Math.sin(a) * dist), dz = (int) Math.round(-Math.cos(a) * dist);   // 0 = north (-z)
                     CompoundTag x = tripTag(player, com.starhaven.ship.LocalTrips.regionTrip(s, s.getBlockX() + dx, s.getBlockZ() + dz), extra);
                     x.putInt("dir", dir);
@@ -313,6 +312,7 @@ public final class Panels {
             }
         }
         local.put("regions", regions);
+        if (!regions.isEmpty()) com.starhaven.guide.Hints.show(player, "orbital_reposition");
         return local;
     }
 

@@ -99,7 +99,7 @@ Every world earns a base, journeys take time, friends travel together, and the f
 |---|---|
 | Purpose per world | Environmental power (vents, geothermal, wind, geysers, tides) and four industry machines turning local resources into five materials (alloy, wafer, polymer, superconductor, energy cell). |
 | Journeys | Destination-based and server-authoritative, but timed by distance (20 s … 20 min) through a transit lane you can sit in or walk around; paused while nobody aboard is online; faster with better engines. |
-| Local flight | Arcade flight inside one dimension (G/L), fuel-limited, auto-landing on pads. |
+| Moving on one world | Stage 7K (no manual flight): ground maneuvering (G: a low hover within 24 blocks of the landing spot), pad trips to established landing pads, orbital repositioning by region; every launch a countdown, hold-down, lift-off and descent burn. |
 | Together | Passengers (Kestrel, Condor dropship with 6 seats), crews (shared research, survey finds, crew pads), pad ownership and access. |
 | Halcyon | A second star 40 ly away: Viridia (breathable, food), Neridia (ocean, fuel), Aetheris (sky islands, wind, crystal), Vulkar (lava, geothermal, rhenium); reached after the Deep-Space Relay and the Interstellar Navigation Array with a Wayfarer and the Interstellar Drive. |
 | Life | 17 original species on a data-driven creature architecture (none hostile beyond a warning nip); 19 alien plants and crops. |

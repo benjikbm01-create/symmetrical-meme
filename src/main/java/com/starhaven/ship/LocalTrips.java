@@ -44,6 +44,10 @@ public final class LocalTrips {
     public static final int PAD_MIN_DISTANCE = 24;
     /** Orbital repositioning: at least this far (closer: a rover, ground maneuvering or a pad trip) ... */
     public static final int REGION_MIN_DISTANCE = 300;
+    /** In an orbit a repositioning can be shorter (station-keeping near a derelict, then a spacewalk across). */
+    public static final int ORBIT_MIN_DISTANCE = 100;
+    /** The distances Navigation offers in each of eight directions: on a surface, and in an orbit. */
+    public static final int[] SURFACE_RINGS = {500, 1000, 2000, 4000}, ORBIT_RINGS = {150, 300, 600, 1200};
     /** ... and at most this far from where the ship stands. */
     public static final int REGION_MAX_DISTANCE = 30_000;
     /** How far from the chosen coordinates the landing survey looks for safe ground. */
@@ -165,7 +169,8 @@ public final class LocalTrips {
             return Component.translatable("trip.starhaven.region_not_here");
         }
         int dist = distance(ship.position(), x + 0.5, z + 0.5);
-        if (dist < REGION_MIN_DISTANCE) return Component.translatable("trip.starhaven.region_too_close", REGION_MIN_DISTANCE);
+        int min = Planets.isOrbit(level) ? ORBIT_MIN_DISTANCE : REGION_MIN_DISTANCE;
+        if (dist < min) return Component.translatable("trip.starhaven.region_too_close", min);
         if (dist > REGION_MAX_DISTANCE) return Component.translatable("trip.starhaven.region_too_far", String.format("%,d", REGION_MAX_DISTANCE));
         var border = level.getWorldBorder();
         if (!border.isWithinBounds(new BlockPos(x, 0, z)) || border.getDistanceToBorder(x + 0.5, z + 0.5) < SITE_SEARCH + 16) {

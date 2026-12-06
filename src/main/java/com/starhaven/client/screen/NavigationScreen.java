@@ -506,14 +506,21 @@ public class NavigationScreen extends UiScreen implements PanelView {
 
     private static final String[] COMPASS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
 
-    /** Map radius fraction of a distance in blocks: 500, 1,000, 2,000 and 4,000 on the four rings, closer pads inside. */
-    private static double ringOf(double blocks) {
-        if (blocks <= 500) return 0.25 * blocks / 500.0;
-        return Mth.clamp(Math.log(blocks / 250.0) / Math.log(2) / 4.0, 0, 1.05);
+    /** The four ring distances (blocks): each twice the one before (500 to 4,000 on a surface, 150 to 1,200 in an orbit). */
+    private int[] rings() {
+        int[] r = local().getIntArray("rings");
+        return r.length == 4 ? r : new int[]{500, 1000, 2000, 4000};
+    }
+
+    /** Map radius fraction of a distance in blocks: the four rings at 1/4 .. 4/4, closer pads inside the first. */
+    private double ringOf(double blocks) {
+        double base = rings()[0];
+        if (blocks <= base) return 0.25 * blocks / base;
+        return Mth.clamp(Math.log(blocks / (base / 2)) / Math.log(2) / 4.0, 0, 1.05);
     }
 
     /**
-     * The region map: the ship at the centre, rings at 500 / 1,000 / 2,000 / 4,000 blocks, a point for each region in
+     * The region map: the ship at the centre, four rings (500 to 4,000 blocks; in an orbit 150 to 1,200), a point for each region in
      * eight directions (a tick where it can go, a cross where it cannot), and your established pads. Click a point (or
      * use the arrow keys) to choose it.
      */
@@ -597,7 +604,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
             g.fill(cx - 2, cy - 2, cx + 3, cy + 3, UiColors.ORANGE);
             ui.text(g, Component.translatable(K + "compass.n"), cx - 3, Math.max(y + 1, cy - rad - 11), 8, Ui.LINE, 0xFF92A9B8, true, Text.HAlign.CENTER, mouseX, mouseY);
             for (int i = 1; i <= 4; i++) {
-                Component label = Component.translatable(K + "ring_" + i);
+                Component label = Component.translatable(K + "ring", String.format("%,d", rings()[i - 1]));
                 int lw = ui.font.width(label) + 1;
                 int ly = cy + rad * i / 4 - Ui.LINE + 1;
                 if (ly + Ui.LINE < y + h) ui.text(g, label, cx + 3, ly, lw, Ui.LINE, 0xFF5E7688, true, Text.HAlign.START, mouseX, mouseY);

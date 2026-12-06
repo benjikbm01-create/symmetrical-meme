@@ -134,7 +134,9 @@ public final class WorldSelfTest implements ModInitializer {
             else if (phase.equals("phase7h")) stage5.planHalcyonOnly();
             else if (phase.equals("phase8")) stage6.planPhase8();      // Stage 6: the Odyssey expedition loop
             else if (phase.equals("phase8b")) stage6.planPhase8b();
-            else if (phase.equals("migr6")) new MigrationCheck(this).plan();   // Stage 6J: a copy of a 0.5.x world
+            else if (phase.equals("migr6")) new MigrationCheck(this).plan();
+            else if (phase.equals("flight")) new FlightLoop(this).plan();              // Stage 7K: pad trips, repositioning
+            else if (phase.equals("flightb")) new FlightLoop(this).planAfterRestart();  // ... after a restart mid-crossing   // Stage 6J: a copy of a 0.5.x world
             else if (phase.equals("phase7")) {
                 stage4.planPhase7();
                 stage5.planHalcyon();   // Stage 5: the road to Halcyon after the solar-system tour
@@ -662,7 +664,7 @@ public final class WorldSelfTest implements ModInitializer {
 
         run("!launch to the Moon (the cockpit's launch button)", () -> {
             ModNetwork.launch(pilot, ship.getId(), Planets.MOON.id());
-            check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching: " + ship.state());
+            check(ship.departing(), "launching: " + ship.state());
             check(ship.fuel() == 0, "600 fuel burned: " + ship.fuel());
             check(!(pilot.containerMenu instanceof CockpitMenu), "cockpit closed at launch");
         });
@@ -991,7 +993,7 @@ public final class WorldSelfTest implements ModInitializer {
             check(clickInto(pilot, 1, takeAll(pilot, ModItems.LUNAR_REGOLITH)).isEmpty(), "samples stowed");
             check(ship.launchProblem(Planets.EARTH) == null, "ready: " + ship.launchProblem(Planets.EARTH));
             ModNetwork.launch(pilot, ship.getId(), Planets.EARTH.id());
-            check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching home");
+            check(ship.departing(), "launching home");
         });
 
         await("return flight lands on the Earth pad", () -> pilot.level().dimension() == Level.OVERWORLD

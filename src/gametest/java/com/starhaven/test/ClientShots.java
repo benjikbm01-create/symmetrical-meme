@@ -1609,14 +1609,14 @@ public final class ClientShots implements ClientModInitializer {
         }));
         then(60, () -> arrived() && chunksAround(), () -> onServer(p -> {
             p.startRiding(ship[0], true);
-            ship[0].command(p, "takeoff");
+            ship[0].command(p, "maneuver");
         }));
         then(40, inWorld, () -> {
             Minecraft.getInstance().setScreen(null);
             gui(true);
             camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
         });
-        then(20, inWorld, () -> onServer(p -> ship[0].command(p, "land")));
+        then(20, inWorld, () -> onServer(p -> ship[0].command(p, "maneuver")));
         for (int i = 0; i < 200; i++) {
             int tick = i;
             then(1, inWorld, () -> {
