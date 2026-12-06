@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:seared_fillet_from_campfire_cooking"
+      }
+    },
+    "has_raw_alien_fillet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_alien_fillet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_alien_fillet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:seared_fillet_from_campfire_cooking"
+    ]
+  }
+}

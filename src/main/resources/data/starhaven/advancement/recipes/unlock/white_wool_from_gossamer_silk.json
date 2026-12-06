@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:white_wool_from_gossamer_silk"
+      }
+    },
+    "has_gossamer_silk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:gossamer_silk"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gossamer_silk"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:white_wool_from_gossamer_silk"
+    ]
+  }
+}

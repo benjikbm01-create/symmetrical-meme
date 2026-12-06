@@ -35,10 +35,13 @@ import java.util.Set;
  * <p>Nothing undiscovered is described. The completionist view adds a "???" line per missing entry (with its world, so
  * there is somewhere to look) — except for places the player has not learned of yet (a deep-space place before its
  * survey), which stay hidden entirely, as everywhere in the PDA.
+ *
+ * <p>Stage 7I adds {@link Category#RUINS}: the ancient ruin tiers the player has walked into and the worlds they found
+ * them on ({@link com.starhaven.ancient.RuinLog}). Missing tiers show no world at all (ruins are found by looking).
  */
 public final class DiscoveryLog {
 
-    public enum Category { CREATURES, PLANTS, GEOLOGY, WORLDS, SCIENCE }
+    public enum Category { CREATURES, PLANTS, GEOLOGY, WORLDS, SCIENCE, RUINS }
 
     /** UNKNOWN: not met (only in the completionist view); SEEN: met, not studied; KNOWN: scanned, found or done. */
     public enum State { UNKNOWN, SEEN, KNOWN }
@@ -167,6 +170,31 @@ public final class DiscoveryLog {
                     out.add(new Entry(category, r.id(), new ItemStack(r.sample()), r.title(),
                         done ? r.unlocks() : Component.translatable("pda.starhaven.research_needs", r.samples, r.sample().getDescription()),
                         done ? State.KNOWN : State.UNKNOWN, ""));
+                }
+            }
+            case RUINS -> {
+                // Stage 7I: the ruin tiers the player has walked into, with the worlds they found them on. A tier not
+                // found yet is a bare "???" in the completionist view: never a world, a count or a hint where it is.
+                var found = com.starhaven.ancient.RuinLog.found(data);
+                for (com.starhaven.ancient.RuinLog.Tier t : com.starhaven.ancient.RuinLog.Tier.values()) {
+                    List<String> worlds = found.get(t);
+                    boolean known = worlds != null;
+                    if (!known && !all) continue;
+                    Component title = known ? Component.translatable("log.starhaven.ruin." + t.key()) : Component.translatable("log.starhaven.unknown");
+                    Component text;
+                    if (known) {
+                        Component list = Component.empty();
+                        for (int i = 0; i < worlds.size(); i++) {
+                            if (i > 0) list = list.copy().append(Component.translatable("log.starhaven.ruin.separator"));
+                            list = list.copy().append(worldName(worlds.get(i)));
+                        }
+                        text = Component.empty().append(Component.translatable("log.starhaven.ruin." + t.key() + ".text")).append("\n\n")
+                            .append(Component.translatable("log.starhaven.ruin.found_on", list));
+                    } else {
+                        text = Component.translatable("log.starhaven.unknown_ruin");
+                    }
+                    out.add(new Entry(category, "ruin_" + t.key(), known ? new ItemStack(t.icon()) : ItemStack.EMPTY, title, text,
+                        known ? State.KNOWN : State.UNKNOWN, ""));
                 }
             }
         }

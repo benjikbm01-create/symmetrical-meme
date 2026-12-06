@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:cloudwood_planks_from_cloudwood"
+      }
+    },
+    "has_cloudwood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:cloudwood"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cloudwood"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:cloudwood_planks_from_cloudwood"
+    ]
+  }
+}

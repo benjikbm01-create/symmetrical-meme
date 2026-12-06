@@ -64,6 +64,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.wildlife.WildlifeContent.init();   // Stage 7F: wildlife, farming, cooking, potions, discovery log
         com.starhaven.automation.AutomationContent.init();   // Stage 7G: industry and automation
         com.starhaven.construction.ConstructionContent.init();   // Stage 7H: habitats, stations, environmental events
+        com.starhaven.guide.ProgressHints.init();   // Stage 7I: hints and the Field Notes advancement from what a player carries/found
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

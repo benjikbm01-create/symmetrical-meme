@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:cloudwood_planks_from_spiralpalm"
+      }
+    },
+    "has_spiralpalm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:spiralpalm"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_spiralpalm"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:cloudwood_planks_from_spiralpalm"
+    ]
+  }
+}

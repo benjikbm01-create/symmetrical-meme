@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:emerald_from_blasting_emerald_world_ores"
+      }
+    },
+    "has_enceladus_emerald_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:enceladus_emerald_ore"
+          }
+        ]
+      }
+    },
+    "has_viridia_emerald_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:viridia_emerald_ore"
+          }
+        ]
+      }
+    },
+    "has_aurora_emerald_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:aurora_emerald_ore"
+          }
+        ]
+      }
+    },
+    "has_glacius_emerald_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:glacius_emerald_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_enceladus_emerald_ore",
+      "has_viridia_emerald_ore",
+      "has_aurora_emerald_ore",
+      "has_glacius_emerald_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:emerald_from_blasting_emerald_world_ores"
+    ]
+  }
+}

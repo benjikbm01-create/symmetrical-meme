@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:rhenium_ingot_from_blasting"
+      }
+    },
+    "has_raw_rhenium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_rhenium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_rhenium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:rhenium_ingot_from_blasting"
+    ]
+  }
+}

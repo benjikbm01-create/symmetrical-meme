@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:purple_dye_from_cliffbell"
+      }
+    },
+    "has_cliffbell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:cliffbell"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cliffbell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:purple_dye_from_cliffbell"
+    ]
+  }
+}

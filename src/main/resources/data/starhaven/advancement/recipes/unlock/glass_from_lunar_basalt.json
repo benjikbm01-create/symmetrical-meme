@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glass_from_lunar_basalt"
+      }
+    },
+    "has_lunar_basalt": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:lunar_basalt"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lunar_basalt"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glass_from_lunar_basalt"
+    ]
+  }
+}

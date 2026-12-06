@@ -85,6 +85,9 @@ public final class Discoveries {
         // Stage 7F: the 7C landforms (recognised by their shape where they stand)
         com.starhaven.wildlife.Landforms.DISCOVERIES.stream()).flatMap(x -> x)).toList();
 
+    /** Stage 7I: landforms catalogued for the advancement "Reading the Land". */
+    public static final int LANDFORM_SURVEY = 5;
+
     /** Every discovery and research id the player has. */
     public static List<String> all(net.minecraft.world.entity.player.Player player) {
         return player.getAttachedOrCreate(ModAttachments.PLAYER).discoveries();
@@ -121,6 +124,14 @@ public final class Discoveries {
         if (discovery == WRECKAGE || discovery == TERMINAL) Hints.show(player, "abandoned_site");
         if (discovery == HEMATITE) Hints.show(player, "hematite");
         if (discovery == MARS_ICE) Hints.show(player, "mars_ice");
+        // Stage 7I: the 7C landforms (recognised by the scanner where they stand)
+        if (discovery.id().startsWith("landform_")) {
+            Hints.show(player, "landforms");
+            if (player.getAttachedOrCreate(ModAttachments.PLAYER).discoveries().stream().filter(id -> id.startsWith("landform_")).count()
+                >= LANDFORM_SURVEY) {
+                com.starhaven.advancement.Milestones.award(player, "landform_survey");
+            }
+        }
         if (discovery.where().equals("mars") && player.getAttachedOrCreate(ModAttachments.PLAYER).discoveries().stream()
             .filter(id -> ALL.stream().anyMatch(d -> d.id().equals(id) && d.where().equals("mars"))).count() >= 5) {
             com.starhaven.advancement.Milestones.award(player, "mars_geologist");

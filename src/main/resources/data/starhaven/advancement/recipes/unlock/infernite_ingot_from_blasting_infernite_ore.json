@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:infernite_ingot_from_blasting_infernite_ore"
+      }
+    },
+    "has_infernite_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:infernite_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_infernite_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:infernite_ingot_from_blasting_infernite_ore"
+    ]
+  }
+}

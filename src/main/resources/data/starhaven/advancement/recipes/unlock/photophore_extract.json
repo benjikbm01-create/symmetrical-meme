@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:photophore_extract"
+      }
+    },
+    "has_glimmershroom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:glimmershroom"
+          }
+        ]
+      }
+    },
+    "has_shadebloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:shadebloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glimmershroom",
+      "has_shadebloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:photophore_extract"
+    ]
+  }
+}

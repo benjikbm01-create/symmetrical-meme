@@ -666,7 +666,8 @@ public final class GuiShots implements ClientModInitializer {
                 out.add(new Case("discovery_log_" + cat.name().toLowerCase() + (all ? "_all" : ""), false, () -> {
                     onServer(p -> {
                         for (String id : List.of("creature_mossback", "creature_scorchback", "seen_thornmaw", "seen_gloomstalker",
-                            "found_sunpod_seeds", "found_skyblossom", "found_gloomwood_sapling", "landform_mars_hoodoos", "lunar_regolith")) {
+                            "found_sunpod_seeds", "found_skyblossom", "found_gloomwood_sapling", "landform_mars_hoodoos", "lunar_regolith",
+                            "ruin_small_moon", "ruin_small_mars", "ruin_orbital_lunar_orbit")) {   // 7I: the Ruins page
                             com.starhaven.discovery.Discoveries.unlock(p, id);
                         }
                     });

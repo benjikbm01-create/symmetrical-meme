@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:magenta_dye_from_sporebell"
+      }
+    },
+    "has_sporebell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:sporebell"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sporebell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:magenta_dye_from_sporebell"
+    ]
+  }
+}

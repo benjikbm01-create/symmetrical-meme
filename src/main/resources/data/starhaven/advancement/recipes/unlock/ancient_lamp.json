@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:ancient_lamp"
+      }
+    },
+    "has_ancient_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_bricks"
+          }
+        ]
+      }
+    },
+    "has_ancient_power_cell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ancient_power_cell"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ancient_bricks",
+      "has_ancient_power_cell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:ancient_lamp"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:green_dye_from_prism_grass"
+      }
+    },
+    "has_prism_grass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:prism_grass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_prism_grass"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:green_dye_from_prism_grass"
+    ]
+  }
+}

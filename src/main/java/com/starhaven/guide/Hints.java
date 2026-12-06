@@ -44,7 +44,9 @@ public final class Hints {
         // Stage 7H: hand-built rooms, room purposes, environmental events
         "atmosphere_controller", "room_purposes", "solar_flare", "meteor_shower",
         // Stage 7K: the launch countdown, landing-pad trips, orbital repositioning
-        "launch_countdown", "pad_trips", "orbital_reposition", "derelict_sighted");
+        "launch_countdown", "pad_trips", "orbital_reposition", "derelict_sighted",
+        // Stage 7I: the Stage 7 systems that had no first-time hint (7C landforms, 7D equipment, 7F potions, 7G automation)
+        "landforms", "planetary_equipment", "wild_potions", "automation", "excavator", "auto_fabricator");
 
     private Hints() {}
 

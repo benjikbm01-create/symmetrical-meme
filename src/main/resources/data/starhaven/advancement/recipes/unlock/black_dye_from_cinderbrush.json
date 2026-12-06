@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:black_dye_from_cinderbrush"
+      }
+    },
+    "has_cinderbrush": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:cinderbrush"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_cinderbrush"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:black_dye_from_cinderbrush"
+    ]
+  }
+}

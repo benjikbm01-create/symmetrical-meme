@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glass_from_neridia_sand"
+      }
+    },
+    "has_neridia_sand": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:neridia_sand"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_neridia_sand"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glass_from_neridia_sand"
+    ]
+  }
+}

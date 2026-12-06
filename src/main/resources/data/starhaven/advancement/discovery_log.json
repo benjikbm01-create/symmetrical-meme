@@ -1,0 +1,23 @@
+{
+  "parent": "starhaven:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.starhaven.discovery_log.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.discovery_log.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

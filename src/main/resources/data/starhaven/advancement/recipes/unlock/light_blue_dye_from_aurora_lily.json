@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:light_blue_dye_from_aurora_lily"
+      }
+    },
+    "has_aurora_lily": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:aurora_lily"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aurora_lily"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:light_blue_dye_from_aurora_lily"
+    ]
+  }
+}

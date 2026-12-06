@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:pink_dye_from_skyblossom"
+      }
+    },
+    "has_skyblossom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:skyblossom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_skyblossom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:pink_dye_from_skyblossom"
+    ]
+  }
+}

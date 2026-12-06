@@ -1,0 +1,36 @@
+{
+  "parent": "starhaven:ancient/discover",
+  "display": {
+    "icon": {
+      "id": "starhaven:ancient_alloy_grate"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ancient_orbital_fragment.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ancient_orbital_fragment.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "entered": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structures": "#starhaven:ruins/orbital"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

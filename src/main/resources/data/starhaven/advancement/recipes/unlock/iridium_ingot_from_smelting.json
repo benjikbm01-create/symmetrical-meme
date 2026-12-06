@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:iridium_ingot_from_smelting"
+      }
+    },
+    "has_raw_iridium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_iridium"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_iridium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:iridium_ingot_from_smelting"
+    ]
+  }
+}

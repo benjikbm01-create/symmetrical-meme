@@ -114,6 +114,7 @@
     "hand_built_rooms",
     "station_purposes",
     "environmental_events",
-    "odyssey_look"
+    "odyssey_look",
+    "recipes_progress"
   ]
 }

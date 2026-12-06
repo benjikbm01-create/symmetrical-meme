@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:yellow_dye_from_sunfrond"
+      }
+    },
+    "has_sunfrond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:sunfrond"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_sunfrond"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:yellow_dye_from_sunfrond"
+    ]
+  }
+}

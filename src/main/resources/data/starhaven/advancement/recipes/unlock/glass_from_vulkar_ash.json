@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glass_from_vulkar_ash"
+      }
+    },
+    "has_vulkar_ash": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:vulkar_ash"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vulkar_ash"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glass_from_vulkar_ash"
+    ]
+  }
+}

@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Stage 7F: the PDA's Discovery Log (Stage 7 framework): five categories on the left (with how much of each you have
+ * Stage 7F: the PDA's Discovery Log (Stage 7 framework): six categories (7I added Ruins) on the left (with how much of each you have
  * found), the entries in the middle, the chosen entry on the right. "Show missing" is the completionist view: it adds a
  * "???" line for each thing not found yet, with its world — never anything of a place you have not learned of.
  * Reads only the player's synced discovery list (see {@link DiscoveryLog}); Esc returns to the PDA.
@@ -92,6 +92,7 @@ public class DiscoveryLogScreen extends UiScreen {
             case GEOLOGY -> com.starhaven.registry.ModItems.ANORTHOSITE;
             case WORLDS -> Items.COMPASS;
             case SCIENCE -> com.starhaven.registry.ModItems.SCANNER;
+            case RUINS -> com.starhaven.ancient.AncientItems.ANCIENT_GLYPH_STONE;   // Stage 7I
         });
     }
 

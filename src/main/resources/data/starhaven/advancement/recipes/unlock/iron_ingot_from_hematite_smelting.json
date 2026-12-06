@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:iron_ingot_from_hematite_smelting"
+      }
+    },
+    "has_raw_hematite": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_hematite"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_hematite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:iron_ingot_from_hematite_smelting"
+    ]
+  }
+}

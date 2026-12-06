@@ -1,0 +1,109 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:copper_ingot_from_blasting_copper_world_ores"
+      }
+    },
+    "has_moon_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:moon_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_mars_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mars_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_europa_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:europa_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_neridia_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:neridia_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_zephyria_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:zephyria_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_pelagia_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:pelagia_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_ferrus_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:ferrus_copper_ore"
+          }
+        ]
+      }
+    },
+    "has_tempest_copper_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:tempest_copper_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_moon_copper_ore",
+      "has_mars_copper_ore",
+      "has_europa_copper_ore",
+      "has_neridia_copper_ore",
+      "has_zephyria_copper_ore",
+      "has_pelagia_copper_ore",
+      "has_ferrus_copper_ore",
+      "has_tempest_copper_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:copper_ingot_from_blasting_copper_world_ores"
+    ]
+  }
+}

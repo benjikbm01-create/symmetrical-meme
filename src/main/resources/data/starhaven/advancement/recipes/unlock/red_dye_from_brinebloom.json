@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:red_dye_from_brinebloom"
+      }
+    },
+    "has_brinebloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:brinebloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_brinebloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:red_dye_from_brinebloom"
+    ]
+  }
+}

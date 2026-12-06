@@ -1,0 +1,39 @@
+{
+  "parent": "starhaven:interstellar_route",
+  "display": {
+    "icon": {
+      "id": "starhaven:glowwood_sapling"
+    },
+    "title": {
+      "translate": "advancements.starhaven.alien_farming.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.alien_farming.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "planted": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "dimension": "minecraft:overworld"
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "#starhaven:alien_plantables"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

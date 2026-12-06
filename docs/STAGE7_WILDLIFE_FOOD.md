@@ -179,7 +179,8 @@ how it grows at home), **Geology** (the scanner's mineral/rock entries and the *
 scanner now recognises where they stand: caverns, spires, arches, fissures, outcrops — `wildlife.Landforms`),
 **Worlds** (visited), **Science** (research). "Show missing" is the completionist view: a "???" line per thing not found
 yet, with its world. Places not yet learned of (deep space before its survey) are never listed; 7E content (ruins,
-guardians, bosses, secrets) is not in the log at all.
+guardians, bosses, secrets) is not in the log at all. *(Stage 7I added a sixth page, Ruins: the tiers
+walked into and the worlds they were found on, never where — `STAGE7_PROGRESSION.md`, DECISIONS 95.)*
 
 ## Testing
 Numbers of each run: `docs/TESTING.md` (Stage 7F). In short: `WildlifeGameTests` (15) on the dev server — temperament

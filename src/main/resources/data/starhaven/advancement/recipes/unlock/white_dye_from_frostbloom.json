@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:white_dye_from_frostbloom"
+      }
+    },
+    "has_frostbloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:frostbloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_frostbloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:white_dye_from_frostbloom"
+    ]
+  }
+}

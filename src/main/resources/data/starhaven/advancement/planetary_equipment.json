@@ -1,0 +1,66 @@
+{
+  "parent": "starhaven:moon",
+  "display": {
+    "icon": {
+      "id": "starhaven:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancements.starhaven.planetary_equipment.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.planetary_equipment.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "crafted": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starhaven:abyssal_pickaxe",
+              "starhaven:abyssal_shovel",
+              "starhaven:abyssal_helmet",
+              "starhaven:abyssal_chestplate",
+              "starhaven:abyssal_leggings",
+              "starhaven:abyssal_boots",
+              "starhaven:cryo_sword",
+              "starhaven:cryo_helmet",
+              "starhaven:cryo_chestplate",
+              "starhaven:cryo_leggings",
+              "starhaven:cryo_boots",
+              "starhaven:ferrite_pickaxe",
+              "starhaven:ferrite_shovel",
+              "starhaven:ferrite_helmet",
+              "starhaven:ferrite_chestplate",
+              "starhaven:ferrite_leggings",
+              "starhaven:ferrite_boots",
+              "starhaven:infernite_pickaxe",
+              "starhaven:infernite_axe",
+              "starhaven:infernite_shovel",
+              "starhaven:infernite_helmet",
+              "starhaven:infernite_chestplate",
+              "starhaven:infernite_leggings",
+              "starhaven:infernite_boots",
+              "starhaven:titanium_sword",
+              "starhaven:titanium_pickaxe",
+              "starhaven:titanium_axe",
+              "starhaven:titanium_shovel",
+              "starhaven:titanium_hoe",
+              "starhaven:titanium_helmet",
+              "starhaven:titanium_chestplate",
+              "starhaven:titanium_leggings",
+              "starhaven:titanium_boots",
+              "starhaven:verdant_hoe",
+              "starhaven:verdant_boots"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:orange_dye_from_emberbloom"
+      }
+    },
+    "has_emberbloom": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:emberbloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_emberbloom"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:orange_dye_from_emberbloom"
+    ]
+  }
+}

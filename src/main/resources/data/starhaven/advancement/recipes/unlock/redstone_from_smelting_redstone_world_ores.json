@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:redstone_from_smelting_redstone_world_ores"
+      }
+    },
+    "has_mars_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:mars_redstone_ore"
+          }
+        ]
+      }
+    },
+    "has_venus_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:venus_redstone_ore"
+          }
+        ]
+      }
+    },
+    "has_vulkar_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:vulkar_redstone_ore"
+          }
+        ]
+      }
+    },
+    "has_tempest_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:tempest_redstone_ore"
+          }
+        ]
+      }
+    },
+    "has_infernum_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:infernum_redstone_ore"
+          }
+        ]
+      }
+    },
+    "has_umbra_redstone_ore": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:umbra_redstone_ore"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mars_redstone_ore",
+      "has_venus_redstone_ore",
+      "has_vulkar_redstone_ore",
+      "has_tempest_redstone_ore",
+      "has_infernum_redstone_ore",
+      "has_umbra_redstone_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:redstone_from_smelting_redstone_world_ores"
+    ]
+  }
+}

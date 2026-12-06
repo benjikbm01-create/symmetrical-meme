@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:steamed_shellmeat_from_smoking"
+      }
+    },
+    "has_raw_shellmeat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:raw_shellmeat"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_raw_shellmeat"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:steamed_shellmeat_from_smoking"
+    ]
+  }
+}

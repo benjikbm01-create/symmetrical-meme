@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:lumicap_lantern"
+      }
+    },
+    "has_lumicap_gel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:lumicap_gel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lumicap_gel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:lumicap_lantern"
+    ]
+  }
+}

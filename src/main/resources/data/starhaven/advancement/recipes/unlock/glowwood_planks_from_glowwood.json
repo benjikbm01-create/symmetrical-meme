@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:glowwood_planks_from_glowwood"
+      }
+    },
+    "has_glowwood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:glowwood"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_glowwood"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:glowwood_planks_from_glowwood"
+    ]
+  }
+}

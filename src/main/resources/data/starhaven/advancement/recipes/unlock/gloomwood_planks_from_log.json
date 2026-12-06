@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "starhaven:gloomwood_planks_from_log"
+      }
+    },
+    "has_gloomwood_log": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "starhaven:gloomwood_log"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gloomwood_log"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "starhaven:gloomwood_planks_from_log"
+    ]
+  }
+}
