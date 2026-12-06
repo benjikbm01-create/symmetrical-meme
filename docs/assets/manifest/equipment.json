@@ -1,0 +1,2469 @@
+{
+ "assets": [
+  {
+   "id": "starhaven:spacesuit",
+   "name": "Spacesuit (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Worn layers of the four spacesuit pieces.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/spacesuit_layer_1.png",
+     "assets/starhaven/textures/models/armor/spacesuit_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "incoming/spacesuit/spacesuit_layer_1.png",
+     "incoming/spacesuit/spacesuit_layer_2.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV, 64 x 32 per layer"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes: no extra geometry, no glow, cutout only",
+    "not trimmable"
+   ],
+   "direction": "clean white hard-suit with teal identity stripe, orange lights, big dark visor",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit"
+  },
+  {
+   "id": "starhaven:spacesuit_helmet",
+   "name": "Spacesuit Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Part of the four-piece spacesuit that keeps the player alive in vacuum (oxygen, hazards); worn all the time off-world.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/spacesuit_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/spacesuit_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/SpacesuitItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/spacesuit_helmet/spacesuit_helmet.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Icon of a round space helmet seen three-quarter: white shell, big dark visor with a cyan glint, teal stripe, small orange lamp; readable at 16 px next to vanilla helmets.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_helmet"
+  },
+  {
+   "id": "starhaven:spacesuit_chestplate",
+   "name": "Spacesuit Torso",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The suit torso: carries the suit modules (`starhaven:suit_modules`, 3 slots) and the jetpack propellant (`starhaven:jetpack_fuel`).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/spacesuit_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/spacesuit_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/spacesuit_chestplate/spacesuit_chestplate.png",
+     "incoming/spacesuit_chestplate/spacesuit_chestplate_modules.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "modules",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:modules` = installed module count 0..3",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Suit torso icon with the chest control panel and a hint of the back pack.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_chestplate"
+  },
+  {
+   "id": "starhaven:spacesuit_leggings",
+   "name": "Spacesuit Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Suit legs (pressure layer of the four-piece suit).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/spacesuit_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/spacesuit_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/spacesuit_leggings/spacesuit_leggings.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "White suit trousers with teal knee bands and orange piping.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_leggings"
+  },
+  {
+   "id": "starhaven:spacesuit_boots",
+   "name": "Spacesuit Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Suit boots of the four-piece spacesuit.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/spacesuit_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/spacesuit_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/spacesuit_boots/spacesuit_boots.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Chunky white boots with dark treads and a teal cuff.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_boots"
+  },
+  {
+   "id": "starhaven:pda",
+   "name": "Personal Data Assistant",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Right-click to open the database, blueprints, survival notes, the handbook and destinations; the player's main reference tool.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/pda.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/pda.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/PdaItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/pda/pda.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A rugged handheld tablet: white frame, teal accents, lit cyan screen with a few UI lines; reads as \"sci-fi datapad\", not a phone. Optional: a 3D in-hand model (`java_block_model`, 1-2 px thick slab) held like a map.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:pda"
+  },
+  {
+   "id": "starhaven:scanner",
+   "name": "Scanner",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hold right-click on rocks, ores, ice and other discoveries for 1.5 s (30 ticks, range 6 blocks) to scan them into the PDA; the player holds it up like a spyglass.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/scanner.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/scanner.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/ScannerItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/scanner/scanner.png",
+     "incoming/scanner/scanner_scanning.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "scanning",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:scanning` = 1 while in use",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A pistol-grip handheld scanner with an emitter head and a small screen; teal/white with an orange trigger.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:scanner"
+  },
+  {
+   "id": "starhaven:habitat_builder",
+   "name": "Habitat Builder",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hold it to see a live preview of the selected habitat module; right-click the ground or a module port to build it, the air to choose another module, sneak-right-click a module to take it down (full refund); also repairs damaged modules.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/habitat_builder.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/habitat_builder.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/HabitatBuilderItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/habitat_builder/habitat_builder.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A construction tool with a holo projector: white body, cyan hologram cube above the emitter.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:habitat_builder"
+  },
+  {
+   "id": "starhaven:gravimeter",
+   "name": "Gravimeter",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "low",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Use it: shows the gravity here and the distance and direction of the nearest gravity well (96 blocks).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/gravimeter.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/gravimeter.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_nyx.py",
+    "java": [
+     "src/main/java/com/starhaven/nyx/GravityWells.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/gravimeter/gravimeter.png",
+     "incoming/gravimeter/gravimeter_needle_0.png",
+     "incoming/gravimeter/gravimeter_needle_1.png",
+     "incoming/gravimeter/gravimeter_needle_2.png",
+     "incoming/gravimeter/gravimeter_needle_3.png",
+     "incoming/gravimeter/gravimeter_needle_4.png",
+     "incoming/gravimeter/gravimeter_needle_5.png",
+     "incoming/gravimeter/gravimeter_needle_6.png",
+     "incoming/gravimeter/gravimeter_needle_7.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "needle_0..7",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: 8 needle angles like the vanilla compass, pointing at the last measured well",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A round instrument with a needle and a violet graviton bead.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gravimeter"
+  },
+  {
+   "id": "starhaven:resource_detector",
+   "name": "Resource Detector",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Right-click: pulse (24 blocks); the nearest deposit shows with an arrow and distance. Sneak-right-click to tune (`starhaven:detector_target`).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/resource_detector.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/resource_detector.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/explore/ResourceDetectorItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/resource_detector/resource_detector.png",
+     "incoming/resource_detector/resource_detector_pulse.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "pulse",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:pulse` = 1 for 2 s after a pulse",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Handheld detector with a small dish and a status light; distinct from the advanced model by colour (teal).",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:resource_detector"
+  },
+  {
+   "id": "starhaven:advanced_resource_detector",
+   "name": "Advanced Resource Detector",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The same with a 48-block pulse.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/advanced_resource_detector.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/advanced_resource_detector.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/explore/ResourceDetectorItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/advanced_resource_detector/advanced_resource_detector.png",
+     "incoming/advanced_resource_detector/advanced_resource_detector_pulse.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "pulse",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: as the Resource Detector",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "The detector with a bigger dish and gold/orange trim (clearly the upgrade).",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:advanced_resource_detector"
+  },
+  {
+   "id": "starhaven:gossamer_glider",
+   "name": "Gossamer Glider",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hold it (either hand) while falling: the canopy opens and you float down; sneak to fold it; wears a little each second it is open (durability 600).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/gossamer_glider.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/gossamer_glider.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_elysian.py",
+    "java": [
+     "src/main/java/com/starhaven/elysian/ElysianItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/gossamer_glider/gossamer_glider.png",
+     "incoming/gossamer_glider/gossamer_glider_open.png",
+     "incoming/gossamer_glider/gossamer_glider_canopy_3d.bbmodel (optional)",
+     "incoming/gossamer_glider/gossamer_glider_canopy_3d.png (optional)"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "open",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:open` = 1 while gliding",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     },
+     {
+      "name": "canopy_3d",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "optional: a worn/held canopy model drawn over the player while gliding",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Folded: a bundle of white gossamer silk on a light frame. Open: a translucent white canopy with fine threads.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gossamer_glider"
+  },
+  {
+   "id": "starhaven:oxygen_tank",
+   "name": "Oxygen Tank",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Carried oxygen (300 s): keep it anywhere in the inventory; fill it at a Suit Refill Station, an Oxygen Generator or a storage tank. Made empty.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/oxygen_tank.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/oxygen_tank.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/OxygenTankItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/oxygen_tank/oxygen_tank.png",
+     "incoming/oxygen_tank/oxygen_tank_fill_0.png",
+     "incoming/oxygen_tank/oxygen_tank_fill_1.png",
+     "incoming/oxygen_tank/oxygen_tank_fill_2.png",
+     "incoming/oxygen_tank/oxygen_tank_fill_3.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "fill_0..3",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:fill` = o2/capacity, overrides at 0, 0.01, 0.34, 0.67",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A white cylinder with a teal band, valve and a gauge window that shows the fill.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:oxygen_tank"
+  },
+  {
+   "id": "starhaven:high_capacity_oxygen_tank",
+   "name": "High-Capacity Oxygen Tank",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Double tank (600 s); otherwise like the Oxygen Tank.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/high_capacity_oxygen_tank.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/high_capacity_oxygen_tank.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "src/main/java/com/starhaven/item/OxygenTankItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank.png",
+     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_0.png",
+     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_1.png",
+     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_2.png",
+     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_3.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "fill_0..3",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: as the Oxygen Tank",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Twin cylinders strapped together, orange band (the bigger version at a glance).",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:high_capacity_oxygen_tank"
+  },
+  {
+   "id": "starhaven:oxygen_candle",
+   "name": "Oxygen Candle",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "A last resort: right-click while wearing the suit to release a burst of O2 into suit and tanks (one use).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/oxygen_candle.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/oxygen_candle.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage4.py",
+    "java": [
+     "src/main/java/com/starhaven/item/OxygenCandleItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep (style reference).",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:oxygen_candle"
+  },
+  {
+   "id": "starhaven:emergency_shelter_pack",
+   "name": "Emergency Shelter Pack",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Right-click: inflate a shelter around you with the air the pack holds; charge it at a Suit Refill Station.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/emergency_shelter_pack.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/emergency_shelter_pack.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/explore/ShelterPackItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/emergency_shelter_pack/emergency_shelter_pack.png",
+     "incoming/emergency_shelter_pack/emergency_shelter_pack_charged.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "charged",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:fill` > 0",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A compact orange/white pack with straps and a status light.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:emergency_shelter_pack"
+  },
+  {
+   "id": "starhaven:water_canister",
+   "name": "Water Canister",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Holds 8 units of water (`starhaven:water`) from a Water Extractor; right-click a Hydroponic Tray to water it; an Atmospheric Processor takes water from it too.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/water_canister.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/water_canister.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/item/WaterCanisterItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/water_canister/water_canister.png",
+     "incoming/water_canister/water_canister_fill_0.png",
+     "incoming/water_canister/water_canister_fill_1.png",
+     "incoming/water_canister/water_canister_fill_2.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "fill_0..2",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "proposal: `starhaven:fill` = water/capacity at 0, 0.01, 0.5",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "A jerrycan-like canister with a blue window.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:water_canister"
+  },
+  {
+   "id": "starhaven:suit_oxygen_reserve",
+   "name": "Suit Module: Oxygen Reserve",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Improved suit: 10 minutes of oxygen in the suit itself.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_oxygen_reserve.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_oxygen_reserve.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep; modules share one cartridge silhouette with a coloured symbol.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_oxygen_reserve"
+  },
+  {
+   "id": "starhaven:suit_life_support",
+   "name": "Suit Module: Advanced Life Support",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Advanced suit: 20 minutes of oxygen in the suit itself.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_life_support.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_life_support.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage4.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_life_support"
+  },
+  {
+   "id": "starhaven:suit_thermal_lining",
+   "name": "Suit Module: Thermal Lining",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Keeps the wearer comfortable in heat and cold: no extra oxygen for heating or cooling.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_thermal_lining.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_thermal_lining.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_thermal_lining"
+  },
+  {
+   "id": "starhaven:suit_radiation_shielding",
+   "name": "Suit Module: Radiation Shielding",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Quarters the radiation taken on spacewalks.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_radiation_shielding.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_radiation_shielding.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_radiation_shielding"
+  },
+  {
+   "id": "starhaven:suit_pressure_layer",
+   "name": "Suit Module: Pressure Layer",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Ceramic plates against crushing pressure and acid: Venus' surface, Europa's deep ocean.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_pressure_layer.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_pressure_layer.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage4_worlds.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_pressure_layer"
+  },
+  {
+   "id": "starhaven:suit_radiant_shield",
+   "name": "Suit Module: Radiant Heat Shield",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Reflects radiant heat from fissures and lava (Infernum); works with Thermal Lining.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_radiant_shield.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_radiant_shield.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_obsidian.py",
+    "java": [
+     "src/main/java/com/starhaven/obsidian/ObsidianItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_radiant_shield"
+  },
+  {
+   "id": "starhaven:suit_maneuvering_unit",
+   "name": "Suit Module: Maneuvering Unit",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Doubles the wearer's speed on spacewalks.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_maneuvering_unit.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_maneuvering_unit.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/suit_maneuvering_unit/suit_maneuvering_unit.png",
+     "incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.bbmodel (optional)",
+     "incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.png (optional)"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "worn",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "optional: small thruster packs on the suit back while installed",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Icon fine to keep; the optional worn attachment is the improvement.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_maneuvering_unit"
+  },
+  {
+   "id": "starhaven:suit_helmet_lamp",
+   "name": "Suit Module: Helmet Lamp",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lights dark places on other worlds (night vision while it is dark around the wearer); also keeps light-shy wildlife away.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_helmet_lamp.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_helmet_lamp.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/suit_helmet_lamp/suit_helmet_lamp.png",
+     "incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.bbmodel (optional)",
+     "incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.png (optional)"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "worn_lamp",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "optional: a lamp on the worn helmet, lit (emissive) when the module is installed",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Icon fine; the visible worn lamp is the improvement.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_helmet_lamp"
+  },
+  {
+   "id": "starhaven:jetpack",
+   "name": "Jetpack",
+   "kind": "item",
+   "category": "oxygen_life_support",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Suit module: hold jump in the air for upward thrust while propellant lasts (600 ticks full; +200 per Fuel Canister); flame particles below the player.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/jetpack.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/jetpack.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/explore/Jetpack.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "incoming/jetpack/jetpack.png",
+     "incoming/jetpack/jetpack_worn.bbmodel (optional)",
+     "incoming/jetpack/jetpack_worn.png (optional)",
+     "incoming/jetpack/jetpack_worn_glow.png (optional)"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "worn",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "optional: a back-mounted jetpack model while the module is installed",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     },
+     {
+      "name": "thrust",
+      "groups": [],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "optional: nozzle glow while thrusting (client knows when jump is held)",
+      "off": null,
+      "source": "new item predicate (Claude)"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Icon: a compact twin-nozzle pack, white with orange nozzles. Worn: matches the suit (white/teal/orange).",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:jetpack"
+  },
+  {
+   "id": "starhaven:repair_kit",
+   "name": "Repair Kit",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Right-click a spacecraft (or use it at a vessel's engineering console) to restore 30 % hull integrity.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/repair_kit.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/repair_kit.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:repair_kit"
+  },
+  {
+   "id": "starhaven:portable_power_cell",
+   "name": "Portable Power Cell",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Right-click a rover or exosuit to add energy (used up).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/portable_power_cell.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/portable_power_cell.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/vehicle/PowerCellItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:portable_power_cell"
+  },
+  {
+   "id": "starhaven:fuel_canister",
+   "name": "Fuel Canister",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "100 units of rocket fuel for the shuttle cockpit's fuel slot; also refills the jetpack (+200 ticks).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/fuel_canister.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/fuel_canister.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage2.py",
+    "java": [
+     "src/main/java/com/starhaven/registry/ModItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:fuel_canister"
+  },
+  {
+   "id": "starhaven:sample_canister",
+   "name": "Sample Canister",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Right-click outdoors on Mars to take an atmospheric sample (science).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/sample_canister.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/sample_canister.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage3.py",
+    "java": [
+     "src/main/java/com/starhaven/science/SampleCanisterItem.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:sample_canister"
+  },
+  {
+   "id": "starhaven:vitalis_salve",
+   "name": "Vitalis Salve",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Drink: heals 3 hearts, regeneration 10 s; clears poison, weakness, nausea, hunger, mining fatigue; the bottle comes back.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/vitalis_salve.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/vitalis_salve.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_elysian.py",
+    "java": [
+     "src/main/java/com/starhaven/elysian/ElysianItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:vitalis_salve"
+  },
+  {
+   "id": "starhaven:reef_tonic",
+   "name": "Reef Tonic",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Drink: heals 2 hearts, resistance 90 s; clears poison, nausea, hunger; the bottle comes back.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/reef_tonic.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/reef_tonic.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_elysian.py",
+    "java": [
+     "src/main/java/com/starhaven/elysian/ElysianItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:reef_tonic"
+  },
+  {
+   "id": "starhaven:gene_therapy_kit",
+   "name": "Gene-Therapy Kit",
+   "kind": "item",
+   "category": "other",
+   "priority": "low",
+   "status": "ok_reference",
+   "spoiler": false,
+   "purpose": "Heals 8 hearts, Regeneration II 20 s, Resistance 60 s, clears harmful effects and repairs radiation damage (24-tick use).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/gene_therapy_kit.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/gene_therapy_kit.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage6_infra.py",
+    "java": [
+     "src/main/java/com/starhaven/infra/InfraItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": []
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla item model overrides only switch whole icons",
+    "no emissive item icons"
+   ],
+   "direction": "Keep.",
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gene_therapy_kit"
+  }
+ ]
+}
