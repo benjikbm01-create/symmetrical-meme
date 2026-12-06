@@ -36,6 +36,7 @@
       "com.starhaven.test.VehicleSeatGameTests",
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
+      "com.starhaven.test.AncientGameTests",
       "com.starhaven.test.WildlifeGameTests",
       "com.starhaven.test.AutomationGameTests",
       "com.starhaven.test.HabitatGameTests"
@@ -52,6 +53,8 @@
       "com.starhaven.test.LandRepro",
       "com.starhaven.test.DeepSpaceWorldCheck",
       "com.starhaven.test.GeologyWorldCheck",
+      "com.starhaven.test.RuinsWorldCheck",
+      "com.starhaven.test.EncounterCheck",
       "com.starhaven.test.AutomationWorldCheck",
       "com.starhaven.test.HabitatWorldCheck"
     ],
@@ -74,6 +77,7 @@
       "com.starhaven.test.EquipmentShots",
       "com.starhaven.test.GuiShots",
       "com.starhaven.test.GeologyShots",
+      "com.starhaven.test.RuinsShots",
       "com.starhaven.test.WildlifeShots",
       "com.starhaven.test.AutomationShots",
       "com.starhaven.test.HabitatShots"

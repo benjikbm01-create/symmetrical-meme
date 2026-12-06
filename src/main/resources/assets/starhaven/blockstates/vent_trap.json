@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "phase=0": {
+      "model": "starhaven:block/vent_trap_0"
+    },
+    "phase=1": {
+      "model": "starhaven:block/vent_trap_1"
+    },
+    "phase=2": {
+      "model": "starhaven:block/vent_trap_2"
+    }
+  }
+}

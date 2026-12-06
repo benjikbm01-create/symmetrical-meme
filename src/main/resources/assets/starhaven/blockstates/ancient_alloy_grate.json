@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "starhaven:block/ancient_alloy_grate"
+    },
+    "waterlogged=true": {
+      "model": "starhaven:block/ancient_alloy_grate"
+    }
+  }
+}

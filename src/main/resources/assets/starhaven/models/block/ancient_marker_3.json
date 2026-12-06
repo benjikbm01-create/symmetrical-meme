@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "starhaven:block/ancient_marker_3",
+    "top": "starhaven:block/ancient_stone",
+    "bottom": "starhaven:block/ancient_stone"
+  }
+}

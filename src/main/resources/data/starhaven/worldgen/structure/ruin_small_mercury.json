@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/mercury",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "mercury",
+  "avoid": [
+    "starhaven:ruin_complex_mercury"
+  ],
+  "avoid_chunks": 7
+}

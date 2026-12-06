@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "starhaven:ancient_stone"
+    }
+  },
+  "result": {
+    "id": "starhaven:ancient_bricks",
+    "count": 4
+  }
+}

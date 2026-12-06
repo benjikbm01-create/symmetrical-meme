@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "starhaven:ancient_stone"
+  },
+  "result": {
+    "id": "starhaven:ancient_brick_wall",
+    "count": 1
+  }
+}

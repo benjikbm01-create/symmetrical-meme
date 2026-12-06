@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "starhaven:block/ancient_lamp"
+    },
+    "lit=true": {
+      "model": "starhaven:block/ancient_lamp_on"
+    }
+  }
+}
