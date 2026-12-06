@@ -7,6 +7,7 @@ into tools/data/handbook_en.json and assets/starhaven/handbook.json); the hints.
 Run: python3 tools/data/generate_stage7_habitat_data.py      (idempotent; only adds/updates Stage 7H keys and files)
 Art and models: tools/art/generate_stage7_habitats.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

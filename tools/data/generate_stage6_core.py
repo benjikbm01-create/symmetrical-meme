@@ -2,6 +2,7 @@
 """Stage 6 shared text: star names (galaxy map, navigation). Merged into en_us.json (idempotent).
 
 Each Stage 6 workstream has its own generator (Odyssey, systems, galaxy map); this one holds what they share."""
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

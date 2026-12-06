@@ -7,6 +7,7 @@ and assets/starhaven/handbook.json).
 Run: python3 tools/data/generate_stage6_infra_data.py      (idempotent; only adds/updates Stage 6I keys and files)
 Textures and models: tools/art/generate_textures_stage6_infra.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

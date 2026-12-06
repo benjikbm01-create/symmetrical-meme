@@ -25,6 +25,7 @@ galley aft); industry aft and down (embarkation and airlocks under the bridge, c
 support, the vehicle bay and the two-deck hangar with its open field roof, fuel storage, hangar stores, the reactor and
 two-deck engineering at the stern).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import gzip
 import os
 import sys

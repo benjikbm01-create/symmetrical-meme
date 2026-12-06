@@ -13,6 +13,7 @@ down 0.5), cull faces against full neighbours, one translucent layer blended per
 no ambient occlusion. Vanilla parents used by the mod (cube_all, cube_bottom_top, orientable, door, ...) are expanded
 here by hand.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import math
 import os

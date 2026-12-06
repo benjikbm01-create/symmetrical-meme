@@ -8,6 +8,7 @@ Keys ending in ``.short`` are the shorter variants the framework uses when the f
 Run: python3 tools/data/generate_stage7_gui_data.py      (idempotent; only adds/updates these keys)
 Sprites: tools/art/generate_gui.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

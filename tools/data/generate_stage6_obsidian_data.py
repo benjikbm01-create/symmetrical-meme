@@ -5,6 +5,7 @@ English text of the system (merged into en_us.json; existing keys keep their pla
 
 Run after generate_stage6_obsidian_worlds.py:  python3 tools/data/generate_stage6_obsidian_data.py   (idempotent)
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

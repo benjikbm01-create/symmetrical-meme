@@ -1,0 +1,2735 @@
+{
+ "assets": [
+  {
+   "id": "starhaven:skylark",
+   "name": "Skylark shuttle",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The one-seat Stage 1 lander: the first spacecraft every player flies.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (skylark(), 90 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/skylark.png",
+     "assets/starhaven/textures/entity/skylark_lights.png",
+     "assets/starhaven/textures/entity/skylark_strobe.png",
+     "assets/starhaven/textures/entity/skylark_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/skylark/skylark.bbmodel",
+     "incoming/skylark/skylark.png",
+     "incoming/skylark/skylark_lights.png",
+     "incoming/skylark/skylark_strobe.png",
+     "incoming/skylark/skylark_thrust.png",
+     "incoming/skylark/preview_front.png",
+     "incoming/skylark/preview_side.png",
+     "incoming/skylark/preview_top.png",
+     "incoming/skylark/preview_three_quarter.png",
+     "incoming/skylark/preview_night.png",
+     "incoming/skylark/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     3.375,
+     2.75,
+     5.75
+    ],
+    "pixels": [
+     54,
+     44,
+     92
+    ],
+    "footprint_note": "hitbox 3.0 x 2.75 blocks (w x h); landing pad 3 x 5 blocks; seats (delivery frame px, seat surface): pilot (0, 12, -18); eye (0, 28.32, -18); third-person camera 7.5 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(3.0 x 2.75); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 3.0 x 2.75 blocks; right-click to board (pilot first, then passengers), sneak-click = cargo",
+   "components": [
+    "hull (cabin, seat, dashboard, wings, engines, fin)",
+    "glass",
+    "gear: 4 legs (strut, piston, foot)",
+    "plume: 4 lift jets",
+    "hatch (aft airlock) + ladder",
+    "countdown beacon",
+    "landing lights",
+    "umbilical (port)"
+   ],
+   "io": [
+    "input: oxygen canister poured into the cabin, repair kit, fuel at a Docking Port/fuel pump",
+    "output: none (dismount beside the hull: port side first)"
+   ],
+   "transparent": [
+    "glass group (windshield, side windows): RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "nav lights red port (-X) / green starboard wing pods",
+    "fin strobe (0, 43..44, 22..25)",
+    "lit dashboard screens",
+    "engine bells and lift-jet throats (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     512,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [
+       "_strobe"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [
+       "_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)"
+     },
+     {
+      "name": "hatch_cycle",
+      "groups": [
+       "hatch"
+      ],
+      "pivot": [
+       0,
+       28,
+       29
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 16,
+      "speed": "100 deg, bottom edge swings aft and up",
+      "loop": false,
+      "on": "LANDED and a passenger boards or leaves (client sees passenger list)",
+      "off": "after 30-tick hold; forced shut at COUNTDOWN",
+      "source": "passenger list (no new sync)"
+     },
+     {
+      "name": "countdown_beacon",
+      "groups": [
+       "countdown_beacon"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 100,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == COUNTDOWN (7K)",
+      "off": "leaving COUNTDOWN",
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+     },
+     {
+      "name": "igniter_glow",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 25,
+      "speed": "",
+      "loop": false,
+      "on": "COUNTDOWN t >= 75",
+      "off": "LAUNCHING",
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+     },
+     {
+      "name": "ignition_hold_down",
+      "groups": [
+       "plume",
+       "_thrust",
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
+      "off": "lift-off at t 30",
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -12,
+        9.56,
+        -7
+       ],
+       [
+        12,
+        9.56,
+        -7
+       ],
+       [
+        -12,
+        9.56,
+        18
+       ],
+       [
+        12,
+        9.56,
+        18
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 50..70",
+      "off": "stays up until ARRIVING t 100",
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 5 px)"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t > 30",
+      "off": "TRANSIT at t 140",
+      "source": "renderer (exists): thrust 1.0 * flicker"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 150,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..150",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -12,
+        9.56,
+        -7
+       ],
+       [
+        12,
+        9.56,
+        -7
+       ],
+       [
+        -12,
+        9.56,
+        18
+       ],
+       [
+        12,
+        9.56,
+        18
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 100..130",
+      "off": "-",
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+     },
+     {
+      "name": "landing_lights",
+      "groups": [
+       "landing_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)"
+     },
+     {
+      "name": "touchdown",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "translate",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "client sees ARRIVING/DESCENDING -> LANDED",
+      "off": "-",
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+     },
+     {
+      "name": "maneuver_hover",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == MANEUVER (7K)",
+      "off": "DESCENDING (0.45) -> LANDED",
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+     },
+     {
+      "name": "docked",
+      "groups": [
+       "umbilical",
+       "dock_lamp"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "60 deg out",
+      "loop": false,
+      "on": "LANDED and DOCKED",
+      "off": "COUNTDOWN or undock",
+      "source": "new synced DOCKED (dockedAt is server-only today)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "current model 5.75 blocks long and 3.38 wide on a 3 x 5 pad (nose overhangs 14 px): target envelope X +-24, Z -40..40, Y 0..46",
+    "no main-engine plume today (add plume_main_l/_r at (+-11, 22, 38) pointing +Z)"
+   ],
+   "direction": "Compact, friendly lander: big glazed nose cab, twin engines, real hinged legs with shock absorbers, framed aft door; fit the 3 x 5 pad.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenskylark"
+  },
+  {
+   "id": "starhaven:kestrel",
+   "name": "Kestrel exploration shuttle",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tandem two-seat explorer (pilot + one passenger) with longer range.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (kestrel(), 108 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/kestrel.png",
+     "assets/starhaven/textures/entity/kestrel_lights.png",
+     "assets/starhaven/textures/entity/kestrel_strobe.png",
+     "assets/starhaven/textures/entity/kestrel_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/kestrel/kestrel.bbmodel",
+     "incoming/kestrel/kestrel.png",
+     "incoming/kestrel/kestrel_lights.png",
+     "incoming/kestrel/kestrel_strobe.png",
+     "incoming/kestrel/kestrel_thrust.png",
+     "incoming/kestrel/preview_front.png",
+     "incoming/kestrel/preview_side.png",
+     "incoming/kestrel/preview_top.png",
+     "incoming/kestrel/preview_three_quarter.png",
+     "incoming/kestrel/preview_night.png",
+     "incoming/kestrel/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     4.0,
+     2.938,
+     6.938
+    ],
+    "pixels": [
+     64,
+     47,
+     111
+    ],
+    "footprint_note": "hitbox 3.5 x 3.0 blocks (w x h); landing pad 4 x 7 blocks; seats (delivery frame px, seat surface): pilot (0, 17, -22); passenger (0, 20, -1); eye (0, 33.32, -22); passenger (0, 36.32, -1); third-person camera 9.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(3.5 x 3.0); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 3.5 x 3.0 blocks; right-click to board (pilot first, then passengers), sneak-click = cargo",
+   "components": [
+    "hull",
+    "glass (9 panes)",
+    "gear: nose + 2 mains",
+    "plume: 4 lift + 2 main jets",
+    "canopy_port",
+    "countdown beacon",
+    "landing light (chin)",
+    "umbilical (port)"
+   ],
+   "io": [
+    "input: oxygen canister poured into the cabin, repair kit, fuel at a Docking Port/fuel pump",
+    "output: none (dismount beside the hull: port side first)"
+   ],
+   "transparent": [
+    "glass group (windshield, side windows): RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "nav lights on wing-tip pods",
+    "tip, tail-fin and antenna strobes",
+    "chin light",
+    "lit dash",
+    "bells/throats (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     512,
+     512
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [
+       "_strobe"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [
+       "_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)"
+     },
+     {
+      "name": "hatch_cycle",
+      "groups": [
+       "canopy_port"
+      ],
+      "pivot": [
+       -13,
+       43,
+       -14
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": 12,
+      "speed": "70 deg gull-wing, lower edge out and up",
+      "loop": false,
+      "on": "LANDED and a passenger boards or leaves",
+      "off": "after 30-tick hold; forced shut at COUNTDOWN",
+      "source": "passenger list (no new sync)"
+     },
+     {
+      "name": "countdown_beacon",
+      "groups": [
+       "countdown_beacon"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 100,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == COUNTDOWN (7K)",
+      "off": "leaving COUNTDOWN",
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+     },
+     {
+      "name": "igniter_glow",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 25,
+      "speed": "",
+      "loop": false,
+      "on": "COUNTDOWN t >= 75",
+      "off": "LAUNCHING",
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+     },
+     {
+      "name": "ignition_hold_down",
+      "groups": [
+       "plume",
+       "_thrust",
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
+      "off": "lift-off at t 30",
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_nose",
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        0,
+        11,
+        -46
+       ],
+       [
+        -15,
+        15.67,
+        14
+       ],
+       [
+        15,
+        15.67,
+        14
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 50..70",
+      "off": "stays up until ARRIVING t 100",
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 15 px)"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t > 30",
+      "off": "TRANSIT at t 140",
+      "source": "renderer (exists): thrust 1.0 * flicker"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 150,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..150",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_nose",
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        0,
+        11,
+        -46
+       ],
+       [
+        -15,
+        15.67,
+        14
+       ],
+       [
+        15,
+        15.67,
+        14
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 100..130",
+      "off": "-",
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+     },
+     {
+      "name": "landing_lights",
+      "groups": [
+       "landing_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)"
+     },
+     {
+      "name": "touchdown",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "translate",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "client sees ARRIVING/DESCENDING -> LANDED",
+      "off": "-",
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+     },
+     {
+      "name": "maneuver_hover",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == MANEUVER (7K)",
+      "off": "DESCENDING (0.45) -> LANDED",
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+     },
+     {
+      "name": "docked",
+      "groups": [
+       "umbilical",
+       "dock_lamp"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "60 deg out",
+      "loop": false,
+      "on": "LANDED and DOCKED",
+      "off": "COUNTDOWN or undock",
+      "source": "new synced DOCKED (dockedAt is server-only today)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "passenger must see past the pilot headrest: yaw +-14..30, pitch 0/5/10 all clear",
+    "closed canopy must reproduce the checked glass exactly"
+   ],
+   "direction": "Long, low explorer with swept delta wings and a glazed tandem canopy; the gull-wing port canopy is its signature motion.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenkestrel"
+  },
+  {
+   "id": "starhaven:condor",
+   "name": "Condor dropship",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Multiplayer troop carrier: a pilot and five passengers.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (condor(), 136 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/condor.png",
+     "assets/starhaven/textures/entity/condor_lights.png",
+     "assets/starhaven/textures/entity/condor_strobe.png",
+     "assets/starhaven/textures/entity/condor_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/condor/condor.bbmodel",
+     "incoming/condor/condor.png",
+     "incoming/condor/condor_lights.png",
+     "incoming/condor/condor_strobe.png",
+     "incoming/condor/condor_thrust.png",
+     "incoming/condor/preview_front.png",
+     "incoming/condor/preview_side.png",
+     "incoming/condor/preview_top.png",
+     "incoming/condor/preview_three_quarter.png",
+     "incoming/condor/preview_night.png",
+     "incoming/condor/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     6.375,
+     3.75,
+     8.688
+    ],
+    "pixels": [
+     102,
+     60,
+     139
+    ],
+    "footprint_note": "hitbox 6.0 x 3.8 blocks (w x h); landing pad 7 x 9 blocks; seats (delivery frame px, seat surface): pilot (0, 19, -44); P1 (10, 19, -20), P2 (-10, 19, -20), P3 (10, 19, 4), P4 (-10, 19, 4), P5 (0, 19, 28); eye all eyes Y 35.32; third-person camera 12.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(6.0 x 3.8); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 6.0 x 3.8 blocks; right-click to board (pilot first, then passengers), sneak-click = cargo",
+   "components": [
+    "hull (cockpit, bulkhead with doorway, passenger cabin with 5 seats)",
+    "glass (15 panes)",
+    "gear: 4 legs",
+    "plume: 2 fan jets",
+    "ramp + rams",
+    "fan rotors",
+    "countdown beacon",
+    "landing light",
+    "umbilical (port sponson)"
+   ],
+   "io": [
+    "input: oxygen canister poured into the cabin, repair kit, fuel at a Docking Port/fuel pump",
+    "output: none (dismount beside the hull: port side first)"
+   ],
+   "transparent": [
+    "glass group (windshield, side windows): RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "nav lights on the duct outer walls",
+    "tail-fin strobes",
+    "chin light",
+    "duct thrust rings (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     1024,
+     512
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [
+       "_strobe"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [
+       "_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)"
+     },
+     {
+      "name": "ramp",
+      "groups": [
+       "ramp",
+       "ram_l",
+       "ram_r"
+      ],
+      "pivot": [
+       0,
+       11,
+       46
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 40,
+      "speed": "113 deg; tip rests on Y 0 at Z ~72",
+      "loop": false,
+      "on": "LANDED from t 20",
+      "off": "raised over COUNTDOWN t 0..40",
+      "source": "STATE, STATE_TICKS"
+     },
+     {
+      "name": "countdown_beacon",
+      "groups": [
+       "countdown_beacon"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 100,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == COUNTDOWN (7K)",
+      "off": "leaving COUNTDOWN",
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)"
+     },
+     {
+      "name": "igniter_glow",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 25,
+      "speed": "",
+      "loop": false,
+      "on": "COUNTDOWN t >= 75",
+      "off": "LAUNCHING",
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)"
+     },
+     {
+      "name": "ignition_hold_down",
+      "groups": [
+       "plume",
+       "_thrust",
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
+      "off": "lift-off at t 30",
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -24,
+        9.69,
+        -50
+       ],
+       [
+        24,
+        9.69,
+        -50
+       ],
+       [
+        -24,
+        9.69,
+        26
+       ],
+       [
+        24,
+        9.69,
+        26
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 50..70",
+      "off": "stays up until ARRIVING t 100",
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 12 px)"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t > 30",
+      "off": "TRANSIT at t 140",
+      "source": "renderer (exists): thrust 1.0 * flicker"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 150,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..150",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -24,
+        9.69,
+        -50
+       ],
+       [
+        24,
+        9.69,
+        -50
+       ],
+       [
+        -24,
+        9.69,
+        26
+       ],
+       [
+        24,
+        9.69,
+        26
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 100..130",
+      "off": "-",
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new"
+     },
+     {
+      "name": "landing_lights",
+      "groups": [
+       "landing_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)"
+     },
+     {
+      "name": "touchdown",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "translate",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "client sees ARRIVING/DESCENDING -> LANDED",
+      "off": "-",
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)"
+     },
+     {
+      "name": "maneuver_hover",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == MANEUVER (7K)",
+      "off": "DESCENDING (0.45) -> LANDED",
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick"
+     },
+     {
+      "name": "docked",
+      "groups": [
+       "umbilical",
+       "dock_lamp"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "60 deg out",
+      "loop": false,
+      "on": "LANDED and DOCKED",
+      "off": "COUNTDOWN or undock",
+      "source": "new synced DOCKED (dockedAt is server-only today)"
+     },
+     {
+      "name": "fan_spin",
+      "groups": [
+       "fan_l",
+       "fan_r"
+      ],
+      "pivot": [
+       [
+        -41,
+        24,
+        7
+       ],
+       [
+        41,
+        24,
+        7
+       ]
+      ],
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "thrust value: 0.05 + 1.2 * thrust rad/tick (new)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "hitbox covers the cabin, the nose overhangs it",
+    "target envelope X +-56, Z -72..72, Y 0..62",
+    "aft dismount will be moved first once the ramp exists"
+   ],
+   "direction": "Stubby, wide, rugged troop carrier: chunky sponsons, big ducted fans with lit rings, a real loading ramp under the tail.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavencondor"
+  },
+  {
+   "id": "starhaven:wayfarer",
+   "name": "Wayfarer deep-space vessel",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Walk-in deep-space ship: the shell everyone sees outside (the interior is a separate cell).",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (wayfarer(), 123 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/wayfarer.png",
+     "assets/starhaven/textures/entity/wayfarer_lights.png",
+     "assets/starhaven/textures/entity/wayfarer_strobe.png",
+     "assets/starhaven/textures/entity/wayfarer_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/wayfarer/wayfarer.bbmodel",
+     "incoming/wayfarer/wayfarer.png",
+     "incoming/wayfarer/wayfarer_lights.png",
+     "incoming/wayfarer/wayfarer_strobe.png",
+     "incoming/wayfarer/wayfarer_thrust.png",
+     "incoming/wayfarer/preview_front.png",
+     "incoming/wayfarer/preview_side.png",
+     "incoming/wayfarer/preview_top.png",
+     "incoming/wayfarer/preview_three_quarter.png",
+     "incoming/wayfarer/preview_night.png",
+     "incoming/wayfarer/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     7.0,
+     5.0,
+     14.75
+    ],
+    "pixels": [
+     112,
+     80,
+     236
+    ],
+    "footprint_note": "hitbox 7.0 x 5.0 blocks (w x h); landing pad 7 x 15 blocks; seats (delivery frame px, seat surface): none on the shell (helm is in the interior cell); eye none (no first-person view through the shell); third-person camera 14.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(7.0 x 5.0); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 7.0 x 5.0 blocks; right-click to go aboard, sneak-click for status",
+   "components": [
+    "hull",
+    "gear: 4 mains + nose strut",
+    "plume: 4 lift + 3 main",
+    "airlock_door + lamp (port)",
+    "dorsal dock ring",
+    "radiators",
+    "floodlights"
+   ],
+   "io": [
+    "input: right-click while LANDED moves the player into the interior",
+    "output: leaving the interior puts the player 5.0 blocks to port, facing away"
+   ],
+   "transparent": [],
+   "emissive": [
+    "nav lights (-52..-50 / 50..52, 46..49, -82..-78)",
+    "mast and aft strobes",
+    "floodlights",
+    "window rows",
+    "engine bells (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     1024,
+     1024
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [
+       "_strobe"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [
+       "_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)"
+     },
+     {
+      "name": "airlock_door",
+      "groups": [
+       "airlock_door",
+       "airlock_lamp"
+      ],
+      "pivot": [
+       -51.5,
+       41,
+       1
+      ],
+      "axis": "z",
+      "type": "translate",
+      "duration_ticks": 12,
+      "speed": "slides 20 px aft",
+      "loop": false,
+      "on": "LANDED and a player within 6 blocks (client check)",
+      "off": "12 ticks after nobody is near; sealed (red lamp) in other states",
+      "source": "STATE + client proximity (no new sync)"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr",
+       "leg_nose"
+      ],
+      "pivot": [
+       [
+        -30,
+        18.52,
+        -56
+       ],
+       [
+        30,
+        18.52,
+        -56
+       ],
+       [
+        -30,
+        18.52,
+        56
+       ],
+       [
+        30,
+        18.52,
+        56
+       ],
+       [
+        0,
+        20.5,
+        -92
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 20..40",
+      "off": "stays up until ARRIVING t 100",
+      "source": "renderer (exists): deployed = 1 - ramp(t, 20, 40); hinged fold is new"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t 0..100",
+      "off": "TRANSIT",
+      "source": "renderer (exists): thrust ramp(t, 0, 8); rises 0.0012 t^2 blocks in code"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift",
+       "_thrust"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 140,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..140",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 134, 140)"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr",
+       "leg_nose"
+      ],
+      "pivot": [
+       [
+        -30,
+        18.52,
+        -56
+       ],
+       [
+        30,
+        18.52,
+        -56
+       ],
+       [
+        -30,
+        18.52,
+        56
+       ],
+       [
+        30,
+        18.52,
+        56
+       ],
+       [
+        0,
+        20.5,
+        -92
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 90..120",
+      "off": "-",
+      "source": "renderer (exists): deployed = ramp(t, 90, 120)"
+     },
+     {
+      "name": "floodlights",
+      "groups": [
+       "floodlight_*"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 40",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)"
+     },
+     {
+      "name": "radiators_deploy",
+      "groups": [
+       "radiator_l",
+       "radiator_r"
+      ],
+      "pivot": [
+       [
+        -20,
+        68,
+        79
+       ],
+       [
+        20,
+        68,
+        79
+       ]
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": 40,
+      "speed": "30 -> 60 deg cant",
+      "loop": false,
+      "on": "TRANSIT t 0..40",
+      "off": "ARRIVING t 0..40",
+      "source": "STATE (new, optional)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "VesselRecord states only: LANDED, LAUNCHING (100 ticks, no hold-down, thrust ramp(t,0,8), gear t 20..40), TRANSIT, ARRIVING (140 ticks, gear t 90..120); shuttle-only states (countdown, maneuver, docked) do not apply",
+    "no glass group: bridge windows are painted and lit",
+    "exit point 5.0 blocks to port of the centre"
+   ],
+   "direction": "Long rounded deep-space hull tapering to a panoramic bridge, three large engines, rows of lit windows: a home that travels.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenwayfarer"
+  },
+  {
+   "id": "starhaven:odyssey",
+   "name": "Odyssey expedition flagship (exterior shell)",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The 135-block exterior of the crew flagship, parked in orbit and travelling between worlds; never lands.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/odyssey/OdysseyGeometry.java (219 boxes, 972 baked faces)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/odyssey.png",
+     "assets/starhaven/textures/entity/odyssey_lights.png",
+     "assets/starhaven/textures/entity/odyssey_strobe.png",
+     "assets/starhaven/textures/entity/odyssey_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_odyssey_exterior.py",
+    "java": [
+     "com/starhaven/client/odyssey/OdysseyRenderer.java",
+     "com/starhaven/client/odyssey/OdysseyGeometry.java",
+     "com/starhaven/odyssey/OdysseyEntity.java",
+     "com/starhaven/odyssey/Odysseys.java",
+     "com/starhaven/odyssey/OdysseyLayout.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/odyssey/odyssey.bbmodel",
+     "incoming/odyssey/odyssey.png",
+     "incoming/odyssey/odyssey_lights.png",
+     "incoming/odyssey/odyssey_strobe.png",
+     "incoming/odyssey/odyssey_thrust.png",
+     "incoming/odyssey/preview_front.png",
+     "incoming/odyssey/preview_side.png",
+     "incoming/odyssey/preview_top.png",
+     "incoming/odyssey/preview_three_quarter.png",
+     "incoming/odyssey/preview_night.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     106,
+     35,
+     134.5
+    ],
+    "pixels": [
+     424,
+     140,
+     538
+    ],
+    "footprint_note": "units are 1/4 block (4 texels per block); model X +-53 (body +-31), Y -3..32, Z -60..74.5; gameplay constants HULL_WIDTH 30 / HULL_LENGTH 110 / HULL_HEIGHT 24"
+   },
+   "orientation": "entity_yaw",
+   "collision": "none (no collision, never pushed); click box EntityType.sized(24.0, 14.0)",
+   "selection": "click box 24 x 14 blocks while parked: right-click from a spacewalk to go aboard, sneak-click for status",
+   "components": [
+    "stepped bow with bridge and skylight",
+    "main body with frame rings",
+    "observation dome (glass tiers)",
+    "hangar_field (dorsal well) with hazard coaming",
+    "crew-gallery sponsons",
+    "dock_port_* x4 on the sponson faces",
+    "radiator_l/_r wings",
+    "drive_c, drive_l, drive_r nacelles",
+    "comms dish and masts",
+    "ventral sensor dome"
+   ],
+   "io": [
+    "input: boarding by clicking the hull while parked",
+    "output: interior airlocks put the player 17 blocks to the side, 6 up"
+   ],
+   "transparent": [
+    "bridge skylight, observation dome tiers, ventral sensor dome (drawn as lit glass faces)"
+   ],
+   "emissive": [
+    "window rows, hangar field, nav lights red port / green starboard, mast lights (_lights)",
+    "bow and aft strobes (_strobe)",
+    "drive bells and thrust discs (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 4,
+    "max_sheet": [
+     2048,
+     2048
+    ],
+    "current_sheet": [
+     2048,
+     1024
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "lights",
+      "groups": [
+       "_lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists): clamp(1.3 - skyDarken, 0.5, 1)"
+     },
+     {
+      "name": "strobe",
+      "groups": [
+       "_strobe"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 40,
+      "speed": "",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists): ticks 0-2 and 5-7 of every 40"
+     },
+     {
+      "name": "drive_glow",
+      "groups": [
+       "drive_c",
+       "drive_l",
+       "drive_r"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE != 0",
+      "off": "parked: 0.18",
+      "source": "renderer (exists): 0.92 + 0.05 sin(1.7t) + 0.03 sin(4.9t + 1)"
+     },
+     {
+      "name": "drive_spool",
+      "groups": [
+       "drive_c",
+       "drive_l",
+       "drive_r"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 40,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..40; ARRIVING t 100..140",
+      "off": "-",
+      "source": "STATE_TICKS (new): 0.18 <-> 1.0"
+     },
+     {
+      "name": "hangar_field_pulse",
+      "groups": [
+       "hangar_field"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 60,
+      "speed": "0.7 <-> 1.0 sine",
+      "loop": true,
+      "on": "parked",
+      "off": "dim 0.4 while travelling",
+      "source": "STATE (new)"
+     },
+     {
+      "name": "dock_port_lamps",
+      "groups": [
+       "dock_port_*"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 80,
+      "speed": "1 s on / 1 s off in sequence",
+      "loop": true,
+      "on": "parked",
+      "off": "travelling",
+      "source": "STATE (new)"
+     }
+    ]
+   },
+   "limitations": [
+    "not a ModelPart model: Blockbench generic model, axis-aligned cubes, per-face UV allowed, hidden faces unmapped; we convert to OdysseyGeometry faces; keep under ~4000 faces",
+    "renderer has no X mirror: the current generator red lights show on the starboard side in game; deliver red at -X per spec, we fix the import",
+    "exit point (17 blocks out, 6 up) lies inside the drawn hull; gameplay constants are about half the model size (integration fix on our side)",
+    "shell moves in code: departing 0.006 t^2 blocks forward over 100 ticks, arriving glides in from 24 blocks behind over 140 ticks"
+   ],
+   "direction": "Long, calm flagship: stepped bow with a lit bridge, glass observation dome, glowing hangar well, lit gallery windows, radiators, three big drives; navy-and-teal livery, ODYSSEY on both flanks (not mirrored).",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhavenodyssey"
+  },
+  {
+   "id": "starhaven:rover",
+   "name": "Pathfinder Rover",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Four-wheel surface buggy with a glazed cab, unpacked from a kit on any world.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (rover, 114 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/rover.png",
+     "assets/starhaven/textures/entity/rover_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/RoverEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/rover/rover.bbmodel",
+     "incoming/rover/rover.png",
+     "incoming/rover/rover_lights.png",
+     "incoming/rover/preview_front.png",
+     "incoming/rover/preview_side.png",
+     "incoming/rover/preview_top.png",
+     "incoming/rover/preview_three_quarter.png",
+     "incoming/rover/preview_night.png",
+     "incoming/rover/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     2.625,
+     2.375,
+     4.188
+    ],
+    "pixels": [
+     42,
+     38,
+     67
+    ],
+    "footprint_note": "hitbox 2.6 x 2.2 blocks; hull probes (nose, tail, half width, height) 37 / 30 / 21 / 38 px; seat surface (0, 10, -14) px, eye (0, 26.32, -14) px; third-person camera 6.5 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(2.6 x 2.2); hull kept out of walls by hullHits/keepHullOutOfWalls probes 37 / 30 / 21 / 38 px",
+   "selection": "entity hitbox 2.6 x 2.2; right-click to drive, sneak-click = cargo; exits port 2.2, starboard 2.2, ahead 3.0, behind 2.6 blocks",
+   "components": [
+    "body (cab, hood, bumper, rear deck, sample rack, tailgate)",
+    "glass",
+    "steer_fl/steer_fr -> wheel_fl/wheel_fr",
+    "wheel_rl, wheel_rr (radius 9 px)",
+    "mast -> mast_head, dish (Scanner Mast)",
+    "lights",
+    "new: susp_* wheel parents, cargo_rack, floodlight_bar, port door"
+   ],
+   "io": [
+    "input: oxygen canister / portable power cell by right-click, Vehicle Charging Pad via the port-side charge port",
+    "output: cargo (sneak-click from outside)"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "headlights (+-5..9, 11..14, -35..-34) and beams, only with LIGHTS and energy",
+    "tail lights, side markers, roof beacon",
+    "lit dash (_lights)",
+    "charge-port lamp (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "wheel_spin",
+      "groups": [
+       "wheel_fl",
+       "wheel_fr",
+       "wheel_rl",
+       "wheel_rr"
+      ],
+      "pivot": [
+       [
+        -17,
+        9,
+        -18
+       ],
+       [
+        17,
+        9,
+        -18
+       ],
+       [
+        -17,
+        9,
+        16
+       ],
+       [
+        17,
+        9,
+        16
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "moving",
+      "off": "stopped",
+      "source": "client wheelRoll += moved / 0.55 (exists)"
+     },
+     {
+      "name": "steer",
+      "groups": [
+       "steer_fl",
+       "steer_fr"
+      ],
+      "pivot": [
+       [
+        -17,
+        9,
+        -18
+       ],
+       [
+        17,
+        9,
+        -18
+       ]
+      ],
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "+-20 deg",
+      "loop": false,
+      "on": "driver steering",
+      "off": "centred",
+      "source": "clientSteer, driver client only (exists)"
+     },
+     {
+      "name": "suspension_wheel",
+      "groups": [
+       "susp_fl",
+       "susp_fr",
+       "susp_rl",
+       "susp_rr"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "+-2 px, eased 30 %/tick",
+      "loop": false,
+      "on": "uneven ground",
+      "off": "settles",
+      "source": "client ground sampling (new)"
+     },
+     {
+      "name": "headlights",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)"
+     },
+     {
+      "name": "roof_beacon",
+      "groups": [
+       "roof_beacon"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 20,
+      "speed": "4 ticks on per 20",
+      "loop": true,
+      "on": "moving with a driver",
+      "off": "parked",
+      "source": "client motion (new)"
+     },
+     {
+      "name": "charging",
+      "groups": [
+       "charge_port_lamp"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 20,
+      "speed": "",
+      "loop": true,
+      "on": "CHARGING > 0",
+      "off": "off",
+      "source": "synced (new visual)"
+     },
+     {
+      "name": "scanner_mast",
+      "groups": [
+       "mast",
+       "dish"
+      ],
+      "pivot": [
+       -5,
+       30.5,
+       0
+      ],
+      "axis": "y",
+      "type": "visibility",
+      "duration_ticks": 80,
+      "speed": "dish 1 rev / 80 ticks",
+      "loop": true,
+      "on": "UPGRADES bit 4 (SCANNER_MAST)",
+      "off": "hidden",
+      "source": "synced bitmask (mast always drawn today)"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "cargo_rack",
+       "floodlight_bar"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 1, 3",
+      "off": "hidden",
+      "source": "synced bitmask (new)"
+     },
+     {
+      "name": "door",
+      "groups": [
+       "door_port"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 8,
+      "speed": "70 deg outward",
+      "loop": false,
+      "on": "driver boards or leaves",
+      "off": "after 20-tick hold",
+      "source": "passenger list (new, optional)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "body suspension pitch +-25 / roll +-20 / bob is code (riderPitch/Roll/Lift)",
+    "other players do not see steering (clientSteer is driver-only)",
+    "scanner mast is drawn even without the upgrade today"
+   ],
+   "direction": "Sturdy, friendly expedition buggy: chunky treaded tyres, white cab with wrap-around windshield, open rear deck full of sample gear.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenrover"
+  },
+  {
+   "id": "starhaven:exosuit",
+   "name": "Strider Exosuit",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Two-legged walking mech with a glazed cockpit: walks, jumps, mines with a drill arm.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (exosuit, 106 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/exosuit.png",
+     "assets/starhaven/textures/entity/exosuit_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/ExosuitEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/exosuit/exosuit.bbmodel",
+     "incoming/exosuit/exosuit.png",
+     "incoming/exosuit/exosuit_lights.png",
+     "incoming/exosuit/preview_front.png",
+     "incoming/exosuit/preview_side.png",
+     "incoming/exosuit/preview_top.png",
+     "incoming/exosuit/preview_three_quarter.png",
+     "incoming/exosuit/preview_night.png",
+     "incoming/exosuit/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     2.062,
+     2.938,
+     2.688
+    ],
+    "pixels": [
+     33,
+     47,
+     43
+    ],
+    "footprint_note": "hitbox 1.6 x 3.0 blocks; hull probes (nose, tail, half width, height) 19 / 14 / 14 / 47 px; seat surface (0, 18, -1) px, eye (0, 34.32, -1) px; third-person camera 5.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(1.6 x 3.0); hull kept out of walls by hullHits/keepHullOutOfWalls probes 19 / 14 / 14 / 47 px",
+   "selection": "entity hitbox 1.6 x 3.0; right-click to climb in; exits port 1.7, starboard 1.7, ahead 1.9, behind 1.6 blocks",
+   "components": [
+    "torso (cockpit pod, backpack, tanks, radiators, sensor head)",
+    "glass",
+    "leg_l/leg_r -> knee -> foot",
+    "arm_l (port) -> forearm_l -> claw_top, claw_bottom",
+    "arm_r (starboard) -> forearm_r -> drill_bit",
+    "lights (shoulder lamps)",
+    "new: jets_l/_r, pods_l/_r, thermal plating"
+   ],
+   "io": [
+    "input: oxygen canister / power cell by right-click, charging pad",
+    "output: mined ore into storage (Drill Arm), cargo via sneak-click"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "shoulder lamps (+-10.5..13.5, 28..31, -13..-12) and beams",
+    "lit dash (_lights)",
+    "jump-jet flames (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "walk_hip",
+      "groups": [
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        -12.5,
+        23.785,
+        -1
+       ],
+       [
+        12.5,
+        23.785,
+        -1
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "stride every ~16.8 ticks at 0.17 b/tick",
+      "loop": true,
+      "on": "walking",
+      "off": "rest",
+      "source": "walkPhase/walkAmount (exists): +-25.8 deg * sin(phase) * amt; starboard leg phase + pi"
+     },
+     {
+      "name": "walk_knee",
+      "groups": [
+       "knee_l",
+       "knee_r"
+      ],
+      "pivot": [
+       0,
+       -12,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "rest (60 deg bend)",
+      "source": "exists: extra bend up to 28.6 deg * max(0, sin(phase + pi/2)) * amt"
+     },
+     {
+      "name": "walk_foot",
+      "groups": [
+       "foot_l",
+       "foot_r"
+      ],
+      "pivot": [
+       0,
+       -12,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "flat",
+      "source": "exists: -14.3 deg * sin(phase) * amt"
+     },
+     {
+      "name": "walk_arms",
+      "groups": [
+       "arm_l",
+       "arm_r"
+      ],
+      "pivot": [
+       [
+        -12.5,
+        28.5,
+        -8.5
+       ],
+       [
+        12.5,
+        28.5,
+        -8.5
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "rest (10 deg forward)",
+      "source": "exists: +-14.3 deg opposite to the same-side leg"
+     },
+     {
+      "name": "drill_spin",
+      "groups": [
+       "drill_bit"
+      ],
+      "pivot": [
+       0,
+       0,
+       -11
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "1.2 rad/tick",
+      "loop": true,
+      "on": "DRILL_ARM (bit 5) and the driver swinging",
+      "off": "idle 0.05 rad/tick",
+      "source": "UPGRADES + player swing (exists)"
+     },
+     {
+      "name": "drill_thrust",
+      "groups": [
+       "forearm_r"
+      ],
+      "pivot": [
+       0,
+       -9,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 6,
+      "speed": "15 deg down and back",
+      "loop": false,
+      "on": "driver swinging with the drill",
+      "off": "-",
+      "source": "player swing (new)"
+     },
+     {
+      "name": "claw_grip",
+      "groups": [
+       "claw_top",
+       "claw_bottom"
+      ],
+      "pivot": [
+       [
+        0,
+        1.5,
+        -11
+       ],
+       [
+        0,
+        -1.5,
+        -11
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 8,
+      "speed": "+-12 -> +-2 deg",
+      "loop": false,
+      "on": "driver swinging/using",
+      "off": "-",
+      "source": "player swing (new; static today)"
+     },
+     {
+      "name": "jump_jets",
+      "groups": [
+       "leg_l",
+       "leg_r",
+       "jets_l",
+       "jets_r"
+      ],
+      "pivot": null,
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "legs tuck feet-forward 17 deg; flames flicker",
+      "loop": true,
+      "on": "JUMP_JETS (bit 6) firing",
+      "off": "release over 6 ticks",
+      "source": "boosting() is server-only today: new synced flag"
+     },
+     {
+      "name": "shoulder_lamps",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "drill vs plain hand",
+       "jets_*",
+       "pods_*",
+       "thermal plating"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 5..8",
+      "off": "hidden",
+      "source": "synced bitmask (new; drill always drawn today)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "legs/arms must never enter the view cones in any pose",
+    "walk sway (roll 2.5 deg, lift 0.07 b) is code",
+    "jump-jet leg tuck exists in code but clients never see it (boostTicks server-only)"
+   ],
+   "direction": "Friendly, purposeful walker: white glazed pod on two backward-kneed legs, claw arm (port), drill arm (starboard), backpack with tanks.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenexosuit"
+  },
+  {
+   "id": "starhaven:selkie_submersible",
+   "name": "Selkie Submersible",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "One-person bubble-canopy submarine for Europa and other oceans.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (submarine, 94 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/submarine.png",
+     "assets/starhaven/textures/entity/submarine_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/SubmersibleEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/selkie_submersible/selkie_submersible.bbmodel",
+     "incoming/selkie_submersible/submarine.png",
+     "incoming/selkie_submersible/submarine_lights.png",
+     "incoming/selkie_submersible/preview_front.png",
+     "incoming/selkie_submersible/preview_side.png",
+     "incoming/selkie_submersible/preview_top.png",
+     "incoming/selkie_submersible/preview_three_quarter.png",
+     "incoming/selkie_submersible/preview_night.png",
+     "incoming/selkie_submersible/preview_cockpit_eye.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     2.438,
+     1.95,
+     4.5
+    ],
+    "pixels": [
+     39,
+     31.2,
+     72
+    ],
+    "footprint_note": "hitbox 2.4 x 1.9 blocks; hull probes (nose, tail, half width, height) 41 / 31 / 19.5 / 31.2 px; seat surface (0, 6, -20) px, eye (0, 22.32, -20) px; third-person camera 6.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(2.4 x 1.9); hull kept out of walls by hullHits/keepHullOutOfWalls probes 41 / 31 / 19.5 / 31.2 px",
+   "selection": "entity hitbox 2.4 x 1.9; right-click to board; exits port 2.1, starboard 2.1, ahead 3.3, behind 2.6 blocks (head-in-air spots preferred under water)",
+   "components": [
+    "body (collar, pressure hull, keel, tail fins, sonar dome, pylons, thruster ducts)",
+    "sample_arm (starboard chin)",
+    "glass bubble (21 boxes)",
+    "propeller_left/right",
+    "lights",
+    "new: cargo_pod, floodlights, pressure-hull bands"
+   ],
+   "io": [
+    "input: oxygen canister / power cell by right-click, charging pad (refills cabin air on an oxygen network)",
+    "output: cargo via sneak-click"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "headlights (+-5..9, 4..8, -38..-37) and beams",
+    "nav lamps on the pod noses (red port, green starboard)",
+    "stern light",
+    "sonar ping ring (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "propellers",
+      "groups": [
+       "propeller_left",
+       "propeller_right"
+      ],
+      "pivot": [
+       [
+        -15.5,
+        13,
+        16
+       ],
+       [
+        15.5,
+        13,
+        16
+       ]
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "piloted or moving",
+      "off": "coasts to 0",
+      "source": "client propeller += min(1.2, moved*6 + 0.15) (exists), counter-rotating"
+     },
+     {
+      "name": "headlights",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)"
+     },
+     {
+      "name": "sonar_ping",
+      "groups": [
+       "sonar_ring"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 60,
+      "speed": "10-tick pulse every 60",
+      "loop": true,
+      "on": "SUB_SONAR (bit 15) and piloted",
+      "off": "-",
+      "source": "UPGRADES + client timer (new)"
+     },
+     {
+      "name": "sample_arm_idle",
+      "groups": [
+       "sample_arm"
+      ],
+      "pivot": [
+       11.5,
+       5.5,
+       -33
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 80,
+      "speed": "+-4 deg",
+      "loop": true,
+      "on": "piloted",
+      "off": "rest",
+      "source": "client time (new, optional)"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "cargo_pod",
+       "floodlights",
+       "pressure_bands"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 12..14",
+      "off": "hidden",
+      "source": "synced bitmask (new)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "hull stays level in game (no body pitch when diving)",
+    "texture files keep the name submarine*.png"
+   ],
+   "direction": "Small, round, friendly deep-sea pod: huge glass bubble, white hull with orange accents, two ducted thrusters, a sample arm.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenselkie_submersible"
+  },
+  {
+   "id": "starhaven:jetpack",
+   "name": "Jetpack (worn on the player)",
+   "kind": "armor",
+   "category": "vehicles",
+   "priority": "medium",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Suit module that lifts the player while jump is held; today it has an inventory icon but nothing is drawn on the player.",
+   "current": {
+    "models": [],
+    "textures": [
+     "assets/starhaven/textures/item/jetpack.png (16x16 icon only)"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art (item icon only)",
+    "java": [
+     "com/starhaven/explore/Jetpack.java",
+     "com/starhaven/client/stage3/Stage3Client.java",
+     "com/starhaven/survival/Suits.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "incoming/jetpack/jetpack.bbmodel",
+     "incoming/jetpack/jetpack.png",
+     "incoming/jetpack/jetpack_emissive.png",
+     "incoming/jetpack/preview_back.png",
+     "incoming/jetpack/preview_side.png",
+     "incoming/jetpack/preview_thrust.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     0.625,
+     0.8125,
+     0.3125
+    ],
+    "pixels": [
+     10,
+     13,
+     5
+    ],
+    "footprint_note": "attached to the player body bone (body X -4..4, Y 12..24, Z -2..2; front -Z); pack X -5..5, Y 10..23, Z +3..+8 behind the 1 px chest armour layer"
+   },
+   "orientation": "none",
+   "collision": "none (render layer on the player)",
+   "selection": "none",
+   "components": [
+    "jetpack (pivot = body pivot (0, 24, 0))",
+    "nozzle_l, nozzle_r",
+    "flame_l, flame_r (emissive, length along -Y)",
+    "fuel gauge (3 segments)"
+   ],
+   "io": [
+    "input: Fuel Canister by sneak-right-click (+200 ticks, max 600)",
+    "output: upward thrust only (no free flight), max 0.28 b/tick"
+   ],
+   "transparent": [
+    "flames (additive emissive)"
+   ],
+   "emissive": [
+    "flames",
+    "nozzle glow",
+    "fuel gauge"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "visible",
+      "groups": [
+       "jetpack"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "chestplate carries the jetpack module (Suits.has(player, \"jetpack\"))",
+      "off": "hidden",
+      "source": "equipment, synced by vanilla"
+     },
+     {
+      "name": "thrust_flames",
+      "groups": [
+       "flame_l",
+       "flame_r"
+      ],
+      "pivot": [
+       [
+        -3,
+        10,
+        6
+       ],
+       [
+        3,
+        10,
+        6
+       ]
+      ],
+      "axis": "y",
+      "type": "scale",
+      "duration_ticks": 2,
+      "speed": "length 0.6..1.0 random each tick",
+      "loop": true,
+      "on": "jump held in the air with fuel (not riding, not in water)",
+      "off": "fade 4 ticks",
+      "source": "local client only today: new broadcast so other players see it"
+     },
+     {
+      "name": "nozzle_glow",
+      "groups": [
+       "nozzle_l",
+       "nozzle_r"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "thrusting",
+      "off": "cools over 40 ticks",
+      "source": "as thrust_flames"
+     },
+     {
+      "name": "fuel_gauge",
+      "groups": [
+       "gauge"
+      ],
+      "pivot": null,
+      "axis": null,
+      "type": "uv",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "always",
+      "off": "-",
+      "source": "starhaven:jetpack_fuel component: lit segments = ceil(3 * fuel / 600)"
+     }
+    ]
+   },
+   "limitations": [
+    "fitted to the spacesuit chestplate or any sealed chestplate; must not clip the chest armour layer (inflated 1 px) or extend past the shoulders",
+    "follows crouch/swim poses via the body bone",
+    "existing flame particle every 4 ticks and sound starhaven:exosuit.jets stay"
+   ],
+   "direction": "Compact twin-nozzle pack in the white/teal suit style, orange tank caps, 3-segment fuel gauge; short warm flames (fff1c8 -> f9b35f -> f08a24).",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhavenjetpack"
+  }
+ ]
+}

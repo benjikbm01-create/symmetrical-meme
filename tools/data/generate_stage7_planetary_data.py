@@ -7,6 +7,7 @@ handbook chapter (merged into tools/data/handbook_en.json and assets/starhaven/h
 Run: python3 tools/data/generate_stage7_planetary_data.py      (idempotent; only adds/updates Stage 7C keys and files)
 Textures and models: tools/art/generate_textures_stage7_planetary.py. World features: generate_stage7_geology.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

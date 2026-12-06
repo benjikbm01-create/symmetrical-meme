@@ -11,6 +11,7 @@ Density is per world and tier (spacing / separation in chunks): a small ruin eve
 64, sunken temples 28, orbital fragments 32, and the three great sites rarely (112; the citadel 80), one world each. A ruin keeps clear of
 its world's larger ruins (placement arithmetic, RuinStructure.nearLarger).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 
