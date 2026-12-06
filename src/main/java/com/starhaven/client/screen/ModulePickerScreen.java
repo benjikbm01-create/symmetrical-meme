@@ -65,7 +65,7 @@ public class ModulePickerScreen extends UiScreen {
             ItemStack held = minecraft.player.getMainHandItem();
             chosen = held.getItem() instanceof HabitatBuilderItem ? HabitatBuilderItem.selected(held) : ModuleType.ROOM;
         }
-        ListView<ModuleType> list = new ListView<>(() -> List.of(ModuleType.values()), 20, this::paintRow,
+        ListView<ModuleType> list = new ListView<>(() -> List.of(ModuleType.buildables()), 20, this::paintRow,
             t -> Component.translatable(K + "row_says", t.displayName(),
                 Component.translatable(locked(t) ? K + "locked" : affordable(t) ? K + "ready" : K + "missing")))
             .selection(() -> chosen, t -> {

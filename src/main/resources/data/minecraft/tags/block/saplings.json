@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:parasol_sprout",
+    "starhaven:cloudwood_sapling",
+    "starhaven:glowwood_sapling",
+    "starhaven:spiralpalm_sprout",
+    "starhaven:gloomwood_sapling",
+    "starhaven:lumicap_spore"
+  ]
+}

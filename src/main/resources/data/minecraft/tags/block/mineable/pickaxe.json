@@ -216,6 +216,24 @@
     "starhaven:wind_turbine_part",
     "starhaven:orbital_collector",
     "starhaven:sulfur_concrete",
-    "starhaven:plume_crystal_cluster"
+    "starhaven:plume_crystal_cluster",
+    "starhaven:galley",
+    "starhaven:crop_harvester",
+    "starhaven:excavator",
+    "starhaven:transfer_node",
+    "starhaven:sorting_hub",
+    "starhaven:storage_vault",
+    "starhaven:induction_furnace",
+    "starhaven:auto_fabricator",
+    "starhaven:hull_panel",
+    "starhaven:floor_panel",
+    "starhaven:ceiling_panel",
+    "starhaven:structural_frame",
+    "starhaven:pressure_window",
+    "starhaven:airlock_hatch",
+    "starhaven:atmosphere_controller",
+    "starhaven:storage_cabinet",
+    "starhaven:science_desk",
+    "starhaven:display_case"
   ]
 }

@@ -36,7 +36,11 @@ public final class Hints {
         "fusion_reactor", "transport_hub", "hub_mooring", "science_project",
         // Stage 6H: deep space
         "deep_space_survey", "arrive_derelict_field", "arrive_abandoned_station", "arrive_elysian_derelict", "arrive_ember_nebula",
-        "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone");
+        "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone",
+        // Stage 7F: wildlife, farming and cooking
+        "galley", "wildlife_temper", "alien_farming", "discovery_log",
+        // Stage 7H: hand-built rooms, room purposes, environmental events
+        "atmosphere_controller", "room_purposes", "solar_flare", "meteor_shower");
 
     private Hints() {}
 

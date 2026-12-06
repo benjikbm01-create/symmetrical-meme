@@ -334,6 +334,8 @@ public final class ModNetwork {
         t.putString("planet", v.planet().id());
         t.putString("state", v.state.name());
         t.putString("class", v.shipClass.id());   // the client's audio tells the Odyssey from other vessels
+        t.putInt("look", v.look);                 // Stage 7H: the Odyssey's lighting themes
+        t.putInt("cell", v.cell);
         t.putInt("fuel", v.fuel);
         t.putInt("capacity", v.stats().fuelCapacity());
         t.putInt("energy", v.energy);
@@ -384,6 +386,7 @@ public final class ModNetwork {
     public static void syncHabitats(ServerPlayer player) {
         List<ModuleData> list = new ArrayList<>();
         for (HabitatModule m : HabitatManager.get((ServerLevel) player.level()).modules()) {
+            if (m.room() != null) continue;   // Stage 7H: hand-built rooms have no prefab shape to preview against
             List<Integer> links = new ArrayList<>();
             for (int l : m.links()) links.add(l);
             list.add(new ModuleData(m.id, m.type.id(), m.rotation, m.min, links));

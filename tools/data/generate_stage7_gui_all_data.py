@@ -281,6 +281,7 @@ KEYS = {
     HU + 'element.compass': 'Compass',
     HU + 'element.transit': 'Journey panel',
     HU + 'element.storm': 'Storm banner',
+    HU + 'element.event': 'Event banner (flares, meteors)',
     HU + 'element.waypoint': 'Telescope target',
     HU + 'element.builder': 'Habitat builder',
     HU + 'element.scanner': 'Scanner',

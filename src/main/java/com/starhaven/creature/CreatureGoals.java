@@ -28,8 +28,8 @@ import java.util.List;
  * which goals an animal gets, and all neighbour queries are bounded boxes around the animal (a few blocks, a handful
  * of entities), run every few ticks, never a world-wide search.
  *
- * <p>Priorities (lower runs first): territory warning 0, hide / flee 1, back to habitat band 2, hunt 3, lights / feed
- * spots 4, school / herd / flock and perch 5, wander 6.
+ * <p>Priorities (lower runs first): fight (provoked, group defence, hostile hunting) and territory warning 0, hide /
+ * flee 1, back to habitat band 2, hunt 3, lights / feed spots 4, school / herd / flock and perch 5, wander 6.
  */
 public final class CreatureGoals {
 
@@ -38,6 +38,7 @@ public final class CreatureGoals {
     public static void addTo(Wildlife w, net.minecraft.world.entity.ai.goal.GoalSelector goals) {
         Species sp = w.species();
         if (sp.medium() == Species.Medium.LAND) goals.addGoal(0, new LeaveFluidGoal(w));
+        if (sp.fights()) goals.addGoal(0, new FightGoal(w));      // Stage 7F: before the territory warning
         if (sp.has(Trait.TERRITORIAL)) goals.addGoal(0, new TerritoryGoal(w));
         if (sp.has(Trait.HIDES)) goals.addGoal(1, new HideGoal(w));      // before flee: same priority, checked first
         goals.addGoal(1, new FleeGoal(w));
@@ -83,6 +84,55 @@ public final class CreatureGoals {
 
     static boolean watchablePlayer(Player p) {
         return p.isAlive() && !p.isSpectator() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(p);
+    }
+
+    /** Stage 7F: a player under the Hushed Step effect, whom wildlife does not notice unless they hurt it. */
+    public static boolean hushed(Entity e) {
+        return e instanceof LivingEntity l && com.starhaven.wildlife.WildEffects.HUSHED != null
+            && l.hasEffect(com.starhaven.wildlife.WildEffects.HUSHED);
+    }
+
+    /** A player wildlife reacts to on sight: watchable and not hushed. */
+    static boolean noticedPlayer(Player p) {
+        return watchablePlayer(p) && !hushed(p);
+    }
+
+    /** Whether anyone in this world may be fought (nothing fights on Peaceful). */
+    static boolean fightsAllowed(Mob mob) {
+        return mob.level().getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL;
+    }
+
+    /** A valid foe: alive, not a creative/spectator player, not another animal of the same species. */
+    static boolean validFoe(Mob mob, @Nullable LivingEntity e) {
+        if (e == null || !e.isAlive() || e == mob) return false;
+        if (e instanceof Player p) return watchablePlayer(p);
+        return !(e instanceof Wildlife o && o.species() == ((Wildlife) mob).species());
+    }
+
+    /**
+     * Stage 7F: called when an animal is hurt. A neutral or territorial animal that was hurt by someone takes them as its
+     * foe, and so do up to eight of its kind within 12 blocks (group defence: a herd turns on whoever attacked one of
+     * them). Passive animals only flee (see {@link FleeGoal}); hostile ones are already fighting.
+     */
+    public static void provoked(Wildlife w, net.minecraft.world.damagesource.DamageSource source) {
+        Mob mob = w.self();
+        if (mob.level().isClientSide || !(source.getEntity() instanceof LivingEntity attacker)) return;
+        Species sp = w.species();
+        if (!sp.fights() || !validFoe(mob, attacker)) return;
+        w.setFoe(attacker);
+        if (sp.temperament() == Species.Temperament.HOSTILE) return;
+        List<Mob> mates = mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(12),
+            m -> m != mob && m instanceof Wildlife o && o.species() == sp && m.isAlive());
+        int n = 0;
+        for (Mob m : mates) {
+            if (++n > 8) break;
+            if (((Wildlife) m).foe() == null) ((Wildlife) m).setFoe(attacker);
+        }
+    }
+
+    /** Healthy enough to keep fighting (neutral and territorial animals break off below 30 % health and flee). */
+    static boolean healthy(Mob mob, Species sp) {
+        return sp.temperament() == Species.Temperament.HOSTILE || mob.getHealth() > mob.getMaxHealth() * 0.3f;
     }
 
     /** Moves away from a point: a spot {@code dist} blocks directly away, or failing that any spot in the far half. */
@@ -158,13 +208,17 @@ public final class CreatureGoals {
         @Nullable
         private Entity findThreat() {
             LivingEntity attacker = mob.getLastHurtByMob();
-            if (attacker != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < 80) return attacker;
+            if (attacker != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < 80) {
+                // Stage 7F: an animal that fights back stands its ground while it is healthy (the fight goal has it)
+                if (sp.fights() && fightsAllowed(mob) && healthy(mob, sp) && validFoe(mob, attacker)) return null;
+                return attacker;
+            }
             if (sp.has(Trait.SKITTISH)) {
                 double r = sp.width() < 0.8 ? 5 : 7;
                 if (w.restState() == 2) return null;          // buried: it stays put
                 if (sp.has(Trait.BURROWER) && (!mob.onGround() || sp.ground() == null
                     || sp.ground().test(mob.level().getBlockState(mob.blockPosition().below())))) return null;   // it digs in instead
-                Player p = nearest(mob, Player.class, r, CreatureGoals::watchablePlayer);
+                Player p = nearest(mob, Player.class, r, CreatureGoals::noticedPlayer);
                 if (p != null && p.getVehicle() == null) return p;
                 VehicleEntity v = nearest(mob, VehicleEntity.class, r + 2, e -> e.getDeltaMovement().lengthSqr() > 0.002);
                 if (v != null) return v;
@@ -263,7 +317,8 @@ public final class CreatureGoals {
             if (--check > 0) return false;
             check = 10;
             if (mob.blockPosition().distSqr(w.home()) > 14 * 14) return false;
-            intruder = nearest(mob, Player.class, WATCH, CreatureGoals::watchablePlayer);
+            if (w.foe() != null) return false;                    // provoked: the fight goal has it (Stage 7F)
+            intruder = nearest(mob, Player.class, WATCH, CreatureGoals::noticedPlayer);
             // Stage 6G: a light-shy territorial animal (the Gloomstalker) does not challenge someone carrying a light
             if (intruder != null && sp.has(Trait.LIGHT_REPELLED) && isLight(intruder)) intruder = null;
             return intruder != null;
@@ -281,8 +336,8 @@ public final class CreatureGoals {
 
         @Override
         public boolean canContinueToUse() {
-            return intruder != null && intruder.isAlive() && watchablePlayer(intruder) && mob.distanceTo(intruder) < 10
-                && mob.blockPosition().distSqr(w.home()) < 18 * 18;
+            return intruder != null && intruder.isAlive() && noticedPlayer(intruder) && mob.distanceTo(intruder) < 10
+                && mob.blockPosition().distSqr(w.home()) < 18 * 18 && w.foe() == null;
         }
 
         @Override
@@ -298,7 +353,7 @@ public final class CreatureGoals {
                 w.steer(intruder.position().add(0, intruder.getBbHeight() * 0.5, 0), 2.6);
                 if (mob.getBoundingBox().inflate(0.5).intersects(intruder.getBoundingBox())) {
                     if (intruder.getVehicle() == null) {
-                        mob.doHurtTarget(intruder);
+                        if (mob.doHurtTarget(intruder) && sp.burnSeconds() > 0) intruder.igniteForSeconds(sp.burnSeconds());
                         CreatureSounds.play(mob, sp.bite());
                     }
                     end(COOLDOWN);
@@ -331,6 +386,123 @@ public final class CreatureGoals {
             if (intruder != null) cooldown = Math.max(cooldown, 40);
             intruder = null;
             strike = 0;
+        }
+    }
+
+    /**
+     * Stage 7F — fighting, the same goal for every medium (it steers with {@link Wildlife#steer}, so swimmers, walkers
+     * and fliers all use it):
+     * <ul>
+     *   <li>a provoked neutral or territorial animal (and its alerted group, see {@link #provoked}) goes for its foe and
+     *       strikes with its attack when in reach, every 1.25 s, at most three hits; it gives up when the foe is 20 blocks
+     *       away, leaves its home range, after 12 s, or when it is badly hurt (then it flees);</li>
+     *   <li>a hostile animal also picks a person it can see within its aggro range (3 blocks for someone Hushed),
+     *       on foot, never someone carrying a light if it is light-shy, and chases at most 15 s and never beyond its
+     *       leash (home range + 10).</li>
+     * </ul>
+     * Nothing fights on Peaceful. Queries: one bounded box every 5 ticks.
+     */
+    static final class FightGoal extends Base {
+        @Nullable private LivingEntity target;
+        private int time, cooldown, check, hits, strikeIn;
+
+        FightGoal(Wildlife w) {
+            super(w);
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean hostile() {
+            return sp.temperament() == Species.Temperament.HOSTILE;
+        }
+
+        private int leash() {
+            return Math.max(sp.roam(), 16) + 10;
+        }
+
+        private boolean nearHome(int slack) {
+            return mob.blockPosition().distSqr(w.home()) < (double) (leash() + slack) * (leash() + slack);
+        }
+
+        @Override
+        public boolean canUse() {
+            if (cooldown > 0) {
+                cooldown--;
+                return false;
+            }
+            if (--check > 0) return false;
+            check = 5;
+            if (!fightsAllowed(mob)) {
+                w.setFoe(null);
+                return false;
+            }
+            target = pick();
+            return target != null;
+        }
+
+        @Nullable
+        private LivingEntity pick() {
+            LivingEntity foe = w.foe();
+            if (foe != null) {
+                if (validFoe(mob, foe) && mob.distanceToSqr(foe) < 24 * 24 && healthy(mob, sp)) return foe;
+                w.setFoe(null);
+            }
+            if (!hostile() || !nearHome(0) || w.restState() == 2) return null;
+            Player p = nearest(mob, Player.class, sp.aggroRange(), pl -> watchablePlayer(pl) && pl.getVehicle() == null
+                && (!hushed(pl) || pl.distanceToSqr(mob) < 9)
+                && !(sp.has(Trait.LIGHT_REPELLED) && isLight(pl)) && mob.hasLineOfSight(pl));
+            return p;
+        }
+
+        @Override
+        public void start() {
+            time = hostile() ? 300 : 240;
+            hits = 0;
+            strikeIn = 10;
+            w.setRestState(0);
+            w.setDisplay(100);
+            CreatureSounds.play(mob, sp.signal());
+            if (hostile() && target instanceof ServerPlayer p) {
+                p.displayClientMessage(Component.translatable("message.starhaven.creature.hostile_" + sp.id())
+                    .withStyle(ChatFormatting.RED), true);
+            }
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (target == null || !validFoe(mob, target) || time <= 0 || !fightsAllowed(mob)) return false;
+            if (mob.distanceToSqr(target) > 20 * 20 || !nearHome(6) || !healthy(mob, sp)) return false;
+            if (hostile() && target.getVehicle() != null) return false;
+            if (hostile() && sp.has(Trait.LIGHT_REPELLED) && isLight(target)) return false;
+            return hits < (hostile() ? 6 : 3);
+        }
+
+        @Override
+        public void tick() {
+            time--;
+            if (strikeIn > 0) strikeIn--;
+            mob.getLookControl().setLookAt(target, 30, 30);
+            if (mob.tickCount % 4 == 0 || w.arrived()) {
+                double up = sp.medium() == Species.Medium.LAND ? 0 : target.getBbHeight() * 0.5;
+                w.steer(target.position().add(0, up, 0), hostile() ? 1.9 : 1.7);
+            }
+            double reach = 0.5 + sp.width() * 0.2;
+            if (strikeIn == 0 && mob.getBoundingBox().inflate(reach).intersects(target.getBoundingBox())) {
+                if (mob.doHurtTarget(target)) {
+                    hits++;
+                    if (sp.burnSeconds() > 0) target.igniteForSeconds(sp.burnSeconds());
+                    CreatureSounds.play(mob, sp.bite());
+                }
+                strikeIn = 25;
+            }
+        }
+
+        @Override
+        public void stop() {
+            if (target != null && target == w.foe()) w.setFoe(null);
+            target = null;
+            w.setDisplay(0);
+            w.stopSteering();
+            cooldown = hostile() ? 100 : 40;
         }
     }
 
@@ -724,7 +896,7 @@ public final class CreatureGoals {
         @Nullable
         private Entity threat() {
             double r = sp.width() < 0.8 ? 4.5 : 6;
-            Player p = nearest(mob, Player.class, r, CreatureGoals::watchablePlayer);
+            Player p = nearest(mob, Player.class, r, CreatureGoals::noticedPlayer);
             if (p != null) return p;
             return nearest(mob, VehicleEntity.class, r + 2, e -> e.getDeltaMovement().lengthSqr() > 0.002);
         }

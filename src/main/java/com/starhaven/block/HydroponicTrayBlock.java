@@ -48,6 +48,11 @@ public class HydroponicTrayBlock extends FarmBlock {
         BlockState crop = level.getBlockState(pos.above());
         if (crop.getBlock() instanceof net.minecraft.world.level.block.CropBlock) {
             crop.randomTick(level, pos.above(), random);
+            // Stage 7H: a greenhouse room (four trays or more under one roof) gives one more chance
+            if (com.starhaven.construction.StationServices.greenhouse(level, pos)
+                && level.getBlockState(pos.above()).getBlock() instanceof net.minecraft.world.level.block.CropBlock) {
+                level.getBlockState(pos.above()).randomTick(level, pos.above(), random);
+            }
             if (state.getValue(WATER) > 0) {
                 level.getBlockState(pos.above()).randomTick(level, pos.above(), random);
                 if (random.nextInt(4) == 0) level.setBlock(pos, state.setValue(WATER, state.getValue(WATER) - 1), 2);

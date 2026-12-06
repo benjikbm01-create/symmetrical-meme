@@ -248,7 +248,7 @@ public final class ElysianFeatures {
      * Plume tree: a slim pale cloudwood trunk (6-11 tall, the top leaning a little) under a tiered plume of coral-pink
      * foliage with drooping tips.
      */
-    static void plumeTree(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
+    public static void plumeTree(WorldGenLevel level, BlockPos base, RandomSource r, double scale) {
         int h = (int) Math.round((6 + r.nextInt(6)) * scale);
         Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(r);
         BlockPos p = base;
@@ -355,7 +355,7 @@ public final class ElysianFeatures {
      * Giant glowwood: a 2x2 trunk 20-30 tall with flaring buttress roots, three or four limbs reaching out from its
      * upper third, each carrying a broad flat canopy pad of luminous leaves, and a crown pad on top.
      */
-    static void giantGlowwood(WorldGenLevel level, BlockPos base, RandomSource r) {
+    public static void giantGlowwood(WorldGenLevel level, BlockPos base, RandomSource r) {
         int h = 20 + r.nextInt(11);
         BlockState trunk = log(ElysianBlocks.GLOWWOOD, Direction.Axis.Y);
         for (int y = -1; y < h; y++) {
@@ -409,7 +409,7 @@ public final class ElysianFeatures {
     }
 
     /** Duskbloom: a smaller glowwood (5-8 tall) under a round crown of magenta blossoms. */
-    static void duskbloom(WorldGenLevel level, BlockPos base, RandomSource r) {
+    public static void duskbloom(WorldGenLevel level, BlockPos base, RandomSource r) {
         int h = 5 + r.nextInt(4);
         for (int y = 0; y < h; y++) {
             if (!replaceable(level, base.above(y))) return;
@@ -503,7 +503,7 @@ public final class ElysianFeatures {
      * Spiral palm: a ringed trunk 6-10 tall that curves away from the island's centre, crowned by fronds radiating in
      * six directions (each three or four long, drooping at the tip) around a seed cluster.
      */
-    static void spiralPalm(WorldGenLevel level, BlockPos base, RandomSource r) {
+    public static void spiralPalm(WorldGenLevel level, BlockPos base, RandomSource r) {
         int h = 6 + r.nextInt(5);
         Direction lean = Direction.Plane.HORIZONTAL.getRandomDirection(r);
         BlockPos p = base;

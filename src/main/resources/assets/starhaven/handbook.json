@@ -107,6 +107,12 @@
     "equipment_abyssal",
     "equipment_cryo",
     "equipment_verdant",
-    "equipment_sealing"
+    "equipment_sealing",
+    "automation",
+    "stage7_wildlife",
+    "hand_built_rooms",
+    "station_purposes",
+    "environmental_events",
+    "odyssey_look"
   ]
 }

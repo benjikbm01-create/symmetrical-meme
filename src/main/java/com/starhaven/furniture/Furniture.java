@@ -47,6 +47,7 @@ public final class Furniture {
         player.displayClientMessage(Component.translatable("message.starhaven.bunk_set").withStyle(ChatFormatting.AQUA), true);
         player.level().playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8f, 0.9f);
         if (player.getHealth() < player.getMaxHealth()) player.heal(2);
+        com.starhaven.construction.StationServices.rested(player, pos);   // Stage 7H: living quarters
     }
 
     /** Status display: the habitat (or vessel) and its power grid at a glance. */

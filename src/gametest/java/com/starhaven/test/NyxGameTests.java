@@ -327,10 +327,14 @@ public final class NyxGameTests implements FabricGameTest {
         }
         long noctis = NyxSpecies.ALL.stream().filter(s -> s.planet().equals("noctis")).count();
         check(noctis == 4, "four Noctis species");
-        check(NyxSpecies.GLOOMSTALKER.has(Species.Trait.TERRITORIAL) && NyxSpecies.GLOOMSTALKER.has(Species.Trait.LIGHT_REPELLED)
+        // Stage 7F: the Gloomstalker hunts in the dark (hostile) and is kept off by light; Duskhorns and Rimebacks fight back
+        check(NyxSpecies.GLOOMSTALKER.temperament() == Species.Temperament.HOSTILE && NyxSpecies.GLOOMSTALKER.has(Species.Trait.LIGHT_REPELLED)
             && NyxSpecies.GLOOMSTALKER.attack() > 0 && NyxSpecies.GLOOMSTALKER.signal().id().contains("gloomstalker"),
-            "the Gloomstalker warns before it nips and is kept off by light");
-        check(NyxSpecies.ALL.stream().filter(s -> s.attack() > 0).count() == 1, "every other species is harmless");
+            "the Gloomstalker hunts in the dark and is kept off by light");
+        check(NyxSpecies.ALL.stream().filter(s -> s.temperament() == Species.Temperament.PASSIVE).allMatch(s -> !s.fights()),
+            "passive species never fight");
+        check(NyxSpecies.DUSKHORN.temperament() == Species.Temperament.NEUTRAL && NyxSpecies.RIMEBACK.temperament() == Species.Temperament.NEUTRAL,
+            "the herds defend themselves");
         check(NyxSpecies.NOCTURNE.has(Species.Trait.RARE) && NyxSpecies.NOCTURNE.densityCap() == 1, "the Nocturne is rare");
         check(NyxSpecies.DUSKHORN.has(Species.Trait.NOCTURNAL) && NyxSpecies.DUSKHORN.has(Species.Trait.LIGHT_REPELLED), "nocturnal, light-shy");
         ServerLevel l = h.getLevel();

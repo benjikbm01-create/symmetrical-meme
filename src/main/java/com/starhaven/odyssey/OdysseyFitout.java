@@ -25,6 +25,9 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class OdysseyFitout {
 
+    /** Stage 7F: the galley counter's cooker (port forward, deck 1; the interior design put a smoker here). */
+    public static final OdysseyLayout.Anchor GALLEY = new OdysseyLayout.Anchor(50, 8, 92, Direction.SOUTH);
+
     private OdysseyFitout() {}
 
     public static void install() {
@@ -45,6 +48,9 @@ public final class OdysseyFitout {
         for (OdysseyLayout.Anchor a : OdysseyLayout.POWER_TAPS) place(level, origin, a, OdysseyBlocks.POWER_TAP);
         for (OdysseyLayout.Anchor a : OdysseyLayout.OXYGEN_TAPS) place(level, origin, a, OdysseyBlocks.OXYGEN_TAP);
         for (OdysseyLayout.Berth b : OdysseyLayout.BERTHS) place(level, origin, b.plaque(), OdysseyBlocks.BERTH_PLAQUE);
+        // Stage 7F: the galley kitchen's cooker is a working Galley (it replaces the decorative smoker of the interior
+        // design). Only new builds run the fit-out; an existing Odyssey keeps its smoker, and a crafted Galley can go there.
+        place(level, origin, GALLEY, com.starhaven.wildlife.WildBlocks.GALLEY);
         for (OdysseyLayout.Bay b : OdysseyLayout.BAYS) {
             BlockPos port = place(level, origin, b.port(), ModBlocks.DOCKING_PORT);
             if (v == null) continue;

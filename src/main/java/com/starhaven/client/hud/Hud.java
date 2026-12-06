@@ -156,6 +156,7 @@ public final class Hud {
             case COMPASS -> COMPASS;
             case TRANSIT -> TRANSIT;
             case STORM -> STORM;
+            case EVENT -> EVENT;
             case WAYPOINT -> WAYPOINT;
             case BUILDER -> BUILDER;
             case SCANNER -> SCANNER;
@@ -654,6 +655,28 @@ public final class Hud {
             HudDraw.plate(g, 0, 0, w, h, accent);
             HudDraw.icon(g, "storm", 5, 3, accent);
             HudDraw.line(g, c.font(), text, 16, 2, w - 19, phase == 3 ? HudDraw.text() : phase == 1 ? HudDraw.warn() : HudDraw.bad());
+        }
+    };
+
+    // ------------------------------------------------------------------ environmental event (Stage 7H)
+
+    private static final Part EVENT = new Part() {
+        @Override
+        public Size size(Ctx c, boolean preview) {
+            if (!preview && com.starhaven.client.habitat.HabitatClient.bannerPhase() == 0) return null;
+            Component text = com.starhaven.client.habitat.HabitatClient.bannerText(preview);
+            return new Size(Math.min(c.width() - 20, c.font().width(text) + 22), 14);
+        }
+
+        @Override
+        public void draw(GuiGraphics g, Ctx c, int w, int h, boolean preview) {
+            int phase = com.starhaven.client.habitat.HabitatClient.bannerPhase();
+            if (phase == 0) phase = 1;   // the editor's sample is a warning
+            Component text = com.starhaven.client.habitat.HabitatClient.bannerText(preview);
+            int accent = phase == 1 ? com.starhaven.client.ui.UiColors.warn() : com.starhaven.client.ui.UiColors.bad();
+            HudDraw.plate(g, 0, 0, w, h, accent);
+            HudDraw.icon(g, phase == 1 ? "warning" : "sun", 5, 3, accent);
+            HudDraw.line(g, c.font(), text, 16, 2, w - 19, phase == 1 ? HudDraw.warn() : HudDraw.bad());
         }
     };
 

@@ -1,0 +1,22 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:atmosphere_controller"
+    },
+    "title": {
+      "translate": "advancements.starhaven.hand_built_room.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.hand_built_room.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:ls_sealed"
+}

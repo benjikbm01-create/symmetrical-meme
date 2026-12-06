@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "bottom": "starhaven:block/ceiling_panel_off",
+  "top": "starhaven:block/ceiling_panel_off",
+  "side": "starhaven:block/hull_panel"
+ }
+}

@@ -95,7 +95,8 @@ public final class GuiShots implements ClientModInitializer {
     private static final String TAG = "[guishot]";
 
     private static volatile BlockPos BASE = BlockPos.ZERO, GEN = BlockPos.ZERO, FAB = BlockPos.ZERO, DOCK = BlockPos.ZERO,
-        CONSOLE = BlockPos.ZERO, FUSION = BlockPos.ZERO, HUB = BlockPos.ZERO, PROJECT = BlockPos.ZERO;
+        CONSOLE = BlockPos.ZERO, FUSION = BlockPos.ZERO, HUB = BlockPos.ZERO, PROJECT = BlockPos.ZERO,
+        ROOM_CONTROLLER = BlockPos.ZERO, SCIENCE_DESK = BlockPos.ZERO;
     private static volatile int KESTREL = -1, ROVER = -1, WAYFARER = -1, ODYSSEY = -1;
     /** One block per menu type that opens a container screen (filled on the server). */
     private static final Map<String, BlockPos> MENU_BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
@@ -356,6 +357,11 @@ public final class GuiShots implements ClientModInitializer {
             moon.setBlockAndUpdate(FUSION, com.starhaven.infra.InfraBlocks.FUSION_REACTOR.defaultBlockState());
             moon.setBlockAndUpdate(HUB, com.starhaven.infra.InfraBlocks.HUB_CONSOLE.defaultBlockState());
             moon.setBlockAndUpdate(PROJECT, com.starhaven.infra.InfraBlocks.PROJECT_CONSOLE.defaultBlockState());
+            // Stage 7H: an Atmosphere Controller (no room around it: the "open" state) and a Science Desk
+            ROOM_CONTROLLER = new BlockPos(x + 14, y, z + 2);
+            SCIENCE_DESK = new BlockPos(x + 16, y, z + 2);
+            moon.setBlockAndUpdate(ROOM_CONTROLLER, com.starhaven.construction.ConstructionBlocks.ATMOSPHERE_CONTROLLER.defaultBlockState());
+            moon.setBlockAndUpdate(SCIENCE_DESK, com.starhaven.construction.ConstructionBlocks.SCIENCE_DESK.defaultBlockState());
             // every other block that opens a menu, one per menu type
             int slot = 0;
             for (Block b : BuiltInRegistries.BLOCK) {
@@ -488,6 +494,9 @@ public final class GuiShots implements ClientModInitializer {
 
     /** The cases to run: all, or those whose names start with one of {@code -PguiCases=a,b} (a re-check of a few screens). */
     private List<Case> cases() {
+        if (System.getProperty("starhaven.guishot.only", "all").equals("wildlife")) {
+            return allCases().stream().filter(c -> c.name().equals("menu_galley") || c.name().startsWith("discovery_log")).toList();
+        }
         String only = System.getProperty("starhaven.guishot.cases", "").trim();
         if (only.isEmpty()) return allCases();
         List<String> prefixes = List.of(only.split(","));
@@ -547,6 +556,14 @@ public final class GuiShots implements ClientModInitializer {
             out.add(new Case("pda_" + tab, false, () -> mc().setScreen(PdaScreen.tab(tab)), s -> s instanceof PdaScreen));
         }
         out.add(new Case("pda_handbook_search", false, () -> mc().setScreen(PdaScreen.handbook("oxygen")), s -> s instanceof PdaScreen));
+        out.add(new Case("habitat_controller", false, () -> onServer(p -> {
+            near(p, ROOM_CONTROLLER);
+            com.starhaven.construction.HabitatPanels.open(p, ROOM_CONTROLLER);
+        }), s -> s instanceof com.starhaven.client.habitat.HabitatScreen));
+        out.add(new Case("habitat_desk", false, () -> onServer(p -> {
+            near(p, SCIENCE_DESK);
+            com.starhaven.construction.HabitatPanels.openDesk(p, SCIENCE_DESK, p.serverLevel().getBlockState(SCIENCE_DESK));
+        }), s -> s instanceof com.starhaven.client.habitat.HabitatScreen));
         out.add(new Case("module_picker", false, () -> mc().setScreen(new com.starhaven.client.screen.ModulePickerScreen()),
             s -> s instanceof com.starhaven.client.screen.ModulePickerScreen));
         for (SettingsScreen.Tab t : SettingsScreen.Tab.values()) {
@@ -600,6 +617,22 @@ public final class GuiShots implements ClientModInitializer {
             onServer(p -> board(p, ODYSSEY, true));
             mc().execute(() -> mc().setScreen(null));
         }, s -> s instanceof com.starhaven.client.odyssey.DeckMapScreen));
+        // Stage 7F: the Discovery Log, every category, plain and completionist (the Galley is "menu_galley" above)
+        for (com.starhaven.wildlife.DiscoveryLog.Category cat : com.starhaven.wildlife.DiscoveryLog.Category.values()) {
+            for (boolean all : new boolean[]{false, true}) {
+                out.add(new Case("discovery_log_" + cat.name().toLowerCase() + (all ? "_all" : ""), false, () -> {
+                    onServer(p -> {
+                        for (String id : List.of("creature_mossback", "creature_scorchback", "seen_thornmaw", "seen_gloomstalker",
+                            "found_sunpod_seeds", "found_skyblossom", "found_gloomwood_sapling", "landform_mars_hoodoos", "lunar_regolith")) {
+                            com.starhaven.discovery.Discoveries.unlock(p, id);
+                        }
+                    });
+                    var screen = new com.starhaven.client.wildlife.DiscoveryLogScreen(null);
+                    mc().setScreen(screen);
+                    screen.show(cat, all, "mossback");
+                }, s -> s instanceof com.starhaven.client.wildlife.DiscoveryLogScreen));
+            }
+        }
         return out;
     }
 
@@ -866,6 +899,7 @@ public final class GuiShots implements ClientModInitializer {
         String only = System.getProperty("starhaven.guishot.only", "all");
         if (only.equals("all") || only.equals("shots")) reviewShots();
         if (only.equals("shots")) then(5, () -> true, () -> mc().stop());
+        // Stage 7F: -PguiOnly=wildlife checks only the Galley and the Discovery Log (see cases())
         else audit(only.equals("pilot"), only.equals("modes"));
     }
 }

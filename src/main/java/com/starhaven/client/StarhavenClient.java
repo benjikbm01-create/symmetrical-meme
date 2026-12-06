@@ -136,6 +136,9 @@ public final class StarhavenClient implements ClientModInitializer {
         com.starhaven.client.nyx.NyxClient.init();          // Stage 6G: the Nyx system
         com.starhaven.client.deepspace.DeepSpaceClient.init();   // Stage 6H: deep space
         com.starhaven.client.planetary.PlanetaryClient.init();   // Stage 7C: planetary purposes
+        com.starhaven.client.wildlife.WildlifeClient.init();     // Stage 7F: galley, saplings, hunters, plant tooltips
+        com.starhaven.client.habitat.HabitatClient.init();   // Stage 7H: habitats, stations, events
+        com.starhaven.client.automation.AutomationClient.init();   // Stage 7G: industry and automation
         com.starhaven.client.audio.StarhavenAudio.init();
         com.starhaven.client.machine.MachineModelsClient.init();   // Stage 7: shaped machine models and their moving parts
         ClientPlayNetworking.registerGlobalReceiver(ModNetwork.Balance.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.apply(p.values()));
@@ -203,6 +206,7 @@ public final class StarhavenClient implements ClientModInitializer {
                 case com.starhaven.space.Panels.CREW -> new com.starhaven.client.screen.CrewScreen(p.data());
                 case com.starhaven.odyssey.OdysseyPanels.KIND -> new com.starhaven.client.odyssey.OdysseyScreen(p.data());
                 case com.starhaven.infra.InfraPanels.KIND -> new com.starhaven.client.infra.InfraScreen(p.data());   // Stage 6I
+                case com.starhaven.construction.HabitatPanels.KIND -> new com.starhaven.client.habitat.HabitatScreen(p.data());   // Stage 7H
                 default -> new com.starhaven.client.screen.EngineeringScreen(p.data());
             });
         }

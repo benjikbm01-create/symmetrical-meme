@@ -282,12 +282,16 @@ public class PdaScreen extends UiScreen {
             () -> com.starhaven.client.galaxy.GalaxyClient.open(this)).kind(UiButton.Kind.LIGHT).icon("star").id("galaxy");
         UiButton settings = new UiButton(() -> Component.translatable(K + "settings"), () -> minecraft.setScreen(new SettingsScreen(this)))
             .kind(UiButton.Kind.LIGHT).icon("gear").id("settings");
+        // Stage 7F: the Discovery Log (lifeforms, plants, geology, worlds, science); Esc comes back here
+        UiButton log = new UiButton(() -> Component.translatable("pda.starhaven.log_button"),
+            () -> minecraft.setScreen(new com.starhaven.client.wildlife.DiscoveryLogScreen(this))).kind(UiButton.Kind.LIGHT).icon("eye").id("log");
         if (narrow) {
+            log.iconOnly();
             crew.iconOnly();
             galaxy.iconOnly();
             settings.iconOnly();
         }
-        UiNode title = Parts.titleBar(this.title, null, crew, galaxy, settings);
+        UiNode title = Parts.titleBar(this.title, null, log, crew, galaxy, settings);
 
         FlowRow tabs = new FlowRow(2);
         for (Tab t : Tab.values()) {

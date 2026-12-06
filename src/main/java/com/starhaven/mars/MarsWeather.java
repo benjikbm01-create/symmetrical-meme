@@ -67,6 +67,11 @@ public final class MarsWeather extends SavedData {
             if (left % 100 == 0) sync(mars);
             return;
         }
+        // Stage 7H: with the game rule off no new storm begins (one under way still blows itself out)
+        if (phase == Phase.CALM && !com.starhaven.environment.EnvironmentEvents.enabled(mars)) {
+            left = 1200;
+            return;
+        }
         Phase next = switch (phase) {
             case CALM -> Phase.WARNING;
             case WARNING -> Phase.STORM;

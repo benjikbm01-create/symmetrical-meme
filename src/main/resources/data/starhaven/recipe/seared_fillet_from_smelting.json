@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "food",
+  "ingredient": {
+    "item": "starhaven:raw_alien_fillet"
+  },
+  "result": {
+    "id": "starhaven:seared_fillet"
+  },
+  "experience": 0.35,
+  "cookingtime": 200
+}

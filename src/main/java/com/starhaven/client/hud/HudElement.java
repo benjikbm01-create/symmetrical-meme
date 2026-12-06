@@ -18,6 +18,7 @@ public enum HudElement {
     COMPASS(Zone.TOP),
     TRANSIT(Zone.TOP),
     STORM(Zone.TOP),
+    EVENT(Zone.TOP),   // Stage 7H: solar flare / meteor shower countdown
     WAYPOINT(Zone.TOP),
     BUILDER(Zone.TOP),
     SCANNER(Zone.CENTER),

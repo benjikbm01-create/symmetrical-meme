@@ -36,7 +36,10 @@
       "com.starhaven.test.VehicleSeatGameTests",
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
-      "com.starhaven.test.SettingsGameTests"
+      "com.starhaven.test.SettingsGameTests",
+      "com.starhaven.test.WildlifeGameTests",
+      "com.starhaven.test.AutomationGameTests",
+      "com.starhaven.test.HabitatGameTests"
     ],
     "main": [
       "com.starhaven.test.WorldSelfTest",
@@ -49,7 +52,9 @@
       "com.starhaven.test.InfraWorldCheck",
       "com.starhaven.test.LandRepro",
       "com.starhaven.test.DeepSpaceWorldCheck",
-      "com.starhaven.test.GeologyWorldCheck"
+      "com.starhaven.test.GeologyWorldCheck",
+      "com.starhaven.test.AutomationWorldCheck",
+      "com.starhaven.test.HabitatWorldCheck"
     ],
     "client": [
       "com.starhaven.test.ClientShots",
@@ -69,7 +74,10 @@
       "com.starhaven.test.VehicleShots",
       "com.starhaven.test.EquipmentShots",
       "com.starhaven.test.GuiShots",
-      "com.starhaven.test.GeologyShots"
+      "com.starhaven.test.GeologyShots",
+      "com.starhaven.test.WildlifeShots",
+      "com.starhaven.test.AutomationShots",
+      "com.starhaven.test.HabitatShots"
     ]
   },
   "depends": {

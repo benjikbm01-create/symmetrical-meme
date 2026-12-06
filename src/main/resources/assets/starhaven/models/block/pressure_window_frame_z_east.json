@@ -1,0 +1,83 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "pane": "starhaven:block/pressure_window_pane",
+  "frame": "starhaven:block/pressure_window_frame",
+  "particle": "starhaven:block/pressure_window_frame"
+ },
+ "elements": [
+  {
+   "from": [
+    13,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0,
+      0,
+      3,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "north"
+    },
+    "south": {
+     "uv": [
+      13,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "south"
+    },
+    "west": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame"
+    },
+    "east": {
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "east"
+    },
+    "up": {
+     "uv": [
+      13,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "up"
+    },
+    "down": {
+     "uv": [
+      13,
+      0,
+      16,
+      16
+     ],
+     "texture": "#frame",
+     "cullface": "down"
+    }
+   }
+  }
+ ]
+}
