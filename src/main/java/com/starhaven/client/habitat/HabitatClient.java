@@ -78,16 +78,24 @@ public final class HabitatClient {
         if (visible && mc.levelRenderer != null) mc.levelRenderer.allChanged();
     }
 
-    /** The event banner, under the Mars storm banner's place. */
+    /** Whether the event banner is on screen (the hint card then moves down on narrow screens). */
+    public static boolean bannerShown() {
+        return !bannerKind.isEmpty() && bannerPhase != 0;
+    }
+
+    /**
+     * The event banner: in the Mars storm banner's place under the compass, or just under it while a storm banner shows.
+     * The hint card leaves room for both (see StarhavenHud#hint).
+     */
     public static void hud(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (bannerKind.isEmpty() || bannerPhase == 0 || mc.player == null || mc.options.hideGui) return;
+        if (!bannerShown() || mc.player == null || mc.options.hideGui) return;
         int seconds = Math.max(0, bannerSeconds - (int) ((System.currentTimeMillis() - bannerAt) / 1000));
         Font font = mc.font;
         Component text = Component.translatable("hud.starhaven.event." + bannerKind + (bannerPhase == 1 ? ".warning" : ".active"), seconds);
         int w = g.guiWidth();
         int tw = Math.min(w - 8, font.width(text) + 12);
-        int x = (w - tw) / 2, y = 46;
+        int x = (w - tw) / 2, y = com.starhaven.mars.ClientWeatherView.phase() == 0 ? 30 : 45;
         int colour = bannerPhase == 1 ? 0xDDB8650F : 0xDD9A2A1E;
         g.fill(x, y, x + tw, y + 13, colour);
         g.fill(x, y + 12, x + tw, y + 13, 0xFFFFD27A);

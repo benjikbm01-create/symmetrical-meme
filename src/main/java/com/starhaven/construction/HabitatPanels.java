@@ -143,8 +143,10 @@ public final class HabitatPanels {
             } else {
                 line(player, facts, NEUTRAL, Component.translatable("screen.starhaven.habitat.module", room.type.displayName(), n(room.capacity())));
             }
-            line(player, facts, NEUTRAL, Component.translatable("screen.starhaven.habitat.joined", habitat.size()));
-            line(player, facts, NEUTRAL, Component.translatable("screen.starhaven.habitat.people", manager.occupants(level, habitat)));
+            if (habitat.size() > 1) line(player, facts, NEUTRAL, Component.translatable("screen.starhaven.habitat.joined", habitat.size()));
+            int people = manager.occupants(level, habitat);
+            line(player, facts, NEUTRAL, people == 1 ? Component.translatable("screen.starhaven.habitat.people_one")
+                : Component.translatable("screen.starhaven.habitat.people", people));
         } else {
             t.putString("chip", json(player, Component.translatable("screen.starhaven.habitat.chip_open")));
             t.putInt("chipTone", WARN);

@@ -4554,7 +4554,7 @@
   "screen.starhaven.habitat.events_off": "Environmental events are switched off on this server.",
   "screen.starhaven.habitat.event_now.warning": "%s in %s s: take shelter!",
   "screen.starhaven.habitat.event_now.active": "%s: %s s left. Stay sheltered.",
-  "screen.starhaven.habitat.event_next": "No event due. The next one is at least %s min of time spent here away.",
+  "screen.starhaven.habitat.event_next": "No event due: the next one is at least %s min away (the clock runs only while someone is here).",
   "screen.starhaven.habitat.flare_lined": "Solar flares: Radiation Lining fitted, everyone inside is sheltered.",
   "screen.starhaven.habitat.flare_unlined": "Solar flares: no Radiation Lining. Inside cuts the dose but does not stop it.",
   "screen.starhaven.habitat.meteor_roofed": "Meteors: a sealed room is a roof. Safe inside.",
@@ -4622,5 +4622,6 @@
   "handbook.starhaven.environmental_events.title": "Solar flares and meteor showers",
   "handbook.starhaven.environmental_events.text": "On the Moon, Mercury, in the asteroid belt and in Earth, lunar and Mars orbit (flares also on Mars), now and then something happens: never before half an hour spent there, then every 45 to 90 minutes of presence. Clocks only run while someone is in that world.\nSolar flare: a banner and a chat warning one minute ahead. For 90 seconds radiation builds up outdoors (4 a second; 1 with Radiation Shielding or inside an unlined habitat) and solar panels trip off. Full shelter: 3 solid blocks overhead, a habitat with Radiation Lining, a vessel, vehicle or emergency shelter.\nMeteor shower (not on Mars, its air burns them up): 90 seconds' warning, then a minute of small meteors striking open ground near anyone under the open sky. Any roof is enough. Meteors never break blocks, never land on a habitat and sometimes leave iron nuggets.\nMars dust storms are the third weather of the system (see Dust storms). Bases are never damaged by any of this: preparation is lining, batteries and an oxygen reserve. The Atmosphere Controller's screen shows each protection. Server operators can switch all three off with the game rule starhavenEnvironmentalEvents.",
   "handbook.starhaven.odyssey_look.title": "Odyssey lighting",
-  "handbook.starhaven.odyssey_look.text": "The Odyssey's owner or captain can colour its lights: Roles page, Ship lighting. Decks and bridge, the hangar and the crew quarters each take one of six colours (white, warm, cool blue, amber, green, violet). Everyone aboard sees the same ship."
+  "handbook.starhaven.odyssey_look.text": "The Odyssey's owner or captain can colour its lights: Roles page, Ship lighting. Decks and bridge, the hangar and the crew quarters each take one of six colours (white, warm, cool blue, amber, green, violet). Everyone aboard sees the same ship.",
+  "screen.starhaven.habitat.people_one": "1 person inside"
 }

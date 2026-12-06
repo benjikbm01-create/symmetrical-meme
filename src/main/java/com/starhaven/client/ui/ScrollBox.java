@@ -151,10 +151,17 @@ public class ScrollBox extends UiNode {
     public Component narration() {
         if (!interactive()) return null;
         MutableComponent all = Component.empty();
-        for (UiNode k : kids) {
-            Component c = k.narration();
-            if (c != null) all.append(c).append(". ");
-        }
+        for (UiNode k : kids) say(k, all);
         return all;
+    }
+
+    /** A node's own narration, or (for a plain layout box such as a column) that of the nodes inside it. */
+    private static void say(UiNode node, MutableComponent all) {
+        Component c = node.narration();
+        if (c != null) {
+            if (!c.getString().isBlank()) all.append(c).append(". ");
+            return;
+        }
+        for (UiNode k : node.kids()) say(k, all);
     }
 }

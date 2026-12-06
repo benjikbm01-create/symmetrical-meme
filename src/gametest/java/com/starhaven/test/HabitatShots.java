@@ -99,6 +99,12 @@ public final class HabitatShots implements ClientModInitializer {
     }
 
     private void tick(Minecraft mc) {
+        if (mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen s) {
+            mc.options.onboardAccessibility = false;   // a fresh run dir: past the first-launch screen to quick play
+            mc.options.save();
+            s.onClose();
+            return;
+        }
         if (mc.screen != null && mc.level == null) {
             String skip = net.minecraft.network.chat.Component.translatable("selectWorld.backupJoinSkipButton").getString();
             for (var child : mc.screen.children()) {

@@ -110,17 +110,22 @@ public class HabitatScreen extends UiScreen implements PanelView {
         UiNode title = Parts.titleBar(Component.translatable(K + "title"), () -> text(data.getString("sub")),
             new Chip(() -> text(data.getString("chip")), () -> icon(chipTone), () -> tone(chipTone)));
         boolean wide = width >= 440;
-        UiNode room = room();
-        UiNode purposes = purposes();
-        UiNode protect = section("protect", data.getList("protect", Tag.TAG_COMPOUND));
-        UiNode services = section("services", data.getList("services", Tag.TAG_COMPOUND));
+        // Each scrolled child is one small card (the air, one purpose, one line), never a whole section: a scroll box
+        // shows whole children only, so a section taller than the box would not fit at large GUI scales.
         UiNode body;
         if (wide) {
-            body = Flex.row(6,
-                new ScrollBox(5, room, protect).grow(1),
-                new ScrollBox(5, purposes, services).grow(1)).grow(1);
+            ScrollBox left = new ScrollBox(4).add(room());
+            section(left, "protect", data.getList("protect", Tag.TAG_COMPOUND));
+            ScrollBox right = new ScrollBox(4);
+            purposes(right);
+            section(right, "services", data.getList("services", Tag.TAG_COMPOUND));
+            body = Flex.row(6, left.grow(1), right.grow(1)).grow(1);
         } else {
-            body = new ScrollBox(5, room, purposes, protect, services).grow(1);
+            ScrollBox all = new ScrollBox(4).add(room());
+            purposes(all);
+            section(all, "protect", data.getList("protect", Tag.TAG_COMPOUND));
+            section(all, "services", data.getList("services", Tag.TAG_COMPOUND));
+            body = all.grow(1);
         }
         return new Frame(Frame.Style.PANEL, Flex.col(5, title, body));
     }
@@ -144,30 +149,28 @@ public class HabitatScreen extends UiScreen implements PanelView {
     }
 
     /** What the room is for: ✓/✗, the purpose, what it needs, what it gives. */
-    private UiNode purposes() {
-        Flex col = Flex.col(3);
-        col.add(Text.of(Component.translatable(K + "purposes")).tone(Tone.ACCENT));
+    private void purposes(ScrollBox box) {
+        box.add(Text.of(Component.translatable(K + "purposes")).tone(Tone.ACCENT));
         for (Tag t : data.getList("purposes", Tag.TAG_COMPOUND)) {
             CompoundTag l = (CompoundTag) t;
             boolean ok = l.getBoolean("ok");
             Component line = Component.translatable(K + "purpose_line", text(l.getString("name")), text(l.getString("need")));
-            col.add(Parts.check(() -> ok, () -> line));
-            col.add(Text.of(text(l.getString("gives"))).wrap().tone(Tone.DIM));
+            box.add(new Frame(Frame.Style.INSET, Flex.col(2,
+                Parts.check(() -> ok, () -> line),
+                Text.of(text(l.getString("gives"))).wrap().tone(Tone.DIM))).pad(4));
         }
-        return new Frame(Frame.Style.INSET, col).pad(5);
     }
 
-    private UiNode section(String key, ListTag lines) {
-        Flex col = Flex.col(3);
-        col.add(Text.of(Component.translatable(K + key)).tone(Tone.ACCENT));
+    /** A heading, then each line as its own card. */
+    private void section(ScrollBox box, String key, ListTag lines) {
+        box.add(Text.of(Component.translatable(K + key)).tone(Tone.ACCENT));
         for (Tag t : lines) {
             CompoundTag l = (CompoundTag) t;
             int tone = l.getInt("tone");
-            col.add(Flex.row(3,
+            box.add(new Frame(Frame.Style.INSET, Flex.row(3,
                 Icon.of(icon(tone), iconColour(tone)).says(() -> Component.translatable(tone == HabitatPanels.GOOD ? "narration.starhaven.ui.ok"
                     : tone == HabitatPanels.NEUTRAL ? "narration.starhaven.ui.info" : "narration.starhaven.ui.missing")).align(Flex.Align.START),
-                Text.of(text(l.getString("t"))).wrap().tone(tone == HabitatPanels.NEUTRAL ? Tone.NORMAL : tone(tone)).grow(1)));
+                Text.of(text(l.getString("t"))).wrap().tone(tone == HabitatPanels.NEUTRAL ? Tone.NORMAL : tone(tone)).grow(1))).pad(4));
         }
-        return new Frame(Frame.Style.INSET, col).pad(5);
     }
 }

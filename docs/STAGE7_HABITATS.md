@@ -130,7 +130,7 @@ without its shape (hand-edited data) is dropped and its controller measures the 
 only. Common code never touches client classes.
 
 ## Not done / limits 🛠
-- Room ↔ prefab port joining is covered by code review and play, not by an automated test.
+- Room ↔ prefab port joining is covered by code review only: neither an automated test nor a play session ran it.
 - Repair-bay mending is tested as the lookup (which port has a bay) and by its constants; a docked craft actually
   being mended was not run in a test.
 - The Odyssey lighting was not screenshotted (it needs a built Odyssey in the shot world).
