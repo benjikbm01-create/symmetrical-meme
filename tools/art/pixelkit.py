@@ -10,6 +10,7 @@ Conventions (see the art section of docs/MASTER_DESIGN.md and docs/art/contact_s
   * Starhaven material language (bottom of this file): white habitat enamel,
     graphite mechanics, teal and orange accents, muted navy, cyan displays.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 from PIL import Image
 
 

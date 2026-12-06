@@ -13,6 +13,7 @@ Each ore and growth id belongs to one world only.
 
 Music: no new music in Stage 6F; each biome borrows an existing track (MUSIC).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

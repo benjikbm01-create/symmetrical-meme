@@ -10,6 +10,7 @@ assets/starhaven/handbook.json.
 
 Run: python3 tools/data/generate_stage6_data.py
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

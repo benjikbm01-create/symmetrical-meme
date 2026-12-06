@@ -7,6 +7,7 @@ assets/starhaven/handbook.json).
 Run: python3 tools/data/generate_stage6_deepspace_data.py      (idempotent; only adds/updates deep-space keys; existing key
 order kept, new keys appended)
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

@@ -14,6 +14,7 @@ marsBiomeFeatureOrder / HalcyonGameTests.halcyonFeatureOrder check all Starhaven
 
 Music: no new audio in this checkpoint; each biome borrows an existing Starhaven track (MUSIC) until the audio pass.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

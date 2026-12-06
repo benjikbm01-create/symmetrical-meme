@@ -7,6 +7,7 @@ Merges into the shared files idempotently: en_us.json keeps its existing order (
 updated in place) and tags only gain values. Room names come from tools/art/generate_odyssey.py (the deck plan) so the
 deck map and the signs use the same words as the docs.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 import sys

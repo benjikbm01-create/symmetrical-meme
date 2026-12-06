@@ -8,6 +8,7 @@ src/main/resources/assets/starhaven/textures/gui/sprites/ui/, and a contact shee
 House style (docs/STAGE7_GUI.md, the approved mockups in docs/art/gui_mockups/): bevelled white plating with screws and
 seams, dark navy displays with faint scanlines, teal accents, vanilla-grey item slots.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 from PIL import Image, ImageDraw

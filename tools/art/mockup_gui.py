@@ -2,6 +2,7 @@
 
 Usage: python3 gui_mockup.py <ascii.png> <item textures dir> <out dir>
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import math, random, sys, os
 from PIL import Image, ImageDraw, ImageFilter
 

@@ -3,6 +3,7 @@
 upgrades, machines, hints). Merges into the existing files; safe to re-run.
 
 Run: python3 tools/data/generate_stage4_data.py   (after tools/data/generate_stage4_worlds.py)"""
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import collections
 import json
 import os
