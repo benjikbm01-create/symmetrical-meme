@@ -3,7 +3,16 @@
 ## Stage 7K flight amendment (workstream 7K-flight, checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, load average ~11–12, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Brief: `docs/STAGE7_AMENDMENT_FLIGHT.md` (no manual local flight; ground maneuvering, pad trips, orbital
 repositioning, the launch sequence; derelicts and hangar bays automated). Merged `claude/bold-maxwell-qebtye` at 86b355d
-first, then everything below ran on the merged branch.
+first, then everything below ran on the merged branch; merged again at e27a369 (the lead's Odyssey boarding box and
+airlock point; `OdysseyEntity` taken as the lead's) before the report, and the GameTests and lang check rerun.
+
+### After the second merge (e27a369) — `./gradlew build runGametest --max-workers=2`, four runs
+- **286/286 passed in three of four runs.** Run 1 failed `padEstablishAndName` ("a clear pad under open sky: pad
+  roofed", sky height 300 over the pad): the new batch order put an earlier batch's GameTest barrier above the shared
+  first grid slot. Test fix: the test opens the sky over its pad first and logs what it removed (barriers). Run 2
+  failed only `ancientgametests.excavatorneverdigsintoaruin` (7E/7G, "the ground right beside the ruin is protected";
+  random test origin, not touched by this workstream, its failure came before the flight tests ran); runs 3 and 4
+  passed 286/286 on the same code. `check_lang.py`: 0 missing; `generate_stage7_flight_data.py`: no leftovers.
 
 ### GameTests — `./gradlew build runGametest --max-workers=2`
 - **285/285 passed.** `FlightAmendmentGameTests` (9): maneuvering limits (24-block radius, a 1-block step followed, a

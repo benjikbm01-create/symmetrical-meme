@@ -198,6 +198,22 @@ public class FlightAmendmentGameTests implements FabricGameTest {
         Dock d = be.ensureRegistered(null);
         check(!d.establishedFor(b.getUUID()), "nobody has established it yet");
         Vec3 parkAt = Docks.park(d.pos, d.facing, ShipClass.SKYLARK);
+        // test batches share their first grid slot, and the GameTest runner encloses tests in barrier blocks: a barrier
+        // left above this slot by an earlier batch (seen once at y+359 after a merge changed the batch order) reads as
+        // a roof. Open the sky over the pad first; what was removed is logged
+        var level = h.getLevel();
+        java.util.Set<String> leftovers = new java.util.TreeSet<>();
+        for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
+            for (int y = port.getY() + 2; y < level.getMaxBuildHeight(); y++) {
+                BlockPos at = BlockPos.containing(parkAt.x + x, y, parkAt.z + z);
+                if (!level.getBlockState(at).isAir()) {
+                    leftovers.add(level.getBlockState(at).getBlock().getDescriptionId() + "@" + (y - port.getY()));
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        if (!leftovers.isEmpty()) com.starhaven.Starhaven.LOG.info("[gametest] padEstablishAndName cleared blocks above the pad: {}",
+            leftovers.size() > 12 ? leftovers.stream().limit(12).toList() + " ..." : leftovers);
         check(Docks.establishProblem(h.getLevel(), d) == null, "a clear pad under open sky: " + Docks.establishProblem(h.getLevel(), d)
             + " (pad at " + parkAt + ", sky height there " + h.getLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
             (int) Math.floor(parkAt.x), (int) Math.floor(parkAt.z)) + ")");
