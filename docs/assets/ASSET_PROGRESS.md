@@ -124,8 +124,8 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 | `starhaven:wind_turbine` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: one straight blade (§2) |
 | `starhaven:wind_turbine_part` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | with `wind_turbine` (cells c1–c2) |
 | `starhaven:fabricator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | question on head travel (§4) |
-| `starhaven:fuel_cell_generator` | `b02_power_storage` | ✅ | — | — | — | — |  |
-| `starhaven:battery` | `b02_power_storage` | ✅ | — | — | — | — |  |
+| `starhaven:fuel_cell_generator` | `b02_power_storage` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b02_integration/` | r2 requested: side plate hides the cell stack, lit display darker than off (`notes/b02_revisions.md` §1–2); overlaps fixed on import (§3) |
+| `starhaven:battery` | `b02_power_storage` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b02_integration/` | overlaps fixed on import, carry into r2 (§3); question on gauge direction (§4) |
 | `starhaven:oxygen_storage_tank` | `b03_oxygen` | ✅ | — | — | — | — |  |
 | `starhaven:large_oxygen_storage_tank` | `b03_oxygen` | ✅ | — | — | — | — |  |
 | `starhaven:oxygen_distributor` | `b03_oxygen` | ✅ | — | — | — | — |  |
@@ -623,4 +623,14 @@ Dated notes about decisions that affect several assets (budget exceptions, forma
   model has 146 cubes (the whole machine; over the item budget of 96, accepted: one item, drawn only in inventories).
   The wind rotor is drawn as hub + one blade × 3 (block models cannot hold 120°/240° blades). Revision requests:
   `docs/assets/batches/notes/b01_revisions.md`.
+- 2026-12-06: batch `b02_power_storage` (Fuel Cell Generator, Battery; external Blockbench models) delivered,
+  validated (0 errors, 1 warning: the Fuel Cell has 68 cubes, over the recommended 64, under the hard limit) and
+  integrated with the new reusable `tools/assets/integrate_batch.py b02_power_storage` (b01 re-stages byte-identically
+  through it; `integrate_b01.py` is a shim). Both replace plain cube blockstates: the script now writes the multipart
+  blockstate and the item model (3D block model) for such machines. The coplanar overlaps of the delivery that
+  z-fight (Battery: a cheek on the meter bezel, both terminal caps on the top plate; Fuel Cell: fuel line, elbow and
+  flange, the vent rails in the recess, two pairs of crossing fan blades) are removed on import by clipping the buried
+  part, moving a mis-mirrored part 0.5 px or lowering a blade 0.05 px (table `B02_TIDY`; texels kept); the artist is
+  asked to carry them into r2. The Battery's `flow` sync (Stage 7J) already covered the Battery, so no new
+  sync was needed. Revision requests: `docs/assets/batches/notes/b02_revisions.md`.
 - YYYY-MM-DD: …

@@ -23,6 +23,10 @@ public class FuelCellBlockEntity extends ProcessMachine {
     public static final int TICKS = 200;
     private int burning;
     private long output;
+    // client-side exhaust fan state (FuelCellRenderer integrates the angle from the synced lit state; never read on the
+    // server, never saved)
+    public float fanAngle, fanSpeed;
+    public double fanTime = -1;
 
     public FuelCellBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FUEL_CELL_GENERATOR, pos, state, 1);

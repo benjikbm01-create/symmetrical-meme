@@ -3,6 +3,20 @@
  "version": 1,
  "assets": [
   {
+   "id": "starhaven:battery",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/battery.json",
+    "src/main/resources/assets/starhaven/models/block/machine/battery/",
+    "src/main/resources/assets/starhaven/models/item/battery.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/battery_0.png"
+   ],
+   "source": "art_src/battery/battery.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b02_power_storage"
+  },
+  {
    "id": "starhaven:battery_bank",
    "paths": [
     "src/main/java/com/starhaven/block/MachineShapeData.java",
@@ -29,6 +43,20 @@
    "revision": "r1",
    "integrated": "2026-12-06",
    "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:fuel_cell_generator",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/fuel_cell_generator.json",
+    "src/main/resources/assets/starhaven/models/block/machine/fuel_cell_generator/",
+    "src/main/resources/assets/starhaven/models/item/fuel_cell_generator.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/fuel_cell_generator_0.png"
+   ],
+   "source": "art_src/fuel_cell_generator/fuel_cell_generator.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b02_power_storage"
   },
   {
    "id": "starhaven:fusion_reactor",

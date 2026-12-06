@@ -195,18 +195,22 @@
    "purpose": "Backup power for nights and dust storms: burns one Fuel Canister over 10 s for 30 E/t, only while the grid needs it.",
    "current": {
     "models": [
-     "assets/starhaven/models/block/fuel_cell_generator.json",
-     "assets/starhaven/models/block/fuel_cell_generator_on.json"
+     "assets/starhaven/models/block/machine/fuel_cell_generator/ber_fan.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/body.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/item.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/lit.json",
+     "assets/starhaven/models/block/machine/fuel_cell_generator/unlit.json"
     ],
     "textures": [
-     "assets/starhaven/textures/block/fuel_cell_generator_front.png",
-     "assets/starhaven/textures/block/fuel_cell_generator_front_on.png",
-     "assets/starhaven/textures/block/fuel_cell_generator_side.png",
-     "assets/starhaven/textures/block/fuel_cell_generator_top.png"
+     "assets/starhaven/textures/block/machine/fuel_cell_generator_0.png",
+     "assets/starhaven/textures/block/fuel_cell_generator_front.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/fuel_cell_generator_front_on.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/fuel_cell_generator_side.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/fuel_cell_generator_top.png (legacy face texture, no longer referenced; kept)"
     ],
     "blockstate": "assets/starhaven/blockstates/fuel_cell_generator.json",
-    "renderer": "baked_json",
-    "renderer_note": "baked JSON cube, parent `minecraft:block/orientable` (front/side/top 16×16; `_on` swaps the front). No BER.",
+    "renderer": "baked_json+BER",
+    "renderer_note": "Batch b02 (external Blockbench model, `art_src/fuel_cell_generator/fuel_cell_generator.bbmodel`, imported by `tools/assets/integrate_batch.py b02_power_storage`, protected by `art_src/external_assets.json`; collision/selection from its `collision` group -> MachineShapeData.java; `noOcclusion`). Baked `body` + `lit`/`unlit` (display, lamp and the cell-stack glow strips, emissive while lit; multipart by `lit`, cutout layer). BER `FuelCellRenderer` draws `ber_fan` about (8, 15, 8) px under the louvred cap: 18 deg/tick while lit, easing in ~1 s and coasting ~2 s; standing still when idle; view distance 32. Item: the 3D block model (`item.json`, body + lit + fan).",
     "generator": "tools/art/generate_textures_stage3.py",
     "java": [
      "com/starhaven/block/MachineBlock.java",
@@ -320,8 +324,8 @@
     ]
    },
    "limitations": [
-    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest).",
-    "Burn progress is not synced (menu only)."
+    "Burn progress is not synced (menu only); the fan and glow follow `lit`.",
+    "The old cube models `block/fuel_cell_generator(_on)` and their textures are still written by `tools/art/generate_textures_stage3.py` but nothing draws them."
    ],
    "direction": "Compact white power module with an honest, visible cell stack — a hydrogen fuel cell you could service.",
    "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fuel_cell_generator",
@@ -2023,24 +2027,28 @@
    "purpose": "Stores 40,000 E for the night; keeps its charge on the item when broken.",
    "current": {
     "models": [
-     "assets/starhaven/models/block/battery_0.json",
-     "assets/starhaven/models/block/battery_1.json",
-     "assets/starhaven/models/block/battery_2.json",
-     "assets/starhaven/models/block/battery_3.json",
-     "assets/starhaven/models/block/battery_4.json"
+     "assets/starhaven/models/block/machine/battery/ber_pulse.json",
+     "assets/starhaven/models/block/machine/battery/body.json",
+     "assets/starhaven/models/block/machine/battery/charge_0.json",
+     "assets/starhaven/models/block/machine/battery/charge_1.json",
+     "assets/starhaven/models/block/machine/battery/charge_2.json",
+     "assets/starhaven/models/block/machine/battery/charge_3.json",
+     "assets/starhaven/models/block/machine/battery/charge_4.json",
+     "assets/starhaven/models/block/machine/battery/item.json"
     ],
     "textures": [
-     "assets/starhaven/textures/block/battery_front_0.png",
-     "assets/starhaven/textures/block/battery_front_1.png",
-     "assets/starhaven/textures/block/battery_front_2.png",
-     "assets/starhaven/textures/block/battery_front_3.png",
-     "assets/starhaven/textures/block/battery_front_4.png",
-     "assets/starhaven/textures/block/battery_side.png",
-     "assets/starhaven/textures/block/battery_top.png"
+     "assets/starhaven/textures/block/machine/battery_0.png",
+     "assets/starhaven/textures/block/battery_front_0.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_front_1.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_front_2.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_front_3.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_front_4.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_side.png (legacy face texture, no longer referenced; kept)",
+     "assets/starhaven/textures/block/battery_top.png (legacy face texture, no longer referenced; kept)"
     ],
     "blockstate": "assets/starhaven/blockstates/battery.json",
-    "renderer": "baked_json",
-    "renderer_note": "baked JSON cube (orientable); 5 front textures `battery_front_0..4` (charge segments).",
+    "renderer": "baked_json+BER",
+    "renderer_note": "Batch b02 (external Blockbench model, `art_src/battery/battery.bbmodel`, imported by `tools/assets/integrate_batch.py b02_power_storage`, protected by `art_src/external_assets.json`; collision/selection from its `collision` group -> MachineShapeData.java; `noOcclusion`). Baked `body` + `charge_0..4` (multipart by `charge`, cutout layer; lit segments and the status lamp emissive). BER `BatteryRenderer` draws `ber_pulse` (full-bright) along the top bus strap by the synced `flow` (x 5.75 -> 10.25 px charging, reverse discharging, 0.9 runs/s; none at flow 0; still in the middle with reduced motion), view distance 32. Item: the 3D block model (`item.json`, body + charge_4). The old cube models `battery_0..4` stay generated but unused.",
     "generator": "tools/art/generate_textures.py",
     "java": [
      "com/starhaven/block/BatteryBlock.java",
@@ -2153,8 +2161,7 @@
     ]
    },
    "limitations": [
-    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest).",
-    "The block also has an unused `lit` property (always false) — ignore it."
+    "The old flat models `block/battery_0..4` and their textures are still written by `tools/art/generate_textures.py` but nothing draws them (kept: no id is removed)."
    ],
    "direction": "Friendly, compact energy cell; the gauge must read at 6 blocks.",
    "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:battery",

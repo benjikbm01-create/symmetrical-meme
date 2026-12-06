@@ -57,7 +57,7 @@ public final class ModBlocks {
         FuelRefineryBlockEntity::new, () -> ModBlockEntities.FUEL_REFINERY));
     public static final Block OXYGEN_GENERATOR = register("oxygen_generator", new com.starhaven.block.OxygenGeneratorBlock(machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 6 : 0),
         OxygenGeneratorBlockEntity::new, () -> ModBlockEntities.OXYGEN_GENERATOR));
-    public static final Block BATTERY = register("battery", new BatteryBlock(machine(), BatteryBlockEntity::new, () -> ModBlockEntities.BATTERY));
+    public static final Block BATTERY = register("battery", new BatteryBlock(machine().noOcclusion(), BatteryBlockEntity::new, () -> ModBlockEntities.BATTERY));
     public static final Block SOLAR_PANEL = register("solar_panel", new SolarPanelBlock(machine().noOcclusion(),
         SolarPanelBlockEntity::new, () -> ModBlockEntities.SOLAR_PANEL));
     public static final Block POWER_CABLE = register("power_cable", new PowerCableBlock(BlockBehaviour.Properties.of()
@@ -156,7 +156,7 @@ public final class ModBlocks {
         com.starhaven.machine.WaterExtractorBlockEntity::new, () -> ModBlockEntities.WATER_EXTRACTOR));
     public static final Block ATMOSPHERIC_PROCESSOR = register("atmospheric_processor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 0),
         com.starhaven.machine.AtmosphericProcessorBlockEntity::new, () -> ModBlockEntities.ATMOSPHERIC_PROCESSOR));
-    public static final Block FUEL_CELL_GENERATOR = register("fuel_cell_generator", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
+    public static final Block FUEL_CELL_GENERATOR = register("fuel_cell_generator", new MachineBlock(machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 0),
         com.starhaven.machine.FuelCellBlockEntity::new, () -> ModBlockEntities.FUEL_CELL_GENERATOR));
     public static final Block BATTERY_BANK = register("battery_bank", new BatteryBlock(machine().noOcclusion(),com.starhaven.machine.BatteryBlockEntity::bank,
         () -> ModBlockEntities.BATTERY_BANK));

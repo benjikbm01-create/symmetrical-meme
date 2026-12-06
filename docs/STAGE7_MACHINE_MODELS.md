@@ -90,6 +90,11 @@ external artist): the five pilot machines now use the delivered models, imported
 `docs/screenshots/b01_integration/`, results in `docs/TESTING.md`, tracker `docs/assets/ASSET_PROGRESS.md`; the
 generated 7B pilot models stay in git history and in `tools/art/generate_machine_models.py` (which now leaves these
 files alone).
+✅ 2026-12-06 — batch `b02_power_storage`: the Fuel Cell Generator and the Battery use the delivered Blockbench models
+(shaped, `noOcclusion`, collision from their `collision` groups), imported by `tools/assets/integrate_batch.py
+b02_power_storage`; `FuelCellRenderer` (vent fan from `lit`) and `BatteryRenderer` (bus-strap pulse from `flow`).
+Screenshots in `docs/screenshots/b02_integration/`, results in `docs/TESTING.md`, revision requests in
+`docs/assets/batches/notes/b02_revisions.md`.
 🛠 Every other machine above, following the art direction. The plan's pilot list (Fuel Refinery, Oxygen Storage Tank,
 Research Station, Docking Port) was replaced by the brief's five (adding the Fusion Reactor) to cover a multi-block.
 

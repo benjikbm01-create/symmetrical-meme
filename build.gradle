@@ -476,6 +476,9 @@ loom {
             name 'Machine model pilot screenshots'
             vmArg '-Dstarhaven.clientshot=true'
             vmArg '-Xmx1600m'
+            // batch b02 onward: -PpilotMachines=battery,fuel_cell_generator (default: the five b01 machines)
+            if (project.findProperty('pilotMachines')) vmArg "-Dstarhaven.pilotMachines=${project.findProperty('pilotMachines')}"
+            if (project.findProperty('pilotOnly')) vmArg "-Dstarhaven.pilotOnly=${project.findProperty('pilotOnly')}"
             programArgs '--quickPlaySingleplayer', 'pilot', '--width', '1280', '--height', '720'
             runDir 'build/machinepilot'
             source sourceSets.gametest
