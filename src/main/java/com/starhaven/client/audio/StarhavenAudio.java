@@ -42,12 +42,7 @@ public final class StarhavenAudio {
             lastLevel = null;
         }));
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-            if (screen instanceof PdaScreen) {
-                // the PDA frame is 340 x 210, centred; the button sits at the right end of its title bar
-                int left = (w - 340) / 2, top = (h - 210) / 2;
-                Screens.getButtons(screen).add(new AudioSettingsScreen.ThemedButton(left + 340 - 66 - 52, top + 4, 46, 12,
-                    Component.translatable("screen.starhaven.audio"), () -> client.setScreen(new AudioSettingsScreen(screen))));
-            }
+            // Stage 7: the audio settings are a tab of the Starhaven settings screen (the PDA's "Settings" button)
             String n = screen.getClass().getSimpleName();
             if (n.equals("NavigationScreen") || n.equals("CockpitScreen")) {
                 Sfx.play(Sfx.head(AudioHooks.aboardOdyssey() ? ModSounds.ODYSSEY_NAV_BEEP : ModSounds.SHIP_NAV_BEEP,

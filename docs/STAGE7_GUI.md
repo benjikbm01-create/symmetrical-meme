@@ -119,7 +119,111 @@ family. The automated text/contrast check runs in CI-style GameTest/client runs 
   Results (`docs/TESTING.md`, Stage 7B): **pilot screens 0 violations in 130 frames** (5 views × 26 size/scale/locale
   combinations); every screen: 1,065 frames, the remaining screens' findings listed there for their conversion.
 
-### Not done here (🛠)
-- 🛠 Converting the other screens (list of their current violations in `docs/TESTING.md`, Stage 7B).
-- 🛠 High-contrast option, "larger text" option, colour-blind palette option, reduced motion, HUD editor, the Starhaven
-  settings screen (Mod Menu) — the framework's tones and surfaces are where a high-contrast palette plugs in.
+### Superseded by 7B-gui-all
+The pilot's "not done" list (the other screens, the accessibility options, the HUD editor, the settings screen) is
+done below.
+
+## Implemented — 7B every screen, HUD, accessibility, settings (workstream 7B-gui-all, 2026-12-05)
+✅ = done and run in a real client (screenshots + the text check), 🛠 = planned / not done.
+
+### Framework additions (`client/ui`)
+- ✅ `UiTextField` (a vanilla EditBox placed by the layout; names of docks, ships, crews, beacons, the handbook search),
+  `TextView` (long text that scrolls by whole lines, paragraphs with a tone or a server colour made readable),
+  `UiSlider`, `UiPanelScreen` (base of the server-driven consoles: same `PanelAction`s, rebuild on new data),
+  `FlowRow.add`, `UiButton.icon(Supplier)`, `SlotGrid` (inactive slots take no room; faded "ghost" item in an empty
+  slot), scroll positions kept across rebuilds by node id (`UiNode.state/restore`), `Ui.positioner()` (tooltips kept
+  inside the screen's own pixels).
+- ✅ `UiColors.readable(colour, surface)` (any colour from elsewhere mixed until it reaches 4.5:1, 7:1 in high contrast)
+  and `good()/warn()/bad()` fills that follow the colour-blind setting.
+
+### Screens converted (every Starhaven screen in `client/**` is now framework-built)
+- ✅ **Machine template** (`MachineScreen`, used by `ProcessScreen` for all 18 one-input machines — Research Station,
+  Orbital Crystallizer, Water Extractor, Atmospheric Processor, Fuel Cell, Asteroid Drill, Methane Harvester, Arc
+  Furnace, Regolith Processor, Atmospheric Collector, Cryo Condenser, Survey Scanner, Deep-Space Relay, Interstellar Nav
+  Array, Deep Drill, Nebula Gas Collector, Horizon Array, Deep Cryo Plant — and by the Fuel Refinery): IN (its big slot
+  with the accepted item drawn faded while empty, or what it draws from: ice, a lode, liquid methane) → an animated
+  picture of the process (`MachinePictures`: drill, arc, oven, pump, chemistry, fuel cell, cooler, collector, crystal,
+  lab, dish, scanner, course plot; crisp whole-number scaling) → OUT (its slot or what it makes: power, water, map
+  sites, a link, a route), the items it takes and makes as icons with counts, a status chip (icon + word), progress,
+  power as what the grid gives against what it asks, the machine's own reading, the status sentence, the inventory.
+  `MachineSpecs` is the client-side table of what each machine takes and makes (description only; rules unchanged).
+- ✅ **Cockpit** (the ship from the side with its tank at the fuel level, fuel slot, gauges, upgrade icons with their
+  effect, Navigation with the reason it is unavailable, cargo + inventory), **Vehicle** (rover/exosuit/Selkie drawn
+  with battery and headlights, lights/recover/pack each saying why when unavailable, upgrades with their effects),
+  **Deep-Space Observatory** (target list with lock + state word, the telescope field with a progress ring, the
+  calibration slots with the needed items faded in them).
+- ✅ **Docking port** (pad picture with the docked ship, names, access, depot or Odyssey bay reserves, power, which
+  craft fit as ✓/✗ + class name, the docked ship's gauges, refuel/return with reasons), **Shipyard** (Build / Docked
+  ship / Engines tabs; blueprint list, ship drawn, research/orbit checklist, parts have/need; upgrade slots and modules
+  with Install/Remove and reasons; engines list and data sheet), **Engineering** (systems diagram fuel → generator →
+  battery / water → life support → air, gauges, upgrades, actions with reasons), **Crew** (members with online/offline
+  as icon + word, invites, what a crew shares as three icons with words).
+- ✅ **Odyssey bridge, people, engineering, life support, engines, Flagship Yard** and the **6I consoles** (Fusion
+  Reactor, Hub, Project): the server-driven page laid out as tabs, wrapping lines in readable colours with their
+  gauges and per-line buttons, the name box, the page's buttons. **Deck map** (deck tabs, the plan scaled to the space,
+  room list with "you are here", room notes, a legend of icons and words).
+- ✅ **PDA**: seven tabs; the **handbook is searchable** (title and text, live) and **organised in sections** (All,
+  Basics, Habitats, Power & resources, Ships & travel, Odyssey, Places, Science) with a match count; scrolling text;
+  the map tab's chart; the status tab's air (time left at the current breathing rate) and radiation gauges; Crew,
+  Galaxy and **Settings** buttons.
+- ✅ **Survey beacon** (preview of the lamp and its compass mark, named colour swatches), **module picker** (list +
+  floor plan from above with doorways and glass, parts have/need, "Use this module"), **galaxy map standalone**
+  (`GalaxyScreen`: the same map in the framework frame with Places/Plan tabs, Here, Fit, Done).
+- Audio settings: absorbed into the settings screen (`AudioSettingsScreen` now opens its Audio tab).
+
+### HUD (`client/hud/Hud`, `HudElement`, `HudDraw`)
+- ✅ Every read-out is an element on a dark plate (icon + word, numbers beside gauges, text wrapped to the plate):
+  oxygen, hazards, jetpack, vehicle, vessel, hints, local flight, compass, journey panel, storm banner, telescope
+  target, habitat builder, scanner, resource detector (the old `StarhavenHud`/`Stage3Hud` drawing is replaced).
+- ✅ **Oxygen time left uses the real breathing rate**: the server sends the suit's current rate (the same rate its
+  low-oxygen warnings use: heat, cold, dust storms) in the Environment packet (`rate`, hundredths of O₂/s; 0 when the
+  suit is not drawn on → the client uses the plain 1 O₂/s); the HUD and the PDA show `O₂ ÷ rate`, and "Breathing ×2"
+  when the rate is raised.
+- ✅ Placement: "auto" (the old stacking columns, plus top-centre and under-crosshair stacks) or pinned by
+  the **HUD editor**; per-element size (50–200 %) and visibility; saved per client (`hud.<element>.place`).
+- ✅ **Nothing in the top-left corner on "auto"** (player request: minimap mods draw there). The hint card and the
+  vessel panel moved to the top centre, stacked in a fixed order under the compass, the journey panel and the storm and
+  event banners, so none of them overlap; the whole top-centre stack starts below vanilla boss bars when any show
+  (counted through a client accessor mixin). The hint card is at most 220 px wide (half the screen on small windows) and
+  wraps inside its plate; it no longer slides in. Elements a player already pinned in the HUD editor stay where they are.
+  Tempest's storm-interference label (drawn by `ObsidianClient`, not an element) takes the next free line of the same
+  stack instead of y = 4, so it no longer covers the compass.
+- ✅ The 7H environmental-event banner (solar flare / meteor shower) is the HUD's `EVENT` element (movable, scalable,
+  hideable) instead of its own drawing.
+
+### Accessibility and the settings screen
+- ✅ **Larger text** (`UiScale`): Starhaven screens drawn one or two GUI-scale steps larger (always a whole number of
+  window pixels per GUI pixel), laid out again in the smaller space; mouse, tooltips and the text check follow.
+- ✅ **High contrast** (near-black on the panels, white on plain black displays, darker HUD plates), **colour-blind-safe
+  palette** (blue / orange / vermilion instead of green / red, for fills and text, server colours remapped too; icons
+  and words were already there), **reduced motion and flashes** (Tempest lightning flash ×0.25 capped and no bolts,
+  journey/warp streaks ×0.15, the Fusion Reactor's plasma steady, the arc furnace's arc steady, the storm-static HUD
+  overlay replaced by a steady label, blinking warnings steady (the hint card no longer slides for anyone), the journey overlay's
+  stars do not streak, the deck map marker steady). There is no camera shake in Starhaven to gate.
+- ✅ **One Starhaven settings screen** (`SettingsScreen`, PDA → Settings, and **Mod Menu** → Configure through the
+  optional `modmenu` entrypoint; Mod Menu is compile-only): Accessibility (with a live preview), HUD (editor, per-element
+  visibility and size), Display (sky quality, saved), Audio (every volume, vacuum filter, music options), and
+  **Server rules** kept apart — every `config/starhaven.properties` value read-only for players; operators (and the
+  host of a single-player world) can change `travel.time_percent`, `capstone.time_percent` and `odyssey.build_seconds`
+  through the `server_setting` packet, which the server checks (permission, key, range, step), saves to the file and
+  broadcasts to every player.
+- 🛠 Keyboard: Tab/arrows/Enter work on every framework widget; the galaxy map's own side-panel buttons are still
+  mouse-only (as before).
+
+### Text check of every screen (7B-gui-all, real client)
+- ✅ `runGuiShots` checks **101 cases × 32 combinations = 3,232 frames** (78 before the 7F/7G/7H merges and the
+  top-centre HUD): every Starhaven screen and view (every machine menu — 29 Starhaven menus incl. the 7G automation
+  machines and the 7F Galley, + the two vanilla chest menus Starhaven storage blocks open —, the 7H Atmosphere Controller and Science Desk, the 7F
+  Discovery Log ×5 categories plain and complete, Oxygen Generator, Fabricator, Navigation ×3 tabs and the vessel's Navigation/Engineering aboard a docked
+  Wayfarer, cockpit, rover, observatory, dock, shipyard ×3, crew, 6I ×3, PDA ×7 + a handbook search, module picker,
+  settings ×5, HUD editor, galaxy map, beacon, deck maps, the Odyssey's five pages, the HUD on the Moon with and without
+  a vanilla boss bar, and each of the 15 HUD elements alone) at 854×480, 1280×720, 1920×1080 and 2560×1440 with every GUI scale vanilla allows, in English
+  and the pseudo-locale (+40 %), then larger text (three combinations), high contrast (two) and the colour-blind
+  palette (one). Rules: OVERFLOW, CLIPPED, OVERLAP, CONTRAST (measured on the pixels), SMALL, CUT_NO_TOOLTIP,
+  NARRATION, LEGACY (not a framework screen), EMPTY (a HUD case with no text).
+- ✅ Result: **0 violations in 3,232 frames** (101 cases, one full run on 2026-12-06 after the last change) —
+  `docs/TESTING.md` (Stage 7B GUI, every screen) and `docs/screenshots/stage7_gui/gui-audit-report-all.txt`.
+- Not covered by the check: item tooltips (vanilla), chat and vanilla screens, the galaxy map's in-map buttons by
+  keyboard. `-PguiCases=a,b` re-checks only the cases whose names start with those prefixes.
+- Clip areas under "larger text": vanilla's `enableScissor` ignores the pose, so screens that clip (galaxy map,
+  Navigation maps) use `Ui.scissor`, which moves the rectangle through the pose first.

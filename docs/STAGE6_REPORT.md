@@ -47,8 +47,9 @@ new places appear on first visit). A world opened by 0.6.0 must not be opened by
 
 ## Controls
 - **Spacecraft** (Skylark, Kestrel, Condor): sit in the cockpit, **Navigation** to choose a destination (journeys are
-  timed and server-run). Local flight inside one dimension: **G** take off; mouse steers, **W/S** thrust, **A/D** slide,
-  **Space** up, **Shift** down; **L** lands (onto a pad or a free hangar bay when one is near). Rebindable.
+  timed and server-run). *(Stage 6 as released: local flight inside one dimension, G / L. Retired in Stage 7K: G now
+  ground-maneuvers a landed ship; pad trips, bay-to-bay hops, orbital repositioning and derelict hops are in
+  Navigation's Surface tab — docs/STAGE7_AMENDMENT_FLIGHT.md.)*
 - **Odyssey**: right-click the hull from a spacewalk to board; the **helm** or **Navigation Table** opens the bridge
   (Plot → Depart / Depart without them, Galaxy… for plans); **Comms Console** for people and roles; **Engineering
   console** for upgrades, fuel and the reactor; **Life-Support Core** for air and water; **Berth Plaque** to claim a

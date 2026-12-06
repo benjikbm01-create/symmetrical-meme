@@ -65,16 +65,22 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     /** Storage behind the cargo hold: enough for the largest hold (Kestrel with a cargo pod). */
     public static final int CARGO_SLOTS = 36;
     public static final int UPGRADE_SLOTS = 3;
+    /** Climb after lift-off (Stage 7K: the hold-down while thrust builds comes first, see {@link #HOLD_TICKS}). */
     public static final int ASCENT_TICKS = 110;
+    /** Stage 7K: the countdown before ignition (five seconds; the pilot can abort until it reaches zero). */
+    public static final int COUNTDOWN_TICKS = 100;
+    /** Stage 7K: engines lit, clamps holding, thrust building before the ship rises. */
+    public static final int HOLD_TICKS = 30;
     public static final int DESCENT_TICKS = 150;
     public static final double ARRIVAL_HEIGHT = 90;
 
     /**
-     * FLYING (Stage 5): manual local flight, moved by the pilot's client (like a boat) with the server checking speed
-     * and charging fuel. DESCENDING: a server-driven slow descent (out of fuel, or "L" = land / auto-land on a pad).
-     * Ordinals are saved: append only.
+     * FLYING (Stage 5 manual local flight) is retired since Stage 7K: never entered, and a ship saved in it is set down
+     * on load. DESCENDING: a server-driven set-down (end of ground maneuvering, the Docking Port's hop onto its pad, a
+     * ship from an older world that was flying). COUNTDOWN (7K): the launch countdown, the pilot may abort. MANEUVER
+     * (7K): ground maneuvering, a slow server-driven hover near the landing spot. Ordinals are saved: append only.
      */
-    public enum State { LANDED, LAUNCHING, TRANSIT, ARRIVING, FLYING, DESCENDING }
+    public enum State { LANDED, LAUNCHING, TRANSIT, ARRIVING, FLYING, DESCENDING, COUNTDOWN, MANEUVER }
 
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STATE_TICKS = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
@@ -86,6 +92,10 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     /** Stage 6 (journey sky): while crossing the lane, "place left|length of the crossing in ticks", for the sky
      *  the crew sees (the origin receding, the destination approaching). Empty otherwise. */
     private static final EntityDataAccessor<String> JOURNEY = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.STRING);
+    /** Stage 7K: the centre of the ground-maneuvering area (the last real landing spot), for the pilot's HUD. */
+    private static final EntityDataAccessor<BlockPos> ANCHOR = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.BLOCK_POS);
+    /** Stage 7K: why the last maneuvering move was refused (a {@link Maneuvering.Limit} ordinal), for the HUD. */
+    private static final EntityDataAccessor<Integer> LIMIT = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
 
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
@@ -119,6 +129,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         builder.define(CONDITION, 100);
         builder.define(OXYGEN, 0);
         builder.define(JOURNEY, "");
+        builder.define(ANCHOR, BlockPos.ZERO);
+        builder.define(LIMIT, 0);
     }
 
     // ------------------------------------------------------------------ accessors
@@ -139,6 +151,55 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     public int stateTicks() {
         return entityData.get(STATE_TICKS);
+    }
+
+    /** Ticks after touchdown that count as the {@link FlightPhase#TOUCHDOWN} phase (gear settling, dust). */
+    public static final int TOUCHDOWN_TICKS = 20;
+
+    /**
+     * Stage 7K: the visible flight phase, for animations, effects and sound (the ship asset spec refers to these names).
+     * Derived from the synced {@link State} and its synced tick count, so the server and every client agree; with
+     * {@link #phaseProgress} (0..1 through the phase). Names are a contract: do not rename.
+     * <ul>
+     *   <li>PARKED: on the ground, a pad or station-keeping in an orbit; engines off.</li>
+     *   <li>COUNTDOWN: the launch countdown ({@link #COUNTDOWN_TICKS}); the pilot may abort; igniters vent in the last second.</li>
+     *   <li>IGNITION: engines lit, clamps holding the ship down while thrust builds ({@link #HOLD_TICKS}).</li>
+     *   <li>LIFTOFF: the climb ({@link #ASCENT_TICKS}): slow at first, accelerating, gear retracting, the gentle pitch-over.</li>
+     *   <li>CRUISE: crossing the transit lane (journeys and local trips alike); progress over the crossing.</li>
+     *   <li>DESCENT_BURN: the automated landing ({@link #DESCENT_TICKS}): braking burn from 90 blocks, gear out, dust near the ground.</li>
+     *   <li>TOUCHDOWN: the first {@link #TOUCHDOWN_TICKS} on the ground after a landing (gear compressing, dust burst).</li>
+     *   <li>HOVER: ground maneuvering, a low hover on light thrust, gear out.</li>
+     *   <li>SETTLING: setting down from a hover (or onto a pad), slow and straight.</li>
+     * </ul>
+     */
+    public enum FlightPhase { PARKED, COUNTDOWN, IGNITION, LIFTOFF, CRUISE, DESCENT_BURN, TOUCHDOWN, HOVER, SETTLING }
+
+    public FlightPhase flightPhase() {
+        int t = stateTicks();
+        return switch (state()) {
+            case LANDED -> t < TOUCHDOWN_TICKS && tickCount > t + 5 ? FlightPhase.TOUCHDOWN : FlightPhase.PARKED;
+            case COUNTDOWN -> FlightPhase.COUNTDOWN;
+            case LAUNCHING -> t < HOLD_TICKS ? FlightPhase.IGNITION : FlightPhase.LIFTOFF;
+            case TRANSIT -> FlightPhase.CRUISE;
+            case ARRIVING -> FlightPhase.DESCENT_BURN;
+            case MANEUVER -> FlightPhase.HOVER;
+            case DESCENDING, FLYING -> FlightPhase.SETTLING;
+        };
+    }
+
+    /** How far through its {@link #flightPhase()} the ship is, 0..1 (HOVER, SETTLING and PARKED: always 0). */
+    public float phaseProgress(float partial) {
+        float t = stateTicks() + partial;
+        float p = switch (flightPhase()) {
+            case COUNTDOWN -> t / COUNTDOWN_TICKS;
+            case IGNITION -> t / HOLD_TICKS;
+            case LIFTOFF -> (t - HOLD_TICKS) / ASCENT_TICKS;
+            case CRUISE -> t / Math.max(1, journeyTicks());
+            case DESCENT_BURN -> t / DESCENT_TICKS;
+            case TOUCHDOWN -> t / TOUCHDOWN_TICKS;
+            default -> 0f;
+        };
+        return Mth.clamp(p, 0f, 1f);
     }
 
     /** The place this shuttle left, while it crosses the transit lane ("" otherwise; also known on the client). */
@@ -246,6 +307,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private BlockPos departure = BlockPos.ZERO;
     /** Everyone aboard at departure: put back into a seat if they slip out mid-flight. */
     private final java.util.Set<java.util.UUID> crew = new java.util.HashSet<>();
+    /** Stage 7K: ticks after a reload during which crew members who come back (not riding) are seated again. */
+    private int reboard;
+    private final java.util.Set<java.util.UUID> reboarding = new java.util.HashSet<>();
 
     @Nullable
     public Destination destination() {
@@ -256,13 +320,13 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         State old = state();
         entityData.set(STATE, state.ordinal());
         entityData.set(STATE_TICKS, 0);
-        // Local flight hands control of the ship between the pilot's client (FLYING) and the server (everything
-        // else). At every hand-over the server's position is the truth: tell the pilot's client at once, or the two
-        // copies drift apart and fight (a shaking camera and lag until a relog).
-        if (old != state && (old == State.FLYING || state == State.FLYING) && !level().isClientSide()) {
+        // Stage 7K: the server moves the ship in every state (ground maneuvering included: the pilot's client only
+        // sends the held keys), so control is never handed to a client and no client keeps a stale position base.
+        // Entering and leaving maneuvering still sends the absolute position once (Hotfix 0.5.1, see TrackerSync),
+        // so every copy starts and ends the hover from exactly the server's spot. FLYING is a retired Stage 5 state.
+        boolean hover = old == State.FLYING || state == State.FLYING || old == State.MANEUVER || state == State.MANEUVER;
+        if (old != state && hover && !level().isClientSide()) {
             syncPilot();
-            // Hotfix 0.5.1: every client's position base for the ship is stale after manual flight (see TrackerSync);
-            // the tracker's next update sends the absolute position, before the new state, so both sides agree again
             TrackerSync.absoluteNext(this);
         }
     }
@@ -278,24 +342,15 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     @Override
     public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        // client: leaving manual flight, the ship stops where the server says - no left-over flight momentum
-        if (key == STATE && level().isClientSide() && state() != State.FLYING) {
+        if (key == STATE && level().isClientSide()) {
+            // the server moves the ship in every state (7K): no client momentum, ever
             setDeltaMovement(Vec3.ZERO);
-            landRequestedAt = -1;
-        }
-    }
-
-    /** Client tick the pilot pressed "land" (-1: not asked). Until the server takes over, the ship holds still. */
-    private int landRequestedAt = -1;
-
-    /**
-     * Client, the pilot's own: "land" was just sent. The ship stops where it is, so the last position the server gets
-     * from this client before the command is exactly where the descent starts (no jump back by the network delay).
-     */
-    public void landingRequested() {
-        if (level().isClientSide() && state() == State.FLYING && isControlledByLocalInstance()) {
-            landRequestedAt = tickCount;
-            setDeltaMovement(Vec3.ZERO);
+            State now = state();
+            if (now == State.LANDED && (lastClientState == State.ARRIVING || lastClientState == State.DESCENDING)) {
+                touchdownAt = tickCount;
+                touchdownDust();
+            }
+            lastClientState = now;
         }
     }
 
@@ -461,10 +516,17 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         return flightPitch(state(), stateTicks() + partial, shipClass().flightPitch());
     }
 
-    /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this). */
+    /** Nose-up pitch in degrees for a flight phase (the renderer draws exactly this): a gentle pitch-over after lift-off. */
     public static float flightPitch(State state, float ticks, double maxPitch) {
+        return flightPitch(state, ticks, maxPitch, HOLD_TICKS);
+    }
+
+    /** The launch pitch-over after a hold-down of {@code hold} ticks (a Wayfarer shell has none). */
+    public static float flightPitch(State state, float ticks, double maxPitch, int hold) {
         if (state != State.LAUNCHING || maxPitch == 0) return 0;
-        return (float) (maxPitch * Mth.clamp((ticks - 30) / 50.0, 0, 1));
+        // a gentle pitch-over: it starts once the ship is clear of the ground and eases in and out
+        float k = Mth.clamp((ticks - hold - 30) / 60f, 0, 1);
+        return (float) (maxPitch * k * k * (3 - 2 * k));
     }
 
     @Override
@@ -500,10 +562,31 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     @Nullable
     public Component launchProblem(Destination to) {
         if (state() != State.LANDED) return Component.translatable("cockpit.starhaven.in_flight");
-        if (!(level() instanceof ServerLevel server)) return null;
+        return departureProblem(to);
+    }
+
+    /** What it costs to leave for {@code to} (a local trip's or a journey's fuel; 0 if it is not a valid choice). */
+    public int departureCost(Destination to) {
+        if (!(level() instanceof ServerLevel server)) return 0;
+        LocalTrips.Trip trip = LocalTrips.trip(this, to);
+        if (trip != null) return trip.fuel();
         Travel.Option option = Travel.validate(server.getServer(), travelInfo(), to);
-        if (option == null) return Component.translatable("nav.starhaven.unavailable");
-        if (option.problem() != null) return option.problem();
+        return option == null ? 0 : option.fuel();
+    }
+
+    /** Why the ship cannot leave for {@code to} from where it stands (the countdown checks again at zero), or null. */
+    @Nullable
+    public Component departureProblem(Destination to) {
+        if (!(level() instanceof ServerLevel server)) return null;
+        LocalTrips.Trip trip = LocalTrips.trip(this, to);
+        if (trip != null) {
+            if (trip.problem() != null) return trip.problem();
+        } else {
+            if (to.region() != null) return Component.translatable("trip.starhaven.region_not_here");
+            Travel.Option option = Travel.validate(server.getServer(), travelInfo(), to);
+            if (option == null) return Component.translatable("nav.starhaven.unavailable");
+            if (option.problem() != null) return option.problem();
+        }
         Component sealed = com.starhaven.odyssey.Odysseys.hangarProblem(this);   // Stage 6: no launch while the Odyssey travels
         if (sealed != null) return sealed;
         BlockPos top = blockPosition().above(3);
@@ -523,15 +606,20 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     /** Starts the automatic flight (server, already validated by the caller). */
     public void launch(Destination to) {
-        Travel.Option option = level() instanceof ServerLevel server ? Travel.validate(server.getServer(), travelInfo(), to) : null;
-        int cost = option == null ? 0 : option.fuel();
+        LocalTrips.Kind local = LocalTrips.kind(this, to);
+        LocalTrips.Trip trip = local == null ? null : LocalTrips.trip(this, to);
+        Travel.Option option = trip == null && level() instanceof ServerLevel server ? Travel.validate(server.getServer(), travelInfo(), to) : null;
+        int cost = trip != null ? trip.fuel() : option == null ? 0 : option.fuel();
+        tripTicks = trip != null ? trip.ticks() : 0;
+        tripKind = local == null ? 0 : switch (local) { case PAD -> 1; case REGION -> 2; case WRECK -> 3; };
         setFuel(fuel() - cost);
+        launchFuel = cost;
         if (option != null) {   // Stage 6D: first fusion journey (a Condor pays its containment as fuel, already in the cost)
             java.util.List<net.minecraft.server.level.ServerPlayer> riders = new java.util.ArrayList<>();
             for (Entity e : getPassengers()) if (e instanceof net.minecraft.server.level.ServerPlayer p) riders.add(p);
             com.starhaven.propulsion.PropulsionEvents.departed(riders, stats(), planet(), to.planetOrEarth(), 0);
         }
-        setCondition(condition() - stats().wear(planet()));
+        setCondition(condition() - (local == LocalTrips.Kind.PAD || local == LocalTrips.Kind.WRECK ? 1 : stats().wear(planet())));   // a short hop barely wears the hull
         if (dockedAt < 0 && !Planets.isInterior(level())) landingSites.put(planet().id(), blockPosition());
         if (level() instanceof ServerLevel sl) {   // Stage 6: leaving an Odyssey's hangar: the carrier tracks it as away
             var carrier = com.starhaven.odyssey.Odysseys.at(sl, blockPosition());
@@ -551,7 +639,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         }
         entityData.set(DESTINATION, to.encode());
         dockedAt = -1;
+        reservedFuel = 0;
         groundPos = position();
+        if (crew.isEmpty()) for (Entity e : getPassengers()) crew.add(e.getUUID());
         setState(State.LAUNCHING);
         // Nobody may keep the hold open while the shuttle leaves (it continues as a new copy in the other dimension).
         if (level() instanceof ServerLevel server) {
@@ -623,153 +713,331 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         lerpSteps = 0;
     }
 
-    // ------------------------------------------------------------------ local flight (Stage 5)
+    // ------------------------------------------------------------------ Stage 7K: countdown, ground maneuvering, set-down
 
-    /** Top speeds in blocks per tick, and fuel per second while hovering / at full speed (before the engine upgrade). */
-    public double maxSpeed() {
-        return switch (shipClass()) { case KESTREL -> 1.4; case CONDOR -> 1.1; default -> 1.0; };
-    }
-
-    public double hoverFuelPerSecond() {
-        return (shipClass() == ShipClass.KESTREL ? 0.3 : shipClass() == ShipClass.CONDOR ? 0.45 : 0.25) * Math.max(0.15, Planets.gravity(level()) + 0.1);
-    }
-
-    public double speedFuelPerSecond() {
-        return switch (shipClass()) { case KESTREL -> 0.6; case CONDOR -> 0.8; default -> 0.5; };
-    }
-
-    /** The pilot drives the ship's movement (on their own client) only during manual flight. */
-    @Override
-    public @Nullable net.minecraft.world.entity.LivingEntity getControllingPassenger() {
-        return state() == State.FLYING && getFirstPassenger() instanceof Player p ? p : null;
-    }
-
-    /** Pad the assisted landing is heading for (synced so the pilot's HUD can show it), or -1. */
-    private int autoLandDock = -1;
+    /** Fuel held back for the launch the countdown leads to (given back if it is aborted, or the world closes). */
+    private int reservedFuel;
+    /** The last real landing spot (a journey's, a trip's or the first touchdown): maneuvering stays near it. */
+    @Nullable private Vec3 parkAnchor;
+    /** Lane time of a local trip (landing-pad trip or repositioning); 0 for an ordinary journey. */
+    private int tripTicks;
+    /** 0 an ordinary journey, 1 a landing-pad trip, 2 orbital repositioning (for the arrival's advancement). */
+    private int tripKind;
+    /** Fuel this launch spent, until the ship reaches the lane: a lift-off cut short by a restart gives it back. */
+    private int launchFuel;
+    /** The pilot's held keys while maneuvering (server), and the game time they were last heard. */
+    private float inForward, inStrafe, inTurn;
+    private long inputAt = -100;
+    private Vec3 maneuverVelocity = Vec3.ZERO;
+    /** Where a ship from an older world that was airborne sets down (dry ground found on its first tick), or null. */
+    @Nullable private Vec3 settleTarget;
+    private boolean needsSafeSite;
     private double fuelDebt;
-    private int stillTicks;
+    /** Pad a set-down (or the Docking Port's hop) lines up with, or -1. */
+    private int autoLandDock = -1;
+    /** Client: tick of the last touchdown (a short camera thump), and the state seen last. */
+    private int touchdownAt = -100;
+    private State lastClientState = State.LANDED;
 
-    /** Client, the pilot's own: arcade flight. Mouse steers, W/S thrust, A/D slide, Space up, Shift down. */
-    private void flyClient() {
-        Player pilot = getFirstPassenger() instanceof Player p ? p : null;
-        if (pilot == null) return;
-        if (landRequestedAt >= 0 && tickCount - landRequestedAt < 60) {
-            setDeltaMovement(Vec3.ZERO);   // waiting for the server to take over the landing
+    /** Fuel the short autopilot hop from beside a pad onto it costs (asked from the pad's Docking Port). */
+    public static final int TAXI_FUEL = 5;
+
+    /** Where ground maneuvering is centred (synced for the HUD). */
+    public BlockPos maneuverAnchor() {
+        return entityData.get(ANCHOR);
+    }
+
+    /** Why the last maneuvering move was refused (synced for the HUD). */
+    public Maneuvering.Limit maneuverLimit() {
+        int i = entityData.get(LIMIT);
+        return Maneuvering.Limit.values()[Math.max(0, Math.min(Maneuvering.Limit.values().length - 1, i))];
+    }
+
+    /** Planet id of the lane crossing (for {@link LocalTrips}; empty when not crossing). */
+    String transitFromForTrips() {
+        return transitFrom;
+    }
+
+    /** The countdown or the flight it leads to has begun (for tests and the HUD). */
+    public boolean departing() {
+        return state() == State.COUNTDOWN || state() == State.LAUNCHING;
+    }
+
+    /** Fuel held back by a running countdown (for tests). */
+    public int reservedFuel() {
+        return reservedFuel;
+    }
+
+    /** Server: the last real landing spot, or null if the ship has not landed since it was built. */
+    @Nullable
+    public Vec3 parkAnchor() {
+        return parkAnchor;
+    }
+
+    /**
+     * Camera shake strength (0..1) felt aboard or near the ship this frame: building through the hold-down, easing off
+     * through the climb, the descent burn, the touchdown thump. The client scales it by the reduced-motion setting.
+     */
+    public float shake(float partial) {
+        float t = stateTicks() + partial;
+        return switch (state()) {
+            case COUNTDOWN -> t > COUNTDOWN_TICKS - 12 ? 0.08f : 0f;
+            case LAUNCHING -> t < HOLD_TICKS ? 0.15f + 0.65f * t / HOLD_TICKS : (float) Math.max(0.15, 0.8 - (t - HOLD_TICKS) / 120.0);
+            case ARRIVING -> t > DESCENT_TICKS - 40 ? 0.3f : 0.1f;
+            case MANEUVER, DESCENDING -> 0.03f;
+            case LANDED -> {
+                float a = tickCount + partial - touchdownAt;
+                yield a >= 0 && a < 10 ? 0.6f * (1 - a / 10f) : 0f;
+            }
+            default -> 0f;
+        };
+    }
+
+    /** Server, from the pilot's client: the keys held for ground maneuvering (forward, slide, turn; each -1..1). */
+    public void maneuverInput(ServerPlayer player, float forward, float strafe, float turn) {
+        if (getFirstPassenger() != player || state() != State.MANEUVER) return;
+        inForward = Mth.clamp(forward, -1, 1);
+        inStrafe = Mth.clamp(strafe, -1, 1);
+        inTurn = Mth.clamp(turn, -1, 1);
+        inputAt = level().getGameTime();
+    }
+
+    /** Why ground maneuvering cannot start now, or null. */
+    @Nullable
+    public Component maneuverProblem() {
+        if (state() != State.LANDED) return Component.translatable("cockpit.starhaven.in_flight");
+        if (!(level() instanceof ServerLevel level)) return null;
+        if (Planets.isInterior(level)) {
+            var carrier = transitFrom.isEmpty() ? com.starhaven.odyssey.Odysseys.at(level, blockPosition()) : null;
+            if (carrier == null) return Component.translatable("message.starhaven.maneuver_not_here");
+            Component sealed = com.starhaven.odyssey.Odysseys.hangarProblem(this);
+            if (sealed != null) return sealed;
+        }
+        if (fuel() < Maneuvering.MIN_FUEL) return Component.translatable("message.starhaven.maneuver_low_fuel", fuel());
+        return null;
+    }
+
+    /** Server: lift a little and start ground maneuvering (the pilot's "maneuver" key). Returns why not, or null. */
+    @Nullable
+    public Component startManeuver(@Nullable ServerPlayer player) {
+        Component why = maneuverProblem();
+        if (why != null) return why;
+        // the area is centred on the last real landing; a ship never landed since it was built starts one here
+        if (parkAnchor == null || position().distanceToSqr(parkAnchor.x, getY(), parkAnchor.z) > 4.0 * Maneuvering.RADIUS * Maneuvering.RADIUS) {
+            parkAnchor = position();
+        }
+        entityData.set(ANCHOR, BlockPos.containing(parkAnchor));
+        entityData.set(LIMIT, 0);
+        maneuverVelocity = Vec3.ZERO;
+        inputAt = -100;
+        autoLandDock = -1;
+        settleTarget = null;
+        dockedAt = -1;
+        setState(State.MANEUVER);
+        level().playSound(null, blockPosition(), ModSounds.SHIP_ENGINE_START, SoundSource.NEUTRAL, 1.0f, 1.2f);
+        if (player != null) {
+            player.displayClientMessage(Component.translatable("message.starhaven.maneuver_started",
+                Component.keybind("key.starhaven.takeoff")).withStyle(ChatFormatting.AQUA), true);
+            Hints.show(player, "local_flight");
+            com.starhaven.advancement.Milestones.award(player, "local_flight");
+        }
+        return null;
+    }
+
+    /** Server: one tick of ground maneuvering (see {@link Maneuvering} for every rule). */
+    private void maneuverTick(ServerLevel level) {
+        if (pilot() == null) {   // nobody at the controls: set down where it is
+            setDown(null);
             return;
         }
-        landRequestedAt = -1;
-        com.starhaven.vehicle.VehicleControls.Input in = com.starhaven.vehicle.VehicleControls.input();
-        setYRot(com.starhaven.vehicle.VehicleEntity.steerToward(getYRot(), pilot.getYRot(), 8f, 70f, 5f));
-        float yaw = getYRot() * Mth.DEG_TO_RAD;
-        Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 side = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
-        boolean engines = fuel() > 0;
-        Vec3 v = getDeltaMovement();
-        double max = maxSpeed();
-        Vec3 thrust = engines ? fwd.scale(in.forward()).add(side.scale(in.strafe() * 0.7)) : Vec3.ZERO;
-        double vx = v.x * 0.93 + thrust.x * max * 0.07;
-        double vz = v.z * 0.93 + thrust.z * max * 0.07;
-        double up = !engines ? -0.6 : in.jump() ? 0.5 : in.sneak() ? -0.5 : 0;
-        double vy = v.y * 0.85 + up * 0.15;
-        // near the build ceiling the ship tops out (no leaving the world by flying)
-        if (getY() > level().getMaxBuildHeight() - 12 && vy > 0) vy = 0;
-        // The server refuses a move that takes the hull from free space into blocks (or another landed ship) and sends
-        // the ship back: flying into the ground or a pad bounced the camera every tick. Stop at what is in the way
-        // instead (the same rule as the server's: a hull that is already stuck may move freely until it is clear).
-        Vec3 want = new Vec3(vx, vy, vz);
-        Vec3 allowed = !level().noCollision(this, getBoundingBox().deflate(0.0625)) ? want
-            : collideBoundingBox(this, want, getBoundingBox(), level(), level().getEntityCollisions(this, getBoundingBox().expandTowards(want)));
-        setDeltaMovement(allowed.x == want.x ? vx : 0, allowed.y == want.y ? vy : 0, allowed.z == want.z ? vz : 0);
-        move(net.minecraft.world.entity.MoverType.SELF, allowed);
+        if (fuel() <= 0) {
+            for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
+                p.displayClientMessage(Component.translatable("message.starhaven.flight_no_fuel").withStyle(ChatFormatting.RED), false);
+            }
+            setDown(null);
+            return;
+        }
+        Vec3 anchor = parkAnchor == null ? position() : parkAnchor;
+        boolean fresh = level.getGameTime() - inputAt <= 6;
+        float f = fresh ? inForward : 0, st = fresh ? inStrafe : 0, turn = fresh ? inTurn : 0;
+        boolean orbit = Planets.isOrbit(level);
+        ShipClass c = shipClass();
+        double[] groundNow = orbit ? null : Maneuvering.ground(level, position(), getYRot(), c, getY() + 0.5);
+        Maneuvering.Limit limit = Maneuvering.Limit.NONE;
+        if (turn != 0) {
+            float yaw = getYRot() - turn * Maneuvering.TURN;
+            Maneuvering.Limit l = Maneuvering.check(this, position(), yaw, groundNow, anchor);
+            if (l == Maneuvering.Limit.NONE) setYRot(yaw);
+            else limit = l;
+        }
+        float r = getYRot() * Mth.DEG_TO_RAD;
+        Vec3 fwd = new Vec3(-Mth.sin(r), 0, Mth.cos(r)), side = new Vec3(Mth.cos(r), 0, Mth.sin(r));
+        Vec3 want = fwd.scale(f).add(side.scale(st));
+        if (want.lengthSqr() > 1) want = want.normalize();
+        Vec3 v = maneuverVelocity.scale(0.7).add(want.scale(Maneuvering.SPEED * 0.3));
+        if (v.lengthSqr() < 1e-6) v = Vec3.ZERO;
+        double nx = getX(), nz = getZ();
+        if (v.x != 0) {
+            Maneuvering.Limit l = Maneuvering.check(this, new Vec3(nx + v.x, getY(), nz), getYRot(), groundNow, anchor);
+            if (l == Maneuvering.Limit.NONE) nx += v.x;
+            else {
+                limit = l;
+                v = new Vec3(0, 0, v.z);
+            }
+        }
+        if (v.z != 0) {
+            Maneuvering.Limit l = Maneuvering.check(this, new Vec3(nx, getY(), nz + v.z), getYRot(), groundNow, anchor);
+            if (l == Maneuvering.Limit.NONE) nz += v.z;
+            else {
+                limit = l;
+                v = new Vec3(v.x, 0, 0);
+            }
+        }
+        maneuverVelocity = v;
+        double ny = getY();
+        if (!orbit) {   // the height follows the ground under the hull: no free vertical movement
+            double[] g = Maneuvering.ground(level, new Vec3(nx, ny, nz), getYRot(), c, Math.max(ny, groundNow == null ? ny : groundNow[0]) + 0.5);
+            if (g != null && g[0] > Double.NEGATIVE_INFINITY) {
+                double target = g[0] + Maneuvering.HOVER;
+                ny += Mth.clamp(target - ny, -0.08, 0.1);
+                ny = Mth.clamp(ny, g[0] + 0.15, g[0] + Maneuvering.MAX_HOVER);
+            }
+        }
+        setPos(nx, ny, nz);
         hangarClamp();
-    }
-
-    /** Stage 6: local flight inside an Odyssey's hangar stays inside the hangar (and the open field above it). */
-    private void hangarClamp() {
-        if (!Planets.isInterior(level()) || getX() < 0) return;
-        BlockPos origin = new BlockPos(Math.floorDiv((int) Math.floor(getX()), 128) * 128, 64, 0);
-        AABB box = com.starhaven.odyssey.Odysseys.flightBox(origin);
-        double x = Mth.clamp(getX(), box.minX, box.maxX), y = Mth.clamp(getY(), box.minY, box.maxY), z = Mth.clamp(getZ(), box.minZ, box.maxZ);
-        if (x != getX() || y != getY() || z != getZ()) {
-            setPos(x, y, z);
-            setDeltaMovement(getDeltaMovement().multiply(x != getX() ? 0 : 1, y != getY() ? 0 : 1, z != getZ() ? 0 : 1));
+        if (entityData.get(LIMIT) != limit.ordinal() && (limit != Maneuvering.Limit.NONE || want.lengthSqr() > 0 || turn != 0)) {
+            entityData.set(LIMIT, limit.ordinal());
         }
-    }
-
-    /** Server: what flight costs, the no-fuel fallback, touching down. Runs every tick while FLYING. */
-    private void flyServer(ServerLevel level) {
-        if (Planets.isInterior(level)) {
-            Vec3 before = position();
-            hangarClamp();
-            if (!before.equals(position())) syncPilot();
-        }
-        Vec3 moved = new Vec3(getX() - xo, getY() - yo, getZ() - zo);
-        double speed = moved.horizontalDistance() + Math.abs(moved.y);
+        double moved = Math.sqrt((getX() - xo) * (getX() - xo) + (getZ() - zo) * (getZ() - zo));
         double factor = stats().has(com.starhaven.space.Upgrade.EFFICIENT_ENGINE) ? 0.8 : 1.0;
-        fuelDebt += (hoverFuelPerSecond() + speedFuelPerSecond() * Math.min(1, speed / maxSpeed())) * factor / 20.0;
+        fuelDebt += (Maneuvering.HOVER_FUEL_PER_SECOND + Maneuvering.MOVE_FUEL_PER_SECOND * Math.min(1, moved / Maneuvering.SPEED)) * factor / 20.0;
         if (fuelDebt >= 1) {
             int whole = (int) fuelDebt;
             fuelDebt -= whole;
             setFuel(fuel() - whole);
         }
-        if (fuel() <= 0) {
-            setState(State.DESCENDING);
-            for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
-                p.displayClientMessage(Component.translatable("message.starhaven.flight_no_fuel").withStyle(ChatFormatting.RED), false);
-            }
-            return;
-        }
-        if (getFirstPassenger() == null) {   // nobody at the controls: set down gently
-            setState(State.DESCENDING);
-            return;
-        }
-        // touching down: resting on the ground for a second ends the flight
-        stillTicks = onSolidGround() && speed < 0.05 ? stillTicks + 1 : 0;
-        if (stillTicks >= 20) settle(level, -1);
-        if (tickCount % 40 == 0) level.playSound(null, blockPosition(), ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 0.6f, 1.4f);
+        if (tickCount % 40 == 0) level.playSound(null, blockPosition(), ModSounds.SHIP_HOVER, SoundSource.NEUTRAL, 0.6f, 1.0f);
     }
 
-    /** Server-driven descent: straight down, or towards the pad of an assisted landing. */
+    /** Stage 6: a ship moving inside an Odyssey's hangar stays inside the hangar (and the open field above it). */
+    private void hangarClamp() {
+        if (!Planets.isInterior(level()) || getX() < 0) return;
+        BlockPos origin = new BlockPos(Math.floorDiv((int) Math.floor(getX()), 128) * 128, 64, 0);
+        AABB box = com.starhaven.odyssey.Odysseys.flightBox(origin);
+        double x = Mth.clamp(getX(), box.minX, box.maxX), y = Mth.clamp(getY(), box.minY, box.maxY), z = Mth.clamp(getZ(), box.minZ, box.maxZ);
+        if (x != getX() || y != getY() || z != getZ()) setPos(x, y, z);
+    }
+
+    /**
+     * Server: end ground maneuvering. Over a pad you may use (within 2.5 blocks of its parking spot) the ship lines up
+     * and docks on it precisely; anywhere else it settles straight down.
+     */
+    public void setDown(@Nullable ServerPlayer by) {
+        if (state() != State.MANEUVER || !(level() instanceof ServerLevel level)) return;
+        com.starhaven.space.Dock best = null;
+        double bestD = 2.5 * 2.5;
+        var carrier = Planets.isInterior(level) ? com.starhaven.odyssey.Odysseys.at(level, blockPosition()) : null;
+        for (com.starhaven.space.Dock d : SpaceData.get(level.getServer()).docks()) {
+            if (!d.dimension.equals(level.dimension()) || (by != null && !d.allows(by))) continue;
+            if (Planets.isInterior(level) && (carrier == null || d.vessel != carrier.id)) continue;
+            Vec3 park = com.starhaven.space.Docks.park(d.pos, d.facing, shipClass());
+            double dx = park.x - getX(), dz = park.z - getZ(), dist = dx * dx + dz * dz;
+            if (dist < bestD && Math.abs(park.y - getY()) < 4 && com.starhaven.space.Docks.padClear(level, d, shipClass(), this)) {
+                best = d;
+                bestD = dist;
+            }
+        }
+        autoLandDock = best == null ? -1 : best.id;
+        settleTarget = null;
+        maneuverVelocity = Vec3.ZERO;
+        setState(State.DESCENDING);
+        if (by != null) {
+            by.displayClientMessage((best != null ? Component.translatable("message.starhaven.autoland", best.name)
+                : Component.translatable("message.starhaven.landing_here")).withStyle(ChatFormatting.AQUA), true);
+        }
+    }
+
+    /** Server-driven set-down: onto a pad (lined up and turned to its parking direction), to safe ground, or straight down. */
     private void descendServer(ServerLevel level) {
-        Vec3 target = null;
+        if (needsSafeSite) {
+            needsSafeSite = false;
+            findSafeSite(level);
+        }
+        Vec3 target = settleTarget;
+        float targetYaw = getYRot();
         com.starhaven.space.Dock dock = autoLandDock >= 0 ? SpaceData.get(level.getServer()).dock(autoLandDock) : null;
-        if (dock != null) target = com.starhaven.space.Docks.park(dock.pos, dock.facing, shipClass());
-        Vec3 step;
+        if (dock != null) {
+            target = com.starhaven.space.Docks.park(dock.pos, dock.facing, shipClass());
+            targetYaw = com.starhaven.space.Docks.parkYaw(dock.facing);
+        }
+        if (target == null && Planets.isOrbit(level)) {   // no ground in an orbit: hold position here
+            settle(level, -1);
+            return;
+        }
         if (target != null) {
             Vec3 d = target.subtract(position());
             double h = d.horizontalDistance();
-            // first line up above the pad, then come down onto it
-            step = h > 0.3 ? new Vec3(d.x, Math.max(0, Math.min(0.2, 6 - (getY() - target.y))), d.z).normalize().scale(Math.min(0.6, h))
-                : new Vec3(0, Math.max(-0.25, d.y), 0);
-        } else {
-            step = new Vec3(0, -0.25, 0);
-        }
-        Vec3 before = position();
-        move(net.minecraft.world.entity.MoverType.SELF, step);
-        boolean blocked = position().distanceToSqr(before) < 1e-4;
-        if (target != null && position().distanceToSqr(target) < 0.05) {
-            setPos(target);
-            setYRot(com.starhaven.space.Docks.parkYaw(dock.facing));
-            settle(level, dock.id);
-        } else if (target != null && blocked && stateTicks() > 20) {
-            autoLandDock = -1;   // something in the way: finish straight down where we are
-            for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
-                p.displayClientMessage(Component.translatable("message.starhaven.autoland_blocked").withStyle(ChatFormatting.GOLD), true);
+            setYRot(Mth.approachDegrees(getYRot(), targetYaw, 4f));
+            if (h > 0.05) {
+                // line up above the spot (a hop from further away climbs a little to clear the ground), then come down
+                double climb = h > 3 ? Math.max(0, Math.min(0.2, target.y + 6 - getY())) : 0;
+                Vec3 step = new Vec3(d.x, 0, d.z).normalize().scale(Math.min(h, Mth.clamp(h * 0.2, 0.06, 0.6)));
+                setPos(getX() + step.x, getY() + climb, getZ() + step.z);
+            } else {
+                double dy = target.y - getY();
+                setPos(target.x, getY() + Mth.clamp(dy, -0.1, 0.1), target.z);
+                if (Math.abs(dy) <= 0.1 && Math.abs(Mth.wrapDegrees(getYRot() - targetYaw)) < 0.5) {
+                    setPos(target);
+                    setYRot(targetYaw);
+                    settle(level, dock == null ? -1 : dock.id);
+                }
             }
-        } else if (target == null && (onSolidGround() || blocked)) {
-            settle(level, -1);
+            return;
         }
+        // straight down: quickly from high up, gently for the last blocks
+        double g = Maneuvering.groundBelow(level, getX(), getZ(), getY());
+        if (onSolidGround() || getY() <= level.getMinBuildHeight()) {
+            if (Double.isFinite(g) && getY() > g && getY() - g < 0.5) setPos(getX(), g, getZ());   // rest on it, no gap
+            settle(level, -1);
+            return;
+        }
+        double above = Double.isFinite(g) ? getY() - g : 99;
+        double ny = getY() - (above > 4 ? 0.25 : 0.08);
+        if (Double.isFinite(g) && ny <= g) {
+            setPos(getX(), g, getZ());
+            settle(level, -1);
+            return;
+        }
+        setPos(getX(), ny, getZ());
     }
 
-    /** Ends a local flight on the ground (or on a pad). */
+    /** A ship set down by the 7K migration: over water, lava or nothing, it first moves above dry ground nearby. */
+    private void findSafeSite(ServerLevel level) {
+        if (Planets.isOrbit(level) || Planets.isInterior(level)) return;
+        int x = getBlockX(), z = getBlockZ();
+        for (int y = getBlockY(); y >= level.getMinBuildHeight(); y--) {
+            BlockPos p = new BlockPos(x, y, z);
+            if (!level.getFluidState(p).isEmpty() || level.getBlockState(p).is(com.starhaven.registry.ModBlocks.LIQUID_METHANE)) break;
+            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) return;   // dry ground below: straight down is safe
+        }
+        BlockPos site = LandingSites.find(level, null, blockPosition());
+        settleTarget = Vec3.atBottomCenterOf(site);
+        Starhaven.LOG.info("[flight] {} sets down on dry ground at {} (it was over water or empty space)", getUUID(), site.toShortString());
+    }
+
+    /** Ends a set-down on the ground (or on a pad). */
     private void settle(ServerLevel level, int dock) {
         setDeltaMovement(Vec3.ZERO);
         dockedAt = dock;
         autoLandDock = -1;
+        settleTarget = null;
+        entityData.set(LIMIT, 0);
         setState(State.LANDED);
+        if (parkAnchor == null) parkAnchor = position();
         if (dock < 0 && !Planets.isInterior(level)) landingSites.put(planet().id(), blockPosition());
-        level.playSound(null, blockPosition(), dock >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 1.5f, 1f);
+        level.playSound(null, blockPosition(), dock >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 1.0f, 1.1f);
         com.starhaven.odyssey.Odysseys.shuttleSettled(this, level, dock);
+        establishPad(level, dock);
         for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
             var d = dock >= 0 ? SpaceData.get(level.getServer()).dock(dock) : null;
             p.displayClientMessage(Component.translatable(d != null ? "message.starhaven.flight_docked" : "message.starhaven.flight_landed",
@@ -777,13 +1045,18 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         }
     }
 
-    /** A pilot's command from the keyboard ("takeoff" = G, "land" = L). Validated here, on the server. */
-    /** Fuel the short autopilot hop from beside a pad onto it costs. */
-    public static final int TAXI_FUEL = 5;
+    /** Landing on a planet's pad with players aboard establishes it for them (they have been there). */
+    private void establishPad(ServerLevel level, int dock) {
+        var d = dock >= 0 ? SpaceData.get(level.getServer()).dock(dock) : null;
+        if (d == null || d.vessel >= 0 || Planets.isOrbit(level) || Planets.isInterior(level)) return;
+        boolean changed = false;
+        for (Entity e : getPassengers()) if (e instanceof ServerPlayer p && d.allows(p)) changed |= d.established.add(p.getUUID());
+        if (changed) SpaceData.get(level.getServer()).touch();
+    }
 
     /**
      * Stage 5: a ship that landed beside a pad hops onto it (asked from the pad's Docking Port). It lifts off, lines up
-     * above the pad and settles onto it, like an assisted landing. Costs {@link #TAXI_FUEL} fuel.
+     * above the pad and settles onto it, like a set-down. Costs {@link #TAXI_FUEL} fuel.
      */
     @Nullable
     public Component taxiTo(com.starhaven.space.Dock dock) {
@@ -791,60 +1064,122 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         if (fuel() < TAXI_FUEL) return Component.translatable("dock.starhaven.taxi_no_fuel", TAXI_FUEL);
         setFuel(fuel() - TAXI_FUEL);
         dockedAt = -1;
-        stillTicks = 0;
         autoLandDock = dock.id;
+        settleTarget = null;
         setPos(getX(), getY() + 0.6, getZ());
         setState(State.DESCENDING);
         level().playSound(null, blockPosition(), ModSounds.LAUNCH_IGNITION, SoundSource.NEUTRAL, 0.8f, 1.5f);
         return null;
     }
 
+    /**
+     * A pilot's ship key, validated here on the server. "maneuver" (G by default) starts ground maneuvering when landed,
+     * sets the ship down while maneuvering and aborts a running countdown. Stage 5's "takeoff"/"land" (manual local
+     * flight) no longer exist: an older client's request is ignored.
+     */
     public void command(ServerPlayer player, String cmd) {
-        if (getFirstPassenger() != player || !(level() instanceof ServerLevel level)) return;
+        if (getFirstPassenger() != player || !(level() instanceof ServerLevel)) return;
         switch (cmd) {
-            case "takeoff" -> {
-                if (state() != State.LANDED) return;
-                var carrier = com.starhaven.odyssey.Odysseys.at(level, blockPosition());
-                Component why = Planets.isInterior(level) && carrier == null ? Component.translatable("message.starhaven.flight_not_here")
-                    : carrier != null ? com.starhaven.odyssey.Odysseys.hangarProblem(this)   // Stage 6: hangar flight while parked
-                    : null;
-                if (why == null && fuel() < 10) why = Component.translatable("message.starhaven.flight_low_fuel", fuel());
-                if (why != null) {
-                    player.displayClientMessage(why.copy().withStyle(ChatFormatting.GOLD), true);
-                    return;
-                }
-                dockedAt = -1;
-                stillTicks = 0;
-                setPos(getX(), getY() + 0.6, getZ());
-                setState(State.FLYING);   // (after the lift, so the hand-over carries the lifted position)
-                level.playSound(null, blockPosition(), ModSounds.LAUNCH_IGNITION, SoundSource.NEUTRAL, 1.2f, 1.3f);
-                player.displayClientMessage(Component.translatable("message.starhaven.flight_started").withStyle(ChatFormatting.AQUA), true);
-                Hints.show(player, "local_flight");
-                com.starhaven.advancement.Milestones.award(player, "local_flight");
-            }
-            case "land" -> {
-                if (state() != State.FLYING) return;
-                // a registered pad you may use, free, within 48 blocks: assisted landing onto it
-                com.starhaven.space.Dock best = null;
-                double bestD = 48 * 48;
-                var carrier = com.starhaven.odyssey.Odysseys.at(level, blockPosition());
-                for (com.starhaven.space.Dock d : SpaceData.get(level.getServer()).docks()) {
-                    if (!d.dimension.equals(level.dimension()) || !d.allows(player)) continue;
-                    if (Planets.isInterior(level) && (carrier == null || d.vessel != carrier.id)) continue;   // only this hangar's bays
-                    Vec3 park = com.starhaven.space.Docks.park(d.pos, d.facing, shipClass());
-                    double dist = park.distanceToSqr(position());
-                    if (dist < bestD && com.starhaven.space.Docks.padClear(level, d, shipClass(), this)) {
-                        best = d;
-                        bestD = dist;
+            case "maneuver" -> {
+                switch (state()) {
+                    case LANDED -> {
+                        Component why = startManeuver(player);
+                        if (why != null) player.displayClientMessage(why.copy().withStyle(ChatFormatting.GOLD), true);
                     }
+                    case MANEUVER -> setDown(player);
+                    case COUNTDOWN -> abortCountdown(Component.translatable("message.starhaven.countdown_aborted"));
+                    default -> { }
                 }
-                autoLandDock = best == null ? -1 : best.id;
-                setState(State.DESCENDING);
-                player.displayClientMessage((best != null ? Component.translatable("message.starhaven.autoland", best.name)
-                    : Component.translatable("message.starhaven.landing_here")).withStyle(ChatFormatting.AQUA), true);
+            }
+            case "setdown" -> setDown(player);
+            case "abort" -> {
+                if (state() == State.COUNTDOWN) abortCountdown(Component.translatable("message.starhaven.countdown_aborted"));
             }
             default -> { }
         }
+    }
+
+    // ---- the launch countdown
+
+    /**
+     * Server: starts the countdown to a validated departure (Navigation's Launch). The fuel is held back now, so what
+     * Navigation showed is what the trip costs; it is all given back if the countdown is aborted.
+     */
+    @Nullable
+    public Component beginLaunch(Destination to) {
+        Component problem = launchProblem(to);
+        if (problem != null) return problem;
+        if (!(level() instanceof ServerLevel level)) return null;
+        if (to.wreck() >= 0) {   // a sighted derelict: the spot beside it comes from the server's record, not the client
+            LocalTrips.Trip wreckTrip = LocalTrips.trip(this, to);
+            if (wreckTrip != null) to = wreckTrip.destination();
+        } else if (to.region() != null && Planets.isOrbit(level)) to = Destination.region(planet(), to.region().atY(getBlockY()));
+        int cost = departureCost(to);
+        setFuel(fuel() - cost);
+        reservedFuel = cost;
+        entityData.set(DESTINATION, to.encode());
+        crew.clear();
+        for (Entity e : getPassengers()) crew.add(e.getUUID());
+        groundPos = position();
+        if (to.region() != null && !Planets.isOrbit(level)) LocalTrips.prepareSurvey(level, to.region());
+        setState(State.COUNTDOWN);
+        for (ServerPlayer p : level.players()) {
+            if (p.containerMenu instanceof CockpitMenu menu && menu.isFor(this)) p.closeContainer();
+        }
+        level.playSound(null, blockPosition(), ModSounds.SHIP_NAV_BEEP, SoundSource.NEUTRAL, 1.2f, 0.9f);
+        for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
+            p.displayClientMessage(Component.translatable("message.starhaven.countdown_started", COUNTDOWN_TICKS / 20,
+                Component.keybind("key.starhaven.takeoff")).withStyle(ChatFormatting.AQUA), true);
+            Hints.show(p, "launch_countdown");
+        }
+        Starhaven.LOG.info("[flight] {} countdown to {} ({} fuel held back)", getUUID(), to.encode(), cost);
+        return null;
+    }
+
+    private void countdownTick(ServerLevel level, int t) {
+        if (pilot() == null) {
+            abortCountdown(Component.translatable("message.starhaven.countdown_no_pilot"));
+            return;
+        }
+        if (t % 20 == 0 && t < COUNTDOWN_TICKS) {
+            level.playSound(null, blockPosition(), ModSounds.SHIP_NAV_BEEP, SoundSource.NEUTRAL, 1.2f, 0.9f + t / 250f);
+        }
+        if (t == COUNTDOWN_TICKS - 12) level.playSound(null, blockPosition(), ModSounds.SHIP_ENGINE_START, SoundSource.NEUTRAL, 1.5f, 0.8f);
+        if (t >= COUNTDOWN_TICKS) ignite(level);
+    }
+
+    /** Zero: the last checks (the repositioning survey included), then ignition - or an abort with nothing spent. */
+    private void ignite(ServerLevel level) {
+        Destination to = destination();
+        setFuel(fuel() + reservedFuel);
+        reservedFuel = 0;
+        Component problem = to == null ? Component.translatable("nav.starhaven.unavailable") : departureProblem(to);
+        if (problem == null && to.region() != null) {
+            com.starhaven.space.KnownWreck wreck = to.wreck() >= 0 ? SpaceData.get(level.getServer()).wreck(to.wreck()) : null;
+            BlockPos site = wreck != null ? Derelicts.parkSpot(level, wreck, shipClass(), this, position()) : null;
+            if (site == null) site = LocalTrips.findSite(level, to.region(), shipClass(), this);
+            if (site == null) problem = Component.translatable("trip.starhaven.no_site", to.region().getX(), to.region().getZ());
+            else to = to.withRegion(site);
+        }
+        if (problem != null) {
+            abortCountdown(problem);
+            return;
+        }
+        launch(to);
+    }
+
+    /** Server: stop the countdown before ignition; the ship stays landed with every unit of fuel back in its tanks. */
+    public void abortCountdown(Component why) {
+        if (state() != State.COUNTDOWN) return;
+        setFuel(fuel() + reservedFuel);
+        reservedFuel = 0;
+        entityData.set(DESTINATION, "");
+        setState(State.LANDED);
+        level().playSound(null, blockPosition(), ModSounds.SHIP_SHUTDOWN, SoundSource.NEUTRAL, 1.0f, 1.0f);
+        for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
+            p.displayClientMessage(why.copy().withStyle(ChatFormatting.GOLD), true);
+        }
+        Starhaven.LOG.info("[flight] {} countdown aborted: {}", getUUID(), why.getString());
     }
 
     @Override
@@ -852,7 +1187,6 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         if (level().isClientSide()) tickLerp();
         super.tick();
         if (level().isClientSide()) {
-            if (state() == State.FLYING && isControlledByLocalInstance()) flyClient();
             clientEffects();
             return;
         }
@@ -863,20 +1197,35 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         ServerLevel level = (ServerLevel) level();
         switch (state()) {
             case LANDED -> {
-                if (!onSolidGround()) setPos(getX(), getY() - 0.25, getZ()); // settle if the ground was removed
+                // settle if the ground was removed (in an orbit a ship keeps station where it is)
+                if (!onSolidGround() && !Planets.isOrbit(level)) setPos(getX(), getY() - 0.25, getZ());
             }
-            case FLYING -> flyServer(level);
+            case FLYING -> {   // retired with Stage 7K (never entered): set down
+                needsSafeSite = true;
+                setState(State.DESCENDING);
+            }
             case DESCENDING -> descendServer(level);
+            case COUNTDOWN -> countdownTick(level, t);
+            case MANEUVER -> maneuverTick(level);
             case LAUNCHING -> {
-                double speed = Math.min(2.2, 0.02 + t * 0.0016 * t / 10.0);
-                setPos(getX(), getY() + speed, getZ());
-                exhaust(level, 4);
-                if (t % 40 == 1) level.playSound(null, blockPosition(), ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 3, 0.9f);
-                if (t == 1) {
-                    crew.clear();
+                if (t <= HOLD_TICKS) {
+                    // ignition: engines lit, the clamps hold the ship while thrust builds
+                    setPos(groundPos.x, groundPos.y, groundPos.z);
+                    exhaust(level, 1 + t / 8);
+                    if (t == 2) level.playSound(null, blockPosition(), ModSounds.AMBIENT_RUMBLE, SoundSource.NEUTRAL, 2.5f, 0.7f);
+                    if (t == HOLD_TICKS) level.playSound(null, blockPosition(), ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 3, 0.85f);
+                } else {
+                    // lift-off: slow at first, then faster and faster
+                    int a = t - HOLD_TICKS;
+                    double speed = Math.min(2.2, 0.02 + a * 0.0016 * a / 10.0);
+                    setPos(getX(), getY() + speed, getZ());
+                    exhaust(level, 4);
+                    if (a % 40 == 0) level.playSound(null, blockPosition(), ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 3, 0.9f);
+                }
+                if (t == 1 && crew.isEmpty()) {
                     for (Entity e : getPassengers()) crew.add(e.getUUID());
                 }
-                if (t >= ASCENT_TICKS) toLane(level);
+                if (t >= HOLD_TICKS + ASCENT_TICKS) toLane(level);
             }
             case TRANSIT -> {
                 if (Planets.isInterior(level)) {
@@ -887,21 +1236,36 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 }
             }
             case ARRIVING -> {
+                // the descent burn: fast high up, slowing all the way down to a gentle touchdown
                 float progress = Math.min(1f, t / (float) DESCENT_TICKS);
                 double eased = 1 - Math.pow(1 - progress, 2.2);
                 setPos(groundPos.x, groundPos.y + ARRIVAL_HEIGHT * (1 - eased), groundPos.z);
-                exhaust(level, 3);
+                exhaust(level, t > DESCENT_TICKS - 50 ? 5 : 3);
                 if (t % 40 == 1) level.playSound(null, blockPosition(), ModSounds.ENGINE_ROAR, SoundSource.NEUTRAL, 2.5f, 1.0f);
+                if (t == DESCENT_TICKS - 50) level.playSound(null, blockPosition(), ModSounds.SHIP_LANDING_GEAR, SoundSource.NEUTRAL, 1.5f, 1.0f);
                 if (t >= DESCENT_TICKS) touchDown(level);
             }
         }
-        if (state() != State.LANDED && getPassengers().size() < seats()) {
-            // Never leave the shuttle mid-flight: put anyone of the crew who slipped out straight back into a seat.
-            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(4))) {
-                if (p.getVehicle() == null && (crew.isEmpty() ? getPassengers().isEmpty() : crew.contains(p.getUUID()))) {
-                    p.startRiding(this, true);
-                    if (getPassengers().size() >= seats()) break;
-                }
+        State now = state();
+        boolean underway = now == State.LAUNCHING || now == State.TRANSIT || now == State.ARRIVING || now == State.COUNTDOWN;
+        if (reboard > 0) reboard--;
+        if ((underway || reboard > 0) && getPassengers().size() < seats()) {
+            // Never leave the shuttle mid-flight: put anyone of the crew who slipped out straight back into a seat. The
+            // crew is saved with the ship (Stage 7K), so after a restart everyone who was aboard is seated again as they
+            // log back in (pulled from where the server left them, up to 128 blocks away: an interrupted lift-off).
+            // A ship from an older save has no crew list: then whoever stands at it (in the lane: everyone there).
+            boolean fallback = crew.isEmpty() && (now == State.TRANSIT || now == State.ARRIVING);
+            double range = fallback ? 4 : 128;
+            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(range))) {
+                if (p.getVehicle() != null || p.isSpectator()) continue;
+                boolean mine = fallback ? getPassengers().isEmpty() || Planets.isInterior(level)
+                    : underway ? crew.contains(p.getUUID()) : reboarding.contains(p.getUUID());   // landed: once each
+                if (!mine) continue;
+                reboarding.remove(p.getUUID());
+                p.fallDistance = 0;
+                if (p.distanceToSqr(this) > 16) p.teleportTo(level, getX(), getY() + 0.5, getZ(), p.getYRot(), p.getXRot());
+                p.startRiding(this, true);
+                if (getPassengers().size() >= seats()) break;
             }
         }
     }
@@ -915,17 +1279,79 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         Vec3 back = new Vec3(0, 0.6, -shipClass().length / 2.0).yRot(-getYRot() * Mth.DEG_TO_RAD);
         level.sendParticles(ParticleTypes.FLAME, getX() + back.x, getY() + back.y, getZ() + back.z, count, 0.25, 0.1, 0.25, 0.02);
         level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX() + back.x, getY() - 0.4, getZ() + back.z, count, 0.5, 0.2, 0.5, 0.01);
-        level.sendParticles(ParticleTypes.FLAME, getX(), getY() - 0.2, getZ(), count / 2, 0.6, 0.05, 0.6, 0.01);
+        level.sendParticles(ParticleTypes.FLAME, getX(), getY() - 0.2, getZ(), Math.max(1, count / 2), 0.6, 0.05, 0.6, 0.01);
     }
 
+    /**
+     * Client: the launch and landing sequences (7K). Vapour from the igniters at the end of the countdown; at ignition
+     * smoke rolling out across the ground while the thrust builds and through the first seconds of the climb; on the
+     * descent burn dust blown out from under the hull near the ground; a little dust under a hovering ship.
+     */
     private void clientEffects() {
         State s = state();
-        if (s == State.LAUNCHING || s == State.ARRIVING) {
+        int t = stateTicks();
+        double ground = Maneuvering.groundBelow(level(), getX(), getZ(), getY() + 0.5);
+        double above = Double.isFinite(ground) ? getY() - ground : 99;
+        double r = Math.max(shipClass().width, shipClass().length) / 2.0;
+        if (s == State.COUNTDOWN && t > COUNTDOWN_TICKS - 25) {
+            for (int i = 0; i < 2; i++) {
+                level().addParticle(ParticleTypes.CLOUD, getX() + (random.nextDouble() - 0.5) * r, getY() + 0.1,
+                    getZ() + (random.nextDouble() - 0.5) * r, (random.nextDouble() - 0.5) * 0.05, 0.01, (random.nextDouble() - 0.5) * 0.05);
+            }
+        }
+        if (s == State.LAUNCHING) {
+            if (t < HOLD_TICKS + 70 && above < 40) {
+                // smoke rolling out across the ground, thicker as the thrust builds
+                int n = t < HOLD_TICKS ? 2 + t / 5 : 8;
+                double gy = Double.isFinite(ground) ? ground + 0.2 : getY();
+                for (int i = 0; i < n; i++) {
+                    double a = random.nextDouble() * Math.PI * 2, d = r * (0.4 + random.nextDouble() * 0.6), v = 0.18 + random.nextDouble() * 0.2;
+                    level().addParticle(i % 3 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.CLOUD,
+                        getX() + Math.cos(a) * d, gy, getZ() + Math.sin(a) * d, Math.cos(a) * v, 0.01 + random.nextDouble() * 0.03, Math.sin(a) * v);
+                }
+            }
+            if (t < HOLD_TICKS) {
+                for (int i = 0; i < 2 + t / 6; i++) {
+                    level().addParticle(ParticleTypes.FLAME, getX() + (random.nextDouble() - 0.5) * r, getY() + 0.1,
+                        getZ() + (random.nextDouble() - 0.5) * r, 0, -0.02, 0);
+                }
+            }
             for (int i = 0; i < 3; i++) {
                 level().addParticle(ParticleTypes.CLOUD, getX() + (random.nextDouble() - 0.5) * 3, getY() - 0.3,
                     getZ() + (random.nextDouble() - 0.5) * 3, 0, -0.05, 0);
             }
         }
+        if (s == State.ARRIVING) {
+            for (int i = 0; i < 2; i++) {
+                level().addParticle(ParticleTypes.CLOUD, getX() + (random.nextDouble() - 0.5) * 3, getY() - 0.3,
+                    getZ() + (random.nextDouble() - 0.5) * 3, 0, -0.08, 0);
+            }
+            if (above < 12) dustRing((int) Math.round(10 - above * 0.6), ground, r, 0.12 + (12 - above) * 0.02);
+        }
+        if ((s == State.MANEUVER || s == State.DESCENDING) && above < 4 && tickCount % 2 == 0) dustRing(2, ground, r, 0.08);
+    }
+
+    /** Client: dust blown out from under the hull ({@code n} puffs at ground level). */
+    private void dustRing(int n, double ground, double r, double speed) {
+        if (!Double.isFinite(ground) || n <= 0) return;
+        BlockPos below = BlockPos.containing(getX(), ground - 0.5, getZ());
+        var state = level().getBlockState(below);
+        for (int i = 0; i < n; i++) {
+            double a = random.nextDouble() * Math.PI * 2, d = r * (0.6 + random.nextDouble() * 0.5);
+            double x = getX() + Math.cos(a) * d, z = getZ() + Math.sin(a) * d;
+            if (!state.isAir() && i % 2 == 0) {
+                level().addParticle(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, state), x, ground + 0.1, z,
+                    Math.cos(a) * speed * 4, 0.1, Math.sin(a) * speed * 4);
+            } else {
+                level().addParticle(ParticleTypes.POOF, x, ground + 0.15, z, Math.cos(a) * speed, 0.01, Math.sin(a) * speed);
+            }
+        }
+    }
+
+    /** Client: the burst of dust at touchdown. */
+    private void touchdownDust() {
+        double ground = Maneuvering.groundBelow(level(), getX(), getZ(), getY() + 0.5);
+        dustRing(24, ground, Math.max(shipClass().width, shipClass().length) / 2.0, 0.2);
     }
 
     /** The transit lane: a quiet spot in deep space (the void interiors dimension, far from every vessel cell). */
@@ -946,7 +1372,17 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             return;
         }
         Planet to = dest.planetOrEarth();
-        int ticks = Travel.ticks(planet(), to, stats());
+        int ticks = tripTicks > 0 ? tripTicks : Travel.ticks(planet(), to, stats());
+        Component tripName = null;   // Stage 7K: a pad trip or a repositioning says where on this world it goes
+        if (tripKind == 1 && dest.dock() >= 0) {
+            var d = SpaceData.get(from.getServer()).dock(dest.dock());
+            tripName = Component.translatable("trip.starhaven.hop_started", d == null ? to.displayName() : Component.literal(d.name), Travel.duration(ticks));
+        } else if (tripKind == 2 && dest.region() != null) {
+            tripName = Component.translatable("trip.starhaven.reposition_started", dest.region().getX(), dest.region().getZ(), Travel.duration(ticks));
+        } else if (tripKind == 3) {
+            tripName = Component.translatable("trip.starhaven.wreck_started", dest.wreck(), Travel.duration(ticks));
+        }
+        launchFuel = 0;   // under way now: a restart from here on resumes the crossing
         Vec3 at = lanePosition(getUUID());
         java.util.List<Entity> riders = new java.util.ArrayList<>(getPassengers());
         for (Entity e : riders) e.stopRiding();
@@ -968,8 +1404,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 p.teleportTo(lane, at.x, at.y, at.z, p.getYRot(), p.getXRot());
                 p.startRiding(moved, true);
                 ModNetwork.sendTransit(p, to, ticks);
-                p.displayClientMessage(Component.translatable("message.starhaven.transit_started", to.displayName(),
-                    Travel.duration(ticks)).withStyle(ChatFormatting.AQUA), false);
+                p.displayClientMessage((tripName != null ? tripName : Component.translatable("message.starhaven.transit_started", to.displayName(),
+                    Travel.duration(ticks))).copy().withStyle(ChatFormatting.AQUA), false);
             }
         }
         Starhaven.LOG.info("[flight] {} crossing to {} ({} s, {} aboard)", getUUID(), to.id(), ticks / 20, riders.size());
@@ -1010,6 +1446,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 p.displayClientMessage(Component.translatable("message.starhaven.transit_arriving", to.displayName()).withStyle(ChatFormatting.GREEN), true);
             }
         }
+        for (java.util.UUID id : crew) {   // a crew member offline in the lane comes back beside the ship (LaneReturns)
+            if (riders.stream().noneMatch(e -> e.getUUID().equals(id))) LaneReturns.record(from.getServer(), id, target.dimension(), BlockPos.containing(arrival.ground()));
+        }
         Starhaven.LOG.info("[flight] shuttle arriving in {} at {} (dock {})", target.dimension().location(), arrival.ground(), arrival.dock());
     }
 
@@ -1018,6 +1457,17 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         setState(State.LANDED);
         Planet here = planet();
         if (dockedAt < 0 && !Planets.isInterior(level)) landingSites.put(here.id(), blockPosition());
+        parkAnchor = groundPos;   // a real landing: the centre of ground maneuvering from now on
+        entityData.set(ANCHOR, BlockPos.containing(groundPos));
+        establishPad(level, dockedAt);
+        int kind = tripKind;
+        tripKind = 0;
+        tripTicks = 0;
+        for (Entity e : getPassengers()) if (e instanceof ServerPlayer p) {
+            if (kind == 1) com.starhaven.advancement.Milestones.award(p, "pad_trip");
+            if (kind == 2) com.starhaven.advancement.Milestones.award(p, "orbital_reposition");
+            if (kind == 3) p.displayClientMessage(Component.translatable("trip.starhaven.wreck_arrived").withStyle(ChatFormatting.AQUA), false);
+        }
         level.playSound(null, blockPosition(), dockedAt >= 0 ? ModSounds.DOCKING_CLAMP : ModSounds.TOUCHDOWN, SoundSource.NEUTRAL, 2, 1f);
         com.starhaven.odyssey.Odysseys.shuttleSettled(this, level, dockedAt);
         ServerPlayer pilot = pilot();
@@ -1062,17 +1512,55 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         foundingName = tag.getString("FoundingName");
         transitFrom = tag.getString("TransitFrom");
         departure = NbtUtils.readBlockPos(tag, "Departure").orElse(BlockPos.ZERO);
+        tripTicks = tag.getInt("TripTicks");
+        tripKind = tag.getInt("TripKind");
+        parkAnchor = tag.contains("ParkAnchorX") ? new Vec3(tag.getDouble("ParkAnchorX"), tag.getDouble("ParkAnchorY"), tag.getDouble("ParkAnchorZ")) : null;
+        if (parkAnchor != null) entityData.set(ANCHOR, BlockPos.containing(parkAnchor));
+        reservedFuel = 0;
+        crew.clear();
+        for (net.minecraft.nbt.Tag id : tag.getList("Crew", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) crew.add(NbtUtils.loadUUID(id));
+        int version = com.starhaven.data.DataVersions.read(tag);
+        reboarding.clear();
+        reboarding.addAll(crew);
+        if (!crew.isEmpty()) reboard = 600;   // saved under way: seat the crew again as they come back
         State saved = State.values()[Math.max(0, Math.min(State.values().length - 1, tag.getInt("State")))];
-        if (saved == State.FLYING || saved == State.DESCENDING) saved = State.LANDED;   // settles onto the ground below
-        if (saved == State.TRANSIT && !transitFrom.isEmpty()) {
+        if (saved == State.FLYING || saved == State.DESCENDING || saved == State.MANEUVER) {
+            // Airborne near the ground when saved: set down safely (over water, lava or nothing: on dry ground nearby).
+            // Stage 7K retired manual local flight: a ship an older world saved in it converts once, here.
+            if (version < com.starhaven.data.DataVersions.NO_LOCAL_FLIGHT && saved == State.FLYING) {
+                com.starhaven.data.DataVersions.log("ship " + getUUID(), version, "was in manual local flight at "
+                    + blockPosition().toShortString() + ": local flight is retired, it sets down safely (fuel " + fuel() + ")");
+            }
+            autoLandDock = -1;
+            settleTarget = null;
+            needsSafeSite = true;
+            setState(State.DESCENDING);
+        } else if (saved == State.COUNTDOWN) {
+            // the countdown never reached ignition: nothing was spent (the held-back fuel was saved in the tanks)
+            entityData.set(DESTINATION, "");
+            setState(State.LANDED);
+        } else if (saved == State.TRANSIT && !transitFrom.isEmpty()) {
             // crossing the lane: the journey continues where it was (it only advances while someone aboard is online)
             setState(State.TRANSIT);
             entityData.set(STATE_TICKS, Math.max(0, tag.getInt("StateTicks")));
             entityData.set(JOURNEY, transitFrom + "|" + transitTicks);
         } else if (saved == State.LANDED || saved == State.LAUNCHING) {
-            // A flight interrupted by a save/quit finishes as a landing where the shuttle was heading.
+            // A lift-off interrupted by a save/quit: back on the ground where it started. Stage 7K: with the fuel it
+            // had spent (and a station kit it was carrying up) returned - the ship never left, so nothing is lost.
             setState(State.LANDED);
             if (saved == State.LAUNCHING && groundPos != Vec3.ZERO) setPos(groundPos);
+            int spent = tag.getInt("LaunchFuel");
+            if (saved == State.LAUNCHING && spent > 0) {
+                setFuel(fuel() + spent);
+                Destination was = Destination.decode(tag.getString("Destination"));
+                if (was != null && was.newStation()) {
+                    ItemStack kit = new ItemStack(ModItems.STATION_KIT);
+                    if (!foundingName.isEmpty()) kit.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, Component.literal(foundingName));
+                    cargo.addItem(kit);
+                }
+                entityData.set(DESTINATION, "");
+                Starhaven.LOG.info("[flight] {} lift-off interrupted by a restart: back on the ground, {} fuel returned", getUUID(), spent);
+            }
         } else {
             setState(State.ARRIVING);
         }
@@ -1103,7 +1591,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putInt("Fuel", fuel());
+        tag.putInt("Fuel", fuel() + (state() == State.COUNTDOWN ? reservedFuel : 0));   // a countdown spends nothing yet
         tag.putInt("Oxygen", oxygen());
         com.starhaven.data.DataVersions.write(tag);
         tag.putString("Destination", entityData.get(DESTINATION));
@@ -1123,6 +1611,19 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         tag.putString("TransitFrom", transitFrom);
         tag.put("Departure", NbtUtils.writeBlockPos(departure));
         tag.putInt("StateTicks", stateTicks());
+        tag.putInt("TripTicks", tripTicks);
+        if (state() == State.LAUNCHING && launchFuel > 0) tag.putInt("LaunchFuel", launchFuel);
+        tag.putInt("TripKind", tripKind);
+        if (state() != State.LANDED && !crew.isEmpty()) {
+            net.minecraft.nbt.ListTag ids = new net.minecraft.nbt.ListTag();
+            for (java.util.UUID id : crew) ids.add(NbtUtils.createUUID(id));
+            tag.put("Crew", ids);
+        }
+        if (parkAnchor != null) {
+            tag.putDouble("ParkAnchorX", parkAnchor.x);
+            tag.putDouble("ParkAnchorY", parkAnchor.y);
+            tag.putDouble("ParkAnchorZ", parkAnchor.z);
+        }
     }
 
     @Override

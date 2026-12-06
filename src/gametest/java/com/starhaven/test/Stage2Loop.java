@@ -339,7 +339,7 @@ final class Stage2Loop {
             CompoundTag ref = new CompoundTag();
             ref.putInt("ship", skylark.getId());
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.station(Planets.EARTH_ORBIT).encode());
-            check(skylark.state() == SkylarkEntity.State.LAUNCHING, "launching: " + skylark.state() + " fuel " + skylark.fuel());
+            check(skylark.departing(), "launching: " + skylark.state() + " fuel " + skylark.fuel());
             check(skylark.fuel() == 200 && skylark.cargo().countItem(ModItems.STATION_KIT) == 0, "400 fuel burned, kit taken: " + skylark.fuel());
         });
 
@@ -638,7 +638,7 @@ final class Stage2Loop {
             ref.putInt("ship", kestrel.getId());
             int fuel = kestrel.fuel();
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.surface(Planets.MOON).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING && fuel - kestrel.fuel() == 224, "orbit→Moon with efficient engine: 224: " + (fuel - kestrel.fuel()));
+            check(kestrel.departing() && fuel - kestrel.fuel() == 224, "orbit→Moon with efficient engine: 224: " + (fuel - kestrel.fuel()));
         });
         t.await("  ... the Kestrel lands on the Moon", () -> t.pilot.level().dimension() == Planets.MOON_KEY
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 900, () -> {
@@ -649,7 +649,7 @@ final class Stage2Loop {
             var problem = kestrel.launchProblem(back);
             t.note("Kestrel on the Moon at " + kestrel.blockPosition() + ", fuel " + kestrel.fuel());
             Panels.act(t.pilot, Panels.NAV, ref, "launch", back.encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "launching back to dock 2: " + (problem == null ? "?" : problem.getString()));
+            check(kestrel.departing(), "launching back to dock 2: " + (problem == null ? "?" : problem.getString()));
         });
         t.await("  ... the Kestrel docks at dock 2", () -> t.pilot.level().dimension() == Planets.EARTH_ORBIT_KEY
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 900, () -> {

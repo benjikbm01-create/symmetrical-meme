@@ -21,7 +21,7 @@ public class UiButton extends UiNode {
     private final Supplier<Component> label;
     private final Runnable action;
     private Kind kind = Kind.PRIMARY;
-    @Nullable private String icon;
+    @Nullable private Supplier<String> icon;
     @Nullable private Supplier<net.minecraft.world.item.ItemStack> item;
     private boolean iconOnly;
     private BooleanSupplier enabled = () -> true;
@@ -43,6 +43,12 @@ public class UiButton extends UiNode {
     }
 
     public UiButton icon(String icon) {
+        this.icon = () -> icon;
+        return this;
+    }
+
+    /** An icon that changes (e.g. a toggle's tick or cross). */
+    public UiButton icon(Supplier<String> icon) {
         this.icon = icon;
         return this;
     }
@@ -136,7 +142,7 @@ public class UiButton extends UiNode {
             tx += 18;
             tw -= 18;
         } else if (icon != null) {
-            Ui.icon(g, icon, tx, y + (h - 8) / 2, iconColour);
+            Ui.icon(g, icon.get(), tx, y + (h - 8) / 2, iconColour);
             tx += 11;
             tw -= 11;
         }

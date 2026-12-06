@@ -106,10 +106,21 @@ public final class ObsidianClient {
     static void interference(GuiGraphics g, net.minecraft.client.DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
+        if (mc.screen instanceof com.starhaven.client.settings.HudEditorScreen) return;   // the HUD is not laid out then
         float storm = stormNow();
         if (storm < 0.05f || mc.player.getVehicle() != null || !mc.level.canSeeSky(mc.player.blockPosition().above())) return;
         long t = mc.level.getGameTime();
         int w = g.guiWidth(), h = g.guiHeight();
+        // the label goes under Starhaven's top-centre HUD stack (compass, banners, hint card), never over it
+        int top = com.starhaven.client.hud.HudSlots.takeTop(14) + 1;
+        if (com.starhaven.client.settings.ClientSettings.reducedMotion()) {
+            // Stage 7 accessibility: no flickering static, a steady label on a plate
+            Component label = Component.translatable("hud.starhaven.storm_interference");
+            int lw = mc.font.width(label);
+            g.fill((w - lw) / 2 - 4, top, (w + lw) / 2 + 4, top + 11, 0xE6101C28);
+            g.drawString(mc.font, label, (w - lw) / 2, top + 2, 0xFF9FC8FF, false);
+            return;
+        }
         java.util.Random r = new java.util.Random(t * 31 + 7);
         int bands = 2 + (int) (storm * 6);
         for (int i = 0; i < bands; i++) {
@@ -121,7 +132,7 @@ public final class ObsidianClient {
         if ((t / 6) % 5 != 0) {
             Component label = Component.translatable("hud.starhaven.storm_interference");
             int x = (w - mc.font.width(label)) / 2;
-            g.drawString(mc.font, label, x, 4, 0x9FC8FF | ((int) (140 + 115 * storm) << 24), true);
+            g.drawString(mc.font, label, x, top + 1, 0x9FC8FF | ((int) (140 + 115 * storm) << 24), true);
         }
     }
 

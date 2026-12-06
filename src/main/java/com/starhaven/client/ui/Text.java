@@ -206,6 +206,19 @@ public class Text extends UiNode {
         if (tip && hovered) ui.tooltip(full, mouseX, mouseY);
     }
 
+    /** One line that was already wrapped to {@code w} (scrolling text): drawn and recorded with its line box. */
+    public static void drawLine(Ui ui, GuiGraphics g, FormattedCharSequence line, int x, int y, int w, int colour, boolean shadow) {
+        int lw = ui.font.width(line);
+        TextAudit.framework(true);
+        try {
+            g.drawString(ui.font, line, x, y + 1, colour, shadow);
+            TextAudit.fitted(plain(line), lw, x, y + 1, colour, shadow, g.pose().last().pose(), new int[]{x, y, x + w + (shadow ? 1 : 0), y + Ui.LINE},
+                false, false);
+        } finally {
+            TextAudit.framework(false);
+        }
+    }
+
     public static String plain(FormattedCharSequence seq) {
         StringBuilder sb = new StringBuilder();
         seq.accept((i, style, cp) -> {

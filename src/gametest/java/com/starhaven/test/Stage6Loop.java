@@ -520,6 +520,52 @@ final class Stage6Loop {
             t.note("arrived at " + BlockPos.containing(ship.ground) + "; fuel " + ship.fuel + "; air " + ship.oxygen + "; battery " + ship.energy);
         });
 
+        // ---------------------------------------------------------------- Stage 7K: bay to bay, automated (no local flight)
+        Dock[] hop = {null};
+        int[] hopFuel = {0};
+        t.run("!7K: the owner hops Scout from bay 1 to another bay (Navigation, Surface: a pad trip, automated docking)", () -> {
+            ServerLevel in = interiors();
+            kestrel = Docks.shuttleAt(in, bay1);
+            t.moveTo(a, in, kestrel.getX() + 3.5, kestrel.getY(), kestrel.getZ(), 90);
+            kestrel.interact(a, InteractionHand.MAIN_HAND);
+            check(a.getVehicle() == kestrel, "seated");
+            CompoundTag nref = new CompoundTag();
+            nref.putInt("ship", kestrel.getId());
+            CompoundTag nav = Panels.build(a, Panels.NAV, nref);
+            check(nav.contains("local") && nav.getCompound("local").getBoolean("hangar"), "Navigation has a Surface tab in the hangar");
+            CompoundTag pick = null;
+            StringBuilder seen = new StringBuilder();
+            for (Tag x : nav.getCompound("local").getList("pads", Tag.TAG_COMPOUND)) {
+                CompoundTag o = (CompoundTag) x;
+                seen.append(o.getString("name")).append(o.contains("problem") ? " (" + o.getString("problem") + ") " : " ");
+                if (pick == null && !o.contains("problem")) pick = o;
+            }
+            check(pick != null, "another free bay is a pad trip: " + seen);
+            hop[0] = SpaceData.get(t.server).dock(Destination.decode(pick.getString("dest")).dock());
+            hopFuel[0] = kestrel.fuel();
+            t.note("bays from bay 1: " + seen.toString().trim() + "; hopping to " + pick.getString("name") + " (" + pick.getInt("fuel") + " fuel)");
+            Panels.act(a, Panels.NAV, nref, "launch", pick.getString("dest"));
+            check(kestrel.departing(), "counting down in the hangar");
+        });
+        t.await("  ... Scout docks on the other bay by itself", () -> a.getVehicle() instanceof SkylarkEntity s && s.level().dimension().equals(Planets.INTERIORS_KEY)
+            && s.state() == SkylarkEntity.State.LANDED && s.dockedAt() == hop[0].id, 2_400, () -> {
+            kestrel = (SkylarkEntity) a.getVehicle();
+            check(kestrel.getUUID().equals(kestrelId) && Docks.shuttleAt(interiors(), hop[0]) == kestrel, "Scout on " + hop[0].name);
+            check(aboard(a) || a.getVehicle() == kestrel, "still in the Odyssey");
+            t.note("bay hop: " + (hopFuel[0] - kestrel.fuel()) + " fuel");
+        });
+        t.run("!7K: and back to bay 1 the same way", () -> {
+            CompoundTag nref = new CompoundTag();
+            nref.putInt("ship", kestrel.getId());
+            Panels.act(a, Panels.NAV, nref, "launch", Destination.dock(bay1, Planets.LUNAR_ORBIT).encode());
+            check(kestrel.departing(), "counting down");
+        });
+        t.await("  ... Scout back in bay 1", () -> a.getVehicle() instanceof SkylarkEntity s && s.level().dimension().equals(Planets.INTERIORS_KEY)
+            && s.state() == SkylarkEntity.State.LANDED && s.dockedAt() == bay1.id, 2_400, () -> {
+            a.stopRiding();
+            check(Docks.shuttleAt(interiors(), bay1) != null, "Scout in bay 1 again");
+        });
+
         // ---------------------------------------------------------------- the shuttle expedition
         t.run("!the owner takes Scout from bay 1 to the Moon's surface", () -> {
             ServerLevel in = interiors();
@@ -539,10 +585,13 @@ final class Stage6Loop {
             check(moon != null && !moon.contains("problem"), "the Moon is reachable from the bay: " + (moon == null ? "-" : moon.getString("problem")));
             fuelBefore = kestrel.fuel();
             Panels.act(a, Panels.NAV, nref, "launch", Destination.surface(Planets.MOON).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "lifting off through the open hangar field");
-            check(ship.away.containsKey(kestrelId), "the carrier tracks Scout as away");
+            check(kestrel.departing(), "counting down in the bay");
+            check(!ship.away.containsKey(kestrelId), "still in its bay during the countdown (7K: it leaves at ignition)");
             t.note("Scout launches with " + fuelBefore + " fuel; route " + moon.getInt("fuel"));
         });
+        t.await("  ... ignition: Scout lifts off through the open hangar field; the carrier tracks it as away", () ->
+            a.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LAUNCHING, 400, () ->
+            check(ship.away.containsKey(kestrelId), "the carrier tracks Scout as away"));
         t.await("  ... Scout lands on the Moon", () -> a.getVehicle() instanceof SkylarkEntity s && s.level().dimension().equals(Planets.MOON_KEY)
             && s.state() == SkylarkEntity.State.LANDED, 3_000, () -> {
             kestrel = (SkylarkEntity) a.getVehicle();
@@ -592,7 +641,7 @@ final class Stage6Loop {
             }
             check(dest != null, "the Odyssey's bay is a destination");
             Panels.act(a, Panels.NAV, nref, "launch", dest);
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "lifting off from the Moon");
+            check(kestrel.departing(), "lifting off from the Moon");
         });
         t.await("  ... Scout descends into bay 1 (assisted docking)", () -> a.getVehicle() instanceof SkylarkEntity s
             && s.level().dimension().equals(Planets.INTERIORS_KEY) && s.state() == SkylarkEntity.State.LANDED && s.dockedAt() == bay1.id, 3_000, () -> {

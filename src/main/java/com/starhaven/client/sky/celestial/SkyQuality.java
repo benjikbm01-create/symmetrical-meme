@@ -43,6 +43,27 @@ public enum SkyQuality {
         return current;
     }
 
+    /** Stage 7 settings screen: change the sky detail now and save it (every other key of the file kept). */
+    public static void set(SkyQuality q) {
+        current = q;
+        Path file = FabricLoader.getInstance().getConfigDir().resolve("starhaven-client.properties");
+        Properties p = new Properties();
+        try {
+            if (Files.exists(file)) {
+                try (Reader r = Files.newBufferedReader(file)) {
+                    p.load(r);
+                }
+            }
+            p.setProperty("sky_quality", q.name().toLowerCase(java.util.Locale.ROOT));
+            Files.createDirectories(file.getParent());
+            try (Writer w = Files.newBufferedWriter(file)) {
+                p.store(w, "Starhaven client settings (Settings screen: PDA -> Settings). sky_quality: high, medium or low");
+            }
+        } catch (Exception e) {
+            Starhaven.LOG.warn("Could not write {}: {}", file, e.toString());
+        }
+    }
+
     private static SkyQuality load() {
         Path file = FabricLoader.getInstance().getConfigDir().resolve("starhaven-client.properties");
         Properties p = new Properties();

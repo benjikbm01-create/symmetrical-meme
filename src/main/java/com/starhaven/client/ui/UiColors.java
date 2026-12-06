@@ -40,42 +40,101 @@ public final class UiColors {
 
     /** What a text means; its colour follows from the tone and the surface. Never colour alone: pair it with an icon or a word. */
     public enum Tone {
-        //            light       title       dark
-        NORMAL(0xFF24323D, 0xFF24323D, 0xFFE9F3F6),
-        DIM(0xFF4A5863, 0xFF34414B, 0xFF92A9B8),
-        ACCENT(0xFF146C66, 0xFF24323D, 0xFF7FE6F2),
-        GOOD(0xFF2B6E2F, 0xFF24323D, 0xFF6BD66B),
-        WARN(0xFF8F4B00, 0xFF24323D, 0xFFF2922E),
-        BAD(0xFFA8251C, 0xFF24323D, 0xFFFF7B6B),
-        TITLE(0xFF24323D, 0xFF24323D, 0xFFFFFFFF);
+        //            light       title       dark        | high contrast: light, title, dark | colour-blind: light, dark
+        NORMAL(0xFF24323D, 0xFF24323D, 0xFFE9F3F6, 0xFF05090C, 0xFF05090C, 0xFFFFFFFF, 0xFF24323D, 0xFFE9F3F6),
+        DIM(0xFF4A5863, 0xFF34414B, 0xFF92A9B8, 0xFF1B252D, 0xFF10181E, 0xFFDCE6EC, 0xFF4A5863, 0xFF92A9B8),
+        ACCENT(0xFF146C66, 0xFF24323D, 0xFF7FE6F2, 0xFF06403C, 0xFF05090C, 0xFFC4F8FF, 0xFF146C66, 0xFF7FE6F2),
+        GOOD(0xFF2B6E2F, 0xFF24323D, 0xFF6BD66B, 0xFF0D3F10, 0xFF05090C, 0xFFB6F5B6, 0xFF0B5A8C, 0xFF8CCBF0),
+        WARN(0xFF8F4B00, 0xFF24323D, 0xFFF2922E, 0xFF4F2800, 0xFF05090C, 0xFFFFCC8A, 0xFF7A4A00, 0xFFF5C15A),
+        BAD(0xFFA8251C, 0xFF24323D, 0xFFFF7B6B, 0xFF6E0E08, 0xFF05090C, 0xFFFFB9B0, 0xFF9C2A00, 0xFFFF9C70),
+        TITLE(0xFF24323D, 0xFF24323D, 0xFFFFFFFF, 0xFF05090C, 0xFF05090C, 0xFFFFFFFF, 0xFF24323D, 0xFFFFFFFF);
 
-        private final int light, title, dark;
+        private final int light, title, dark, hcLight, hcTitle, hcDark, cbLight, cbDark;
 
-        Tone(int light, int title, int dark) {
+        Tone(int light, int title, int dark, int hcLight, int hcTitle, int hcDark, int cbLight, int cbDark) {
             this.light = light;
             this.title = title;
             this.dark = dark;
+            this.hcLight = hcLight;
+            this.hcTitle = hcTitle;
+            this.hcDark = hcDark;
+            this.cbLight = cbLight;
+            this.cbDark = cbDark;
         }
 
         public int on(Surface s) {
+            if (highContrast()) {
+                return switch (s) {
+                    case LIGHT -> hcLight;
+                    case TITLE -> hcTitle;
+                    case DARK -> hcDark;
+                };
+            }
+            boolean cb = colourBlind();
             return switch (s) {
-                case LIGHT -> light;
+                case LIGHT -> cb ? cbLight : light;
                 case TITLE -> title;
-                case DARK -> dark;
+                case DARK -> cb ? cbDark : dark;
             };
         }
 
         /** The accent fill that goes with this tone (bars, icons, chips). */
         public int fill() {
             return switch (this) {
-                case GOOD -> GO;
-                case WARN -> ORANGE;
-                case BAD -> NO_GO;
+                case GOOD -> good();
+                case WARN -> warn();
+                case BAD -> bad();
                 case ACCENT -> TEAL;
                 case DIM -> 0xFF92A9B8;
                 default -> 0xFFE9F3F6;
             };
         }
+    }
+
+    // ------------------------------------------------------------------ accessibility modes (client settings)
+
+    public static boolean highContrast() {
+        return com.starhaven.client.settings.ClientSettings.highContrast();
+    }
+
+    public static boolean colourBlind() {
+        return com.starhaven.client.settings.ClientSettings.colourBlind();
+    }
+
+    /** "OK / done / running" fill: green, or sky blue in the colour-blind-safe palette (Okabe–Ito). */
+    public static int good() {
+        return colourBlind() ? 0xFF56B4E9 : GO;
+    }
+
+    /** "Missing / low" fill: orange (also in the colour-blind-safe palette, a yellower orange). */
+    public static int warn() {
+        return colourBlind() ? 0xFFE69F00 : ORANGE;
+    }
+
+    /** "Failed / no" fill: red, or vermilion in the colour-blind-safe palette. */
+    public static int bad() {
+        return colourBlind() ? 0xFFD55E00 : NO_GO;
+    }
+
+    /**
+     * A colour chosen elsewhere (the server sends line colours, a planet has its own) made readable on a surface: mixed
+     * toward white (dark surface) or black (light surface) until it reaches 4.5:1 (7:1 in high contrast).
+     */
+    public static int readable(int colour, Surface s) {
+        int c = 0xFF000000 | colour;
+        if (colourBlind()) c = remapForColourBlind(c);
+        double need = highContrast() ? 7.0 : 4.6;
+        int towards = s == Surface.DARK ? 0xFFFFFFFF : 0xFF000000;
+        for (int i = 0; i < 20 && contrast(c, s.background) < need; i++) c = mix(c, towards, 0.12f);
+        return c;
+    }
+
+    /** Server/legacy greens and reds mapped onto the colour-blind-safe blue and vermilion (same lightness order). */
+    private static int remapForColourBlind(int c) {
+        int r = (c >> 16) & 0xFF, g = (c >> 8) & 0xFF, b = c & 0xFF;
+        if (g > r + 40 && g > b + 20) return 0xFF000000 | (b << 16) | (Math.min(255, (r + g) / 2 + 30) << 8) | Math.min(255, g + 40);   // green -> blue
+        if (r > g + 70 && r > b + 50) return 0xFF000000 | (Math.min(255, r + 10) << 16) | (Math.min(255, g + 40) << 8) | (b / 2);    // red -> vermilion
+        return c;
     }
 
     private UiColors() {}

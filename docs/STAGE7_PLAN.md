@@ -30,7 +30,7 @@ No new planets or major spacecraft. ✅ = done, 🛠 = in progress/planned. Fina
 | 7G | Industry and automation | ✅ 7 machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault, Induction Furnace, Auto-Fabricator), local only, power-drawing, loaded-only; the Excavator never digs placed blocks; fusion pellets rebalanced (DECISIONS 81–83); exploit GameTests; see STAGE7_AUTOMATION.md |
 | 7H | Habitats and stations | ✅ hand-built rooms of any shape (7 construction blocks; an Atmosphere Controller seals them and finds leaks), 3 furniture blocks, room purposes with base-only bonuses (quarters, laboratory, workshop + repair bay, greenhouse, observation deck), solar flares and meteor showers (warned, shelter by preparation, only where players are, never break bases, game rule), Odyssey lighting themes (DECISIONS 84–87); see STAGE7_HABITATS.md |
 | 7I | Progression and usability | recipe unlocking, searchable guide, advancements, discovery tracking, in-game config (Mod Menu) |
-| 7K | Spacecraft movement (player amendment) | 🛠 local flight replaced by ground maneuvering, pad-to-pad transport, orbital repositioning; launch countdown (`STAGE7_AMENDMENT_FLIGHT.md`) |
+| 7K | Spacecraft movement (player amendment) | ✅ local flight replaced by ground maneuvering, pad-to-pad transport, orbital repositioning; launch countdown, derelict hops (`STAGE7_AMENDMENT_FLIGHT.md`; DECISIONS 89); not yet tuned by a person playing |
 | 7J | Integration and release | survival progression, dedicated server, migration, compatibility, balance, release |
 
 ## Interim build (2026-12-06)

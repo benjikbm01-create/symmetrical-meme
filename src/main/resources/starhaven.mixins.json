@@ -29,6 +29,7 @@
     "client.WorldOpenFlowsMixin",
     "client.SoundEngineMixin",
     "client.SoundEngineAccessor",
+    "client.BossHealthOverlayAccessor",
     "client.SoundManagerAccessor",
     "client.ChannelAccessor",
     "client.MusicManagerMixin",

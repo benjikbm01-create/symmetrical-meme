@@ -20,6 +20,12 @@ public final class Migrations {
         PlayerData data = player.getAttachedOrCreate(ModAttachments.PLAYER);
         if (data.dataVersion() >= DataVersions.CURRENT) return;
         int from = data.dataVersion();
+        if (from >= DataVersions.FINITE_OXYGEN) {
+            // v4 -> v7 (Stage 7K) changed only spacecraft data: nothing in player data to convert, just record it
+            // (never re-run the suit conversion below: that would hand out free air)
+            player.setAttached(ModAttachments.PLAYER, data.migrated(data.suitOxygen()));
+            return;
+        }
         // v0 -> v4: the suit held ticks of breathing (45 s full). Keep the same fraction of the new supply, and never
         // less than half of it: before Stage 4 any breathable air refilled the suit for free, so a player standing in
         // a base with an "empty" suit must not step outside into a surprise.

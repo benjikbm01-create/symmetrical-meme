@@ -318,7 +318,7 @@ public class GalaxyMapScreen extends Screen {
 
     private void drawMap(GuiGraphics g, int mouseX, int mouseY, float time) {
         UiTheme.display(g, mapX - 1, mapY - 1, mapW + 2, mapH + 2);
-        g.enableScissor(mapX, mapY, mapX + mapW, mapY + mapH);
+        com.starhaven.client.ui.Ui.scissor(g, mapX, mapY, mapX + mapW, mapY + mapH);
         g.fill(mapX, mapY, mapX + mapW, mapY + mapH, 0xFF04070D);
         g.flush();
         mapLabels.clear();
@@ -570,7 +570,7 @@ public class GalaxyMapScreen extends Screen {
         Planets.Star here = here();
         Known k = known(s);
         int x = sideX + 5, w = sideW - 10, top = mapY + 3;
-        g.enableScissor(sideX + 1, mapY, sideX + sideW - 1, mapY + mapH);
+        com.starhaven.client.ui.Ui.scissor(g, sideX + 1, mapY, sideX + sideW - 1, mapY + mapH);
         UiTheme.band(mapY, mapY + mapH);
         int y = top - sideScroll;
         UiTheme.disc(g, x + 3, y + 4, 3, k == Known.UNKNOWN ? 0xFF5E7080 : 0xFF000000 | s.colour());
@@ -1072,7 +1072,7 @@ public class GalaxyMapScreen extends Screen {
                 bx += smallButton(g, bx, by, labels[i], any, mouseX, mouseY, actions[i]) + 3;
             }
         }
-        g.enableScissor(sideX + 1, top, sideX + sideW - 1, bottom);
+        com.starhaven.client.ui.Ui.scissor(g, sideX + 1, top, sideX + sideW - 1, bottom);
         UiTheme.band(top, bottom);
         int hitsBefore = hits.size();
         int y = top + 2 - planScroll;

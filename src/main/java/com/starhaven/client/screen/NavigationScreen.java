@@ -46,6 +46,10 @@ import java.util.List;
  * <b>Plan</b>: the galaxy map in planning mode for this ship (its real times and fuel to every known place, and a route
  * plan of up to five stops) — the same map the separate planner showed, now part of the console; "Go" brings the place
  * back to the Sol tab. The server's data and validation are unchanged (the same panel and actions).
+ *
+ * <p>Stage 7K adds <b>Surface</b> (only where the ship can make local trips): the landing pads you have established on
+ * this world (automated pad-to-pad trips) and a map of regions for orbital repositioning - up to orbit and down again
+ * in another part of the same world, eight directions at four distances. Launch starts the countdown either way.
  */
 public class NavigationScreen extends UiScreen implements PanelView {
 
@@ -58,7 +62,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
     /** The map's design space; it is scaled to fit the map box. */
     private static final int DESIGN_W = 184, DESIGN_H = 168;
 
-    public enum Tab { SOL, GALAXY, PLAN }
+    public enum Tab { SOL, SURFACE, GALAXY, PLAN }
 
     private CompoundTag data;
     private String focus;
@@ -66,6 +70,8 @@ public class NavigationScreen extends UiScreen implements PanelView {
     /** The map shows the whole solar system (true) or the Earth–Moon–Mars neighbourhood (false). */
     private boolean solar;
     private Tab tab = Tab.SOL;
+    /** Stage 7K, the Surface tab: the chosen pad trip or repositioning (its destination code), or "". */
+    private String chosenLocal = "";
     @Nullable private GalaxyMapScreen galaxy;
 
     public NavigationScreen(CompoundTag data) {
@@ -231,14 +237,17 @@ public class NavigationScreen extends UiScreen implements PanelView {
         }
         Flex tabs = Flex.row(2);
         for (Tab t : Tab.values()) {
+            if (t == Tab.SURFACE && !data.contains("local")) continue;
             tabs.add(new UiButton(() -> Component.translatable(K + "tab." + t.name().toLowerCase()), () -> showTab(t))
                 .kind(UiButton.Kind.TAB).selectedWhen(() -> tab == t).id("tab_" + t.name()));
         }
         UiNode title = Parts.titleBar(Component.translatable(K + "title"),
             () -> Component.translatable(K + "subtitle", Component.translatable("ship.starhaven." + data.getString("class")), data.getString("name")),
             tabs);
+        if (tab == Tab.SURFACE && !data.contains("local")) tab = Tab.SOL;
         UiNode body = switch (tab) {
             case SOL -> solTab(ui);
+            case SURFACE -> surfaceTab(ui);
             default -> galaxyTab();
         };
         return new Frame(Frame.Style.PANEL, Flex.col(5, title, body.grow(1)));
@@ -369,6 +378,299 @@ public class NavigationScreen extends UiScreen implements PanelView {
             Text.of(value).end().grow(1));
     }
 
+
+    // ---- Surface tab (Stage 7K: landing-pad trips and orbital repositioning)
+
+    private CompoundTag local() {
+        return data.getCompound("local");
+    }
+
+    private List<CompoundTag> localList(String key) {
+        List<CompoundTag> out = new ArrayList<>();
+        for (Tag t : local().getList(key, Tag.TAG_COMPOUND)) out.add((CompoundTag) t);
+        return out;
+    }
+
+    /** The Surface tab's choices: established pads (or hangar bays), sighted derelicts (in an orbit), regions. */
+    private static final String[] LOCAL_LISTS = {"pads", "wrecks", "regions"};
+
+    /** The list beside the map: derelicts you have sighted in an orbit, your landing pads (or the bays) elsewhere. */
+    private String sideList() {
+        return local().getBoolean("orbit") ? "wrecks" : "pads";
+    }
+
+    @Nullable
+    private CompoundTag chosenLocalOption() {
+        for (String key : LOCAL_LISTS) {
+            for (CompoundTag o : localList(key)) if (o.getString("dest").equals(chosenLocal)) return o;
+        }
+        return null;
+    }
+
+    /** For tests and screenshots: choose a Surface trip by its destination code. */
+    public void chooseLocal(String dest) {
+        chosenLocal = dest;
+        if (minecraft != null) rebuildWidgets();
+    }
+
+    private boolean localLaunchable() {
+        CompoundTag o = chosenLocalOption();
+        return o != null && !o.contains("problem") && data.getBoolean("landed") && data.getBoolean("seated");
+    }
+
+    private UiNode surfaceTab(Ui ui) {
+        int m = margin(width, height);
+        int inner = width - 2 * m - 16;
+        int rightW = Mth.clamp(inner * 2 / 5, 150, 300);
+        String side = sideList();
+        boolean orbit = local().getBoolean("orbit");
+        if (chosenLocalOption() == null) {
+            List<CompoundTag> first = localList(side);
+            chosenLocal = first.isEmpty() ? "" : first.getFirst().getString("dest");
+        }
+        boolean hangar = local().getBoolean("hangar");
+        UiNode map = new Frame(Frame.Style.DISPLAY, Flex.col(3,
+            hangar ? Text.of(Component.translatable(K + "surface_hangar")).wrap().tone(Tone.DIM).grow(1)
+                : new RegionMapNode().id("regionmap").grow(1).min(0, 60),
+            Text.of(() -> Component.translatable(local().getBoolean("orbit") ? K + "surface_here_orbit" : K + "surface_here",
+                place(data.getString("here")), local().getInt("x"), local().getInt("z"))).tone(Tone.WARN),
+            Text.of(Component.translatable(hangar ? K + "surface_help_hangar" : K + "surface_help")).wrap().tone(Tone.DIM))).grow(1);
+
+        List<CompoundTag> padList = localList(side);
+        ListView<CompoundTag> pads = new ListView<>(() -> localList(side), 12, this::paintLocal, o -> Component.translatable(K + "dest_says",
+            text(o.getString("name")), Component.literal(String.valueOf(o.getInt("fuel"))),
+            o.contains("problem") ? text(o.getString("problem")) : Component.translatable(K + "route_open")))
+            .selection(() -> {
+                CompoundTag o = chosenLocalOption();
+                return o != null && o.getString("kind").equals(orbit ? "WRECK" : "PAD") ? o : null;
+            }, o -> {
+                chosenLocal = o.getString("dest");
+                rebuildWidgets();
+            }).rows(Math.max(1, Math.min(4, padList.size())));
+        pads.id("pads");
+        UiNode padPanel = new Frame(Frame.Style.DISPLAY, Flex.col(2,
+            Flex.row(4, Text.of(Component.translatable(orbit ? K + "wrecks_head" : hangar ? K + "bays_head" : K + "pads_head")).tone(Tone.ACCENT).grow(1),
+                Text.of(Component.translatable(K + "fuel_head")).tone(Tone.DIM).end()),
+            padList.isEmpty()
+                ? Text.of(Component.translatable(orbit ? K + "wrecks_none" : K + "pads_none")).wrap().tone(Tone.DIM)
+                : pads.grow(1).min(0, 12)));
+        UiNode trip = new Frame(Frame.Style.DISPLAY, localTrip(ui)).grow(5).min(0, 40);
+        UiButton launch = new UiButton(() -> Component.translatable(K + "launch"), () -> act("launch", chosenLocal))
+            .icon("arrow").enabledWhen(this::localLaunchable).tooltip(this::localBlocker);
+        launch.id("launch_local");
+        return Flex.row(6, map, Flex.col(4, padPanel, trip, launch).width(rightW));
+    }
+
+    @Nullable
+    private Component localBlocker() {
+        CompoundTag o = chosenLocalOption();
+        if (o == null) return Component.translatable(K + "surface_pick");
+        if (o.contains("problem")) return text(o.getString("problem"));
+        if (!data.getBoolean("seated")) return Component.translatable("cockpit.starhaven.sit_first");
+        if (!data.getBoolean("landed")) return Component.translatable(K + "not_landed");
+        return null;
+    }
+
+    private void paintLocal(Ui ui, GuiGraphics g, CompoundTag o, int x, int y, int w, int h, boolean sel, boolean hov, int mx, int my) {
+        boolean ok = !o.contains("problem");
+        Ui.icon(g, "pin", x, y + 2, ok ? UiColors.CYAN : 0xFF92A9B8);
+        String fuel = String.format("%,d", o.getInt("fuel"));
+        int fw = ui.font.width("99,999") + 1;
+        ui.text(g, text(o.getString("name")), x + 11, y + 1, Math.max(0, w - 11 - fw - 4), Ui.LINE,
+            (ok ? Tone.NORMAL : Tone.DIM).on(UiColors.Surface.DARK), true, Text.HAlign.START, mx, my);
+        ui.text(g, Component.literal(fuel), x + w - fw - 1, y + 1, fw, Ui.LINE,
+            (ok ? Tone.NORMAL : Tone.BAD).on(UiColors.Surface.DARK), true, Text.HAlign.END, mx, my);
+    }
+
+    /** The trip card: what it is, the time and fuel it takes, the checklist, and what it will (and will not) tell you. */
+    private UiNode localTrip(Ui ui) {
+        CompoundTag o = chosenLocalOption();
+        ScrollBox box = new ScrollBox(3);
+        box.id("trip");
+        if (o == null) {
+            box.add(Text.of(Component.translatable(K + "surface_pick")).wrap().tone(Tone.DIM));
+            return box;
+        }
+        boolean pad = o.getString("kind").equals("PAD"), wreck = o.getString("kind").equals("WRECK");
+        int cost = o.getInt("fuel");
+        box.add(Text.of(text(o.getString("name"))).tone(Tone.TITLE).lines(2));
+        box.add(Text.of(Component.translatable(pad ? K + "kind_pad" : wreck ? K + "kind_wreck" : K + "kind_region")).tone(Tone.DIM));
+        int labelW = Parts.widest(ui, Component.translatable(K + "journey"), Component.translatable(K + "distance"), Component.translatable(K + "fuel"));
+        box.add(stat("clock", UiColors.CYAN, K + "journey", labelW, Travel.duration(o.getInt("ticks"))));
+        box.add(stat("route", UiColors.TEAL, K + "distance", labelW, Component.translatable(K + "blocks", String.format("%,d", o.getInt("blocks")))));
+        box.add(stat("drop", UiColors.ORANGE, K + "fuel", labelW, Component.translatable(K + "fuel_value", String.format("%,d", cost),
+            String.format("%,d", fuelNow()))));
+        int after = fuelNow() - cost;
+        box.add(new Bar(() -> fuelNow() / (double) capacity(), () -> cost > fuelNow() ? UiColors.NO_GO : UiColors.ORANGE).smooth()
+            .marker(() -> Math.max(0, after) / (double) capacity(), () -> 0xFFFFFFFF)
+            .says(() -> Component.translatable("nav.starhaven.fuel_line", fuelNow(), cost, after)));
+        box.add(Text.of(Component.translatable(after >= 0 ? K + "after" : K + "short_by", String.format("%,d", Math.abs(after))))
+            .tone(after >= 0 ? Tone.DIM : Tone.BAD));
+        box.add(Parts.check(() -> !o.contains("problem"), () -> o.contains("problem") ? text(o.getString("problem")) : Component.translatable(K + "route_open")));
+        box.add(Parts.check(() -> cost <= fuelNow(), () -> Component.translatable(K + "check_fuel")));
+        box.add(Parts.check(() -> data.getBoolean("seated"), () -> Component.translatable(data.getBoolean("seated") ? K + "check_seated" : "cockpit.starhaven.sit_first")));
+        box.add(Parts.check(() -> data.getBoolean("landed"), () -> Component.translatable(data.getBoolean("landed") ? K + "check_landed" : K + "not_landed")));
+        box.add(Text.of(Component.translatable(pad ? K + "pad_note" : wreck ? K + "wreck_note" : local().getBoolean("orbit") ? K + "region_note_orbit" : K + "region_note")).wrap().tone(Tone.WARN));
+        return box;
+    }
+
+    private static final String[] COMPASS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
+
+    /** The four ring distances (blocks): each twice the one before (500 to 4,000 on a surface, 150 to 1,200 in an orbit). */
+    private int[] rings() {
+        int[] r = local().getIntArray("rings");
+        return r.length == 4 ? r : new int[]{500, 1000, 2000, 4000};
+    }
+
+    /** Map radius fraction of a distance in blocks: the four rings at 1/4 .. 4/4, closer pads inside the first. */
+    private double ringOf(double blocks) {
+        double base = rings()[0];
+        if (blocks <= base) return 0.25 * blocks / base;
+        return Mth.clamp(Math.log(blocks / (base / 2)) / Math.log(2) / 4.0, 0, 1.05);
+    }
+
+    /**
+     * The region map: the ship at the centre, four rings (500 to 4,000 blocks; in an orbit 150 to 1,200), a point for each region in
+     * eight directions (a tick where it can go, a cross where it cannot), and your established pads. Click a point (or
+     * use the arrow keys) to choose it.
+     */
+    private final class RegionMapNode extends UiNode {
+        private int cx, cy, rad;
+
+        @Override
+        public boolean interactive() {
+            return true;
+        }
+
+        @Override
+        protected int prefW(Ui ui) {
+            return 120;
+        }
+
+        @Override
+        protected int prefH(Ui ui, int width) {
+            return 100;
+        }
+
+        @Override
+        protected void arrange(Ui ui) {
+            cx = x + w / 2;
+            cy = y + h / 2;
+            rad = Math.max(10, Math.min(w, h) / 2 - 14);
+        }
+
+        private int[] at(CompoundTag o) {
+            double dx = o.getInt("dx"), dz = o.getInt("dz"), d = Math.sqrt(dx * dx + dz * dz);
+            if (d < 1) return new int[]{cx, cy};
+            double r = ringOf(d) * rad;
+            return new int[]{cx + (int) Math.round(dx / d * r), cy + (int) Math.round(dz / d * r)};
+        }
+
+        @Nullable
+        private CompoundTag optionAt(double mx, double my) {
+            if (!contains(mx, my)) return null;
+            CompoundTag best = null;
+            double bestD = 6 * 6;
+            for (String key : LOCAL_LISTS) {
+                for (CompoundTag o : localList(key)) {
+                    int[] p = at(o);
+                    double d = (mx - p[0]) * (mx - p[0]) + (my - p[1]) * (my - p[1]);
+                    if (d < bestD) {
+                        best = o;
+                        bestD = d;
+                    }
+                }
+            }
+            return best;
+        }
+
+        @Override
+        protected void draw(Ui ui, GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            g.enableScissor(x, y, x + w, y + h);
+            g.fill(x, y, x + w, y + h, local().getBoolean("orbit") ? 0xFF060B14 : 0xFF14100C);
+            for (int i = 1; i <= 4; i++) ring(g, cx, cy, rad * i / 4, i == 4 ? 0xFF3A5468 : 0xFF243646);
+            for (int dir = 0; dir < 8; dir++) {
+                double a = Math.toRadians(dir * 45);
+                dashed(g, cx, cy, cx + (int) Math.round(Math.sin(a) * rad), cy - (int) Math.round(Math.cos(a) * rad), 0xFF1E2E3C);
+            }
+            CompoundTag hover = optionAt(mouseX, mouseY);
+            for (CompoundTag o : localList("regions")) {
+                int[] p = at(o);
+                boolean ok = !o.contains("problem"), sel = o.getString("dest").equals(chosenLocal);
+                if (sel) g.fill(p[0] - 4, p[1] - 4, p[0] + 5, p[1] + 5, UiColors.TEAL);
+                if (o == hover && !sel) g.fill(p[0] - 4, p[1] - 4, p[0] + 5, p[1] + 5, 0xFF8FB8D0);
+                g.fill(p[0] - 2, p[1] - 2, p[0] + 3, p[1] + 3, ok ? UiColors.GO : 0xFF6A4A3A);
+            }
+            for (CompoundTag o : localList("pads")) {
+                int[] p = at(o);
+                boolean sel = o.getString("dest").equals(chosenLocal);
+                if (sel) g.fill(p[0] - 5, p[1] - 5, p[0] + 6, p[1] + 6, UiColors.TEAL);
+                Ui.icon(g, "pin", p[0] - 3, p[1] - 4, o.contains("problem") ? 0xFF92A9B8 : UiColors.CYAN);
+            }
+            for (CompoundTag o : localList("wrecks")) {   // sighted derelicts: an amber diamond (its beacon light)
+                int[] p = at(o);
+                boolean sel = o.getString("dest").equals(chosenLocal);
+                if (sel) g.fill(p[0] - 5, p[1] - 5, p[0] + 6, p[1] + 6, UiColors.TEAL);
+                int c = o.contains("problem") ? 0xFF92A9B8 : 0xFFF2B33D;
+                for (int i = 0; i <= 3; i++) g.fill(p[0] - 3 + i, p[1] - i, p[0] + 4 - i, p[1] + 1 + i, c);
+            }
+            // the ship, nose to the north of the map
+            long time = minecraft.level.getGameTime();
+            int pulse = (int) (time % 20) / 5;
+            g.fill(cx - 2 - pulse, cy - 2 - pulse, cx + 3 + pulse, cy + 3 + pulse, 0x55F2922E);
+            g.fill(cx - 2, cy - 2, cx + 3, cy + 3, UiColors.ORANGE);
+            ui.text(g, Component.translatable(K + "compass.n"), cx - 3, Math.max(y + 1, cy - rad - 11), 8, Ui.LINE, 0xFF92A9B8, true, Text.HAlign.CENTER, mouseX, mouseY);
+            for (int i = 1; i <= 4; i++) {
+                Component label = Component.translatable(K + "ring", String.format("%,d", rings()[i - 1]));
+                int lw = ui.font.width(label) + 1;
+                int ly = cy + rad * i / 4 - Ui.LINE + 1;
+                if (ly + Ui.LINE < y + h) ui.text(g, label, cx + 3, ly, lw, Ui.LINE, 0xFF5E7688, true, Text.HAlign.START, mouseX, mouseY);
+            }
+            g.disableScissor();
+            com.starhaven.client.ui.TextAudit.box(x, y, w, h);
+            if (hover != null) {
+                List<Component> tip = new ArrayList<>();
+                tip.add(text(hover.getString("name")).copy().withStyle(net.minecraft.ChatFormatting.AQUA));
+                if (hover.contains("dir")) tip.add(Component.translatable(K + "region_tip", Component.translatable(K + "compass." + COMPASS[hover.getInt("dir")]),
+                    String.format("%,d", hover.getInt("dist"))).withStyle(net.minecraft.ChatFormatting.GRAY));
+                tip.add(hover.contains("problem") ? text(hover.getString("problem")).copy().withStyle(net.minecraft.ChatFormatting.GOLD)
+                    : Component.translatable(K + "region_ok", hover.getInt("fuel"), Travel.duration(hover.getInt("ticks"))).withStyle(net.minecraft.ChatFormatting.GRAY));
+                ui.tooltip(tip, mouseX, mouseY);
+            }
+        }
+
+        @Override
+        public boolean mouseClicked(double mx, double my, int button) {
+            if (button != 0) return false;
+            CompoundTag o = optionAt(mx, my);
+            if (o == null) return false;
+            if (owner != null) owner.click();
+            chooseLocal(o.getString("dest"));
+            return true;
+        }
+
+        @Override
+        public boolean keyPressed(int key, int scan, int modifiers) {
+            if (!focused) return false;
+            List<CompoundTag> all = new ArrayList<>();
+            for (String list : LOCAL_LISTS) all.addAll(localList(list));
+            if (all.isEmpty()) return false;
+            int i = -1;
+            for (int k = 0; k < all.size(); k++) if (all.get(k).getString("dest").equals(chosenLocal)) i = k;
+            int step = key == GLFW.GLFW_KEY_RIGHT || key == GLFW.GLFW_KEY_DOWN ? 1 : key == GLFW.GLFW_KEY_LEFT || key == GLFW.GLFW_KEY_UP ? -1 : 0;
+            if (step == 0) return false;
+            if (owner != null) owner.click();
+            chooseLocal(all.get(Math.floorMod(i + step, all.size())).getString("dest"));
+            return true;
+        }
+
+        @Override
+        public Component narration() {
+            CompoundTag o = chosenLocalOption();
+            return Component.translatable(K + "regionmap_says", o == null ? Component.translatable(K + "surface_pick") : text(o.getString("name")));
+        }
+    }
+
     // ---- Galaxy and Plan tabs
 
     private UiNode galaxyTab() {
@@ -443,20 +745,23 @@ public class NavigationScreen extends UiScreen implements PanelView {
     @Override
     public boolean mouseReleased(double mx, double my, int button) {
         UiNode g = ui == null ? null : ui.find("galaxy");
-        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx, my, button);
+        if (g instanceof GalaxyNode node && node.dragging) return node.mouseReleased(mx / uiScale, my / uiScale, button);
         return super.mouseReleased(mx, my, button);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
-        if (tab != Tab.SOL && galaxy != null && !ui.hasTooltip()) galaxy.renderEmbeddedTooltip(g, mouseX, mouseY);
+    protected void renderOver(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (galaxyShown() && galaxy != null && !ui.hasTooltip()) galaxy.renderEmbeddedTooltip(g, mouseX, mouseY);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (galaxy != null && tab != Tab.SOL) galaxy.tick();
+        if (galaxy != null && galaxyShown()) galaxy.tick();
+    }
+
+    private boolean galaxyShown() {
+        return tab == Tab.GALAXY || tab == Tab.PLAN;
     }
 
     // ------------------------------------------------------------------ the Sol map
@@ -587,7 +892,7 @@ public class NavigationScreen extends UiScreen implements PanelView {
             placed.clear();
             hoveredPlace = placeAt(mouseX, mouseY);
             long time = minecraft.level.getGameTime();
-            g.enableScissor(x, y, x + w, y + h);
+            Ui.scissor(g, x, y, x + w, y + h);
             for (int i = 0; i < 60; i++) {   // stars
                 int sx = x + 2 + Math.floorMod(i * 73 + 11, Math.max(1, w - 4)), sy = y + 2 + Math.floorMod(i * 41 + 7, Math.max(1, h - 4));
                 g.fill(sx, sy, sx + 1, sy + 1, (i % 3 == 0) ? 0xFFB8C8D8 : 0xFF5A6E80);

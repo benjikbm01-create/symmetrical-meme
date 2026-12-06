@@ -28,6 +28,7 @@
       "com.starhaven.test.PropulsionGameTests",
       "com.starhaven.test.InfraGameTests",
       "com.starhaven.test.FlightSyncGameTests",
+      "com.starhaven.test.FlightAmendmentGameTests",
       "com.starhaven.test.DeepSpaceGameTests",
       "com.starhaven.test.ProgressionGameTests",
       "com.starhaven.test.ConservationGameTests",
@@ -36,6 +37,7 @@
       "com.starhaven.test.VehicleSeatGameTests",
       "com.starhaven.test.EquipmentGameTests",
       "com.starhaven.test.PlanetaryGameTests",
+      "com.starhaven.test.SettingsGameTests",
       "com.starhaven.test.AncientGameTests",
       "com.starhaven.test.WildlifeGameTests",
       "com.starhaven.test.AutomationGameTests",
@@ -81,7 +83,8 @@
       "com.starhaven.test.RuinsShots",
       "com.starhaven.test.WildlifeShots",
       "com.starhaven.test.AutomationShots",
-      "com.starhaven.test.HabitatShots"
+      "com.starhaven.test.HabitatShots",
+      "com.starhaven.test.FlightShots"
     ]
   },
   "depends": {

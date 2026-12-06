@@ -32,7 +32,9 @@ public final class SpaceData extends SavedData {
     private final Map<Integer, Station> stations = new LinkedHashMap<>();
     private final Map<Integer, Dock> docks = new LinkedHashMap<>();
     private final Map<Integer, VesselRecord> vessels = new LinkedHashMap<>();
-    private int nextStation = 1, nextDock = 1, nextVessel = 1, nextCell = 0;
+    private int nextStation = 1, nextDock = 1, nextVessel = 1, nextCell = 0, nextWreck = 1;
+    /** Stage 7K: derelict satellites someone has sighted (optional data; none in older worlds). */
+    private final Map<Integer, KnownWreck> wrecks = new LinkedHashMap<>();
     /** Stage 5: a Deep-Space Relay has finished aligning somewhere on this server (a permanent world fact). */
     private boolean relayAligned;
 
@@ -155,6 +157,30 @@ public final class SpaceData extends SavedData {
         return v;
     }
 
+    // ------------------------------------------------------------------ sighted derelicts (Stage 7K)
+
+    public Collection<KnownWreck> wrecks() {
+        return wrecks.values();
+    }
+
+    @Nullable
+    public KnownWreck wreck(int id) {
+        return wrecks.get(id);
+    }
+
+    @Nullable
+    public KnownWreck wreckAt(ResourceKey<Level> dimension, BlockPos pos) {
+        for (KnownWreck w : wrecks.values()) if (w.dimension.equals(dimension) && w.pos.equals(pos)) return w;
+        return null;
+    }
+
+    public KnownWreck addWreck(ResourceKey<Level> dimension, BlockPos pos) {
+        KnownWreck w = new KnownWreck(nextWreck++, dimension, pos);
+        wrecks.put(w.id, w);
+        setDirty();
+        return w;
+    }
+
     // ------------------------------------------------------------------ persistence
 
     @Override
@@ -171,13 +197,19 @@ public final class SpaceData extends SavedData {
         tag.putInt("NextVessel", nextVessel);
         tag.putInt("NextCell", nextCell);
         tag.putBoolean("RelayAligned", relayAligned);
+        if (!wrecks.isEmpty()) {
+            ListTag w = new ListTag();
+            wrecks.values().forEach(x -> w.add(x.save()));
+            tag.put("Wrecks", w);
+            tag.putInt("NextWreck", nextWreck);
+        }
         CompoundTag slots = new CompoundTag();
         stationSlots.forEach(slots::putInt);
         tag.put("StationSlots", slots);
         return tag;
     }
 
-    private static SpaceData load(CompoundTag tag, HolderLookup.Provider registries) {
+    public static SpaceData load(CompoundTag tag, HolderLookup.Provider registries) {
         SpaceData data = new SpaceData();
         for (Tag t : tag.getList("Stations", Tag.TAG_COMPOUND)) { Station x = Station.load((CompoundTag) t); data.stations.put(x.id, x); }
         for (Tag t : tag.getList("Docks", Tag.TAG_COMPOUND)) { Dock x = Dock.load((CompoundTag) t); data.docks.put(x.id, x); }
@@ -193,6 +225,8 @@ public final class SpaceData extends SavedData {
         data.nextVessel = Math.max(1, tag.getInt("NextVessel"));
         data.nextCell = tag.getInt("NextCell");
         data.relayAligned = tag.getBoolean("RelayAligned");   // absent in older worlds: not aligned yet
+        for (Tag t : tag.getList("Wrecks", Tag.TAG_COMPOUND)) { KnownWreck x = KnownWreck.load((CompoundTag) t); data.wrecks.put(x.id, x); }   // 7K, optional
+        data.nextWreck = Math.max(1, tag.getInt("NextWreck"));
         CompoundTag slots = tag.getCompound("StationSlots");
         for (String k : slots.getAllKeys()) data.stationSlots.put(k, slots.getInt(k));
         if (upgraded) data.setDirty();

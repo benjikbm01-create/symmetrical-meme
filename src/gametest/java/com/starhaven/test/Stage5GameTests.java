@@ -234,10 +234,14 @@ public final class Stage5GameTests implements FabricGameTest {
         h.succeed();
     }
 
-    /** Local flight: take off, hover burns fuel on the server, L lands (server-driven descent) and the ship settles. */
+    /**
+     * Stage 7K replaced Stage 5's manual local flight with ground maneuvering: G lifts the ship into a low hover, the
+     * server moves it (burning a little fuel), G sets it down again and the pilot stays aboard throughout.
+     */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
     public void localFlightBurnsFuelAndLands(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        for (int x = 0; x < 5; x++) for (int z = 0; z < 5; z++) h.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
         BlockPos floor = h.absolutePos(new BlockPos(2, 1, 2));
         var ship = com.starhaven.registry.ModEntities.SKYLARK.create(level);
         ship.moveTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, 0, 0);
@@ -247,15 +251,16 @@ public final class Stage5GameTests implements FabricGameTest {
         pilot.moveTo(ship.getX(), ship.getY(), ship.getZ());
         check(pilot.startRiding(ship, true), "seated");
         h.runAfterDelay(5, () -> {
-            ship.command(pilot, "takeoff");
-            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.FLYING, "flying: " + ship.state());
-            check(ship.getControllingPassenger() == pilot, "the pilot controls the ship in flight");
+            ship.command(pilot, "maneuver");
+            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.MANEUVER, "maneuvering: " + ship.state());
+            check(ship.getControllingPassenger() == null, "the server moves the ship, never the client");
         });
         h.runAfterDelay(205, () -> {
             int burned = 500 - ship.fuel();
             check(burned >= 2 && burned <= 8, "10 s of hovering burns a few fuel units: " + burned);
-            ship.command(pilot, "land");
-            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.DESCENDING, "descending: " + ship.state());
+            check(ship.getY() - floor.getY() <= com.starhaven.ship.Maneuvering.MAX_HOVER + 1e-6, "a low hover");
+            ship.command(pilot, "maneuver");
+            check(ship.state() == com.starhaven.ship.SkylarkEntity.State.DESCENDING, "setting down: " + ship.state());
         });
         h.runAfterDelay(300, () -> {
             check(ship.state() == com.starhaven.ship.SkylarkEntity.State.LANDED, "landed again: " + ship.state());

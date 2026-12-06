@@ -206,7 +206,7 @@ stars), faded in and out over the first and last 6 % of the journey (`docs/scree
 | `habitat.Elevators` | Elevator Pads: client asks (`ElevatorRide` payload on a jump/sneak edge), the server finds the next pad and checks standing room. |
 | `creature`, `client.creature` | Data-driven wildlife (`Species`, `Wildlife`, `AquaticCreature`, `CreatureGoals`, `CreatureSpawning`); see `CREATURES.md`. |
 | `halcyon`, `client.halcyon` | The Halcyon system: `HalcyonContent` registration, terrain density functions (`halcyon_height`, `aetheris_islands`), features, plants and crops, `HalcyonSites` (survey-probe wrecks), sky registration. |
-| `mixin.PlayerRidingMixin` | Shift does not dismount while a ship is flying or descending under local flight. |
+| `mixin.PlayerRidingMixin` | Shift does not dismount unless the ship is landed (countdown, launch, journey, maneuvering, set-down). |
 
 ### Journeys (Stage 5)
 `Planets.transitTicks` gives the standard journey length (same body 20 s, Earth system 1 min, other systems 45 s,
@@ -219,11 +219,28 @@ Interstellar Drive and a pilot who knows the route (`Travel.routeProblem`).
 Stage 6: vessels also save the place they left (`VesselRecord.transitFrom`, key `TransitFrom`, absent in older records
 = unknown) and shuttles sync theirs (`SkylarkEntity` `JOURNEY` entity data) for the journey sky (see *Journey sky*).
 
-### Local flight (Stage 5)
-`SkylarkEntity` states `FLYING`/`DESCENDING` (appended). While flying, `getControllingPassenger()` is the pilot, so the
-pilot's client moves the ship (`flyClient`, like a boat) and the server charges fuel (`flyServer`); `ShipCommand`
-payloads carry take-off/land (keys G/L); `descendServer` lands straight down or onto a pad. Nothing about flight is
-saved: a ship loaded mid-flight settles as landed.
+### Moving a ship on one world (Stage 7K; Stage 5's local flight is retired — DECISIONS 89)
+`SkylarkEntity.State` (ordinals saved, append only): LANDED, LAUNCHING, TRANSIT, ARRIVING, FLYING (retired: loads as a
+set-down), DESCENDING, COUNTDOWN, MANEUVER. The server moves the ship in every state; `getControllingPassenger()` is
+always null. **Ground maneuvering** (`Maneuvering`): G (`ShipCommand` "maneuver"; again: set down) lifts a landed ship into a
+1.4-block hover; the pilot's client sends held keys only (`ShipManeuver` payload, every 3 ticks while held) and
+`maneuverTick` applies speed, turn, the ground-following height, the 24-block radius round `groundPos`, the cliff /
+drop / water / band / collision `Limit`s and the fuel burn; `descendServer` sets it down. Entering or leaving MANEUVER
+sends trackers an absolute position (no stale client base). **Local trips** (`LocalTrips`): pad trips to established
+surface pads (`Dock.established`, set on the Docking Port's Pad trips page `PadScreen` → `Panels` "establish", checked
+by `Docks.establishProblem`) and regions (Navigation's Surface tab), both through the journey lane like a journey
+(`tripKind`, `tripTicks`, `Destination.region`); `findSite` picks dry, open ground near a region. **Derelicts**
+(`Derelicts`, `KnownWreck` in `SpaceData` "Wrecks", optional data): every 2 s a player in an orbit sights any Stage 7C
+wreck within 96 blocks (a barrel with derelict hull above or below it, read from loaded chunks' block entities); a
+sighted wreck is a third local trip in that orbit (`Destination.wreck`, `tripKind` 3: pad-trip fuel and time, the ship
+keeps station 12–26 blocks from it, `parkSpot`), listed only for players who saw it. Docking into an Odyssey hangar
+and leaving it stay journeys (Sol tab); bay to bay inside the hangar is a pad trip. **Launch sequence**:
+`beginLaunch` reserves the fuel (`reservedFuel`) and counts down (`COUNTDOWN_TICKS`), G aborts (`abortCountdown`);
+then LAUNCHING (hold-down `HOLD_TICKS`, ascent `ASCENT_TICKS`), the lane, ARRIVING (`DESCENT_TICKS`) and touchdown.
+`FlightPhase` + `phaseProgress` publish the visible phase for assets; `CameraMixin` shakes the camera from
+`shake(partial)` (scaled by Screen Effect Scale and `client.reduced_motion`). Saves: a countdown saves full tanks and
+loads landed; LAUNCHING saves `LaunchFuel` and is refunded on load; MANEUVER/FLYING/DESCENDING load as a set-down
+(`DataVersions.NO_LOCAL_FLIGHT` = 7).
 
 ### Oxygen flow
 Sources: `OxygenGeneratorBlockEntity` (water + power, Earth: air + power → its buffer), the Wayfarer's electrolyser
@@ -284,7 +301,7 @@ systems, O-art the generated interior (`OdysseyLayout`, `OdysseyInterior`, `Odys
   bay's port skips the ordinary docking-port air refill from its oxygen network (that network is the ship's air), and
   "unload" returns a craft's fuel to the record first.
   `SkylarkEntity` resolves its planet from the carrier while in a hangar, refuses lift-off while the carrier travels,
-  keeps local flight inside the hangar volume, and reports lift-offs/arrivals so the record tracks shuttles away.
+  keeps maneuvering inside the hangar volume (bays are pad trips), and reports lift-offs/arrivals so the record tracks shuttles away.
 - **Construction**: `FlagshipYardBlockEntity` (order, atomic deliveries per `FlagshipYard.STAGES`, build ticks only with
   a player within 64 blocks, commission via `Odysseys.create` beside the yard, drops deliveries if broken).
 - **Fit-out**: `OdysseyFitout` (installed as `OdysseyInterior.FITOUT`) places helm, nav table, comms, engineering,

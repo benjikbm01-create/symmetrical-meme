@@ -336,7 +336,7 @@ final class Stage4Loop {
                 + java.util.Arrays.toString(upgrades) + " (harness: fitted and refuelled)");
             Destination dest = station ? Destination.station(to) : Destination.surface(to);
             Panels.act(t.pilot, Panels.NAV, ref, "launch", dest.encode());
-            check(ship.state() == SkylarkEntity.State.LAUNCHING, "launching: " + ship.state());
+            check(ship.departing(), "launching: " + ship.state());
         });
         t.await("  ... crossing deep space in the transit lane (the ship and pilot together)", () ->
             com.starhaven.world.Planets.isInterior(t.pilot.level()) && t.pilot.getVehicle() instanceof SkylarkEntity s

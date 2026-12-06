@@ -42,7 +42,9 @@ public final class Hints {
         // Stage 7F: wildlife, farming and cooking
         "galley", "wildlife_temper", "alien_farming", "discovery_log",
         // Stage 7H: hand-built rooms, room purposes, environmental events
-        "atmosphere_controller", "room_purposes", "solar_flare", "meteor_shower");
+        "atmosphere_controller", "room_purposes", "solar_flare", "meteor_shower",
+        // Stage 7K: the launch countdown, landing-pad trips, orbital repositioning
+        "launch_countdown", "pad_trips", "orbital_reposition", "derelict_sighted");
 
     private Hints() {}
 

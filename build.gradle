@@ -12,6 +12,8 @@ base {
 repositories {
     maven { name = 'ParchmentMC'; url = 'https://maven.parchmentmc.org' }
     mavenCentral()
+    // Stage 7: Mod Menu's API, compile-only (optional at run time: the "modmenu" entrypoint is only read when Mod Menu is installed)
+    maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases'; content { includeGroup 'com.terraformersmc' } }
     // Distant Horizons' API, compile-only (soft dependency: com.starhaven.compat.dh, loaded only when DH is present)
     exclusiveContent {
         forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
@@ -115,6 +117,22 @@ loom {
             name 'SelfTest phase 8b (Stage 6 Odyssey after a restart)'
             vmArg '-Dstarhaven.selftest=phase8b'
             runDir 'build/selftest8'
+            source sourceSets.gametest
+        }
+        // Stage 7K: landing-pad trips and orbital repositioning on a fresh world (build/selftestflight, port 25761), then
+        // the same world after a restart in the middle of a crossing
+        selftestFlight {
+            server()
+            name 'SelfTest flight (Stage 7K pad trips and repositioning, fresh world)'
+            vmArg '-Dstarhaven.selftest=flight'
+            runDir 'build/selftestflight'
+            source sourceSets.gametest
+        }
+        selftestFlightB {
+            server()
+            name 'SelfTest flight b (Stage 7K after a restart mid-crossing)'
+            vmArg '-Dstarhaven.selftest=flightb'
+            runDir 'build/selftestflight'
             source sourceSets.gametest
         }
         // Stage 5D: generate the Halcyon worlds for real on a dedicated server and count what came out (fresh world)
@@ -467,6 +485,7 @@ loom {
             name 'GUI screenshots and text check'
             vmArg '-Dstarhaven.guishot=true'
             vmArg "-Dstarhaven.guishot.only=${project.findProperty('guiOnly') ?: 'all'}"
+            vmArg "-Dstarhaven.guishot.cases=${project.findProperty('guiCases') ?: ''}"
             vmArg '-Xmx1400m'
             programArgs '--quickPlaySingleplayer', 'gui', '--width', '1280', '--height', '720'
             runDir 'build/guishots'
@@ -496,6 +515,18 @@ loom {
             runDir 'build/equipmentshots'
             source sourceSets.gametest
         }
+        // Stage 7K: launch countdown, lift-off, landing, ground maneuvering and the Navigation Surface tab in a real
+        // client (own run dir build/flightshots with a "flight-shots" marker and any Overworld save as saves/flight;
+        // the plan builds its own field at 7400, 7400; see FlightShots). Run under xvfb-run -a -s "-screen 0 1280x720x24".
+        flightShots {
+            client()
+            name 'Flight screenshots (Stage 7K)'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'flight', '--width', '1280', '--height', '720'
+            runDir 'build/flightshots'
+            source sourceSets.gametest
+        }
         kestrelShots {
             client()
             name 'Kestrel cabin screenshots'
@@ -516,6 +547,7 @@ dependencies {
     }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly "com.terraformersmc:modmenu:11.0.0"
     // only DH's public API classes (com.seibel.distanthorizons.api.*) are used; never bundled, never needed at runtime
     compileOnly "maven.modrinth:distanthorizons:${project.dh_version}"
 }

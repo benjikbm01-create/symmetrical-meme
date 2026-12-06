@@ -34,7 +34,8 @@ public class FusionCoreRenderer implements BlockEntityRenderer<FusionReactor> {
         boolean full = MultiblockMachineBlock.assembled(state);
         int load = Math.max(1, be.load());
         double t = be.getLevel().getGameTime() + partial;
-        float pulse = (float) (0.5 + 0.5 * Math.sin(t * (0.12 + 0.035 * load)));
+        // Stage 7 accessibility: with reduced motion the plasma glows steadily instead of pulsing
+        float pulse = com.starhaven.client.settings.ClientSettings.reducedMotion() ? 0.5f : (float) (0.5 + 0.5 * Math.sin(t * (0.12 + 0.035 * load)));
         float k = 0.16f + 0.03f * load + 0.2f * pulse;
         VertexConsumer vc = buffers.getBuffer(GLOW);
         PoseStack.Pose p = stack.last();

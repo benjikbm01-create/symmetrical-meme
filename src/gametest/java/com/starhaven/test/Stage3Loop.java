@@ -246,7 +246,7 @@ final class Stage3Loop {
             t.note("Earth orbit → Mars: " + mars.getInt("fuel") + " fuel, " + mars.getLong("km") + " km, " + mars.getInt("ticks") / 20 + " s");
             int fuel = kestrel.fuel();
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.surface(Planets.MARS).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "launching to Mars");
+            check(kestrel.departing(), "launching to Mars");
             check(fuel - kestrel.fuel() == mars.getInt("fuel"), "burned " + (fuel - kestrel.fuel()));
         });
         t.await("  ... the Kestrel lands on Mars", () -> t.pilot.level().dimension() == Planets.MARS_KEY
@@ -667,7 +667,7 @@ final class Stage3Loop {
             ref.putInt("ship", kestrel.getId());
             int fuel = kestrel.fuel();
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.station(Planets.MARS_ORBIT).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING, "launching to found a Mars station (" + fuel + " fuel aboard)");
+            check(kestrel.departing(), "launching to found a Mars station (" + fuel + " fuel aboard)");
         });
         t.await("  ... docked at the new station in Mars orbit", () -> t.pilot.level().dimension() == Planets.MARS_ORBIT_KEY
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 1200, () -> {
@@ -715,7 +715,7 @@ final class Stage3Loop {
             ref.putInt("ship", kestrel.getId());
             int fuel = kestrel.fuel();
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.dock(d2, Planets.EARTH_ORBIT).encode());
-            check(kestrel.state() == SkylarkEntity.State.LAUNCHING && fuel - kestrel.fuel() == need, "Mars orbit → Earth orbit: " + need);
+            check(kestrel.departing() && fuel - kestrel.fuel() == need, "Mars orbit → Earth orbit: " + need);
         });
         t.await("  ... home at dock 2", () -> t.pilot.level().dimension() == Planets.EARTH_ORBIT_KEY
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 1200, () -> {
