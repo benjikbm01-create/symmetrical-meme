@@ -2692,3 +2692,10 @@ and one to Saturn without the Deep-Space Drive were correctly refused. Not tried
 - GameTest `odysseyHullIsClickableFromTheAirlock` (headings 0/90/180/270/37): exit outside the hull, hull within reach,
   a crosshair-style look-up from the exit finds the shell. `runGametest`: **277/277 passed**.
 - Not yet tried: boarding with a real client in a live world (next client screenshot run); 7K/GUI/sky branches not yet merged.
+
+### 2026-12-06 — merged tree (7K + 7B GUI-all + 7A sky fixes + asset specs)
+- `runGametest`: **287/287** on the merged tree; `check_lang.py`: 0 missing keys.
+- `runGuiShots -PguiOnly=flight` (dock, Pad trips, Navigation Sol/Plan/Surface/Galaxy; 192 frames, 4 window sizes × every
+  GUI scale, English + pseudo-locale, larger text): first run 119 violations on the two 7K screens (ring labels at
+  3.99:1, labels cut by the clip area, Pad trips info spilling over its panel); after the fixes **0 violations**.
+- Not run on this tree yet: dedicated server with the production JAR, migration, self-tests 1–8 (7J).
