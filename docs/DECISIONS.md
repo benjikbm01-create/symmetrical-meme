@@ -650,12 +650,13 @@ treat it as sky), destination-alpha compositing (packs own the framebuffer forma
 ## 91. Journey skies follow parallax along a course (Stage 7A sky fixes)
 Player report: flying from the Earth to the Moon, the Earth moves the wrong way. The Stage 6 journey sky blended the
 place left from below the ship towards the starboard quarter *above* the horizon (azimuth 112°→140°, elevation
-+18°→+12°), so from the cockpit it swung sideways and rose. Now every journey has a `course` (azimuth −15°, elevation
-−3° from the heading, in `skies/transit.json`): the destination grows out of the course point and only near the end
++18°→+12°), so from the cockpit it swung sideways and rose. Now every journey has a `course` (azimuth −12°, elevation
++8° from the heading, in `skies/transit.json`): the destination grows out of the course point and only near the end
 slides to where its own sky will show it; the place left turns along the great circle towards the opposite point,
 its angle from that point shrinking as 1/distance (distance from its angular size), so it slides under the ship and
 falls back behind it, below the horizon, while it shrinks; the interstellar origin star falls back to the same point
 and star streaks race out of the course point. The cost: from a Wayfarer's side windows (which sit above eye level)
 the place left is seen only up close to the aft starboard windows; physical readability won over the Stage 6 window
-placement. The course is a little to port and below the nose so the destination stays in every forward window and
-the place left ends on the starboard quarter rather than hidden straight behind the engines.
+placement. The course is a little to port and above the nose (+8°), so the destination stays in every forward window
+and stays above the horizon, where shader packs that fade custom sky below it (Complementary) still draw it; the
+place left ends low on the starboard quarter (behind and 8° below) rather than hidden straight behind the engines.

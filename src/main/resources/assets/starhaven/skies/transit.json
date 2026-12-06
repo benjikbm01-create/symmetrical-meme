@@ -17,7 +17,7 @@
     "far": {"system": 7, "planet": 1.1, "star": 0.02},
     "recede": 0.55,
     "point_size": 1.0,
-    "course": {"azimuth": -15, "elevation": -3},
+    "course": {"azimuth": -12, "elevation": 8},
     "sun": {"azimuth": 250, "elevation": 22},
     "star": {"azimuth": -32, "elevation": 16, "point": 0.35, "glow_floor": 2.5,
              "light_azimuth": -95, "light_elevation": 18},

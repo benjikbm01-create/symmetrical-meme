@@ -607,7 +607,7 @@ tasks.register('prodClientLandrepro', net.fabricmc.loom.task.prod.ClientProducti
 
 // Stage 7A sky fixes: the sky screenshot harness (SkyFixShots) as its own small mod, for a production client with or
 // without Iris + a shader pack. ./gradlew prodClientSkyfix -PskyfixDir=run/skyfix-plain [-PskyfixIris=true]
-// [-PskyfixTag=after_plain] [-PskyfixModJar=<an older starhaven JAR, for "before" shots>]; the run directory needs a
+// [-PskyfixDH=true: + build/compat-dh/*.jar] [-PskyfixTag=after_plain] [-PskyfixModJar=<an older starhaven JAR, for "before" shots>]; the run directory needs a
 // skyfix-shots marker and a world in saves/<-PskyfixWorld, default skyfix> (and, with Iris, shaderpacks/ + config/iris.properties).
 tasks.register('skyfixDevJar', Jar) {
     from(sourceSets.gametest.output) { include 'com/starhaven/test/SkyFixShots*' }
@@ -625,7 +625,8 @@ tasks.register('remapSkyfixJar', net.fabricmc.loom.task.RemapJarTask) {
 tasks.register('prodClientSkyfix', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     // setFrom: Loom adds the project's own JAR by default, which would load next to an older -PskyfixModJar
     mods.setFrom(project.hasProperty('skyfixModJar') ? files(project.property('skyfixModJar')) : remapJar, remapSkyfixJar,
-        fileTree('build/compat') { include(project.findProperty('skyfixIris') == 'true' ? '*.jar' : 'fabric-api.jar') })
+        fileTree('build/compat') { include(project.findProperty('skyfixIris') == 'true' ? '*.jar' : 'fabric-api.jar') },
+        fileTree('build/compat-dh') { include(project.findProperty('skyfixDH') == 'true' ? '*.jar' : 'none') })
     jvmArgs.addAll('-Dstarhaven.skyfixtag=' + (project.findProperty('skyfixTag') ?: 'shot'), '-Xmx' + (project.findProperty('skyfixHeap') ?: '2G'))
     if (project.hasProperty('skyfixArgs')) jvmArgs.addAll(project.property('skyfixArgs').toString().split(' '))
     runDir = layout.projectDirectory.dir(project.findProperty('skyfixDir') ?: 'run/skyfix-plain')

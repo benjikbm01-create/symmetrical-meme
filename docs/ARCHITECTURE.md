@@ -171,10 +171,10 @@ planet shows a lit face instead of a thin crescent: beauty over realism).
 **Sizes and motion.** `size = near · (far/near)^(progress^recede)` for the place left and the mirror image for the
 destination (`recede` 0.55: the place left shrinks fast at first, the destination swells mostly near the end, as real
 recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions follow
-parallax along the ship's `course` (Stage 7A, DECISIONS 91; azimuth −15°, elevation −3° relative to the heading): the
+parallax along the ship's `course` (Stage 7A, DECISIONS 91; azimuth −12°, elevation +8° relative to the heading): the
 place left starts where its own sky showed it (below the ship) and turns along the great circle towards the point
 opposite the course by `1 − sin(size/2)/sin(near/2)` — its angle from that point shrinks as 1/distance — so it slides
-under the ship and falls back behind it, below the horizon on the starboard quarter (about azimuth 164°); the
+under the ship and falls back behind it, below the horizon on the starboard quarter (towards azimuth 168°, −8°); the
 destination grows out of the course point and turns towards where its own sky will show it by
 `(sin(size/2)/sin(near/2))²`, so a vessel's windows neither jump on arrival nor lose the body early. Before Stage 7 the
 place left was blended towards the starboard quarter *above* the horizon (112°→140°, +18°→+12°): from the cockpit it

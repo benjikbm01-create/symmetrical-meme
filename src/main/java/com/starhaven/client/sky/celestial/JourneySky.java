@@ -34,7 +34,8 @@ import java.util.Map;
  *       (the origin star shrinks into the starfield behind, the destination star grows from a point ahead, and stars
  *       stream past the ship).</li>
  *   <li>Directions follow parallax along the ship's course (Stage 7; the {@code course} of the journey block, a little
- *       to port of and below the nose): the place left starts where its own sky shows it (below the ship) and slides
+ *       to port of and above the nose, so packs that fade the sky below the horizon still show the destination): the
+ *       place left starts where its own sky shows it (below the ship) and slides
  *       under and past the ship towards the point opposite the course, its angle from that point shrinking as
  *       1 / distance; the destination grows out of the course point ahead and, once close, slides to where its own sky
  *       will show it (so the windows of a vessel do not jump when it arrives). Before Stage 7 the place left was

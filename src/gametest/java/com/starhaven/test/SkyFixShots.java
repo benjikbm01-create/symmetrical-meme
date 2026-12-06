@@ -16,6 +16,7 @@ import com.starhaven.world.Planet;
 import com.starhaven.world.Planets;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -58,6 +59,10 @@ public final class SkyFixShots implements ClientModInitializer {
 
     private final Deque<Step> steps = new ArrayDeque<>();
     private int wait, stuck, total;
+    /** Frames rendered, and the count when the last step ran: a step waits for 3 new frames (slow shader frames
+     * can take longer than its tick delay, and a screenshot would then show the view before the last change). */
+    private static volatile int frames;
+    private int framesAtStep;
     private static String tag = "shot";
     private static volatile SkylarkEntity ship;
     private static volatile VesselRecord vessel;
@@ -75,6 +80,7 @@ public final class SkyFixShots implements ClientModInitializer {
         tag = System.getProperty("starhaven.skyfixtag", "shot");
         plan();
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        WorldRenderEvents.END.register(ctx -> frames++);
     }
 
     private void then(int delay, BooleanSupplier ready, Runnable action) {
@@ -112,8 +118,9 @@ public final class SkyFixShots implements ClientModInitializer {
             return;
         }
         stuck = 0;
-        if (wait++ < step.delay()) return;
+        if (wait++ < step.delay() || frames - framesAtStep < 3) return;
         wait = 0;
+        framesAtStep = frames;
         steps.poll();
         try {
             step.action().run();
@@ -185,6 +192,15 @@ public final class SkyFixShots implements ClientModInitializer {
             mc.options.hideGui = true;
             mc.options.bobView().set(false);
         }));
+        if (Boolean.getBoolean("starhaven.skyfix.matrix")) {
+            // the shader matrix (Stage 7A): the same journeys with no shaders, Complementary, Complementary + Distant
+            // Horizons and Starhaven Shaders: a Skylark cockpit, a Wayfarer and the Odyssey's windows, Earth to the Moon
+            shuttle("j_earth_moon", ModEntities.SKYLARK, Planets.EARTH, Planets.MOON, new float[]{0.02f, 0.10f, 0.50f, 0.90f});
+            wayfarer("j_wayfarer_earthorbit_lunarorbit", Planets.EARTH_ORBIT, Planets.LUNAR_ORBIT, new float[]{0.10f, 0.50f});
+            odyssey("j_odyssey_earthorbit_lunarorbit", Planets.EARTH_ORBIT, Planets.LUNAR_ORBIT, new float[]{0.10f, 0.50f});
+            then(20, () -> true, () -> Minecraft.getInstance().stop());
+            return;
+        }
         boolean terminators = !Boolean.getBoolean("starhaven.skyfix.journeysOnly");
         boolean journeys = !Boolean.getBoolean("starhaven.skyfix.terminatorsOnly");
         if (terminators) {
@@ -488,5 +504,62 @@ public final class SkyFixShots implements ClientModInitializer {
                 shot(name + "_" + pct + "_c_starboard_up");
             });
         }
+    }
+    /** An Odyssey mid-crossing (interior built at once), the camera player aboard at its bridge, observation deck and lounge. */
+    private void odyssey(String name, Planet from, Planet to, float[] at) {
+        then(10, SkyFixShots::inWorld, () -> onServer(p -> {
+            if (p.getVehicle() != null) p.stopRiding();
+            if (ship != null) ship.discard();
+            ship = null;
+            SpaceData data = SpaceData.get(p.server);
+            VesselRecord v = data.createVessel("Far Horizon", ShipClass.ODYSSEY);
+            v.owner = p.getUUID();
+            v.names.put(p.getUUID(), p.getGameProfile().getName());
+            v.dimension = to.dimension();
+            v.ground = com.starhaven.odyssey.Odysseys.arrivalPoint(v);
+            v.energy = v.stats().energyCapacity();
+            v.oxygen = v.stats().oxygenCapacity();
+            v.destination = Destination.surface(to);
+            v.transitFrom = from.id();
+            v.transitTicks = Math.max(24000, Travel.ticks(from, to, v.stats()));
+            v.stateTicks = (int) (v.transitTicks * at[0]);
+            ServerLevel interiors = p.server.getLevel(Planets.INTERIORS_KEY);
+            com.starhaven.odyssey.OdysseyInterior.buildAt(interiors, v.cellOrigin());
+            v.interiorBuilt = true;
+            v.state = VesselRecord.State.TRANSIT;
+            data.touch();
+            vessel = v;
+            BlockPos o = v.cellOrigin();
+            p.teleportTo(interiors, o.getX() + 24.5, o.getY() + 9, o.getZ() + 14.5, 180, 0);
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            Starhaven.LOG.info("[skyfix] {}: Odyssey {} -> {} ({} ticks), cell {}", name, from.id(), to.id(), v.transitTicks, o);
+        }));
+        for (float f : at) {
+            String pct = String.format("%02d", Math.round(f * 100));
+            then(5, SkyFixShots::inWorld, () -> onServer(p -> {
+                if (vessel != null) vessel.stateTicks = (int) (vessel.transitTicks * f);
+            }));
+            aboard(name + "_" + pct + "_a_bridge", f, 24.5, 9, 14.5, 33.5, 11, 1);
+            aboard(name + "_" + pct + "_b_observation", f, 31.5, 8, 51.5, 0, 11, 51.5);
+            aboard(name + "_" + pct + "_c_lounge", f, 52.5, 8, 47.5, 20, 9, 56.5);
+        }
+    }
+
+    /** Stands aboard the vessel's cell at a local position looking at another (the Odyssey harness's views). */
+    private void aboard(String shotName, float f, double x, double y, double z, double tx, double ty, double tz) {
+        double dx = tx - x, dy = ty - (y + 1.62), dz = tz - z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        then(2, SkyFixShots::inWorld, () -> onServer(p -> {
+            BlockPos o = vessel.cellOrigin();
+            p.teleportTo(p.serverLevel(), o.getX() + x, o.getY() + y, o.getZ() + z, yaw, pitch);
+        }));
+        then(40, () -> onJourney(f) && chunksAround(), () -> {
+            fov(70);
+            look(yaw, pitch);
+        });
+        then(4, SkyFixShots::inWorld, () -> shot(shotName));
     }
 }
