@@ -6,8 +6,8 @@ great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full re
 
 ### GameTests — `./gradlew build runGametest --max-workers=2`
 - **276/276 passed** on the 7E branch after merging `claude/bold-maxwell-qebtye` at ed7355f (7F, 7G, 7H); 269/269
-  after the merge at c2099ed (7F wildlife, 7G automation); 238/238 before any of them. Ancient tests (`AncientGameTests`, batches `ancient_arena`,
-  `ancient_reliquary` and default): every design × five world palettes builds consistently (65 plans); a small ruin
+  after the merge at c2099ed (7F wildlife, 7G automation); 238/238 before any of them. Ancient tests
+  (`AncientGameTests`, batches `ancient_arena`, `ancient_reliquary` and default): every design × five world palettes builds consistently (65 plans); a small ruin
   placed chunk by chunk equals the whole; **33 warded rooms, 45 390 standing places, every one has a way out on foot**
   (seals closed, and again with crumbling floors fallen); wards hold against mining, building, buckets, explosions and
   pistons until solved, then lift; all three puzzle kinds solve and open their seals; a guardian wakes, resets after
