@@ -86,7 +86,7 @@ public final class RuinsShots implements ClientModInitializer {
 
     private Ruin find(String design, String world) {
         for (Ruin r : ruins) if (r.design().equals(design) && (world == null || r.world().equals(world))) return r;
-        return null;
+        return world == null ? null : find(design, null);     // the preferred world had none: any world will do
     }
 
     private void plan() {
@@ -95,20 +95,20 @@ public final class RuinsShots implements ClientModInitializer {
             p.server.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
         }));
         // ---- public: exteriors of ordinary ruins on several worlds
-        exterior("ruin_shrine", find("shrine", "mars"), 16, 7, 35);
-        exterior("ruin_tower", find("tower", null), 18, 6, 200);
-        exterior("ruin_dome", find("dome", null), 16, 6, 120);
-        exterior("ruin_monoliths", find("monoliths", null), 18, 8, 300);
-        exterior("ruin_engine", find("engine", null), 18, 7, 60);
+        exterior("ruin_shrine", find("shrine", "mars"), 11, 5, 35);
+        exterior("ruin_tower", find("tower", null), 14, 5, 200);
+        exterior("ruin_dome", find("dome", null), 11, 4, 120);
+        exterior("ruin_monoliths", find("monoliths", null), 14, 6, 300);
+        exterior("ruin_engine", find("engine", null), 12, 5, 60);
         for (String w : List.of("viridia", "glacius", "noctis", "moon", "tempest", "aurora", "vulkar", "europa")) {
             Ruin r = ruins.stream().filter(x -> x.world().equals(w) && x.tier().equals("small")).findFirst().orElse(null);
-            exterior("ruin_small_" + w, r, 17, 7, 140);
+            exterior("ruin_small_" + w, r, 12, 5, 140);
         }
         exterior("ruin_complex_entrance", find("complex", null), 18, 8, 225);
         exterior("ruin_facility_entrance", find("facility", null), 18, 8, 45);
         exterior("ruin_vault_entrance", find("vault", null), 22, 10, 210);
-        exterior("ruin_sunken", find("sunken", null), 26, 10, 150);
-        exterior("ruin_orbital_fragment", find("fragment", null), 30, 10, 250);
+        exterior("ruin_sunken", find("sunken", null), 15, 6, 150);
+        exterior("ruin_orbital_fragment", find("fragment", null), 17, 6, 250);
         // ---- spoilers: inside, the great sites, the guardians
         interior("spoiler_complex_hall", find("complex", null), "hall");
         interior("spoiler_complex_puzzle", find("complex", null), "puzzle");
@@ -117,13 +117,13 @@ public final class RuinsShots implements ClientModInitializer {
         exterior("spoiler_bastion", find("bastion", null), 34, 14, 200);
         exterior("spoiler_temple", find("hollow_temple", null), 40, 16, 250);
         exterior("spoiler_citadel", find("citadel", null), 70, 22, 210);
-        guardian("spoiler_bastion_engine", find("bastion", null), AncientContent.BASTION_ENGINE, BastionEngine.SLAM, 14);
-        guardian("spoiler_hollowmaw", find("hollow_temple", null), AncientContent.HOLLOWMAW, Hollowmaw.SPIT, 12);
-        guardian("spoiler_gyre_warden", find("citadel", null), AncientContent.GYRE_WARDEN, GyreWarden.VOLLEY, 12);
+        guardian("spoiler_bastion_engine", find("bastion", null), AncientContent.BASTION_ENGINE, BastionEngine.SLAM, 9);
+        guardian("spoiler_hollowmaw", find("hollow_temple", null), AncientContent.HOLLOWMAW, Hollowmaw.SPIT, 7);
+        guardian("spoiler_gyre_warden", find("citadel", null), AncientContent.GYRE_WARDEN, GyreWarden.VOLLEY, 8);
         interior("spoiler_bastion_arena", find("bastion", null), "arena");
         interior("spoiler_temple_nest", find("hollow_temple", null), "arena");
         interior("spoiler_citadel_sphere", find("citadel", null), "arena");
-        sentinel("ruin_sentinel", find("complex", null));
+        sentinel("spoiler_sentinel_in_ruin", find("complex", null));   // its background can show a ruin's clues
         then(20, RuinsShots::inWorld, () -> {
             Starhaven.LOG.info("[ruinshot] done");
             Minecraft.getInstance().stop();
@@ -154,7 +154,7 @@ public final class RuinsShots implements ClientModInitializer {
         if (steps.isEmpty()) return;
         Step step = steps.peek();
         if (!step.ready().getAsBoolean()) {
-            if (++stuck > 1500) {
+            if (++stuck > 3000) {
                 Starhaven.LOG.error("[ruinshot] step never became ready; skipped");
                 steps.poll();
                 stuck = 0;
@@ -244,7 +244,8 @@ public final class RuinsShots implements ClientModInitializer {
             pl.setYRot(cam[0].yaw());
             pl.setXRot(cam[0].pitch());
         });
-        then(50, RuinsShots::inWorld, () -> shot(name));
+        // under water the view clears only after the eyes have been under for a while (water vision ramps up)
+        then(r.design().equals("sunken") ? 640 : 50, RuinsShots::inWorld, () -> shot(name));
     }
 
     /** A ruin seen from outside: the camera on a bearing, lifted out of the ground if it would stand in rock. */
@@ -261,7 +262,7 @@ public final class RuinsShots implements ClientModInitializer {
                 lift++;
             }
             return lift == 0 ? c : lookAt(mid, dist, up + lift, bearing);
-        }, false, null);
+        }, r.design().equals("sunken"), null);
     }
 
     /** Inside a room of a ruin: from near its door end, looking along it to its controller. */

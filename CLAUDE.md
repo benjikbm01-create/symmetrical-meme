@@ -137,8 +137,10 @@ python3 tools/data/generate_stage7_ruins.py                          # ruin stru
 python3 tools/art/generate_textures_stage7_ruins.py                  # ancient blocks/items + contact_sheet_stage7_ruins.png
 python3 tools/art/generate_ancients.py                               # sentinel + guardian models (AncientGeometry.java)
 python3 tools/audio/generate_audio_stage7_ancient.py                 # 7E sounds + sounds.json + subtitles
-./gradlew runRuinsCheck         # ruins census per world/tier, sample generation, wards, MSPT (fresh world, build/ruinscheck)
-./gradlew runEncounterCheck     # the great guardians fought by two scripted players on a dedicated server (build/encountercheck)
+./gradlew runRuinsCheck         # ruins census per world/tier, sample generation, wards, MSPT (fresh world, build/ruinscheck);
+                                # MSPT comparison: -PwalkOnly (ruins, no census) vs -PruinsOff, each on a fresh world
+./gradlew runEncounterCheck     # the great guardians fought by two scripted players on a dedicated server (build/encountercheck);
+                                # -PencounterSites=<guardian id,...> fights only those
 xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runRuinsShots   # ruin screenshots (copy build/ruinscheck/world to
                                 # build/ruinsshots/saves/ruins + ruins-positions.txt + marker ruins-shots)
 ```
