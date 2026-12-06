@@ -1,0 +1,1264 @@
+{
+ "batch": "t11_elysian_terrain",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:aurora_turf",
+   "name": "Aurora Turf",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aurora Turf: deep green turf flecked with light (top and side).",
+   "world": "aurora",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "The forest floor and meadows of Aurora.",
+   "reads_with": [
+    "aurora_soil",
+    "aurora_stone",
+    "glowwood",
+    "prism_grass",
+    "lumen_fern"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aurora_turf.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aurora_turf_side.png",
+     "assets/starhaven/textures/block/aurora_turf_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aurora_turf.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aurora_turf/aurora_turf_side.png",
+     "aurora_turf/aurora_turf_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aurora_turf_side.png",
+     "assets/starhaven/textures/block/aurora_turf_top.png"
+    ],
+    "folder": "aurora_turf/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aurora_turf_side.png": {
+      "path": "assets/starhaven/textures/block/aurora_turf_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.22,
+       "contrast": 24.6,
+       "seam_x": 0.87,
+       "seam_y": 3.9
+      }
+     },
+     "aurora_turf_top.png": {
+      "path": "assets/starhaven/textures/block/aurora_turf_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 26.6,
+       "seam_x": 0.4,
+       "seam_y": 1.01
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: a rigid grid of green squares.",
+   "direction": "Lush deep-green turf with soft clumps and a few tiny glowing flecks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aurora_turf"
+  },
+  {
+   "id": "starhaven:aurora_soil",
+   "name": "Aurora Soil",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aurora Soil: rich dark soil.",
+   "world": "aurora",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Under the turf.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aurora_soil.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aurora_soil.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aurora_soil.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aurora_soil/aurora_soil.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aurora_soil.png"
+    ],
+    "folder": "aurora_soil/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aurora_soil.png": {
+      "path": "assets/starhaven/textures/block/aurora_soil.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "aurora_turf"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.2,
+       "contrast": 15.2,
+       "seam_x": 0.96,
+       "seam_y": 0.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `aurora_turf` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Dark plum-brown soil with roots.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aurora_soil"
+  },
+  {
+   "id": "starhaven:aurora_stone",
+   "name": "Aurora Stone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aurora Stone: dark green-grey stone with pale veins.",
+   "world": "aurora",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "Bedrock, cliffs and caves; host of Aurora's emerald and lapis.",
+   "reads_with": [
+    "aurora_turf",
+    "glowcap",
+    "aurora_emerald_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aurora_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aurora_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aurora_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aurora_stone/aurora_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aurora_stone.png"
+    ],
+    "folder": "aurora_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aurora_stone.png": {
+      "path": "assets/starhaven/textures/block/aurora_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.16,
+       "contrast": 56.9,
+       "seam_x": 0.67,
+       "seam_y": 0.93
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "White squiggles that repeat strongly.",
+   "direction": "Dark green-grey stone with a few meandering mint mineral veins.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aurora_stone"
+  },
+  {
+   "id": "starhaven:zephyr_turf",
+   "name": "Zephyr Turf",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Zephyr Turf: mint-and-gold meadow turf (top and side).",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "Meadows on the landmasses.",
+   "reads_with": [
+    "zephyr_soil",
+    "zephyr_stone",
+    "zephyr_grass",
+    "skyblossom"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/zephyr_turf.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/zephyr_turf_side.png",
+     "assets/starhaven/textures/block/zephyr_turf_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/zephyr_turf.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "zephyr_turf/zephyr_turf_side.png",
+     "zephyr_turf/zephyr_turf_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/zephyr_turf_side.png",
+     "assets/starhaven/textures/block/zephyr_turf_top.png"
+    ],
+    "folder": "zephyr_turf/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "zephyr_turf_side.png": {
+      "path": "assets/starhaven/textures/block/zephyr_turf_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.22,
+       "contrast": 28.0,
+       "seam_x": 1.11,
+       "seam_y": 4.48
+      }
+     },
+     "zephyr_turf_top.png": {
+      "path": "assets/starhaven/textures/block/zephyr_turf_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 27.7,
+       "seam_x": 0.38,
+       "seam_y": 1.16
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Vertical streaks.",
+   "direction": "Mint grass with gold highlights, pastel and calm.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_turf"
+  },
+  {
+   "id": "starhaven:zephyr_soil",
+   "name": "Zephyr Soil",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Zephyr Soil: rosy loose soil.",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Under the meadows.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/zephyr_soil.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/zephyr_soil.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/zephyr_soil.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "zephyr_soil/zephyr_soil.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/zephyr_soil.png"
+    ],
+    "folder": "zephyr_soil/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "zephyr_soil.png": {
+      "path": "assets/starhaven/textures/block/zephyr_soil.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "zephyr_turf"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.2,
+       "contrast": 20.0,
+       "seam_x": 1.1,
+       "seam_y": 0.36
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `zephyr_turf` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Rose-brown crumbly soil.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_soil"
+  },
+  {
+   "id": "starhaven:zephyr_stone",
+   "name": "Zephyr Stone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Zephyr Stone: pale banded stone.",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "Landmass bodies, cliffs.",
+   "reads_with": [
+    "zephyr_turf",
+    "aerolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/zephyr_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/zephyr_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/zephyr_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "zephyr_stone/zephyr_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/zephyr_stone.png"
+    ],
+    "folder": "zephyr_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "zephyr_stone.png": {
+      "path": "assets/starhaven/textures/block/zephyr_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 13,
+       "isolated": 0.13,
+       "contrast": 30.8,
+       "seam_x": 0.0,
+       "seam_y": 1.04
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Wavy candy-coloured bands that tile as a pattern.",
+   "direction": "Pale cream stone with soft lavender bands, irregular.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_stone"
+  },
+  {
+   "id": "starhaven:aerolith",
+   "name": "Aerolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aerolith: foamy gas-filled rock that makes landmasses float.",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Landmass undersides.",
+   "reads_with": [
+    "zephyr_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aerolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aerolith.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aerolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aerolith/aerolith.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aerolith.png"
+    ],
+    "folder": "aerolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aerolith.png": {
+      "path": "assets/starhaven/textures/block/aerolith.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.07,
+       "contrast": 38.0,
+       "seam_x": 0.47,
+       "seam_y": 0.71
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Light blue-white foam rock full of round pores.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aerolith"
+  },
+  {
+   "id": "starhaven:zephyr_cloud",
+   "name": "Cloud Bank",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Cloud Bank: a translucent cloud block.",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Cloud banks below the landmasses.",
+   "reads_with": [
+    "zephyr_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/zephyr_cloud.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/zephyr_cloud.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/zephyr_cloud.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "zephyr_cloud/zephyr_cloud.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/zephyr_cloud.png"
+    ],
+    "folder": "zephyr_cloud/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "zephyr_cloud.png": {
+      "path": "assets/starhaven/textures/block/zephyr_cloud.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.0,
+       "contrast": 7.9,
+       "seam_x": 0.24,
+       "seam_y": 8.07
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "",
+   "direction": "Soft white cloud puffs, translucent, no hard edges inside.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_cloud"
+  },
+  {
+   "id": "starhaven:windglass",
+   "name": "Windglass",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Windglass: lightning-fused glass (translucent).",
+   "world": "zephyria",
+   "batch": "t11_elysian_terrain",
+   "coverage": "rare",
+   "where": "High meadows.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/windglass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/windglass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/windglass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "windglass/windglass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/windglass.png"
+    ],
+    "folder": "windglass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "windglass.png": {
+      "path": "assets/starhaven/textures/block/windglass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.07,
+       "contrast": 30.3,
+       "seam_x": 6.56,
+       "seam_y": 5.4
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "Repeated lightning sign.",
+   "direction": "Clear pale glass with a branching fused-sand core.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:windglass"
+  },
+  {
+   "id": "starhaven:pelagia_sand",
+   "name": "Pelagia Sand",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Pelagia Sand: coral-white beach sand.",
+   "world": "pelagia",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "Beaches and lagoons.",
+   "reads_with": [
+    "pelagia_tuff",
+    "coralstone",
+    "sunfrond"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/pelagia_sand.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/pelagia_sand.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/pelagia_sand.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "pelagia_sand/pelagia_sand.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/pelagia_sand.png"
+    ],
+    "folder": "pelagia_sand/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "pelagia_sand.png": {
+      "path": "assets/starhaven/textures/block/pelagia_sand.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.32,
+       "contrast": 15.6,
+       "seam_x": 0.92,
+       "seam_y": 0.92
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Pink dots.",
+   "direction": "Warm coral-white sand with shell bits.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_sand"
+  },
+  {
+   "id": "starhaven:pelagia_tuff",
+   "name": "Pelagia Tuff",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Pelagia Tuff: green-grey volcanic tuff.",
+   "world": "pelagia",
+   "batch": "t11_elysian_terrain",
+   "coverage": "dominant",
+   "where": "Island bedrock and sea floor; host of ores.",
+   "reads_with": [
+    "pelagia_sand",
+    "pelagia_soil",
+    "pelagia_copper_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/pelagia_tuff.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/pelagia_tuff.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/pelagia_tuff.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "pelagia_tuff/pelagia_tuff.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/pelagia_tuff.png"
+    ],
+    "folder": "pelagia_tuff/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "pelagia_tuff.png": {
+      "path": "assets/starhaven/textures/block/pelagia_tuff.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.11,
+       "contrast": 34.9,
+       "seam_x": 0.29,
+       "seam_y": 1.36
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Cobble cells.",
+   "direction": "Green-grey compacted ash rock with small clasts.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_tuff"
+  },
+  {
+   "id": "starhaven:pelagia_soil",
+   "name": "Pelagia Soil",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Pelagia Soil: dark volcanic island soil.",
+   "world": "pelagia",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Island interiors.",
+   "reads_with": [
+    "pelagia_tuff",
+    "spiralpalm"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/pelagia_soil.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/pelagia_soil.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/pelagia_soil.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "pelagia_soil/pelagia_soil.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/pelagia_soil.png"
+    ],
+    "folder": "pelagia_soil/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "pelagia_soil.png": {
+      "path": "assets/starhaven/textures/block/pelagia_soil.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.2,
+       "contrast": 14.2,
+       "seam_x": 0.95,
+       "seam_y": 0.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dark brown-black soil with green specks of growth.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_soil"
+  },
+  {
+   "id": "starhaven:coralstone",
+   "name": "Coralstone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Coralstone: porous pale reef limestone.",
+   "world": "pelagia",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Reefs.",
+   "reads_with": [
+    "sunreef_coral",
+    "coralstone_bricks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/coralstone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/coralstone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/coralstone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "coralstone/coralstone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/coralstone.png"
+    ],
+    "folder": "coralstone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "coralstone.png": {
+      "path": "assets/starhaven/textures/block/coralstone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.15,
+       "contrast": 18.8,
+       "seam_x": 0.52,
+       "seam_y": 0.78
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Pale limestone with coral pores.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:coralstone"
+  },
+  {
+   "id": "starhaven:coralstone_bricks",
+   "name": "Coralstone Bricks",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Coralstone Bricks: cut reef limestone.",
+   "world": "pelagia",
+   "batch": "t11_elysian_terrain",
+   "coverage": "common",
+   "where": "Player builds, underwater bases.",
+   "reads_with": [
+    "coralstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/coralstone_bricks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/coralstone_bricks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/coralstone_bricks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "coralstone_bricks/coralstone_bricks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/coralstone_bricks.png"
+    ],
+    "folder": "coralstone_bricks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "coralstone_bricks.png": {
+      "path": "assets/starhaven/textures/block/coralstone_bricks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 49.2,
+       "seam_x": 1.11,
+       "seam_y": 2.95
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Neat pale bricks with coral texture.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:coralstone_bricks"
+  },
+  {
+   "id": "starhaven:biolume_lamp",
+   "name": "Biolume Lamp",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Biolume Lamp: living biolume gel in glass.",
+   "world": "aurora",
+   "batch": "t11_elysian_terrain",
+   "coverage": "accent",
+   "where": "Player builds.",
+   "reads_with": [
+    "glowwood_planks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/biolume_lamp.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/biolume_lamp.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/biolume_lamp.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "biolume_lamp/biolume_lamp.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/biolume_lamp.png"
+    ],
+    "folder": "biolume_lamp/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 15)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "biolume_lamp.png": {
+      "path": "assets/starhaven/textures/block/biolume_lamp.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.0,
+       "contrast": 56.6,
+       "seam_x": 3.06,
+       "seam_y": 2.67
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Glowing teal gel in a framed glass block.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:biolume_lamp"
+  }
+ ]
+}

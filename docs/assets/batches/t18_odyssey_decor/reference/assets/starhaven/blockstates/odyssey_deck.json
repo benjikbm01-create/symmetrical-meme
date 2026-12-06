@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "style=plating": {
+      "model": "starhaven:block/odyssey_deck_plating"
+    },
+    "style=tile": {
+      "model": "starhaven:block/odyssey_deck_tile"
+    },
+    "style=carpet": {
+      "model": "starhaven:block/odyssey_deck_carpet"
+    },
+    "style=grate": {
+      "model": "starhaven:block/odyssey_deck_grate"
+    },
+    "style=hazard": {
+      "model": "starhaven:block/odyssey_deck_hazard"
+    },
+    "style=guide": {
+      "model": "starhaven:block/odyssey_deck_guide"
+    },
+    "style=pad": {
+      "model": "starhaven:block/odyssey_deck_pad"
+    },
+    "style=light": {
+      "model": "starhaven:block/odyssey_deck_light"
+    },
+    "style=light_tile": {
+      "model": "starhaven:block/odyssey_deck_light_tile"
+    },
+    "style=light_carpet": {
+      "model": "starhaven:block/odyssey_deck_light_carpet"
+    }
+  }
+}

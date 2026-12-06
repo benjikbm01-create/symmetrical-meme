@@ -726,5 +726,289 @@ class Java(Tmp):
         self.assertAlmostEqual(float(lines['ber 1.25'][2]), I.sample(run, 1.25, 1, True)[2], 3)
 
 
+# ------------------------------------------------------------------------------------------------ block textures
+
+import import_textures as IT  # noqa: E402
+import master_list as ML  # noqa: E402
+import texture_assets as TA  # noqa: E402
+
+
+def tex_entry(name, specs, batch='t01_moon', spoiler=False, **kw):
+    """A minimal valid texture_block entry: ``specs`` = {file name: spec}."""
+    files = []
+    for fn, s in specs.items():
+        files.append(f'{name}/{fn}')
+        if s.get('frames', 1) > 1:
+            files.append(f'{name}/{fn}.mcmeta')
+    e = {'id': f'starhaven:{name}', 'name': name, 'kind': 'texture_block', 'category': 'terrain', 'priority': 'high',
+         'status': 'needs_improvement', 'spoiler': spoiler, 'purpose': 'test', 'world': 'moon', 'batch': batch,
+         'spec_doc': f'docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:{name}',
+         'current': {'models': [], 'textures': [s['path'] for s in specs.values()], 'renderer': 'baked_json'},
+         'deliver': {'format': 'png_texture', 'files': files}, 'orientation': 'none', 'transparent': ['none'],
+         'emissive': ['none'], 'texture': {'px_per_block': 16, 'files': specs}, 'limitations': [], 'direction': 'x'}
+    e.update(kw)
+    return e
+
+
+def spec(path, **kw):
+    s = {'path': path, 'size': [16, 16], 'alpha': 'opaque', 'tiling': 'seamless', 'faces': ['all'], 'frames': 1}
+    s.update(kw)
+    return s
+
+
+def drawn(w=16, h=16, alpha=255):
+    """A deliberate texture: soft waves of four greys with a period of 16 (runs of texels, no speckle, wraps
+    seamlessly; an animation strip repeats it per frame)."""
+    import math
+    from PIL import Image
+    im = Image.new('RGBA', (w, h))
+    for y in range(h):
+        for x in range(w):
+            v = 120 + 8 * round(1.5 * (math.sin(2 * math.pi * x / 16) + math.cos(2 * math.pi * y / 16)))
+            im.putpixel((x, y), (v, v, v + 4, alpha))
+    return im
+
+
+class Textures(Tmp):
+    def test_texture_entry_schema(self):
+        good = tex_entry('lunar_rock', {'lunar_rock.png': spec('assets/starhaven/textures/block/lunar_rock.png')})
+        errs, warns = A.validate_entry(good, 'x: ')
+        self.assertEqual(errs, [])
+        self.assertEqual(warns, [])
+        bad = tex_entry('lunar_rock', {'lunar_rock.png': spec('p', size=[15, 16], alpha='glassy', tiling='wobbly'),
+                                       'anim.png': spec('q', frames=4)}, batch='moon')
+        bad['deliver']['files'] = ['lunar_rock/lunar_rock.png', 'elsewhere/x.png', 'lunar_rock/anim.png']
+        errs = A.validate_entry(bad, 'x: ')[0]
+        for needle in ('"batch"', 'size [15, 16]', "alpha 'glassy'", "tiling 'wobbly'", 'must sit in the asset folder',
+                       'needs frametime', 'anim.png.mcmeta'):
+            self.assertTrue(any(needle in e for e in errs), (needle, errs))
+        leak = tex_entry('lunar_rock', {'lunar_rock.png': spec('p')}, spoiler=True)
+        self.assertTrue(any('st<NN>' in e for e in A.validate_entry(leak, 'x: ')[0]))
+        public_st = tex_entry('lunar_rock', {'lunar_rock.png': spec('p')}, batch='st01_secret')
+        self.assertTrue(any('spoiler batches' in e for e in A.validate_entry(public_st, 'x: ')[0]))
+        wrong = tex_entry('lunar_rock', {'lunar_rock.png': spec('p')}, category='industrial')
+        self.assertTrue(any('category of a block texture' in e for e in A.validate_entry(wrong, 'x: ')[0]))
+        self.assertTrue(A.BATCH_RE.match('t12a_ores_sol') and A.BATCH_RE.match('st02_x')
+                        and not A.BATCH_RE.match('b01_pilot'))
+
+    def test_metrics(self):
+        from PIL import Image
+        flat = Image.new('RGBA', (16, 16), (100, 100, 100, 255))
+        m = A.texture_metrics(flat)
+        self.assertEqual((m['colours'], m['clear'], m['semi'], m['isolated']), (1, 0, 0, 0.0))
+        checker = Image.new('RGBA', (16, 16))
+        for y in range(16):
+            for x in range(16):
+                checker.putpixel((x, y), (0, 0, 0, 255) if (x + y) % 2 else (255, 255, 255, 255))
+        self.assertEqual(A.texture_metrics(checker)['isolated'], 1.0)
+        band = Image.new('RGBA', (16, 16))
+        for y in range(16):                                  # a ramp top to bottom: the wrap is one big step
+            for x in range(16):
+                band.putpixel((x, y), (60 + 10 * y, 60, 60, 255))
+        m = A.texture_metrics(band)
+        self.assertGreater(m['seam_y'], 2)
+        self.assertLess(m['seam_x'], 0.5)
+        sprite = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+        for y in range(16):
+            sprite.putpixel((8, y), (40, 160, 40, 255))          # a one-texel stem is an outline, not speckle
+        m = A.texture_metrics(sprite)
+        self.assertEqual((m['isolated'], m['seam_x']), (0.0, None))
+        strip = Image.new('RGBA', (16, 64), (10, 10, 10, 255))
+        self.assertEqual(A.texture_metrics(strip)['size'], [16, 64])
+        self.assertAlmostEqual(A.luminance_correlation(band, band), 1.0)
+
+    def delivery(self, name, files, specs, extra_manifest=()):
+        d = os.path.join(self.tmp, 't01_test')
+        os.makedirs(os.path.join(d, name), exist_ok=True)
+        for fn, img in files.items():
+            if isinstance(img, str):
+                with open(os.path.join(d, name, fn), 'w') as fh:
+                    fh.write(img)
+            else:
+                img.save(os.path.join(d, name, fn))
+        with open(os.path.join(d, 'manifest.json'), 'w') as fh:
+            json.dump({'assets': [tex_entry(name, specs)] + list(extra_manifest)}, fh)
+        return d
+
+    def test_validate_png_texture(self):
+        specs = {'tiny_rock.png': spec('assets/starhaven/textures/block/tiny_rock_nonexistent.png'),
+                 'tiny_rock_top.png': spec('assets/starhaven/textures/block/tiny_rock_top_nonexistent.png',
+                                           faces=['up'])}
+        d = self.delivery('tiny_rock', {'tiny_rock.png': drawn(), 'tiny_rock_top.png': drawn()}, specs)
+        code, out = quiet(V.main, [d])
+        self.assertEqual(code, 0, out)
+        rep = json.load(open(os.path.join(d, 'validation.json')))
+        self.assertEqual((rep['errors'], rep['warnings']), (0, 0), rep)
+        # wrong size, holes in an opaque face, an unknown name, a missing file
+        from PIL import Image
+        holed = drawn()
+        holed.putpixel((2, 2), (0, 0, 0, 0))
+        d = self.delivery('tiny_rock', {'tiny_rock.png': holed, 'tiny_rock_extra.png': drawn()}, specs)
+        os.remove(os.path.join(d, 'tiny_rock', 'tiny_rock_top.png')) if os.path.exists(
+            os.path.join(d, 'tiny_rock', 'tiny_rock_top.png')) else None
+        code, out = quiet(V.main, [d])
+        self.assertEqual(code, 1)
+        self.assertIn('holes would show the void', out)
+        self.assertIn('not a texture of starhaven:tiny_rock', out)
+        self.assertIn('files not delivered for starhaven:tiny_rock: tiny_rock/tiny_rock_top.png', out)
+        shutil.rmtree(d)
+        d = self.delivery('tiny_rock', {'tiny_rock.png': drawn(32, 32), 'tiny_rock_top.png': drawn()}, specs)
+        code, out = quiet(V.main, [d])
+        self.assertIn('32x32 — this texture is 16x16', out)
+        shutil.rmtree(d)
+        # cut-out: semi-transparent edges are errors; animation strips need a valid .mcmeta
+        cs = {'tiny_rock.png': spec('x.png', alpha='cutout', tiling='single'),
+              'tiny_rock_top.png': spec('y.png', frames=4, frametime=5)}
+        soft = drawn()
+        soft.putpixel((0, 0), (10, 10, 10, 128))
+        d = self.delivery('tiny_rock', {'tiny_rock.png': soft, 'tiny_rock_top.png': drawn(16, 64)}, cs)
+        code, out = quiet(V.main, [d])
+        self.assertIn('semi-transparent texels — cut-out textures', out)
+        self.assertIn('tiny_rock_top.png.mcmeta is missing', out)
+        shutil.rmtree(d)
+        d = self.delivery('tiny_rock', {'tiny_rock.png': drawn(16, 16, 0), 'tiny_rock_top.png': drawn(16, 64),
+                                        'tiny_rock_top.png.mcmeta': '{"animation": {"frametime": 0}}'}, cs)
+        code, out = quiet(V.main, [d])
+        self.assertIn('integer "frametime" >= 1', out)
+        # noise and seams are warnings
+        import random
+        rnd = random.Random(4)
+        noisy = Image.new('RGBA', (16, 16))
+        for y in range(16):
+            for x in range(16):
+                v = rnd.randrange(256)
+                noisy.putpixel((x, y), (v, v, v, 255))
+        shutil.rmtree(d)
+        d = self.delivery('tiny_rock', {'tiny_rock.png': noisy, 'tiny_rock_top.png': drawn()}, specs)
+        code, out = quiet(V.main, [d])
+        self.assertEqual(code, 0, out)
+        rep = json.load(open(os.path.join(d, 'validation.json')))
+        warns = [w for f in rep['files'] for w in f['warnings']]
+        self.assertTrue(any('noise/speckle' in w for w in warns), warns)
+        self.assertTrue(any('distinct colours' in w for w in warns), warns)
+
+    def test_identical_to_current_warns(self):
+        cur = 'assets/starhaven/textures/block/lunar_rock.png'
+        from PIL import Image
+        img = Image.open(os.path.join(A.RES, cur))
+        d = self.delivery('lunar_rock', {'lunar_rock.png': img}, {'lunar_rock.png': spec(cur)})
+        code, out = quiet(V.main, [d])
+        rep = json.load(open(os.path.join(d, 'validation.json')))
+        self.assertTrue(any('identical to the current texture' in w for f in rep['files'] for w in f['warnings']))
+
+    def test_batch_bundle_has_contact_sheet_and_world_block(self):
+        doc = os.path.join(self.tmp, 'TEX.md')
+        with open(doc, 'w') as fh:
+            fh.write('# T\n<!-- batch:shared:start scope=texture_block -->\nevery texture\n<!-- batch:shared:end -->\n'
+                     '<!-- batch:shared:start scope=world_moon -->\nmoon palette\n<!-- batch:shared:end -->\n'
+                     '<!-- batch:shared:start scope=world_mars -->\nmars palette\n<!-- batch:shared:end -->\n'
+                     '<a id="starhaven:lunar_rock"></a>\n### starhaven:lunar_rock\nrock\n')
+        e = tex_entry('lunar_rock', {'lunar_rock.png': spec('assets/starhaven/textures/block/lunar_rock.png')},
+                      spec_doc=doc + '#starhaven:lunar_rock')
+        man = os.path.join(self.tmp, 'manifest.json')
+        with open(man, 'w') as fh:
+            json.dump({'assets': [e]}, fh)
+        code, log = quiet(make_batch.main, ['t01_moon', '--name', 't01_moon', '--out', self.tmp, '--manifest', man])
+        self.assertEqual(code, 0, log)
+        out = os.path.join(self.tmp, 't01_moon')
+        self.assertTrue(os.path.exists(os.path.join(out, 'reference', 'contact_sheet_t01_moon.png')))
+        self.assertTrue(os.path.exists(os.path.join(out, 'reference', 'assets/starhaven/textures/block/lunar_rock.png')))
+        brief = open(os.path.join(out, 'BRIEF.md')).read()
+        self.assertIn('moon palette', brief)
+        self.assertNotIn('mars palette', brief)
+        self.assertIn('every texture', brief)
+        self.assertIn('Block textures (`png_texture`)', brief)
+        self.assertNotIn('Always include the editable', brief)
+        ore = dict(e, world='ores', host_world='mars')
+        self.assertIn('mars palette', A.shared_block(doc, [ore]))
+
+    def test_master_list_texture_batches(self):
+        def mk(name, batch, spoiler=False):
+            return tex_entry(name, {name + '.png': spec(f'assets/starhaven/textures/block/{name}.png')}, batch=batch,
+                             spoiler=spoiler)
+        pub = {e['id']: e for e in (mk('mars_rock', 't02_mars'), mk('lunar_rock', 't01_moon'),
+                                    mk('lunar_ice', 't01_moon'), entry('starhaven:fabricator'))}
+        batches, keep = ML.plan(pub)
+        names = [n for n, _ in batches]
+        self.assertEqual(names[-2:], ['t01_moon', 't02_mars'])
+        self.assertEqual(sorted(e['id'] for e in dict(batches)['t01_moon']), ['starhaven:lunar_ice',
+                                                                               'starhaven:lunar_rock'])
+        self.assertFalse(any(n.endswith('_other') for n in names))
+        spo = {e['id']: e for e in (mk('secret_stone', 'st01_secret', True),
+                                    entry('starhaven:secret_boss', kind='boss', category='bosses', spoiler=True))}
+        sp = ML.spoiler_plan(spo)
+        self.assertEqual([n for n, _ in sp], ['s01', 'st01_secret'])
+        path = os.path.join(self.tmp, 'P.md')
+        with open(path, 'w') as fh:
+            fh.write('| `st01_secret` | 1 | 2026-12-07 | ✅ | — |\n| `starhaven:lunar_rock` | `t01_moon` | ✅ | '
+                     '2026-12-07 | ✅ | — | — |  |\n')
+        rows, srows, _ = ML.read_existing(path)
+        self.assertEqual(srows['st01_secret'][0], '2026-12-07')
+        self.assertEqual(rows['starhaven:lunar_rock'][0], '2026-12-07')
+
+    def test_every_block_texture_accounted_for_once(self):
+        files, res, entries, errors, cat, spo = TA.outputs()
+        self.assertEqual(errors, [])
+        textures = TA.all_textures()
+        owned = [t for ts in list(res['assets'].values()) + list(res['spoiler_assets'].values()) for t in ts]
+        self.assertEqual(len(owned), len(set(owned)))
+        self.assertEqual(set(owned) & set(res['covered']), set())
+        self.assertEqual(set(owned) | set(res['covered']), set(textures))
+        for bt in list(cat.BATCHES) + list(spo['BATCHES']):
+            n = sum(len(e['texture']['files']) for e in entries.values() if e['batch'] == bt['name'])
+            self.assertTrue(0 < n <= 40, (bt['name'], n))
+        self.assertEqual([b['name'] for b in cat.BATCHES][:2], ['t01_moon', 't02_mars'])
+        public_text = ''.join(t for p, t in files.items() if not p.startswith(A.SPOILER_ASSETS))
+        for b in res['spoiler_assets']:
+            self.assertNotIn(f'starhaven:{b}', public_text)
+        self.assertEqual(TA.write_outputs(files, check=True), [], 'texture_assets.py outputs are stale: rerun it')
+
+    def test_import_textures_stage_and_install(self):
+        res, root = os.path.join(self.tmp, 'res'), os.path.join(self.tmp, 'root')
+        cur = 'assets/starhaven/textures/block/tiny_rock.png'
+        os.makedirs(os.path.dirname(os.path.join(res, cur)))
+        os.makedirs(root)
+        from PIL import Image
+        Image.new('RGBA', (16, 16), (90, 90, 90, 255)).save(os.path.join(res, cur))
+        d = self.delivery('tiny_rock', {'tiny_rock.png': drawn(), 'CHANGES_r2.md': 'brighter'},
+                          {'tiny_rock.png': spec(cur)})
+        reg = os.path.join(self.tmp, 'registry.json')
+        old = (A.RES, A.ROOT, os.environ.get('STARHAVEN_EXTERNAL_ASSETS'))
+        A.RES, A.ROOT = res, root
+        os.environ['STARHAVEN_EXTERNAL_ASSETS'] = reg
+        stage = os.path.join(self.tmp, 'stage')
+        try:
+            code, log = quiet(IT.main, [d, '--out', stage])
+            self.assertEqual(code, 0, log)
+            self.assertTrue(os.path.exists(os.path.join(stage, 'resources', cur)))
+            self.assertTrue(os.path.exists(os.path.join(stage, 'compare_t01_test.png')))
+            code, log = quiet(IT.main, [d, '--out', stage, '--install'])
+            self.assertEqual(code, 1)
+            self.assertIn('--replace', log)
+            code, log = quiet(IT.main, [d, '--out', stage, '--install', '--replace'])
+            self.assertEqual(code, 0, log)
+            with Image.open(os.path.join(res, cur)) as now:
+                self.assertEqual(A._rgba(now), A._rgba(drawn()))
+            r = json.load(open(reg))
+            self.assertEqual(r['assets'][0]['id'], 'starhaven:tiny_rock')
+            self.assertEqual(r['assets'][0]['paths'], ['../res/' + cur])
+            self.assertEqual(r['assets'][0]['revision'], 'r2')
+            self.assertTrue(os.path.exists(os.path.join(root, 'art_src', 'tiny_rock', 'tiny_rock.png')))
+            # a delivery with errors is refused, and --force never installs
+            holed = drawn()
+            holed.putpixel((1, 1), (0, 0, 0, 0))
+            holed.save(os.path.join(d, 'tiny_rock', 'tiny_rock.png'))
+            code, log = quiet(IT.main, [d, '--out', stage])
+            self.assertEqual(code, 1)
+            self.assertIn('not imported', log)
+            self.assertEqual(quiet(IT.main, [d, '--out', stage, '--force', '--install'])[0], 2)
+        finally:
+            A.RES, A.ROOT = old[0], old[1]
+            if old[2] is None:
+                os.environ.pop('STARHAVEN_EXTERNAL_ASSETS', None)
+            else:
+                os.environ['STARHAVEN_EXTERNAL_ASSETS'] = old[2]
+
+
 if __name__ == '__main__':
     unittest.main()

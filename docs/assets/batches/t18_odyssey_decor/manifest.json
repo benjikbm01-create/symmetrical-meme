@@ -1,0 +1,928 @@
+{
+ "batch": "t18_odyssey_decor",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:odyssey_deck",
+   "name": "Odyssey Deck",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Deck: the flagship's deck styles (plating, edge, guide, hazard, pad).",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Every deck of the Odyssey.",
+   "reads_with": [
+    "odyssey_hull",
+    "odyssey_floor_tile"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_deck_plating.json",
+     "assets/starhaven/models/block/odyssey_deck_tile.json",
+     "assets/starhaven/models/block/odyssey_deck_carpet.json",
+     "assets/starhaven/models/block/odyssey_deck_grate.json",
+     "assets/starhaven/models/block/odyssey_deck_hazard.json",
+     "assets/starhaven/models/block/odyssey_deck_guide.json",
+     "assets/starhaven/models/block/odyssey_deck_pad.json",
+     "assets/starhaven/models/block/odyssey_deck_light.json",
+     "assets/starhaven/models/block/odyssey_deck_light_tile.json",
+     "assets/starhaven/models/block/odyssey_deck_light_carpet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_deck_edge.png",
+     "assets/starhaven/textures/block/odyssey_deck_guide.png",
+     "assets/starhaven/textures/block/odyssey_deck_hazard.png",
+     "assets/starhaven/textures/block/odyssey_deck_pad.png",
+     "assets/starhaven/textures/block/odyssey_deck_plating.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_deck.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_deck/odyssey_deck_edge.png",
+     "odyssey_deck/odyssey_deck_guide.png",
+     "odyssey_deck/odyssey_deck_hazard.png",
+     "odyssey_deck/odyssey_deck_pad.png",
+     "odyssey_deck/odyssey_deck_plating.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_deck_edge.png",
+     "assets/starhaven/textures/block/odyssey_deck_guide.png",
+     "assets/starhaven/textures/block/odyssey_deck_hazard.png",
+     "assets/starhaven/textures/block/odyssey_deck_pad.png",
+     "assets/starhaven/textures/block/odyssey_deck_plating.png"
+    ],
+    "folder": "odyssey_deck/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_deck_edge.png": {
+      "path": "assets/starhaven/textures/block/odyssey_deck_edge.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.0,
+       "contrast": 60.8,
+       "seam_x": 0.0,
+       "seam_y": 5.63
+      }
+     },
+     "odyssey_deck_guide.png": {
+      "path": "assets/starhaven/textures/block/odyssey_deck_guide.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.1,
+       "contrast": 42.1,
+       "seam_x": 1.4,
+       "seam_y": 2.12
+      }
+     },
+     "odyssey_deck_hazard.png": {
+      "path": "assets/starhaven/textures/block/odyssey_deck_hazard.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.04,
+       "contrast": 58.8,
+       "seam_x": 0.91,
+       "seam_y": 1.58
+      }
+     },
+     "odyssey_deck_pad.png": {
+      "path": "assets/starhaven/textures/block/odyssey_deck_pad.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.02,
+       "contrast": 46.8,
+       "seam_x": 1.8,
+       "seam_y": 2.4
+      }
+     },
+     "odyssey_deck_plating.png": {
+      "path": "assets/starhaven/textures/block/odyssey_deck_plating.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.08,
+       "contrast": 19.6,
+       "seam_x": 2.69,
+       "seam_y": 3.58
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Navy/graphite plating family.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_deck"
+  },
+  {
+   "id": "starhaven:odyssey_hull",
+   "name": "Odyssey Hull",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Hull: wall panels (dark, rib, trim, vent, window frame) and ceiling.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Walls of every room.",
+   "reads_with": [
+    "odyssey_deck"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_hull_panel.json",
+     "assets/starhaven/models/block/odyssey_hull_trim.json",
+     "assets/starhaven/models/block/odyssey_hull_rib.json",
+     "assets/starhaven/models/block/odyssey_hull_dark.json",
+     "assets/starhaven/models/block/odyssey_hull_vent.json",
+     "assets/starhaven/models/block/odyssey_hull_ceiling.json",
+     "assets/starhaven/models/block/odyssey_hull_window_frame.json",
+     "assets/starhaven/models/block/odyssey_hull_light.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_ceiling.png",
+     "assets/starhaven/textures/block/odyssey_hull_dark.png",
+     "assets/starhaven/textures/block/odyssey_hull_rib.png",
+     "assets/starhaven/textures/block/odyssey_hull_trim.png",
+     "assets/starhaven/textures/block/odyssey_hull_vent.png",
+     "assets/starhaven/textures/block/odyssey_window_frame.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_hull.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_hull/odyssey_ceiling.png",
+     "odyssey_hull/odyssey_hull_dark.png",
+     "odyssey_hull/odyssey_hull_rib.png",
+     "odyssey_hull/odyssey_hull_trim.png",
+     "odyssey_hull/odyssey_hull_vent.png",
+     "odyssey_hull/odyssey_window_frame.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_ceiling.png",
+     "assets/starhaven/textures/block/odyssey_hull_dark.png",
+     "assets/starhaven/textures/block/odyssey_hull_rib.png",
+     "assets/starhaven/textures/block/odyssey_hull_trim.png",
+     "assets/starhaven/textures/block/odyssey_hull_vent.png",
+     "assets/starhaven/textures/block/odyssey_window_frame.png"
+    ],
+    "folder": "odyssey_hull/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_ceiling.png": {
+      "path": "assets/starhaven/textures/block/odyssey_ceiling.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "odyssey_deck",
+       "odyssey_wainscot"
+      ],
+      "today": {
+       "colours": 3,
+       "isolated": 0.06,
+       "contrast": 19.4,
+       "seam_x": 3.67,
+       "seam_y": 3.67
+      }
+     },
+     "odyssey_hull_dark.png": {
+      "path": "assets/starhaven/textures/block/odyssey_hull_dark.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 14.8,
+       "seam_x": 4.39,
+       "seam_y": 5.01
+      }
+     },
+     "odyssey_hull_rib.png": {
+      "path": "assets/starhaven/textures/block/odyssey_hull_rib.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.02,
+       "contrast": 77.6,
+       "seam_x": 3.12,
+       "seam_y": 0.0
+      }
+     },
+     "odyssey_hull_trim.png": {
+      "path": "assets/starhaven/textures/block/odyssey_hull_trim.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "odyssey_wainscot"
+      ],
+      "today": {
+       "colours": 9,
+       "isolated": 0.0,
+       "contrast": 87.8,
+       "seam_x": 1.84,
+       "seam_y": 11.33
+      }
+     },
+     "odyssey_hull_vent.png": {
+      "path": "assets/starhaven/textures/block/odyssey_hull_vent.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.0,
+       "contrast": 91.9,
+       "seam_x": 0.91,
+       "seam_y": 1.53
+      }
+     },
+     "odyssey_window_frame.png": {
+      "path": "assets/starhaven/textures/block/odyssey_window_frame.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.0,
+       "contrast": 75.1,
+       "seam_x": 2.46,
+       "seam_y": 2.46
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `odyssey_deck`, `odyssey_wainscot` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "White panels with navy band and teal pinstripe.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_hull"
+  },
+  {
+   "id": "starhaven:odyssey_beam",
+   "name": "Odyssey Beam",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Beam (side and end).",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Structural beams.",
+   "reads_with": [
+    "odyssey_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_beam.json",
+     "assets/starhaven/models/block/odyssey_beam_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_beam_end.png",
+     "assets/starhaven/textures/block/odyssey_beam_side.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_beam.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_beam/odyssey_beam_end.png",
+     "odyssey_beam/odyssey_beam_side.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_beam_end.png",
+     "assets/starhaven/textures/block/odyssey_beam_side.png"
+    ],
+    "folder": "odyssey_beam/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_beam_end.png": {
+      "path": "assets/starhaven/textures/block/odyssey_beam_end.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "north",
+       "south"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.0,
+       "contrast": 83.3,
+       "seam_x": 0.0,
+       "seam_y": 4.81
+      }
+     },
+     "odyssey_beam_side.png": {
+      "path": "assets/starhaven/textures/block/odyssey_beam_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.02,
+       "contrast": 77.6,
+       "seam_x": 3.12,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Graphite beam.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_beam"
+  },
+  {
+   "id": "starhaven:odyssey_carpet",
+   "name": "Odyssey Carpet",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Carpet.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Quarters.",
+   "reads_with": [
+    "odyssey_deck"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_carpet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_carpet.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_carpet.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_carpet/odyssey_carpet.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_carpet.png"
+    ],
+    "folder": "odyssey_carpet/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_carpet.png": {
+      "path": "assets/starhaven/textures/block/odyssey_carpet.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "odyssey_deck"
+      ],
+      "today": {
+       "colours": 4,
+       "isolated": 0.03,
+       "contrast": 11.5,
+       "seam_x": 3.49,
+       "seam_y": 3.49
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `odyssey_deck` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Navy carpet with teal weave.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_carpet"
+  },
+  {
+   "id": "starhaven:odyssey_floor_tile",
+   "name": "Odyssey Floor Tile",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Floor Tile.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Living areas.",
+   "reads_with": [
+    "odyssey_deck"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_floor_tile.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_floor_tile.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_floor_tile.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_floor_tile/odyssey_floor_tile.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_floor_tile.png"
+    ],
+    "folder": "odyssey_floor_tile/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_floor_tile.png": {
+      "path": "assets/starhaven/textures/block/odyssey_floor_tile.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "odyssey_deck"
+      ],
+      "today": {
+       "colours": 3,
+       "isolated": 0.0,
+       "contrast": 10.4,
+       "seam_x": 3.39,
+       "seam_y": 3.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `odyssey_deck` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Warm pale tile.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_floor_tile"
+  },
+  {
+   "id": "starhaven:odyssey_floor_grate",
+   "name": "Odyssey Floor Grate",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Floor Grate.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Engineering.",
+   "reads_with": [
+    "odyssey_deck"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_floor_grate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_floor_grate.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_floor_grate.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_floor_grate/odyssey_floor_grate.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_floor_grate.png"
+    ],
+    "folder": "odyssey_floor_grate/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_floor_grate.png": {
+      "path": "assets/starhaven/textures/block/odyssey_floor_grate.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "odyssey_deck"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.0,
+       "contrast": 38.1,
+       "seam_x": 2.66,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `odyssey_deck` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Industrial grate.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_floor_grate"
+  },
+  {
+   "id": "starhaven:odyssey_vent",
+   "name": "Odyssey Vent",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Vent.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Walls.",
+   "reads_with": [
+    "odyssey_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_vent.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_vent.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_vent.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): block. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_vent/odyssey_vent.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_vent.png"
+    ],
+    "folder": "odyssey_vent/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_vent.png": {
+      "path": "assets/starhaven/textures/block/odyssey_vent.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.0,
+       "contrast": 86.0,
+       "seam_x": 2.29,
+       "seam_y": 2.29
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Ventilation grille.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_vent"
+  },
+  {
+   "id": "starhaven:odyssey_viewport",
+   "name": "Odyssey Viewport",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Odyssey Viewport: window glass.",
+   "world": "odyssey",
+   "batch": "t18_odyssey_decor",
+   "coverage": "interior",
+   "where": "Windows.",
+   "reads_with": [
+    "odyssey_hull"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/odyssey_viewport.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/odyssey_viewport.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/odyssey_viewport.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_odyssey_decor.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "odyssey_viewport/odyssey_viewport.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/odyssey_viewport.png"
+    ],
+    "folder": "odyssey_viewport/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "odyssey_viewport.png": {
+      "path": "assets/starhaven/textures/block/odyssey_viewport.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.02,
+       "contrast": 4.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "",
+   "direction": "Clear glass.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_viewport"
+  }
+ ]
+}

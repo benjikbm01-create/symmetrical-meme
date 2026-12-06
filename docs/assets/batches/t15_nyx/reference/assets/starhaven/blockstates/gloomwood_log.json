@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "starhaven:block/gloomwood_log"
+    },
+    "axis=z": {
+      "model": "starhaven:block/gloomwood_log_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "starhaven:block/gloomwood_log_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

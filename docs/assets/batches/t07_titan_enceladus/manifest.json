@@ -1,0 +1,828 @@
+{
+ "batch": "t07_titan_enceladus",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:titan_bedrock_ice",
+   "name": "Titan Bedrock Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Titan Bedrock Ice: water ice as hard as rock.",
+   "world": "titan",
+   "batch": "t07_titan_enceladus",
+   "coverage": "dominant",
+   "where": "Under Titan's sand; arches and spires.",
+   "reads_with": [
+    "tholin_sand",
+    "titan_pebbles"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/titan_bedrock_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/titan_bedrock_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/titan_bedrock_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "titan_bedrock_ice/titan_bedrock_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/titan_bedrock_ice.png"
+    ],
+    "folder": "titan_bedrock_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "titan_bedrock_ice.png": {
+      "path": "assets/starhaven/textures/block/titan_bedrock_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.04,
+       "contrast": 24.5,
+       "seam_x": 1.72,
+       "seam_y": 1.74
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Blue-grey cobble cells.",
+   "direction": "Slate-blue ice rock with fractures, muted for the amber light.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:titan_bedrock_ice"
+  },
+  {
+   "id": "starhaven:tholin_sand",
+   "name": "Tholin Sand",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tholin Sand: orange-brown organic sand of the dunes.",
+   "world": "titan",
+   "batch": "t07_titan_enceladus",
+   "coverage": "dominant",
+   "where": "Titan's dune fields.",
+   "reads_with": [
+    "titan_bedrock_ice",
+    "liquid_methane"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tholin_sand.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tholin_sand_side.png",
+     "assets/starhaven/textures/block/tholin_sand_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tholin_sand.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tholin_sand/tholin_sand_side.png",
+     "tholin_sand/tholin_sand_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tholin_sand_side.png",
+     "assets/starhaven/textures/block/tholin_sand_top.png"
+    ],
+    "folder": "tholin_sand/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tholin_sand_side.png": {
+      "path": "assets/starhaven/textures/block/tholin_sand_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.07,
+       "contrast": 10.6,
+       "seam_x": 0.45,
+       "seam_y": 3.5
+      }
+     },
+     "tholin_sand_top.png": {
+      "path": "assets/starhaven/textures/block/tholin_sand_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.1,
+       "contrast": 13.2,
+       "seam_x": 0.33,
+       "seam_y": 0.47
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Wavy rows of dashes.",
+   "direction": "Fine brown-orange sand with soft dune ripples.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tholin_sand"
+  },
+  {
+   "id": "starhaven:titan_pebbles",
+   "name": "Ice Pebbles",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ice Pebbles: rounded ice pebbles.",
+   "world": "titan",
+   "batch": "t07_titan_enceladus",
+   "coverage": "common",
+   "where": "Riverbeds and shores.",
+   "reads_with": [
+    "tholin_sand",
+    "liquid_methane"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/titan_pebbles.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/titan_pebbles.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/titan_pebbles.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "titan_pebbles/titan_pebbles.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/titan_pebbles.png"
+    ],
+    "folder": "titan_pebbles/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "titan_pebbles.png": {
+      "path": "assets/starhaven/textures/block/titan_pebbles.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.26,
+       "contrast": 60.2,
+       "seam_x": 0.7,
+       "seam_y": 1.5
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Evenly spaced pale blobs.",
+   "direction": "Rounded pebbles of pale ice in brown sand, varied sizes.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:titan_pebbles"
+  },
+  {
+   "id": "starhaven:liquid_methane",
+   "name": "Liquid Methane",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Liquid Methane (a solid block of lake surface: top and side).",
+   "world": "titan",
+   "batch": "t07_titan_enceladus",
+   "coverage": "common",
+   "where": "Titan's lakes and methane caves.",
+   "reads_with": [
+    "tholin_sand",
+    "titan_pebbles"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/liquid_methane.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/liquid_methane_side.png",
+     "assets/starhaven/textures/block/liquid_methane_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/liquid_methane.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "liquid_methane/liquid_methane_side.png",
+     "liquid_methane/liquid_methane_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/liquid_methane_side.png",
+     "assets/starhaven/textures/block/liquid_methane_top.png"
+    ],
+    "folder": "liquid_methane/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "semi-transparent texels allowed (translucent render layer: glass, ice, cloud)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "liquid_methane_side.png": {
+      "path": "assets/starhaven/textures/block/liquid_methane_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "seamless",
+      "faces": [
+       "down",
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 8.2,
+       "seam_x": 0.0,
+       "seam_y": 24.15
+      }
+     },
+     "liquid_methane_top.png": {
+      "path": "assets/starhaven/textures/block/liquid_methane_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "translucent",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.11,
+       "contrast": 16.3,
+       "seam_x": 0.32,
+       "seam_y": 0.42
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Translucent: semi-transparent texels allowed; keep the overall opacity close to today so what is behind stays readable."
+   ],
+   "problems": "Side shows hard horizontal bands.",
+   "direction": "Top: still dark liquid with faint ripples; side: deep dark brown with depth.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:liquid_methane"
+  },
+  {
+   "id": "starhaven:enceladus_ice",
+   "name": "Enceladus Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Enceladus Ice.",
+   "world": "enceladus",
+   "batch": "t07_titan_enceladus",
+   "coverage": "dominant",
+   "where": "Under the snow everywhere; arches, sea pockets.",
+   "reads_with": [
+    "enceladus_snow",
+    "tiger_stripe_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/enceladus_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/enceladus_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/enceladus_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "enceladus_ice/enceladus_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/enceladus_ice.png"
+    ],
+    "folder": "enceladus_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "enceladus_ice.png": {
+      "path": "assets/starhaven/textures/block/enceladus_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.22,
+       "contrast": 26.4,
+       "seam_x": 0.69,
+       "seam_y": 0.82
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal lines in a grid.",
+   "direction": "Pale blue ice with fractures.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_ice"
+  },
+  {
+   "id": "starhaven:enceladus_snow",
+   "name": "Enceladus Snow",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Enceladus Snow (top and side).",
+   "world": "enceladus",
+   "batch": "t07_titan_enceladus",
+   "coverage": "dominant",
+   "where": "The whole surface.",
+   "reads_with": [
+    "enceladus_ice",
+    "tiger_stripe_ice",
+    "geyser_vent"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/enceladus_snow.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/enceladus_snow_side.png",
+     "assets/starhaven/textures/block/enceladus_snow_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/enceladus_snow.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "enceladus_snow/enceladus_snow_side.png",
+     "enceladus_snow/enceladus_snow_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/enceladus_snow_side.png",
+     "assets/starhaven/textures/block/enceladus_snow_top.png"
+    ],
+    "folder": "enceladus_snow/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "enceladus_snow_side.png": {
+      "path": "assets/starhaven/textures/block/enceladus_snow_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 4.7,
+       "seam_x": 0.65,
+       "seam_y": 1.79
+      }
+     },
+     "enceladus_snow_top.png": {
+      "path": "assets/starhaven/textures/block/enceladus_snow_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.06,
+       "contrast": 5.4,
+       "seam_x": 0.12,
+       "seam_y": 0.12
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Plain white.",
+   "direction": "Blinding white snow with very soft cool shading and sparkles.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_snow"
+  },
+  {
+   "id": "starhaven:tiger_stripe_ice",
+   "name": "Tiger-Stripe Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tiger-Stripe Ice: the deep blue rift ice of the south pole.",
+   "world": "enceladus",
+   "batch": "t07_titan_enceladus",
+   "coverage": "common",
+   "where": "The tiger stripes and round the geysers.",
+   "reads_with": [
+    "enceladus_snow",
+    "geyser_vent"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tiger_stripe_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tiger_stripe_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tiger_stripe_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tiger_stripe_ice/tiger_stripe_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tiger_stripe_ice.png"
+    ],
+    "folder": "tiger_stripe_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tiger_stripe_ice.png": {
+      "path": "assets/starhaven/textures/block/tiger_stripe_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "geyser_vent"
+      ],
+      "today": {
+       "colours": 7,
+       "isolated": 0.05,
+       "contrast": 36.5,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `geyser_vent` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Regular rows of dashes.",
+   "direction": "Deep blue rifted ice with fresh frost in the cracks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tiger_stripe_ice"
+  },
+  {
+   "id": "starhaven:geyser_vent",
+   "name": "Geyser Vent",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Geyser Vent (top and side).",
+   "world": "enceladus",
+   "batch": "t07_titan_enceladus",
+   "coverage": "accent",
+   "where": "Geyser mouths on the tiger stripes.",
+   "reads_with": [
+    "tiger_stripe_ice",
+    "plume_crystal_cluster"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/geyser_vent.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/geyser_vent_side.png",
+     "assets/starhaven/textures/block/geyser_vent_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/geyser_vent.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "geyser_vent/geyser_vent_side.png",
+     "geyser_vent/geyser_vent_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/geyser_vent_side.png",
+     "assets/starhaven/textures/block/geyser_vent_top.png"
+    ],
+    "folder": "geyser_vent/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "geyser_vent_side.png": {
+      "path": "assets/starhaven/textures/block/geyser_vent_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.07,
+       "contrast": 79.9,
+       "seam_x": 0.46,
+       "seam_y": 7.58
+      }
+     },
+     "geyser_vent_top.png": {
+      "path": "assets/starhaven/textures/block/geyser_vent_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 13,
+       "isolated": 0.09,
+       "contrast": 81.8,
+       "seam_x": 0.25,
+       "seam_y": 0.49
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: a black hole in the middle of every block.",
+   "direction": "A frosted vent mouth with a dark throat.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:geyser_vent"
+  },
+  {
+   "id": "starhaven:plume_crystal_cluster",
+   "name": "Plume Crystal Cluster",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Plume Crystal Cluster: frozen plume spray (a sprite).",
+   "world": "enceladus",
+   "batch": "t07_titan_enceladus",
+   "coverage": "rare",
+   "where": "On the ice round geysers and in sea pockets.",
+   "reads_with": [
+    "tiger_stripe_ice",
+    "enceladus_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/plume_crystal_cluster.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/plume_crystal_cluster.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/plume_crystal_cluster.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_planetary.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "plume_crystal_cluster/plume_crystal_cluster.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/plume_crystal_cluster.png"
+    ],
+    "folder": "plume_crystal_cluster/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "plume_crystal_cluster.png": {
+      "path": "assets/starhaven/textures/block/plume_crystal_cluster.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.08,
+       "contrast": 56.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "A cluster of violet-white crystals, cut-out sprite.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:plume_crystal_cluster"
+  }
+ ]
+}

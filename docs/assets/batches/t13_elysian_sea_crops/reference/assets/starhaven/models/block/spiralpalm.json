@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "starhaven:block/spiralpalm_top",
+    "side": "starhaven:block/spiralpalm_side"
+  }
+}

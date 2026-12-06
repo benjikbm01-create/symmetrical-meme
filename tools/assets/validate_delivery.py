@@ -15,7 +15,12 @@ Checks every file of the batch folder against docs/assets/TECHNICAL_STANDARDS.md
 * ``.json`` block/item models — vanilla 1.21.1 schema rules and that every texture reference resolves (delivered
   or already in the project);
 * ``.png`` — size rules (item 16x16, armour layers 64x32, block textures multiples of 16), pixel-art heuristics
-  (colour count, semi-transparent pixels), snake_case names.
+  (colour count, semi-transparent pixels), snake_case names;
+* block textures (format ``png_texture``, TECHNICAL_STANDARDS §4A) — each PNG against its spec in the entry's
+  ``texture.files``: a known file name, the exact size (an animated strip of square frames needs its ``.png.mcmeta``
+  with a valid frame time), the alpha class (opaque: no clear or semi-transparent texels; cut-out: no semi-transparent
+  texels), speckle (noise), seams of tiling textures, colour count, and a warning when a file is identical to the
+  current texture; the files of an asset that were not delivered are listed.
 
 Writes ``<batch>/VALIDATION_REPORT.md`` and ``<batch>/validation.json`` and prints a summary. Exit 1 on errors.
 """
@@ -365,6 +370,79 @@ def check_json(path, entry, batch):
     return res
 
 
+def check_block_texture(img, path, entry, res):
+    """A delivered block texture (``png_texture``) against its spec (``texture.files[<name>]``)."""
+    base = os.path.basename(path)
+    specs = A.texture_specs(entry or {})
+    spec = specs.get(base)
+    if spec is None:
+        res.errors.append(f'{base}: not a texture of {(entry or {}).get("id", "this asset")} — expected one of '
+                          f'{sorted(specs)} (file names stay exactly as today)')
+        return
+    w, h = img.size
+    sw, sh = spec.get('size', [16, 16])
+    meta = path + '.mcmeta'
+    frames = 1
+    if h > w and h % w == 0 and w == sw:
+        frames = h // w
+        if not os.path.exists(meta):
+            res.errors.append(f'{base}: {w}x{h} is a {frames}-frame strip but {base}.mcmeta is missing')
+        else:
+            try:
+                with open(meta, encoding='utf-8') as fh:
+                    an = json.load(fh).get('animation')
+                ft = an.get('frametime', 1) if isinstance(an, dict) else None
+                if not isinstance(ft, int) or ft < 1:
+                    res.errors.append(f'{base}.mcmeta: "animation" with an integer "frametime" >= 1 is required')
+            except (ValueError, AttributeError) as ex:
+                res.errors.append(f'{base}.mcmeta: invalid ({ex})')
+        if spec.get('frames', 1) == 1:
+            res.info.append(f'{base}: animated ({frames} frames) where today\'s texture is still — fine if intended')
+        elif frames != spec.get('frames'):
+            res.info.append(f'{base}: {frames} frames (today {spec.get("frames")}); your .mcmeta sets the timing')
+    elif (w, h) != (sw, sh):
+        res.errors.append(f'{base}: {w}x{h} — this texture is {sw}x{sh}' + (
+            f' per frame ({spec.get("frames")} frames today)' if spec.get('frames', 1) > 1 else ''))
+        return
+    elif spec.get('frames', 1) > 1:
+        res.warnings.append(f'{base}: a still image where today\'s texture is animated ({spec["frames"]} frames)')
+    m = A.texture_metrics(img)
+    alpha = spec.get('alpha', 'opaque')
+    if alpha == 'opaque' and (m['clear'] or m['semi']):
+        res.errors.append(f'{base}: {m["clear"]} clear and {m["semi"]} semi-transparent texels — this face is opaque '
+                          f'(holes would show the void)')
+    elif alpha == 'cutout' and m['semi']:
+        res.errors.append(f'{base}: {m["semi"]} semi-transparent texels — cut-out textures are fully opaque or fully '
+                          f'clear (soft edges render as dark halos)')
+    elif alpha == 'cutout' and not m['clear']:
+        res.warnings.append(f'{base}: no clear texels — this sprite is cut out today (a plant or grate shape)')
+    if m['isolated'] > 0.35:
+        res.warnings.append(f'{base}: {int(m["isolated"] * 100)} % of the texels differ from all their neighbours — '
+                            f'reads as noise/speckle; group texels into deliberate clusters')
+    tiling = spec.get('tiling')
+    for k in ('seam_x', 'seam_y'):
+        if m[k] is None or m[k] <= 2.0:
+            continue
+        if tiling == 'seamless' or (tiling == 'seamless_x' and k == 'seam_x'):
+            res.warnings.append(f'{base}: the {"left/right" if k == "seam_x" else "top/bottom"} edges do not meet '
+                                f'({m[k]} x the inner step) — a field of it shows a grid; this texture is {tiling}')
+    if m['colours'] > 40:
+        res.warnings.append(f'{base}: {m["colours"]} distinct colours (block textures stay under 40) — check for '
+                            f'noise, gradients or a photo source')
+    cur = os.path.join(A.RES, spec['path']) if spec.get('path') else None
+    if cur and os.path.exists(cur):
+        from PIL import Image
+        with Image.open(cur) as old:
+            same = old.size == img.size and A._rgba(old) == A._rgba(img)
+            r = A.luminance_correlation(old.convert('RGBA'), img.convert('RGBA')) if not same else 1.0
+        if same:
+            res.warnings.append(f'{base}: identical to the current texture — not remade?')
+        elif r >= 0.97:
+            res.info.append(f'{base}: same brightness pattern as the current texture (r {r:.2f}): recoloured?')
+    res.info.append(f'{base}: {w}x{h}, {alpha}, {tiling}; colours {m["colours"]}, isolated {m["isolated"]}, '
+                    f'contrast {m["contrast"]}, seams {m["seam_x"]}, {m["seam_y"]}')
+
+
 def check_png(path, entry, forced_fmt):
     res = Result(path, entry['id'] if entry else None)
     from PIL import Image
@@ -381,6 +459,9 @@ def check_png(path, entry, forced_fmt):
         if w > 2048 or h > 2048:
             res.warnings.append(f'preview {base}: {w}x{h} — previews up to 1024x1024 are enough')
         res.info.append(f'preview render {w}x{h} (not a game texture)')
+        return res
+    if fmt == A.TEXTURE_FORMAT:
+        check_block_texture(img, path, entry, res)
         return res
     if 'layer_1' in base or 'layer_2' in base:
         fmt = 'armor_layers'
@@ -435,8 +516,13 @@ def main(argv=None):
             r = Result(p, entry['id'] if entry else None)
             try:
                 with open(p, encoding='utf-8') as fh:
-                    json.load(fh)
-                r.info.append('animation metadata')
+                    meta = json.load(fh)
+                if not isinstance(meta, dict) or not isinstance(meta.get('animation'), dict):
+                    r.errors.append('a .mcmeta needs an "animation" object')
+                else:
+                    r.info.append('animation metadata')
+                    if not os.path.exists(p[:-len('.mcmeta')]):
+                        r.warnings.append(f'no {os.path.basename(p)[:-len(".mcmeta")]} beside it')
             except ValueError as ex:
                 r.errors.append(f'invalid JSON: {ex}')
         elif ext in SOURCE_EXT:
@@ -450,8 +536,17 @@ def main(argv=None):
         results.append(r)
     delivered = {r.asset for r in results if r.asset}
     missing = [i for i in manifest if i not in delivered] if os.path.exists(mpath) else []
+    have = {os.path.relpath(r.path, batch).replace(os.sep, '/') for r in results}
+    missing_files = {}                 # block textures: files of a delivered asset that are not there
+    for i in sorted(delivered):
+        e = manifest.get(i) or {}
+        if (e.get('deliver') or {}).get('format') == A.TEXTURE_FORMAT:
+            miss = [f for f in (e['deliver'].get('files') or []) if f not in have
+                    and not (f.endswith('.mcmeta') and f[:-len('.mcmeta')] not in have)]
+            if miss:
+                missing_files[i] = miss
     nerr = sum(len(r.errors) for r in results)
-    nwarn = sum(len(r.warnings) for r in results)
+    nwarn = sum(len(r.warnings) for r in results) + sum(len(v) for v in missing_files.values())
     report = a.report or os.path.join(batch, 'VALIDATION_REPORT.md')
     lines = [f'# Validation report — `{os.path.basename(batch)}`', '',
              f'{datetime.datetime.now():%Y-%m-%d %H:%M}, `tools/assets/validate_delivery.py`, manifest: {msrc}. '
@@ -462,6 +557,10 @@ def main(argv=None):
                      f'{len(r.errors)} | {len(r.warnings)} |')
     if missing:
         lines += ['', '**Not delivered** (in the batch manifest): ' + ', '.join(f'`{m}`' for m in missing)]
+    if missing_files:
+        lines += ['', '**Files not delivered** (block textures; each counts as a warning — the game keeps today\'s '
+                  'file for them):']
+        lines += [f'- `{i}`: ' + ', '.join(f'`{f}`' for f in fs) for i, fs in missing_files.items()]
     for r in results:
         if not (r.errors or r.warnings or r.info):
             continue
@@ -473,7 +572,7 @@ def main(argv=None):
         fh.write('\n'.join(lines) + '\n')
     with open(os.path.join(os.path.dirname(report), 'validation.json'), 'w', encoding='utf-8') as fh:
         json.dump({'batch': os.path.basename(batch), 'ok': nerr == 0, 'errors': nerr, 'warnings': nwarn,
-                   'missing': missing, 'files': [r.as_dict(batch) for r in results]}, fh, indent=1)
+                   'missing': missing, 'missing_files': missing_files, 'files': [r.as_dict(batch) for r in results]}, fh, indent=1)
     for r in results:
         print(f'{"ok  " if r.ok() else "FAIL"} {os.path.relpath(r.path, batch)} ({r.asset or "no manifest entry"}): '
               f'{len(r.errors)} errors, {len(r.warnings)} warnings')
@@ -481,6 +580,8 @@ def main(argv=None):
             print('       ERROR', x)
     if missing:
         print('not delivered:', ', '.join(missing))
+    for i, fs in missing_files.items():
+        print(f'files not delivered for {i}:', ', '.join(fs))
     print(f'{"PASS" if nerr == 0 else "FAIL"}: {len(results)} files, {nerr} errors, {nwarn} warnings -> '
           f'{os.path.relpath(report, os.getcwd())}')
     return 1 if nerr else 0

@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,part=top": {
+      "model": "starhaven:block/habitat_collar_top"
+    },
+    "facing=east,part=top": {
+      "model": "starhaven:block/habitat_collar_top",
+      "y": 90
+    },
+    "facing=south,part=top": {
+      "model": "starhaven:block/habitat_collar_top",
+      "y": 180
+    },
+    "facing=west,part=top": {
+      "model": "starhaven:block/habitat_collar_top",
+      "y": 270
+    },
+    "facing=north,part=bottom": {
+      "model": "starhaven:block/habitat_collar_bottom"
+    },
+    "facing=east,part=bottom": {
+      "model": "starhaven:block/habitat_collar_bottom",
+      "y": 90
+    },
+    "facing=south,part=bottom": {
+      "model": "starhaven:block/habitat_collar_bottom",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "starhaven:block/habitat_collar_bottom",
+      "y": 270
+    },
+    "facing=north,part=west": {
+      "model": "starhaven:block/habitat_collar_west"
+    },
+    "facing=east,part=west": {
+      "model": "starhaven:block/habitat_collar_west",
+      "y": 90
+    },
+    "facing=south,part=west": {
+      "model": "starhaven:block/habitat_collar_west",
+      "y": 180
+    },
+    "facing=west,part=west": {
+      "model": "starhaven:block/habitat_collar_west",
+      "y": 270
+    },
+    "facing=north,part=east": {
+      "model": "starhaven:block/habitat_collar_east"
+    },
+    "facing=east,part=east": {
+      "model": "starhaven:block/habitat_collar_east",
+      "y": 90
+    },
+    "facing=south,part=east": {
+      "model": "starhaven:block/habitat_collar_east",
+      "y": 180
+    },
+    "facing=west,part=east": {
+      "model": "starhaven:block/habitat_collar_east",
+      "y": 270
+    },
+    "facing=north,part=top_west": {
+      "model": "starhaven:block/habitat_collar_top_west"
+    },
+    "facing=east,part=top_west": {
+      "model": "starhaven:block/habitat_collar_top_west",
+      "y": 90
+    },
+    "facing=south,part=top_west": {
+      "model": "starhaven:block/habitat_collar_top_west",
+      "y": 180
+    },
+    "facing=west,part=top_west": {
+      "model": "starhaven:block/habitat_collar_top_west",
+      "y": 270
+    },
+    "facing=north,part=top_east": {
+      "model": "starhaven:block/habitat_collar_top_east"
+    },
+    "facing=east,part=top_east": {
+      "model": "starhaven:block/habitat_collar_top_east",
+      "y": 90
+    },
+    "facing=south,part=top_east": {
+      "model": "starhaven:block/habitat_collar_top_east",
+      "y": 180
+    },
+    "facing=west,part=top_east": {
+      "model": "starhaven:block/habitat_collar_top_east",
+      "y": 270
+    },
+    "facing=north,part=bottom_west": {
+      "model": "starhaven:block/habitat_collar_bottom_west"
+    },
+    "facing=east,part=bottom_west": {
+      "model": "starhaven:block/habitat_collar_bottom_west",
+      "y": 90
+    },
+    "facing=south,part=bottom_west": {
+      "model": "starhaven:block/habitat_collar_bottom_west",
+      "y": 180
+    },
+    "facing=west,part=bottom_west": {
+      "model": "starhaven:block/habitat_collar_bottom_west",
+      "y": 270
+    },
+    "facing=north,part=bottom_east": {
+      "model": "starhaven:block/habitat_collar_bottom_east"
+    },
+    "facing=east,part=bottom_east": {
+      "model": "starhaven:block/habitat_collar_bottom_east",
+      "y": 90
+    },
+    "facing=south,part=bottom_east": {
+      "model": "starhaven:block/habitat_collar_bottom_east",
+      "y": 180
+    },
+    "facing=west,part=bottom_east": {
+      "model": "starhaven:block/habitat_collar_bottom_east",
+      "y": 270
+    }
+  }
+}

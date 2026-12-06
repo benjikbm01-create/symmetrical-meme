@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "starhaven:block/mars_basalt"
+      },
+      {
+        "model": "starhaven:block/mars_basalt",
+        "y": 90
+      },
+      {
+        "model": "starhaven:block/mars_basalt",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/mars_basalt",
+        "y": 270
+      }
+    ]
+  }
+}

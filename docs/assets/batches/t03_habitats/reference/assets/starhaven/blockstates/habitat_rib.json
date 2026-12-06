@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "facing=north,mount=wall": {
+      "model": "starhaven:block/habitat_rib_wall"
+    },
+    "facing=north,mount=roof": {
+      "model": "starhaven:block/habitat_rib_roof"
+    },
+    "facing=north,mount=cross": {
+      "model": "starhaven:block/habitat_rib_cross"
+    },
+    "facing=east,mount=wall": {
+      "model": "starhaven:block/habitat_rib_wall",
+      "y": 90
+    },
+    "facing=east,mount=roof": {
+      "model": "starhaven:block/habitat_rib_roof",
+      "y": 90
+    },
+    "facing=east,mount=cross": {
+      "model": "starhaven:block/habitat_rib_cross"
+    },
+    "facing=south,mount=wall": {
+      "model": "starhaven:block/habitat_rib_wall",
+      "y": 180
+    },
+    "facing=south,mount=roof": {
+      "model": "starhaven:block/habitat_rib_roof",
+      "y": 180
+    },
+    "facing=south,mount=cross": {
+      "model": "starhaven:block/habitat_rib_cross"
+    },
+    "facing=west,mount=wall": {
+      "model": "starhaven:block/habitat_rib_wall",
+      "y": 270
+    },
+    "facing=west,mount=roof": {
+      "model": "starhaven:block/habitat_rib_roof",
+      "y": 270
+    },
+    "facing=west,mount=cross": {
+      "model": "starhaven:block/habitat_rib_cross"
+    }
+  }
+}

@@ -1,0 +1,1003 @@
+{
+ "batch": "t09_halcyon_terrain",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:viridia_soil",
+   "name": "Viridia Soil",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Viridia Soil: mossy teal turf over plum loam (top and side).",
+   "world": "viridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "The ground of Viridia's jungle and highlands; crops and spirecane grow on it.",
+   "reads_with": [
+    "viridia_loam",
+    "viridia_stone",
+    "glowfrond",
+    "spirecane",
+    "sporewood"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/viridia_soil.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/viridia_soil_side.png",
+     "assets/starhaven/textures/block/viridia_soil_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/viridia_soil.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "viridia_soil/viridia_soil_side.png",
+     "viridia_soil/viridia_soil_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/viridia_soil_side.png",
+     "assets/starhaven/textures/block/viridia_soil_top.png"
+    ],
+    "folder": "viridia_soil/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "viridia_soil_side.png": {
+      "path": "assets/starhaven/textures/block/viridia_soil_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.23,
+       "contrast": 30.4,
+       "seam_x": 0.7,
+       "seam_y": 4.26
+      }
+     },
+     "viridia_soil_top.png": {
+      "path": "assets/starhaven/textures/block/viridia_soil_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.14,
+       "contrast": 49.7,
+       "seam_x": 1.12,
+       "seam_y": 1.36
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: a mosaic of tiny squares that shimmers at a distance; side: a fringe that tiles into a hard band.",
+   "direction": "Soft teal moss with clumps and a few cyan glints; the side a mossy fringe hanging over plum loam, irregular so a slope does not show a straight line.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:viridia_soil"
+  },
+  {
+   "id": "starhaven:viridia_loam",
+   "name": "Viridia Loam",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Viridia Loam: the plum-coloured soil under the turf.",
+   "world": "viridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "common",
+   "where": "Under the turf; exposed on slopes and in hollows.",
+   "reads_with": [
+    "viridia_soil",
+    "viridia_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/viridia_loam.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/viridia_loam.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/viridia_loam.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "viridia_loam/viridia_loam.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/viridia_loam.png"
+    ],
+    "folder": "viridia_loam/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "viridia_loam.png": {
+      "path": "assets/starhaven/textures/block/viridia_loam.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "viridia_soil"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.21,
+       "contrast": 12.1,
+       "seam_x": 1.19,
+       "seam_y": 0.35
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `viridia_soil` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Plum with even dots.",
+   "direction": "Damp plum loam with roots and small stones.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:viridia_loam"
+  },
+  {
+   "id": "starhaven:viridia_stone",
+   "name": "Viridia Stone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Viridia Stone: sage-grey bedrock with golden veins.",
+   "world": "viridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "Bedrock, cliffs, caves; host of Viridia's coal and emerald.",
+   "reads_with": [
+    "viridia_soil",
+    "viridia_loam",
+    "viridia_coal_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/viridia_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/viridia_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/viridia_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "viridia_stone/viridia_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/viridia_stone.png"
+    ],
+    "folder": "viridia_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "viridia_stone.png": {
+      "path": "assets/starhaven/textures/block/viridia_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.1,
+       "contrast": 52.4,
+       "seam_x": 0.64,
+       "seam_y": 1.38
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Cobble cells with gold dashes in a grid.",
+   "direction": "Sage-grey stone with fine fractures and rare gold mineral threads.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:viridia_stone"
+  },
+  {
+   "id": "starhaven:aether_turf",
+   "name": "Aether Turf",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Aether Turf: sky-blue turf of the floating islands (top and side).",
+   "world": "aetheris",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "The tops of Aetheris' islands.",
+   "reads_with": [
+    "skystone",
+    "aether_moss",
+    "skybell"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/aether_turf.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/aether_turf_side.png",
+     "assets/starhaven/textures/block/aether_turf_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/aether_turf.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "aether_turf/aether_turf_side.png",
+     "aether_turf/aether_turf_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/aether_turf_side.png",
+     "assets/starhaven/textures/block/aether_turf_top.png"
+    ],
+    "folder": "aether_turf/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "aether_turf_side.png": {
+      "path": "assets/starhaven/textures/block/aether_turf_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.11,
+       "contrast": 43.1,
+       "seam_x": 0.29,
+       "seam_y": 1.03
+      }
+     },
+     "aether_turf_top.png": {
+      "path": "assets/starhaven/textures/block/aether_turf_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.07,
+       "contrast": 30.9,
+       "seam_x": 0.51,
+       "seam_y": 0.67
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: diagonal streaks; side: a lilac stripe band.",
+   "direction": "Soft powder-blue grass tufts; the side drapes over lilac skystone.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:aether_turf"
+  },
+  {
+   "id": "starhaven:skystone",
+   "name": "Skystone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Skystone: the light lilac rock of Aetheris' islands.",
+   "world": "aetheris",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "Islands' bodies and undersides; host of aether crystal and diamonds.",
+   "reads_with": [
+    "aether_turf",
+    "aether_crystal_ore",
+    "skybell"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/skystone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/skystone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/skystone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "skystone/skystone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/skystone.png"
+    ],
+    "folder": "skystone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "skystone.png": {
+      "path": "assets/starhaven/textures/block/skystone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "aether_turf"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 41.7,
+       "seam_x": 0.0,
+       "seam_y": 1.79
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `aether_turf` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Wavy horizontal stripes that tile into a pattern.",
+   "direction": "Pale porous lilac rock, airy and light, seamless on every face.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:skystone"
+  },
+  {
+   "id": "starhaven:vulkar_ash",
+   "name": "Vulkar Ash",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Vulkar Ash: the ash that covers the wastes.",
+   "world": "vulkar",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "The ash wastes.",
+   "reads_with": [
+    "vulkar_basalt",
+    "cinderbrush",
+    "ashcap",
+    "ember_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/vulkar_ash.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/vulkar_ash.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/vulkar_ash.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "vulkar_ash/vulkar_ash.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/vulkar_ash.png"
+    ],
+    "folder": "vulkar_ash/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "vulkar_ash.png": {
+      "path": "assets/starhaven/textures/block/vulkar_ash.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.24,
+       "contrast": 18.4,
+       "seam_x": 0.91,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Dark with evenly spread orange dots.",
+   "direction": "Soft warm-grey ash drifts with rare ember flecks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_ash"
+  },
+  {
+   "id": "starhaven:vulkar_basalt",
+   "name": "Vulkar Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Vulkar Basalt (top and side).",
+   "world": "vulkar",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "Basalt plains, columns, rift walls; host of Vulkar's ores.",
+   "reads_with": [
+    "vulkar_ash",
+    "rhenium_ore",
+    "vulkar_gold_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/vulkar_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/vulkar_basalt_side.png",
+     "assets/starhaven/textures/block/vulkar_basalt_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/vulkar_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "vulkar_basalt/vulkar_basalt_side.png",
+     "vulkar_basalt/vulkar_basalt_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/vulkar_basalt_side.png",
+     "assets/starhaven/textures/block/vulkar_basalt_top.png"
+    ],
+    "folder": "vulkar_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "vulkar_basalt_side.png": {
+      "path": "assets/starhaven/textures/block/vulkar_basalt_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 17.2,
+       "seam_x": 2.93,
+       "seam_y": 0.65
+      }
+     },
+     "vulkar_basalt_top.png": {
+      "path": "assets/starhaven/textures/block/vulkar_basalt_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.07,
+       "contrast": 19.9,
+       "seam_x": 0.0,
+       "seam_y": 1.22
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Side is plain vertical stripes.",
+   "direction": "Black basalt columns (side), column ends (top), with faint heat glow only in rift walls (not here).",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_basalt"
+  },
+  {
+   "id": "starhaven:neridia_sand",
+   "name": "Neridia Sand",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Neridia Sand: lilac-grey beach sand (also the base of the methane seep).",
+   "world": "neridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "Beaches and shallows.",
+   "reads_with": [
+    "neridia_basalt",
+    "reefstone",
+    "methane_seep",
+    "brinebloom"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/neridia_sand.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/neridia_sand.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/neridia_sand.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "neridia_sand/neridia_sand.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/neridia_sand.png"
+    ],
+    "folder": "neridia_sand/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "neridia_sand.png": {
+      "path": "assets/starhaven/textures/block/neridia_sand.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "methane_seep"
+      ],
+      "today": {
+       "colours": 6,
+       "isolated": 0.21,
+       "contrast": 21.0,
+       "seam_x": 1.1,
+       "seam_y": 0.93
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `methane_seep` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Diagonal dashes.",
+   "direction": "Fine lilac-grey sand with shell fragments.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:neridia_sand"
+  },
+  {
+   "id": "starhaven:neridia_basalt",
+   "name": "Neridia Basalt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Neridia Basalt: the dark sea floor.",
+   "world": "neridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "dominant",
+   "where": "Sea floor and island cores; host of Neridia's ores.",
+   "reads_with": [
+    "neridia_sand",
+    "reefstone",
+    "abyssal_nodules"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/neridia_basalt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/neridia_basalt.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/neridia_basalt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "neridia_basalt/neridia_basalt.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/neridia_basalt.png"
+    ],
+    "folder": "neridia_basalt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "neridia_basalt.png": {
+      "path": "assets/starhaven/textures/block/neridia_basalt.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.17,
+       "contrast": 13.9,
+       "seam_x": 0.86,
+       "seam_y": 0.85
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Very dark with scattered dots.",
+   "direction": "Green-black basalt with pillow-lava rounding.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:neridia_basalt"
+  },
+  {
+   "id": "starhaven:reefstone",
+   "name": "Reefstone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Reefstone: turquoise reef rock.",
+   "world": "neridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "common",
+   "where": "Reefs in the shallows.",
+   "reads_with": [
+    "glowcoral",
+    "tidefan",
+    "lantern_kelp"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/reefstone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/reefstone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/reefstone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "reefstone/reefstone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/reefstone.png"
+    ],
+    "folder": "reefstone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "reefstone.png": {
+      "path": "assets/starhaven/textures/block/reefstone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.25,
+       "contrast": 32.6,
+       "seam_x": 0.94,
+       "seam_y": 0.94
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Pale turquoise with dark dots.",
+   "direction": "Porous turquoise reef rock with coral-polyp pits.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:reefstone"
+  },
+  {
+   "id": "starhaven:methane_seep",
+   "name": "Methane Seep",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Methane Seep: fizzing methane hydrate on the shores (top and side).",
+   "world": "neridia",
+   "batch": "t09_halcyon_terrain",
+   "coverage": "accent",
+   "where": "Neridia's shores; fuel source for the Methane Harvester.",
+   "reads_with": [
+    "neridia_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/methane_seep.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/methane_seep_side.png",
+     "assets/starhaven/textures/block/methane_seep_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/methane_seep.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage5_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "methane_seep/methane_seep_side.png",
+     "methane_seep/methane_seep_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/methane_seep_side.png",
+     "assets/starhaven/textures/block/methane_seep_top.png"
+    ],
+    "folder": "methane_seep/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "methane_seep_side.png": {
+      "path": "assets/starhaven/textures/block/methane_seep_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.12,
+       "contrast": 45.9,
+       "seam_x": 0.39,
+       "seam_y": 4.05
+      }
+     },
+     "methane_seep_top.png": {
+      "path": "assets/starhaven/textures/block/methane_seep_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.23,
+       "contrast": 38.8,
+       "seam_x": 0.49,
+       "seam_y": 0.51
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "White with black dots.",
+   "direction": "White icy hydrate crust with bubbling holes; the side frozen hydrate over sand.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:methane_seep"
+  }
+ ]
+}

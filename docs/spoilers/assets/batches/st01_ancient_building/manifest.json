@@ -1,0 +1,1327 @@
+{
+ "batch": "st01_ancient_building",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:ancient_stone",
+   "name": "Ancient Stone",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Stone: the base carved stone of every ruin.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Walls and floors of every ruin; mined and built with by players.",
+   "reads_with": [
+    "ancient_bricks",
+    "ancient_tiles",
+    "ancient_alloy_block"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_stone/ancient_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_stone.png"
+    ],
+    "folder": "ancient_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_stone.png": {
+      "path": "assets/starhaven/textures/block/ancient_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "ancient_glyph_stone",
+       "ancient_marker",
+       "ancient_stone_slab",
+       "ancient_stone_stairs",
+       "crumbling_tiles",
+       "sequence_tile",
+       "vent_trap"
+      ],
+      "today": {
+       "colours": 3,
+       "isolated": 0.06,
+       "contrast": 25.4,
+       "seam_x": 5.0,
+       "seam_y": 5.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Reads close to a smooth vanilla stone variant.",
+   "direction": "Pale lilac-grey dressed stone with a soft tooled surface and faint strata; calm enough for whole walls.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_stone"
+  },
+  {
+   "id": "starhaven:ancient_bricks",
+   "name": "Ancient Bricks",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Bricks: large fitted blocks with hairline joints.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Ruin walls, stairs, slabs and walls (the stairs/slab/wall models reuse this file).",
+   "reads_with": [
+    "ancient_stone",
+    "cracked_ancient_bricks",
+    "ancient_glyph_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_bricks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_bricks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_bricks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_bricks/ancient_bricks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_bricks.png"
+    ],
+    "folder": "ancient_bricks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_bricks.png": {
+      "path": "assets/starhaven/textures/block/ancient_bricks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "ancient_brick_slab",
+       "ancient_brick_stairs",
+       "ancient_brick_wall"
+      ],
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 37.6,
+       "seam_x": 0.96,
+       "seam_y": 1.79
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Joint grid reads like vanilla stone bricks.",
+   "direction": "Large, unequal fitted blocks with hairline joints and soft bevels: unmistakably not stone bricks.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_bricks"
+  },
+  {
+   "id": "starhaven:cracked_ancient_bricks",
+   "name": "Cracked Ancient Bricks",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cracked Ancient Bricks.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Weathered walls; also the subtle tell of hidden places (the crack must be noticeable to an attentive player but not shout).",
+   "reads_with": [
+    "ancient_bricks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/cracked_ancient_bricks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/cracked_ancient_bricks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/cracked_ancient_bricks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "cracked_ancient_bricks/cracked_ancient_bricks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/cracked_ancient_bricks.png"
+    ],
+    "folder": "cracked_ancient_bricks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "cracked_ancient_bricks.png": {
+      "path": "assets/starhaven/textures/block/cracked_ancient_bricks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.08,
+       "contrast": 40.7,
+       "seam_x": 0.66,
+       "seam_y": 1.22
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Same brick layout as ancient_bricks with one or two clean cracks and a chipped corner.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:cracked_ancient_bricks"
+  },
+  {
+   "id": "starhaven:ancient_tiles",
+   "name": "Ancient Tiles",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Tiles: square floor tiles with alloy studs at the crossings.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Ruin floors.",
+   "reads_with": [
+    "ancient_stone",
+    "sequence_tile",
+    "crumbling_tiles"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_tiles.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_tiles.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_tiles.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_tiles/ancient_tiles.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_tiles.png"
+    ],
+    "folder": "ancient_tiles/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_tiles.png": {
+      "path": "assets/starhaven/textures/block/ancient_tiles.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "crumbling_tiles",
+       "sequence_tile"
+      ],
+      "today": {
+       "colours": 7,
+       "isolated": 0.04,
+       "contrast": 31.6,
+       "seam_x": 0.0,
+       "seam_y": 0.1
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Square tiles with an alloy stud at each crossing; floors of whole halls must stay calm.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_tiles"
+  },
+  {
+   "id": "starhaven:ancient_pillar",
+   "name": "Ancient Pillar",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Pillar (side and end): fluted drums banded in alloy.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Halls, arches, stepping pillars.",
+   "reads_with": [
+    "ancient_bricks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_pillar.json",
+     "assets/starhaven/models/block/ancient_pillar_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_pillar.png",
+     "assets/starhaven/textures/block/ancient_pillar_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_pillar.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_pillar/ancient_pillar.png",
+     "ancient_pillar/ancient_pillar_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_pillar.png",
+     "assets/starhaven/textures/block/ancient_pillar_top.png"
+    ],
+    "folder": "ancient_pillar/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_pillar.png": {
+      "path": "assets/starhaven/textures/block/ancient_pillar.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.03,
+       "contrast": 41.0,
+       "seam_x": 3.18,
+       "seam_y": 0.0
+      }
+     },
+     "ancient_pillar_top.png": {
+      "path": "assets/starhaven/textures/block/ancient_pillar_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.02,
+       "contrast": 38.2,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Fluted stone drum with an alloy band; the end a round drum face. Stacks seamlessly vertically.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_pillar"
+  },
+  {
+   "id": "starhaven:ancient_glyph_stone",
+   "name": "Ancient Glyph Stone",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Glyph Stone: carved stone with one of six inlaid glyphs (symbol states 0-5).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "accent",
+   "where": "Friezes in halls; clues read by the player.",
+   "reads_with": [
+    "ancient_bricks",
+    "glyph_dial",
+    "sequence_tile"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_glyph_stone_0.json",
+     "assets/starhaven/models/block/ancient_glyph_stone_1.json",
+     "assets/starhaven/models/block/ancient_glyph_stone_2.json",
+     "assets/starhaven/models/block/ancient_glyph_stone_3.json",
+     "assets/starhaven/models/block/ancient_glyph_stone_4.json",
+     "assets/starhaven/models/block/ancient_glyph_stone_5.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_glyph_stone_0.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_1.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_2.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_3.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_4.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_5.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_glyph_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_glyph_stone/ancient_glyph_stone_0.png",
+     "ancient_glyph_stone/ancient_glyph_stone_1.png",
+     "ancient_glyph_stone/ancient_glyph_stone_2.png",
+     "ancient_glyph_stone/ancient_glyph_stone_3.png",
+     "ancient_glyph_stone/ancient_glyph_stone_4.png",
+     "ancient_glyph_stone/ancient_glyph_stone_5.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_glyph_stone_0.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_1.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_2.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_3.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_4.png",
+     "assets/starhaven/textures/block/ancient_glyph_stone_5.png"
+    ],
+    "folder": "ancient_glyph_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_glyph_stone_0.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.07,
+       "contrast": 42.6,
+       "seam_x": 2.5,
+       "seam_y": 2.5
+      }
+     },
+     "ancient_glyph_stone_1.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.09,
+       "contrast": 40.5,
+       "seam_x": 2.57,
+       "seam_y": 2.57
+      }
+     },
+     "ancient_glyph_stone_2.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.11,
+       "contrast": 37.5,
+       "seam_x": 2.67,
+       "seam_y": 2.67
+      }
+     },
+     "ancient_glyph_stone_3.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.07,
+       "contrast": 42.9,
+       "seam_x": 2.56,
+       "seam_y": 2.56
+      }
+     },
+     "ancient_glyph_stone_4.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_4.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.04,
+       "contrast": 48.8,
+       "seam_x": 2.12,
+       "seam_y": 2.12
+      }
+     },
+     "ancient_glyph_stone_5.png": {
+      "path": "assets/starhaven/textures/block/ancient_glyph_stone_5.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.04,
+       "contrast": 45.0,
+       "seam_x": 2.4,
+       "seam_y": 2.4
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Each file the same carved panel with one glyph (ring, eye, chevrons, rising triangle, spiral, gate) in cyan glyph-glass, identical to the glyph of the same index on dials.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_glyph_stone"
+  },
+  {
+   "id": "starhaven:ancient_marker",
+   "name": "Ancient Marker",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Marker: carved stone with one, two or three marks (count states).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "accent",
+   "where": "Under clues and dials.",
+   "reads_with": [
+    "ancient_glyph_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_marker_1.json",
+     "assets/starhaven/models/block/ancient_marker_2.json",
+     "assets/starhaven/models/block/ancient_marker_3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_marker_1.png",
+     "assets/starhaven/textures/block/ancient_marker_2.png",
+     "assets/starhaven/textures/block/ancient_marker_3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_marker.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_marker/ancient_marker_1.png",
+     "ancient_marker/ancient_marker_2.png",
+     "ancient_marker/ancient_marker_3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_marker_1.png",
+     "assets/starhaven/textures/block/ancient_marker_2.png",
+     "assets/starhaven/textures/block/ancient_marker_3.png"
+    ],
+    "folder": "ancient_marker/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_marker_1.png": {
+      "path": "assets/starhaven/textures/block/ancient_marker_1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.07,
+       "contrast": 25.3,
+       "seam_x": 5.82,
+       "seam_y": 5.82
+      }
+     },
+     "ancient_marker_2.png": {
+      "path": "assets/starhaven/textures/block/ancient_marker_2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.08,
+       "contrast": 28.2,
+       "seam_x": 4.86,
+       "seam_y": 4.86
+      }
+     },
+     "ancient_marker_3.png": {
+      "path": "assets/starhaven/textures/block/ancient_marker_3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.09,
+       "contrast": 30.5,
+       "seam_x": 4.29,
+       "seam_y": 4.29
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Clean vertical carved notches, 1/2/3, readable from five blocks.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_marker"
+  },
+  {
+   "id": "starhaven:ancient_alloy_block",
+   "name": "Ancient Alloy Cladding",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Alloy Cladding: riveted bronze-green metal.",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Machine rooms, orbital fragments; built by players.",
+   "reads_with": [
+    "ancient_alloy_grate",
+    "ancient_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_alloy_block.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_alloy_block.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_alloy_block.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_alloy_block/ancient_alloy_block.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_alloy_block.png"
+    ],
+    "folder": "ancient_alloy_block/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_alloy_block.png": {
+      "path": "assets/starhaven/textures/block/ancient_alloy_block.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "glyph_dial",
+       "power_socket"
+      ],
+      "today": {
+       "colours": 6,
+       "isolated": 0.05,
+       "contrast": 26.7,
+       "seam_x": 3.69,
+       "seam_y": 3.25
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dark bronze-green plates with rivets and verdigris streaks running down from them.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_alloy_block"
+  },
+  {
+   "id": "starhaven:ancient_alloy_grate",
+   "name": "Ancient Alloy Grate",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "low",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Alloy Grate (cut-out).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "structure",
+   "where": "Floors and windows of machine rooms.",
+   "reads_with": [
+    "ancient_alloy_block"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_alloy_grate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_alloy_grate.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_alloy_grate.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_alloy_grate/ancient_alloy_grate.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_alloy_grate.png"
+    ],
+    "folder": "ancient_alloy_grate/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_alloy_grate.png": {
+      "path": "assets/starhaven/textures/block/ancient_alloy_grate.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.04,
+       "contrast": 29.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "An alloy lattice with see-through gaps (cutout alpha only).",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_alloy_grate"
+  },
+  {
+   "id": "starhaven:ancient_lamp",
+   "name": "Ancient Glyph Lamp",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Lamp: dead and lit (lit = light 13).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "accent",
+   "where": "Halls; a lit lamp in the dark is how ruins are found.",
+   "reads_with": [
+    "ancient_bricks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_lamp.json",
+     "assets/starhaven/models/block/ancient_lamp_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_lamp.png",
+     "assets/starhaven/textures/block/ancient_lamp_on.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_lamp.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_lamp/ancient_lamp.png",
+     "ancient_lamp/ancient_lamp_on.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_lamp.png",
+     "assets/starhaven/textures/block/ancient_lamp_on.png"
+    ],
+    "folder": "ancient_lamp/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 13 when lit)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_lamp.png": {
+      "path": "assets/starhaven/textures/block/ancient_lamp.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.02,
+       "contrast": 24.8,
+       "seam_x": 4.8,
+       "seam_y": 4.8
+      }
+     },
+     "ancient_lamp_on.png": {
+      "path": "assets/starhaven/textures/block/ancient_lamp_on.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.02,
+       "contrast": 60.3,
+       "seam_x": 2.53,
+       "seam_y": 2.53
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "An alloy cage round a glyph-glass core: dull when dead, bright cyan when lit.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_lamp"
+  },
+  {
+   "id": "starhaven:ancient_conduit",
+   "name": "Ancient Conduit",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Conduit (side and top, unpowered and powered).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "accent",
+   "where": "Machine rooms, between sockets and doors.",
+   "reads_with": [
+    "power_socket",
+    "ancient_alloy_block"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_conduit.json",
+     "assets/starhaven/models/block/ancient_conduit_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_conduit.png",
+     "assets/starhaven/textures/block/ancient_conduit_on.png",
+     "assets/starhaven/textures/block/ancient_conduit_top.png",
+     "assets/starhaven/textures/block/ancient_conduit_top_on.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_conduit.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_conduit/ancient_conduit.png",
+     "ancient_conduit/ancient_conduit_on.png",
+     "ancient_conduit/ancient_conduit_top.png",
+     "ancient_conduit/ancient_conduit_top_on.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_conduit.png",
+     "assets/starhaven/textures/block/ancient_conduit_on.png",
+     "assets/starhaven/textures/block/ancient_conduit_top.png",
+     "assets/starhaven/textures/block/ancient_conduit_top_on.png"
+    ],
+    "folder": "ancient_conduit/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (when powered)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_conduit.png": {
+      "path": "assets/starhaven/textures/block/ancient_conduit.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.06,
+       "contrast": 34.1,
+       "seam_x": 4.21,
+       "seam_y": 3.18
+      }
+     },
+     "ancient_conduit_on.png": {
+      "path": "assets/starhaven/textures/block/ancient_conduit_on.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.06,
+       "contrast": 34.6,
+       "seam_x": 3.29,
+       "seam_y": 2.73
+      }
+     },
+     "ancient_conduit_top.png": {
+      "path": "assets/starhaven/textures/block/ancient_conduit_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 31.0,
+       "seam_x": 4.37,
+       "seam_y": 4.37
+      }
+     },
+     "ancient_conduit_top_on.png": {
+      "path": "assets/starhaven/textures/block/ancient_conduit_top_on.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 31.6,
+       "seam_x": 3.93,
+       "seam_y": 3.93
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "An alloy pipe block with a glyph-glass channel: dark when off, glowing cyan when powered.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_conduit"
+  },
+  {
+   "id": "starhaven:ancient_coffer",
+   "name": "Ancient Coffer",
+   "kind": "texture_block",
+   "category": "ancient_ruins",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ancient Coffer: the ruins' storage chest (front, side, top).",
+   "world": "ancient",
+   "batch": "st01_ancient_building",
+   "coverage": "accent",
+   "where": "Everywhere loot lies.",
+   "reads_with": [
+    "ancient_bricks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ancient_coffer.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ancient_coffer_front.png",
+     "assets/starhaven/textures/block/ancient_coffer_side.png",
+     "assets/starhaven/textures/block/ancient_coffer_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ancient_coffer.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cube with a front face. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_ruins.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ancient_coffer/ancient_coffer_front.png",
+     "ancient_coffer/ancient_coffer_side.png",
+     "ancient_coffer/ancient_coffer_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ancient_coffer_front.png",
+     "assets/starhaven/textures/block/ancient_coffer_side.png",
+     "assets/starhaven/textures/block/ancient_coffer_top.png"
+    ],
+    "folder": "ancient_coffer/"
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "Has a facing: the front texture faces the player who placed it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ancient_coffer_front.png": {
+      "path": "assets/starhaven/textures/block/ancient_coffer_front.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "front"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.0,
+       "contrast": 34.0,
+       "seam_x": 3.07,
+       "seam_y": 0.68
+      }
+     },
+     "ancient_coffer_side.png": {
+      "path": "assets/starhaven/textures/block/ancient_coffer_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.0,
+       "contrast": 31.8,
+       "seam_x": 4.99,
+       "seam_y": 1.1
+      }
+     },
+     "ancient_coffer_top.png": {
+      "path": "assets/starhaven/textures/block/ancient_coffer_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.01,
+       "contrast": 20.6,
+       "seam_x": 5.34,
+       "seam_y": 5.34
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "A carved stone chest with an alloy lid band and a glyph latch on the front.",
+   "spec_doc": "docs/spoilers/assets/TEXTURE_SPOILER_SPECIFICATIONS.md#starhaven:ancient_coffer"
+  }
+ ]
+}

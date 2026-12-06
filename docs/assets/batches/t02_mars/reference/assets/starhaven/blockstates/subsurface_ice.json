@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "starhaven:block/subsurface_ice"
+      },
+      {
+        "model": "starhaven:block/subsurface_ice",
+        "y": 90
+      },
+      {
+        "model": "starhaven:block/subsurface_ice",
+        "y": 180
+      },
+      {
+        "model": "starhaven:block/subsurface_ice",
+        "y": 270
+      }
+    ]
+  }
+}

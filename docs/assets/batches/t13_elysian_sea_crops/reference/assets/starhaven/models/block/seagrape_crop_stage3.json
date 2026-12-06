@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "starhaven:block/seagrape_crop_stage3"
+  }
+}

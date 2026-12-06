@@ -1,0 +1,2618 @@
+{
+ "batch": "t15_nyx",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:noctis_moss",
+   "name": "Noctis Moss",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Noctis Moss: dark moss of the forest floor (top and side).",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "dominant",
+   "where": "Noctis' forests.",
+   "reads_with": [
+    "noctis_soil",
+    "noctis_stone",
+    "veilgrass",
+    "gloomwood_log"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/noctis_moss.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/noctis_moss_side.png",
+     "assets/starhaven/textures/block/noctis_moss_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/noctis_moss.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "noctis_moss/noctis_moss_side.png",
+     "noctis_moss/noctis_moss_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/noctis_moss_side.png",
+     "assets/starhaven/textures/block/noctis_moss_top.png"
+    ],
+    "folder": "noctis_moss/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "noctis_moss_side.png": {
+      "path": "assets/starhaven/textures/block/noctis_moss_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 8,
+       "isolated": 0.24,
+       "contrast": 22.9,
+       "seam_x": 0.5,
+       "seam_y": 2.09
+      }
+     },
+     "noctis_moss_top.png": {
+      "path": "assets/starhaven/textures/block/noctis_moss_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.12,
+       "contrast": 42.5,
+       "seam_x": 0.56,
+       "seam_y": 0.4
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "A starfield of cyan dots.",
+   "direction": "Deep violet moss, soft clumps, very few faint glints.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:noctis_moss"
+  },
+  {
+   "id": "starhaven:noctis_soil",
+   "name": "Noctis Soil",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Noctis Soil.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Under the moss.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/noctis_soil.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/noctis_soil.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/noctis_soil.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "noctis_soil/noctis_soil.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/noctis_soil.png"
+    ],
+    "folder": "noctis_soil/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "noctis_soil.png": {
+      "path": "assets/starhaven/textures/block/noctis_soil.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "noctis_moss"
+      ],
+      "today": {
+       "colours": 5,
+       "isolated": 0.2,
+       "contrast": 8.6,
+       "seam_x": 0.8,
+       "seam_y": 0.8
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `noctis_moss` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "",
+   "direction": "Black-plum soil.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:noctis_soil"
+  },
+  {
+   "id": "starhaven:noctis_stone",
+   "name": "Noctis Stone",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Noctis Stone.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "dominant",
+   "where": "Bedrock; host of coal and lapis.",
+   "reads_with": [
+    "noctis_moss",
+    "glimmershroom"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/noctis_stone.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/noctis_stone.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/noctis_stone.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "noctis_stone/noctis_stone.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/noctis_stone.png"
+    ],
+    "folder": "noctis_stone/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "noctis_stone.png": {
+      "path": "assets/starhaven/textures/block/noctis_stone.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 21.1,
+       "seam_x": 0.36,
+       "seam_y": 0.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Cobble cells.",
+   "direction": "Indigo-grey stone.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:noctis_stone"
+  },
+  {
+   "id": "starhaven:gloomwood_log",
+   "name": "Gloomwood Log",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gloomwood Log (side and end).",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Gloomwood forests.",
+   "reads_with": [
+    "gloomwood_canopy"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gloomwood_log.json",
+     "assets/starhaven/models/block/gloomwood_log_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gloomwood_log.png",
+     "assets/starhaven/textures/block/gloomwood_log_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gloomwood_log.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gloomwood_log/gloomwood_log.png",
+     "gloomwood_log/gloomwood_log_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gloomwood_log.png",
+     "assets/starhaven/textures/block/gloomwood_log_top.png"
+    ],
+    "folder": "gloomwood_log/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gloomwood_log.png": {
+      "path": "assets/starhaven/textures/block/gloomwood_log.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.09,
+       "contrast": 23.7,
+       "seam_x": 1.31,
+       "seam_y": 0.33
+      }
+     },
+     "gloomwood_log_top.png": {
+      "path": "assets/starhaven/textures/block/gloomwood_log_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 33.6,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dark violet bark.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_log"
+  },
+  {
+   "id": "starhaven:gloomwood_canopy",
+   "name": "Gloomwood Canopy",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gloomwood Canopy: crown with glowing seed pods.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Forests.",
+   "reads_with": [
+    "gloomwood_log"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gloomwood_canopy.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gloomwood_canopy.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gloomwood_canopy.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gloomwood_canopy/gloomwood_canopy.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gloomwood_canopy.png"
+    ],
+    "folder": "gloomwood_canopy/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 4)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gloomwood_canopy.png": {
+      "path": "assets/starhaven/textures/block/gloomwood_canopy.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.24,
+       "contrast": 41.0,
+       "seam_x": 0.48,
+       "seam_y": 1.12
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Dark leaves with a few glowing pods.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_canopy"
+  },
+  {
+   "id": "starhaven:gloomwood_planks",
+   "name": "Gloomwood Planks",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gloomwood Planks.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Player builds.",
+   "reads_with": [
+    "gloomwood_log"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gloomwood_planks.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gloomwood_planks.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gloomwood_planks.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gloomwood_planks/gloomwood_planks.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gloomwood_planks.png"
+    ],
+    "folder": "gloomwood_planks/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gloomwood_planks.png": {
+      "path": "assets/starhaven/textures/block/gloomwood_planks.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.03,
+       "contrast": 18.0,
+       "seam_x": 0.29,
+       "seam_y": 3.42
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Deep violet planks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_planks"
+  },
+  {
+   "id": "starhaven:gloomwood_sapling",
+   "name": "Gloomwood Sapling",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gloomwood Sapling.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gloomwood_sapling.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gloomwood_sapling.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gloomwood_sapling.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gloomwood_sapling/gloomwood_sapling.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gloomwood_sapling.png"
+    ],
+    "folder": "gloomwood_sapling/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gloomwood_sapling.png": {
+      "path": "assets/starhaven/textures/block/gloomwood_sapling.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.2,
+       "contrast": 40.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Young gloomwood.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_sapling"
+  },
+  {
+   "id": "starhaven:lumicap",
+   "name": "Lumicap",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lumicap: glowing cap of a giant fungus (top, side, underside).",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Fungal reaches.",
+   "reads_with": [
+    "lumicap_stem"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lumicap.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lumicap_bottom.png",
+     "assets/starhaven/textures/block/lumicap_side.png",
+     "assets/starhaven/textures/block/lumicap_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lumicap.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lumicap/lumicap_bottom.png",
+     "lumicap/lumicap_side.png",
+     "lumicap/lumicap_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lumicap_bottom.png",
+     "assets/starhaven/textures/block/lumicap_side.png",
+     "assets/starhaven/textures/block/lumicap_top.png"
+    ],
+    "folder": "lumicap/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 12)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lumicap_bottom.png": {
+      "path": "assets/starhaven/textures/block/lumicap_bottom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.25,
+       "contrast": 78.1,
+       "seam_x": 0.0,
+       "seam_y": 0.22
+      }
+     },
+     "lumicap_side.png": {
+      "path": "assets/starhaven/textures/block/lumicap_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.07,
+       "contrast": 49.1,
+       "seam_x": 0.0,
+       "seam_y": 2.25
+      }
+     },
+     "lumicap_top.png": {
+      "path": "assets/starhaven/textures/block/lumicap_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.26,
+       "contrast": 41.8,
+       "seam_x": 0.76,
+       "seam_y": 0.57
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "Plain.",
+   "direction": "Pale teal glowing cap with spots; gills underneath.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lumicap"
+  },
+  {
+   "id": "starhaven:lumicap_stem",
+   "name": "Lumicap Stem",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lumicap Stem (side and end).",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Fungal reaches.",
+   "reads_with": [
+    "lumicap"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lumicap_stem.json",
+     "assets/starhaven/models/block/lumicap_stem_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lumicap_stem.png",
+     "assets/starhaven/textures/block/lumicap_stem_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lumicap_stem.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lumicap_stem/lumicap_stem.png",
+     "lumicap_stem/lumicap_stem_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lumicap_stem.png",
+     "assets/starhaven/textures/block/lumicap_stem_top.png"
+    ],
+    "folder": "lumicap_stem/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lumicap_stem.png": {
+      "path": "assets/starhaven/textures/block/lumicap_stem.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.02,
+       "contrast": 40.6,
+       "seam_x": 0.0,
+       "seam_y": 0.71
+      }
+     },
+     "lumicap_stem_top.png": {
+      "path": "assets/starhaven/textures/block/lumicap_stem_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.06,
+       "contrast": 51.1,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Pale fibrous stem.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_stem"
+  },
+  {
+   "id": "starhaven:lumicap_lantern",
+   "name": "Lumicap Lantern",
+   "kind": "texture_block",
+   "category": "building_blocks",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lumicap Lantern: living light block.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "accent",
+   "where": "Player builds.",
+   "reads_with": [
+    "gloomwood_planks"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lumicap_lantern.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lumicap_lantern.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lumicap_lantern.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lumicap_lantern/lumicap_lantern.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lumicap_lantern.png"
+    ],
+    "folder": "lumicap_lantern/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 15)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lumicap_lantern.png": {
+      "path": "assets/starhaven/textures/block/lumicap_lantern.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "framed",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.04,
+       "contrast": 69.4,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Glowing gel in a frame.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_lantern"
+  },
+  {
+   "id": "starhaven:lumicap_spore",
+   "name": "Lumicap Spore",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lumicap Spore.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lumicap_spore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lumicap_spore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lumicap_spore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lumicap_spore/lumicap_spore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lumicap_spore.png"
+    ],
+    "folder": "lumicap_spore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lumicap_spore.png": {
+      "path": "assets/starhaven/textures/block/lumicap_spore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.17,
+       "contrast": 90.3,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "A small glowing spore.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_spore"
+  },
+  {
+   "id": "starhaven:glimmershroom",
+   "name": "Glimmershroom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glimmershroom: small glowing mushroom.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Forests and caves.",
+   "reads_with": [
+    "noctis_stone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glimmershroom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glimmershroom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glimmershroom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glimmershroom/glimmershroom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glimmershroom.png"
+    ],
+    "folder": "glimmershroom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 9)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glimmershroom.png": {
+      "path": "assets/starhaven/textures/block/glimmershroom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 36.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Cyan glowing mushrooms.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glimmershroom"
+  },
+  {
+   "id": "starhaven:lantern_pod",
+   "name": "Lantern Pod",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lantern Pod: glowing seed pod hanging under blocks.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "accent",
+   "where": "Under branches.",
+   "reads_with": [
+    "gloomwood_log"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/lantern_pod.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/lantern_pod.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/lantern_pod.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "lantern_pod/lantern_pod.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/lantern_pod.png"
+    ],
+    "folder": "lantern_pod/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 13)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "lantern_pod.png": {
+      "path": "assets/starhaven/textures/block/lantern_pod.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.11,
+       "contrast": 57.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Hanging bright pod.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:lantern_pod"
+  },
+  {
+   "id": "starhaven:duskfern",
+   "name": "Duskfern",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Duskfern.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Forest floor.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/duskfern.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/duskfern.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/duskfern.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "duskfern/duskfern.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/duskfern.png"
+    ],
+    "folder": "duskfern/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 7)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "duskfern.png": {
+      "path": "assets/starhaven/textures/block/duskfern.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.12,
+       "contrast": 59.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Glowing cyan fern.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:duskfern"
+  },
+  {
+   "id": "starhaven:shadebloom",
+   "name": "Shadebloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Shadebloom.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Forest floor.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/shadebloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/shadebloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/shadebloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "shadebloom/shadebloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/shadebloom.png"
+    ],
+    "folder": "shadebloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 5)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "shadebloom.png": {
+      "path": "assets/starhaven/textures/block/shadebloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.69,
+       "contrast": 77.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Dark flower with magenta glow.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:shadebloom"
+  },
+  {
+   "id": "starhaven:starwort",
+   "name": "Starwort",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Starwort: glowing water plant.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Lake beds.",
+   "reads_with": [
+    "noctis_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/starwort.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/starwort.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/starwort.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "starwort/starwort.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/starwort.png"
+    ],
+    "folder": "starwort/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 11)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "starwort.png": {
+      "path": "assets/starhaven/textures/block/starwort.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.05,
+       "contrast": 40.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Star-shaped glowing leaves.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:starwort"
+  },
+  {
+   "id": "starhaven:veilgrass",
+   "name": "Veilgrass",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Veilgrass.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Forests.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/veilgrass.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/veilgrass.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/veilgrass.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "veilgrass/veilgrass.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/veilgrass.png"
+    ],
+    "folder": "veilgrass/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "veilgrass.png": {
+      "path": "assets/starhaven/textures/block/veilgrass.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.13,
+       "contrast": 14.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Tall dark grass.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:veilgrass"
+  },
+  {
+   "id": "starhaven:voidbloom",
+   "name": "Voidbloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Voidbloom.",
+   "world": "noctis",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Valleys.",
+   "reads_with": [
+    "noctis_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/voidbloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/voidbloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/voidbloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "voidbloom/voidbloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/voidbloom.png"
+    ],
+    "folder": "voidbloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 6)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "voidbloom.png": {
+      "path": "assets/starhaven/textures/block/voidbloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.21,
+       "contrast": 64.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Violet flower with motes.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:voidbloom"
+  },
+  {
+   "id": "starhaven:glacius_rock",
+   "name": "Glacius Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glacius Rock.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "dominant",
+   "where": "Bedrock; host of iron and emerald.",
+   "reads_with": [
+    "rime_snow",
+    "glacial_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glacius_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glacius_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glacius_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glacius_rock/glacius_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glacius_rock.png"
+    ],
+    "folder": "glacius_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glacius_rock.png": {
+      "path": "assets/starhaven/textures/block/glacius_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.05,
+       "contrast": 32.0,
+       "seam_x": 0.27,
+       "seam_y": 3.07
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Brick-like.",
+   "direction": "Cold grey rock with frost in cracks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glacius_rock"
+  },
+  {
+   "id": "starhaven:rime_snow",
+   "name": "Rime Snow",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rime Snow.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "dominant",
+   "where": "Surface.",
+   "reads_with": [
+    "glacius_rock",
+    "frostbloom"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rime_snow.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rime_snow.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rime_snow.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rime_snow/rime_snow.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rime_snow.png"
+    ],
+    "folder": "rime_snow/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rime_snow.png": {
+      "path": "assets/starhaven/textures/block/rime_snow.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 18.7,
+       "seam_x": 1.21,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Lilac-white snow.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rime_snow"
+  },
+  {
+   "id": "starhaven:glacial_ice",
+   "name": "Glacial Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Glacial Ice.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Peaks and plains.",
+   "reads_with": [
+    "deep_ice",
+    "rime_snow"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/glacial_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/glacial_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/glacial_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "glacial_ice/glacial_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/glacial_ice.png"
+    ],
+    "folder": "glacial_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "glacial_ice.png": {
+      "path": "assets/starhaven/textures/block/glacial_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.04,
+       "contrast": 28.6,
+       "seam_x": 0.84,
+       "seam_y": 0.84
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal stripes.",
+   "direction": "Blue ice with cracks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:glacial_ice"
+  },
+  {
+   "id": "starhaven:deep_ice",
+   "name": "Deep Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Deep Ice: ancient blue ice.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Under glacial ice.",
+   "reads_with": [
+    "glacial_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/deep_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/deep_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/deep_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "deep_ice/deep_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/deep_ice.png"
+    ],
+    "folder": "deep_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "deep_ice.png": {
+      "path": "assets/starhaven/textures/block/deep_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.07,
+       "contrast": 31.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Dark blue dense ice with bubbles.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:deep_ice"
+  },
+  {
+   "id": "starhaven:geothermal_rock",
+   "name": "Geothermal Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Geothermal Rock.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "accent",
+   "where": "Geothermal vales.",
+   "reads_with": [
+    "thermal_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/geothermal_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/geothermal_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/geothermal_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "geothermal_rock/geothermal_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/geothermal_rock.png"
+    ],
+    "folder": "geothermal_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "geothermal_rock.png": {
+      "path": "assets/starhaven/textures/block/geothermal_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.07,
+       "contrast": 32.7,
+       "seam_x": 0.48,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Warm brown rock with faint lava cracks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:geothermal_rock"
+  },
+  {
+   "id": "starhaven:rime_crystal",
+   "name": "Rime Crystal",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rime Crystal.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "rare",
+   "where": "Crystal caverns.",
+   "reads_with": [
+    "deep_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rime_crystal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rime_crystal.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rime_crystal.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rime_crystal/rime_crystal.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rime_crystal.png"
+    ],
+    "folder": "rime_crystal/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 6)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rime_crystal.png": {
+      "path": "assets/starhaven/textures/block/rime_crystal.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.02,
+       "contrast": 79.6,
+       "seam_x": 1.57,
+       "seam_y": 0.2
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Cyan glowing crystal cluster block.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rime_crystal"
+  },
+  {
+   "id": "starhaven:rime_lichen",
+   "name": "Rime Lichen",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Rime Lichen (carpet).",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Rocks.",
+   "reads_with": [
+    "glacius_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/rime_lichen.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/rime_lichen.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/rime_lichen.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "rime_lichen/rime_lichen.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/rime_lichen.png"
+    ],
+    "folder": "rime_lichen/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "rime_lichen.png": {
+      "path": "assets/starhaven/textures/block/rime_lichen.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.2,
+       "contrast": 24.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Pale frosty lichen.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:rime_lichen"
+  },
+  {
+   "id": "starhaven:thermal_moss",
+   "name": "Thermal Moss",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Thermal Moss (carpet).",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "accent",
+   "where": "By warm vents.",
+   "reads_with": [
+    "geothermal_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/thermal_moss.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/thermal_moss.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/thermal_moss.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "thermal_moss/thermal_moss.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/thermal_moss.png"
+    ],
+    "folder": "thermal_moss/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 5)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "thermal_moss.png": {
+      "path": "assets/starhaven/textures/block/thermal_moss.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.3,
+       "contrast": 28.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Glowing warm moss.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:thermal_moss"
+  },
+  {
+   "id": "starhaven:frostbloom",
+   "name": "Frostbloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Frostbloom.",
+   "world": "glacius",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "On snow.",
+   "reads_with": [
+    "rime_snow"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/frostbloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/frostbloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/frostbloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "frostbloom/frostbloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/frostbloom.png"
+    ],
+    "folder": "frostbloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 3)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "frostbloom.png": {
+      "path": "assets/starhaven/textures/block/frostbloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.0,
+       "contrast": 32.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "White glowing flower.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:frostbloom"
+  },
+  {
+   "id": "starhaven:umbra_regolith",
+   "name": "Umbra Regolith",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Umbra Regolith: dark dust.",
+   "world": "umbra",
+   "batch": "t15_nyx",
+   "coverage": "dominant",
+   "where": "Surface of Umbra.",
+   "reads_with": [
+    "umbral_thistle",
+    "drift_moss"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/umbra_regolith.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/umbra_regolith.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/umbra_regolith.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "umbra_regolith/umbra_regolith.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/umbra_regolith.png"
+    ],
+    "folder": "umbra_regolith/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "umbra_regolith.png": {
+      "path": "assets/starhaven/textures/block/umbra_regolith.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.17,
+       "contrast": 11.3,
+       "seam_x": 1.01,
+       "seam_y": 0.85
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Nearly invisible dots on black.",
+   "direction": "Violet-black dust with soft craters.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:umbra_regolith"
+  },
+  {
+   "id": "starhaven:umbral_thistle",
+   "name": "Umbral Thistle",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Umbral Thistle.",
+   "world": "umbra",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Dust plains.",
+   "reads_with": [
+    "umbra_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/umbral_thistle.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/umbral_thistle.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/umbral_thistle.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "umbral_thistle/umbral_thistle.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/umbral_thistle.png"
+    ],
+    "folder": "umbral_thistle/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "umbral_thistle.png": {
+      "path": "assets/starhaven/textures/block/umbral_thistle.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.43,
+       "contrast": 35.6,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Spiny grey plant.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:umbral_thistle"
+  },
+  {
+   "id": "starhaven:drift_moss",
+   "name": "Drift Moss",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Drift Moss (carpet).",
+   "world": "umbra",
+   "batch": "t15_nyx",
+   "coverage": "common",
+   "where": "Floating rocks.",
+   "reads_with": [
+    "umbra_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/drift_moss.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/drift_moss.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/drift_moss.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): carpet (a 1 px slab on the ground). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "drift_moss/drift_moss.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/drift_moss.png"
+    ],
+    "folder": "drift_moss/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 2)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "drift_moss.png": {
+      "path": "assets/starhaven/textures/block/drift_moss.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "carpet (1 px slab)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.34,
+       "contrast": 36.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Faintly glowing teal moss.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:drift_moss"
+  },
+  {
+   "id": "starhaven:graviton_crystal",
+   "name": "Graviton Crystal",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Graviton Crystal.",
+   "world": "umbra",
+   "batch": "t15_nyx",
+   "coverage": "rare",
+   "where": "Graviton vaults.",
+   "reads_with": [
+    "umbra_regolith"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/graviton_crystal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/graviton_crystal.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/graviton_crystal.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_nyx.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "graviton_crystal/graviton_crystal.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/graviton_crystal.png"
+    ],
+    "folder": "graviton_crystal/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light 9)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "graviton_crystal.png": {
+      "path": "assets/starhaven/textures/block/graviton_crystal.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.08,
+       "contrast": 60.0,
+       "seam_x": 0.62,
+       "seam_y": 0.37
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Violet crystal.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:graviton_crystal"
+  }
+ ]
+}

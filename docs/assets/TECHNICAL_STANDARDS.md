@@ -29,6 +29,7 @@ Every asset in a batch has one format (its manifest entry's `deliver.format`):
 | `bbmodel_entity` | creatures, vehicles, spacecraft, guardians, any entity | a Blockbench **"Modded Entity"** project (`<id>.bbmodel`), **box UV**, every cube inside a named group (bone), animations in the Animate tab, + PNG sheet(s) | generated Java geometry (vanilla `LayerDefinition`, like every Starhaven entity today ✅) + vanilla `AnimationDefinition` clips (new) |
 | `item_flat` | ordinary inventory items | `<id>.png`, 16 × 16 | `item/generated` (or `item/handheld` for tools) model ✅ |
 | `armor_layers` | wearable armour | `<family>_layer_1.png` (helmet, chestplate, boots) and `<family>_layer_2.png` (leggings), 64 × 32 each, + 16 × 16 icons | vanilla armour layers ✅ |
+| `png_texture` | block textures (terrain, ores, plants, wood, crops, building blocks; kind `texture_block`, §4A) | the block's PNGs with **exactly today's file names** (`<block>/<name>.png`, + `<name>.png.mcmeta` for an animated one); no `.bbmodel`, no model JSON | the same files at the same paths: the block models stay as they are ✅ |
 
 Rules that apply to every format:
 - **Always deliver the `.bbmodel`** (also for flat items, if you made them in Blockbench), with textures **embedded**
@@ -88,7 +89,7 @@ armour `textures/models/armor/<family>_layer_<1|2>.png`. In model JSON a texture
 | Class | Size | Notes (from the project's existing art) |
 |---|---|---|
 | Item icon | **16 × 16** | 240 of 240 items today |
-| Block face texture | **16 × 16** per block face | 765 block textures today |
+| Block face texture | **16 × 16** per block face | 793 block textures today (§4A) |
 | Machine/decor texture page | **64 × 64** (UV islands of a shaped model; 16 texels per block) | all shaped machines today; up to 128 × 128 if one page cannot hold the islands |
 | Animated block texture | 16 × (16·n) vertical strip + `.mcmeta` frame time | screens, bubbles, plasma |
 | Armour layer | **64 × 32** | vanilla layout |
@@ -136,6 +137,40 @@ armour `textures/models/armor/<family>_layer_<1|2>.png`. In model JSON a texture
 - Alpha: fully opaque or fully clear (cutout). Semi-transparent texels only where the spec lists a transparent part
   (glass, water, plasma, visor).
 - Celestial textures (planets, skies, nebulae) are the only high-resolution exception and are **out of scope**.
+
+## 4A. Block textures (`png_texture`)
+
+Every block that is not a machine or a shaped model — the ground, rock, ice, sand, ores, plants, wood, crops, glass and
+building blocks of every world — is one asset of kind `texture_block` holding **all** its textures: every face (top,
+side, bottom, front), every state (lit, powered, stages of a crop, symbols), every random variant (`_b`). Its section
+in `TEXTURE_SPECIFICATIONS.md` and its manifest entry list each file with:
+
+| Field (`texture.files[<file>]`) | Meaning |
+|---|---|
+| `path` | where it goes (today's path; the name never changes: the block models point at it) |
+| `size` | [w, h] of one frame: **16 × 16** unless today's file is larger (then that size) |
+| `faces` | where it is drawn: `all`, `up`, `down`, `sides`, `front`, `cross` (a plant sprite), `crop`, `carpet`, `particle`, … |
+| `alpha` | `opaque` (every texel alpha 255), `cutout` (alpha 0 or 255 only: plants, leaves, grates), `translucent` (semi-transparent allowed: glass, ice, clouds) |
+| `tiling` | `seamless` (tiles on every edge: a field shows no grid), `seamless_x` (a side face with a top band: left/right edges tile, the top meets the top face), `framed` (a panel with joints that line up in a wall), `single` (a sprite or state face, never tiled) |
+| `frames`, `frametime` | an animated texture: square frames stacked vertically + `.png.mcmeta` (`{"animation": {"frametime": n}}`) |
+| `also_used_by` | other blocks drawing the same file (stairs, slabs, walls, variants): it must work cut into those shapes too |
+| `today` | measured on today's file: colours, `isolated` (share of texels unlike all their neighbours: speckle), contrast, seams |
+
+Rules:
+- **Same names, same places, same sizes.** Deliver exactly the files the section lists; we copy them over today's.
+- **Calm where it covers ground.** A texture's `coverage` says how much of a landscape it fills (`dominant` … `rare`):
+  the more ground it covers, the calmer and more seamless it must be — no blotch that repeats visibly in a 3 × 3 field.
+- **Pixel art, not noise.** Texels in runs and clusters with a lit top-left edge and a shaded bottom-right edge; under
+  ~40 colours (8–24 is typical for terrain); no filter noise, no photo sources, **no recolours** of vanilla, another
+  game or another Starhaven texture (the spec flags today's recolours: "same drawing as").
+- **One family per world.** Each world has a palette block in `TEXTURE_SPECIFICATIONS.md` (from its sky, fog and
+  water colours and its design documents); its ground, rock, plants and ores share those ramps. Ores keep their host
+  rock's texels exactly and one mineral shape per resource across all worlds.
+- **No emissive layer for plain blocks**: a glowing plant or lamp gets its light level from the block; draw the glow
+  into the texture.
+- Validation (`validate_delivery.py`): an unknown file name, a wrong size, a strip without a valid `.mcmeta`, clear
+  texels in an opaque face or semi-transparent texels in a cut-out are **errors**; speckle, seams on a tiling face,
+  over 40 colours and a file identical to today's are warnings; files of a block that were not delivered are listed.
 
 ## 5. Coordinate systems
 
@@ -318,6 +353,10 @@ names, relative to the batch folder. Per asset:
    render per view instead, `<id>_preview_<view>.png` (`front`, `side`, `top`, `three_quarter`, `night`, `cockpit_eye`).
 7. Files the manifest lists under `deliver.optional` may be left out; everything in `deliver.files` is expected.
 6. Optional `notes.md`: anything we should know (intended sounds/particles per keyframe, a part you could not fit).
+
+Block textures (`png_texture`, §4A) are simpler: the block's sub-folder holds only its PNGs with today's names (and a
+`.png.mcmeta` beside each animated one), optionally a `<block>_preview.png` and `notes.md`; no `.bbmodel`, no model
+JSON, no `collision` group.
 
 Before sending, check: every name snake_case; every face textured or removed; no cube outside the limits; pivots on
 hinges; group names = the spec's state and part names; animations named per spec and looping cleanly; texture sizes
@@ -568,8 +607,8 @@ merged by `tools/assets/build_manifest.py` into `docs/assets/asset_manifest.json
 |---|---|---|
 | `id` | yes | `starhaven:<snake_case>`, a real registry id of the build |
 | `name`, `purpose` | yes | display name; one sentence |
-| `kind` | yes | `block`, `block_multiblock`, `item`, `armor`, `entity`, `vehicle`, `spacecraft`, `creature`, `boss` |
-| `category` | yes | `power_generation`, `energy_storage`, `oxygen_life_support`, `industrial`, `resource_extraction`, `manufacturing`, `agriculture_cooking`, `science`, `habitat_component`, `station_component`, `ship_interior`, `tools_weapons`, `armor`, `wildlife`, `bosses`, `vehicles`, `spacecraft`, `other` |
+| `kind` | yes | `block`, `block_multiblock`, `item`, `armor`, `entity`, `vehicle`, `spacecraft`, `creature`, `boss`, `texture_block` (a block's textures only, §4A) |
+| `category` | yes | `power_generation`, `energy_storage`, `oxygen_life_support`, `industrial`, `resource_extraction`, `manufacturing`, `agriculture_cooking`, `science`, `habitat_component`, `station_component`, `ship_interior`, `tools_weapons`, `armor`, `wildlife`, `bosses`, `vehicles`, `spacecraft`, `other`; block textures: `terrain`, `ores`, `flora`, `building_blocks`, `ancient_ruins` |
 | `priority`, `status` | yes | `high`/`medium`/`low`; `needs_new`/`needs_improvement`/`ok_reference` |
 | `spoiler` | yes | `true` only in spoiler fragments |
 | `current` | yes | `models`, `textures` (paths under `src/main/resources`), `renderer` (`baked_json`, `baked_json+BER`, `entity_renderer_generated_geometry`, `item_generated`, `armor_layer`, `billboard_sprite`), `generator`, `java` |
@@ -579,5 +618,7 @@ merged by `tools/assets/build_manifest.py` into `docs/assets/asset_manifest.json
 | `size` | recommended | `blocks` [x, y, z], `pixels` [x, y, z], `footprint_note` |
 | `orientation` | recommended | `horizontal_facing`, `axis`, `none`, `entity_yaw` |
 | `collision`, `selection`, `components`, `io`, `transparent`, `emissive`, `limitations`, `direction` | recommended | text / lists |
-| `texture` | recommended | `px_per_block`, `max_sheet` [w, h] (powers of two) |
+| `texture` | recommended | `px_per_block`, `max_sheet` [w, h] (powers of two); block textures: `files` = {file name: spec} (§4A), required |
+| `world`, `batch` | block textures: yes | the world/system key of its palette block in `TEXTURE_SPECIFICATIONS.md`; the texture batch (`t<NN>_<name>`, spoilers `st<NN>_<name>`) |
+| `coverage`, `where`, `reads_with`, `problems`, `host`, `host_world` | block textures | landscape share (`dominant`, `common`, `accent`, `rare`, `structure`, `interior`); where the player meets it; blocks it must read well next to; what is wrong today; an ore's host rock and its world |
 | `animation` | recommended | `classes` (`static`, `continuous`, `powered`, `processing`, `interaction`, `level`, `environment`, `entity`) and `states`: `name` (snake_case = the Blockbench animation name), `label`, `groups` (real group names the model must contain), `layers` (emissive layer textures it drives), `pivot` ([x, y, z], or one per group), `axis` (`x`/`y`/`z` or a list), `type` (`rotate`, `translate`, `scale`, `uv`, `emissive`, `visibility`, or a list), `duration_ticks`, `speed`, `loop`, `on`, `off`, `source`, `synced` (`yes`/`client`/`no`), `sync_gap` (what we must add when `no`) |

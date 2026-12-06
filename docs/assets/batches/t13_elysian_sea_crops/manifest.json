@@ -1,0 +1,1200 @@
+{
+ "batch": "t13_elysian_sea_crops",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:spiralpalm",
+   "name": "Spiralpalm",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Spiralpalm: ringed trunk of a spiral palm.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "common",
+   "where": "Pelagia's islands.",
+   "reads_with": [
+    "spiralpalm_fronds"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/spiralpalm.json",
+     "assets/starhaven/models/block/spiralpalm_horizontal.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/spiralpalm_side.png",
+     "assets/starhaven/textures/block/spiralpalm_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/spiralpalm.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): pillar/log: end texture on top and bottom, side texture around; pillar/log lying on its side (axis x/z). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "spiralpalm/spiralpalm_side.png",
+     "spiralpalm/spiralpalm_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/spiralpalm_side.png",
+     "assets/starhaven/textures/block/spiralpalm_top.png"
+    ],
+    "folder": "spiralpalm/"
+   },
+   "orientation": "axis",
+   "orientation_note": "Placed along an axis (x/y/z) like a log: the side texture turns with it.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "spiralpalm_side.png": {
+      "path": "assets/starhaven/textures/block/spiralpalm_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "sides",
+       "sides (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.02,
+       "contrast": 24.6,
+       "seam_x": 1.51,
+       "seam_y": 1.51
+      }
+     },
+     "spiralpalm_top.png": {
+      "path": "assets/starhaven/textures/block/spiralpalm_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down",
+       "ends (log on its side)"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.06,
+       "contrast": 46.7,
+       "seam_x": 0.0,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Ringed tan trunk with a spiral twist.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm"
+  },
+  {
+   "id": "starhaven:spiralpalm_fronds",
+   "name": "Spiralpalm Fronds",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Spiralpalm Fronds.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "common",
+   "where": "Palm crowns.",
+   "reads_with": [
+    "spiralpalm"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/spiralpalm_fronds.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/spiralpalm_fronds.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/spiralpalm_fronds.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "spiralpalm_fronds/spiralpalm_fronds.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/spiralpalm_fronds.png"
+    ],
+    "folder": "spiralpalm_fronds/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "spiralpalm_fronds.png": {
+      "path": "assets/starhaven/textures/block/spiralpalm_fronds.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.33,
+       "contrast": 41.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Long green fronds, cut-out.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm_fronds"
+  },
+  {
+   "id": "starhaven:spiralpalm_sprout",
+   "name": "Spiral Palm Sprout",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Spiral Palm Sprout.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "rare",
+   "where": "Planted by players.",
+   "reads_with": [
+    "pelagia_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/spiralpalm_sprout.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/spiralpalm_sprout.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/spiralpalm_sprout.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage7_wildlife.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "spiralpalm_sprout/spiralpalm_sprout.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/spiralpalm_sprout.png"
+    ],
+    "folder": "spiralpalm_sprout/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "spiralpalm_sprout.png": {
+      "path": "assets/starhaven/textures/block/spiralpalm_sprout.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.37,
+       "contrast": 59.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Young palm.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm_sprout"
+  },
+  {
+   "id": "starhaven:sunfrond",
+   "name": "Sunfrond",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sunfrond: golden beach shrub.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "common",
+   "where": "Beaches.",
+   "reads_with": [
+    "pelagia_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sunfrond.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sunfrond.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sunfrond.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sunfrond/sunfrond.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sunfrond.png"
+    ],
+    "folder": "sunfrond/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sunfrond.png": {
+      "path": "assets/starhaven/textures/block/sunfrond.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.2,
+       "contrast": 62.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Golden shrub.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sunfrond"
+  },
+  {
+   "id": "starhaven:sunreef_coral",
+   "name": "Sunreef Coral",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sunreef Coral: orange-gold branching coral (full block).",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "common",
+   "where": "Sunlit reefs.",
+   "reads_with": [
+    "coralstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sunreef_coral.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sunreef_coral.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sunreef_coral.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sunreef_coral/sunreef_coral.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sunreef_coral.png"
+    ],
+    "folder": "sunreef_coral/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sunreef_coral.png": {
+      "path": "assets/starhaven/textures/block/sunreef_coral.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.27,
+       "contrast": 40.3,
+       "seam_x": 0.21,
+       "seam_y": 0.23
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "",
+   "direction": "Branching gold coral.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sunreef_coral"
+  },
+  {
+   "id": "starhaven:tidebloom",
+   "name": "Tidebloom",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tidebloom: glowing reef anemone that stings.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "accent",
+   "where": "Reefs.",
+   "reads_with": [
+    "coralstone"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/tidebloom.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/tidebloom.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/tidebloom.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "tidebloom/tidebloom.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/tidebloom.png"
+    ],
+    "folder": "tidebloom/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none as a layer; the block emits light (light)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "tidebloom.png": {
+      "path": "assets/starhaven/textures/block/tidebloom.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.08,
+       "contrast": 44.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos).",
+    "Its light comes from the block (no emissive overlay exists for this block): draw the glowing parts bright and saturated; they render at the block's light level and darken with it."
+   ],
+   "problems": "",
+   "direction": "Magenta anemone with glowing tips.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:tidebloom"
+  },
+  {
+   "id": "starhaven:brightkelp",
+   "name": "Brightkelp",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Brightkelp: sunlit reef plant.",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "common",
+   "where": "Reefs.",
+   "reads_with": [
+    "pelagia_sand"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/brightkelp.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/brightkelp.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/brightkelp.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "brightkelp/brightkelp.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/brightkelp.png"
+    ],
+    "folder": "brightkelp/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "brightkelp.png": {
+      "path": "assets/starhaven/textures/block/brightkelp.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.64,
+       "contrast": 43.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "",
+   "direction": "Bright green kelp.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:brightkelp"
+  },
+  {
+   "id": "starhaven:gossamer_crop",
+   "name": "Gossamer",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gossamer: fibre crop (4 stage files).",
+   "world": "zephyria",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "interior",
+   "where": "Farms on zephyr turf, trays.",
+   "reads_with": [
+    "zephyr_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/gossamer_crop_stage0.json",
+     "assets/starhaven/models/block/gossamer_crop_stage1.json",
+     "assets/starhaven/models/block/gossamer_crop_stage2.json",
+     "assets/starhaven/models/block/gossamer_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/gossamer_crop_stage0.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage1.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage2.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/gossamer_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): crop sprite (four quads in a # shape). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "gossamer_crop/gossamer_crop_stage0.png",
+     "gossamer_crop/gossamer_crop_stage1.png",
+     "gossamer_crop/gossamer_crop_stage2.png",
+     "gossamer_crop/gossamer_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/gossamer_crop_stage0.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage1.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage2.png",
+     "assets/starhaven/textures/block/gossamer_crop_stage3.png"
+    ],
+    "folder": "gossamer_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "gossamer_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/gossamer_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.17,
+       "contrast": 12.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "gossamer_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/gossamer_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.18,
+       "contrast": 12.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "gossamer_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/gossamer_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.23,
+       "contrast": 34.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "gossamer_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/gossamer_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.11,
+       "contrast": 75.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "Stages 0 and 1 are the same generic sprout files as sweetglow and vitalis (identical PNGs): the crops cannot be told apart until stage 2.",
+   "direction": "Four stages of its own from the first sprout (feathery grey-green leaves), ending in white seed puffs.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:gossamer_crop"
+  },
+  {
+   "id": "starhaven:seagrape_crop",
+   "name": "Seagrape",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Seagrape: crop (4 stage files).",
+   "world": "pelagia",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "interior",
+   "where": "Farms and trays.",
+   "reads_with": [
+    "pelagia_soil"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/seagrape_crop_stage0.json",
+     "assets/starhaven/models/block/seagrape_crop_stage1.json",
+     "assets/starhaven/models/block/seagrape_crop_stage2.json",
+     "assets/starhaven/models/block/seagrape_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/seagrape_crop_stage0.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage1.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage2.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/seagrape_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): cross sprite (two crossed quads, cut-out plant). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "seagrape_crop/seagrape_crop_stage0.png",
+     "seagrape_crop/seagrape_crop_stage1.png",
+     "seagrape_crop/seagrape_crop_stage2.png",
+     "seagrape_crop/seagrape_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/seagrape_crop_stage0.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage1.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage2.png",
+     "assets/starhaven/textures/block/seagrape_crop_stage3.png"
+    ],
+    "folder": "seagrape_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "seagrape_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/seagrape_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.4,
+       "contrast": 24.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "seagrape_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/seagrape_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 3,
+       "isolated": 0.31,
+       "contrast": 23.1,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "seagrape_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/seagrape_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.48,
+       "contrast": 21.9,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "seagrape_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/seagrape_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "cross"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.62,
+       "contrast": 29.6,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "Thin sprite: a single stem with a few leaves at every stage; reads weakly on a farm.",
+   "direction": "Four stages with a fuller vine, ending in clusters of sea-green grapes.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:seagrape_crop"
+  },
+  {
+   "id": "starhaven:sweetglow_crop",
+   "name": "Sweetglow",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Sweetglow: glowing fruit crop (4 stage files).",
+   "world": "aurora",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "interior",
+   "where": "Farms and trays.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/sweetglow_crop_stage0.json",
+     "assets/starhaven/models/block/sweetglow_crop_stage1.json",
+     "assets/starhaven/models/block/sweetglow_crop_stage2.json",
+     "assets/starhaven/models/block/sweetglow_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/sweetglow_crop_stage0.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage1.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage2.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/sweetglow_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): crop sprite (four quads in a # shape). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "sweetglow_crop/sweetglow_crop_stage0.png",
+     "sweetglow_crop/sweetglow_crop_stage1.png",
+     "sweetglow_crop/sweetglow_crop_stage2.png",
+     "sweetglow_crop/sweetglow_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/sweetglow_crop_stage0.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage1.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage2.png",
+     "assets/starhaven/textures/block/sweetglow_crop_stage3.png"
+    ],
+    "folder": "sweetglow_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "sweetglow_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/sweetglow_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.17,
+       "contrast": 12.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sweetglow_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/sweetglow_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.18,
+       "contrast": 12.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sweetglow_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/sweetglow_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.23,
+       "contrast": 19.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "sweetglow_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/sweetglow_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.38,
+       "contrast": 54.2,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "Stages 0 and 1 are the same generic sprout files as gossamer and vitalis (identical PNGs).",
+   "direction": "Four stages of its own, ending in softly glowing amber fruit.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:sweetglow_crop"
+  },
+  {
+   "id": "starhaven:vitalis_crop",
+   "name": "Vitalis",
+   "kind": "texture_block",
+   "category": "flora",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Vitalis: medicinal crop (4 stage files).",
+   "world": "aurora",
+   "batch": "t13_elysian_sea_crops",
+   "coverage": "interior",
+   "where": "Farms and trays.",
+   "reads_with": [
+    "aurora_turf"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/vitalis_crop_stage0.json",
+     "assets/starhaven/models/block/vitalis_crop_stage1.json",
+     "assets/starhaven/models/block/vitalis_crop_stage2.json",
+     "assets/starhaven/models/block/vitalis_crop_stage3.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/vitalis_crop_stage0.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage1.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage2.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage3.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/vitalis_crop.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): crop sprite (four quads in a # shape). Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage6_elysian.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "vitalis_crop/vitalis_crop_stage0.png",
+     "vitalis_crop/vitalis_crop_stage1.png",
+     "vitalis_crop/vitalis_crop_stage2.png",
+     "vitalis_crop/vitalis_crop_stage3.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/vitalis_crop_stage0.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage1.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage2.png",
+     "assets/starhaven/textures/block/vitalis_crop_stage3.png"
+    ],
+    "folder": "vitalis_crop/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "texels fully opaque or fully clear (alpha 0 or 255): cut-out render layer"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "vitalis_crop_stage0.png": {
+      "path": "assets/starhaven/textures/block/vitalis_crop_stage0.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.17,
+       "contrast": 12.4,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "vitalis_crop_stage1.png": {
+      "path": "assets/starhaven/textures/block/vitalis_crop_stage1.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 2,
+       "isolated": 0.18,
+       "contrast": 12.8,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "vitalis_crop_stage2.png": {
+      "path": "assets/starhaven/textures/block/vitalis_crop_stage2.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.23,
+       "contrast": 18.7,
+       "seam_x": null,
+       "seam_y": null
+      }
+     },
+     "vitalis_crop_stage3.png": {
+      "path": "assets/starhaven/textures/block/vitalis_crop_stage3.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "cutout",
+      "tiling": "single",
+      "faces": [
+       "crop"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.36,
+       "contrast": 33.5,
+       "seam_x": null,
+       "seam_y": null
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Cut-out sprites: alpha 0 or 255 only; no semi-transparent edges (they render as black halos)."
+   ],
+   "problems": "Stages 0 and 1 are the same generic sprout files as gossamer and sweetglow (identical PNGs).",
+   "direction": "Four stages of its own, ending in a red medicinal herb flower.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:vitalis_crop"
+  }
+ ]
+}

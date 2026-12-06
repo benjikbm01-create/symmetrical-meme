@@ -1,0 +1,1465 @@
+{
+ "batch": "t08_ores_sol",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:moon_iron_ore",
+   "name": "Moon Iron Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Iron ore on the Moon, in `lunar_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `lunar_rock` on the Moon (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "lunar_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/moon_iron_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/moon_iron_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/moon_iron_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "moon_iron_ore/moon_iron_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/moon_iron_ore.png"
+    ],
+    "folder": "moon_iron_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "moon_iron_ore.png": {
+      "path": "assets/starhaven/textures/block/moon_iron_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 14,
+       "isolated": 0.26,
+       "contrast": 38.4,
+       "seam_x": 0.96,
+       "seam_y": 0.92
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `lunar_rock` (its new texture); the mineral follows the family shape for iron.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:moon_iron_ore",
+   "host": "lunar_rock",
+   "host_world": "moon"
+  },
+  {
+   "id": "starhaven:moon_copper_ore",
+   "name": "Moon Copper Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Copper ore on the Moon, in `lunar_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `lunar_rock` on the Moon (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "lunar_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/moon_copper_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/moon_copper_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/moon_copper_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "moon_copper_ore/moon_copper_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/moon_copper_ore.png"
+    ],
+    "folder": "moon_copper_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "moon_copper_ore.png": {
+      "path": "assets/starhaven/textures/block/moon_copper_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 15,
+       "isolated": 0.29,
+       "contrast": 34.6,
+       "seam_x": 0.86,
+       "seam_y": 0.9
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `lunar_rock` (its new texture); the mineral follows the family shape for copper.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:moon_copper_ore",
+   "host": "lunar_rock",
+   "host_world": "moon"
+  },
+  {
+   "id": "starhaven:ilmenite_ore",
+   "name": "Ilmenite Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ilmenite (black titanium oxide plates; Starhaven's own) ore on the Moon, in `lunar_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `lunar_rock` on the Moon (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "lunar_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ilmenite_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ilmenite_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ilmenite_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ilmenite_ore/ilmenite_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ilmenite_ore.png"
+    ],
+    "folder": "ilmenite_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ilmenite_ore.png": {
+      "path": "assets/starhaven/textures/block/ilmenite_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 10,
+       "isolated": 0.16,
+       "contrast": 47.1,
+       "seam_x": 0.62,
+       "seam_y": 1.12
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `lunar_rock` (its new texture); the mineral follows the family shape for ilmenite.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ilmenite_ore",
+   "host": "lunar_rock",
+   "host_world": "moon"
+  },
+  {
+   "id": "starhaven:hematite_ore",
+   "name": "Hematite Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hematite (grey-red metallic \"blueberries\"; Starhaven's own) ore on Mars, in `mars_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `mars_rock` on Mars (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/hematite_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/hematite_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/hematite_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "hematite_ore/hematite_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/hematite_ore.png"
+    ],
+    "folder": "hematite_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing; the blockstate turns the model randomly (y 0/90/180/270) to break up repeats: the texture must look right in any rotation (no directional detail except the top-left light).",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "hematite_ore.png": {
+      "path": "assets/starhaven/textures/block/hematite_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 13,
+       "isolated": 0.21,
+       "contrast": 24.6,
+       "seam_x": 0.57,
+       "seam_y": 0.76
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Random rotation: the top (and the sides, which swap with it) appear in four rotations."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `mars_rock` (its new texture); the mineral follows the family shape for hematite.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:hematite_ore",
+   "host": "mars_rock",
+   "host_world": "mars"
+  },
+  {
+   "id": "starhaven:mars_copper_ore",
+   "name": "Mars Copper Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Copper ore on Mars, in `mars_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `mars_rock` on Mars (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_copper_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_copper_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_copper_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_copper_ore/mars_copper_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_copper_ore.png"
+    ],
+    "folder": "mars_copper_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_copper_ore.png": {
+      "path": "assets/starhaven/textures/block/mars_copper_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 21,
+       "isolated": 0.28,
+       "contrast": 33.4,
+       "seam_x": 0.34,
+       "seam_y": 0.41
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `mars_rock` (its new texture); the mineral follows the family shape for copper.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_copper_ore",
+   "host": "mars_rock",
+   "host_world": "mars"
+  },
+  {
+   "id": "starhaven:mars_redstone_ore",
+   "name": "Mars Redstone Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Redstone ore on Mars, in `mars_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `mars_rock` on Mars (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "mars_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mars_redstone_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mars_redstone_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mars_redstone_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mars_redstone_ore/mars_redstone_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mars_redstone_ore.png"
+    ],
+    "folder": "mars_redstone_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mars_redstone_ore.png": {
+      "path": "assets/starhaven/textures/block/mars_redstone_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 20,
+       "isolated": 0.31,
+       "contrast": 31.7,
+       "seam_x": 0.25,
+       "seam_y": 0.44
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `mars_rock` (its new texture); the mineral follows the family shape for redstone.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mars_redstone_ore",
+   "host": "mars_rock",
+   "host_world": "mars"
+  },
+  {
+   "id": "starhaven:mercury_iron_ore",
+   "name": "Mercury Iron Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Iron ore on Mercury, in `mercury_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `mercury_rock` on Mercury (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "mercury_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mercury_iron_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mercury_iron_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mercury_iron_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mercury_iron_ore/mercury_iron_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mercury_iron_ore.png"
+    ],
+    "folder": "mercury_iron_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mercury_iron_ore.png": {
+      "path": "assets/starhaven/textures/block/mercury_iron_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 18,
+       "isolated": 0.29,
+       "contrast": 45.1,
+       "seam_x": 0.64,
+       "seam_y": 0.63
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `mercury_rock` (its new texture); the mineral follows the family shape for iron.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mercury_iron_ore",
+   "host": "mercury_rock",
+   "host_world": "mercury"
+  },
+  {
+   "id": "starhaven:mercury_gold_ore",
+   "name": "Mercury Gold Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gold ore on Mercury, in `mercury_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `mercury_rock` on Mercury (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "mercury_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/mercury_gold_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/mercury_gold_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/mercury_gold_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "mercury_gold_ore/mercury_gold_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/mercury_gold_ore.png"
+    ],
+    "folder": "mercury_gold_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "mercury_gold_ore.png": {
+      "path": "assets/starhaven/textures/block/mercury_gold_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 19,
+       "isolated": 0.31,
+       "contrast": 49.5,
+       "seam_x": 0.71,
+       "seam_y": 0.63
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `mercury_rock` (its new texture); the mineral follows the family shape for gold.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:mercury_gold_ore",
+   "host": "mercury_rock",
+   "host_world": "mercury"
+  },
+  {
+   "id": "starhaven:venus_gold_ore",
+   "name": "Venus Gold Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gold ore on Venus, in `venus_basalt`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `venus_basalt` on Venus (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "venus_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/venus_gold_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/venus_gold_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/venus_gold_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "venus_gold_ore/venus_gold_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/venus_gold_ore.png"
+    ],
+    "folder": "venus_gold_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "venus_gold_ore.png": {
+      "path": "assets/starhaven/textures/block/venus_gold_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 22,
+       "isolated": 0.23,
+       "contrast": 52.6,
+       "seam_x": 0.48,
+       "seam_y": 0.42
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `venus_basalt` (its new texture); the mineral follows the family shape for gold.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:venus_gold_ore",
+   "host": "venus_basalt",
+   "host_world": "venus"
+  },
+  {
+   "id": "starhaven:venus_redstone_ore",
+   "name": "Venus Redstone Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Redstone ore on Venus, in `venus_basalt`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `venus_basalt` on Venus (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "venus_basalt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/venus_redstone_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/venus_redstone_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/venus_redstone_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "venus_redstone_ore/venus_redstone_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/venus_redstone_ore.png"
+    ],
+    "folder": "venus_redstone_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "venus_redstone_ore.png": {
+      "path": "assets/starhaven/textures/block/venus_redstone_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 23,
+       "isolated": 0.27,
+       "contrast": 39.8,
+       "seam_x": 0.35,
+       "seam_y": 0.65
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `venus_basalt` (its new texture); the mineral follows the family shape for redstone.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:venus_redstone_ore",
+   "host": "venus_basalt",
+   "host_world": "venus"
+  },
+  {
+   "id": "starhaven:asteroid_gold_ore",
+   "name": "Asteroid Gold Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Gold ore on Asteroid belt and Saturn's rings, in `metallic_asteroid`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `metallic_asteroid` on Asteroid belt and Saturn's rings (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "metallic_asteroid"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/asteroid_gold_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/asteroid_gold_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/asteroid_gold_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "asteroid_gold_ore/asteroid_gold_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/asteroid_gold_ore.png"
+    ],
+    "folder": "asteroid_gold_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "asteroid_gold_ore.png": {
+      "path": "assets/starhaven/textures/block/asteroid_gold_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 12,
+       "isolated": 0.36,
+       "contrast": 49.7,
+       "seam_x": 0.71,
+       "seam_y": 0.67
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `metallic_asteroid` (its new texture); the mineral follows the family shape for gold.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_gold_ore",
+   "host": "metallic_asteroid",
+   "host_world": "asteroid_belt"
+  },
+  {
+   "id": "starhaven:asteroid_diamond_ore",
+   "name": "Asteroid Diamond Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Diamond ore on Asteroid belt and Saturn's rings, in `asteroid_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `asteroid_rock` on Asteroid belt and Saturn's rings (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "asteroid_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/asteroid_diamond_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/asteroid_diamond_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/asteroid_diamond_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "asteroid_diamond_ore/asteroid_diamond_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/asteroid_diamond_ore.png"
+    ],
+    "folder": "asteroid_diamond_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "asteroid_diamond_ore.png": {
+      "path": "assets/starhaven/textures/block/asteroid_diamond_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 20,
+       "isolated": 0.36,
+       "contrast": 58.0,
+       "seam_x": 0.44,
+       "seam_y": 0.96
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `asteroid_rock` (its new texture); the mineral follows the family shape for diamond.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_diamond_ore",
+   "host": "asteroid_rock",
+   "host_world": "asteroid_belt"
+  },
+  {
+   "id": "starhaven:iridium_ore",
+   "name": "Iridium Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Iridium (silver-white dense grains; Starhaven's own) ore on Asteroid belt and Saturn's rings, in `metallic_asteroid`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `metallic_asteroid` on Asteroid belt and Saturn's rings (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "metallic_asteroid"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/iridium_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/iridium_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/iridium_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "iridium_ore/iridium_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/iridium_ore.png"
+    ],
+    "folder": "iridium_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "iridium_ore.png": {
+      "path": "assets/starhaven/textures/block/iridium_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.35,
+       "contrast": 49.1,
+       "seam_x": 0.8,
+       "seam_y": 0.87
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `metallic_asteroid` (its new texture); the mineral follows the family shape for iridium.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:iridium_ore",
+   "host": "metallic_asteroid",
+   "host_world": "asteroid_belt"
+  },
+  {
+   "id": "starhaven:europa_copper_ore",
+   "name": "Europa Copper Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Copper ore on Europa, in `vent_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `vent_rock` on Europa (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "vent_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_copper_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_copper_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_copper_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_copper_ore/europa_copper_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_copper_ore.png"
+    ],
+    "folder": "europa_copper_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_copper_ore.png": {
+      "path": "assets/starhaven/textures/block/europa_copper_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 21,
+       "isolated": 0.25,
+       "contrast": 46.4,
+       "seam_x": 0.25,
+       "seam_y": 0.18
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `vent_rock` (its new texture); the mineral follows the family shape for copper.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_copper_ore",
+   "host": "vent_rock",
+   "host_world": "europa"
+  },
+  {
+   "id": "starhaven:europa_lapis_ore",
+   "name": "Europa Lapis Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Lapis ore on Europa, in `vent_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `vent_rock` on Europa (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "vent_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_lapis_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_lapis_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_lapis_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_lapis_ore/europa_lapis_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_lapis_ore.png"
+    ],
+    "folder": "europa_lapis_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_lapis_ore.png": {
+      "path": "assets/starhaven/textures/block/europa_lapis_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 18,
+       "isolated": 0.27,
+       "contrast": 40.6,
+       "seam_x": 0.39,
+       "seam_y": 0.39
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `vent_rock` (its new texture); the mineral follows the family shape for lapis.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_lapis_ore",
+   "host": "vent_rock",
+   "host_world": "europa"
+  },
+  {
+   "id": "starhaven:vent_sulfide_ore",
+   "name": "Vent Sulfide Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Vent sulfides (brassy metallic crusts; Starhaven's own) ore on Europa, in `vent_rock`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `vent_rock` on Europa (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "vent_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/vent_sulfide_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/vent_sulfide_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/vent_sulfide_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "vent_sulfide_ore/vent_sulfide_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/vent_sulfide_ore.png"
+    ],
+    "folder": "vent_sulfide_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "vent_sulfide_ore.png": {
+      "path": "assets/starhaven/textures/block/vent_sulfide_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 15,
+       "isolated": 0.23,
+       "contrast": 53.5,
+       "seam_x": 0.24,
+       "seam_y": 0.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `vent_rock` (its new texture); the mineral follows the family shape for vent sulfides.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:vent_sulfide_ore",
+   "host": "vent_rock",
+   "host_world": "europa"
+  },
+  {
+   "id": "starhaven:titan_coal_ore",
+   "name": "Titan Coal Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Coal ore on Titan, in `titan_bedrock_ice`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `titan_bedrock_ice` on Titan (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "titan_bedrock_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/titan_coal_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/titan_coal_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/titan_coal_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "titan_coal_ore/titan_coal_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/titan_coal_ore.png"
+    ],
+    "folder": "titan_coal_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "titan_coal_ore.png": {
+      "path": "assets/starhaven/textures/block/titan_coal_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 16,
+       "isolated": 0.24,
+       "contrast": 32.1,
+       "seam_x": 0.72,
+       "seam_y": 0.63
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `titan_bedrock_ice` (its new texture); the mineral follows the family shape for coal.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:titan_coal_ore",
+   "host": "titan_bedrock_ice",
+   "host_world": "titan"
+  },
+  {
+   "id": "starhaven:enceladus_emerald_ore",
+   "name": "Enceladus Emerald Ore",
+   "kind": "texture_block",
+   "category": "ores",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Emerald ore on Enceladus, in `enceladus_ice`.",
+   "world": "ores",
+   "batch": "t08_ores_sol",
+   "coverage": "rare",
+   "where": "Veins and scattered blocks in `enceladus_ice` on Enceladus (surface outcrops and caves); mined by the player.",
+   "reads_with": [
+    "enceladus_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/enceladus_emerald_ore.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/enceladus_emerald_ore.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/enceladus_emerald_ore.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art (name built at run time; search the stage generator of this world)"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "enceladus_emerald_ore/enceladus_emerald_ore.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/enceladus_emerald_ore.png"
+    ],
+    "folder": "enceladus_emerald_ore/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "enceladus_emerald_ore.png": {
+      "path": "assets/starhaven/textures/block/enceladus_emerald_ore.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 15,
+       "isolated": 0.31,
+       "contrast": 46.5,
+       "seam_x": 0.48,
+       "seam_y": 0.57
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Same blob layout as most other ores today, recoloured.",
+   "direction": "The host texels are `enceladus_ice` (its new texture); the mineral follows the family shape for emerald.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_emerald_ore",
+   "host": "enceladus_ice",
+   "host_world": "enceladus"
+  }
+ ]
+}

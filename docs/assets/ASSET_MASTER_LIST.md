@@ -6,7 +6,7 @@ Status words: `needs_new` = nothing worth keeping exists (or nothing is drawn); 
 
 ## Totals
 
-**219 public assets**, plus **50 spoiler assets** (counted below, listed only in `docs/spoilers/assets/`).
+**474 public assets**, plus **71 spoiler assets** (counted below, listed only in `docs/spoilers/assets/`).
 
 ### By category
 
@@ -29,20 +29,25 @@ Status words: `needs_new` = nothing worth keeping exists (or nothing is drawn); 
 | [Armour](#armor) | 5 | 5 | 0 | 0 | 0 | 5 | 0 | 1 |
 | [Tools and weapons](#tools_weapons) | 8 | 2 | 5 | 1 | 1 | 7 | 0 | 6 |
 | [Other](#other) | 22 | 0 | 6 | 16 | 6 | 9 | 7 | 11 |
-| **all** | **219** | **48** | **107** | **64** | **65** | **134** | **20** | **156** |
+| [Block textures: terrain](#terrain) | 89 | 25 | 64 | 0 | 0 | 89 | 0 | 0 |
+| [Block textures: ores](#ores) | 50 | 18 | 32 | 0 | 0 | 50 | 0 | 0 |
+| [Block textures: plants, wood and crops](#flora) | 75 | 0 | 75 | 0 | 0 | 75 | 0 | 0 |
+| [Block textures: building blocks](#building_blocks) | 41 | 3 | 38 | 0 | 0 | 41 | 0 | 0 |
+| **all** | **474** | **94** | **316** | **64** | **65** | **389** | **20** | **156** |
 
 ### By priority and status
 
 | priority | needs_new | needs_improvement | ok_reference | total |
 |---|---|---|---|---|
-| high | 25 | 23 | 0 | 48 |
-| medium | 38 | 69 | 0 | 107 |
+| high | 25 | 69 | 0 | 94 |
+| medium | 38 | 278 | 0 | 316 |
 | low | 2 | 42 | 20 | 64 |
 
 ### By delivery format
 
 | format | assets |
 |---|---|
+| `png_texture` | 255 |
 | `java_block_model` | 89 |
 | `bbmodel_entity` | 51 |
 | `bbmodel_block_animated` | 47 |
@@ -58,7 +63,8 @@ Stage 7 equipment families and the guardians are specified in `docs/spoilers/ass
 | armor | 29 | 7 | 22 | 0 |
 | tools_weapons | 16 | 2 | 14 | 0 |
 | bosses | 5 | 4 | 1 | 0 |
-| **all** | **50** | **13** | **37** | **0** |
+| ancient_ruins | 21 | 11 | 9 | 1 |
+| **all** | **71** | **24** | **46** | **1** |
 
 <a id="power_generation"></a>
 
@@ -397,6 +403,289 @@ Stage 7 equipment families and the guardians are specified in `docs/spoilers/ass
 | `starhaven:strange_object` | Strange Object | low | needs_improvement | `java_block_model` | environment | [machine](MACHINE_SPECIFICATIONS.md#starhaven:strange_object) |
 | `starhaven:tidal_buoy` | Tidal Warning Buoy | low | needs_new | `java_block_model` | continuous | [machine](MACHINE_SPECIFICATIONS.md#starhaven:tidal_buoy) |
 | `starhaven:vitalis_salve` | Vitalis Salve | low | ok_reference | `item_flat` | no | [equipment](EQUIPMENT_SPECIFICATIONS.md#starhaven:vitalis_salve) |
+
+<a id="terrain"></a>
+
+## Block textures: terrain (89)
+
+| id | name | priority | status | format | animated | spec |
+|---|---|---|---|---|---|---|
+| `starhaven:aether_turf` | Aether Turf | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aether_turf) |
+| `starhaven:aurora_turf` | Aurora Turf | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_turf) |
+| `starhaven:enceladus_snow` | Enceladus Snow | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_snow) |
+| `starhaven:europa_ice` | Europan Ice | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_ice) |
+| `starhaven:ferrus_rock` | Ferrus Rock | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_rock) |
+| `starhaven:glacius_rock` | Glacius Rock | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glacius_rock) |
+| `starhaven:infernum_basalt` | Infernum Basalt | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:infernum_basalt) |
+| `starhaven:layered_sediment` | Layered Sediment | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:layered_sediment) |
+| `starhaven:lunar_regolith` | Lunar Regolith | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lunar_regolith) |
+| `starhaven:lunar_rock` | Lunar Rock | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lunar_rock) |
+| `starhaven:mars_dust` | Martian Dust | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_dust) |
+| `starhaven:mars_regolith` | Martian Regolith | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_regolith) |
+| `starhaven:mars_rock` | Martian Rock | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_rock) |
+| `starhaven:mercury_regolith` | Mercurian Regolith | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mercury_regolith) |
+| `starhaven:neridia_sand` | Neridia Sand | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:neridia_sand) |
+| `starhaven:noctis_moss` | Noctis Moss | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:noctis_moss) |
+| `starhaven:pelagia_sand` | Pelagia Sand | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_sand) |
+| `starhaven:rust_sand` | Rust Sand | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rust_sand) |
+| `starhaven:tempest_turf` | Tempest Turf | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tempest_turf) |
+| `starhaven:tholin_sand` | Tholin Sand | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tholin_sand) |
+| `starhaven:umbra_regolith` | Umbra Regolith | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:umbra_regolith) |
+| `starhaven:venus_regolith` | Venusian Regolith | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:venus_regolith) |
+| `starhaven:viridia_soil` | Viridia Soil | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:viridia_soil) |
+| `starhaven:vulkar_ash` | Vulkar Ash | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_ash) |
+| `starhaven:zephyr_turf` | Zephyr Turf | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_turf) |
+| `starhaven:aerolith` | Aerolith | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aerolith) |
+| `starhaven:anorthosite` | Anorthosite | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:anorthosite) |
+| `starhaven:asteroid_ice` | Asteroid Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_ice) |
+| `starhaven:asteroid_rock` | Carbonaceous Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_rock) |
+| `starhaven:aurora_soil` | Aurora Soil | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_soil) |
+| `starhaven:aurora_stone` | Aurora Stone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_stone) |
+| `starhaven:coralstone` | Coralstone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:coralstone) |
+| `starhaven:deep_ice` | Deep Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:deep_ice) |
+| `starhaven:ember_rock` | Ember Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ember_rock) |
+| `starhaven:enceladus_ice` | Enceladus Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_ice) |
+| `starhaven:europa_chaos_ice` | Chaos Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_chaos_ice) |
+| `starhaven:europa_frost` | Europan Frost | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_frost) |
+| `starhaven:europa_silt` | Ocean Silt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_silt) |
+| `starhaven:ferric_clay` | Ferric Clay | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferric_clay) |
+| `starhaven:ferrus_lode` | Ferrus Lode | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_lode) |
+| `starhaven:fulgurite` | Fulgurite | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:fulgurite) |
+| `starhaven:geothermal_rock` | Geothermal Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:geothermal_rock) |
+| `starhaven:geyser_vent` | Geyser Vent | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:geyser_vent) |
+| `starhaven:glacial_ice` | Glacial Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glacial_ice) |
+| `starhaven:graviton_crystal` | Graviton Crystal | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:graviton_crystal) |
+| `starhaven:hydrothermal_vent` | Hydrothermal Vent | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:hydrothermal_vent) |
+| `starhaven:impact_glass` | Impact Glass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:impact_glass) |
+| `starhaven:ironstone` | Ironstone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ironstone) |
+| `starhaven:liquid_methane` | Liquid Methane | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:liquid_methane) |
+| `starhaven:lunar_basalt` | Mare Basalt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lunar_basalt) |
+| `starhaven:lunar_ice` | Lunar Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lunar_ice) |
+| `starhaven:magma_fissure` | Magma Fissure | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:magma_fissure) |
+| `starhaven:magnetite` | Magnetite | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:magnetite) |
+| `starhaven:mars_basalt` | Martian Basalt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_basalt) |
+| `starhaven:mercury_hollows` | Hollows Crust | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mercury_hollows) |
+| `starhaven:mercury_rock` | Mercurian Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mercury_rock) |
+| `starhaven:metallic_asteroid` | Nickel-Iron | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:metallic_asteroid) |
+| `starhaven:methane_seep` | Methane Seep | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:methane_seep) |
+| `starhaven:neridia_basalt` | Neridia Basalt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:neridia_basalt) |
+| `starhaven:noctis_soil` | Noctis Soil | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:noctis_soil) |
+| `starhaven:noctis_stone` | Noctis Stone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:noctis_stone) |
+| `starhaven:pelagia_soil` | Pelagia Soil | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_soil) |
+| `starhaven:pelagia_tuff` | Pelagia Tuff | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_tuff) |
+| `starhaven:plume_crystal_cluster` | Plume Crystal Cluster | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:plume_crystal_cluster) |
+| `starhaven:polar_ice` | Polar Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:polar_ice) |
+| `starhaven:pyroclast` | Pyroclast | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pyroclast) |
+| `starhaven:reefstone` | Reefstone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:reefstone) |
+| `starhaven:rime_crystal` | Rime Crystal | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rime_crystal) |
+| `starhaven:rime_snow` | Rime Snow | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rime_snow) |
+| `starhaven:ring_ice` | Ring Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ring_ice) |
+| `starhaven:skystone` | Skystone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:skystone) |
+| `starhaven:spire_rock` | Spire Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:spire_rock) |
+| `starhaven:subsurface_ice` | Subsurface Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:subsurface_ice) |
+| `starhaven:sulfur_crust` | Sulfur Crust | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sulfur_crust) |
+| `starhaven:tempest_stone` | Tempest Stone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tempest_stone) |
+| `starhaven:tiger_stripe_ice` | Tiger-Stripe Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tiger_stripe_ice) |
+| `starhaven:titan_bedrock_ice` | Titan Bedrock Ice | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:titan_bedrock_ice) |
+| `starhaven:titan_pebbles` | Ice Pebbles | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:titan_pebbles) |
+| `starhaven:vent_rock` | Vent Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vent_rock) |
+| `starhaven:venus_basalt` | Venusian Basalt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:venus_basalt) |
+| `starhaven:venus_tessera` | Tessera Rock | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:venus_tessera) |
+| `starhaven:viridia_loam` | Viridia Loam | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:viridia_loam) |
+| `starhaven:viridia_stone` | Viridia Stone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:viridia_stone) |
+| `starhaven:volcanic_cinder` | Volcanic Cinder | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:volcanic_cinder) |
+| `starhaven:vulkar_basalt` | Vulkar Basalt | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_basalt) |
+| `starhaven:windglass` | Windglass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:windglass) |
+| `starhaven:zephyr_cloud` | Cloud Bank | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_cloud) |
+| `starhaven:zephyr_soil` | Zephyr Soil | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_soil) |
+| `starhaven:zephyr_stone` | Zephyr Stone | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_stone) |
+
+<a id="ores"></a>
+
+## Block textures: ores (50)
+
+| id | name | priority | status | format | animated | spec |
+|---|---|---|---|---|---|---|
+| `starhaven:asteroid_diamond_ore` | Asteroid Diamond Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_diamond_ore) |
+| `starhaven:asteroid_gold_ore` | Asteroid Gold Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_gold_ore) |
+| `starhaven:enceladus_emerald_ore` | Enceladus Emerald Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:enceladus_emerald_ore) |
+| `starhaven:europa_copper_ore` | Europa Copper Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_copper_ore) |
+| `starhaven:europa_lapis_ore` | Europa Lapis Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:europa_lapis_ore) |
+| `starhaven:hematite_ore` | Hematite Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:hematite_ore) |
+| `starhaven:ilmenite_ore` | Ilmenite Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ilmenite_ore) |
+| `starhaven:iridium_ore` | Iridium Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:iridium_ore) |
+| `starhaven:mars_copper_ore` | Mars Copper Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_copper_ore) |
+| `starhaven:mars_redstone_ore` | Mars Redstone Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mars_redstone_ore) |
+| `starhaven:mercury_gold_ore` | Mercury Gold Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mercury_gold_ore) |
+| `starhaven:mercury_iron_ore` | Mercury Iron Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mercury_iron_ore) |
+| `starhaven:moon_copper_ore` | Moon Copper Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:moon_copper_ore) |
+| `starhaven:moon_iron_ore` | Moon Iron Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:moon_iron_ore) |
+| `starhaven:titan_coal_ore` | Titan Coal Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:titan_coal_ore) |
+| `starhaven:vent_sulfide_ore` | Vent Sulfide Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vent_sulfide_ore) |
+| `starhaven:venus_gold_ore` | Venus Gold Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:venus_gold_ore) |
+| `starhaven:venus_redstone_ore` | Venus Redstone Ore | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:venus_redstone_ore) |
+| `starhaven:abyssal_nodules` | Abyssal Nodules | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:abyssal_nodules) |
+| `starhaven:aether_crystal_ore` | Aether Crystal Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aether_crystal_ore) |
+| `starhaven:aetheris_diamond_ore` | Aetheris Diamond Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aetheris_diamond_ore) |
+| `starhaven:aurora_emerald_ore` | Aurora Emerald Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_emerald_ore) |
+| `starhaven:aurora_lapis_ore` | Aurora Lapis Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_lapis_ore) |
+| `starhaven:ferrite_ore` | Ferrite Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrite_ore) |
+| `starhaven:ferrus_copper_ore` | Ferrus Copper Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_copper_ore) |
+| `starhaven:ferrus_gold_ore` | Ferrus Gold Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_gold_ore) |
+| `starhaven:ferrus_iron_ore` | Ferrus Iron Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrus_iron_ore) |
+| `starhaven:glacius_emerald_ore` | Glacius Emerald Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glacius_emerald_ore) |
+| `starhaven:glacius_iron_ore` | Glacius Iron Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glacius_iron_ore) |
+| `starhaven:infernite_ore` | Infernite Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:infernite_ore) |
+| `starhaven:infernum_diamond_ore` | Infernum Diamond Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:infernum_diamond_ore) |
+| `starhaven:infernum_gold_ore` | Infernum Gold Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:infernum_gold_ore) |
+| `starhaven:infernum_redstone_ore` | Infernum Redstone Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:infernum_redstone_ore) |
+| `starhaven:neridia_copper_ore` | Neridia Copper Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:neridia_copper_ore) |
+| `starhaven:neridia_lapis_ore` | Neridia Lapis Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:neridia_lapis_ore) |
+| `starhaven:noctis_coal_ore` | Noctis Coal Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:noctis_coal_ore) |
+| `starhaven:noctis_lapis_ore` | Noctis Lapis Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:noctis_lapis_ore) |
+| `starhaven:pelagia_copper_ore` | Pelagia Copper Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_copper_ore) |
+| `starhaven:pelagia_gold_ore` | Pelagia Gold Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pelagia_gold_ore) |
+| `starhaven:rhenium_ore` | Rhenium Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rhenium_ore) |
+| `starhaven:tempest_copper_ore` | Tempest Copper Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tempest_copper_ore) |
+| `starhaven:tempest_redstone_ore` | Tempest Redstone Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tempest_redstone_ore) |
+| `starhaven:umbra_diamond_ore` | Umbra Diamond Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:umbra_diamond_ore) |
+| `starhaven:umbra_redstone_ore` | Umbra Redstone Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:umbra_redstone_ore) |
+| `starhaven:viridia_coal_ore` | Viridia Coal Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:viridia_coal_ore) |
+| `starhaven:viridia_emerald_ore` | Viridia Emerald Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:viridia_emerald_ore) |
+| `starhaven:vulkar_gold_ore` | Vulkar Gold Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_gold_ore) |
+| `starhaven:vulkar_redstone_ore` | Vulkar Redstone Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vulkar_redstone_ore) |
+| `starhaven:zephyria_coal_ore` | Zephyria Coal Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyria_coal_ore) |
+| `starhaven:zephyria_copper_ore` | Zephyria Copper Ore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyria_copper_ore) |
+
+<a id="flora"></a>
+
+## Block textures: plants, wood and crops (75)
+
+| id | name | priority | status | format | animated | spec |
+|---|---|---|---|---|---|---|
+| `starhaven:aether_moss` | Aether Moss | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aether_moss) |
+| `starhaven:ashcap` | Ashcap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ashcap) |
+| `starhaven:aurora_lily` | Aurora Lily | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:aurora_lily) |
+| `starhaven:brightkelp` | Brightkelp | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:brightkelp) |
+| `starhaven:brinebloom` | Brinebloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:brinebloom) |
+| `starhaven:cascade_fern` | Cascade Fern | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cascade_fern) |
+| `starhaven:cinderbrush` | Cinderbrush | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cinderbrush) |
+| `starhaven:cliffbell` | Cliffbell | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cliffbell) |
+| `starhaven:cloudwood` | Cloudwood | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood) |
+| `starhaven:cloudwood_sapling` | Cloudwood Sapling | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood_sapling) |
+| `starhaven:drift_moss` | Drift Moss | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:drift_moss) |
+| `starhaven:driftvine` | Driftvine | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:driftvine) |
+| `starhaven:duskbloom_leaves` | Duskbloom Blossom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:duskbloom_leaves) |
+| `starhaven:duskfern` | Duskfern | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:duskfern) |
+| `starhaven:ember_moss` | Ember Moss | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ember_moss) |
+| `starhaven:emberbloom` | Emberbloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:emberbloom) |
+| `starhaven:frostbloom` | Frostbloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:frostbloom) |
+| `starhaven:glass_thorn` | Glass Thorn | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glass_thorn) |
+| `starhaven:glimmershroom` | Glimmershroom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glimmershroom) |
+| `starhaven:gloomwood_canopy` | Gloomwood Canopy | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_canopy) |
+| `starhaven:gloomwood_log` | Gloomwood Log | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_log) |
+| `starhaven:gloomwood_sapling` | Gloomwood Sapling | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_sapling) |
+| `starhaven:glowcap` | Glowcap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowcap) |
+| `starhaven:glowcoral` | Glowcoral | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowcoral) |
+| `starhaven:glowfrond` | Glowfrond | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowfrond) |
+| `starhaven:glowwood` | Glowwood | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowwood) |
+| `starhaven:glowwood_leaves` | Glowwood Leaves | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_leaves) |
+| `starhaven:glowwood_sapling` | Glowwood Sapling | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_sapling) |
+| `starhaven:gossamer_crop` | Gossamer | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gossamer_crop) |
+| `starhaven:gossamer_puff` | Gossamer Puff | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gossamer_puff) |
+| `starhaven:ion_reed` | Ion Reed | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ion_reed) |
+| `starhaven:lantern_kelp` | Lantern Kelp | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lantern_kelp) |
+| `starhaven:lantern_pod` | Lantern Pod | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lantern_pod) |
+| `starhaven:lumen_fern` | Lumen Fern | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lumen_fern) |
+| `starhaven:lumicap` | Lumicap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lumicap) |
+| `starhaven:lumicap_spore` | Lumicap Spore | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_spore) |
+| `starhaven:lumicap_stem` | Lumicap Stem | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_stem) |
+| `starhaven:metal_lichen` | Metal Lichen | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:metal_lichen) |
+| `starhaven:mistreed` | Mistreed | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:mistreed) |
+| `starhaven:parasol_cap` | Parasol Cap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:parasol_cap) |
+| `starhaven:parasol_sprout` | Parasol Sprout | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:parasol_sprout) |
+| `starhaven:plume_leaves` | Plume Leaves | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:plume_leaves) |
+| `starhaven:prism_grass` | Prism Grass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:prism_grass) |
+| `starhaven:pyre_cap` | Pyre Cap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:pyre_cap) |
+| `starhaven:rime_lichen` | Rime Lichen | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rime_lichen) |
+| `starhaven:rustcap` | Rustcap | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rustcap) |
+| `starhaven:seagrape_crop` | Seagrape | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:seagrape_crop) |
+| `starhaven:shadebloom` | Shadebloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:shadebloom) |
+| `starhaven:skybell` | Skybell | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:skybell) |
+| `starhaven:skyblossom` | Skyblossom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:skyblossom) |
+| `starhaven:spiralpalm` | Spiralpalm | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm) |
+| `starhaven:spiralpalm_fronds` | Spiralpalm Fronds | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm_fronds) |
+| `starhaven:spiralpalm_sprout` | Spiral Palm Sprout | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:spiralpalm_sprout) |
+| `starhaven:spirecane` | Spirecane | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:spirecane) |
+| `starhaven:sporebell` | Sporebell | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sporebell) |
+| `starhaven:sporewood` | Sporewood | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sporewood) |
+| `starhaven:starwort` | Starwort | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:starwort) |
+| `starhaven:static_bloom` | Static Bloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:static_bloom) |
+| `starhaven:storm_grass` | Storm Grass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:storm_grass) |
+| `starhaven:sunfrond` | Sunfrond | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sunfrond) |
+| `starhaven:sunpod_crop` | Sunpod | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sunpod_crop) |
+| `starhaven:sunreef_coral` | Sunreef Coral | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sunreef_coral) |
+| `starhaven:sweetglow_crop` | Sweetglow | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sweetglow_crop) |
+| `starhaven:thermal_bloom` | Thermal Bloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:thermal_bloom) |
+| `starhaven:thermal_moss` | Thermal Moss | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:thermal_moss) |
+| `starhaven:threadleaf_crop` | Threadleaf | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:threadleaf_crop) |
+| `starhaven:tidebloom` | Tidebloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tidebloom) |
+| `starhaven:tidefan` | Tidefan | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:tidefan) |
+| `starhaven:umbral_thistle` | Umbral Thistle | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:umbral_thistle) |
+| `starhaven:veilgrass` | Veilgrass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:veilgrass) |
+| `starhaven:vitalis_crop` | Vitalis | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:vitalis_crop) |
+| `starhaven:voidbloom` | Voidbloom | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:voidbloom) |
+| `starhaven:windreed` | Windreed | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:windreed) |
+| `starhaven:wireweed` | Wireweed | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:wireweed) |
+| `starhaven:zephyr_grass` | Zephyr Grass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:zephyr_grass) |
+
+<a id="building_blocks"></a>
+
+## Block textures: building blocks (41)
+
+| id | name | priority | status | format | animated | spec |
+|---|---|---|---|---|---|---|
+| `starhaven:habitat_floor` | Habitat Floor | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_floor) |
+| `starhaven:habitat_roof` | Habitat Roof | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_roof) |
+| `starhaven:habitat_wall_panel` | Habitat Wall Panel | high | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_wall_panel) |
+| `starhaven:biolume_lamp` | Biolume Lamp | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:biolume_lamp) |
+| `starhaven:cloudwood_planks` | Cloudwood Planks | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cloudwood_planks) |
+| `starhaven:coralstone_bricks` | Coralstone Bricks | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:coralstone_bricks) |
+| `starhaven:cracked_viewport` | Cracked Viewport | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:cracked_viewport) |
+| `starhaven:deck_plating` | Deck Plating | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:deck_plating) |
+| `starhaven:derelict_hull` | Derelict Hull | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:derelict_hull) |
+| `starhaven:ferrite_plating` | Ferrite Plating | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:ferrite_plating) |
+| `starhaven:gloomwood_planks` | Gloomwood Planks | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:gloomwood_planks) |
+| `starhaven:glowwood_planks` | Glowwood Planks | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:glowwood_planks) |
+| `starhaven:habitat_base` | Habitat Base | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_base) |
+| `starhaven:habitat_ceiling_light` | Habitat Ceiling Light | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_ceiling_light) |
+| `starhaven:habitat_collar` | Habitat Port Collar | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_collar) |
+| `starhaven:habitat_dome_glass` | Habitat Dome Glass | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_dome_glass) |
+| `starhaven:habitat_floor_trim` | Habitat Floor Trim | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_floor_trim) |
+| `starhaven:habitat_glass` | Habitat Window | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_glass) |
+| `starhaven:habitat_hazard_frame` | Airlock Door Frame | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_hazard_frame) |
+| `starhaven:habitat_hull_edge` | Habitat Hull Edge | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_hull_edge) |
+| `starhaven:habitat_light` | Habitat Light | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_light) |
+| `starhaven:habitat_rib` | Habitat Rib | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_rib) |
+| `starhaven:habitat_window` | Habitat Window Frame | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:habitat_window) |
+| `starhaven:halcyon_planks` | Halcyon Planks | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:halcyon_planks) |
+| `starhaven:livery_hull` | Livery Hull | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:livery_hull) |
+| `starhaven:lumicap_lantern` | Lumicap Lantern | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:lumicap_lantern) |
+| `starhaven:odyssey_beam` | Odyssey Beam | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_beam) |
+| `starhaven:odyssey_carpet` | Odyssey Carpet | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_carpet) |
+| `starhaven:odyssey_deck` | Odyssey Deck | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_deck) |
+| `starhaven:odyssey_floor_grate` | Odyssey Floor Grate | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_floor_grate) |
+| `starhaven:odyssey_floor_tile` | Odyssey Floor Tile | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_floor_tile) |
+| `starhaven:odyssey_hull` | Odyssey Hull | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_hull) |
+| `starhaven:odyssey_vent` | Odyssey Vent | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_vent) |
+| `starhaven:odyssey_viewport` | Odyssey Viewport | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:odyssey_viewport) |
+| `starhaven:rusted_grating` | Rusted Grating | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:rusted_grating) |
+| `starhaven:salvage_debris` | Salvage Debris | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:salvage_debris) |
+| `starhaven:scorched_hull` | Scorched Hull | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:scorched_hull) |
+| `starhaven:sulfur_concrete` | Sulfur Concrete | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:sulfur_concrete) |
+| `starhaven:weathered_floor` | Weathered Station Floor | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:weathered_floor) |
+| `starhaven:weathered_hull` | Weathered Hull Panel | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:weathered_hull) |
+| `starhaven:weathered_panel` | Weathered Station Panel | medium | needs_improvement | `png_texture` | no | [texture](TEXTURE_SPECIFICATIONS.md#starhaven:weathered_panel) |
 
 ## Code gaps: states not synced to clients
 

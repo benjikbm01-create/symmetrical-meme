@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "starhaven:block/gossamer_crop_stage2"
+  }
+}

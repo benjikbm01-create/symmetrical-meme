@@ -1,0 +1,536 @@
+{
+ "batch": "t06_europa",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:europa_ice",
+   "name": "Europan Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Europan Ice: the cream-white ice shell.",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "dominant",
+   "where": "The whole surface of Europa.",
+   "reads_with": [
+    "europa_frost",
+    "europa_chaos_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_ice/europa_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_ice.png"
+    ],
+    "folder": "europa_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_ice.png": {
+      "path": "assets/starhaven/textures/block/europa_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.03,
+       "contrast": 17.0,
+       "seam_x": 0.56,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Pale with random dashes.",
+   "direction": "Cream ice with thin red-brown lineae cracks that meander across block edges.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_ice"
+  },
+  {
+   "id": "starhaven:europa_frost",
+   "name": "Europan Frost",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Europan Frost: fresh frost on the ice.",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "dominant",
+   "where": "Frost fields on top of the ice.",
+   "reads_with": [
+    "europa_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_frost.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_frost_side.png",
+     "assets/starhaven/textures/block/europa_frost_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_frost.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_frost/europa_frost_side.png",
+     "europa_frost/europa_frost_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_frost_side.png",
+     "assets/starhaven/textures/block/europa_frost_top.png"
+    ],
+    "folder": "europa_frost/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_frost_side.png": {
+      "path": "assets/starhaven/textures/block/europa_frost_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 5,
+       "isolated": 0.01,
+       "contrast": 10.8,
+       "seam_x": 0.91,
+       "seam_y": 3.76
+      }
+     },
+     "europa_frost_top.png": {
+      "path": "assets/starhaven/textures/block/europa_frost_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up",
+       "down"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.04,
+       "contrast": 5.1,
+       "seam_x": 0.62,
+       "seam_y": 0.62
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Almost plain white.",
+   "direction": "Granular blue-white frost, very calm, slightly sparkly.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_frost"
+  },
+  {
+   "id": "starhaven:europa_chaos_ice",
+   "name": "Chaos Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Chaos Ice: broken, refrozen ice rafts.",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "common",
+   "where": "Chaos terrain and penitentes.",
+   "reads_with": [
+    "europa_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_chaos_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_chaos_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_chaos_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_chaos_ice/europa_chaos_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_chaos_ice.png"
+    ],
+    "folder": "europa_chaos_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_chaos_ice.png": {
+      "path": "assets/starhaven/textures/block/europa_chaos_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 11,
+       "isolated": 0.62,
+       "contrast": 56.0,
+       "seam_x": 1.02,
+       "seam_y": 0.77
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Diagonal barber-pole stripes.",
+   "direction": "Jumbled ice blocks with brown contamination in the cracks.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_chaos_ice"
+  },
+  {
+   "id": "starhaven:europa_silt",
+   "name": "Ocean Silt",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ocean Silt: the floor of Europa's ocean.",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "common",
+   "where": "Ocean floor under the ice.",
+   "reads_with": [
+    "vent_rock",
+    "hydrothermal_vent"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/europa_silt.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/europa_silt.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/europa_silt.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "europa_silt/europa_silt.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/europa_silt.png"
+    ],
+    "folder": "europa_silt/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "europa_silt.png": {
+      "path": "assets/starhaven/textures/block/europa_silt.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 7,
+       "isolated": 0.05,
+       "contrast": 25.7,
+       "seam_x": 1.31,
+       "seam_y": 0.0
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Navy with white dots (looks like a starfield).",
+   "direction": "Dark navy silt with soft ripples.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:europa_silt"
+  },
+  {
+   "id": "starhaven:vent_rock",
+   "name": "Vent Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Vent Rock: black rock round hydrothermal vents.",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "common",
+   "where": "Ocean floor near vents; host of vent ores.",
+   "reads_with": [
+    "hydrothermal_vent",
+    "europa_silt",
+    "vent_sulfide_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/vent_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/vent_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/vent_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "vent_rock/vent_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/vent_rock.png"
+    ],
+    "folder": "vent_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "vent_rock.png": {
+      "path": "assets/starhaven/textures/block/vent_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "also_used_by": [
+       "hydrothermal_vent"
+      ],
+      "today": {
+       "colours": 8,
+       "isolated": 0.11,
+       "contrast": 32.7,
+       "seam_x": 0.19,
+       "seam_y": 0.3
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled.",
+    "Also drawn by `hydrothermal_vent` (stairs, slabs, walls, variants): the texture must also work cut into those shapes."
+   ],
+   "problems": "Black with orange hooks.",
+   "direction": "Black mineral-crusted rock with faint warm deposits.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:vent_rock"
+  },
+  {
+   "id": "starhaven:hydrothermal_vent",
+   "name": "Hydrothermal Vent",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Hydrothermal Vent (top and side).",
+   "world": "europa",
+   "batch": "t06_europa",
+   "coverage": "accent",
+   "where": "Vent chimneys on the ocean floor.",
+   "reads_with": [
+    "vent_rock",
+    "europa_silt"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/hydrothermal_vent.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/hydrothermal_vent_side.png",
+     "assets/starhaven/textures/block/hydrothermal_vent_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/hydrothermal_vent.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube with its own top/bottom. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "hydrothermal_vent/hydrothermal_vent_side.png",
+     "hydrothermal_vent/hydrothermal_vent_top.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/hydrothermal_vent_side.png",
+     "assets/starhaven/textures/block/hydrothermal_vent_top.png"
+    ],
+    "folder": "hydrothermal_vent/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "hydrothermal_vent_side.png": {
+      "path": "assets/starhaven/textures/block/hydrothermal_vent_side.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless_x",
+      "faces": [
+       "sides"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.12,
+       "contrast": 52.7,
+       "seam_x": 0.0,
+       "seam_y": 5.07
+      }
+     },
+     "hydrothermal_vent_top.png": {
+      "path": "assets/starhaven/textures/block/hydrothermal_vent_top.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "up"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 12,
+       "isolated": 0.11,
+       "contrast": 67.5,
+       "seam_x": 0.1,
+       "seam_y": 0.16
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Top: an orange sun in the middle of the block; side: drips.",
+   "direction": "Top: a mineral chimney mouth with a dull orange glow inside; side: layered chimney deposits.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:hydrothermal_vent"
+  }
+ ]
+}

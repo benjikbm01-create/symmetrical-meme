@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "starhaven:block/lumicap_stem"
+    },
+    "axis=z": {
+      "model": "starhaven:block/lumicap_stem_horizontal",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "starhaven:block/lumicap_stem_horizontal",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

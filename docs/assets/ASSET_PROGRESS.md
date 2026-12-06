@@ -7,7 +7,7 @@ Rows and batches are **generated** by `tools/assets/master_list.py` from the man
 | Column | Meaning | Filled when |
 |---|---|---|
 | id | registry id (`starhaven:<name>`), exactly as in the manifest | generated |
-| batch | proposed batch (`b<NN>_<category or asset>`, spoiler batches `s<NN>`) | generated |
+| batch | proposed batch (`b<NN>_<category or asset>`, block textures `t<NN>_<world>`, spoiler batches `s<NN>`/`st<NN>_…`) | generated |
 | spec | ✅ = spec section exists and `build_manifest.py --check` passes for the id | generated |
 | delivered | date the files were placed in `incoming/<batch>/`, or `—` | step 3 |
 | validated | ✅ = `validate_delivery.py` passed with 0 errors; ❌ = report has errors (link the revision request) | step 4 |
@@ -20,6 +20,8 @@ Status symbols: ✅ done, 🛠 in progress or planned, ❌ rejected or failed, `
 ## Proposed batches
 
 Order: batch 1 = the five pilot machines the player has already judged in game (their feedback is in the batch notes); then the high-priority machines; then ships and vehicles (one per batch); then creatures (2–4 per batch, a large one alone); then medium-priority machines, equipment (the spacesuit as one armour batch, flat icons in tens) and low-priority machines. Machines stay within one category per batch (a small left-over joins a neighbouring category of the same art context: production, science and stations, habitat and ship interiors); a batch holds at most 3 animated or 6 still blocks (mixed by weight), a multi-block alone with its part cells. Batches 1–3 are ready to hand in `docs/assets/batches/` (spoiler batches s01–s05 in `docs/spoilers/assets/batches/`; each `BRIEF.md` records the command that made it); make the next ones with `python3 tools/assets/make_batch.py $(python3 tools/assets/master_list.py --ids <batch>) --name <batch>`.
+
+**Block textures** (kind `texture_block`, the player's request of 2026-12-06 to remake every block texture) follow in their own batches `t01_moon` … `t18_odyssey_decor`, one world or system per batch (the Moon first, then Mars), at most 40 files each, all made and committed in `docs/assets/batches/` (spoiler texture batches `st01`/`st02` in `docs/spoilers/assets/batches/`). They are made by `python3 tools/assets/texture_assets.py --batches` (which adds the batch notes, the in-game screenshots and the contact sheet); see [`TEXTURE_SPECIFICATIONS.md`](TEXTURE_SPECIFICATIONS.md).
 
 | batch | assets | priorities | formats | ids |
 |---|---|---|---|---|
@@ -90,6 +92,24 @@ Order: batch 1 = the five pilot machines the player has already judged in game (
 | `b65_ship_interior` | 5 | low | java_block_model | `odyssey_counter`, `odyssey_tank`, `odyssey_railing`, `odyssey_conduit`, `odyssey_hangar_field` |
 | `b66_other` | 6 | low | java_block_model | `emergency_light`, `hull_breach`, `arc_conduit`, `gravity_eddy`, `plasma_lattice`, `signal_source` |
 | `b67_other` | 3 | low | java_block_model | `strange_object`, `tidal_buoy`, `gravity_well_core` |
+| `t01_moon` | 5 | high/medium | png_texture | `lunar_regolith`, `lunar_rock`, `lunar_basalt`, `lunar_ice`, `anorthosite` |
+| `t02_mars` | 9 | high/medium | png_texture | `mars_regolith`, `mars_dust`, `mars_rock`, `mars_basalt`, `layered_sediment`, `ferric_clay`, `volcanic_cinder`, `polar_ice`, `subsurface_ice` |
+| `t03_habitats` | 16 | high/medium | png_texture | `habitat_wall_panel`, `habitat_roof`, `habitat_rib`, `habitat_floor`, `habitat_floor_trim`, `habitat_base`, `habitat_window`, `habitat_glass`, `habitat_dome_glass`, `habitat_collar`, `habitat_hazard_frame`, `habitat_hull_edge`, `habitat_light`, `habitat_ceiling_light`, `deck_plating`, `sulfur_concrete` |
+| `t04_mercury_venus` | 8 | high/medium | png_texture | `mercury_regolith`, `mercury_rock`, `mercury_hollows`, `impact_glass`, `venus_regolith`, `venus_basalt`, `venus_tessera`, `sulfur_crust` |
+| `t05_asteroids_rings` | 4 | medium | png_texture | `asteroid_rock`, `metallic_asteroid`, `asteroid_ice`, `ring_ice` |
+| `t06_europa` | 6 | high/medium | png_texture | `europa_ice`, `europa_frost`, `europa_chaos_ice`, `europa_silt`, `vent_rock`, `hydrothermal_vent` |
+| `t07_titan_enceladus` | 9 | high/medium | png_texture | `titan_bedrock_ice`, `tholin_sand`, `titan_pebbles`, `liquid_methane`, `enceladus_ice`, `enceladus_snow`, `tiger_stripe_ice`, `geyser_vent`, `plume_crystal_cluster` |
+| `t08_ores_sol` | 18 | high | png_texture | `moon_iron_ore`, `moon_copper_ore`, `ilmenite_ore`, `hematite_ore`, `mars_copper_ore`, `mars_redstone_ore`, `mercury_iron_ore`, `mercury_gold_ore`, `venus_gold_ore`, `venus_redstone_ore`, `asteroid_gold_ore`, `asteroid_diamond_ore`, `iridium_ore`, `europa_copper_ore`, `europa_lapis_ore`, `vent_sulfide_ore`, `titan_coal_ore`, `enceladus_emerald_ore` |
+| `t09_halcyon_terrain` | 11 | high/medium | png_texture | `viridia_soil`, `viridia_loam`, `viridia_stone`, `aether_turf`, `skystone`, `vulkar_ash`, `vulkar_basalt`, `neridia_sand`, `neridia_basalt`, `reefstone`, `methane_seep` |
+| `t10_halcyon_flora` | 21 | medium | png_texture | `glowfrond`, `spirecane`, `sporebell`, `parasol_cap`, `sporewood`, `halcyon_planks`, `parasol_sprout`, `skybell`, `aether_moss`, `driftvine`, `windreed`, `cinderbrush`, `ashcap`, `emberbloom`, `ember_moss`, `glowcoral`, `tidefan`, `lantern_kelp`, `brinebloom`, `sunpod_crop`, `threadleaf_crop` |
+| `t11_elysian_terrain` | 15 | high/medium | png_texture | `aurora_turf`, `aurora_soil`, `aurora_stone`, `zephyr_turf`, `zephyr_soil`, `zephyr_stone`, `aerolith`, `zephyr_cloud`, `windglass`, `pelagia_sand`, `pelagia_tuff`, `pelagia_soil`, `coralstone`, `coralstone_bricks`, `biolume_lamp` |
+| `t12_elysian_flora` | 19 | medium | png_texture | `glowwood`, `glowwood_leaves`, `glowwood_planks`, `glowwood_sapling`, `duskbloom_leaves`, `prism_grass`, `lumen_fern`, `aurora_lily`, `mistreed`, `glowcap`, `cloudwood`, `cloudwood_planks`, `cloudwood_sapling`, `plume_leaves`, `zephyr_grass`, `skyblossom`, `cascade_fern`, `cliffbell`, `gossamer_puff` |
+| `t13_elysian_sea_crops` | 11 | medium | png_texture | `spiralpalm`, `spiralpalm_fronds`, `spiralpalm_sprout`, `sunfrond`, `sunreef_coral`, `tidebloom`, `brightkelp`, `gossamer_crop`, `seagrape_crop`, `sweetglow_crop`, `vitalis_crop` |
+| `t14_obsidian` | 22 | high/medium | png_texture | `ferrus_rock`, `rust_sand`, `ironstone`, `magnetite`, `ferrus_lode`, `metal_lichen`, `rustcap`, `wireweed`, `tempest_turf`, `tempest_stone`, `spire_rock`, `fulgurite`, `storm_grass`, `ion_reed`, `static_bloom`, `infernum_basalt`, `pyroclast`, `magma_fissure`, `pyre_cap`, `glass_thorn`, `thermal_bloom`, `ferrite_plating` |
+| `t15_nyx` | 31 | high/medium | png_texture | `noctis_moss`, `noctis_soil`, `noctis_stone`, `gloomwood_log`, `gloomwood_canopy`, `gloomwood_planks`, `gloomwood_sapling`, `lumicap`, `lumicap_stem`, `lumicap_lantern`, `lumicap_spore`, `glimmershroom`, `lantern_pod`, `duskfern`, `shadebloom`, `starwort`, `veilgrass`, `voidbloom`, `glacius_rock`, `rime_snow`, `glacial_ice`, `deep_ice`, `geothermal_rock`, `rime_crystal`, `rime_lichen`, `thermal_moss`, `frostbloom`, `umbra_regolith`, `umbral_thistle`, `drift_moss`, `graviton_crystal` |
+| `t16_ores_exoplanets` | 32 | medium | png_texture | `viridia_coal_ore`, `viridia_emerald_ore`, `aether_crystal_ore`, `aetheris_diamond_ore`, `vulkar_gold_ore`, `vulkar_redstone_ore`, `rhenium_ore`, `neridia_copper_ore`, `neridia_lapis_ore`, `abyssal_nodules`, `aurora_emerald_ore`, `aurora_lapis_ore`, `zephyria_coal_ore`, `zephyria_copper_ore`, `pelagia_copper_ore`, `pelagia_gold_ore`, `ferrus_iron_ore`, `ferrus_copper_ore`, `ferrus_gold_ore`, `ferrite_ore`, `tempest_copper_ore`, `tempest_redstone_ore`, `infernum_gold_ore`, `infernum_diamond_ore`, `infernum_redstone_ore`, `infernite_ore`, `noctis_coal_ore`, `noctis_lapis_ore`, `glacius_iron_ore`, `glacius_emerald_ore`, `umbra_diamond_ore`, `umbra_redstone_ore` |
+| `t17_deep_space` | 10 | medium | png_texture | `derelict_hull`, `scorched_hull`, `livery_hull`, `rusted_grating`, `cracked_viewport`, `weathered_panel`, `weathered_floor`, `weathered_hull`, `salvage_debris`, `ember_rock` |
+| `t18_odyssey_decor` | 8 | medium | png_texture | `odyssey_deck`, `odyssey_hull`, `odyssey_beam`, `odyssey_carpet`, `odyssey_floor_tile`, `odyssey_floor_grate`, `odyssey_vent`, `odyssey_viewport` |
 
 Not batched (20, status `ok_reference`: kept as style references): `display_case`, `fuel_canister`, `gene_therapy_kit`, `habitat_hull`, `odyssey_arrow_sign`, `odyssey_ceiling_light`, `odyssey_light_strip`, `odyssey_sign`, `oxygen_candle`, `portable_power_cell`, `reef_tonic`, `repair_kit`, `sample_canister`, `suit_life_support`, `suit_oxygen_reserve`, `suit_pressure_layer`, `suit_radiant_shield`, `suit_radiation_shielding`, `suit_thermal_lining`, `vitalis_salve`.
 
@@ -296,6 +316,261 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 | `starhaven:strange_object` | `b67_other` | ✅ | — | — | — | — |  |
 | `starhaven:tidal_buoy` | `b67_other` | ✅ | — | — | — | — |  |
 | `starhaven:gravity_well_core` | `b67_other` | ✅ | — | — | — | — |  |
+| `starhaven:lunar_regolith` | `t01_moon` | ✅ | — | — | — | — |  |
+| `starhaven:lunar_rock` | `t01_moon` | ✅ | — | — | — | — |  |
+| `starhaven:lunar_basalt` | `t01_moon` | ✅ | — | — | — | — |  |
+| `starhaven:lunar_ice` | `t01_moon` | ✅ | — | — | — | — |  |
+| `starhaven:anorthosite` | `t01_moon` | ✅ | — | — | — | — |  |
+| `starhaven:mars_regolith` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:mars_dust` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:mars_rock` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:mars_basalt` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:layered_sediment` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:ferric_clay` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:volcanic_cinder` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:polar_ice` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:subsurface_ice` | `t02_mars` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_wall_panel` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_roof` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_rib` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_floor` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_floor_trim` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_base` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_window` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_glass` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_dome_glass` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_collar` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_hazard_frame` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_hull_edge` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_light` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:habitat_ceiling_light` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:deck_plating` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:sulfur_concrete` | `t03_habitats` | ✅ | — | — | — | — |  |
+| `starhaven:mercury_regolith` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:mercury_rock` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:mercury_hollows` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:impact_glass` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:venus_regolith` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:venus_basalt` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:venus_tessera` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:sulfur_crust` | `t04_mercury_venus` | ✅ | — | — | — | — |  |
+| `starhaven:asteroid_rock` | `t05_asteroids_rings` | ✅ | — | — | — | — |  |
+| `starhaven:metallic_asteroid` | `t05_asteroids_rings` | ✅ | — | — | — | — |  |
+| `starhaven:asteroid_ice` | `t05_asteroids_rings` | ✅ | — | — | — | — |  |
+| `starhaven:ring_ice` | `t05_asteroids_rings` | ✅ | — | — | — | — |  |
+| `starhaven:europa_ice` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:europa_frost` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:europa_chaos_ice` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:europa_silt` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:vent_rock` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:hydrothermal_vent` | `t06_europa` | ✅ | — | — | — | — |  |
+| `starhaven:titan_bedrock_ice` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:tholin_sand` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:titan_pebbles` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:liquid_methane` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:enceladus_ice` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:enceladus_snow` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:tiger_stripe_ice` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:geyser_vent` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:plume_crystal_cluster` | `t07_titan_enceladus` | ✅ | — | — | — | — |  |
+| `starhaven:moon_iron_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:moon_copper_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:ilmenite_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:hematite_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:mars_copper_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:mars_redstone_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:mercury_iron_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:mercury_gold_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:venus_gold_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:venus_redstone_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:asteroid_gold_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:asteroid_diamond_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:iridium_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:europa_copper_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:europa_lapis_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:vent_sulfide_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:titan_coal_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:enceladus_emerald_ore` | `t08_ores_sol` | ✅ | — | — | — | — |  |
+| `starhaven:viridia_soil` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:viridia_loam` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:viridia_stone` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:aether_turf` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:skystone` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:vulkar_ash` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:vulkar_basalt` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:neridia_sand` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:neridia_basalt` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:reefstone` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:methane_seep` | `t09_halcyon_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:glowfrond` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:spirecane` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:sporebell` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:parasol_cap` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:sporewood` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:halcyon_planks` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:parasol_sprout` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:skybell` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:aether_moss` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:driftvine` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:windreed` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cinderbrush` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:ashcap` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:emberbloom` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:ember_moss` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:glowcoral` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:tidefan` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:lantern_kelp` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:brinebloom` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:sunpod_crop` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:threadleaf_crop` | `t10_halcyon_flora` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_turf` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_soil` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_stone` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:zephyr_turf` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:zephyr_soil` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:zephyr_stone` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:aerolith` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:zephyr_cloud` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:windglass` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:pelagia_sand` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:pelagia_tuff` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:pelagia_soil` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:coralstone` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:coralstone_bricks` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:biolume_lamp` | `t11_elysian_terrain` | ✅ | — | — | — | — |  |
+| `starhaven:glowwood` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:glowwood_leaves` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:glowwood_planks` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:glowwood_sapling` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:duskbloom_leaves` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:prism_grass` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:lumen_fern` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_lily` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:mistreed` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:glowcap` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cloudwood` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cloudwood_planks` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cloudwood_sapling` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:plume_leaves` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:zephyr_grass` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:skyblossom` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cascade_fern` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:cliffbell` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:gossamer_puff` | `t12_elysian_flora` | ✅ | — | — | — | — |  |
+| `starhaven:spiralpalm` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:spiralpalm_fronds` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:spiralpalm_sprout` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:sunfrond` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:sunreef_coral` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:tidebloom` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:brightkelp` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:gossamer_crop` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:seagrape_crop` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:sweetglow_crop` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:vitalis_crop` | `t13_elysian_sea_crops` | ✅ | — | — | — | — |  |
+| `starhaven:ferrus_rock` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:rust_sand` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:ironstone` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:magnetite` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:ferrus_lode` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:metal_lichen` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:rustcap` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:wireweed` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:tempest_turf` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:tempest_stone` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:spire_rock` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:fulgurite` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:storm_grass` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:ion_reed` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:static_bloom` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:infernum_basalt` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:pyroclast` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:magma_fissure` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:pyre_cap` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:glass_thorn` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:thermal_bloom` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:ferrite_plating` | `t14_obsidian` | ✅ | — | — | — | — |  |
+| `starhaven:noctis_moss` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:noctis_soil` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:noctis_stone` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:gloomwood_log` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:gloomwood_canopy` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:gloomwood_planks` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:gloomwood_sapling` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:lumicap` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:lumicap_stem` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:lumicap_lantern` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:lumicap_spore` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:glimmershroom` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:lantern_pod` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:duskfern` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:shadebloom` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:starwort` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:veilgrass` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:voidbloom` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:glacius_rock` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:rime_snow` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:glacial_ice` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:deep_ice` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:geothermal_rock` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:rime_crystal` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:rime_lichen` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:thermal_moss` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:frostbloom` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:umbra_regolith` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:umbral_thistle` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:drift_moss` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:graviton_crystal` | `t15_nyx` | ✅ | — | — | — | — |  |
+| `starhaven:viridia_coal_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:viridia_emerald_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:aether_crystal_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:aetheris_diamond_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:vulkar_gold_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:vulkar_redstone_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:rhenium_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:neridia_copper_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:neridia_lapis_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:abyssal_nodules` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_emerald_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:aurora_lapis_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:zephyria_coal_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:zephyria_copper_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:pelagia_copper_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:pelagia_gold_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:ferrus_iron_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:ferrus_copper_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:ferrus_gold_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:ferrite_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:tempest_copper_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:tempest_redstone_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:infernum_gold_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:infernum_diamond_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:infernum_redstone_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:infernite_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:noctis_coal_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:noctis_lapis_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:glacius_iron_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:glacius_emerald_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:umbra_diamond_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:umbra_redstone_ore` | `t16_ores_exoplanets` | ✅ | — | — | — | — |  |
+| `starhaven:derelict_hull` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:scorched_hull` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:livery_hull` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:rusted_grating` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:cracked_viewport` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:weathered_panel` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:weathered_floor` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:weathered_hull` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:salvage_debris` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:ember_rock` | `t17_deep_space` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_deck` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_hull` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_beam` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_carpet` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_floor_tile` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_floor_grate` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_vent` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
+| `starhaven:odyssey_viewport` | `t18_odyssey_decor` | ✅ | — | — | — | — |  |
 | `starhaven:display_case` | — | ✅ | — | — | — | — | kept (ok_reference) |
 | `starhaven:fuel_canister` | — | ✅ | — | — | — | — | kept (ok_reference) |
 | `starhaven:gene_therapy_kit` | — | ✅ | — | — | — | — | kept (ok_reference) |
@@ -333,6 +608,8 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 | `s10` | 3 | — | — | — |
 | `s11` | 4 | — | — | — |
 | `s12` | 1 | — | — | — |
+| `st01_ancient_building` | 12 | — | — | — |
+| `st02_ancient_mechanisms` | 9 | — | — | — |
 
 ## Log
 

@@ -1,0 +1,326 @@
+{
+ "batch": "t05_asteroids_rings",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:asteroid_rock",
+   "name": "Carbonaceous Rock",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Carbonaceous Rock: dark carbon-rich asteroid rock.",
+   "world": "asteroid_belt",
+   "batch": "t05_asteroids_rings",
+   "coverage": "dominant",
+   "where": "The bulk of the asteroid belt's floating rocks; host of its gold and diamonds.",
+   "reads_with": [
+    "metallic_asteroid",
+    "asteroid_ice",
+    "asteroid_gold_ore",
+    "asteroid_diamond_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/asteroid_rock.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/asteroid_rock.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/asteroid_rock.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "asteroid_rock/asteroid_rock.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/asteroid_rock.png"
+    ],
+    "folder": "asteroid_rock/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "asteroid_rock.png": {
+      "path": "assets/starhaven/textures/block/asteroid_rock.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 9,
+       "isolated": 0.16,
+       "contrast": 43.7,
+       "seam_x": 0.92,
+       "seam_y": 1.09
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Near-black with grey speckle (reads as noise).",
+   "direction": "Very dark brown-black rock with chondrules (small round grains) and a few lit edges.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_rock"
+  },
+  {
+   "id": "starhaven:metallic_asteroid",
+   "name": "Nickel-Iron",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Nickel-Iron: metallic asteroid.",
+   "world": "asteroid_belt",
+   "batch": "t05_asteroids_rings",
+   "coverage": "common",
+   "where": "Metal-rich rocks in the belt; host of iridium.",
+   "reads_with": [
+    "asteroid_rock",
+    "iridium_ore"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/metallic_asteroid.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/metallic_asteroid.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/metallic_asteroid.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "metallic_asteroid/metallic_asteroid.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/metallic_asteroid.png"
+    ],
+    "folder": "metallic_asteroid/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "metallic_asteroid.png": {
+      "path": "assets/starhaven/textures/block/metallic_asteroid.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.21,
+       "contrast": 39.8,
+       "seam_x": 0.76,
+       "seam_y": 0.94
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "A diagonal check that shows a grid.",
+   "direction": "Blue-steel metal with Widmanstätten-like crystal lines and glints.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:metallic_asteroid"
+  },
+  {
+   "id": "starhaven:asteroid_ice",
+   "name": "Asteroid Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Asteroid Ice: dirty ice in the belt.",
+   "world": "asteroid_belt",
+   "batch": "t05_asteroids_rings",
+   "coverage": "common",
+   "where": "Icy chunks in the belt.",
+   "reads_with": [
+    "asteroid_rock"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/asteroid_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/asteroid_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/asteroid_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "asteroid_ice/asteroid_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/asteroid_ice.png"
+    ],
+    "folder": "asteroid_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "asteroid_ice.png": {
+      "path": "assets/starhaven/textures/block/asteroid_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 6,
+       "isolated": 0.05,
+       "contrast": 30.8,
+       "seam_x": 0.63,
+       "seam_y": 0.1
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Horizontal stripe stamp.",
+   "direction": "Grey-blue dirty ice with dust inclusions.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:asteroid_ice"
+  },
+  {
+   "id": "starhaven:ring_ice",
+   "name": "Ring Ice",
+   "kind": "texture_block",
+   "category": "terrain",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Ring Ice: the clean water ice of Saturn's rings.",
+   "world": "asteroid_belt",
+   "batch": "t05_asteroids_rings",
+   "coverage": "common",
+   "where": "Ice chunks in Saturn orbit.",
+   "reads_with": [
+    "asteroid_ice"
+   ],
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/ring_ice.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/ring_ice.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/ring_ice.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON block model(s): full cube, one texture on all six faces. Textures only change; models stay.",
+    "generator": "tools/art/generate_textures_stage4_worlds.py"
+   },
+   "deliver": {
+    "format": "png_texture",
+    "files": [
+     "ring_ice/ring_ice.png"
+    ],
+    "final": [
+     "assets/starhaven/textures/block/ring_ice.png"
+    ],
+    "folder": "ring_ice/"
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: one model for every placement.",
+   "transparent": [
+    "every texel opaque (alpha 255)"
+   ],
+   "emissive": [
+    "none"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "files": {
+     "ring_ice.png": {
+      "path": "assets/starhaven/textures/block/ring_ice.png",
+      "size": [
+       16,
+       16
+      ],
+      "alpha": "opaque",
+      "tiling": "seamless",
+      "faces": [
+       "all"
+      ],
+      "frames": 1,
+      "today": {
+       "colours": 4,
+       "isolated": 0.05,
+       "contrast": 30.9,
+       "seam_x": 0.91,
+       "seam_y": 1.73
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Same file names and paths as today: the block models reference them as `starhaven:block/<name>` and the models are not changed by this batch (deliver every file listed, nothing else).",
+    "Size per file as listed (16 x 16 unless the file is larger today); a block texture is never scaled."
+   ],
+   "problems": "Brick-like outlines.",
+   "direction": "Clean, bright, slightly translucent-looking ice with fractures.",
+   "spec_doc": "docs/assets/TEXTURE_SPECIFICATIONS.md#starhaven:ring_ice"
+  }
+ ]
+}

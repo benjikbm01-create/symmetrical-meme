@@ -26,17 +26,28 @@ SPOILER_BANNER = ('# SPOILERS — hand to the asset author without reading\n\n'
 # ------------------------------------------------------------------------------------------------ manifest schema
 
 ENUMS = {
-    'kind': {'block', 'block_multiblock', 'item', 'armor', 'entity', 'vehicle', 'spacecraft', 'creature', 'boss'},
+    'kind': {'block', 'block_multiblock', 'item', 'armor', 'entity', 'vehicle', 'spacecraft', 'creature', 'boss',
+             'texture_block'},
     'category': {'power_generation', 'energy_storage', 'oxygen_life_support', 'industrial', 'resource_extraction',
                  'manufacturing', 'agriculture_cooking', 'science', 'habitat_component', 'station_component',
-                 'ship_interior', 'tools_weapons', 'armor', 'wildlife', 'bosses', 'vehicles', 'spacecraft', 'other'},
+                 'ship_interior', 'tools_weapons', 'armor', 'wildlife', 'bosses', 'vehicles', 'spacecraft', 'other',
+                 'terrain', 'ores', 'flora', 'building_blocks', 'ancient_ruins'},
     'priority': {'high', 'medium', 'low'},
     'status': {'needs_new', 'needs_improvement', 'ok_reference'},
     'orientation': {'horizontal_facing', 'axis', 'none', 'entity_yaw'},
 }
 RENDERERS = {'baked_json', 'baked_json+BER', 'entity_renderer_generated_geometry', 'item_generated', 'armor_layer',
              'billboard_sprite'}
-FORMATS = {'java_block_model', 'bbmodel_entity', 'bbmodel_block_animated', 'item_flat', 'armor_layers'}
+FORMATS = {'java_block_model', 'bbmodel_entity', 'bbmodel_block_animated', 'item_flat', 'armor_layers', 'png_texture'}
+# ---- block textures (kind texture_block, format png_texture; TECHNICAL_STANDARDS §4A)
+TEXTURE_KIND, TEXTURE_FORMAT = 'texture_block', 'png_texture'
+TEXTURE_CATEGORIES = ('terrain', 'ores', 'flora', 'building_blocks', 'ancient_ruins')
+TEXTURE_ALPHA = {'opaque', 'cutout', 'translucent'}
+TEXTURE_TILING = {'seamless', 'seamless_x', 'framed', 'single'}   # tiles every way / only side by side (a side with a
+#                                    top band) / tiles as a framed panel / one-off sprite or state face
+TEXTURE_COVERAGE = {'dominant', 'common', 'accent', 'rare', 'structure', 'interior'}
+BATCH_RE = re.compile(r'^s?t\d\d[a-z]?_[a-z0-9_]+$')   # texture batches: t01_moon, t12a_ores_sol, st01_… (spoilers)
+TEXTURE_RECOMMENDED = ['texture', 'direction', 'limitations', 'transparent', 'emissive', 'orientation']
 ANIM_CLASSES = {'static', 'continuous', 'powered', 'processing', 'interaction', 'level', 'environment', 'entity'}
 STATE_TYPES = {'rotate', 'translate', 'scale', 'uv', 'emissive', 'visibility'}
 KEYFRAMED = {'rotate', 'translate', 'scale'}       # state types delivered as Blockbench animations
@@ -82,9 +93,14 @@ def validate_entry(e, where=''):
     for k in REQUIRED:
         if k not in e:
             errs.append(tag + f'missing required key "{k}"')
-    for k in RECOMMENDED:
+    is_tex = e.get('kind') == TEXTURE_KIND
+    for k in (TEXTURE_RECOMMENDED if is_tex else RECOMMENDED):
         if k not in e:
             warns.append(tag + f'missing recommended key "{k}"')
+    if is_tex or (e.get('deliver') or {}).get('format') == TEXTURE_FORMAT:
+        e1, w1 = validate_texture_entry(e, tag)
+        errs += e1
+        warns += w1
     if 'id' in e and not ID_RE.match(str(e['id'])):
         errs.append(tag + 'id must be "starhaven:<lowercase_snake_case>"')
     for k, allowed in ENUMS.items():
@@ -183,6 +199,74 @@ def validate_entry(e, where=''):
             warns.append(tag + f'{key} "{sd}" should end with "#{e["id"]}"')
         elif key == 'anim_doc' and sd is not None and not isinstance(sd, str):
             errs.append(tag + 'anim_doc must be a "docs/...md#<id>" string (leave it out for static assets)')
+    return errs, warns
+
+
+def texture_specs(e):
+    """{delivered file name: spec} of a texture_block entry (``texture.files``), or {}."""
+    tex = e.get('texture') if isinstance(e.get('texture'), dict) else {}
+    files = tex.get('files')
+    return files if isinstance(files, dict) else {}
+
+
+def validate_texture_entry(e, tag):
+    """Schema rules of a block-texture asset (kind ``texture_block``, format ``png_texture``): ``world`` and ``batch``,
+    ``texture.files`` = one spec per delivered PNG (size, alpha, frames/frametime, faces, tiling) matching
+    ``deliver.files`` one for one (+ a ``.png.mcmeta`` for every animated file)."""
+    errs, warns = [], []
+    if e.get('kind') != TEXTURE_KIND:
+        errs.append(tag + f'format {TEXTURE_FORMAT} is only for kind {TEXTURE_KIND}')
+    if (e.get('deliver') or {}).get('format') not in (None, TEXTURE_FORMAT):
+        errs.append(tag + f'kind {TEXTURE_KIND} is delivered as {TEXTURE_FORMAT}')
+    if e.get('category') not in TEXTURE_CATEGORIES:
+        errs.append(tag + f'category of a block texture must be one of {list(TEXTURE_CATEGORIES)}')
+    if not NAME_RE.match(str(e.get('world', ''))):
+        errs.append(tag + 'texture assets need "world" (snake_case world/system key of the spec\'s shared block)')
+    if not BATCH_RE.match(str(e.get('batch', ''))):
+        errs.append(tag + 'texture assets need "batch" (t<NN>[a-z]_<name>, spoilers st<NN>_<name>)')
+    elif e.get('spoiler') and not str(e['batch']).startswith('st'):
+        errs.append(tag + 'spoiler texture batches are named st<NN>_…')
+    elif not e.get('spoiler') and str(e['batch']).startswith('st'):
+        errs.append(tag + 'st<NN> batches are spoiler batches')
+    specs = texture_specs(e)
+    if not specs:
+        errs.append(tag + 'texture.files must map every delivered PNG to its spec')
+    name = id_path(str(e.get('id', '')))
+    files = [f for f in ((e.get('deliver') or {}).get('files') or []) if isinstance(f, str)]
+    pngs = [f.split('/')[-1] for f in files if f.endswith('.png')]
+    for f in files:
+        if not f.startswith(name + '/'):
+            errs.append(tag + f'deliver.files "{f}" must sit in the asset folder "{name}/"')
+    for n in pngs:
+        if n not in specs:
+            errs.append(tag + f'{n}: delivered but has no spec in texture.files')
+    for n, s in specs.items():
+        w = f'{tag}texture.files["{n}"]: '
+        if n not in pngs:
+            errs.append(w + 'not in deliver.files')
+        if not isinstance(s, dict):
+            errs.append(w + 'must be an object')
+            continue
+        size = s.get('size')
+        if not (isinstance(size, list) and len(size) == 2 and all(isinstance(x, int) and x > 0 for x in size)):
+            errs.append(w + 'size must be [w, h] (one frame)')
+        elif size[0] % 16 or size[1] % 16 or not (is_pow2(size[0]) and is_pow2(size[1])):
+            errs.append(w + f'size {size}: block textures are 16 x 16 or a larger power of two')
+        if s.get('alpha') not in TEXTURE_ALPHA:
+            errs.append(w + f'alpha {s.get("alpha")!r} must be one of {sorted(TEXTURE_ALPHA)}')
+        if s.get('tiling') not in TEXTURE_TILING:
+            errs.append(w + f'tiling {s.get("tiling")!r} must be one of {sorted(TEXTURE_TILING)}')
+        fr = s.get('frames', 1)
+        if not isinstance(fr, int) or fr < 1:
+            errs.append(w + 'frames must be an integer >= 1')
+        elif fr > 1:
+            ft = s.get('frametime')
+            if not isinstance(ft, int) or ft < 1:
+                errs.append(w + 'an animated texture needs frametime (ticks per frame, >= 1)')
+            if f'{name}/{n}.mcmeta' not in files:
+                errs.append(w + f'animated: deliver.files must list {name}/{n}.mcmeta')
+        if not isinstance(s.get('faces'), list) or not s.get('faces'):
+            warns.append(w + 'faces should say where the texture is shown (e.g. ["up"], ["sides"], ["cross"])')
     return errs, warns
 
 
@@ -323,14 +407,15 @@ SHARED_RE = re.compile(r'<!-- batch:shared:start(?:\s+scope=([\w,\-:]+))?\s*-->(
 
 def shared_blocks(text):
     """[(scope set or None, block text)] of every ``batch:shared`` block in a document. A block marked
-    ``<!-- batch:shared:start scope=a,b -->`` belongs only to assets whose kind, category or id is in the scope."""
+    ``<!-- batch:shared:start scope=a,b -->`` belongs only to assets whose kind, category or id is in the scope
+    (block textures also match ``world_<world>`` and their batch name)."""
     return [(set(m.group(1).split(',')) if m.group(1) else None, m.group(2).strip()) for m in SHARED_RE.finditer(text)]
 
 
 def shared_block(path, entries=None):
     """The parts of a spec document between the ``batch:shared`` markers (conventions every batch drawing on that
     document needs, e.g. the cockpit rules of the spacecraft specs), or ''. With ``entries``, a scoped block is kept
-    only when one entry's kind, category or id is in its scope."""
+    only when one entry's kind, category, id, ``world_<world>`` or batch is in its scope."""
     if not path or not os.path.exists(path):
         return ''
     with open(path, encoding='utf-8') as fh:
@@ -340,6 +425,11 @@ def shared_block(path, entries=None):
         tags = set()
         for e in entries:
             tags.update(x for x in (e.get('kind'), e.get('category'), e.get('id')) if x)
+            for wk in ('world', 'host_world'):       # block textures: the world's palette block (scope=world_<w>);
+                if e.get(wk):                        # an ore also brings its host world's
+                    tags.add('world_' + str(e[wk]))
+            if e.get('batch'):
+                tags.add(str(e['batch']))
     parts = [body for scope, body in shared_blocks(text) if scope is None or tags is None or scope & tags]
     return '\n\n'.join(parts)
 
@@ -678,3 +768,137 @@ def resource_png(ref, extra_dirs=()):
         for cand in glob.glob(os.path.join(d, '**', os.path.basename(p) + '.png'), recursive=True):
             return cand
     return None
+
+
+# ------------------------------------------------------------------------------------------------ block textures
+
+def _rgba(img):
+    px = img.convert('RGBA')
+    return list(px.get_flattened_data() if hasattr(px, 'get_flattened_data') else px.getdata())
+
+
+def _lum(p):
+    return 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
+
+
+def texture_metrics(img):
+    """Numbers for one block texture (its first frame): colours, alpha classes, how noisy and how seamless it is.
+
+    * ``colours`` — distinct opaque colours; ``clear``/``semi`` — fully clear / semi-transparent texels;
+    * ``isolated`` — share of opaque texels whose colour differs from all their opaque neighbours (of four, wrapping): a hand-drawn
+      texture keeps it low (texels sit in runs and clusters); scattered single-texel speckle (noise) drives it up;
+    * ``contrast`` — standard deviation of luminance (0-255): busy terrain is high;
+    * ``seam_x``/``seam_y`` — mean luminance step across the wrap edge (right column to left column, bottom row to top
+      row) divided by the mean step between neighbours inside: about 1 tiles smoothly, above 2 shows a grid when the
+      block is placed in a field; ``None`` for textures with clear texels (cut-out sprites do not tile).
+    """
+    w, full_h = img.size
+    h = w if full_h > w and full_h % w == 0 else full_h          # first frame of an animated strip
+    frame = img.convert('RGBA').crop((0, 0, w, h))
+    data = _rgba(frame)
+
+    def at(x, y):
+        return data[(y % h) * w + (x % w)]
+    opaque = [p for p in data if p[3] > 0]
+    clear = sum(1 for p in data if p[3] == 0)
+    semi = sum(1 for p in data if 0 < p[3] < 255)
+    iso = 0
+    for y in range(h):
+        for x in range(w):
+            p = at(x, y)
+            if p[3] == 0:
+                continue
+            nb = [at(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            nb = [q for q in nb if q[3] > 0]               # a sprite's outline is not speckle: clear texels don't count
+            if nb and all(q[:3] != p[:3] for q in nb):
+                iso += 1
+    lums = [_lum(p) for p in opaque] or [0]
+    mean = sum(lums) / len(lums)
+    contrast = (sum((v - mean) ** 2 for v in lums) / len(lums)) ** 0.5
+    seam_x = seam_y = None
+    if clear == 0 and w > 2 and h > 2:
+        inner = [abs(_lum(at(x, y)) - _lum(at(x + 1, y))) for y in range(h) for x in range(w - 1)] + \
+                [abs(_lum(at(x, y)) - _lum(at(x, y + 1))) for y in range(h - 1) for x in range(w)]
+        base = max(sum(inner) / len(inner), 1.0)
+        seam_x = round(sum(abs(_lum(at(w - 1, y)) - _lum(at(0, y))) for y in range(h)) / h / base, 2)
+        seam_y = round(sum(abs(_lum(at(x, h - 1)) - _lum(at(x, 0))) for x in range(w)) / w / base, 2)
+    return {'size': [w, full_h], 'colours': len(set(opaque)), 'clear': clear, 'semi': semi,
+            'isolated': round(iso / max(len(opaque), 1), 2), 'contrast': round(contrast, 1),
+            'seam_x': seam_x, 'seam_y': seam_y}
+
+
+def luminance_correlation(a, b):
+    """Pearson correlation of two same-size textures' luminance: about 1 = the same pattern in other colours."""
+    if a.size != b.size:
+        return 0.0
+    la = [_lum(p) for p in _rgba(a)]
+    lb = [_lum(p) for p in _rgba(b)]
+    ma, mb = sum(la) / len(la), sum(lb) / len(lb)
+    va = sum((x - ma) ** 2 for x in la) ** 0.5
+    vb = sum((x - mb) ** 2 for x in lb) ** 0.5
+    if va < 1e-6 or vb < 1e-6:
+        return 0.0
+    return sum((x - ma) * (y - mb) for x, y in zip(la, lb)) / (va * vb)
+
+
+def contact_sheet(groups, out_path, title='', scale=6):
+    """A labelled sheet of block textures, nearest-neighbour upscaled (no blur), for a batch brief or a review.
+
+    ``groups`` = [(row label, [(texture label, image path, tile?)])]: each row shows its textures at ``scale`` x on a
+    checkerboard (clear texels show the board) and, for every texture marked ``tile`` (a seamless terrain face), a
+    3 x 3 repeat at half that scale, so a visible grid or a repeated blotch shows at a glance. Animated strips show
+    frame 0 and "(n frames)". Written as RGB PNG (or JPEG by extension)."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.load_default()
+    pad, lab = 10, 22
+    cell = 16 * scale
+    rows = []
+    for label, items in groups:
+        cells = []
+        for tl, path, tile in items:
+            im = Image.open(path).convert('RGBA')
+            w, h = im.size
+            frames = h // w if h > w and h % w == 0 else 1
+            frame = im.crop((0, 0, w, w if frames > 1 else h))
+            k = max(1, cell // max(frame.size))
+            big = frame.resize((frame.size[0] * k, frame.size[1] * k), Image.NEAREST)
+            name = tl + (f' ({frames} fr)' if frames > 1 else '') + ('' if (w, h) == (16, 16) else f' {w}x{h}')
+            cells.append((name, big))
+            if tile and frames == 1:
+                kt = max(1, k // 2)
+                one = frame.resize((frame.size[0] * kt, frame.size[1] * kt), Image.NEAREST)
+                rep = Image.new('RGBA', (one.size[0] * 3, one.size[1] * 3))
+                for i in range(3):
+                    for j in range(3):
+                        rep.paste(one, (i * one.size[0], j * one.size[1]))
+                cells.append(('3x3 tiled', rep))
+        rows.append((label, cells))
+    width = max([pad + sum(c[1].size[0] + pad for c in cells) for _, cells in rows] + [520])
+    heights = [lab + max([c[1].size[1] for c in cells] + [cell]) + lab + 11 + pad for _, cells in rows]
+    head = 30 if title else 0
+    sheet = Image.new('RGBA', (width, head + sum(heights) + pad), (32, 34, 38, 255))
+    d = ImageDraw.Draw(sheet)
+    if title:
+        d.text((pad, 10), title, fill=(255, 255, 255, 255), font=font)
+    y = head
+    for (label, cells), hh in zip(rows, heights):
+        d.text((pad, y + 5), label, fill=(150, 220, 255, 255), font=font)
+        x = pad
+        for name, img in cells:
+            board = Image.new('RGBA', img.size, (70, 70, 74, 255))
+            bd = ImageDraw.Draw(board)
+            step = max(4, scale * 2)
+            for by in range(0, img.size[1], step):
+                for bx in range(0, img.size[0], step):
+                    if (bx // step + by // step) % 2:
+                        bd.rectangle((bx, by, bx + step - 1, by + step - 1), fill=(96, 96, 100, 255))
+            board.alpha_composite(img)
+            sheet.paste(board, (x, y + lab))
+            per = max(10, img.size[0] // 6)                 # ~6 px per character of the default font
+            for li, k in enumerate(range(0, min(len(name), per * 2), per)):
+                d.text((x, y + lab + img.size[1] + 4 + 11 * li), name[k:k + per], fill=(230, 230, 230, 255), font=font)
+            x += img.size[0] + pad
+        y += hh
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    sheet.convert('RGB').save(out_path)
+    return out_path
