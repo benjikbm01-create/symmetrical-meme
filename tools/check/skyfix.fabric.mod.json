@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "starhaven_skyfix",
+  "version": "1.0.0",
+  "name": "Starhaven sky screenshot harness (test only)",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.starhaven.test.SkyFixShots"]
+  },
+  "depends": {
+    "starhaven": "*",
+    "fabric-api": "*"
+  }
+}

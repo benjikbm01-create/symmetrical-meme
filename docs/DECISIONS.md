@@ -614,3 +614,32 @@ Six light colours for three zones (decks and bridge, hangar and bays, crew quart
 light strips (whose models got a tint index). No new blocks, no interior rebuilding, no per-player state; everyone
 aboard sees the same ship. Rejected for 7H: swappable furniture or rooms (the interior is one generated design with
 anchors other systems depend on), paint for the exterior model (art cost, little play value).
+
+## 90. Sky light is looked up per pixel, never carried in vertex colours (Stage 7A sky fixes)
+Player report: the lighting on Earth (seen from the Moon, Complementary Reimagined loaded) broke into big sawtooth
+triangles along the day/night terminator. Cause: `CelestialRenderer` lit every planet and moon per vertex (the light
+in the vertex colour of a coarse camera-facing cap, 18 × 40 quads for a body in the sky), and Complementary's
+`gbuffers_skytextured` declares the vertex colour `flat` (and ignores its alpha), so each triangle took the light of
+one corner; without shaders the same mesh interpolated a smoothstep across 9° quads. Rule from now on: **sky geometry
+carries no light in its vertex colours.** A body is drawn in one flat colour and its light comes from texture lookups
+(`SkyLight`: night-side darkness by n·sun and ambient, the atmosphere's haze by n·sun and fresnel, its back-lit rim),
+because texture coordinates are interpolated per pixel in every pipeline. City lights, which need a second texture,
+are drawn on their own mesh of rings of constant n·sun (their fade steps ring by ring even when flat). The shadow
+pass, whose darkness is texture alpha, uses vanilla's `position_tex` shader with its colour as the shader colour:
+`position_tex_color` discards every pixel under alpha 0.1, which cut the soft start of the shadow off into a visible
+step on the lit side (Mars, Saturn and Jupiter showed it from orbit). Rejected: a
+finer mesh (180 k triangles for the Earth from the Moon to hide flat shading), a custom core shader (Iris would not
+treat it as sky), destination-alpha compositing (packs own the framebuffer format).
+
+## 91. Journey skies follow parallax along a course (Stage 7A sky fixes)
+Player report: flying from the Earth to the Moon, the Earth moves the wrong way. The Stage 6 journey sky blended the
+place left from below the ship towards the starboard quarter *above* the horizon (azimuth 112°→140°, elevation
++18°→+12°), so from the cockpit it swung sideways and rose. Now every journey has a `course` (azimuth −15°, elevation
+−3° from the heading, in `skies/transit.json`): the destination grows out of the course point and only near the end
+slides to where its own sky will show it; the place left turns along the great circle towards the opposite point,
+its angle from that point shrinking as 1/distance (distance from its angular size), so it slides under the ship and
+falls back behind it, below the horizon, while it shrinks; the interstellar origin star falls back to the same point
+and star streaks race out of the course point. The cost: from a Wayfarer's side windows (which sit above eye level)
+the place left is seen only up close to the aft starboard windows; physical readability won over the Stage 6 window
+placement. The course is a little to port and below the nose so the destination stays in every forward window and
+the place left ends on the starboard quarter rather than hidden straight behind the engines.

@@ -33,8 +33,13 @@ import java.util.Map;
  *       bodies stay visible), between the Sun's planets (the Sun stays put while the planets swap), between stars
  *       (the origin star shrinks into the starfield behind, the destination star grows from a point ahead, and stars
  *       stream past the ship).</li>
- *   <li>At the start the place left hangs where its own sky shows it and drifts behind; at the end the destination
- *       settles where its own sky will show it (so the windows of a vessel do not jump when it arrives).</li>
+ *   <li>Directions follow parallax along the ship's course (Stage 7; the {@code course} of the journey block, a little
+ *       to port of and below the nose): the place left starts where its own sky shows it (below the ship) and slides
+ *       under and past the ship towards the point opposite the course, its angle from that point shrinking as
+ *       1 / distance; the destination grows out of the course point ahead and, once close, slides to where its own sky
+ *       will show it (so the windows of a vessel do not jump when it arrives). Before Stage 7 the place left was
+ *       swung to the starboard quarter and lifted above the horizon (elevation +12 to +18): from the cockpit it rose
+ *       and moved sideways instead of falling away behind.</li>
  * </ul>
  * Nothing here allocates per frame: the looks are cached per place (rebuilt on resource reload) and all vectors are
  * reused.
@@ -69,7 +74,8 @@ final class JourneySky {
     private static float t, originSize, destSize, streakStrength;
     private static final Vector3f originDir = new Vector3f(), destDir = new Vector3f(), sunDir = new Vector3f(),
         originStar = new Vector3f(), destStar = new Vector3f(), va = new Vector3f(), vb = new Vector3f(),
-        fwd = new Vector3f(), side = new Vector3f(), radial = new Vector3f(), across = new Vector3f();
+        fwd = new Vector3f(), side = new Vector3f(), radial = new Vector3f(), across = new Vector3f(), apex = new Vector3f(),
+        antiApex = new Vector3f();
     private static final float[] colA = new float[3], colB = new float[3];
 
     // ---- streaks: fixed random parameters
@@ -109,40 +115,38 @@ final class JourneySky {
         else if (from.system().equals(to.system())) kind = Kind.SYSTEM;
         else kind = Kind.PLANET;
 
-        float settle = Math.max(0.01f, j.settle());
+        // the course: the point the ship travels towards (where the destination appears) and the one it leaves behind
+        azEl(h + j.course().azimuth(), j.course().elevation(), apex);
+        antiApex.set(apex).negate();
         if (kind == Kind.SAME_BODY) {
             // one body below: it grows on the way down and shrinks on the way up
             float k = CelestialRenderer.smooth(0, 1, t);
             destSize = (float) (origin.near * Math.pow(destination.near / origin.near, k));
             azEl(h + origin.placeAz, origin.placeEl, va);
             azEl(h + destination.placeAz, destination.placeEl, vb);
-            nlerp(va, vb, k, destDir);
+            slerp(va, vb, k, destDir);
         } else {
             float far = kind == Kind.SYSTEM ? j.farSystem() : kind == Kind.STAR ? j.farStar() : j.farPlanet();
             if (origin != null) {
                 originSize = (float) (origin.near * Math.pow(far / origin.near, Math.pow(t, j.recede())));
-                SkyProfile.Placement o = j.origin();
+                // parallax: its angle from the point behind the ship shrinks as 1 / distance (distance ~ 1 / sin(size/2)),
+                // so it slides under the ship and falls back behind it while it shrinks
                 azEl(h + origin.placeAz, origin.placeEl, va);
-                azEl(h + Mth.lerp(t, o.azimuth(), o.azimuthEnd()), Mth.lerp(t, o.elevation(), o.elevationEnd()), vb);
-                // it leaves where its own sky showed it while it is still large, then hangs behind the ship
-                float big = originSize / origin.near;
-                nlerp(va, vb, 1 - (1 - CelestialRenderer.smooth(0, settle, t)) * big * big, originDir);
+                slerp(va, antiApex, 1 - halfSine(originSize) / halfSine(origin.near), originDir);
             }
             destSize = (float) (destination.near * Math.pow(far / destination.near, Math.pow(1 - t, j.recede())));
-            SkyProfile.Placement d = j.destination();
-            azEl(h + Mth.lerp(t, d.azimuth(), d.azimuthEnd()), Mth.lerp(t, d.elevation(), d.elevationEnd()), va);
+            // it grows out of the course point; close by it slides to where its own sky will show it (squared, so it
+            // stays in a vessel's forward windows until the last part of the approach)
             azEl(h + destination.placeAz, destination.placeEl, vb);
-            // it settles where its own sky will show it only once it is nearly full size (never out of the windows early)
-            float big = destSize / destination.near;
-            nlerp(va, vb, CelestialRenderer.smooth(1 - settle, 1, t) * big * big, destDir);
+            float near = halfSine(destSize) / halfSine(destination.near);
+            slerp(apex, vb, near * near, destDir);
         }
 
         // the light: the Sun stays put within a star system; between stars it passes from the star left to the next
         azEl(h + j.sunAzimuth(), j.sunElevation(), sunDir);
         if (kind == Kind.STAR) {
             SkyProfile.StarPath s = j.star();
-            azEl(h + s.behindAzimuth(), s.behindElevation(), va);
-            nlerp(sunDir, va, CelestialRenderer.smooth(0, 0.5f, t), originStar);
+            slerp(sunDir, antiApex, CelestialRenderer.smooth(0, 0.5f, t), originStar);
             azEl(h + s.azimuth(), s.elevation(), destStar);
             azEl(h + s.lightAzimuth(), s.lightElevation(), vb);
             nlerp(originStar, vb, CelestialRenderer.smooth(0.35f, 0.65f, t), CelestialRenderer.sun);
@@ -212,13 +216,14 @@ final class JourneySky {
     }
 
     /**
-     * Stars streaming past: thin streaks that start near the point ahead and race outwards and behind, faint at the
-     * tail. Their pattern is fixed; only the alpha follows the journey (so the motion never jumps).
+     * Stars streaming past: thin streaks that start near the course point ahead and race outwards and behind, faint
+     * at the tail. Their pattern is fixed; only the alpha follows the journey (so the motion never jumps).
      */
     private static void drawStreaks(SkyProfile.Streaks st, double ticks) {
         CelestialRenderer.additive();
-        azEl(JourneyView.heading, 0, fwd);
+        fwd.set(apex);
         side.set(fwd).cross(0, 1, 0).normalize();
+        float upx = side.y * fwd.z - side.z * fwd.y, upy = side.z * fwd.x - side.x * fwd.z, upz = side.x * fwd.y - side.y * fwd.x;
         float[] c = st.color();
         float hw0 = (float) (DIST * Math.tan(Math.toRadians(st.width() / 2)));
         double seconds = ticks / 20.0;
@@ -231,8 +236,8 @@ final class JourneySky {
             float theta2 = Math.min(178, (4 + 150 * u * u) + st.length() * (0.25f + 1.2f * u) * (0.5f + 0.5f * streakStrength)) * Mth.DEG_TO_RAD;
             float phi = PHI[i], cp = Mth.cos(phi), sp = Mth.sin(phi);
             // radial: away from the axis of motion; across: around it (the streak's width)
-            radial.set(side).mul(sp).add(0, cp, 0);
-            across.set(side).mul(cp).add(0, -sp, 0);
+            radial.set(side).mul(sp).add(upx * cp, upy * cp, upz * cp);
+            across.set(side).mul(cp).sub(upx * sp, upy * sp, upz * sp);
             float a = st.alpha() * streakStrength * BRIGHT[i] * Mth.sin(Mth.PI * u);
             float hw = hw0 * (0.6f + u);
             float c1 = Mth.cos(theta), s1 = Mth.sin(theta), c2 = Mth.cos(theta2), s2 = Mth.sin(theta2);
@@ -313,6 +318,46 @@ final class JourneySky {
         CelestialRenderer.azEl(azDeg, elDeg, out);
     }
 
+    /** sin(size / 2): a body's angular size as 1 / distance (in body radii). */
+    private static float halfSine(float sizeDeg) {
+        return (float) Math.sin(Math.toRadians(Math.min(179, Math.max(1e-3f, sizeDeg)) / 2));
+    }
+
+    /**
+     * Turns {@code a} towards {@code b} by the fraction {@code k} of the angle between them, along the great circle (the
+     * way a direction moves by parallax). Directions nearly opposite turn through the point below the ship.
+     */
+    static void slerp(Vector3f a, Vector3f b, float k, Vector3f out) {
+        k = Mth.clamp(k, 0, 1);
+        float dot = Mth.clamp(a.dot(b), -1, 1);
+        float angle = (float) Math.acos(dot);
+        if (angle < 1e-4f) {
+            out.set(b);
+            return;
+        }
+        // the axis of the turn; for (nearly) opposite directions the plane through straight down
+        float ax = a.y * b.z - a.z * b.y, ay = a.z * b.x - a.x * b.z, az = a.x * b.y - a.y * b.x;
+        float len = (float) Math.sqrt(ax * ax + ay * ay + az * az);
+        if (len < 1e-3f) {
+            ax = a.z;   // a x (0, -1, 0)
+            ay = 0;
+            az = -a.x;
+            len = (float) Math.sqrt(ax * ax + az * az);
+            if (len < 1e-3f) {
+                ax = 1;
+                az = 0;
+                len = 1;
+            }
+        }
+        ax /= len; ay /= len; az /= len;
+        float th = angle * k, c = Mth.cos(th), s = Mth.sin(th);
+        // Rodrigues: a cos + (axis x a) sin + axis (axis . a)(1 - cos)
+        float cx = ay * a.z - az * a.y, cy = az * a.x - ax * a.z, cz = ax * a.y - ay * a.x;
+        float d = ax * a.x + ay * a.y + az * a.z;
+        out.set(a.x * c + cx * s + ax * d * (1 - c), a.y * c + cy * s + ay * d * (1 - c), a.z * c + cz * s + az * d * (1 - c));
+        out.normalize();
+    }
+
     /** Normalised linear blend of two directions (never NaN: falls back to the end direction). */
     private static void nlerp(Vector3f a, Vector3f b, float k, Vector3f out) {
         float x = Mth.lerp(k, a.x, b.x), y = Mth.lerp(k, a.y, b.y), z = Mth.lerp(k, a.z, b.z);
@@ -346,7 +391,15 @@ final class JourneySky {
 
     /** For tests and screenshots: the kind of the current journey and the two bodies' angular sizes. */
     static String describe() {
-        return kind + " t=" + String.format("%.2f", t) + " from=" + (origin == null ? "?" : origin.bodyName + " " + String.format("%.1f", originSize))
-            + " to=" + destination.bodyName + " " + String.format("%.1f", destSize);
+        return kind + " t=" + String.format("%.2f", t) + " from=" + (origin == null ? "?" : origin.bodyName + " " + String.format("%.1f", originSize)
+            + (kind == Kind.SAME_BODY ? "" : " at " + relative(originDir)))
+            + " to=" + destination.bodyName + " " + String.format("%.1f", destSize) + " at " + relative(destDir);
+    }
+
+    /** A direction as "az A el E" relative to the ship's heading (azimuth 0 = dead ahead, 90 = starboard). */
+    private static String relative(Vector3f d) {
+        float az = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(d.x, -d.z)) - JourneyView.heading);
+        float el = (float) Math.toDegrees(Math.asin(Mth.clamp(d.y, -1, 1)));
+        return String.format("az %.0f el %.0f", az, el);
     }
 }

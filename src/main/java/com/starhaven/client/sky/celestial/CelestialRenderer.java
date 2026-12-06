@@ -65,7 +65,7 @@ public final class CelestialRenderer {
     static final Matrix4f view = new Matrix4f();
     private static final Matrix4f skyView = new Matrix4f();
     private static float[] capU = new float[0], capV = new float[0], capX = new float[0], capY = new float[0], capZ = new float[0],
-        capLight = new float[0], capFres = new float[0];
+        capSun = new float[0], capFres = new float[0];
 
     private CelestialRenderer() {}
 
@@ -128,6 +128,7 @@ public final class CelestialRenderer {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
 
+        domeG = null;
         if (p.gradient() != null) drawDome(p, daylight, storm);
 
         float night = 1 - daylight * (1 - p.stars().dayVisibility());
@@ -236,6 +237,13 @@ public final class CelestialRenderer {
         float[] storm1 = p.stormColor() == null ? null : scale(p.stormColor(), 0.25f + 0.75f * daylight);
         float[] storm0 = p.stormColor() == null ? null : scale(p.stormColor(), 0.18f + 0.6f * daylight);
         float sunAz = (float) Math.atan2(sun.x, -sun.z);
+        domeG = g;
+        domeZen = zen;
+        domeHor = hor;
+        domeSet = set;
+        domeStormLevel = storm;
+        domeStorm0 = storm0;
+        domeStorm1 = storm1;
         for (int r = 0; r < RINGS.length - 1; r++) {
             for (int s = 0; s < seg; s++) {
                 float a0 = s * Mth.TWO_PI / seg, a1 = (s + 1) * Mth.TWO_PI / seg;
@@ -252,6 +260,32 @@ public final class CelestialRenderer {
                                    float sunAz, float storm, float[] storm0, float[] storm1) {
         float el = elDeg * Mth.DEG_TO_RAD;
         float x = Mth.sin(az) * Mth.cos(el), y = Mth.sin(el), z = -Mth.cos(az) * Mth.cos(el);
+        domeColour(g, x, y, z, elDeg, zen, hor, set, storm, storm0, storm1, domeOut);
+        b.addVertex(view, x * DIST, y * DIST, z * DIST).setColor(domeOut[0], domeOut[1], domeOut[2], 1f);
+    }
+
+    // this frame's dome, kept so the unlit side of a body can take the colour of the sky behind it
+    private static SkyProfile.Gradient domeG;
+    private static float[] domeZen, domeHor, domeStorm0, domeStorm1;
+    private static float domeSet, domeStormLevel;
+    private static final float[] domeOut = new float[3], fadeOut = new float[3];
+
+    /** The dome's colour in a direction (unit, sky space) this frame, scaled by {@code k}; black without a dome. */
+    private static float[] skyColourAt(Vector3f d, float k) {
+        if (domeG == null) {
+            fadeOut[0] = fadeOut[1] = fadeOut[2] = 0;
+            return fadeOut;
+        }
+        float elDeg = (float) Math.toDegrees(Math.asin(Mth.clamp(d.y, -1, 1)));
+        domeColour(domeG, d.x, d.y, d.z, elDeg, domeZen, domeHor, domeSet, domeStormLevel, domeStorm0, domeStorm1, fadeOut);
+        fadeOut[0] *= k;
+        fadeOut[1] *= k;
+        fadeOut[2] *= k;
+        return fadeOut;
+    }
+
+    private static void domeColour(SkyProfile.Gradient g, float x, float y, float z, float elDeg, float[] zen, float[] hor, float set,
+                                   float storm, float[] storm0, float[] storm1, float[] out) {
         // height above the horizon, compressed so the haze band is wide and the zenith colour fills the top
         float t = Mth.clamp(elDeg / Math.max(5, g.hazeHeight() * 2), 0, 1);
         t = (float) Math.sqrt(t);
@@ -275,7 +309,9 @@ public final class CelestialRenderer {
             gg = Mth.lerp(storm, gg, sc[1]);
             bb = Mth.lerp(storm, bb, sc[2]);
         }
-        b.addVertex(view, x * DIST, y * DIST, z * DIST).setColor(r, gg, bb, 1f);
+        out[0] = r;
+        out[1] = gg;
+        out[2] = bb;
     }
 
     private static float sunsetFactor(float sunY) {
@@ -458,28 +494,36 @@ public final class CelestialRenderer {
         // rings behind the planet
         if (b.rings() != null) drawRings(b, center, radius, alpha, true);
 
+        // Stage 7: every pass draws its colour flat (one vertex colour for the whole body) and takes the light from a
+        // texture lookup by n·sun, so the day/night terminator is computed per pixel. Vertex-coloured light broke
+        // into sawtooth triangles along the terminator: Complementary (and other packs) read the vertex colour of
+        // sky geometry as a `flat` varying, so each triangle took the light of one corner.
         // ground (only the camera-facing half exists, so no culling is needed)
-        buildCap(center, radius, rings, sectors, b.ambient());
+        buildCap(center, radius, rings, sectors);
         RenderSystem.defaultBlendFunc();
-        drawCapTextured(b.texture(), rings, sectors, b.tint(), alpha, false, 0);
-        // city lights on the night side
-        if (b.night() != null) {
-            additive();
-            drawCapTextured(b.night(), rings, sectors, b.tint(), alpha, true, 0);
-        }
+        drawCapTextured(b.texture(), rings, sectors, b.tint(), alpha);
         // clouds, turning a little faster than the ground
         if (b.clouds() != null && q.clouds) {
             tip(tipDeg);
             bodyRot.rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin * b.cloudSpinFactor() + 0.7f);
-            buildCap(center, Math.min(radius * 1.008f, DIST * 0.985f), rings, sectors, 0.02f);
+            buildCap(center, Math.min(radius * 1.008f, DIST * 0.985f), rings, sectors);
             RenderSystem.defaultBlendFunc();
-            drawCapTextured(b.clouds(), rings, sectors, new float[]{1, 1, 1}, alpha, false, 0);
+            drawCapTextured(b.clouds(), rings, sectors, WHITE_TINT, alpha);
+        }
+        // the night side: one shadow over ground and clouds (the outermost cap just built), its darkness looked up
+        // per pixel; under a daylit atmosphere the unlit side takes the colour of the sky behind it instead of black
+        drawShade(rings, sectors, b.ambient(), alpha);
+        // city lights on the night side, on a mesh of rings around the anti-sun point (so their fade follows the
+        // terminator even where vertex colours are flat)
+        if (b.night() != null) {
+            tip(tipDeg);
+            bodyRot.rotateZ((float) Math.toRadians(b.axialTilt())).rotateY(spin);
+            drawNightLights(b.night(), center, radius, b.ambient(), b.tint(), alpha);
         }
         // atmosphere: a glowing shell, brightest at the limb; with the sun behind, a red ring
         if (b.atmosphere() != null) {
             // (kept outside the camera: a shell around the camera would turn into flat sheets across the view)
-            buildCap(center, Math.min(radius * 1.035f, DIST * 0.99f), rings, sectors, 0f);
-            additive();
+            buildCap(center, Math.min(radius * 1.035f, DIST * 0.99f), rings, sectors);
             float forward = (float) Math.pow(Math.max(0, dir.dot(sun)), 6);
             drawAtmosphere(b.atmosphere(), rings, sectors, alpha * b.atmosphereStrength(), forward);
         }
@@ -508,13 +552,13 @@ public final class CelestialRenderer {
 
     /**
      * Builds the camera-facing cap of a sphere: rings of vertices around the line from the body to the camera, denser
-     * towards the silhouette. Stores positions, texture coordinates (from the body's own frame), light and fresnel.
+     * towards the silhouette. Stores positions, texture coordinates (from the body's own frame), n·sun and fresnel.
      */
-    private static void buildCap(Vector3f center, float radius, int rings, int sectors, float ambient) {
+    private static void buildCap(Vector3f center, float radius, int rings, int sectors) {
         int count = (rings + 1) * (sectors + 1);
         if (capU.length < count) {
             capU = new float[count]; capV = new float[count]; capX = new float[count]; capY = new float[count];
-            capZ = new float[count]; capLight = new float[count]; capFres = new float[count];
+            capZ = new float[count]; capSun = new float[count]; capFres = new float[count];
         }
         float d = center.length();
         // axis A: from the body's centre towards the camera
@@ -538,8 +582,7 @@ public final class CelestialRenderer {
                 inv.transform(nb);
                 capU[k] = 0.5f + (float) Math.atan2(nb.z, nb.x) / Mth.TWO_PI;
                 capV[k] = 0.5f - (float) Math.asin(Mth.clamp(nb.y, -1, 1)) / Mth.PI;
-                float l = smooth(-0.14f, 0.24f, n.dot(sun));
-                capLight[k] = ambient + (1 - ambient) * l;
+                capSun[k] = n.dot(sun);
                 // fresnel: 0 facing the camera, 1 at the limb
                 float len = (float) Math.sqrt(capX[k] * capX[k] + capY[k] * capY[k] + capZ[k] * capZ[k]);
                 float facing = -(n.x * capX[k] + n.y * capY[k] + n.z * capZ[k]) / len;
@@ -548,7 +591,10 @@ public final class CelestialRenderer {
         }
     }
 
-    private static void drawCapTextured(ResourceLocation texture, int rings, int sectors, float[] tint, float alpha, boolean night, int unused) {
+    private static final float[] WHITE_TINT = {1, 1, 1}, BLACK = {0, 0, 0};
+
+    /** A texture on the cap last built, in one flat colour (the light comes from {@link #drawShade}). */
+    private static void drawCapTextured(ResourceLocation texture, int rings, int sectors, float[] tint, float alpha) {
         prepare(texture);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, texture);
@@ -565,46 +611,203 @@ public final class CelestialRenderer {
                     if (u10 < 0.5f) u10 += 1;
                     if (u11 < 0.5f) u11 += 1;
                 }
-                capVertex(b, k00, u00, tint, alpha, night);
-                capVertex(b, k10, u10, tint, alpha, night);
-                capVertex(b, k11, u11, tint, alpha, night);
-                capVertex(b, k01, u01, tint, alpha, night);
+                capVertex(b, k00, u00, capV[k00], tint, alpha);
+                capVertex(b, k10, u10, capV[k10], tint, alpha);
+                capVertex(b, k11, u11, capV[k11], tint, alpha);
+                capVertex(b, k01, u01, capV[k01], tint, alpha);
             }
         }
         draw(b);
     }
 
-    /** 0 in space or at night; up to 1 by day under an atmosphere, where unlit parts of a body turn transparent. */
+    /** 0 in space or at night; up to 1 by day under an atmosphere, where unlit parts of a body take the sky's colour. */
     static float skyFade;
 
-    private static void capVertex(BufferBuilder b, int k, float u, float[] tint, float alpha, boolean night) {
-        float l = night ? Mth.clamp(1 - capLight[k] * 1.6f, 0, 1) : capLight[k];
-        float a = night ? alpha : alpha * (1 - skyFade * (1 - Mth.clamp(capLight[k] * 2.5f, 0, 1)));
-        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(u, capV[k]).setColor(tint[0] * l, tint[1] * l, tint[2] * l, a);
+    private static void capVertex(BufferBuilder b, int k, float u, float v, float[] c, float alpha) {
+        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(u, v).setColor(c[0], c[1], c[2], alpha);
     }
 
-    private static void drawAtmosphere(float[] c, int rings, int sectors, float strength, float forward) {
-        BufferBuilder b = beginFlat();
+    /** Texture u of the light tables for an n·sun (-1 … 1). */
+    private static float sunU(float nDotSun) {
+        return 0.5f + 0.5f * Mth.clamp(nDotSun, -1, 1);
+    }
+
+    /**
+     * The night side over the cap last built: {@link SkyLight#SHADE}, darkness by n·sun (u) and the body's ambient
+     * light (v), laid over the day side in black (or, by day under an atmosphere, in the sky's colour). The darkness is
+     * the texture's alpha, which every pipeline reads per pixel (Complementary ignores the vertex alpha of sky geometry
+     * and flattens its vertex colours). Drawn with vanilla's {@code position_tex} shader and the colour as the shader
+     * colour: {@code position_tex_color} discards every pixel under alpha 0.1, which cut the soft edge of the shadow off
+     * into a visible step on the lit side; {@code position_tex} only drops alpha 0.
+     */
+    private static void drawShade(int rings, int sectors, float ambient, float alpha) {
+        RenderSystem.defaultBlendFunc();
+        SkyLight.bind(SkyLight.SHADE, false);
+        float v = SkyLight.ambientV(ambient);
+        float[] c = skyFade > 0.001f ? skyColourAt(dir, skyFade) : BLACK;
+        RenderSystem.setShaderColor(c[0], c[1], c[2], alpha);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
         for (int i = 0; i < rings; i++) {
             for (int j = 0; j < sectors; j++) {
                 int k00 = i * (sectors + 1) + j, k01 = k00 + 1, k10 = k00 + sectors + 1, k11 = k10 + 1;
-                atmoVertex(b, k00, c, strength, forward);
-                atmoVertex(b, k10, c, strength, forward);
-                atmoVertex(b, k11, c, strength, forward);
-                atmoVertex(b, k01, c, strength, forward);
+                shadeVertex(b, k00, v);
+                shadeVertex(b, k10, v);
+                shadeVertex(b, k11, v);
+                shadeVertex(b, k01, v);
+            }
+        }
+        draw(b);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+    }
+
+    private static void shadeVertex(BufferBuilder b, int k, float v) {
+        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(sunU(capSun[k]), v);
+    }
+
+    // ---- night lights: rings of constant n·sun around the anti-sun point, clipped to the visible cap
+    private static final int NL_SECTORS = 72, NL_CORE = 12, NL_BAND = 20;
+    private static final Vector3f nlP = new Vector3f(), nlQ = new Vector3f(), nlR = new Vector3f();
+    private static float[] nlX = new float[0], nlY = new float[0], nlZ = new float[0], nlU = new float[0], nlV = new float[0],
+        nlM = new float[0];
+    private static boolean[] nlHidden = new boolean[0];
+
+    /** How bright the city lights are at an n·sun: they fade out as the light comes (1.6 × the lit fraction). */
+    static float nightMask(float ambient, float nDotSun) {
+        float light = ambient + (1 - ambient) * smooth(-0.14f, 0.24f, nDotSun);
+        return Mth.clamp(1 - light * 1.6f, 0, 1);
+    }
+
+    private static void drawNightLights(ResourceLocation texture, Vector3f center, float radius, float ambient, float[] tint, float alpha) {
+        if (nightMask(ambient, -1) <= 0.002f) return;   // lit all round (high ambient): no lights to show
+        // where the lights end: the n·sun at which the mask reaches 0 (bisection; the rule only falls)
+        float lo = -1, hi = 1;
+        for (int it = 0; it < 24; it++) {
+            float mid = (lo + hi) / 2;
+            if (nightMask(ambient, mid) > 0) lo = mid;
+            else hi = mid;
+        }
+        float edge = hi, bandStart = Math.min(-0.14f, edge - 0.02f);   // the mask is constant below bandStart
+        float aCore = (float) Math.acos(-bandStart), aMax = (float) Math.acos(Mth.clamp(-edge, -1, 1));
+        int rings = NL_CORE + NL_BAND, sectors = NL_SECTORS, count = (rings + 1) * (sectors + 1);
+        if (nlX.length < count) {
+            nlX = new float[count]; nlY = new float[count]; nlZ = new float[count]; nlU = new float[count]; nlV = new float[count];
+            nlM = new float[count]; nlHidden = new boolean[count];
+        }
+        float d = center.length();
+        axisA.set(center).mul(-1 / d);                                   // from the body's centre towards the camera
+        float cosL = Mth.clamp(radius / d, 0, 1), sinL = (float) Math.sqrt(1 - cosL * cosL);   // visible: n·A >= cosL
+        nlP.set(sun).mul(-1);
+        nlQ.set(Math.abs(nlP.y) < 0.9f ? 0 : 1, Math.abs(nlP.y) < 0.9f ? 1 : 0, 0).cross(nlP).normalize();
+        nlR.set(nlP).cross(nlQ).normalize();
+        bodyRot.invert(inv);
+        for (int i = 0; i <= rings; i++) {
+            float a = i <= NL_CORE ? aCore * i / NL_CORE : aCore + (aMax - aCore) * (i - NL_CORE) / NL_BAND;
+            float ca = Mth.cos(a), sa = Mth.sin(a);
+            float mask = nightMask(ambient, -ca);
+            for (int j = 0; j <= sectors; j++) {
+                float phi = Mth.TWO_PI * j / sectors, cp = Mth.cos(phi), sp = Mth.sin(phi);
+                n.set(nlP.x * ca + (nlQ.x * cp + nlR.x * sp) * sa, nlP.y * ca + (nlQ.y * cp + nlR.y * sp) * sa,
+                    nlP.z * ca + (nlQ.z * cp + nlR.z * sp) * sa);
+                int k = i * (sectors + 1) + j;
+                float vis = n.dot(axisA);
+                nlHidden[k] = vis < cosL;
+                if (nlHidden[k]) {
+                    // behind the limb: pulled onto the silhouette (only used where it closes a visible quad)
+                    tmp.set(n).sub(axisA.x * vis, axisA.y * vis, axisA.z * vis);
+                    if (tmp.lengthSquared() < 1e-8f) tmp.set(axisA.y, -axisA.x, 0);
+                    if (tmp.lengthSquared() < 1e-8f) tmp.set(1, 0, 0);
+                    tmp.normalize();
+                    n.set(axisA).mul(cosL).add(tmp.x * sinL, tmp.y * sinL, tmp.z * sinL);
+                }
+                nlX[k] = center.x + n.x * radius;
+                nlY[k] = center.y + n.y * radius;
+                nlZ[k] = center.z + n.z * radius;
+                nb.set(n);
+                inv.transform(nb);
+                nlU[k] = 0.5f + (float) Math.atan2(nb.z, nb.x) / Mth.TWO_PI;
+                nlV[k] = 0.5f - (float) Math.asin(Mth.clamp(nb.y, -1, 1)) / Mth.PI;
+                nlM[k] = mask;
+            }
+        }
+        prepare(texture);
+        additive();
+        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+        RenderSystem.setShaderTexture(0, texture);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        int drawn = 0;
+        for (int i = 0; i < rings; i++) {
+            for (int j = 0; j < sectors; j++) {
+                int k00 = i * (sectors + 1) + j, k01 = k00 + 1, k10 = k00 + sectors + 1, k11 = k10 + 1;
+                if (nlHidden[k00] && nlHidden[k01] && nlHidden[k10] && nlHidden[k11]) continue;
+                float u00 = nlU[k00], u01 = nlU[k01], u10 = nlU[k10], u11 = nlU[k11];
+                float ulo = Math.min(Math.min(u00, u01), Math.min(u10, u11)), uhi = Math.max(Math.max(u00, u01), Math.max(u10, u11));
+                if (uhi - ulo > 0.5f) {
+                    if (u00 < 0.5f) u00 += 1;
+                    if (u01 < 0.5f) u01 += 1;
+                    if (u10 < 0.5f) u10 += 1;
+                    if (u11 < 0.5f) u11 += 1;
+                }
+                // one brightness per quad (the mean of its two rings): flat or smooth, the fade steps ring by ring
+                float m = (nlM[k00] + nlM[k10]) * 0.5f;
+                nlVertex(b, k00, u00, tint, m, alpha);
+                nlVertex(b, k10, u10, tint, m, alpha);
+                nlVertex(b, k11, u11, tint, m, alpha);
+                nlVertex(b, k01, u01, tint, m, alpha);
+                drawn++;
+            }
+        }
+        if (drawn > 0) draw(b);
+        else b.build();
+    }
+
+    private static void nlVertex(BufferBuilder b, int k, float u, float[] tint, float m, float alpha) {
+        b.addVertex(view, nlX[k], nlY[k], nlZ[k]).setUv(u, nlV[k]).setColor(tint[0] * m, tint[1] * m, tint[2] * m, alpha);
+    }
+
+    private static final float[] atmoCol = new float[3];
+
+    /**
+     * Atmosphere shell over the cap last built: a haze by n·sun and fresnel ({@link SkyLight#HAZE}) in the
+     * atmosphere's colour and, with the sun behind the planet, a sunset-coloured ring by fresnel ({@link SkyLight#RIM}).
+     * Strengths above 1 are drawn as several additive passes (a vertex colour cannot exceed 1).
+     */
+    private static void drawAtmosphere(float[] c, int rings, int sectors, float strength, float forward) {
+        int passes = Math.max(1, (int) Math.ceil(strength - 1e-3f));
+        float s = strength / passes;
+        atmoCol[0] = Math.min(1, c[0] * s);
+        atmoCol[1] = Math.min(1, c[1] * s);
+        atmoCol[2] = Math.min(1, c[2] * s);
+        for (int p = 0; p < passes; p++) atmospherePass(SkyLight.HAZE, rings, sectors, atmoCol, false);
+        float ring = strength * forward;
+        if (ring > 0.002f) {
+            int rp = Math.max(1, (int) Math.ceil(ring - 1e-3f));
+            float rs = ring / rp;
+            atmoCol[0] = Math.min(1, rs);
+            atmoCol[1] = Math.min(1, 0.45f * rs);
+            atmoCol[2] = Math.min(1, 0.25f * rs);
+            for (int p = 0; p < rp; p++) atmospherePass(SkyLight.RIM, rings, sectors, atmoCol, true);
+        }
+    }
+
+    private static void atmospherePass(ResourceLocation table, int rings, int sectors, float[] col, boolean rim) {
+        additive();
+        SkyLight.bind(table, true);
+        BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+        for (int i = 0; i < rings; i++) {
+            for (int j = 0; j < sectors; j++) {
+                int k00 = i * (sectors + 1) + j, k01 = k00 + 1, k10 = k00 + sectors + 1, k11 = k10 + 1;
+                atmoVertex(b, k00, col, rim);
+                atmoVertex(b, k10, col, rim);
+                atmoVertex(b, k11, col, rim);
+                atmoVertex(b, k01, col, rim);
             }
         }
         draw(b);
     }
 
-    private static void atmoVertex(BufferBuilder b, int k, float[] c, float strength, float forward) {
-        float f = capFres[k];
-        float rim = f * f * f;
-        // lit side: a blue (or dusty) haze thickening towards the limb; back-lit: a sunset-coloured ring
-        float a = strength * (rim * (0.15f + 0.85f * capLight[k]) * 0.95f + 0.07f * capLight[k]);
-        float ring = strength * forward * (float) Math.pow(f, 5) * 1.6f;
-        float r = c[0] * a + 1.0f * ring, g = c[1] * a + 0.45f * ring, bl = c[2] * a + 0.25f * ring;
-        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(0.5f, 0.5f).setColor(Math.min(1, r), Math.min(1, g), Math.min(1, bl), 1f);
+    private static void atmoVertex(BufferBuilder b, int k, float[] c, boolean rim) {
+        float u = rim ? capFres[k] : sunU(capSun[k]), v = rim ? 0.5f : capFres[k];
+        b.addVertex(view, capX[k], capY[k], capZ[k]).setUv(u, v).setColor(c[0], c[1], c[2], 1f);
     }
 
     /** Rings: an annulus in the planet's equatorial plane, split into the half behind it and the half in front. */

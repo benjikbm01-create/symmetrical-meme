@@ -114,27 +114,26 @@ public record SkyProfile(
      * @param recede           easing exponent: sizes change in log space with progress^recede, so the place left
      *                         shrinks quickly at first and the destination swells mostly near the end (as real recession)
      * @param pointSize        below this size a body is drawn as a point of light in its colour
-     * @param settle           fraction of the journey over which the place left moves from where it hung in its own sky
-     *                         to behind the ship (and the destination from ahead to where it hangs in its sky)
-     * @param origin           where the place left is, relative to the ship's heading (azimuth 0 = dead ahead)
-     * @param destination      where the destination is
+     * @param course           Stage 7: the direction the ship travels, relative to its heading (azimuth 0 = dead ahead,
+     *                         90 = starboard): the destination grows out of this point and the place left falls back
+     *                         towards the opposite one, as parallax would move them
      * @param sunAzimuth       where the Sun is during a journey within one star system (it stays put while planets swap)
      * @param star             interstellar: where the destination star appears, and the origin star's final position
      * @param streaks          stars streaming past the ship, by kind of journey
      * @param bodies           explicit looks for places whose body appears in no other sky (by body name)
      */
     public record Journey(float surfaceSize, float orbitSize, float surfaceElevation, float farSystem, float farPlanet, float farStar,
-                          float recede, float pointSize, float settle, Placement origin, Placement destination,
+                          float recede, float pointSize, Course course,
                           float sunAzimuth, float sunElevation, StarPath star, Streaks streaks, java.util.Map<String, Body> bodies) {}
 
-    /** A position that drifts over the journey: azimuth relative to the heading and elevation, at the start and end. */
-    public record Placement(float azimuth, float azimuthEnd, float elevation, float elevationEnd) {}
+    /** Where the ship is going, relative to its heading: azimuth (0 = dead ahead, 90 = starboard) and elevation. */
+    public record Course(float azimuth, float elevation) {}
 
-    /** Interstellar suns: the destination star's place, the origin star's place once it is behind, the size of a point
+    /** Interstellar suns: the destination star's place (the origin star falls back behind the ship), the size of a point
      *  and the smallest glow a distant sun keeps. {@code lightAzimuth}/{@code lightElevation}: where the light on the
      *  arriving planet comes from (a little wide of the visible star, so the planet ahead shows a lit face rather than
      *  a thin crescent: beauty over realism). */
-    public record StarPath(float azimuth, float elevation, float behindAzimuth, float behindElevation, float point, float glowFloor,
+    public record StarPath(float azimuth, float elevation, float point, float glowFloor,
                            float lightAzimuth, float lightElevation) {}
 
     /** Streaks of passing stars: strength 0..1 for journeys within a planet's system, between planets, between stars. */
@@ -206,20 +205,17 @@ public record SkyProfile(
         }
         return new Journey(f(j, "surface_size", 135), f(j, "orbit_size", 100), f(j, "surface_elevation", -62),
             f(far, "system", 7), f(far, "planet", 1.1f), f(far, "star", 0.02f), f(j, "recede", 0.55f), f(j, "point_size", 1.0f),
-            f(j, "settle", 0.12f),
-            placement(j, "origin", 112, 140, 18, 12), placement(j, "destination", 14, 4, 8, 2),
+            course(j),
             f(sun, "azimuth", 250), f(sun, "elevation", 22),
-            new StarPath(f(st, "azimuth", -32), f(st, "elevation", 16), f(st, "behind_azimuth", 180), f(st, "behind_elevation", 6),
-                f(st, "point", 0.35f), f(st, "glow_floor", 2.5f), f(st, "light_azimuth", -95), f(st, "light_elevation", 18)),
+            new StarPath(f(st, "azimuth", -32), f(st, "elevation", 16), f(st, "point", 0.35f), f(st, "glow_floor", 2.5f), f(st, "light_azimuth", -95), f(st, "light_elevation", 18)),
             new Streaks(Math.min(1024, i(sk, "count", 260)), f(sk, "length", 10), f(sk, "speed", 0.35f), f(sk, "width", 0.12f),
                 f(sk, "alpha", 0.9f), col(sk, "color", "#cfe4ff"), f(sk, "system", 0), f(sk, "planet", 0.18f), f(sk, "star", 1)),
             java.util.Map.copyOf(bodies));
     }
 
-    private static Placement placement(JsonObject j, String key, float az, float azEnd, float el, float elEnd) {
-        JsonObject o = j.has(key) ? j.getAsJsonObject(key) : new JsonObject();
-        float a = f(o, "azimuth", az), e = f(o, "elevation", el);
-        return new Placement(a, f(o, "azimuth_end", o.has("azimuth") ? a : azEnd), e, f(o, "elevation_end", o.has("elevation") ? e : elEnd));
+    private static Course course(JsonObject j) {
+        JsonObject o = j.has("course") ? j.getAsJsonObject("course") : new JsonObject();
+        return new Course(f(o, "azimuth", -15), f(o, "elevation", -3));
     }
 
     private static Clouds clouds(JsonObject c) {
