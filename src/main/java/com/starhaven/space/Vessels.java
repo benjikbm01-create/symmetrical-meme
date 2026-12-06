@@ -128,9 +128,9 @@ public final class Vessels {
         ServerLevel level = player.server.getLevel(v.dimension);
         if (level == null) return;
         boolean odyssey = com.starhaven.odyssey.Odysseys.is(v);
-        double out = odyssey ? com.starhaven.odyssey.Odysseys.HULL_WIDTH / 2.0 + 2 : ShipClass.WAYFARER.width / 2.0 + 1.5;
-        Vec3 side = new Vec3(out, 0, 0).yRot(-v.yaw * Mth.DEG_TO_RAD);
-        Vec3 at = v.ground.add(side).add(0, odyssey ? 6 : 0, 0);   // the Odyssey's airlock opens to space, mid-hull
+        // the Odyssey's airlock opens to space beside its forward docking port, outside the drawn hull
+        Vec3 at = odyssey ? com.starhaven.odyssey.Odysseys.airlockPoint(v)
+            : v.ground.add(new Vec3(ShipClass.WAYFARER.width / 2.0 + 1.5, 0, 0).yRot(-v.yaw * Mth.DEG_TO_RAD));
         level.getChunk(BlockPos.containing(at));
         player.level().playSound(null, player.blockPosition(), ModSounds.HATCH, SoundSource.BLOCKS, 1, 1);
         player.teleportTo(level, at.x, at.y, at.z, v.yaw + 90, 0);

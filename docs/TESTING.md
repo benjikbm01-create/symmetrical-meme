@@ -2513,3 +2513,14 @@ obsidiancheck, nyxcheck); the ten chosen are in `docs/screenshots/showcase/` wit
 Observed for real along the way: the Odyssey's bridge departures Elysian orbit → Earth orbit → lunar orbit → Saturn
 orbit → Elysian orbit (crossings fast-forwarded by the harness); a departure while the captain stood outside the hull
 and one to Saturn without the Deep-Space Drive were correctly refused. Not tried: shader alternates (Sodium/Iris).
+
+### 2026-12-06 — Odyssey boarding from a spacewalk (player report: "entering doesnt work")
+- Cause: the shell's click box was 24×14 around its centre while the hull is drawn ~135 long and 74 wide; from beside
+  the hull you were far outside the box and the 3-block reach, and entity look-ups only search sections near the
+  crosshair (the shell lives in its centre's section). The airlock also let you out inside the drawn hull.
+- Fix: the shell's box is the drawn hull at its heading (`Odysseys.drawnHullBox`), `LevelEntityLookupMixin` adds loaded
+  shells to box look-ups (as vanilla does for dragon parts), and the airlock/tether point is two blocks off the forward
+  docking port, facing it (`Odysseys.airlockPoint`).
+- GameTest `odysseyHullIsClickableFromTheAirlock` (headings 0/90/180/270/37): exit outside the hull, hull within reach,
+  a crosshair-style look-up from the exit finds the shell. `runGametest`: **277/277 passed**.
+- Not yet tried: boarding with a real client in a live world (next client screenshot run); 7K/GUI/sky branches not yet merged.

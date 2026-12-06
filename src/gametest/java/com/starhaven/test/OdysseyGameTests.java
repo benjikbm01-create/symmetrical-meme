@@ -199,6 +199,50 @@ public class OdysseyGameTests implements FabricGameTest {
         return passable(level, pos) && passable(level, pos.above()) && !passable(level, pos.below());
     }
 
+    /**
+     * Boarding from a spacewalk: the shell's box is the drawn hull, the airlock lets you out just beside it, and a
+     * crosshair-style look-up from there (far from the shell's centre, in other entity sections) finds the shell.
+     */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void odysseyHullIsClickableFromTheAirlock(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        Vec3 centre = h.absoluteVec(new Vec3(0.5, 2, 0.5)).add(0, 200, 0);
+        for (float yaw : new float[] {0, 90, 180, 270, 37}) {
+            com.starhaven.odyssey.OdysseyEntity shell = com.starhaven.odyssey.OdysseyEntities.ODYSSEY.create(level);
+            check(shell != null, "an Odyssey shell can be made");
+            shell.moveTo(centre.x, centre.y, centre.z, yaw, 0);
+            shell.setBoundingBox(com.starhaven.odyssey.Odysseys.drawnHullBox(shell.position(), yaw));
+            level.addFreshEntity(shell);
+            try {
+                AABB box = shell.getBoundingBox();
+                check(box.getXsize() >= 74 && box.getZsize() >= 74, "the box covers the drawn hull at yaw " + yaw + ": " + box);
+                VesselRecord v = new VesselRecord(-902, "Test Odyssey", ShipClass.WAYFARER, 902);
+                v.ground = centre;
+                v.yaw = yaw;
+                Vec3 out = com.starhaven.odyssey.Odysseys.airlockPoint(v);
+                Vec3 eye = out.add(0, 1.62, 0);
+                // outside the drawn hull itself (its beam, in the ship's own frame; the box is larger at diagonal headings)
+                Vec3 local = out.subtract(centre).yRot(yaw * net.minecraft.util.Mth.DEG_TO_RAD);
+                check(Math.abs(local.x) - 0.3 > com.starhaven.odyssey.Odysseys.DRAWN_BEAM,
+                    "the airlock lets you out beside the hull, not inside it, at yaw " + yaw + ": " + local);
+                if (yaw % 90 == 0) check(!box.contains(eye), "at a square heading the exit is outside the box too: " + out + " vs " + box);
+                check(out.distanceTo(centre) > 32, "the exit is far from the shell's centre (other entity sections)");
+                // look back at the hull: the facing Vessels.exit gives, 3 blocks of reach, the box a crosshair pick uses
+                Vec3 look = Vec3.directionFromRotation(0, yaw + 90);
+                Vec3 end = eye.add(look.scale(3));
+                // a crosshair starting inside the box hits it at once, otherwise it must reach the box within 3 blocks
+                check(box.contains(eye) || box.clip(eye, end).isPresent(), "facing the port, the hull is within reach at yaw " + yaw);
+                List<net.minecraft.world.entity.Entity> hits = level.getEntities((net.minecraft.world.entity.Entity) null,
+                    new AABB(eye, end).inflate(1), e -> e.isPickable());
+                check(hits.contains(shell), "a look-up from the airlock finds the hull at yaw " + yaw + " (found " + hits + ")");
+            } finally {
+                shell.discard();
+            }
+            check(!com.starhaven.odyssey.OdysseyEntity.LOADED.contains(shell), "a removed shell leaves the look-up list");
+        }
+        h.succeed();
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400)
     public void odysseyTickedBuildRunsOnceAndKeepsChanges(GameTestHelper h) {
         ServerLevel level = interiors(h);

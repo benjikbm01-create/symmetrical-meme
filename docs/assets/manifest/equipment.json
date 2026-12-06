@@ -26,9 +26,10 @@
    "deliver": {
     "format": "armor_layers",
     "files": [
-     "incoming/spacesuit/spacesuit_layer_1.png",
-     "incoming/spacesuit/spacesuit_layer_2.png"
-    ]
+     "spacesuit/spacesuit_layer_1.png",
+     "spacesuit/spacesuit_layer_2.png"
+    ],
+    "folder": "spacesuit/"
    },
    "size": {
     "blocks": [
@@ -100,8 +101,9 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/spacesuit_helmet/spacesuit_helmet.png"
-    ]
+     "spacesuit_helmet/spacesuit_helmet.png"
+    ],
+    "folder": "spacesuit_helmet/"
    },
    "size": {
     "blocks": [
@@ -168,9 +170,10 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/spacesuit_chestplate/spacesuit_chestplate.png",
-     "incoming/spacesuit_chestplate/spacesuit_chestplate_modules.png"
-    ]
+     "spacesuit_chestplate/spacesuit_chestplate.png",
+     "spacesuit_chestplate/spacesuit_chestplate_modules.png"
+    ],
+    "folder": "spacesuit_chestplate/"
    },
    "size": {
     "blocks": [
@@ -208,14 +211,15 @@
       "name": "modules",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:modules` = installed module count 0..3",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -224,7 +228,8 @@
     "no emissive item icons"
    ],
    "direction": "Suit torso icon with the chest control panel and a hint of the back pack.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_chestplate"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:spacesuit_chestplate",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:spacesuit_chestplate"
   },
   {
    "id": "starhaven:spacesuit_leggings",
@@ -251,8 +256,9 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/spacesuit_leggings/spacesuit_leggings.png"
-    ]
+     "spacesuit_leggings/spacesuit_leggings.png"
+    ],
+    "folder": "spacesuit_leggings/"
    },
    "size": {
     "blocks": [
@@ -319,8 +325,9 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/spacesuit_boots/spacesuit_boots.png"
-    ]
+     "spacesuit_boots/spacesuit_boots.png"
+    ],
+    "folder": "spacesuit_boots/"
    },
    "size": {
     "blocks": [
@@ -387,8 +394,9 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/pda/pda.png"
-    ]
+     "pda/pda.png"
+    ],
+    "folder": "pda/"
    },
    "size": {
     "blocks": [
@@ -455,9 +463,10 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/scanner/scanner.png",
-     "incoming/scanner/scanner_scanning.png"
-    ]
+     "scanner/scanner.png",
+     "scanner/scanner_scanning.png"
+    ],
+    "folder": "scanner/"
    },
    "size": {
     "blocks": [
@@ -495,14 +504,15 @@
       "name": "scanning",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:scanning` = 1 while in use",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -511,7 +521,8 @@
     "no emissive item icons"
    ],
    "direction": "A pistol-grip handheld scanner with an emitter head and a small screen; teal/white with an orange trigger.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:scanner"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:scanner",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:scanner"
   },
   {
    "id": "starhaven:habitat_builder",
@@ -538,8 +549,9 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/habitat_builder/habitat_builder.png"
-    ]
+     "habitat_builder/habitat_builder.png"
+    ],
+    "folder": "habitat_builder/"
    },
    "size": {
     "blocks": [
@@ -606,16 +618,17 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/gravimeter/gravimeter.png",
-     "incoming/gravimeter/gravimeter_needle_0.png",
-     "incoming/gravimeter/gravimeter_needle_1.png",
-     "incoming/gravimeter/gravimeter_needle_2.png",
-     "incoming/gravimeter/gravimeter_needle_3.png",
-     "incoming/gravimeter/gravimeter_needle_4.png",
-     "incoming/gravimeter/gravimeter_needle_5.png",
-     "incoming/gravimeter/gravimeter_needle_6.png",
-     "incoming/gravimeter/gravimeter_needle_7.png"
-    ]
+     "gravimeter/gravimeter.png",
+     "gravimeter/gravimeter_needle_0.png",
+     "gravimeter/gravimeter_needle_1.png",
+     "gravimeter/gravimeter_needle_2.png",
+     "gravimeter/gravimeter_needle_3.png",
+     "gravimeter/gravimeter_needle_4.png",
+     "gravimeter/gravimeter_needle_5.png",
+     "gravimeter/gravimeter_needle_6.png",
+     "gravimeter/gravimeter_needle_7.png"
+    ],
+    "folder": "gravimeter/"
    },
    "size": {
     "blocks": [
@@ -650,17 +663,19 @@
     ],
     "states": [
      {
-      "name": "needle_0..7",
+      "name": "needle",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: 8 needle angles like the vanilla compass, pointing at the last measured well",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "label": "needle_0..7",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -669,7 +684,8 @@
     "no emissive item icons"
    ],
    "direction": "A round instrument with a needle and a violet graviton bead.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gravimeter"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gravimeter",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:gravimeter"
   },
   {
    "id": "starhaven:resource_detector",
@@ -696,9 +712,10 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/resource_detector/resource_detector.png",
-     "incoming/resource_detector/resource_detector_pulse.png"
-    ]
+     "resource_detector/resource_detector.png",
+     "resource_detector/resource_detector_pulse.png"
+    ],
+    "folder": "resource_detector/"
    },
    "size": {
     "blocks": [
@@ -736,14 +753,15 @@
       "name": "pulse",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:pulse` = 1 for 2 s after a pulse",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -752,7 +770,8 @@
     "no emissive item icons"
    ],
    "direction": "Handheld detector with a small dish and a status light; distinct from the advanced model by colour (teal).",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:resource_detector"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:resource_detector",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:resource_detector"
   },
   {
    "id": "starhaven:advanced_resource_detector",
@@ -779,9 +798,10 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/advanced_resource_detector/advanced_resource_detector.png",
-     "incoming/advanced_resource_detector/advanced_resource_detector_pulse.png"
-    ]
+     "advanced_resource_detector/advanced_resource_detector.png",
+     "advanced_resource_detector/advanced_resource_detector_pulse.png"
+    ],
+    "folder": "advanced_resource_detector/"
    },
    "size": {
     "blocks": [
@@ -819,14 +839,15 @@
       "name": "pulse",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: as the Resource Detector",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -835,7 +856,8 @@
     "no emissive item icons"
    ],
    "direction": "The detector with a bigger dish and gold/orange trim (clearly the upgrade).",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:advanced_resource_detector"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:advanced_resource_detector",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:advanced_resource_detector"
   },
   {
    "id": "starhaven:gossamer_glider",
@@ -862,10 +884,13 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/gossamer_glider/gossamer_glider.png",
-     "incoming/gossamer_glider/gossamer_glider_open.png",
-     "incoming/gossamer_glider/gossamer_glider_canopy_3d.bbmodel (optional)",
-     "incoming/gossamer_glider/gossamer_glider_canopy_3d.png (optional)"
+     "gossamer_glider/gossamer_glider.png",
+     "gossamer_glider/gossamer_glider_open.png"
+    ],
+    "folder": "gossamer_glider/",
+    "optional": [
+     "gossamer_glider/gossamer_glider_canopy_3d.bbmodel",
+     "gossamer_glider/gossamer_glider_canopy_3d.png"
     ]
    },
    "size": {
@@ -904,27 +929,29 @@
       "name": "open",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:open` = 1 while gliding",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      },
      {
       "name": "canopy_3d",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "optional: a worn/held canopy model drawn over the player while gliding",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -933,7 +960,8 @@
     "no emissive item icons"
    ],
    "direction": "Folded: a bundle of white gossamer silk on a light frame. Open: a translucent white canopy with fine threads.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gossamer_glider"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:gossamer_glider",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:gossamer_glider"
   },
   {
    "id": "starhaven:oxygen_tank",
@@ -960,12 +988,13 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/oxygen_tank/oxygen_tank.png",
-     "incoming/oxygen_tank/oxygen_tank_fill_0.png",
-     "incoming/oxygen_tank/oxygen_tank_fill_1.png",
-     "incoming/oxygen_tank/oxygen_tank_fill_2.png",
-     "incoming/oxygen_tank/oxygen_tank_fill_3.png"
-    ]
+     "oxygen_tank/oxygen_tank.png",
+     "oxygen_tank/oxygen_tank_fill_0.png",
+     "oxygen_tank/oxygen_tank_fill_1.png",
+     "oxygen_tank/oxygen_tank_fill_2.png",
+     "oxygen_tank/oxygen_tank_fill_3.png"
+    ],
+    "folder": "oxygen_tank/"
    },
    "size": {
     "blocks": [
@@ -1000,17 +1029,19 @@
     ],
     "states": [
      {
-      "name": "fill_0..3",
+      "name": "fill",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:fill` = o2/capacity, overrides at 0, 0.01, 0.34, 0.67",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "label": "fill_0..3",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1019,7 +1050,8 @@
     "no emissive item icons"
    ],
    "direction": "A white cylinder with a teal band, valve and a gauge window that shows the fill.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:oxygen_tank"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:oxygen_tank",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:oxygen_tank"
   },
   {
    "id": "starhaven:high_capacity_oxygen_tank",
@@ -1046,12 +1078,13 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank.png",
-     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_0.png",
-     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_1.png",
-     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_2.png",
-     "incoming/high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_3.png"
-    ]
+     "high_capacity_oxygen_tank/high_capacity_oxygen_tank.png",
+     "high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_0.png",
+     "high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_1.png",
+     "high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_2.png",
+     "high_capacity_oxygen_tank/high_capacity_oxygen_tank_fill_3.png"
+    ],
+    "folder": "high_capacity_oxygen_tank/"
    },
    "size": {
     "blocks": [
@@ -1086,17 +1119,19 @@
     ],
     "states": [
      {
-      "name": "fill_0..3",
+      "name": "fill",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: as the Oxygen Tank",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "label": "fill_0..3",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1105,7 +1140,8 @@
     "no emissive item icons"
    ],
    "direction": "Twin cylinders strapped together, orange band (the bigger version at a glance).",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:high_capacity_oxygen_tank"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:high_capacity_oxygen_tank",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:high_capacity_oxygen_tank"
   },
   {
    "id": "starhaven:oxygen_candle",
@@ -1131,7 +1167,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "oxygen_candle/"
    },
    "size": {
     "blocks": [
@@ -1198,9 +1235,10 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/emergency_shelter_pack/emergency_shelter_pack.png",
-     "incoming/emergency_shelter_pack/emergency_shelter_pack_charged.png"
-    ]
+     "emergency_shelter_pack/emergency_shelter_pack.png",
+     "emergency_shelter_pack/emergency_shelter_pack_charged.png"
+    ],
+    "folder": "emergency_shelter_pack/"
    },
    "size": {
     "blocks": [
@@ -1238,14 +1276,15 @@
       "name": "charged",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:fill` > 0",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1254,7 +1293,8 @@
     "no emissive item icons"
    ],
    "direction": "A compact orange/white pack with straps and a status light.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:emergency_shelter_pack"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:emergency_shelter_pack",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:emergency_shelter_pack"
   },
   {
    "id": "starhaven:water_canister",
@@ -1281,11 +1321,12 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/water_canister/water_canister.png",
-     "incoming/water_canister/water_canister_fill_0.png",
-     "incoming/water_canister/water_canister_fill_1.png",
-     "incoming/water_canister/water_canister_fill_2.png"
-    ]
+     "water_canister/water_canister.png",
+     "water_canister/water_canister_fill_0.png",
+     "water_canister/water_canister_fill_1.png",
+     "water_canister/water_canister_fill_2.png"
+    ],
+    "folder": "water_canister/"
    },
    "size": {
     "blocks": [
@@ -1320,17 +1361,19 @@
     ],
     "states": [
      {
-      "name": "fill_0..2",
+      "name": "fill",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "proposal: `starhaven:fill` = water/capacity at 0, 0.01, 0.5",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "label": "fill_0..2",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1339,7 +1382,8 @@
     "no emissive item icons"
    ],
    "direction": "A jerrycan-like canister with a blue window.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:water_canister"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:water_canister",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:water_canister"
   },
   {
    "id": "starhaven:suit_oxygen_reserve",
@@ -1365,7 +1409,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_oxygen_reserve/"
    },
    "size": {
     "blocks": [
@@ -1431,7 +1476,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_life_support/"
    },
    "size": {
     "blocks": [
@@ -1497,7 +1543,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_thermal_lining/"
    },
    "size": {
     "blocks": [
@@ -1563,7 +1610,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_radiation_shielding/"
    },
    "size": {
     "blocks": [
@@ -1629,7 +1677,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_pressure_layer/"
    },
    "size": {
     "blocks": [
@@ -1695,7 +1744,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "suit_radiant_shield/"
    },
    "size": {
     "blocks": [
@@ -1762,9 +1812,12 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/suit_maneuvering_unit/suit_maneuvering_unit.png",
-     "incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.bbmodel (optional)",
-     "incoming/suit_maneuvering_unit/suit_maneuvering_unit_worn.png (optional)"
+     "suit_maneuvering_unit/suit_maneuvering_unit.png"
+    ],
+    "folder": "suit_maneuvering_unit/",
+    "optional": [
+     "suit_maneuvering_unit/suit_maneuvering_unit_worn.bbmodel",
+     "suit_maneuvering_unit/suit_maneuvering_unit_worn.png"
     ]
    },
    "size": {
@@ -1803,14 +1856,15 @@
       "name": "worn",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "optional: small thruster packs on the suit back while installed",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1819,7 +1873,8 @@
     "no emissive item icons"
    ],
    "direction": "Icon fine to keep; the optional worn attachment is the improvement.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_maneuvering_unit"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_maneuvering_unit",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:suit_maneuvering_unit"
   },
   {
    "id": "starhaven:suit_helmet_lamp",
@@ -1846,9 +1901,12 @@
    "deliver": {
     "format": "item_flat",
     "files": [
-     "incoming/suit_helmet_lamp/suit_helmet_lamp.png",
-     "incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.bbmodel (optional)",
-     "incoming/suit_helmet_lamp/suit_helmet_lamp_worn_lamp.png (optional)"
+     "suit_helmet_lamp/suit_helmet_lamp.png"
+    ],
+    "folder": "suit_helmet_lamp/",
+    "optional": [
+     "suit_helmet_lamp/suit_helmet_lamp_worn_lamp.bbmodel",
+     "suit_helmet_lamp/suit_helmet_lamp_worn_lamp.png"
     ]
    },
    "size": {
@@ -1887,14 +1945,15 @@
       "name": "worn_lamp",
       "groups": [],
       "pivot": null,
-      "axis": null,
       "type": "uv",
       "duration_ticks": null,
       "speed": null,
       "loop": false,
       "on": "optional: a lamp on the worn helmet, lit (emissive) when the module is installed",
       "off": null,
-      "source": "new item predicate (Claude)"
+      "source": "new item predicate (Claude)",
+      "synced": "yes",
+      "sync_gap": "needs an item model predicate (code); the value is a synced data component"
      }
     ]
    },
@@ -1903,105 +1962,8 @@
     "no emissive item icons"
    ],
    "direction": "Icon fine; the visible worn lamp is the improvement.",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_helmet_lamp"
-  },
-  {
-   "id": "starhaven:jetpack",
-   "name": "Jetpack",
-   "kind": "item",
-   "category": "oxygen_life_support",
-   "priority": "medium",
-   "status": "needs_improvement",
-   "spoiler": false,
-   "purpose": "Suit module: hold jump in the air for upward thrust while propellant lasts (600 ticks full; +200 per Fuel Canister); flame particles below the player.",
-   "current": {
-    "models": [
-     "assets/starhaven/models/item/jetpack.json"
-    ],
-    "textures": [
-     "assets/starhaven/textures/item/jetpack.png"
-    ],
-    "renderer": "item_generated",
-    "generator": "tools/art/generate_textures_stage3.py",
-    "java": [
-     "src/main/java/com/starhaven/explore/Jetpack.java"
-    ]
-   },
-   "deliver": {
-    "format": "item_flat",
-    "files": [
-     "incoming/jetpack/jetpack.png",
-     "incoming/jetpack/jetpack_worn.bbmodel (optional)",
-     "incoming/jetpack/jetpack_worn.png (optional)",
-     "incoming/jetpack/jetpack_worn_glow.png (optional)"
-    ]
-   },
-   "size": {
-    "blocks": [
-     1,
-     1,
-     0
-    ],
-    "pixels": [
-     16,
-     16,
-     0
-    ],
-    "footprint_note": "inventory icon"
-   },
-   "orientation": "none",
-   "collision": "none",
-   "selection": "none",
-   "components": [],
-   "io": [],
-   "transparent": [],
-   "emissive": [],
-   "texture": {
-    "px_per_block": 16,
-    "max_sheet": [
-     16,
-     16
-    ]
-   },
-   "animation": {
-    "classes": [
-     "interaction"
-    ],
-    "states": [
-     {
-      "name": "worn",
-      "groups": [],
-      "pivot": null,
-      "axis": null,
-      "type": "uv",
-      "duration_ticks": null,
-      "speed": null,
-      "loop": false,
-      "on": "optional: a back-mounted jetpack model while the module is installed",
-      "off": null,
-      "source": "new item predicate (Claude)"
-     },
-     {
-      "name": "thrust",
-      "groups": [],
-      "pivot": null,
-      "axis": null,
-      "type": "uv",
-      "duration_ticks": null,
-      "speed": null,
-      "loop": false,
-      "on": "optional: nozzle glow while thrusting (client knows when jump is held)",
-      "off": null,
-      "source": "new item predicate (Claude)"
-     }
-    ]
-   },
-   "limitations": [
-    "vanilla item model overrides only switch whole icons",
-    "no emissive item icons"
-   ],
-   "direction": "Icon: a compact twin-nozzle pack, white with orange nozzles. Worn: matches the suit (white/teal/orange).",
-   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:jetpack"
+   "spec_doc": "docs/assets/EQUIPMENT_SPECIFICATIONS.md#starhaven:suit_helmet_lamp",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:suit_helmet_lamp"
   },
   {
    "id": "starhaven:repair_kit",
@@ -2027,7 +1989,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "repair_kit/"
    },
    "size": {
     "blocks": [
@@ -2093,7 +2056,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "portable_power_cell/"
    },
    "size": {
     "blocks": [
@@ -2159,7 +2123,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "fuel_canister/"
    },
    "size": {
     "blocks": [
@@ -2225,7 +2190,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "sample_canister/"
    },
    "size": {
     "blocks": [
@@ -2291,7 +2257,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "vitalis_salve/"
    },
    "size": {
     "blocks": [
@@ -2357,7 +2324,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "reef_tonic/"
    },
    "size": {
     "blocks": [
@@ -2423,7 +2391,8 @@
    },
    "deliver": {
     "format": "item_flat",
-    "files": []
+    "files": [],
+    "folder": "gene_therapy_kit/"
    },
    "size": {
     "blocks": [

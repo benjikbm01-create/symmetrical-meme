@@ -1,0 +1,257 @@
+{
+ "batch": "s03",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:hollowmaw",
+   "name": "The Hollowmaw",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "BURROW: roar and 16 ticks of digging (SINK; still hittable), then under the floor for 30 ticks (UNDER, out of reach); it marks the nearest player's spot 24 ticks before bursting out there (MARK; dust, cracking floor, green ring of radius 2.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#hollowmaw()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/hollowmaw.png",
+     "assets/starhaven/textures/entity/ancient/hollowmaw_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/Hollowmaw.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "hollowmaw/hollowmaw.bbmodel",
+     "hollowmaw/hollowmaw.png",
+     "hollowmaw/hollowmaw_glow.png"
+    ],
+    "folder": "hollowmaw/"
+   },
+   "size": {
+    "blocks": [
+     2.71,
+     1.54,
+     7.19
+    ],
+    "pixels": [
+     43.4,
+     24.6,
+     115.0
+    ],
+    "footprint_note": "hitbox 2.4 x 2.1 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 2.4 x 2.1",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "hollowmaw_glow.png layer: 0.55 + 0.1*sin(age*0.1) (+ up to 0.25 over the first 20 ticks of a move); EXPOSED 0.85 + 0.15*sin(age*0.6)."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "idle",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = IDLE",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "travelling side-to-side wave down seg_1..seg_4 and tail (0.08 rad), jaws idle-gape 0.08 + 0.05*sin(age*0.2)",
+      "synced": "yes"
+     },
+     {
+      "name": "crawl",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*2, capped 1)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "wave amplitude grows to 0.26 rad, legs scuttle (NEW: legs are static today)",
+      "synced": "yes"
+     },
+     {
+      "name": "spit",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIT: 18-tick wind-up, then 6 ticks back",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head rears -0.55, body -0.15, jaws gape +0.6, throat glows (glow layer)",
+      "synced": "yes"
+     },
+     {
+      "name": "lunge_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = LUNGE, 0..12 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head pulls back 3 px and up -0.35, jaws wide +0.8",
+      "synced": "yes"
+     },
+     {
+      "name": "lunge_dash",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = LUNGE, ticks 12..20",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head thrust forward 3 px, jaws nearly closed",
+      "synced": "yes"
+     },
+     {
+      "name": "burrow",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = BURROW, 0..16 ticks (SINK) while the renderer sinks it 2.6 blocks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "body pitches nose-down +0.5, head +0.3: diving into the floor",
+      "synced": "yes"
+     },
+     {
+      "name": "erupt",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "end of BURROW: bursts out at the mark (NEW: no model clip today)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rises out of the floor jaws first",
+      "synced": "yes"
+     },
+     {
+      "name": "dazed",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = DAZED, 34 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head drooped +0.35 and lolling (roll sin(age*0.25)*0.15), jaws slack +0.35; rises out of the floor over the first 6 ticks",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "brighter seams, cracked plates",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "collapse, seams go dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:hollowmaw"
+  }
+ ]
+}

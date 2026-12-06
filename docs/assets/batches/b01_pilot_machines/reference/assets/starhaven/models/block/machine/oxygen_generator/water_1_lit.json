@@ -1,0 +1,73 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "water_bubbles": "starhaven:block/machine/electrolysis_bubbles",
+  "particle": "starhaven:block/machine/electrolysis_bubbles"
+ },
+ "elements": [
+  {
+   "from": [
+    2.5,
+    3.0,
+    1.5
+   ],
+   "to": [
+    7.5,
+    6.0,
+    6.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0,
+      0,
+      5.0,
+      5.0
+     ],
+     "texture": "#water_bubbles",
+     "tintindex": 8
+    },
+    "north": {
+     "uv": [
+      0,
+      13.0,
+      5.0,
+      16
+     ],
+     "texture": "#water_bubbles",
+     "tintindex": 8
+    },
+    "south": {
+     "uv": [
+      0,
+      13.0,
+      5.0,
+      16
+     ],
+     "texture": "#water_bubbles",
+     "tintindex": 8
+    },
+    "west": {
+     "uv": [
+      0,
+      13.0,
+      5.0,
+      16
+     ],
+     "texture": "#water_bubbles",
+     "tintindex": 8
+    },
+    "east": {
+     "uv": [
+      0,
+      13.0,
+      5.0,
+      16
+     ],
+     "texture": "#water_bubbles",
+     "tintindex": 8
+    }
+   }
+  }
+ ]
+}

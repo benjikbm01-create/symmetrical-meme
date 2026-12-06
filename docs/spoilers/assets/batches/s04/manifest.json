@@ -1,0 +1,240 @@
+{
+ "batch": "s04",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:gyre_warden",
+   "name": "The Gyre Warden",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Hovers about 5 blocks over the floor (bob +-0.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#gyreWarden()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/gyre_warden.png",
+     "assets/starhaven/textures/entity/ancient/gyre_warden_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/GyreWarden.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "gyre_warden/gyre_warden.bbmodel",
+     "gyre_warden/gyre_warden.png",
+     "gyre_warden/gyre_warden_glow.png"
+    ],
+    "folder": "gyre_warden/"
+   },
+   "size": {
+    "blocks": [
+     2.55,
+     2.12,
+     2.55
+    ],
+    "pixels": [
+     40.8,
+     34.0,
+     40.8
+    ],
+    "footprint_note": "hitbox 3.0 x 3.0 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 3.0 x 3.0",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "gyre_warden_glow.png layer: 0.55 + 0.1*sin(age*0.1) (+ up to 0.25 over the first 20 ticks of a move); EXPOSED 0.85 + 0.15*sin(age*0.6)."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     128,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "drift",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = DRIFT (idle)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings turning, core pulsing",
+      "synced": "yes"
+     },
+     {
+      "name": "volley",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = VOLLEY, wind-up 24 ticks then a shard every 4 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "ring speed ramps x1 -> x4; NEW: points of light gathering (glow)",
+      "synced": "yes"
+     },
+     {
+      "name": "open",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = OPEN, 30 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plates slide 3.5 px outward along their axes, rings slow to x0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "pulse",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = PULSE, 36 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings spin BACKWARDS, ramping x1 -> x6; plates draw 0.6 px inward",
+      "synced": "yes"
+     },
+     {
+      "name": "cool",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = COOL, 50 ticks on the floor; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plates open 3.5 px, rings slow to x0.25, steam",
+      "synced": "yes"
+     },
+     {
+      "name": "sweep",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SWEEP, 20-tick spin-up then the ring",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings spin x2 -> x6",
+      "synced": "yes"
+     },
+     {
+      "name": "descend_rise",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = DESCEND / RISE, 20 ticks each (entity motion)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "optional: rings tilt while sinking/rising",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "brighter core, a cracked plate",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings stop and drop, core fades",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:gyre_warden"
+  }
+ ]
+}

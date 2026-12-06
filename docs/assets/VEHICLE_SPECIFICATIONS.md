@@ -2,11 +2,12 @@
 
 Workstream ASSETS-CRAFT, written 2026-12-06 from the code at commit `91fda1a` (Stage 7 interim). Public file, no
 Stage 7 spoilers. Spacecraft are in `docs/assets/SPACECRAFT_SPECIFICATIONS.md`; animation tables for everything here
-are in `docs/assets/parts/ANIMATIONS_CRAFT.md`.
+are in `docs/assets/ANIMATION_SPECIFICATIONS.md`.
 
-**How to hand this to the asset author:** every batch contains **§1 Conventions** plus the `###` section of each asset
-and its rows in `ANIMATIONS_CRAFT.md`. General delivery rules: `docs/assets/TECHNICAL_STANDARDS.md` (format
-`bbmodel_entity`); where this file is stricter, this file wins.
+**How to hand this to the asset author:** `tools/assets/make_batch.py` puts **§1 Conventions** (the
+`batch:shared` block) into every vehicle batch, plus the `###` section of each asset and its section of
+`docs/assets/ANIMATION_SPECIFICATIONS.md`. General delivery rules: `docs/assets/TECHNICAL_STANDARDS.md` (format `bbmodel_entity`, §6, §11);
+where this file is stricter, this file wins.
 
 Skipped here (one line, as asked): the kit, crate and upgrade **items** (`starhaven:pathfinder_rover_kit`,
 `starhaven:strider_exosuit_kit`, `starhaven:selkie_submersible_kit`, `starhaven:packed_rover`,
@@ -14,6 +15,7 @@ Skipped here (one line, as asked): the kit, crate and upgrade **items** (`starha
 
 ---
 
+<!-- batch:shared:start scope=vehicle,vehicles,starhaven:jetpack -->
 ## 1. Conventions (include in every batch)
 
 ### 1.1 Units and the delivery frame
@@ -74,13 +76,19 @@ Same family as the ships: white enamel panels (`3c454e a3aeb7 c9d1d7 e1e6ea f6f9
 (Selkie). Rugged and friendly, readable at a distance; deliberate pixel art, no noise or copied assets.
 
 ### 1.7 Delivery per vehicle
-`incoming/<id>/<id>.bbmodel` (bones named as below, reference animations included), `<id>.png`,
-`<id>_lights.png`, previews `preview_{front,side,top,three_quarter,night,cockpit_eye}.png`. Texture file names
-follow the existing ones: `rover`, `exosuit`, and **`submarine`** for the Selkie (`submarine.png`, `submarine_lights.png`).
+One folder per vehicle inside the batch folder (TECHNICAL_STANDARDS §11): `<id>/<id>.bbmodel` (bones named as
+below, reference animations included), the albedo texture and its `_lights` layer, and previews
+`<id>/<id>_preview_{front,side,top,three_quarter,night,cockpit_eye}.png`. Texture file names follow the existing
+ones: `rover`, `exosuit`, and **`submarine`** for the Selkie (`selkie_submersible/submarine.png`,
+`selkie_submersible/submarine_lights.png`). The manifest entry's `deliver.files` lists the exact names. The
+jetpack has its own list (see its section).
+<!-- batch:shared:end -->
 
 ---
 
 ## 2. Assets
+
+<a id="starhaven:rover"></a>
 
 ### starhaven:rover
 
@@ -258,6 +266,8 @@ Direction: a sturdy, friendly expedition buggy: big chunky tyres with clear trea
 windshield, an open rear deck full of sample gear. Keep the cab glass and sightlines exactly; improve the chassis,
 wheels and deck detail.
 
+<a id="starhaven:exosuit"></a>
+
 ### starhaven:exosuit
 
 **Strider Exosuit** — a two-legged walking mech with a glazed cockpit; walks, jumps, mines with a drill arm.
@@ -412,6 +422,8 @@ Parts (pivots in the delivery frame; child pivots relative to the parent):
 | `lights` | (0, 0, 0) | — | shoulder lamps (±10.5..±13.5, 28..31, −13..−12); beam origins (±12, 29.4, −13.6) |
 | new: `jets_l`, `jets_r` | on the backpack sides, e.g. (∓9, 20, 8) | — | Jump Jets upgrade nozzles (visibility + flame) |
 | new: `pods_l`, `pods_r` | backpack sides | — | Storage Pods upgrade (visibility) |
+| new: `hand_r` | at the starboard elbow, like `drill_bit` | — | a plain gripper hand shown on `forearm_r` while no Drill Arm upgrade is fitted (the drill bit is hidden then) |
+| new: `thermal_plating` | (0, 0, 0) | — | extra heat-shield plates over the torso and legs, shown only with the Thermal Plating upgrade (visibility) |
 
 Entry and exit: right-click to climb in; sneak to get out. Dismount order: port 1.7 blocks, starboard 1.7, ahead 1.9,
 behind 1.6, port/starboard 2.7.
@@ -419,6 +431,8 @@ behind 1.6, port/starboard 2.7.
 Direction: a friendly, purposeful walker (not a war machine): a white glazed pod on two backward-kneed legs, tool
 arms with a claw (port) and a drill (starboard), a backpack with tanks. Legs and arms must keep clear of the view
 cones in every walking pose.
+
+<a id="starhaven:selkie_submersible"></a>
 
 ### starhaven:selkie_submersible
 
@@ -575,6 +589,8 @@ Entry and exit: right-click to board (on land or afloat); sneak to leave. Dismou
 Direction: a small, round, friendly deep-sea pod: huge glass bubble, white hull, orange accents for visibility
 under water, two ducted thrusters, a sample arm. The bubble's clear view is the whole point: keep it as is.
 
+<a id="starhaven:jetpack"></a>
+
 ### starhaven:jetpack
 
 **Jetpack (worn)** — the suit module that lifts the player while jump is held. Today it has only a 16 × 16 item
@@ -591,8 +607,17 @@ status **needs_new** (worn model).
 | Player body in the delivery frame | body cube X −4..+4, Y 12..24 above the feet, Z −2..+2 (front at −Z); the chestplate armour layer is inflated by 1 px (to Z +3) |
 | Size budget | 10 wide × 13 tall × 5 deep px: X −5..+5, **Z +3..+8** (behind the armour layer, never touching it), Y 10..23; two nozzles at the bottom, exits at Y ≈ 10, X ±3, pointing down |
 | Bones | `jetpack` (pivot (0, 24, 0), the body pivot) → `nozzle_l`, `nozzle_r` (pivot at each nozzle exit), `flame_l`, `flame_r` (emissive, pivot at the nozzle exit, length along −Y, scaled by thrust) |
-| Textures | `textures/entity/jetpack.png` (64 × 32, box UV), `jetpack_emissive.png` (flame, nozzle glow and a small fuel gauge on the side) |
+| Textures | `jetpack/jetpack_worn.png` (64 × 32, box UV; installed as `textures/entity/jetpack.png`), `jetpack/jetpack_worn_thrust.png` (emissive layer on the same UV: flame, nozzle glow and a small fuel gauge on the side) |
 | Must not | cover the helmet or backpack-less armour silhouette from the front; exceed the shoulder line (X ±5); clip into elytra (not wearable together: the chest slot holds one item) |
 
 Direction: compact twin-nozzle pack in the white/teal suit style with orange fuel tank caps and a 3-segment fuel
 gauge; flames short, warm white core to orange (`fff1c8 → f9b35f → f08a24`).
+
+#### Item icon
+
+The inventory icon stays a flat 16 × 16 item (`item_flat` rules of TECHNICAL_STANDARDS §7), delivered with the worn
+model as `jetpack/jetpack.png`. Today: `assets/starhaven/models/item/jetpack.json` (parent
+`minecraft:item/generated`) with `assets/starhaven/textures/item/jetpack.png` from
+`tools/art/generate_textures_stage3.py`; stack size 16; no dynamic states (the fuel shows on the HUD gauge).
+Icon direction: a compact twin-nozzle pack, white with orange nozzles, readable at 16 px. Preview:
+`jetpack/jetpack_preview.png` (the worn pack on a player from behind and from the side, flames on).

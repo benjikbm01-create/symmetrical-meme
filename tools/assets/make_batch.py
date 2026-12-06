@@ -13,13 +13,21 @@ Output ``incoming_batches/<name>/``:
 * ``TECHNICAL_STANDARDS.md`` (the whole document), ``manifest.json`` (the entries of this batch);
 * ``reference/`` — the current models, textures, blockstates and generated geometry of each asset, so the author
   sees what exists (paths kept relative to the project).
-``--zip`` also writes ``incoming_batches/<name>.zip``. Spoiler assets (``"spoiler": true``) are left out with a note
+``--out DIR`` writes the bundle to ``DIR/<name>/`` instead (committed bundles: ``docs/assets/batches``, spoiler
+bundles ``docs/spoilers/assets/batches``); ``--notes FILE`` adds a "Notes for this batch" section (e.g. player
+feedback); ``--attach FILE`` copies an extra reference (a screenshot of the current model) to
+``reference/attached/``. Each spec document may hold blocks between ``<!-- batch:shared:start [scope=a,b] -->`` and
+``<!-- batch:shared:end -->`` (conventions of that asset class): each goes into the brief once when one of the
+batch's assets comes from that document (and, with a scope, has a listed kind, category or id); an entry's
+``anim_doc`` section is added under its spec section. The brief records the command that made it.
+``--zip`` also writes ``<out>/<name>.zip``. Spoiler assets (``"spoiler": true``) are left out with a note
 unless ``--spoilers`` is given; then the brief starts with the spoiler banner.
 """
 import argparse
 import datetime
 import json
 import os
+import re
 import shutil
 import sys
 
@@ -83,23 +91,53 @@ def references(e):
     if os.path.exists(os.path.join(A.RES, bs)):
         paths.append(bs)
     found, missing = [], []
-    for p in paths:
+    for p in dict.fromkeys(re.split(r'\s+\(|#', p, maxsplit=1)[0].strip() for p in paths if isinstance(p, str)):
         f = resolve(p)
         if f is None and not p.endswith('.java'):
             f = resolve(p + '.java') if '/' in p else None
         (found if f else missing).append((p, f))
+        if f and os.path.exists(f + '.mcmeta'):          # an animated texture: its frame timing comes along
+            found.append((p + '.mcmeta', f + '.mcmeta'))
     return found, missing
 
 
-def brief(entries, name, spoilers, omitted, ref_list):
+def demote(md):
+    """Every Markdown heading one level down (outside code fences), so a shared block sits under its brief heading."""
+    out, fence = [], False
+    for ln in md.split('\n'):
+        if ln.lstrip().startswith('```'):
+            fence = not fence
+        out.append('#' + ln if not fence and re.match(r'#{1,5} ', ln) else ln)
+    return '\n'.join(out)
+
+
+def doc_blocks(entries, spoilers):
+    """[(doc path, shared block)] of every spec/animation document the batch's sections come from, in first-use order."""
+    out, seen = [], set()
+    for e in entries:
+        doc, _ = A.find_spec(e['id'], e, spoilers=spoilers)
+        adoc, _ = A.anim_section(e)
+        for d in (doc, adoc):
+            if d and d not in seen:
+                seen.add(d)
+                block = A.shared_block(d, entries)
+                if block:
+                    out.append((d, block))
+    return out
+
+
+def brief(entries, name, spoilers, omitted, ref_list, notes=None, cmd=None):
     today = datetime.date.today().isoformat()
     lines = []
     if spoilers:
         lines.append(A.SPOILER_BANNER)
     lines += [f'# Starhaven asset batch `{name}`', '',
               f'Made {today} by `tools/assets/make_batch.py`. Minecraft Java **1.21.1**, Fabric, Java 21. You cannot see '
-              'the repository: this bundle holds everything for these assets. Read **Technical essentials** first, then '
-              'each asset section. Reference files of what exists today are in `reference/`.', '',
+              'the repository: this bundle holds everything for these assets. Read **Notes for this batch** (if present) and **Technical essentials** first, then '
+              'each asset section. Reference files of what exists today are in `reference/`.', '']
+    if cmd:
+        lines += [f'<!-- regenerate: {cmd} -->', '']
+    lines += [
               '## Assets in this batch', '',
               '| # | id | name | kind | category | priority | status | deliver as |',
               '|---|---|---|---|---|---|---|---|']
@@ -109,20 +147,45 @@ def brief(entries, name, spoilers, omitted, ref_list):
     if omitted:
         lines += ['', f'_{len(omitted)} spoiler asset(s) of the selection were left out (bundled separately)._']
     lines += ['', '## Delivery checklist', '',
-              'Put every file of this batch in **one folder** (zip it if you like) named after the batch. Per asset:', '']
+              f'Put everything in **one folder named `{name}`** (zip it if you like), with **one sub-folder per asset** '
+              'named after the id without `starhaven:` (TECHNICAL_STANDARDS §11). Paths below are relative to that '
+              'folder:', '']
     for e in entries:
-        files = (e.get('deliver') or {}).get('files') or []
-        lines.append(f'- `{e["id"]}`: ' + (', '.join(f'`{os.path.basename(f)}`' for f in files) if files else
-                                           f'`{A.id_path(e["id"])}.bbmodel` + its PNG textures'))
-    lines += ['', 'Always include the editable `.bbmodel` (textures embedded). A revision of an asset is named '
-              '`<id>_r2.bbmodel`, `<id>_r3.bbmodel`, … with a short `CHANGES_r2.md` saying what changed.', '',
-              '## Technical essentials', '', essentials(STANDARDS), '', '## Asset specifications', '']
+        dl = e.get('deliver') or {}
+        files, opt = dl.get('files') or [], dl.get('optional') or []
+        if dl.get('with') and not files:
+            line = f'- `{e["id"]}`: delivered inside `{dl["with"]}` (same `.bbmodel`, see its section)'
+        else:
+            line = f'- `{e["id"]}`: ' + (', '.join(f'`{f}`' for f in files) if files else
+                                         f'`{A.id_path(e["id"])}/{A.id_path(e["id"])}.bbmodel` + its PNG textures')
+        if opt:
+            line += '; optional: ' + ', '.join(f'`{f}`' for f in opt)
+        lines.append(line)
+    lines += ['', 'Always include the editable `.bbmodel` (textures embedded) where the format has one. A revision of '
+              'an asset is named `<id>_r2.bbmodel`, `<id>_r3.bbmodel`, … with a short `CHANGES_r2.md` saying what '
+              'changed.', '', '']
+    if notes:
+        lines += ['## Notes for this batch', '', notes.strip(), '']
+    lines += ['## Technical essentials', '', demote(essentials(STANDARDS)), '']
+    blocks = doc_blocks(entries, spoilers)
+    if blocks:
+        lines += ['## Conventions of these asset classes', '',
+                  'Shared rules of the specification documents the assets below come from. They add to the technical '
+                  'essentials; where they are stricter, they win.', '']
+        for d, block in blocks:
+            lines += [f'<!-- shared block of {os.path.relpath(d, A.ROOT)} -->', demote(block), '']
+    lines += ['## Asset specifications', '']
     for e in entries:
         doc, sec = A.find_spec(e['id'], e, spoilers=spoilers)
         if sec:
             lines += [f'<!-- from {os.path.relpath(doc, A.ROOT)} -->', sec.rstrip(), '']
         else:
             lines += [f'### {e["id"]}', '', f'_No written spec section found; use the manifest entry below._', '']
+        adoc, asec = A.anim_section(e)
+        if asec and adoc != doc:
+            body = asec.split('\n', 1)[1] if '\n' in asec else ''
+            lines += [f'#### Animation and visual states of `{e["id"]}`', '',
+                      f'<!-- from {os.path.relpath(adoc, A.ROOT)} -->', body.strip(), '']
         lines += ['Manifest entry:', '', '```json', json.dumps(e, indent=1, ensure_ascii=False), '```', '']
     lines += ['## Reference files', '']
     if ref_list:
@@ -141,6 +204,11 @@ def main(argv=None):
     ap.add_argument('--zip', action='store_true', help='also write incoming_batches/<name>.zip')
     ap.add_argument('--out', default=OUT, help='parent folder of the bundle (default incoming_batches/)')
     ap.add_argument('--manifest', help='manifest JSON to use instead of docs/assets/asset_manifest.json (tests)')
+    ap.add_argument('--attach', action='append', default=[], metavar='FILE',
+                    help='an extra reference file (e.g. an in-game screenshot of the current model) copied to '
+                         'reference/attached/; repeatable, shell globs welcome')
+    ap.add_argument('--notes', help='a Markdown file put into the brief as "Notes for this batch" (player feedback, '
+                                    'what this batch must achieve)')
     a = ap.parse_args(argv)
 
     if a.manifest:
@@ -160,6 +228,12 @@ def main(argv=None):
         return 1
     name = a.name or f'b_{datetime.date.today():%Y%m%d}_{A.snake(a.select[0].split(":")[-1])}'
     out = os.path.join(a.out, name)
+    notes = None
+    if a.notes:                                   # read first: the notes file may live inside the old bundle
+        with open(a.notes, encoding='utf-8') as nf:
+            notes = nf.read()
+    cmd = 'python3 tools/assets/make_batch.py ' + ' '.join(
+        (x if not os.path.isabs(x) else os.path.relpath(x, A.ROOT)) for x in (argv if argv is not None else sys.argv[1:]))
     if os.path.exists(out):
         shutil.rmtree(out)
     os.makedirs(os.path.join(out, 'reference'))
@@ -173,9 +247,18 @@ def main(argv=None):
             refs.append(p)
         for p, _ in missing:
             print(f'note: {e["id"]}: reference {p} not found')
+    for f in a.attach:
+        src = f if os.path.isabs(f) else os.path.join(A.ROOT, f)
+        if not os.path.isfile(src):
+            print('ERROR: --attach file not found:', f)
+            return 1
+        rel = os.path.join('attached', os.path.basename(src))
+        os.makedirs(os.path.join(out, 'reference', 'attached'), exist_ok=True)
+        shutil.copy2(src, os.path.join(out, 'reference', rel))
+        refs.append(rel)
     clean = [{k: v for k, v in e.items() if not k.startswith('_')} for e in entries]
     with open(os.path.join(out, 'BRIEF.md'), 'w', encoding='utf-8') as fh:
-        fh.write(brief(clean, name, a.spoilers, omitted, refs))
+        fh.write(brief(clean, name, a.spoilers, omitted, refs, notes, cmd))
     with open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump({'batch': name, 'spoilers': a.spoilers, 'assets': clean}, fh, indent=1, ensure_ascii=False)
         fh.write('\n')

@@ -34,7 +34,8 @@ ENUMS = {
     'status': {'needs_new', 'needs_improvement', 'ok_reference'},
     'orientation': {'horizontal_facing', 'axis', 'none', 'entity_yaw'},
 }
-RENDERERS = {'baked_json', 'baked_json+BER', 'entity_renderer_generated_geometry', 'item_generated', 'armor_layer'}
+RENDERERS = {'baked_json', 'baked_json+BER', 'entity_renderer_generated_geometry', 'item_generated', 'armor_layer',
+             'billboard_sprite'}
 FORMATS = {'java_block_model', 'bbmodel_entity', 'bbmodel_block_animated', 'item_flat', 'armor_layers'}
 ANIM_CLASSES = {'static', 'continuous', 'powered', 'processing', 'interaction', 'level', 'environment', 'entity'}
 STATE_TYPES = {'rotate', 'translate', 'scale', 'uv', 'emissive', 'visibility'}
@@ -43,6 +44,9 @@ REQUIRED = ['id', 'name', 'kind', 'category', 'priority', 'status', 'spoiler', '
             'spec_doc']
 RECOMMENDED = ['size', 'orientation', 'collision', 'selection', 'components', 'io', 'transparent', 'emissive',
                'texture', 'animation', 'limitations', 'direction']
+AXES = ('x', 'y', 'z')
+# where a state's driving value comes from on a client: synced already, computed on every client, or missing (code gap)
+SYNC_VALUES = {'yes', 'client', 'no'}
 ID_RE = re.compile(r'^starhaven:[a-z0-9_]+$')
 NAME_RE = re.compile(r'^[a-z0-9_]+$')
 
@@ -53,6 +57,20 @@ MAX_SHEET = {'creature': (256, 256), 'boss': (256, 256), 'entity': (256, 256), '
 CUBE_BUDGET = {'block': (64, 128), 'block_multiblock': (64, 128), 'item': (64, 96), 'creature': (40, 64),
                'entity': (40, 64), 'boss': (48, 96), 'vehicle': (120, 160), 'spacecraft': (140, 200),
                'armor': (0, 0), 'ber_part': (32, 64)}
+
+
+def state_types(s):
+    """The type(s) of an animation state as a list: ``"rotate"`` or ``["rotate", "emissive"]`` (a state may combine)."""
+    t = s.get('type')
+    if isinstance(t, list):
+        return [str(x) for x in t]
+    return [str(t)] if t else []
+
+
+def is_point(p):
+    """True for [x, y, z] numbers."""
+    return isinstance(p, list) and len(p) == 3 and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                                       for v in p)
 
 
 def validate_entry(e, where=''):
@@ -91,8 +109,20 @@ def validate_entry(e, where=''):
         else:
             if dl.get('format') not in FORMATS:
                 errs.append(tag + f'deliver.format "{dl.get("format")}" is not one of {sorted(FORMATS)}')
-            if not isinstance(dl.get('files', []), list) or not dl.get('files'):
+            if dl.get('with') is not None and not ID_RE.match(str(dl.get('with'))):
+                errs.append(tag + f'deliver.with "{dl.get("with")}" must be the id of the asset it is delivered with')
+            if not isinstance(dl.get('files', []), list) or (not dl.get('files') and e.get('status') != 'ok_reference'
+                                                              and not dl.get('with')):
                 warns.append(tag + 'deliver.files should list the delivery file names')
+            for key in ('files', 'optional'):
+                for f in dl.get(key) or []:
+                    if not isinstance(f, str) or ' ' in f or f.startswith(('incoming/', '/')):
+                        errs.append(tag + f'deliver.{key} "{f}" must be a plain path <id>/<file> relative to the batch '
+                                          f'folder (optional files go in deliver.optional)')
+            if dl.get('optional') is not None and not isinstance(dl.get('optional'), list):
+                errs.append(tag + 'deliver.optional must be a list of file paths')
+            if dl.get('uv') not in (None, 'box', 'per_face'):
+                errs.append(tag + f'deliver.uv "{dl.get("uv")}" must be "box" or "per_face"')
     size = e.get('size')
     if isinstance(size, dict):
         for k in ('blocks', 'pixels'):
@@ -120,21 +150,39 @@ def validate_entry(e, where=''):
             elif n in names:
                 errs.append(tag + f'animation state "{n}" listed twice')
             names.add(n)
-            if s.get('type') not in STATE_TYPES:
-                errs.append(tag + f'state "{n}": type "{s.get("type")}" is not one of {sorted(STATE_TYPES)}')
-            for g in s.get('groups', []) or []:
+            types = state_types(s)
+            if not types or any(t not in STATE_TYPES for t in types):
+                errs.append(tag + f'state "{n}": type {s.get("type")!r} must be one of {sorted(STATE_TYPES)} '
+                                  f'or a list of them')
+            groups = s.get('groups', []) or []
+            for g in groups:
                 if not NAME_RE.match(str(g)):
                     errs.append(tag + f'state "{n}": group "{g}" must be lowercase snake_case')
-            if s.get('axis') is not None and s.get('axis') not in ('x', 'y', 'z'):
-                warns.append(tag + f'state "{n}": axis "{s.get("axis")}" is not x, y or z')
+            if s.get('synced') is not None and s.get('synced') not in SYNC_VALUES:
+                errs.append(tag + f'state "{n}": synced {s.get("synced")!r} must be one of {sorted(SYNC_VALUES)}')
+            if s.get('synced') == 'no' and not s.get('sync_gap'):
+                warns.append(tag + f'state "{n}": synced "no" should say what is missing in "sync_gap"')
+            for ly in s.get('layers', []) or []:
+                if not NAME_RE.match(str(ly)):
+                    errs.append(tag + f'state "{n}": layer "{ly}" must be a snake_case texture name')
+            ax = s.get('axis')
+            if ax is not None and not (ax and all(a in AXES for a in (ax if isinstance(ax, list) else [ax]))):
+                warns.append(tag + f'state "{n}": axis {ax!r} must be x, y, z or a list of them')
             p = s.get('pivot')
-            if p is not None and not (isinstance(p, list) and len(p) == 3):
-                errs.append(tag + f'state "{n}": pivot must be [x, y, z]')
+            if p is not None and not is_point(p):
+                if not (isinstance(p, list) and p and all(is_point(q) for q in p)):
+                    errs.append(tag + f'state "{n}": pivot must be [x, y, z] or a list of [x, y, z] (one per group)')
+                elif len(p) != len(groups):
+                    errs.append(tag + f'state "{n}": {len(p)} pivots for {len(groups)} groups (one per group, '
+                                      f'same order)')
     elif anim is not None:
         errs.append(tag + 'animation must be an object')
-    sd = e.get('spec_doc')
-    if isinstance(sd, str) and e.get('id') and not sd.endswith('#' + e['id']):
-        warns.append(tag + f'spec_doc "{sd}" should end with "#{e["id"]}"')
+    for key in ('spec_doc', 'anim_doc'):
+        sd = e.get(key)
+        if isinstance(sd, str) and e.get('id') and not sd.endswith('#' + e['id']):
+            warns.append(tag + f'{key} "{sd}" should end with "#{e["id"]}"')
+        elif key == 'anim_doc' and sd is not None and not isinstance(sd, str):
+            errs.append(tag + 'anim_doc must be a "docs/...md#<id>" string (leave it out for static assets)')
     return errs, warns
 
 
@@ -197,7 +245,8 @@ def registry_ids(explicit=None):
                     parts = line.split()
                     if len(parts) == 2:
                         ids.add('starhaven:' + parts[1])
-            return ids, f'{os.path.relpath(c, ROOT) if c.startswith(ROOT) else c} (written by runGametest)'
+            return ids | armor_material_ids(), \
+                f'{os.path.relpath(c, ROOT) if c.startswith(ROOT) else c} (written by runGametest) + armour materials'
     if explicit:
         raise FileNotFoundError(explicit)
     ids = set()
@@ -215,7 +264,17 @@ def registry_ids(explicit=None):
         with open(f, encoding='utf-8') as fh:
             for m in pat.finditer(fh.read()):
                 ids.add('starhaven:' + m.group(1))
-    return ids, 'source scan (no registry-ids.txt found: translation keys, blockstates, item models, Java registrations)'
+    return ids | armor_material_ids(), ('source scan (no registry-ids.txt found: translation keys, blockstates, item '
+                                       'models, Java registrations, armour materials)')
+
+
+def armor_material_ids():
+    """Armour material ids (registry ``minecraft:armor_material``, not listed in registry-ids.txt): every material
+    has its layer textures at ``textures/models/armor/<material>_layer_<1|2>.png`` (vanilla's lookup)."""
+    out = set()
+    for f in glob.glob(os.path.join(ASSETS, 'textures', 'models', 'armor', '*_layer_[12].png')):
+        out.add('starhaven:' + re.sub(r'_layer_[12]\.png$', '', os.path.basename(f)))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ spec sections
@@ -223,22 +282,82 @@ def registry_ids(explicit=None):
 HEADING = re.compile(r'^(#{1,6})\s')
 
 
+HEADING_IDS = re.compile(r'^###\s+((?:starhaven:[a-z0-9_]+)(?:\s*[,·&/]\s*starhaven:[a-z0-9_]+)*)')
+
+
+def heading_ids(line):
+    """Ids a ``###`` heading opens a section for: ``### starhaven:a`` or a shared ``### starhaven:a · starhaven:b``."""
+    m = HEADING_IDS.match(line)
+    return re.findall(r'starhaven:[a-z0-9_]+', m.group(1)) if m else []
+
+
 def spec_section(text, asset_id):
-    """The markdown section headed ``### <asset_id>`` (up to the next heading of level 1-3), or None."""
+    """The markdown section whose ``###`` heading names ``asset_id`` (alone or in a shared heading such as
+    ``### starhaven:skylark · starhaven:kestrel``), up to the next heading of level 1-3, or None."""
     lines = text.splitlines()
     start = None
-    anchor = re.compile(r'^###\s+' + re.escape(asset_id) + r'(?![a-z0-9_])')
     for i, line in enumerate(lines):
         if start is None:
-            if anchor.match(line):
+            if asset_id in heading_ids(line):
                 start = i
         else:
             m = HEADING.match(line)
             if m and len(m.group(1)) <= 3:
-                return '\n'.join(lines[start:i]).rstrip() + '\n'
+                return _clean('\n'.join(lines[start:i]))
     if start is None:
         return None
-    return '\n'.join(lines[start:]).rstrip() + '\n'
+    return _clean('\n'.join(lines[start:]))
+
+
+ANCHOR_LINE = re.compile(r'^<a id="[^"]*"></a>\s*$', re.M)
+
+
+def _clean(section):
+    """A cut section without the HTML anchor lines of the next section and without trailing blank lines."""
+    return ANCHOR_LINE.sub('', section).rstrip() + '\n'
+
+
+SHARED_START, SHARED_END = '<!-- batch:shared:start', '<!-- batch:shared:end -->'
+SHARED_RE = re.compile(r'<!-- batch:shared:start(?:\s+scope=([\w,\-:]+))?\s*-->(.*?)<!-- batch:shared:end -->', re.S)
+
+
+def shared_blocks(text):
+    """[(scope set or None, block text)] of every ``batch:shared`` block in a document. A block marked
+    ``<!-- batch:shared:start scope=a,b -->`` belongs only to assets whose kind, category or id is in the scope."""
+    return [(set(m.group(1).split(',')) if m.group(1) else None, m.group(2).strip()) for m in SHARED_RE.finditer(text)]
+
+
+def shared_block(path, entries=None):
+    """The parts of a spec document between the ``batch:shared`` markers (conventions every batch drawing on that
+    document needs, e.g. the cockpit rules of the spacecraft specs), or ''. With ``entries``, a scoped block is kept
+    only when one entry's kind, category or id is in its scope."""
+    if not path or not os.path.exists(path):
+        return ''
+    with open(path, encoding='utf-8') as fh:
+        text = fh.read()
+    tags = None
+    if entries is not None:
+        tags = set()
+        for e in entries:
+            tags.update(x for x in (e.get('kind'), e.get('category'), e.get('id')) if x)
+    parts = [body for scope, body in shared_blocks(text) if scope is None or tags is None or scope & tags]
+    return '\n\n'.join(parts)
+
+
+def doc_path(ref):
+    """Absolute path of a ``spec_doc``/``anim_doc`` reference (``docs/assets/X.md#starhaven:id``)."""
+    return os.path.join(ROOT, ref.split('#')[0]) if isinstance(ref, str) and ref else None
+
+
+def anim_section(entry):
+    """(doc path, section) of an entry's ``anim_doc`` (the animation spec), or (None, None)."""
+    ref = (entry or {}).get('anim_doc')
+    path = doc_path(ref)
+    if not path or not os.path.exists(path):
+        return None, None
+    with open(path, encoding='utf-8') as fh:
+        sec = spec_section(fh.read(), entry['id'])
+    return (path, sec) if sec else (None, None)
 
 
 def find_spec(asset_id, entry=None, spoilers=False, spec_dirs=None):
@@ -456,6 +575,8 @@ DISPLAY_SLOTS = {'thirdperson_righthand', 'thirdperson_lefthand', 'firstperson_r
 MODEL_KEYS = {'parent', 'textures', 'elements', 'display', 'ambientocclusion', 'gui_light', 'render_type',
               'texture_size', 'credit', 'groups', 'overrides', 'loader'}
 RENDER_HINTS = {8: 'translucent', 9: 'emissive', 10: 'emissive+translucent'}
+# Blockbench group names the importer reads (TECHNICAL_STANDARDS §3, §11)
+COLLISION_GROUPS = ('collision', 'collide')
 
 
 def check_json_model(model, name, resolve_texture=None):

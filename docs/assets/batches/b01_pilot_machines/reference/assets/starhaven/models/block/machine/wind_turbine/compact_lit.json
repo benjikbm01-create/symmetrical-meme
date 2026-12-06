@@ -1,0 +1,73 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/wind_turbine_0",
+  "particle": "starhaven:block/machine/wind_turbine_0"
+ },
+ "elements": [
+  {
+   "from": [
+    7.6667,
+    2.0,
+    5.6667
+   ],
+   "to": [
+    8.6667,
+    2.6667,
+    5.8333
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      15.0,
+      4.75,
+      15.75,
+      4.875
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      15.0,
+      4.75,
+      15.75,
+      4.875
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "north": {
+     "uv": [
+      3.25,
+      9.25,
+      4.0,
+      9.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      15.25,
+      5.75,
+      15.375,
+      6.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      15.25,
+      5.75,
+      15.375,
+      6.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}
