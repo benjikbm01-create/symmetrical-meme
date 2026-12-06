@@ -186,6 +186,8 @@ done below.
   event banners, so none of them overlap; the whole top-centre stack starts below vanilla boss bars when any show
   (counted through a client accessor mixin). The hint card is at most 220 px wide (half the screen on small windows) and
   wraps inside its plate; it no longer slides in. Elements a player already pinned in the HUD editor stay where they are.
+  Tempest's storm-interference label (drawn by `ObsidianClient`, not an element) takes the next free line of the same
+  stack instead of y = 4, so it no longer covers the compass.
 - ✅ The 7H environmental-event banner (solar flare / meteor shower) is the HUD's `EVENT` element (movable, scalable,
   hideable) instead of its own drawing.
 
@@ -196,7 +198,7 @@ done below.
   palette** (blue / orange / vermilion instead of green / red, for fills and text, server colours remapped too; icons
   and words were already there), **reduced motion and flashes** (Tempest lightning flash ×0.25 capped and no bolts,
   journey/warp streaks ×0.15, the Fusion Reactor's plasma steady, the arc furnace's arc steady, the storm-static HUD
-  overlay replaced by a steady label, blinking warnings steady, the hint card does not slide, the journey overlay's
+  overlay replaced by a steady label, blinking warnings steady (the hint card no longer slides for anyone), the journey overlay's
   stars do not streak, the deck map marker steady). There is no camera shake in Starhaven to gate.
 - ✅ **One Starhaven settings screen** (`SettingsScreen`, PDA → Settings, and **Mod Menu** → Configure through the
   optional `modmenu` entrypoint; Mod Menu is compile-only): Accessibility (with a live preview), HUD (editor, per-element
@@ -209,15 +211,17 @@ done below.
   mouse-only (as before).
 
 ### Text check of every screen (7B-gui-all, real client)
-- ✅ `runGuiShots` checks **78 cases × 32 combinations = 2,496 frames**: every Starhaven screen and view (20 machine
-  menus, Oxygen Generator, Fabricator, Navigation ×3 tabs and the vessel's Navigation/Engineering aboard a docked
+- ✅ `runGuiShots` checks **101 cases × 32 combinations = 3,232 frames** (78 before the 7F/7G/7H merges and the
+  top-centre HUD): every Starhaven screen and view (every machine menu — 29 Starhaven menus incl. the 7G automation
+  machines and the 7F Galley, + the two vanilla chest menus Starhaven storage blocks open —, the 7H Atmosphere Controller and Science Desk, the 7F
+  Discovery Log ×5 categories plain and complete, Oxygen Generator, Fabricator, Navigation ×3 tabs and the vessel's Navigation/Engineering aboard a docked
   Wayfarer, cockpit, rover, observatory, dock, shipyard ×3, crew, 6I ×3, PDA ×7 + a handbook search, module picker,
-  settings ×5, HUD editor, galaxy map, beacon, deck maps, the Odyssey's five pages, the HUD on the Moon and each of the
-  14 HUD elements alone) at 854×480, 1280×720, 1920×1080 and 2560×1440 with every GUI scale vanilla allows, in English
+  settings ×5, HUD editor, galaxy map, beacon, deck maps, the Odyssey's five pages, the HUD on the Moon with and without
+  a vanilla boss bar, and each of the 15 HUD elements alone) at 854×480, 1280×720, 1920×1080 and 2560×1440 with every GUI scale vanilla allows, in English
   and the pseudo-locale (+40 %), then larger text (three combinations), high contrast (two) and the colour-blind
   palette (one). Rules: OVERFLOW, CLIPPED, OVERLAP, CONTRAST (measured on the pixels), SMALL, CUT_NO_TOOLTIP,
   NARRATION, LEGACY (not a framework screen), EMPTY (a HUD case with no text).
-- ✅ Result: **0 violations in 2,496 frames** (78 cases; the machine menus re-checked after their last change) —
+- ✅ Result: **0 violations in 3,232 frames** (101 cases, one full run on 2026-12-06 after the last change) —
   `docs/TESTING.md` (Stage 7B GUI, every screen) and `docs/screenshots/stage7_gui/gui-audit-report-all.txt`.
 - Not covered by the check: item tooltips (vanilla), chat and vanilla screens, the galaxy map's in-map buttons by
   keyboard. `-PguiCases=a,b` re-checks only the cases whose names start with those prefixes.

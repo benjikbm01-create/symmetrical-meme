@@ -70,6 +70,34 @@ vessels. Nothing was played by a person.
   the server-side check of a rule edit (`StarhavenConfig.edit`) is covered by the GameTest above, but the packet
   itself was not sent from a real operator's client; no production server/client run in this workstream (the dev
   client on the integrated server only); nothing heard (no audio device).
+### 7B-gui-all, final: top-centre HUD, merges up to ccc43fd — 2026-12-06 (same sandbox; this time no other client ran)
+- Merged `claude/bold-maxwell-qebtye` at ccc43fd (asset docs and tools, Moon ilmenite). The ilmenite commit had
+  regenerated `handbook.starhaven.odyssey_engines.text` from an older generator (Fusion Drive and Fold Drive Mk II
+  gone); the merge keeps the Stage 6D text.
+- `./gradlew build runGametest --max-workers=2`: build OK, **277/277** GameTests pass. `check_lang.py`: 0 missing;
+  `generate_stage7_gui_all_data.py`: 410 keys, 0 missing.
+- **HUD moved off the top left** (player request: minimap mods draw there). On "auto" the hint card and the vessel
+  panel now stack down the top centre under the compass, journey panel and storm/event banners; the stack starts
+  below vanilla boss bars (counted through `BossHealthOverlayAccessor`); the hint card is at most 220 GUI px wide and
+  wraps (its title is now measured at the width it is drawn at). Tempest's storm-interference label takes the next
+  free line of that stack instead of y = 4 over the compass. Positions pinned in the HUD editor are untouched (only
+  the "auto" layout changed; the saved `hud.<element>.place` values are read as before).
+- **`runGuiShots` (full: review shots + text check)**, `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runGuiShots
+  --no-daemon --max-workers=2`, fresh copy of `build/selftest7/world` as `saves/gui`, 03:21–05:09:
+  **101 cases, 3,232 frames, 0 violations** (`docs/screenshots/stage7_gui/gui-audit-report-all.txt`). New against the
+  78-case run: the 7G automation machines (Crop Harvester, Excavator, Transfer Node, Sorting Hub, Storage Vault,
+  Induction Furnace, Auto-Fabricator), the 7F Galley and Discovery Log (×10), the 7H Atmosphere Controller and Science
+  Desk, the `EVENT` HUD element alone, and `hud_moon_bossbar` (the HUD on the Moon with a `/bossbar`-style vanilla boss
+  bar for the player). 246 review screenshots; the 60 new or changed ones copied to `docs/screenshots/stage7_gui/all/`
+  (new cases, every `hud_moon*`, `hud_element_hints/vessel/event`, the accessibility HUD shots).
+- Looked at: `hud_moon` and `hud_moon_bossbar` at 1920×1080 GUI 3 and 1280×720 GUI 2 — compass under the boss bar's
+  name and bar, the hint card under the compass, wrapped to three lines inside its plate, top left empty; the vessel
+  panel alone at the top centre; the HUD with larger text / high contrast / colour-blind palette; the Sorting Hub
+  menu. GUI 3 at 1280×720 and the other scales were covered by the text check only (no review shot).
+- **Not covered**: the Tempest interference label was not seen in a real storm (code path reviewed only); vanilla
+  status-effect icons in the top right could meet a 220-px hint card on very narrow screens with five or more effects
+  (not checked); no production server/client run in this workstream; Mod Menu not run.
+
 ## Stage 7E ancient exploration (workstream checkpoint, not a release) — 2026-12-05/06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Spoiler policy: this section gives counts, tiers and numbers only. Guardian names, attacks, puzzle answers and the
 great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full reports with names stay in `build/`.

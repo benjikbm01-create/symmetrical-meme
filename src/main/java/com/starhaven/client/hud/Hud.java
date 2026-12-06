@@ -440,7 +440,7 @@ public final class Hud {
             }
             String id = preview && ClientState.currentHint == null ? "vacuum" : ClientState.currentHint;
             int w = hintWidth(c);
-            int lines = HudDraw.lines(c.font(), Component.translatable("hint.starhaven." + id + ".title"), w - 12)
+            int lines = HudDraw.lines(c.font(), Component.translatable("hint.starhaven." + id + ".title"), w - 20)
                 + HudDraw.lines(c.font(), Component.translatable("hint.starhaven." + id + ".text"), w - 12);
             return new Size(w, 8 + lines * HudDraw.LINE + 2);
         }

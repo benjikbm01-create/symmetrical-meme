@@ -1,131 +1,4 @@
-Stage 7B GUI text check - final result of workstream 7B-gui-all (real client, Xvfb + Mesa llvmpipe), 2026-12-05/06
-
-Final state per case: the 22 machine-menu cases (menu_*) from run 5 (after the last MachineScreen change, -PguiCases=menu_),
-every other case from run 3 (full run; nothing those screens use changed after it). Both runs are reproduced in full below.
-
-CASES: 78   FRAMES CHECKED: 2496   TOTAL VIOLATIONS: 0
-
-beacon                             checks  32  violations    0  (run 3)
-cockpit                            checks  32  violations    0  (run 3)
-crew                               checks  32  violations    0  (run 3)
-deck_map                           checks  32  violations    0  (run 3)
-dock                               checks  32  violations    0  (run 3)
-fabricator                         checks  32  violations    0  (run 3)
-galaxy_map                         checks  32  violations    0  (run 3)
-hud_editor                         checks  32  violations    0  (run 3)
-hud_element_builder                checks  32  violations    0  (run 3)
-hud_element_compass                checks  32  violations    0  (run 3)
-hud_element_detector               checks  32  violations    0  (run 3)
-hud_element_flight                 checks  32  violations    0  (run 3)
-hud_element_hazards                checks  32  violations    0  (run 3)
-hud_element_hints                  checks  32  violations    0  (run 3)
-hud_element_jetpack                checks  32  violations    0  (run 3)
-hud_element_oxygen                 checks  32  violations    0  (run 3)
-hud_element_scanner                checks  32  violations    0  (run 3)
-hud_element_storm                  checks  32  violations    0  (run 3)
-hud_element_transit                checks  32  violations    0  (run 3)
-hud_element_vehicle                checks  32  violations    0  (run 3)
-hud_element_vessel                 checks  32  violations    0  (run 3)
-hud_element_waypoint               checks  32  violations    0  (run 3)
-hud_moon                           checks  32  violations    0  (run 3)
-infra_fusion                       checks  32  violations    0  (run 3)
-infra_hub                          checks  32  violations    0  (run 3)
-infra_project                      checks  32  violations    0  (run 3)
-menu_arc_furnace                   checks  32  violations    0  (run 5)
-menu_asteroid_drill                checks  32  violations    0  (run 5)
-menu_atmospheric_collector         checks  32  violations    0  (run 5)
-menu_atmospheric_processor         checks  32  violations    0  (run 5)
-menu_cryo_condenser                checks  32  violations    0  (run 5)
-menu_deep_cryo_plant               checks  32  violations    0  (run 5)
-menu_deep_drill                    checks  32  violations    0  (run 5)
-menu_deep_space_observatory        checks  32  violations    0  (run 5)
-menu_deep_space_relay              checks  32  violations    0  (run 5)
-menu_fuel_cell_generator           checks  32  violations    0  (run 5)
-menu_fuel_refinery                 checks  32  violations    0  (run 5)
-menu_generic_9x3                   checks  32  violations    0  (run 5)
-menu_horizon_array                 checks  32  violations    0  (run 5)
-menu_interstellar_nav_array        checks  32  violations    0  (run 5)
-menu_methane_harvester             checks  32  violations    0  (run 5)
-menu_nebula_gas_collector          checks  32  violations    0  (run 5)
-menu_orbital_collector             checks  32  violations    0  (run 5)
-menu_orbital_crystallizer          checks  32  violations    0  (run 5)
-menu_regolith_processor            checks  32  violations    0  (run 5)
-menu_research_station              checks  32  violations    0  (run 5)
-menu_survey_scanner                checks  32  violations    0  (run 5)
-menu_water_extractor               checks  32  violations    0  (run 5)
-module_picker                      checks  32  violations    0  (run 3)
-navigation_galaxy                  checks  32  violations    0  (run 3)
-navigation_plan                    checks  32  violations    0  (run 3)
-navigation_sol                     checks  32  violations    0  (run 3)
-odyssey_bridge                     checks  32  violations    0  (run 3)
-odyssey_deck_map                   checks  32  violations    0  (run 3)
-odyssey_engines                    checks  32  violations    0  (run 3)
-odyssey_life                       checks  32  violations    0  (run 3)
-odyssey_reactor                    checks  32  violations    0  (run 3)
-odyssey_roles                      checks  32  violations    0  (run 3)
-oxygen_generator                   checks  32  violations    0  (run 3)
-pda_blueprints                     checks  32  violations    0  (run 3)
-pda_database                       checks  32  violations    0  (run 3)
-pda_guide                          checks  32  violations    0  (run 3)
-pda_handbook                       checks  32  violations    0  (run 3)
-pda_handbook_search                checks  32  violations    0  (run 3)
-pda_map                            checks  32  violations    0  (run 3)
-pda_planets                        checks  32  violations    0  (run 3)
-pda_status                         checks  32  violations    0  (run 3)
-settings_accessibility             checks  32  violations    0  (run 3)
-settings_audio                     checks  32  violations    0  (run 3)
-settings_display                   checks  32  violations    0  (run 3)
-settings_hud                       checks  32  violations    0  (run 3)
-settings_server                    checks  32  violations    0  (run 3)
-shipyard_build                     checks  32  violations    0  (run 3)
-shipyard_engines                   checks  32  violations    0  (run 3)
-shipyard_ship                      checks  32  violations    0  (run 3)
-vehicle_rover                      checks  32  violations    0  (run 3)
-vessel_engineering                 checks  32  violations    0  (run 3)
-vessel_navigation                  checks  32  violations    0  (run 3)
-
-====================================================================================================
-RUN 5 (machine menus only, after the last MachineScreen change) - report as written by GuiShots
-====================================================================================================
-Stage 7 GUI text check (TextAudit) — real client, 2026-12-06T01:10:47.161936728
-Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %);
-then larger text (1920x1080 GUI 2, 2560x1440 GUI 3, 1280x720 GUI 2 pseudo), high contrast (1920x1080 GUI 3, 1280x720 GUI 2) and
-the colour-blind palette (1920x1080 GUI 3).
-Rules: OVERFLOW (ink outside its box), CLIPPED (glyphs cut by a clip area), OVERLAP (text on text), CONTRAST (< 4.5:1 measured on the pixels),
-SMALL (below the vanilla font size), CUT_NO_TOOLTIP (shortened, no tooltip), NARRATION (interactive widget without narration),
-LEGACY (a screen not built with the framework), EMPTY (the HUD case recorded no text).
-
-menu_arc_furnace                   checks  32  violations    0  (distinct 0)
-menu_asteroid_drill                checks  32  violations    0  (distinct 0)
-menu_atmospheric_collector         checks  32  violations    0  (distinct 0)
-menu_atmospheric_processor         checks  32  violations    0  (distinct 0)
-menu_cryo_condenser                checks  32  violations    0  (distinct 0)
-menu_deep_cryo_plant               checks  32  violations    0  (distinct 0)
-menu_deep_drill                    checks  32  violations    0  (distinct 0)
-menu_deep_space_observatory        checks  32  violations    0  (distinct 0)
-menu_deep_space_relay              checks  32  violations    0  (distinct 0)
-menu_fuel_cell_generator           checks  32  violations    0  (distinct 0)
-menu_fuel_refinery                 checks  32  violations    0  (distinct 0)
-menu_generic_9x3                   checks  32  violations    0  (distinct 0)
-menu_horizon_array                 checks  32  violations    0  (distinct 0)
-menu_interstellar_nav_array        checks  32  violations    0  (distinct 0)
-menu_methane_harvester             checks  32  violations    0  (distinct 0)
-menu_nebula_gas_collector          checks  32  violations    0  (distinct 0)
-menu_orbital_collector             checks  32  violations    0  (distinct 0)
-menu_orbital_crystallizer          checks  32  violations    0  (distinct 0)
-menu_regolith_processor            checks  32  violations    0  (distinct 0)
-menu_research_station              checks  32  violations    0  (distinct 0)
-menu_survey_scanner                checks  32  violations    0  (distinct 0)
-menu_water_extractor               checks  32  violations    0  (distinct 0)
-
-FRAMES CHECKED: 704   TOTAL VIOLATIONS: 0
-
-
-
-====================================================================================================
-RUN 3 (every case; its 10 violations were the compact machine windows fixed before run 5) - report as written by GuiShots
-====================================================================================================
-Stage 7 GUI text check (TextAudit) — real client, 2026-12-06T00:29:11.199216834
+Stage 7 GUI text check (TextAudit) — real client, 2026-12-06T05:09:27.687243558
 Window sizes: 854x480, 1280x720, 1920x1080, 2560x1440; GUI scales 1-4 where vanilla allows them; en_us + pseudo-locale (+40 %);
 then larger text (1920x1080 GUI 2, 2560x1440 GUI 3, 1280x720 GUI 2 pseudo), high contrast (1920x1080 GUI 3, 1280x720 GUI 2) and
 the colour-blind palette (1920x1080 GUI 3).
@@ -137,13 +10,26 @@ beacon                             checks  32  violations    0  (distinct 0)
 cockpit                            checks  32  violations    0  (distinct 0)
 crew                               checks  32  violations    0  (distinct 0)
 deck_map                           checks  32  violations    0  (distinct 0)
+discovery_log_creatures            checks  32  violations    0  (distinct 0)
+discovery_log_creatures_all        checks  32  violations    0  (distinct 0)
+discovery_log_geology              checks  32  violations    0  (distinct 0)
+discovery_log_geology_all          checks  32  violations    0  (distinct 0)
+discovery_log_plants               checks  32  violations    0  (distinct 0)
+discovery_log_plants_all           checks  32  violations    0  (distinct 0)
+discovery_log_science              checks  32  violations    0  (distinct 0)
+discovery_log_science_all          checks  32  violations    0  (distinct 0)
+discovery_log_worlds               checks  32  violations    0  (distinct 0)
+discovery_log_worlds_all           checks  32  violations    0  (distinct 0)
 dock                               checks  32  violations    0  (distinct 0)
 fabricator                         checks  32  violations    0  (distinct 0)
 galaxy_map                         checks  32  violations    0  (distinct 0)
+habitat_controller                 checks  32  violations    0  (distinct 0)
+habitat_desk                       checks  32  violations    0  (distinct 0)
 hud_editor                         checks  32  violations    0  (distinct 0)
 hud_element_builder                checks  32  violations    0  (distinct 0)
 hud_element_compass                checks  32  violations    0  (distinct 0)
 hud_element_detector               checks  32  violations    0  (distinct 0)
+hud_element_event                  checks  32  violations    0  (distinct 0)
 hud_element_flight                 checks  32  violations    0  (distinct 0)
 hud_element_hazards                checks  32  violations    0  (distinct 0)
 hud_element_hints                  checks  32  violations    0  (distinct 0)
@@ -156,6 +42,7 @@ hud_element_vehicle                checks  32  violations    0  (distinct 0)
 hud_element_vessel                 checks  32  violations    0  (distinct 0)
 hud_element_waypoint               checks  32  violations    0  (distinct 0)
 hud_moon                           checks  32  violations    0  (distinct 0)
+hud_moon_bossbar                   checks  32  violations    0  (distinct 0)
 infra_fusion                       checks  32  violations    0  (distinct 0)
 infra_hub                          checks  32  violations    0  (distinct 0)
 infra_project                      checks  32  violations    0  (distinct 0)
@@ -163,23 +50,32 @@ menu_arc_furnace                   checks  32  violations    0  (distinct 0)
 menu_asteroid_drill                checks  32  violations    0  (distinct 0)
 menu_atmospheric_collector         checks  32  violations    0  (distinct 0)
 menu_atmospheric_processor         checks  32  violations    0  (distinct 0)
+menu_auto_fabricator               checks  32  violations    0  (distinct 0)
+menu_crop_harvester                checks  32  violations    0  (distinct 0)
 menu_cryo_condenser                checks  32  violations    0  (distinct 0)
 menu_deep_cryo_plant               checks  32  violations    0  (distinct 0)
-menu_deep_drill                    checks  32  violations    5  (distinct 2)
+menu_deep_drill                    checks  32  violations    0  (distinct 0)
 menu_deep_space_observatory        checks  32  violations    0  (distinct 0)
 menu_deep_space_relay              checks  32  violations    0  (distinct 0)
+menu_excavator                     checks  32  violations    0  (distinct 0)
 menu_fuel_cell_generator           checks  32  violations    0  (distinct 0)
 menu_fuel_refinery                 checks  32  violations    0  (distinct 0)
+menu_galley                        checks  32  violations    0  (distinct 0)
+menu_generic_9x2                   checks  32  violations    0  (distinct 0)
 menu_generic_9x3                   checks  32  violations    0  (distinct 0)
 menu_horizon_array                 checks  32  violations    0  (distinct 0)
+menu_induction_furnace             checks  32  violations    0  (distinct 0)
 menu_interstellar_nav_array        checks  32  violations    0  (distinct 0)
 menu_methane_harvester             checks  32  violations    0  (distinct 0)
 menu_nebula_gas_collector          checks  32  violations    0  (distinct 0)
-menu_orbital_collector             checks  32  violations    5  (distinct 2)
+menu_orbital_collector             checks  32  violations    0  (distinct 0)
 menu_orbital_crystallizer          checks  32  violations    0  (distinct 0)
 menu_regolith_processor            checks  32  violations    0  (distinct 0)
 menu_research_station              checks  32  violations    0  (distinct 0)
+menu_sorting_hub                   checks  32  violations    0  (distinct 0)
+menu_storage_vault                 checks  32  violations    0  (distinct 0)
 menu_survey_scanner                checks  32  violations    0  (distinct 0)
+menu_transfer_node                 checks  32  violations    0  (distinct 0)
 menu_water_extractor               checks  32  violations    0  (distinct 0)
 module_picker                      checks  32  violations    0  (distinct 0)
 navigation_galaxy                  checks  32  violations    0  (distinct 0)
@@ -212,22 +108,5 @@ vehicle_rover                      checks  32  violations    0  (distinct 0)
 vessel_engineering                 checks  32  violations    0  (distinct 0)
 vessel_navigation                  checks  32  violations    0  (distinct 0)
 
-FRAMES CHECKED: 2496   TOTAL VIOLATIONS: 10
-
-== menu_deep_drill
-  CONTRAST "+1 mmorree~"  x3
-      854x480_gui2_pseudo: 1.22:1 (colour 7FE6F2) at 288,111
-      1280x720_gui3_pseudo: 1.22:1 (colour 7FE6F2) at 288,111
-      1280x720_gui2_pseudo_larger: 1.22:1 (colour 7FE6F2) at 432,166
-  CONTRAST "+1 more"  x2
-      854x480_gui2: 1.22:1 (colour 7FE6F2) at 313,111
-      1280x720_gui3: 1.22:1 (colour 7FE6F2) at 313,111
-== menu_orbital_collector
-  CONTRAST "+4 mmorree~"  x3
-      854x480_gui2_pseudo: 1.22:1 (colour 7FE6F2) at 288,111
-      1280x720_gui3_pseudo: 1.22:1 (colour 7FE6F2) at 288,111
-      1280x720_gui2_pseudo_larger: 1.22:1 (colour 7FE6F2) at 432,166
-  CONTRAST "+4 more"  x2
-      854x480_gui2: 1.22:1 (colour 7FE6F2) at 313,111
-      1280x720_gui3: 1.22:1 (colour 7FE6F2) at 313,111
+FRAMES CHECKED: 3232   TOTAL VIOLATIONS: 0
 
