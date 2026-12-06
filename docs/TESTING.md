@@ -7,7 +7,7 @@ a **dedicated-server** run of the dev server with real chunk unloading, and **re
 check. Nobody played, and no production JAR was built (workstream rule).
 
 ### GameTests — `./gradlew build runGametest --max-workers=2`
-**264/264 passed (2026-12-06, before the merge; see below for the merged run)**. New: `HabitatGameTests` (7, structure `automation_field`):
+**264/264 passed** (2026-12-06; 257 before 7H + 7 new) on this branch, which contains the latest `claude/bold-maxwell-qebtye` (788885c: 7F wildlife on top of 7G automation); final run after every fix below. New: `HabitatGameTests` (7, structure `automation_field`):
 - **Sealing.** A hull shell seals by itself (75 blocks). A broken wall opens it and the leak is found at the gap. A
   Pressure Window closes it again. An opened Airlock Hatch unseals it.
 - **Saved state.** The room's state survives a save and load.
