@@ -1,5 +1,55 @@
 # Testing
 
+## Batch b01 integration: the five pilot machines from the external artist (2026-12-06; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
+The Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2), Wind Turbine (1 × 3 × 1) and Fabricator now use the
+delivered Blockbench models (`art_src/<id>/`, installed by `python3 tools/assets/integrate_b01.py --install`).
+- **Validation** (`validate_delivery.py incoming/b01_pilot_machines`): PASS, 21 files, **0 errors**, 45 warnings. Before
+  this round the multi-blocks failed (cubes outside one block, budget counted over the whole machine). They now pass
+  after per-cell slicing. Cubes per cell: reactor c0–c7 = 27/28/25/26/16/16/16/16 (+ the controller's lit/unlit
+  column), turbine c0–c2 = 19/20/23. No geometry was reduced. Warnings: texel density of the animated strips
+  (intended), cube counts over the recommended 64 (battery 67, oxygen 76, under the hard limit), UV island reuse,
+  and two reactor cubes with no textured face.
+- **Tool tests** `python3 tools/assets/test_assets.py`: **42 tests OK**. New: `Cells` (clip keeps texels incl. face
+  rotation, rotated cube kept whole, 2×2×2 corner cell, per-cell import + compact + item + recentred rotor + collision
+  per cell, the validator's per-cell count, a faceless cube left out). `check_lang.py`: 0 missing keys.
+  `texture_assets.py --check`, `build_manifest.py`, `master_list.py`: up to date, 0 errors.
+- **GameTests** `./gradlew build runGametest --max-workers=2`: build OK. **303/303 passed** on the final tree. An earlier
+  run the same day had 1 failure, `syncgametests.batteryFlowReachesClients` ("discharging: 0"). That code is unchanged
+  by this work, and the test passed on the next two runs, so it looks timing-dependent (it samples the 20-tick flow
+  window with a 1-tick margin). It is not investigated further here.
+- **Generator protection**: running `tools/art/generate_machine_models.py` skipped 160 writes to the externally owned
+  files. Every installed model, texture and `MachineShapeData.java` was byte-identical afterwards.
+- **Found in game and fixed**: the first client run logged `Expected between 1 and 6 unique faces, got 0` for
+  `fusion_reactor/body_c0`, `body_c1`, `compact_body` and `item`. Two delivered cubes have no textured face, and vanilla
+  rejects the whole model (the reactor drew as a missing model). Fix: the importer leaves such cubes out (with a note),
+  the validator warns about them, and the JSON model check flags elements without faces. All 1381 Starhaven models pass
+  the check. Revision request §1.
+- **Real client** (`runMachinePilotShots`, dev client 1280 × 720, GUI hidden; a fresh copy of the `clientrun/selftest`
+  world): **66 shots** in `docs/screenshots/b01_integration/` (+ `contact_sheet.jpg`). For each machine: off and
+  running by day (front, left, back, side, top), at 6–7 blocks, and in the sealed dark room. Every animation also has a
+  pair shot a moment apart. The harness logged the driving state each shot:
+  `bank flow=1` (deck bank charging from a solar panel), `bank flow=-1` (dark-room bank powering an Oxygen Generator),
+  `o2gen RUNNING lit=true`, `reactor lit=true load=8`. Client log: 0 model-load errors after the fix,
+  `render hints on (Fabric Rendering API)`.
+  - Battery Bank: the pulses move along the outer straps (pair diff ~1.2k px by day; they glow in the dark room). The
+    two middle pulses run under the delivered top gland, so they are hidden (revision §3). Idle banks draw nothing.
+  - Oxygen Generator: the fan turns, and the gas bubbles move in the sight glass (pair `_day_on_tube`). The
+    electrolysis strip animates. When idle, the fan is drawn standing still.
+  - Fusion Reactor: the confinement rings turn (pair diff) and their field markers show only while it runs. The
+    additive core sheath pulses. All 8 cells line up (no seams visible at the cell borders by day).
+  - Wind Turbine: the rotor turns about (8, 41, 1). The sheltered "off" turbine is identical across its pair, while the
+    running one differs. The compact (old-save) forms of the turbine and the reactor render.
+  - Fabricator: while it works, the gantry runs and the print stack grows (3 layers seen through the front glass).
+    When idle, the parked gantry is baked and the bed is empty. The solid roof hides the print from above (optional
+    note in the revision file).
+  - Unload/reload: away 4000 blocks for 10 s (beyond view and simulation distance), then back: `overview_day_reloaded`
+    matches `overview_day` (idle parts in place, running parts resume).
+  - Items: the five 3D item models render in the inventory (`items_inventory`).
+- **Not tested**: a real GPU; Sodium/Iris and the shader pack with these models (`prodClientCompat` was not run in this
+  round); a dedicated server with the production JAR (no common code changed except client-only, never-saved fields
+  on three block entities and the Fabricator's head path); multiplayer with two clients; facings other than north in
+  screenshots (`MachineModelGameTests` checks the rotated shapes).
+
 ## Merged Stage 7 tree (7I + 7J bug list + radiation removed) — 2026-12-06, this sandbox (4 cores, no GPU)
 All on the merged tree `claude/bold-maxwell-qebtye` (JAR `release/starhaven-0.7.0-stage7.jar`, rebuilt after each merge).
 

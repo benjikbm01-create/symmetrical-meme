@@ -1,0 +1,75 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/battery_bank_0",
+  "particle": "starhaven:block/machine/battery_bank_0"
+ },
+ "elements": [
+  {
+   "name": "pulse",
+   "from": [
+    12.5,
+    13.5,
+    9.25
+   ],
+   "to": [
+    13.5,
+    14,
+    10.25
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      0.75,
+      5.75,
+      1,
+      6
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      0.75,
+      5.75,
+      1,
+      6
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      0.75,
+      5.75,
+      1,
+      6
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      0.75,
+      5.75,
+      1,
+      6
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      0.75,
+      5.75,
+      1,
+      6
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}

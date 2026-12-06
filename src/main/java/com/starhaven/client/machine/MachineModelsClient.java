@@ -21,8 +21,12 @@ import java.util.Set;
  *     brightness in the dark), translucent (glass, water) or both (plasma) — through the Fabric Rendering API, which
  *     Indigo and Sodium implement; without a renderer the models draw as plain cutout models;</li>
  * <li>the moving parts are block entity renderers driven only by synced state: the turbine rotor (speed = output),
- *     the reactor core's pulse (load) and the Fabricator's gantry (working).</li>
+ *     the reactor core's pulse and confinement rings (lit, load), the Fabricator's gantry and print (working), the
+ *     Oxygen Generator's fan and gas bubbles (lit) and the Battery Bank's charge pulses (flow).</li>
  * </ul>
+ * Since batch b01 the five pilot machines' models are made externally (Blockbench, art_src/&lt;id&gt;/) and imported
+ * by tools/assets/integrate_b01.py; the moving parts are modelled in place at rest, the renderers move them about the
+ * pivots the artist's notes give.
  */
 public final class MachineModelsClient {
 
@@ -36,6 +40,18 @@ public final class MachineModelsClient {
     public static final ResourceLocation GANTRY_BRIDGE = Starhaven.id("block/machine/fabricator/ber_bridge");
     public static final ResourceLocation GANTRY_HEAD = Starhaven.id("block/machine/fabricator/ber_head");
     public static final ResourceLocation GANTRY_NOZZLE = Starhaven.id("block/machine/fabricator/ber_nozzle");
+    // batch b01 (external models, art_src/<id>/): the remaining moving parts, each modelled in place at rest
+    public static final ResourceLocation PRINT_LAYER = Starhaven.id("block/machine/fabricator/ber_layer");
+    public static final ResourceLocation RING_LOWER = Starhaven.id("block/machine/fusion_reactor/ber_ring_lower");
+    public static final ResourceLocation RING_UPPER = Starhaven.id("block/machine/fusion_reactor/ber_ring_upper");
+    public static final ResourceLocation RING_LOWER_COMPACT = Starhaven.id("block/machine/fusion_reactor/ber_ring_lower_compact");
+    public static final ResourceLocation RING_UPPER_COMPACT = Starhaven.id("block/machine/fusion_reactor/ber_ring_upper_compact");
+    public static final ResourceLocation OXY_FAN = Starhaven.id("block/machine/oxygen_generator/ber_fan");
+    public static final ResourceLocation[] OXY_GAS = {Starhaven.id("block/machine/oxygen_generator/ber_gas_1"),
+        Starhaven.id("block/machine/oxygen_generator/ber_gas_2"), Starhaven.id("block/machine/oxygen_generator/ber_gas_3")};
+    public static final ResourceLocation[] BANK_PULSE = {Starhaven.id("block/machine/battery_bank/ber_pulse_1"),
+        Starhaven.id("block/machine/battery_bank/ber_pulse_2"), Starhaven.id("block/machine/battery_bank/ber_pulse_3"),
+        Starhaven.id("block/machine/battery_bank/ber_pulse_4")};
 
     /** Item models (top-level "inventory" models) that get the same render hints as the block models. */
     private static final Set<String> ITEMS = Set.of("battery_bank", "oxygen_generator", "fusion_reactor", "wind_turbine", "fabricator",
@@ -49,7 +65,10 @@ public final class MachineModelsClient {
     public static void init() {
         ModelLoadingPlugin.register(ctx -> {
             ctx.addModels(List.of(ROTOR_HUB, ROTOR_BLADE, ROTOR_HUB_COMPACT, ROTOR_BLADE_COMPACT, CORE, CORE_COMPACT,
-                GANTRY_BRIDGE, GANTRY_HEAD, GANTRY_NOZZLE));
+                GANTRY_BRIDGE, GANTRY_HEAD, GANTRY_NOZZLE, PRINT_LAYER, RING_LOWER, RING_UPPER, RING_LOWER_COMPACT,
+                RING_UPPER_COMPACT, OXY_FAN));
+            ctx.addModels(OXY_GAS);
+            ctx.addModels(BANK_PULSE);
             // asked when models bake (the renderer — Indigo or Sodium — registers after this entrypoint may have run)
             boolean frapi = RendererAccess.INSTANCE.hasRenderer();
             Starhaven.LOG.info("Starhaven machine models: render hints {}", frapi ? "on (Fabric Rendering API)" : "off (no renderer)");
@@ -74,5 +93,7 @@ public final class MachineModelsClient {
         BlockEntityRenderers.register(ModBlockEntities.WIND_TURBINE, WindTurbineRenderer::new);
         BlockEntityRenderers.register(InfraBlocks.FUSION_REACTOR_BE, FusionCoreRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.FABRICATOR, FabricatorRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.BATTERY_BANK, BatteryBankRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.OXYGEN_GENERATOR, OxygenGeneratorRenderer::new);
     }
 }

@@ -117,13 +117,13 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 
 | id | batch | spec | delivered | validated | integrated | screenshots | revisions |
 |---|---|---|---|---|---|---|---|
-| `starhaven:battery_bank` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:oxygen_generator` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:fusion_reactor` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:fusion_reactor_part` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:wind_turbine` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:wind_turbine_part` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
-| `starhaven:fabricator` | `b01_pilot_machines` | ✅ | — | — | — | — |  |
+| `starhaven:battery_bank` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: top gland hides 2 of 4 pulses (`notes/b01_revisions.md` §3) |
+| `starhaven:oxygen_generator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` |  |
+| `starhaven:fusion_reactor` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: 2 faceless cubes (§1; left out on import) |
+| `starhaven:fusion_reactor_part` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | with `fusion_reactor` (cells c1–c7) |
+| `starhaven:wind_turbine` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: one straight blade (§2) |
+| `starhaven:wind_turbine_part` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | with `wind_turbine` (cells c1–c2) |
+| `starhaven:fabricator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | question on head travel (§4) |
 | `starhaven:fuel_cell_generator` | `b02_power_storage` | ✅ | — | — | — | — |  |
 | `starhaven:battery` | `b02_power_storage` | ✅ | — | — | — | — |  |
 | `starhaven:oxygen_storage_tank` | `b03_oxygen` | ✅ | — | — | — | — |  |
@@ -615,4 +615,12 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 
 Dated notes about decisions that affect several assets (budget exceptions, format changes, rejected approaches).
 
+- 2026-12-06: batch `b01_pilot_machines` (five pilot machines, external Blockbench models) delivered, validated (0 errors,
+  45 warnings: texel density of animated strips, cube counts over the recommended 64, UV reuse, 2 faceless cubes) and
+  integrated with `tools/assets/integrate_b01.py`. The importer now slices multi-blocks per cell (`--cells`), makes the
+  compact forms and leaves out cubes without a textured face. Item models stay our convention (the 3D block model as
+  the item); the delivered `_icon.png` sprites are archived in `art_src/<id>/` but unused. The Fusion Reactor item
+  model has 146 cubes (the whole machine; over the item budget of 96, accepted: one item, drawn only in inventories).
+  The wind rotor is drawn as hub + one blade × 3 (block models cannot hold 120°/240° blades). Revision requests:
+  `docs/assets/batches/notes/b01_revisions.md`.
 - YYYY-MM-DD: …

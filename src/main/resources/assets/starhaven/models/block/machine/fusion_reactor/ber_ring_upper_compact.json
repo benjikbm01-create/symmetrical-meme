@@ -1,0 +1,791 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/fusion_reactor_0",
+  "p1": "starhaven:block/machine/fusion_reactor_1",
+  "p2": "starhaven:block/machine/fusion_reactor_plasma_swirl",
+  "particle": "starhaven:block/machine/fusion_reactor_0"
+ },
+ "elements": [
+  {
+   "name": "confinement_ring",
+   "from": [
+    6,
+    11.25,
+    5
+   ],
+   "to": [
+    10,
+    11.75,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      13.5,
+      2,
+      15.5,
+      2.5
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      13.5,
+      2,
+      15.5,
+      2.5
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring",
+   "from": [
+    6,
+    11.25,
+    10
+   ],
+   "to": [
+    10,
+    11.75,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      13.5,
+      2,
+      15.5,
+      2.5
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      13.5,
+      2,
+      15.5,
+      2.5
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring",
+   "from": [
+    5,
+    11.25,
+    6
+   ],
+   "to": [
+    6,
+    11.75,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "east": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "south": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "west": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      8.5,
+      2.25,
+      9,
+      4.25
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      8.5,
+      2.25,
+      9,
+      4.25
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring",
+   "from": [
+    10,
+    11.25,
+    6
+   ],
+   "to": [
+    11,
+    11.75,
+    10
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "east": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "south": {
+     "uv": [
+      11,
+      6,
+      11.5,
+      6.25
+     ],
+     "texture": "#p1"
+    },
+    "west": {
+     "uv": [
+      6.75,
+      15.5,
+      8.75,
+      15.75
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      8.5,
+      2.25,
+      9,
+      4.25
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      8.5,
+      2.25,
+      9,
+      4.25
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring_bevel",
+   "from": [
+    5.01,
+    11.25,
+    5.26
+   ],
+   "to": [
+    6.51,
+    11.75,
+    6.26
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     5.76,
+     11.25,
+     5.76
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring_bevel",
+   "from": [
+    9.49,
+    11.25,
+    5.26
+   ],
+   "to": [
+    10.99,
+    11.75,
+    6.26
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     10.24,
+     11.25,
+     5.76
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring_bevel",
+   "from": [
+    5.01,
+    11.25,
+    9.74
+   ],
+   "to": [
+    6.51,
+    11.75,
+    10.74
+   ],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [
+     5.76,
+     11.25,
+     10.24
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "confinement_ring_bevel",
+   "from": [
+    9.49,
+    11.25,
+    9.74
+   ],
+   "to": [
+    10.99,
+    11.75,
+    10.74
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "y",
+    "origin": [
+     10.24,
+     11.25,
+     10.24
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      5.75,
+      5.25,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "up": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    },
+    "down": {
+     "uv": [
+      7,
+      5.5,
+      7.75,
+      6
+     ],
+     "texture": "#p1"
+    }
+   }
+  },
+  {
+   "name": "field_marker",
+   "from": [
+    7.5,
+    11.75,
+    5
+   ],
+   "to": [
+    8,
+    12,
+    5.5
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  },
+  {
+   "name": "field_marker",
+   "from": [
+    7.5,
+    11.75,
+    10.5
+   ],
+   "to": [
+    8,
+    12,
+    11
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  },
+  {
+   "name": "field_marker",
+   "from": [
+    5,
+    11.75,
+    7.5
+   ],
+   "to": [
+    5.5,
+    12,
+    8
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  },
+  {
+   "name": "field_marker",
+   "from": [
+    10.5,
+    11.75,
+    7.5
+   ],
+   "to": [
+    11,
+    12,
+    8
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "south": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      5,
+      15,
+      5.25,
+      15.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}

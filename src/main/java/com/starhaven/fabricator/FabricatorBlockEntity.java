@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class FabricatorBlockEntity extends BlockEntity {
 
     public long workUntil;
+    /** Client only (renderer): the game time the part on the bed began to grow, -1 while idle. Never saved. */
+    public long printStart = -1;
 
     public FabricatorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FABRICATOR, pos, state);

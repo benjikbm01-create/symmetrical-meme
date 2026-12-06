@@ -135,7 +135,8 @@ def texture_names(bb, base, target):
     for t in bb.textures:
         stem = V.REV_RE.sub('', A.snake(t.stem))
         if len(bb.textures) == 1:
-            out[t.index] = base
+            # one page: <base>, or its own name when that already says whose page it is (fabricator_0)
+            out[t.index] = stem if stem.startswith(base + '_') and target != 'entity' else base
         elif stem == base or stem.startswith(base + '_'):
             out[t.index] = stem
         else:
@@ -153,7 +154,12 @@ def write_textures(bb, names, tex_dir, out_res, written):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         t.image.save(dst)
         written.append(rel)
-        if t.height > t.width and t.height % t.width == 0 and t.frame_time:
+        delivered = os.path.join(os.path.dirname(os.path.abspath(bb.path)), os.path.basename(t.name) + '.mcmeta')
+        if t.height > t.width and t.height % t.width == 0 and os.path.exists(delivered):
+            # the delivered animation metadata (validated with the strip) wins over the project's frame time
+            shutil.copyfile(delivered, dst + '.mcmeta')
+            written.append(rel + '.mcmeta')
+        elif t.height > t.width and t.height % t.width == 0 and t.frame_time:
             meta = dst + '.mcmeta'
             with open(meta, 'w') as fh:
                 json.dump({'animation': {'frametime': int(t.frame_time)}}, fh, indent=1)
@@ -240,12 +246,49 @@ def model_json(elements, bb, keys, tex_dir, names, display=None):
     part = next((t for t in bb.textures if t.particle), bb.textures[0] if bb.textures else None)
     if part is not None:
         textures['particle'] = f'starhaven:{tex_dir}/{names[part.index]}'
-    m = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
+    # a cube with no textured face (every face set to no texture in Blockbench) is invisible, and vanilla refuses
+    # the whole model over it ("Expected between 1 and 6 unique faces, got 0"): leave it out
+    dropped = [e.get('name', 'cube') for e in elements if not e.get('faces')]
+    if dropped:
+        print(f'  note: left out {len(dropped)} cube(s) with no textured face: {sorted(set(dropped))}')
+    m = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': [e for e in elements if e.get('faces')]}
     if display:
         m['display'] = display
     if bb.data.get('ambientocclusion') is False or bb.data.get('meta', {}).get('ambientocclusion') is False:
         m['ambientocclusion'] = False
     return m
+
+
+def compact_transform(cells):
+    """(scale, anchor) of the compact form of a multi-block: the whole machine shrunk into one block, centred on x/z,
+    standing on y 0 (Fusion Reactor 1/2, Wind Turbine 1/3)."""
+    k = 1.0 / max(cells)
+    return k, (8.0 * cells[0], 0.0, 8.0 * cells[2])
+
+
+def moved_json(e, d):
+    """A JSON element moved by d px."""
+    out = dict(e)
+    out['from'] = [r4(e['from'][i] + d[i]) for i in range(3)]
+    out['to'] = [r4(e['to'][i] + d[i]) for i in range(3)]
+    if 'rotation' in e:
+        rot = dict(e['rotation'])
+        rot['origin'] = [r4(rot['origin'][i] + d[i]) for i in range(3)]
+        out['rotation'] = rot
+    return out
+
+
+def scaled_json(e, k, anc):
+    """A JSON element scaled by k about anc and moved so anc lands on (8, 0, 8) (compact form)."""
+    out = dict(e)
+    dst = (8.0, 0.0, 8.0)
+    out['from'] = [r4(dst[i] + (e['from'][i] - anc[i]) * k) for i in range(3)]
+    out['to'] = [r4(dst[i] + (e['to'][i] - anc[i]) * k) for i in range(3)]
+    if 'rotation' in e:
+        rot = dict(e['rotation'])
+        rot['origin'] = [r4(dst[i] + (rot['origin'][i] - anc[i]) * k) for i in range(3)]
+        out['rotation'] = rot
+    return out
 
 
 def cubes_with_hints(group, inherited=()):
@@ -507,16 +550,29 @@ def parts_java(bb, name, pkg, src, model_ids, animated, off):
 
 # ------------------------------------------------------------------------------------------------ main
 
-def animated_groups(bb, entry):
-    names = set()
-    for anim in bb.animations:
-        for key, ad in (anim.get('animators') or {}).items():
-            g = bb.group_by_uuid(key)
-            names.add(g.name if g else ad.get('name'))
-    for s in ((entry or {}).get('animation') or {}).get('states') or []:
-        if any(t in A.KEYFRAMED for t in A.state_types(s)):
-            names.update(s.get('groups') or [])
+def animated_groups(bb, entry, extra=()):
+    names = A.animated_group_names(bb, entry) | set(extra)
     return [g for g in bb.root.groups if g.name in names and g.name.lower() not in A.COLLISION_GROUPS]
+
+
+def cell_elements(bb, keys, off, groups, size):
+    """{cell index: [JSON element, …]} of the cubes of ``groups`` (with their render hints) sliced per cell, each
+    in its cell's own block px (A.slice_cells)."""
+    out = {}
+    for g in groups:
+        pairs = list(cubes_with_hints(g))
+        hints = {id(c): hint_for(n) for c, n in pairs}
+        sliced = A.slice_cells([c for c, _ in pairs], off, size)
+        # slice_cells copies cubes: map the copies back to their source's hint by order within each cell
+        for cell, pieces in sliced.items():
+            for piece in pieces:
+                src = piece.get('_src')
+                cx = cell % size[0]
+                cy = cell // (size[0] * size[2])
+                cz = (cell // size[0]) % size[2]
+                coff = (-16 * cx, -16 * cy, -16 * cz)
+                out.setdefault(cell, []).append(element_json(piece, bb, keys, coff, hints.get(src)))
+    return out
 
 
 def run(a):
@@ -530,6 +586,11 @@ def run(a):
         target = 'item'
     vfmt = {'block': 'java_block_model', 'item': 'java_block_model', 'animated_block': 'bbmodel_block_animated',
             'entity': 'bbmodel_entity'}[target]
+    if a.cells and a.cells != 'manifest':
+        # an explicit multi-block size: validate as one (bounds of the whole machine, budget per cell)
+        entry = dict(entry or {'id': a.id})
+        entry['size'] = dict(entry.get('size') or {}, blocks=[int(v) for v in a.cells.split(',')])
+        entry.setdefault('kind', 'block_multiblock')
     check = V.check_bbmodel(a.bbmodel, entry, vfmt)
     for w in check.warnings:
         print('warning:', w)
@@ -559,17 +620,42 @@ def run(a):
         write_textures(bb, names, tex_dir, out_res, written)
         off = bb.block_offset()
         model_dir = a.model_dir or ('item/' + name if target == 'item' else 'block/' + name)
-        anim = animated_groups(bb, entry) if target == 'animated_block' else []
+        anim = animated_groups(bb, entry, a.ber_groups) if target == 'animated_block' else []
         static_roots = [g for g in bb.root.groups if g not in anim and g.name.lower() not in A.COLLISION_GROUPS]
+        cells = None
+        if a.cells:
+            cells = A.machine_blocks(entry) if a.cells == 'manifest' else [int(v) for v in a.cells.split(',')]
+            if not cells or len(cells) != 3:
+                print('--cells: no multi-block size (give X,Y,Z or a manifest entry with size.blocks)')
+                return 2
+        whole = set(a.whole_groups)
         boxes = collision_boxes(bb, off)
         if boxes:
-            cdst = os.path.join(out, 'collision.json')
-            with open(cdst, 'w', encoding='utf-8') as fh:
-                json.dump({'id': a.id, 'unit': 'block px, north-facing model (MachineShapeData order x1,y1,z1,x2,y2,z2)',
-                           'boxes': boxes}, fh, indent=1)
+            cdata = {'id': a.id, 'unit': 'block px, north-facing model (MachineShapeData order x1,y1,z1,x2,y2,z2)',
+                     'boxes': boxes}
+            if cells:
+                per = {}
+                for i, cb in enumerate(boxes):
+                    box_el = {'from': cb[:3], 'to': cb[3:], 'faces': {}}
+                    for cell, pieces in A.slice_cells([box_el], (0, 0, 0), cells).items():
+                        cx, cy, cz = cell % cells[0], cell // (cells[0] * cells[2]), (cell // cells[0]) % cells[2]
+                        for pc in pieces:
+                            per.setdefault(str(cell), []).append(
+                                [r4(pc['from'][0] - 16 * cx), r4(pc['from'][1] - 16 * cy), r4(pc['from'][2] - 16 * cz),
+                                 r4(pc['to'][0] - 16 * cx), r4(pc['to'][1] - 16 * cy), r4(pc['to'][2] - 16 * cz)])
+                cdata['cells'] = {k: per[k] for k in sorted(per, key=int)}
+                summary['collision_cells'] = cdata['cells']
+            if a.compact and cells:
+                k, anc = compact_transform(cells)
+                dst = (8.0, 0.0, 8.0)
+                cdata['compact'] = [[r4(dst[i % 3] + (v - anc[i % 3]) * k) for i, v in enumerate(cb)] for cb in boxes]
+                summary['collision_compact'] = cdata['compact']
+            with open(os.path.join(out, 'collision.json'), 'w', encoding='utf-8') as fh:
+                json.dump(cdata, fh, indent=1)
                 fh.write('\n')
             summary['collision_boxes'] = boxes
         models = {}
+        whole_models = {}      # key -> elements in whole-machine block px (for compact forms and the item)
         if a.split_groups or target == 'animated_block':
             if bb.loose_cubes:
                 models['body'] = [element_json(c, bb, keys, off, None) for c in bb.loose_cubes
@@ -577,31 +663,83 @@ def run(a):
             for g in static_roots:
                 if g.export is False:
                     continue
-                if not a.split_groups:
-                    models.setdefault('body', [])
-                    key = 'body'
+                key = A.snake(g.name) if a.split_groups else 'body'
+                els = [element_json(c, bb, keys, off, hint_for(n)) for c, n in cubes_with_hints(g)]
+                whole_models.setdefault(key, []).extend(els)
+                if cells and g.name not in whole:
+                    for cell, cel in cell_elements(bb, keys, off, [g], cells).items():
+                        models.setdefault(f'{key}_c{cell}', []).extend(cel)
+                elif cells:
+                    models.setdefault(f'{key}_c0', []).extend(els)      # kept whole on the controller
                 else:
-                    key = A.snake(g.name)
-                models.setdefault(key, []).extend(element_json(c, bb, keys, off, hint_for(n)) for c, n in cubes_with_hints(g))
+                    models.setdefault(key, []).extend(els)
         else:
             els = [element_json(c, bb, keys, off, None) for c in bb.loose_cubes if c.get('visibility') is not False]
             for g in static_roots:
                 if g.export is not False:
                     els += [element_json(c, bb, keys, off, hint_for(n)) for c, n in cubes_with_hints(g)]
             models[None] = els
+        if cells:
+            summary['cell_elements'] = {k: len(v) for k, v in sorted(models.items()) if k}
+            rec, hard = A.CUBE_BUDGET.get('block_multiblock')
+            for k, v in models.items():
+                if len(v) > hard:
+                    print(f'ERROR: {k}: {len(v)} elements after slicing (hard budget {hard})')
+                    return 1
+        if a.compact and cells:
+            k, anc = compact_transform(cells)
+            for key, els in list(whole_models.items()):
+                models[f'compact_{key}'] = [scaled_json(e, k, anc) for e in els]
         for key, els in models.items():
             path = model_dir if key is None else f'{model_dir}/{key}'
             write_model(path, model_json(els, bb, keys, tex_dir, names, bb.display), out_res, written)
         ids = []
+        ber_whole = {}
+        centred = {}
         for g in anim:
             els = [element_json(c, bb, keys, off, hint_for(n)) for c, n in cubes_with_hints(g)]
+            ber_whole[g.name] = els
             path = f'{model_dir}/ber_{part_name(g.name)}'
-            write_model(path, model_json(els, bb, keys, tex_dir, names), out_res, written)
+            model_els = els
+            if any(v < -16 or v > 32 for e in els for v in e['from'] + e['to']):
+                # a part reaching past -16..32 (a rotor high on a tower) cannot load in place: model it around its
+                # pivot instead, moved so the pivot is the block centre (8, 8, 8); the renderer translates to the pivot
+                pv = [g.origin[k] + off[k] for k in range(3)]
+                shift = [8 - pv[k] for k in range(3)]
+                model_els = [moved_json(e, shift) for e in els]
+                centred[g.name] = [r4(v) for v in shift]
+                print(f'note: ber_{part_name(g.name)} leaves -16..32 in place: modelled around its pivot {pv} '
+                      f'(moved by {centred[g.name]} px; draw it at the pivot, then translate by -0.5 block)')
+            write_model(path, model_json(model_els, bb, keys, tex_dir, names), out_res, written)
             ids.append(f'starhaven:{path}')
+            if a.compact and cells:
+                k, anc = compact_transform(cells)
+                write_model(f'{path}_compact', model_json([scaled_json(e, k, anc) for e in els], bb, keys, tex_dir, names),
+                            out_res, written)
             n = len(els)
             rec, hard = A.CUBE_BUDGET['ber_part']
             if n > rec:
                 print(f'warning: ber_{g.name}: {n} elements (recommended ≤ {rec}, hard {hard})')
+        if a.item:
+            # the inventory model: the named groups at rest, whole machine (scaled into one block for a multi-block)
+            els = []
+            for gname in a.item:
+                if gname in ber_whole:
+                    els += ber_whole[gname]
+                elif A.snake(gname) in whole_models:
+                    els += whole_models[A.snake(gname)]
+                else:
+                    print(f'--item: no group "{gname}"')
+                    return 2
+            if cells:
+                k, anc = compact_transform(cells)
+                els = [scaled_json(e, k, anc) for e in els]
+            display = bb.display
+            if a.item_display:
+                with open(a.item_display, encoding='utf-8') as fh:
+                    display = json.load(fh).get('display') or display
+            write_model(f'{model_dir}/item', model_json(els, bb, keys, tex_dir, names, display), out_res, written)
+            summary['item_elements'] = len(els)
         bad = []
         for rel in written:
             if rel.endswith('.json'):
@@ -622,7 +760,8 @@ def run(a):
                 fh.write(BER_KEYFRAMES.format(pkg=a.java_package))
             java_files += [cls + '.java', 'BerKeyframes.java']
             summary['ber_parts'] = [{'group': g.name, 'model': i, 'pivot_px': [r4(g.origin[k] + off[k]) for k in range(3)],
-                                     'rest_rotation': g.rotation} for g, i in zip(anim, ids)]
+                                     'rest_rotation': g.rotation, 'model_centred_on_pivot': g.name in centred}
+                                    for g, i in zip(anim, ids)]
     else:
         names = texture_names(bb, name, 'entity')
         write_textures(bb, names, a.texture_dir or 'entity', out_res, written)
@@ -700,6 +839,18 @@ def main(argv=None):
     ap.add_argument('--id', required=True, help='registry id, starhaven:<name>')
     ap.add_argument('--target', choices=['block', 'item', 'animated_block', 'entity'])
     ap.add_argument('--split-groups', action='store_true', help='one model per top-level group (state parts)')
+    ap.add_argument('--cells', nargs='?', const='manifest',
+                    help='multi-block: slice the still models per cell (<model>_c<i>, cell-local px); X,Y,Z blocks or '
+                         'the manifest size.blocks')
+    ap.add_argument('--whole-groups', nargs='*', default=[],
+                    help='with --cells: groups kept whole on the controller as <group>_c0 (state parts of cell 0)')
+    ap.add_argument('--ber-groups', nargs='*', default=[],
+                    help='extra top-level groups drawn by the renderer (ber_<group>.json) though not keyframed')
+    ap.add_argument('--compact', action='store_true',
+                    help='with --cells: also the compact form (compact_<model>, ber_<part>_compact), whole machine '
+                         'scaled into one block')
+    ap.add_argument('--item', nargs='*', help='write <model-dir>/item.json from these groups at rest')
+    ap.add_argument('--item-display', help='take the item model\'s "display" block from this model JSON')
     ap.add_argument('--model-dir', help='model path under models/, e.g. block/machine/fabricator')
     ap.add_argument('--texture-dir', help='texture folder under textures/, e.g. block/machine')
     ap.add_argument('--java-package', default='com.starhaven.client.imported')

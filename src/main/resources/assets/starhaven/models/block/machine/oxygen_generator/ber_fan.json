@@ -1,0 +1,235 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/oxygen_generator_0",
+  "p1": "starhaven:block/machine/oxygen_generator_electrolysis_bubbles",
+  "particle": "starhaven:block/machine/oxygen_generator_0"
+ },
+ "elements": [
+  {
+   "name": "fan_hub",
+   "from": [
+    11.75,
+    4.75,
+    2
+   ],
+   "to": [
+    13.25,
+    6.25,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      8,
+      7,
+      8.5
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      5,
+      8.5,
+      5.25,
+      9
+     ],
+     "texture": "#p0"
+    },
+    "south": {
+     "uv": [
+      6.5,
+      8,
+      7,
+      8.5
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      5,
+      8.5,
+      5.25,
+      9
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      8.75,
+      7,
+      9
+     ],
+     "texture": "#p0"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      8.75,
+      7,
+      9
+     ],
+     "texture": "#p0"
+    }
+   }
+  },
+  {
+   "name": "fan_foil_a",
+   "from": [
+    10,
+    5,
+    2.25
+   ],
+   "to": [
+    15,
+    6,
+    2.75
+   ],
+   "rotation": {
+    "angle": 22.5,
+    "axis": "z",
+    "origin": [
+     12.5,
+     5.5,
+     2.5
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      12,
+      7.5,
+      13.25,
+      7.75
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      9,
+      8,
+      9.25,
+      8.25
+     ],
+     "texture": "#p0"
+    },
+    "south": {
+     "uv": [
+      12,
+      7.5,
+      13.25,
+      7.75
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      9,
+      8,
+      9.25,
+      8.25
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      12,
+      7.5,
+      13.25,
+      7.75
+     ],
+     "texture": "#p0"
+    },
+    "down": {
+     "uv": [
+      12,
+      7.5,
+      13.25,
+      7.75
+     ],
+     "texture": "#p0"
+    }
+   }
+  },
+  {
+   "name": "fan_foil_b",
+   "from": [
+    12,
+    3,
+    2.25
+   ],
+   "to": [
+    13,
+    8,
+    2.75
+   ],
+   "rotation": {
+    "angle": 22.5,
+    "axis": "z",
+    "origin": [
+     12.5,
+     5.5,
+     2.5
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      13.5,
+      7.5,
+      13.75,
+      8.75
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      13.5,
+      7.5,
+      13.75,
+      8.75
+     ],
+     "texture": "#p0"
+    },
+    "south": {
+     "uv": [
+      13.5,
+      7.5,
+      13.75,
+      8.75
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      13.5,
+      7.5,
+      13.75,
+      8.75
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      9,
+      8,
+      9.25,
+      8.25
+     ],
+     "texture": "#p0"
+    },
+    "down": {
+     "uv": [
+      9,
+      8,
+      9.25,
+      8.25
+     ],
+     "texture": "#p0"
+    }
+   }
+  }
+ ]
+}

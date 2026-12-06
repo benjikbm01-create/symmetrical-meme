@@ -1,5 +1,83 @@
 {
  "_comment": "Files owned by externally authored assets. The generators in tools/art and tools/data skip every path listed here (tools/art/external_guard.py). Paths are relative to the repository root; a path ending in '/' protects the whole directory. Entries are added by tools/assets/import_bbmodel.py --install (or by hand) in the same commit that integrates the asset. See docs/assets/INTEGRATION_GUIDE.md.",
  "version": 1,
- "assets": []
+ "assets": [
+  {
+   "id": "starhaven:battery_bank",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/battery_bank.json",
+    "src/main/resources/assets/starhaven/models/block/machine/battery_bank/",
+    "src/main/resources/assets/starhaven/models/item/battery_bank.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/battery_bank_0.png"
+   ],
+   "source": "art_src/battery_bank/battery_bank.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:fabricator",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/fabricator.json",
+    "src/main/resources/assets/starhaven/models/block/machine/fabricator/",
+    "src/main/resources/assets/starhaven/models/item/fabricator.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/fabricator_0.png"
+   ],
+   "source": "art_src/fabricator/fabricator.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:fusion_reactor",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/fusion_reactor.json",
+    "src/main/resources/assets/starhaven/blockstates/fusion_reactor_part.json",
+    "src/main/resources/assets/starhaven/models/block/machine/fusion_reactor/",
+    "src/main/resources/assets/starhaven/models/item/fusion_reactor.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_0.png",
+    "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_1.png",
+    "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_plasma_swirl.png",
+    "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_plasma_swirl.png.mcmeta"
+   ],
+   "source": "art_src/fusion_reactor/fusion_reactor.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:oxygen_generator",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/oxygen_generator.json",
+    "src/main/resources/assets/starhaven/models/block/machine/oxygen_generator/",
+    "src/main/resources/assets/starhaven/models/item/oxygen_generator.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_generator_0.png",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_generator_electrolysis_bubbles.png",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_generator_electrolysis_bubbles.png.mcmeta"
+   ],
+   "source": "art_src/oxygen_generator/oxygen_generator.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:wind_turbine",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/wind_turbine.json",
+    "src/main/resources/assets/starhaven/blockstates/wind_turbine_part.json",
+    "src/main/resources/assets/starhaven/models/block/machine/wind_turbine/",
+    "src/main/resources/assets/starhaven/models/item/wind_turbine.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/wind_turbine_0.png"
+   ],
+   "source": "art_src/wind_turbine/wind_turbine.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-06",
+   "batch": "b01_pilot_machines"
+  }
+ ]
 }

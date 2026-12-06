@@ -639,6 +639,158 @@ def is_pow2(n):
     return n > 0 and n & (n - 1) == 0
 
 
+# ------------------------------------------------------------------------------------------------ multi-block cells
+
+# vanilla FaceInfo vertex order per face: for each vertex (x, y, z) pick min (0) or max (1) of the cube
+_FACE_VERTS = {
+    'down': ((0, 0, 1), (0, 0, 0), (1, 0, 0), (1, 0, 1)),
+    'up': ((0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0)),
+    'north': ((1, 1, 0), (1, 0, 0), (0, 0, 0), (0, 1, 0)),
+    'south': ((0, 1, 1), (0, 0, 1), (1, 0, 1), (1, 1, 1)),
+    'west': ((0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)),
+    'east': ((1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)),
+}
+_FACE_AXIS = {'down': (1, 0), 'up': (1, 1), 'north': (2, 0), 'south': (2, 1), 'west': (0, 0), 'east': (0, 1)}
+
+
+def cell_index(c, size):
+    """Multi-block cell index of cell (x, y, z) in a machine of ``size`` blocks: x + sx·z + sx·sz·y (MachineForms)."""
+    return c[0] + size[0] * c[2] + size[0] * size[2] * c[1]
+
+
+def _face_uv_at(lo, hi, fn, fc, point):
+    """UV (u, v) of face ``fn`` of the cube lo..hi at ``point`` on its plane, from the face's uv + rotation exactly as
+    vanilla bakes it (vertex i takes UV corner (i + rotation/90) % 4 of (u1,v1) (u1,v2) (u2,v2) (u2,v1)); bilinear
+    between the four corners (affine for a rectangle)."""
+    u1, v1, u2, v2 = (float(x) for x in fc.get('uv', [0, 0, 0, 0]))
+    corners = ((u1, v1), (u1, v2), (u2, v2), (u2, v1))
+    r = int(fc.get('rotation', 0) or 0) // 90
+    n = _FACE_AXIS[fn][0]
+    a, b = [i for i in range(3) if i != n]
+    uv_at = {}
+    for i, sel in enumerate(_FACE_VERTS[fn]):
+        uv_at[(sel[a], sel[b])] = corners[(i + r) % 4]
+    s = 0.0 if hi[a] == lo[a] else (point[a] - lo[a]) / (hi[a] - lo[a])
+    t = 0.0 if hi[b] == lo[b] else (point[b] - lo[b]) / (hi[b] - lo[b])
+    out = []
+    for k in range(2):
+        p00, p10, p01, p11 = uv_at[(0, 0)][k], uv_at[(1, 0)][k], uv_at[(0, 1)][k], uv_at[(1, 1)][k]
+        out.append(p00 * (1 - s) * (1 - t) + p10 * s * (1 - t) + p01 * (1 - s) * t + p11 * s * t)
+    return out
+
+
+def clip_element(el, off, lo_c, hi_c):
+    """Copy of cube ``el`` (project coordinates, offset ``off`` to block space) clipped to the block-space box
+    lo_c..hi_c, in block space, or None when nothing of it (with volume) is inside. Faces on a cut plane (inside the
+    original cube) are dropped; every other face keeps exactly the texels it showed there (per-face UV cut
+    proportionally, face rotation respected). Rotated cubes are never cut (see :func:`slice_cells`)."""
+    f = [float(el['from'][i]) + off[i] for i in range(3)]
+    t = [float(el['to'][i]) + off[i] for i in range(3)]
+    lo = [min(f[i], t[i]) for i in range(3)]
+    hi = [max(f[i], t[i]) for i in range(3)]
+    nlo = [max(lo[i], lo_c[i]) for i in range(3)]
+    nhi = [min(hi[i], hi_c[i]) for i in range(3)]
+    for i in range(3):
+        if nhi[i] < nlo[i] or (nhi[i] == nlo[i] and hi[i] > lo[i]):
+            return None
+    out = {k: v for k, v in el.items() if k not in ('from', 'to', 'faces', 'origin')}
+    out['_src'] = el.get('_src', id(el))          # which delivered cube a piece came from (render hints)
+    out['from'], out['to'] = nlo, nhi
+    o = el.get('origin', [0, 0, 0])
+    out['origin'] = [float(o[i]) + off[i] for i in range(3)]
+    faces = {}
+    for fn, fc in (el.get('faces') or {}).items():
+        if fc is None:
+            continue
+        n, side = _FACE_AXIS[fn]
+        plane = hi[n] if side else lo[n]
+        nplane = nhi[n] if side else nlo[n]
+        if nplane != plane:
+            continue                     # a cut face, inside the original cube: never seen
+        nf = dict(fc)
+        if fc.get('uv') is not None and (nlo != lo or nhi != hi):
+            r = int(fc.get('rotation', 0) or 0) // 90
+            i0, i2 = (4 - r) % 4, (6 - r) % 4      # vertices that take UV corners 0 (u1, v1) and 2 (u2, v2)
+            pts = []
+            for i in (i0, i2):
+                sel = _FACE_VERTS[fn][i]
+                pts.append([nhi[k] if sel[k] else nlo[k] for k in range(3)])
+            a = _face_uv_at(lo, hi, fn, fc, pts[0])
+            b = _face_uv_at(lo, hi, fn, fc, pts[1])
+            nf['uv'] = [round(a[0], 6), round(a[1], 6), round(b[0], 6), round(b[1], 6)]
+        faces[fn] = nf
+    out['faces'] = faces
+    return out
+
+
+def slice_cells(elements, off, size):
+    """{cell index: [cube in block space, …]} of a whole multi-block model (``size`` blocks, cell (x, y, z) at block
+    px 16x..16x+16): a cube crossing a cell border is cut (:func:`clip_element`); a rotated cube is kept whole in the
+    cell holding its centre (rotations cannot be cut). Coordinates stay whole-machine block px; subtract 16·cell to
+    get the cell model."""
+    out = {}
+    for el in elements:
+        f = [float(el['from'][i]) + off[i] for i in range(3)]
+        t = [float(el['to'][i]) + off[i] for i in range(3)]
+        rotated = any(float(r) for r in el.get('rotation', [0, 0, 0]))
+        if rotated:
+            c = [min(size[i] - 1, max(0, int(((f[i] + t[i]) / 2) // 16))) for i in range(3)]
+            whole = clip_element(el, off, [-1e9] * 3, [1e9] * 3)
+            out.setdefault(cell_index(c, size), []).append(whole)
+            continue
+        for cy in range(size[1]):
+            for cz in range(size[2]):
+                for cx in range(size[0]):
+                    c = (cx, cy, cz)
+                    lo_c = [16 * c[i] for i in range(3)]
+                    hi_c = [16 * c[i] + 16 for i in range(3)]
+                    # cells at the machine's edge take what overhangs it (−16..0 or past the far side)
+                    for i in range(3):
+                        if c[i] == 0:
+                            lo_c[i] = -1e9
+                        if c[i] == size[i] - 1:
+                            hi_c[i] = 1e9
+                    piece = clip_element(el, off, lo_c, hi_c)
+                    if piece is not None:
+                        if any(piece['to'][i] == piece['from'][i] for i in range(3)):
+                            # a flat cube on a cell border belongs to one cell only (the lower one)
+                            flat = [i for i in range(3) if piece['to'][i] == piece['from'][i]]
+                            if any(piece['from'][i] == lo_c[i] and c[i] > 0 for i in flat):
+                                continue
+                        out.setdefault(cell_index(c, size), []).append(piece)
+    return out
+
+
+def animated_group_names(bb, entry):
+    """Names of the groups a block entity renderer moves: animated in the project or named by a keyframed state."""
+    names = set()
+    for anim in bb.animations:
+        for key, ad in (anim.get('animators') or {}).items():
+            g = bb.group_by_uuid(key)
+            names.add(g.name if g else ad.get('name'))
+    for s in ((entry or {}).get('animation') or {}).get('states') or []:
+        if any(t in KEYFRAMED for t in state_types(s)):
+            names.update(s.get('groups') or [])
+    return names
+
+
+def machine_blocks(entry):
+    """``size.blocks`` of a manifest entry when it is a multi-block machine (more than one cell), else None."""
+    b = ((entry or {}).get('size') or {}).get('blocks')
+    if isinstance(b, list) and len(b) == 3 and all(isinstance(v, int) and v >= 1 for v in b) and b != [1, 1, 1]:
+        return b
+    return None
+
+
+def scale_element(el, s, anchor):
+    """Copy of a block-space cube scaled by ``s`` about ``anchor`` (compact forms); UVs and rotations unchanged."""
+    out = dict(el)
+    for k in ('from', 'to', 'origin'):
+        if k in el:
+            out[k] = [anchor[i] + (float(el[k][i]) - anchor[i]) * s for i in range(3)]
+    return out
+
+
 def snake(s):
     s = re.sub(r'[^0-9a-zA-Z]+', '_', s).strip('_')
     s = re.sub(r'([a-z0-9])([A-Z])', r'\1_\2', s)
@@ -711,6 +863,8 @@ def check_json_model(model, name, resolve_texture=None):
                 break
         if any(t[j] < f[j] for j in range(3)):
             errs.append(f'{tag}: "to" must not be smaller than "from"')
+        if not e.get('faces'):
+            errs.append(f'{tag}: no faces (vanilla refuses the whole model: "Expected between 1 and 6 unique faces")')
         rot = e.get('rotation')
         if rot:
             if rot.get('axis') not in ('x', 'y', 'z'):

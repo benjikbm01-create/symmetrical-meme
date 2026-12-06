@@ -47,6 +47,9 @@ public class OxygenGeneratorBlockEntity extends PoweredBlockEntity implements Wo
     public enum Status { RUNNING, NO_WATER, NO_POWER, FULL, DISABLED }
 
     private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
+    // client-side compressor fan state (the renderer integrates the angle; never read on the server, never saved)
+    public float fanAngle, fanSpeed;
+    public double fanTime = -1;
     private Status status = Status.FULL;
     private boolean enabled = true;
     private int water;

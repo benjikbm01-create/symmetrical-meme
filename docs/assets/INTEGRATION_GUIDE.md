@@ -119,10 +119,21 @@ Folders:
   files and remove the registry entry in the same commit.
 - Blockstates, collision shapes (`MachineShapeData`/`VoxelShape`s), loot tables, lang, item models that point at block
   models and the client registrations are **ours**, written from the spec — GPT's files never replace them.
-- Multi-block machines: 🛠 the importer does not slice a whole multi-block into per-cell models yet. Until it does, take
-  the cell boxes from the `.bbmodel` into `generate_machine_models.py`-style slicing (`machinekit.split_box`) or have
-  GPT deliver one project per cell. Spec: cells from the manifest `size.blocks` and the controller position; a cube
-  crossing a cell border is cut with its per-face UV rectangles cut proportionally; rotated cubes must not cross borders.
+- Multi-block machines: ✅ the importer slices a whole multi-block into per-cell models (`--cells`, taking
+  `size.blocks` from the manifest; batch b01). Cells are indexed x + sx·z + sx·sz·y from the controller (cell 0); a
+  cube crossing a cell border is cut, each face keeping its texels (the UV rectangle is cut in proportion, face
+  rotation respected); a rotated cube goes whole to the cell holding its centre; overhangs stay with the edge cell.
+  Output `body_c<i>` (+ any state group, `--whole-groups` keeps a group whole on the controller as `<group>_c0`),
+  `compact_<group>` (`--compact`: the whole machine scaled 1/max(size) into one block for old single-block saves),
+  `collision.json` with per-cell and compact boxes, and `ber_<part>` / `ber_<part>_compact` for the moving groups (a
+  part that would leave -16..32 in place is recentred on its pivot at the block centre — the summary says
+  `model_centred_on_pivot`). The validator checks the cube budget per cell after slicing. Tests: `Cells` in
+  `tools/assets/test_assets.py`. A cube whose faces all have no texture is left out (vanilla rejects a faceless
+  element and with it the whole model); the validator warns about it.
+- Per-batch integration scripts keep it reproducible (a revision `_r2` goes in the same way):
+  `tools/assets/integrate_b01.py [incoming/b01_pilot_machines] [--install]` stages, then installs, archives in
+  `art_src/<id>/`, registers in `art_src/external_assets.json` and regenerates `MachineShapeData.java` from the
+  `collision` groups.
 
 ### 6. We wire animations to gameplay state
 Every visual state is driven by real, synced server state (art direction §5–6): block states for discrete things
@@ -135,12 +146,14 @@ Every visual state is driven by real, synced server state (art direction §5–6
   `ModelDraw.face(pose, facing)` → translate to `PIVOTS[i]/16` → rotate by `REST_ROTATION[i]` + the sampled rotation
   (Z, then Y, then X) → translate by the sampled position/16 and `-PIVOTS[i]/16` → `ModelDraw.draw(...)`. Sample with
   `BerKeyframes.sample(Parts.RUNNING, Parts.FAN, BerKeyframes.ROTATION, seconds, out)`; `seconds` comes from the game
-  time × a speed that eases toward the synced value (pattern: `WindTurbineRenderer`, and on the unmerged branch
-  `worktree-agent-a0809cebc1ecb35ee` `OxygenGeneratorRenderer` fan spin-up/coast-down, `BatteryBankRenderer` pulses from
-  `BatteryBlockEntity.flow()`, the Fusion Reactor's rings from `load()`). Client-only angle/time fields live on the
+  time × a speed that eases toward the synced value (patterns, all in `client/machine/` since b01:
+  `WindTurbineRenderer`, `OxygenGeneratorRenderer` fan spin-up/coast-down, `BatteryBankRenderer` pulses from
+  `BatteryBlockEntity.flow()`, `FusionCoreRenderer` rings from `lit` + `load()`, `FabricatorRenderer` gantry + layers). Client-only angle/time fields live on the
   block entity, never saved. Set `getViewDistance()` (32 small parts, 48 glows, 96 rotors) and `shouldRenderOffScreen`
-  when a part leaves the block. 🛠 `ModelDraw` has `rotateZ` only; add `rotateX`/`rotateY` (same 3 lines) with the
-  first imported part that needs them; move `BerKeyframes.java` into `client/machine/` once.
+  when a part leaves the block. ✅ `ModelDraw` has `rotateZ` and `rotateY` (b01: the reactor rings) and a `draw`
+  overload that gives a model's emissive quads (tint 9/10) their own light — full-bright, or `SKIP_GLOW` to leave them
+  out (lamps that are off). 🛠 `rotateX` when a part needs it; move `BerKeyframes.java` into `client/machine/` once
+  (b01 drives its parts with formulas from the artist's notes instead: no keyframe clip was needed).
 - **Entities:** register the layer (`EntityModelLayerRegistry.registerModelLayer(layer, XGeometry::x)`); for
   keyframe clips the model must be a `HierarchicalModel` (vanilla `KeyframeAnimations.animate(model, CLIP,
   elapsedMillis, weight, cache)` finds parts by name). 🛠 Our `CreatureModel` is a plain `EntityModel` with a formula
