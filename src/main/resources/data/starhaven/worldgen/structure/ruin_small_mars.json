@@ -1,0 +1,20 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/mars",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "mars",
+  "avoid": [
+    "starhaven:ruin_great_mars",
+    "starhaven:ruin_complex_mars"
+  ],
+  "avoid_chunks": 7
+}

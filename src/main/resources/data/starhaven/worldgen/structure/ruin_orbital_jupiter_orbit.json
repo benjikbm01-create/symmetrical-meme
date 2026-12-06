@@ -1,0 +1,15 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/jupiter_orbit",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "fragment"
+  ],
+  "palette": "jupiter_orbit",
+  "avoid": [
+    "starhaven:ruin_great_jupiter_orbit"
+  ],
+  "avoid_chunks": 4
+}

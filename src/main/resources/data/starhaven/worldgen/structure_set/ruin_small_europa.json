@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starhaven:ruin_small_europa",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 6,
+    "salt": 7700010
+  }
+}

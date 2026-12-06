@@ -1,0 +1,19 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/ferrus",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "shrine",
+    "tower",
+    "dome",
+    "monoliths",
+    "engine"
+  ],
+  "palette": "ferrus",
+  "avoid": [
+    "starhaven:ruin_complex_ferrus"
+  ],
+  "avoid_chunks": 7
+}

@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "id": "starhaven:ancient_power_cell"
+    },
+    "title": {
+      "translate": "advancements.starhaven.ancient_defeat_guardian.title"
+    },
+    "description": {
+      "translate": "advancements.starhaven.ancient_defeat_guardian.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "parent": "starhaven:ancient/discover"
+}

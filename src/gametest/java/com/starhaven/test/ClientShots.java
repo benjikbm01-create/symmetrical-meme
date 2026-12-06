@@ -81,6 +81,7 @@ public final class ClientShots implements ClientModInitializer {
         if (EquipmentShots.active()) return;      // Stage 7D: equipment (EquipmentShots)
         if (WildlifeShots.active()) return;       // Stage 7F: wildlife, farming, the galley, the discovery log (WildlifeShots)
         if (AutomationShots.active()) return;     // Stage 7G: automation (AutomationShots)
+        if (RuinsShots.active()) return;          // Stage 7E: ancient ruins (RuinsShots)
         if (HabitatShots.active()) return;        // Stage 7H: hand-built rooms, events, the room screen (HabitatShots)
         if (InfraShots.active()) return;          // Stage 6I: the infrastructure plan runs on its own (InfraShots)
         if (DeepSpaceShots.active()) return;      // Stage 6H: the deep-space plan runs on its own (DeepSpaceShots)

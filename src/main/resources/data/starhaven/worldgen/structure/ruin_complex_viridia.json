@@ -1,0 +1,16 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/viridia",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "complex",
+    "facility"
+  ],
+  "palette": "viridia",
+  "avoid": [
+    "starhaven:ruin_great_viridia"
+  ],
+  "avoid_chunks": 9
+}

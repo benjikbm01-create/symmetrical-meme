@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:ancient_sentinel",
+    "starhaven:bastion_engine",
+    "starhaven:hollowmaw",
+    "starhaven:gyre_warden"
+  ]
+}

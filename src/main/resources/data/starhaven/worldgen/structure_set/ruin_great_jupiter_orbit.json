@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starhaven:ruin_great_jupiter_orbit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 96,
+    "separation": 32,
+    "salt": 7700038
+  }
+}

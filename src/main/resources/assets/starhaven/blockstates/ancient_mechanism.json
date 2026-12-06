@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "solved=false": {
+      "model": "starhaven:block/ancient_mechanism"
+    },
+    "solved=true": {
+      "model": "starhaven:block/ancient_mechanism_on"
+    }
+  }
+}

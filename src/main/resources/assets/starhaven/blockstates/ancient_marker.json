@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "count=1": {
+      "model": "starhaven:block/ancient_marker_1"
+    },
+    "count=2": {
+      "model": "starhaven:block/ancient_marker_2"
+    },
+    "count=3": {
+      "model": "starhaven:block/ancient_marker_3"
+    }
+  }
+}

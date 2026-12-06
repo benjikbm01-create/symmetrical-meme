@@ -37,6 +37,8 @@ public final class Hints {
         // Stage 6H: deep space
         "deep_space_survey", "arrive_derelict_field", "arrive_abandoned_station", "arrive_elysian_derelict", "arrive_ember_nebula",
         "arrive_erebus_black_hole", "ship_log", "hull_breach", "radiation_leak", "power_arcs", "anomaly", "tidal_zone",
+        // Stage 7E: ancient ruins
+        "ancient_ruin", "ancient_ward", "ancient_guardian",
         // Stage 7F: wildlife, farming and cooking
         "galley", "wildlife_temper", "alien_farming", "discovery_log",
         // Stage 7H: hand-built rooms, room purposes, environmental events
