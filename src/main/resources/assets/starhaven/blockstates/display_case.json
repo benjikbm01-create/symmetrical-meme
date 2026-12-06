@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "starhaven:block/machine/display_case/body"
+  }
+ }
+}

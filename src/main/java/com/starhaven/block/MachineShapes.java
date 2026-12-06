@@ -32,12 +32,14 @@ public final class MachineShapes {
     }
 
     public static boolean known(String key) {
-        return MachineShapeData.BOXES.containsKey(key) || AutomationShapeData.BOXES.containsKey(key);
+        return MachineShapeData.BOXES.containsKey(key) || AutomationShapeData.BOXES.containsKey(key)
+            || HabitatShapeData.BOXES.containsKey(key);
     }
 
     private static EnumMap<Direction, VoxelShape> build(String key) {
         double[][] boxes = MachineShapeData.BOXES.get(key);
         if (boxes == null) boxes = AutomationShapeData.BOXES.get(key);   // Stage 7G machines (generate_automation_models.py)
+        if (boxes == null) boxes = HabitatShapeData.BOXES.get(key);      // Stage 7H (generate_stage7_habitats.py)
         if (boxes == null) return null;
         EnumMap<Direction, VoxelShape> out = new EnumMap<>(Direction.class);
         for (Direction d : Direction.Plane.HORIZONTAL) {

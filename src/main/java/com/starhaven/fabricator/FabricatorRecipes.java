@@ -399,5 +399,7 @@ public final class FabricatorRecipes {
         com.starhaven.planetary.PlanetaryContent.recipes(ALL);
         // ---- Stage 7G: industry and automation (com.starhaven.automation.AutomationContent) ----
         com.starhaven.automation.AutomationContent.recipes(ALL);
+        // ---- Stage 7H: habitats and stations (com.starhaven.construction.ConstructionContent) ----
+        com.starhaven.construction.ConstructionContent.recipes(ALL);
     }
 }

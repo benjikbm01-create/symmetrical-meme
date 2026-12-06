@@ -40,7 +40,9 @@ public final class Hints {
         // Stage 7E: ancient ruins
         "ancient_ruin", "ancient_ward", "ancient_guardian",
         // Stage 7F: wildlife, farming and cooking
-        "galley", "wildlife_temper", "alien_farming", "discovery_log");
+        "galley", "wildlife_temper", "alien_farming", "discovery_log",
+        // Stage 7H: hand-built rooms, room purposes, environmental events
+        "atmosphere_controller", "room_purposes", "solar_flare", "meteor_shower");
 
     private Hints() {}
 

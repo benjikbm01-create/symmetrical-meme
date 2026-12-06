@@ -110,6 +110,10 @@
     "equipment_sealing",
     "ancient_ruins",
     "automation",
-    "stage7_wildlife"
+    "stage7_wildlife",
+    "hand_built_rooms",
+    "station_purposes",
+    "environmental_events",
+    "odyssey_look"
   ]
 }

@@ -5,8 +5,8 @@ Spoiler policy: this section gives counts, tiers and numbers only. Guardian name
 great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full reports with names stay in `build/`.
 
 ### GameTests — `./gradlew build runGametest --max-workers=2`
-- **269/269 passed** on the 7E branch after merging `claude/bold-maxwell-qebtye` at c2099ed (7F wildlife, 7G
-  automation); **238/238** before that merge. Ancient tests (`AncientGameTests`, batches `ancient_arena`,
+- **276/276 passed** on the 7E branch after merging `claude/bold-maxwell-qebtye` at ed7355f (7F, 7G, 7H); 269/269
+  after the merge at c2099ed (7F wildlife, 7G automation); 238/238 before any of them. Ancient tests (`AncientGameTests`, batches `ancient_arena`,
   `ancient_reliquary` and default): every design × five world palettes builds consistently (65 plans); a small ruin
   placed chunk by chunk equals the whole; **33 warded rooms, 45 390 standing places, every one has a way out on foot**
   (seals closed, and again with crumbling floors fallen); wards hold against mining, building, buckets, explosions and
@@ -102,6 +102,106 @@ Mesa llvmpipe) on a copy of the census world: every scene goes to a ruin the wor
 - Multiplayer with more than two players, and mobs from other mods in arenas, were not tried.
 - Old worlds: no migration is needed (ruins only appear in new chunks; the ruin store is created on first use) — not
   re-tested on a copy of a 0.6 world in this workstream.
+
+## Stage 7H habitats and stations (workstream checkpoint, not a release) — 2026-12-05/06, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Hand-built rooms, furniture, room purposes, station services, solar flares and meteor showers, and Odyssey lighting.
+Design in `docs/STAGE7_HABITATS.md`; DECISIONS 84–87. The evidence is kept in three groups: **automated** GameTests,
+a **dedicated-server** run of the dev server with real chunk unloading, and **real-client** screenshots with the text
+check. Nobody played, and no production JAR was built (workstream rule).
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+**264/264 passed** (2026-12-06; 257 before 7H + 7 new) on this branch, which contains the latest `claude/bold-maxwell-qebtye` (788885c: 7F wildlife on top of 7G automation); final run after every fix below. New: `HabitatGameTests` (7, structure `automation_field`):
+- **Sealing.** A hull shell seals by itself (75 blocks). A broken wall opens it and the leak is found at the gap. A
+  Pressure Window closes it again. An opened Airlock Hatch unseals it.
+- **Saved state.** The room's state survives a save and load.
+- **Old data.** A habitat store written before 7H loads unchanged, as does a vessel record without "Look". The
+  Odyssey looks cycle.
+- **Purposes.** They follow the furniture.
+- **Events.** A survival player gets a warning before the event. In the open the dose is 4/s; under a roof or in a
+  lined habitat it is 0; an unlined habitat cuts it.
+- **No events** without players or with the game rule off.
+- **Meteors** never break or place blocks and never land within 4 blocks of a habitat. A strike hurts a pig standing
+  in the open.
+
+`ProgressionGameTests` audits every new item: 0 unobtainable. `check_lang.py` reports 0 missing keys.
+
+### Dedicated server — `./gradlew runHabitatCheck` (new `HabitatWorldCheck`, fresh world, seed 7070, port 25770) → **29 PASS, 0 FAIL**, 501.5 s
+The check builds a room on the real Moon at (1200, 65, 1200), then runs the events and the away period on the
+server's own clock. A fake player stands at the site.
+
+| step | result |
+|---|---|
+| seal | the controller sealed it by itself: 73 blocks of air (the inside minus full-block machines), capacity 730 O₂; "Four Walls and Air" awarded to the player nearby; quarters and laboratory recognised |
+| fill | 16.1 s from a 4,000 O₂ tank; the room gained 730 and the tank lost 730 (only moved) |
+| breach | a wall broken: UNSEALED, leak found exactly at the gap, air 730 → 232 in 4 s, distributor SEALED_BREACH (valves shut) |
+| close | a Pressure Window in the gap: sealed again, refilled in 13.0 s |
+| solar flare | warning 59.9 s, then active 90.0 s. The Solar Panel made 15 E/t during the warning and 0 during the flare, then came back. Dose over 20 s: +20 in the unlined room, then −21 with Radiation Lining fitted. "Behind the Shield" awarded |
+| meteor shower | warning 90.0 s; 15 impacts near the player in 60 s; 11,866 blocks in the 48 × 48 area before and after; the room untouched |
+| away | the player went to the Overworld and the room's chunk unloaded 2 ticks later. 120 s away: air 730 → 730, tank 2,607 → 2,607, event clock 338 → 338 s |
+| back | the room was still known and sealed; with the player back the clock ran again (338 → 348 s) |
+| game rule | `starhavenEnvironmentalEvents false` stops the clock |
+
+The full report is in `docs/screenshots/stage7_habitats/habitat-server-report.txt`.
+
+Earlier runs failed in three ways; each was a fault in the harness or a real bug, and each is fixed:
+- **Air volume bound.** The volume check expected 75, but furniture does not take air, so a real room holds 73. The
+  bound is now 70–75.
+- **Conservation baseline.** The check read the baseline after filling had begun.
+- **Chunk never unloaded.** This took 6,000 ticks with no unload. Diagnosis: an `unknown` chunk ticket was renewed
+  every tick by the check itself, through `level.getBlockEntity`, which loads the chunk. The check now uses
+  `getChunkNow`. There was no mod-side cause.
+- **Real bug (mod).** Sealing a room awarded nothing, and an else-if chain swallowed the "closed again" log. Both are
+  fixed in `Rooms.check`.
+
+### Real client — `xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runHabitatShots` (dev client, `-Xmx1400m`)
+Setup: marker `build/habitatshots/habitat-shots`; world `saves/habitat`, a copy of the check's world.
+
+The run builds a Moon base at y 160:
+- an L-shaped room of the new panels with a window wall and frame pillars;
+- a glass-roofed greenhouse wing and an airlock of two hatches;
+- quarters and a laboratory (bunk, chair, cabinets, Science Desk, Research Station, Display Case);
+- real life support.
+
+22 images are in `docs/screenshots/stage7_habitats/`:
+- outside by day and night, and the window wall and greenhouse roof;
+- inside: quarters, laboratory, greenhouse, windows, night, the Display Case;
+- an opened wall's leak trail, with the controller showing the room open;
+- a real flare's HUD banner, warning and active, and the meteor warning;
+- `meteor_impact`: a strike called directly by the harness during the warning, so it shows the smoke puff, not a
+  falling meteor;
+- the room screen from the controller and from the Science Desk at 1280 × 720, GUI 2 and 3.
+
+**Text check** (`TextAudit` on both screens):
+- Coverage: 854 × 480 to 2560 × 1440, every GUI scale, English and the +40 % pseudo-locale; 52 combinations.
+- Result: **0 violations** (`docs/screenshots/stage7_habitats/habitat-audit-report.txt`).
+- How it got to 0: the first run found 22 violations.
+  - **No narration (20).** `ScrollBox` gave no narration when its children were plain layout columns. It now reads
+    the nodes inside them; this is a shared framework fix.
+  - **Low contrast (2).** At GUI 4 in pseudo-locale, a whole section was taller than the scroll box and overflowed
+    its frame. The screen now scrolls one card per purpose or line.
+
+By eye, the review found and fixed two more problems:
+- The event banner overlapped the hint card on narrow screens. It now sits in the Mars storm banner's place, and
+  moves below that banner when both show.
+- Three lines read badly: "1 people", a one-module "joined" line, and the next-event sentence.
+
+Runner fixes:
+- The generic `ClientShots` plan now stands down for `habitat-shots`.
+- `HabitatShots` closes the first-launch accessibility screen itself.
+
+### Not tested (honestly)
+- **Room ↔ prefab port joining.** This is the code path that opens a prefab's port into a room. It has had code
+  review only; no test or play session ran it.
+- **Repair-bay mending.** Tested as a lookup (which Docking Port has a bay) and by its constants. No docked craft was
+  actually mended in a test.
+- **Odyssey lighting themes.** Covered by GameTests (record and cycling) only. There is no screenshot, because the
+  shot world has no commissioned Odyssey.
+- **Observation deck's orbit rule.** Running a telescope under a roof in orbit was not tried for real. The GameTest
+  server has no orbit dimension, and the server check stays on the Moon.
+- **Other environments.** No production JAR on a dedicated server, no Sodium/Iris, no Distant Horizons for 7H (dev
+  server and dev client only).
+- **Migration.** No older world was opened. 7H changes no saved meaning (data version stays 4, decision 84). Loading a
+  pre-7H store is covered by `habitatDataFromBefore7HLoadsUnchanged`.
 
 ## Stage 7F wildlife, farming, cooking, potions, discovery log (workstream checkpoint, not a release) — 2026-12-05, this sandbox (4 cores, 15 GB shared with other workstreams, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Design and numbers: `docs/STAGE7_WILDLIFE_FOOD.md`. Evidence kept apart: **automated** (GameTests on the dev server,

@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/cube_column_horizontal",
+ "textures": {
+  "end": "starhaven:block/structural_frame_end",
+  "side": "starhaven:block/structural_frame"
+ }
+}

@@ -100,6 +100,7 @@ public class DockingPortBlockEntity extends PoweredBlockEntity implements com.st
                 SpaceData.get(level.getServer()).touch();
             }
             if (dock.vessel >= 0) com.starhaven.odyssey.BayService.tick(level, dock);   // Stage 6: a hangar bay's service
+            com.starhaven.construction.StationServices.repairTick(level, pos, dock, vessel, Docks.shuttleAt(level, dock), grid);   // 7H
             boolean docked = vessel != null || Docks.shuttleAt(level, dock) != null;
             setLit(docked);
         }

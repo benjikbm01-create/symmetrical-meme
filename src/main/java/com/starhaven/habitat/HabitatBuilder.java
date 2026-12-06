@@ -67,7 +67,7 @@ public final class HabitatBuilder {
     public static Plan plan(Level level, Player player, BlockHitResult hit, ModuleType type, int turn, Collection<HabitatModule> modules) {
         BlockPos target = hit.getBlockPos();
         HabitatModule host = null;
-        for (HabitatModule m : modules) if (m.contains(target)) host = m;
+        for (HabitatModule m : modules) if (m.room == null && m.contains(target)) host = m;   // a hand-built room's wall is just ground here
         Plan plan;
         boolean onDeck = host != null && host.type == ModuleType.FOUNDATION;
         if (host != null && !onDeck) {
@@ -227,6 +227,7 @@ public final class HabitatBuilder {
 
     /** Places every block of the module's layout (only changing blocks that differ). */
     static void place(ServerLevel level, HabitatModule m) {
+        if (m.room != null || !m.type.buildable()) return;   // Stage 7H: hand-built rooms are the player's own blocks
         boolean[] connected = m.connectedPorts();
         for (int x = 0; x < m.type.width; x++) {
             for (int y = 0; y < m.type.height; y++) {
@@ -344,6 +345,7 @@ public final class HabitatBuilder {
     /** Removes a module and refunds its materials. Returns a problem, or null on success. */
     @Nullable
     public static Component deconstruct(ServerLevel level, Player player, HabitatModule m) {
+        if (m.room != null) return Component.translatable("builder.starhaven.hand_built");
         if (m.locked) return Component.translatable("builder.starhaven.core_locked");
         if (!level.getEntitiesOfClass(Player.class, m.box()).isEmpty()) return Component.translatable("builder.starhaven.someone_inside");
         HabitatManager manager = HabitatManager.get(level);
@@ -378,6 +380,7 @@ public final class HabitatBuilder {
     /** Restores missing hull blocks of a breached module (1 Structural Panel). */
     @Nullable
     public static Component repair(ServerLevel level, Player player, HabitatModule m) {
+        if (m.room != null) return Component.translatable("builder.starhaven.hand_built");
         if (!m.breached()) return Component.translatable("builder.starhaven.intact").withStyle(ChatFormatting.GREEN);
         if (!player.getAbilities().instabuild) {
             if (player.getInventory().countItem(com.starhaven.registry.ModItems.STRUCTURAL_PANEL) < 1) {

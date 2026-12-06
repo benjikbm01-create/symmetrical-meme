@@ -43,6 +43,7 @@ public final class Hazards {
     }
 
     public static boolean jovianStorm(MinecraftServer server) {
+        if (!com.starhaven.environment.EnvironmentEvents.enabled(server.overworld())) return false;   // Stage 7H game rule
         return stormPhase(server) < STORM_LENGTH;
     }
 
@@ -52,6 +53,7 @@ public final class Hazards {
 
     /** Warning, start and end messages for everyone in the Jupiter system (called once a second). */
     public static void stormNotices(MinecraftServer server) {
+        if (!com.starhaven.environment.EnvironmentEvents.enabled(server.overworld())) return;   // Stage 7H game rule
         long phase = stormPhase(server);
         String key = null;
         if (phase >= STORM_CYCLE - STORM_WARNING && phase < STORM_CYCLE - STORM_WARNING + 20) key = "message.starhaven.jovian_storm_warning";

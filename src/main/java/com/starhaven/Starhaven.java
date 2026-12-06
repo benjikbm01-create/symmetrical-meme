@@ -63,6 +63,7 @@ public final class Starhaven implements ModInitializer {
         com.starhaven.ancient.AncientContent.init();   // Stage 7E: ancient ruins, wards, guardians
         com.starhaven.wildlife.WildlifeContent.init();   // Stage 7F: wildlife, farming, cooking, potions, discovery log
         com.starhaven.automation.AutomationContent.init();   // Stage 7G: industry and automation
+        com.starhaven.construction.ConstructionContent.init();   // Stage 7H: habitats, stations, environmental events
         com.starhaven.world.WorldOres.init();
         com.starhaven.Stage3Events.init();
         com.starhaven.science.Sites.init();

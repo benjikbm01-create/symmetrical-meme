@@ -214,6 +214,8 @@ public final class StarhavenHud {
         if (w < 120) {
             w = Math.min(190, g.guiWidth() - 12);
             y += 44;
+            // Stage 7H: a storm banner and an environmental-event banner together reach lower
+            if (com.starhaven.client.habitat.HabitatClient.bannerShown() && com.starhaven.mars.ClientWeatherView.phase() != 0) y += 15;
         }
         Component title = Component.translatable("hint.starhaven." + id + ".title");
         Component text = Component.translatable("hint.starhaven." + id + ".text");

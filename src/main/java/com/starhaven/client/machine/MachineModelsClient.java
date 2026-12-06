@@ -40,7 +40,9 @@ public final class MachineModelsClient {
     /** Item models (top-level "inventory" models) that get the same render hints as the block models. */
     private static final Set<String> ITEMS = Set.of("battery_bank", "oxygen_generator", "fusion_reactor", "wind_turbine", "fabricator",
         // Stage 7G (tools/art/generate_automation_models.py)
-        "crop_harvester", "excavator", "transfer_node", "sorting_hub", "storage_vault", "induction_furnace", "auto_fabricator");
+        "crop_harvester", "excavator", "transfer_node", "sorting_hub", "storage_vault", "induction_furnace", "auto_fabricator",
+        // Stage 7H (tools/art/generate_stage7_habitats.py)
+        "atmosphere_controller", "storage_cabinet", "science_desk", "display_case");
 
     private MachineModelsClient() {}
 

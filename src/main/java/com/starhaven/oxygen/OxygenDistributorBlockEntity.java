@@ -70,7 +70,7 @@ public class OxygenDistributorBlockEntity extends PoweredBlockEntity implements 
             airCapacity = habitats.airCapacity(habitat);
             occupants = habitats.occupants(level, habitat);
             HabitatManager.Status hs = habitats.status(level, module);
-            if (hs == HabitatManager.Status.BREACH || hs == HabitatManager.Status.VENTING) {
+            if (hs == HabitatManager.Status.BREACH || hs == HabitatManager.Status.VENTING || hs == HabitatManager.Status.UNSEALED) {
                 status = Status.SEALED_BREACH;
             } else if (!powered) {
                 status = Status.NO_POWER;

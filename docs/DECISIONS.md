@@ -573,7 +573,49 @@ without naming them, and never speeds growth. The Auto-Fabricator makes only blu
 needs power to store or take (only Sort draws 200 E): a flat battery never locks items away. Fluid automation was not
 added (existing water/fuel/oxygen networks suffice).
 
-## 84. Ancient ruins are vanilla structures in new land; wards cover rooms, not land, and are found from the chunk (Stage 7E)
+## 84. Hand-built rooms are habitat modules with a measured shape; 7H adds data without a version bump (Stage 7H)
+*(Workstream 7H, `docs/STAGE7_HABITATS.md`.)* A room built from any blocks becomes a `SEALED_ROOM` module of the
+existing `HabitatManager` once an Atmosphere Controller in its wall has flood-filled it and found it closed (2–2,048
+blocks of air, 40 across, 10 O₂ per block like prefab modules). Reusing the module store means oxygen, distributors,
+plating, occupants, breach venting, joining through ports and saving all work unchanged; a second "room manager" would
+have duplicated habitat state (rule: one authoritative copy). The controller re-checks every 2 s and at once when a
+block next to a room changes (only loaded controllers are poked), and an open room is kept but unsealed so its air and
+plating survive a broken wall (no repair chore: close the gap and it holds air again). Rejected: sealing by "enclosed
+volume" without a block (no place to show leaks or status), rooms detected from any block placement (cost, surprises).
+Saved meaning is unchanged, so `StarhavenDataVersion` stays 4: the new fields (a room's "Room" shape and "Open" flag,
+the controller's room id, an Odyssey's "Look") are optional and absent in older data, and `starhaven_environment` is a
+new store written with the version. `HabitatGameTests.habitatDataFromBefore7HLoadsUnchanged` loads version-4 data and
+checks its meaning; a room module without its shape is dropped on load and measured again.
+
+## 85. Room purposes are small, visible, base-only advantages, never requirements (Stage 7H)
+Purposes come from block tags (`starhaven:room/*`), so vanilla and other mods' beds, chests and crops count. Each gives
+one modest thing a ship never gets (§73): quarters heal on rest, laboratories research 1.5× (2× in orbit), workshops
+make the Auto-Fabricator a third faster and turn a nearby Docking Port into a repair bay (1 % hull per 5 s for 2,500 E,
+only flight wear; the Shipyard overhaul is unchanged), greenhouses grow trays faster, observation decks let a telescope
+work under a roof. A planned "storeroom" purpose was dropped because it gave nothing real. Purposes never apply aboard
+vessels. Nothing requires a purpose, and no purpose produces anything by itself (research, fabrication and growth still
+need their machines, power and inputs; everything pauses unloaded).
+
+## 86. Environmental events: announced, survivable by preparation, only where someone is, never break a base (Stage 7H)
+Two new events — solar flares (radiation outdoors, solar panels off) and meteor showers (strikes near people under the
+open sky) — on airless inner-system worlds and orbits; Mars keeps its dust storms (Stage 3) rather than getting a
+duplicate. Each starts with a 60–90 s warning (HUD banner with countdown, chat, sound, one-time hint) and lasts 60–90 s;
+a world's event clock only runs while a player is in it (first event after 30–75 min there, then every 45–90 min), so
+unloaded worlds never catch up. Meteors never break or place blocks and never land within 4 blocks of a habitat; flares
+only affect people out of shelter. Protection is preparation the player already knows (Radiation Lining, a roof,
+batteries, an oxygen reserve), shown on the room screen. The game rule `starhavenEnvironmentalEvents` (default on)
+turns off flares, meteor showers and new Mars dust / Jovian radiation storms. Rejected: hull damage and repair (the
+brief forbids routine destruction and chores), events in unloaded worlds (no offline effects), random events without
+warning.
+
+## 87. The Odyssey's customisation is its lighting, chosen by its owner or captain (Stage 7H §75)
+Six light colours for three zones (decks and bridge, hangar and bays, crew quarters), one small saved number per vessel
+("Look", 4 bits per zone), applied client-side by a block colour provider on the Odyssey's existing ceiling lights and
+light strips (whose models got a tint index). No new blocks, no interior rebuilding, no per-player state; everyone
+aboard sees the same ship. Rejected for 7H: swappable furniture or rooms (the interior is one generated design with
+anchors other systems depend on), paint for the exterior model (art cost, little play value).
+
+## 88. Ancient ruins are vanilla structures in new land; wards cover rooms, not land, and are found from the chunk (Stage 7E)
 *(Workstream 7E, `docs/STAGE7_EXPLORATION.md`; details that would spoil play only in `docs/spoilers/STAGE7_SPOILERS.md`.)*
 Ruins are one custom structure type whose single piece rebuilds a deterministic plan (design, world palette, origin,
 rotation, seed) and places it chunk by chunk, so they appear only in newly generated chunks: an existing world needs no

@@ -30,6 +30,12 @@
     "starhaven:regolith_processor",
     "starhaven:ship_oxygen_tap",
     "starhaven:odyssey_deck",
-    "starhaven:odyssey_conduit"
+    "starhaven:odyssey_conduit",
+    "starhaven:hull_panel",
+    "starhaven:floor_panel",
+    "starhaven:ceiling_panel",
+    "starhaven:structural_frame",
+    "starhaven:pressure_window",
+    "starhaven:atmosphere_controller"
   ]
 }

@@ -1,0 +1,8 @@
+Stage 7H room/station screen — TextAudit (real client), 2026-12-06T00:28:17.244899863
+Windows 854x480, 1280x720, 1920x1080, 2560x1440; every GUI scale vanilla allows (1-4); en_us + pseudo-locale (+40 %).
+
+controller                   checks  26  violations    0  (distinct 0)
+science_desk                 checks  26  violations    0  (distinct 0)
+
+TOTAL VIOLATIONS: 0
+

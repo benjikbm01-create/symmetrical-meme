@@ -125,7 +125,7 @@ public final class StarhavenGameTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE)
     public void moduleTransformsAreConsistent(GameTestHelper h) {
-        for (ModuleType type : ModuleType.values()) {
+        for (ModuleType type : ModuleType.buildables()) {
             for (int r = 0; r < 4; r++) {
                 BlockPos min = new BlockPos(100, 64, -50);
                 for (int x = 0; x < type.width; x++) for (int y = 0; y < type.height; y++) for (int z = 0; z < type.length; z++) {

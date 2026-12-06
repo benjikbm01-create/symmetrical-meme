@@ -91,6 +91,13 @@ xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots  # 7G scree
                                 # marker automation-shots, saves/automation = any Overworld save, options.txt with
                                 # onboardAccessibility:false; -Dstarhaven.automationshot.only=shots|audit; existing PNGs are kept)
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
+# ---- Stage 7H: habitats and stations (hand-built rooms, purposes, events, Odyssey lighting) — docs/STAGE7_HABITATS.md ----
+python3 tools/data/generate_stage7_habitat_data.py                   # 7H text, tags, loot, advancements, handbook chapters, hints
+python3 tools/art/generate_stage7_habitats.py                        # 7H blocks/furniture + HabitatShapeData.java + contact_sheet_habitats.png
+./gradlew runHabitatCheck       # a Moon room sealed/filled/breached, a flare + meteor shower, unload/reload, game rule (fresh world,
+                                # build/habitatcheck with eula.txt + server.properties port 25770); writes habitat-report.txt
+xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runHabitatShots   # base screenshots + room screen TextAudit (build/habitatshots:
+                                # marker habitat-shots, saves/habitat = any world copy) -> docs/screenshots/stage7_habitats/
 # ---- Stage 6F: the Obsidian system (Ferrus, Tempest, Infernum) — docs/STAGE6_OBSIDIAN.md ----
 python3 tools/data/generate_stage6_obsidian_worlds.py                # Obsidian dimensions, terrain, caverns, biomes, features, loot, tags
 python3 tools/data/generate_stage6_obsidian_data.py                  # Obsidian models, advancements, PDA chapters, all Obsidian text

@@ -1,0 +1,132 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/atmosphere_controller_0",
+  "particle": "starhaven:block/machine/atmosphere_controller_0"
+ },
+ "elements": [
+  {
+   "from": [
+    3.0,
+    8.5,
+    0.0
+   ],
+   "to": [
+    13.0,
+    13.0,
+    0.5
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      6.5,
+      9.0,
+      9.0,
+      9.125
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      9.0,
+      9.0,
+      9.125
+     ],
+     "texture": "#p0"
+    },
+    "north": {
+     "uv": [
+      6.5,
+      9.75,
+      9.0,
+      10.875
+     ],
+     "texture": "#p0"
+    },
+    "west": {
+     "uv": [
+      15.0,
+      4.5,
+      15.125,
+      5.625
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      15.0,
+      4.5,
+      15.125,
+      5.625
+     ],
+     "texture": "#p0"
+    }
+   }
+  },
+  {
+   "from": [
+    11.5,
+    7.0,
+    0.25
+   ],
+   "to": [
+    13.0,
+    7.75,
+    1.0
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0.25,
+      11.75,
+      0.625,
+      11.9375
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      0.25,
+      11.75,
+      0.625,
+      11.9375
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "north": {
+     "uv": [
+      0.25,
+      11.75,
+      0.625,
+      11.9375
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      1.25,
+      11.75,
+      1.4375,
+      11.9375
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      1.25,
+      11.75,
+      1.4375,
+      11.9375
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}
