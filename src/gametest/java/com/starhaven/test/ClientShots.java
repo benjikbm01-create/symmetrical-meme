@@ -78,6 +78,7 @@ public final class ClientShots implements ClientModInitializer {
         if (NyxShots.active()) return;            // Stage 6G: the Nyx plan runs on its own (NyxShots)
         if (MachinePilotShots.active()) return;   // Stage 7B: the machine model pilot (MachinePilotShots)
         if (VehicleShots.active()) return;        // Stage 7A: vehicle seats and cameras (VehicleShots)
+        if (FlightShots.active()) return;         // Stage 7K: launch, landing, maneuvering, Navigation's Surface tab (FlightShots)
         if (EquipmentShots.active()) return;      // Stage 7D: equipment (EquipmentShots)
         if (WildlifeShots.active()) return;       // Stage 7F: wildlife, farming, the galley, the discovery log (WildlifeShots)
         if (AutomationShots.active()) return;     // Stage 7G: automation (AutomationShots)

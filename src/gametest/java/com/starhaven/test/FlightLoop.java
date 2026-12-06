@@ -353,15 +353,17 @@ final class FlightLoop {
     }
 
     /**
-     * Both journey to the lunar orbit; a real Stage 7C wreck (the orbit's own configured feature) drifts 70 blocks
-     * away. Coming within sight records it; Navigation's Surface tab then lists it, and a short hop parks the Kestrel
-     * beside it (the trip's fuel, both aboard, cargo kept).
+     * Both journey to the lunar orbit (founding a station there: an orbit is reached at a dock), reposition 300 blocks
+     * south in the orbit (wrecks never drift near the station slots), and a real Stage 7C wreck (the orbit's own
+     * configured feature) drifts 70 blocks away. Coming within sight records it; Navigation's Surface tab then lists
+     * it, and a short hop parks the Kestrel beside it (the trip's fuel, both aboard, cargo kept).
      */
     private void derelicts() {
-        t.run("journey from North Pad to the lunar orbit (Navigation, Sol)", () -> {
+        t.run("journey from North Pad to the lunar orbit, founding a station there (Navigation, Sol)", () -> {
             SkylarkEntity k = ship();
-            k.setFuel(k.stats().fuelCapacity());   // harness: tanks topped up for the Moon and back
-            Destination to = Destination.surface(Planets.LUNAR_ORBIT);
+            k.setFuel(k.stats().fuelCapacity());   // harness: tanks topped up and a station kit for the Moon's orbit
+            k.cargo().setItem(1, new ItemStack(ModItems.STATION_KIT));
+            Destination to = Destination.station(Planets.LUNAR_ORBIT);
             var why = k.launchProblem(to);
             WorldSelfTest.check(why == null, "the lunar orbit is reachable: " + (why == null ? "" : why.getString()));
             Panels.act(a, Panels.NAV, shipRef(k), "launch", to.encode());
@@ -374,7 +376,27 @@ final class FlightLoop {
                 CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
                 WorldSelfTest.check(nav.contains("local") && nav.getCompound("local").getList("wrecks", Tag.TAG_COMPOUND).isEmpty(),
                     "no derelict listed before one is sighted");
-                t.note("keeping station at " + k.blockPosition().toShortString() + ", fuel " + k.fuel());
+                t.note("docked at the new station at " + k.blockPosition().toShortString() + ", fuel " + k.fuel());
+            });
+        t.run("reposition 300 blocks south in the orbit (Surface map: station-keeping elsewhere)", () -> {
+            SkylarkEntity k = ship();
+            fuelBefore = k.fuel();
+            CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
+            CompoundTag pick = null;
+            for (Tag x : nav.getCompound("local").getList("regions", Tag.TAG_COMPOUND)) {
+                CompoundTag r = (CompoundTag) x;
+                if (r.getInt("dir") == 4 && r.getInt("dist") == 300) pick = r;
+            }
+            WorldSelfTest.check(pick != null && !pick.contains("problem"), "300 blocks south is open: " + (pick == null ? "-" : pick.getString("problem")));
+            t.note("orbit repositioning: " + pick.getInt("fuel") + " fuel, " + pick.getInt("ticks") / 20 + " s in all");
+            Panels.act(a, Panels.NAV, shipRef(k), "launch", pick.getString("dest"));
+            WorldSelfTest.check(k.state() == SkylarkEntity.State.COUNTDOWN, "counting down");
+        });
+        t.await("keeping station 300 blocks south", () -> ship() != null && ship().state() == SkylarkEntity.State.LANDED
+            && ship().level().dimension() == Planets.LUNAR_ORBIT_KEY && ship().dockedAt() < 0, 3000, () -> {
+                SkylarkEntity k = ship();
+                bothAboard("repositioned in orbit");
+                t.note("keeping station at " + k.blockPosition().toShortString() + ", fuel " + fuelBefore + " -> " + k.fuel());
             });
         t.run("!harness: a real lunar-orbit wreck (its configured feature) 70 blocks away", () -> {
             SkylarkEntity k = ship();
@@ -400,8 +422,16 @@ final class FlightLoop {
             fuelBefore = k.fuel();
             CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
             var wrecks = nav.getCompound("local").getList("wrecks", Tag.TAG_COMPOUND);
-            WorldSelfTest.check(wrecks.size() == 1, "one derelict listed: " + wrecks.size());
-            CompoundTag w = (CompoundTag) wrecks.getFirst();
+            int id = SpaceData.get(t.server).wreckAt(Planets.LUNAR_ORBIT_KEY, barrel).id;
+            CompoundTag w = null;
+            StringBuilder listed = new StringBuilder();
+            for (Tag x : wrecks) {
+                CompoundTag o = (CompoundTag) x;
+                listed.append(o.getString("name")).append(" ").append(o.getInt("blocks")).append(" b; ");
+                if (Destination.decode(o.getString("dest")).wreck() == id) w = o;
+            }
+            t.note("derelicts listed (natural ones sighted on arrival too): " + listed);
+            WorldSelfTest.check(w != null, "the wreck 70 blocks away is listed");
             WorldSelfTest.check(w.getString("kind").equals("WRECK") && !w.contains("problem"), "open: " + w.getString("problem"));
             cost[0] = w.getInt("fuel");
             t.note("derelict hop: " + w.getInt("blocks") + " blocks, " + cost[0] + " fuel, " + w.getInt("ticks") / 20 + " s in all");

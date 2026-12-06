@@ -140,6 +140,8 @@ public final class LocalTrips {
             if (!d.dimension.equals(level.dimension()) || d.id == ship.dockedAt()) continue;
             if (carrier != null ? d.vessel != carrier.id : d.vessel >= 0) continue;
             if (!d.allows(pilot) || !d.establishedFor(pilot.getUUID())) continue;   // never list a pad they have not visited
+            Vec3 park = Docks.park(d.pos, d.facing, ship.shipClass());
+            if (Math.abs(park.x - ship.getX()) < 1.5 && Math.abs(park.z - ship.getZ()) < 1.5) continue;   // the pad it stands on
             out.add(padTrip(ship, d, carrier));
         }
         out.sort(Comparator.comparingInt(Trip::distance));

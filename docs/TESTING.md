@@ -1,5 +1,84 @@
 # Testing
 
+## Stage 7K flight amendment (workstream 7K-flight, checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, load average ~11–12, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Brief: `docs/STAGE7_AMENDMENT_FLIGHT.md` (no manual local flight; ground maneuvering, pad trips, orbital
+repositioning, the launch sequence; derelicts and hangar bays automated). Merged `claude/bold-maxwell-qebtye` at 86b355d
+first, then everything below ran on the merged branch.
+
+### GameTests — `./gradlew build runGametest --max-workers=2`
+- **285/285 passed.** `FlightAmendmentGameTests` (9): maneuvering limits (24-block radius, a 1-block step followed, a
+  3-block wall refused as a cliff, a drop, water, a creature in the way), hover and set-down, the countdown (fuel held
+  back, a second launch refused, G aborts with every unit back, a save during the countdown loads landed with full
+  tanks), pads (an unvisited pad never listed, establishment, distance fuel below the orbit price, distance time, too
+  close, obstruction), regions (too close / too far, normal take-off + landing fuel, dry open ground found, the map's
+  region entries carry only `dest kind name fuel ticks blocks problem dir dist dx dz`), the data-version-7 migration of
+  a ship saved in manual flight (sets down, fuel 321 → 321), the phase contract (9 `FlightPhase`s, 8 `State`s), and
+  **`derelictSightedBecomesDestination`**: a real `wreck_lunar_orbit` feature placed, its barrel recognised, sighted by
+  one player only, a WRECK trip with pad-trip fuel and time, the destination code round-trips, a ship 10 blocks away is
+  told to spacewalk, the station-keeping spot is free space 11–27 blocks from the barrel on the near side, the record
+  survives `SpaceData` save + load. *Honest note:* the GameTest server has no Starhaven dimensions, so this test runs
+  in the test level (the wreck high above it); the hop in a real lunar orbit is in the self-test below.
+  `FlightSyncGameTests` and `Stage5GameTests` use the maneuvering key instead of the retired flight.
+- `python3 tools/check/check_lang.py`: **0 missing keys**. `generate_stage7_flight_data.py` reports no text left
+  that mentions local flight or the L key.
+
+### Dedicated server — `runSelftestFlight` then `runSelftestFlightB` (fresh world, `build/selftestflight`, port 25761, travel 100 %)
+- **Phase `flight` 17/17**: two players (pilot + passenger) in a Kestrel with 7 diamonds; North Pad established at its
+  Docking Port only for the player who stood there; ground maneuvering (the passenger's key does nothing; 4 s of W:
+  hover 2.40 m, 8.9 blocks, 1 fuel; set down in 29 ticks); a countdown aborted with G (fuel back to the unit); a pad
+  trip of 99 blocks (14 fuel, 22 s: lift-off after 130 ticks, lane 108 ticks, docked on the pad, cargo 7/7, no air
+  made); the eight regions 1,000 blocks out surveyed by the test (7 with ground, 1 without); the one without ground
+  counts down and is called off at zero on the pad, fuel back; an orbital repositioning of 1,000 blocks (416 fuel)
+  and the **server stopped mid-crossing** (lane tick 21 of 100).
+- **Phase `flightb` 17/17** after the restart: the pilot rejoins aboard and the crossing resumes (13 ticks), lands 16
+  blocks from the chosen point on dry ground under open sky, fuel exactly the trip's cost; the passenger, offline
+  while the ship left the lane, logs in and is put down 5.1 blocks from the ship (`LaneReturns`), unhurt; a pad trip
+  home over 1,012 blocks (51 fuel) docks on North Pad; then **derelicts**: a journey to the lunar orbit founding a
+  station (1,614 ticks), an orbital repositioning 300 blocks south (32 fuel), a real `wreck_lunar_orbit` placed 78
+  blocks away is sighted by both aboard within 2 s — and so were **natural wrecks** that world generation had put
+  near the arrival point (3–4 within 96 blocks; they are listed too, the closest at 8 blocks marked "within reach");
+  the hop to the placed wreck (74 blocks, 5 fuel, 21 s) parks the Kestrel **12.2 blocks** from it, both aboard,
+  cargo kept, nothing in the hull's space. (First attempts: the harness asked for the lunar orbit's "surface", which
+  is not a destination — an orbit is reached at a dock, now a founded station; and it expected exactly one wreck
+  listed before the natural ones turned up. Both were test fixes; the phase was rerun from a copy of the world saved
+  mid-crossing.)
+
+### Dedicated server — `runSelftest8` / `runSelftest8b` (Stage 6 Odyssey loop, fresh `build/selftest8`, port 25763, build 30 s, travel 20 %)
+- **Phase 8 40/40, phase 8b 4/4.** The loop's hangar local flight is replaced by a bay-to-bay hop (Navigation, Surface:
+  bay 1 → bay 2, 11 fuel, docked in 433 ticks) and back (431 ticks). First run 29/30: "the carrier tracks Scout as
+  away" was checked right after Launch; with the countdown the shuttle stays in its bay until ignition, so the check
+  now waits for lift-off (test change, behaviour intended). Found and fixed on the way: the hangar's Surface list
+  showed the bay the shuttle stands on as "obstructed" (by itself); a pad the ship stands on is no longer listed.
+
+### Real client — `xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runFlightShots` (`build/flightshots`: marker `flight-shots`, `saves/flight` = a copy of `build/selftestflight/world`)
+- **31 screenshots, every step ready, exit 0** (dev client, Mesa llvmpipe, 1280×720) →
+  `docs/screenshots/stage7_flight/f7_*.png`. The harness (`FlightShots`, gametest client entrypoint) builds a field at
+  7400, 7400 with North Pad and East Pad established, a Kestrel and every hint already seen, then drives the real
+  keys, the real Navigation screen and real server launches; each shot logs the synced `State`/`FlightPhase`/progress.
+  - From the seat (01–14): landed HUD; Navigation's Surface tab with the pads (02) and a region chosen on the map (03);
+    ground maneuvering third- and first-person (04–05, "1.4 m up · 3 of 24 m from the landing spot"); setting down
+    (06); a countdown (07) aborted with G (08); a pad trip: countdown first-person (09), ignition on the clamps (10),
+    lift-off (11), the lane (12, see below), the descent burn (13), docked on North Pad (14).
+  - From outside (20–31, GUI hidden, a client-only camera entity; the pilot stays seated): parked, hovering under
+    ground maneuvering, countdown (`COUNTDOWN` 0.42), igniters (0.88), hold-down (`IGNITION` 0.57), lift-off
+    (`LIFTOFF` 0.20 / 0.52 / 0.84: the climb and pitch-over), the descent burn high and low (`DESCENT_BURN` 0.31 /
+    0.81), touchdown (`TOUCHDOWN` 0.20) and docked on East Pad.
+  - Lunar orbit (40–44): three derelicts sighted at 54–79 blocks (chat lines), Navigation's Surface tab listing
+    "Derelicts sighted" with fuel and time (41), the countdown (42), and keeping station beside the wreck 12 blocks
+    from its barrel, third- and first-person (43–44).
+- *Harness notes, honestly:* llvmpipe draws a few frames a second, so short phases fell between frames at 20 ticks a
+  second; the outside launch is shot with the integrated server's tick rate at 5 (`tickRateManager`), set back to 20
+  after touchdown — the phases and their order are the game's own, only slower. Shot 12 shows the lane's loading
+  screen ("Loading terrain"): a 2-second pad-trip lane is mostly the dimension change. An earlier attempt used a fake
+  second player as the outside pilot; it was unseated by the server on its own, so the outside set now uses a camera
+  entity instead.
+
+### Not rerun (and why)
+- `runSelftest1` … `runSelftest7`, `runSelftest7h`: they never used local flight; their launch checks were changed
+  from `state() == LAUNCHING` to `departing()` (the countdown comes first). Not rerun in this workstream for time
+  (each chain is 20–60 min on this shared machine); 🛠 the release run must do them.
+- Production JAR on a plain Fabric server with a real client joining: not done here (dev servers only).
+
 ## Stage 7E ancient exploration (workstream checkpoint, not a release) — 2026-12-05/06, this sandbox (4 cores, 15 GB shared with other workstreams' servers and clients, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Spoiler policy: this section gives counts, tiers and numbers only. Guardian names, attacks, puzzle answers and the
 great sites' designs are in `docs/spoilers/STAGE7_SPOILERS.md` (7E); the full reports with names stay in `build/`.

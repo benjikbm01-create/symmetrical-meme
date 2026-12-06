@@ -1,6 +1,5 @@
 package com.starhaven.test;
 
-import com.mojang.authlib.GameProfile;
 import com.starhaven.Starhaven;
 import com.starhaven.client.screen.NavigationScreen;
 import com.starhaven.machine.DockingPortBlockEntity;
@@ -13,7 +12,6 @@ import com.starhaven.space.Destination;
 import com.starhaven.space.Dock;
 import com.starhaven.space.Panels;
 import com.starhaven.world.Planets;
-import io.netty.channel.embedded.EmbeddedChannel;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.CameraType;
@@ -22,12 +20,8 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -70,9 +64,8 @@ public final class FlightShots implements ClientModInitializer {
     private static final int X = 7400, Z = 7400;
     private static volatile int y0;
     private static volatile boolean built;
-    private static volatile UUID mine, theirs, orbitShip;
+    private static volatile UUID mine, orbitShip;
     private static volatile String regionCode = "", padCode = "", wreckCode = "";
-    private static volatile ServerPlayer standIn;
     private static volatile BlockPos wreck;
 
     public static boolean active() {
@@ -156,10 +149,9 @@ public final class FlightShots implements ClientModInitializer {
         Screenshot.grab(mc.gameDirectory, "f7_" + name + ".png", mc.getMainRenderTarget(),
             msg -> Starhaven.LOG.info("[flightshot] {} -> {}", name, msg.getString()));
         SkylarkEntity s = clientShip(mine);
-        SkylarkEntity o = clientShip(theirs);
-        Starhaven.LOG.info("[flightshot] {}: mine {} {} {} / theirs {} {} {}", name,
-            s == null ? "-" : s.state(), s == null ? "-" : s.flightPhase(), s == null ? "-" : String.format("%.2f", s.phaseProgress(0)),
-            o == null ? "-" : o.state(), o == null ? "-" : o.flightPhase(), o == null ? "-" : String.format("%.2f", o.phaseProgress(0)));
+        if (s == null && mc.player != null && mc.player.getVehicle() instanceof SkylarkEntity v) s = v;
+        Starhaven.LOG.info("[flightshot] {}: ship {} {} {}", name,
+            s == null ? "-" : s.state(), s == null ? "-" : s.flightPhase(), s == null ? "-" : String.format("%.2f", s.phaseProgress(0)));
     }
 
     private static void camera(CameraType type) {
@@ -176,26 +168,6 @@ public final class FlightShots implements ClientModInitializer {
         pl.yRotO = pl.getYRot();
         pl.xRotO = pl.getXRot();
         if (pl.getVehicle() != null) pl.getVehicle().onPassengerTurned(pl);
-    }
-
-    /** The camera player (standing) looks at a point. */
-    private static void aim(Vec3 at) {
-        var pl = Minecraft.getInstance().player;
-        if (pl == null || at == null) return;
-        Vec3 eye = pl.getEyePosition();
-        double dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z;
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-        pl.setYRot(yaw);
-        pl.setYHeadRot(yaw);
-        pl.setXRot(pitch);
-        pl.yRotO = yaw;
-        pl.xRotO = pitch;
-    }
-
-    private static void aimAtTheirs(double up) {
-        SkylarkEntity o = clientShip(theirs);
-        if (o != null) aim(o.position().add(0, up, 0));
     }
 
     private static SkylarkEntity clientShip(UUID id) {
@@ -283,24 +255,16 @@ public final class FlightShots implements ClientModInitializer {
         p.getAbilities().invulnerable = true;
         p.onUpdateAbilities();
         suit(p);
+        // every hint already seen, so no first-time hint covers the HUD in the shots
+        var pd = p.getAttachedOrCreate(com.starhaven.registry.ModAttachments.PLAYER);
+        for (String id : com.starhaven.guide.Hints.ALL) pd = pd.withHint(id);
+        p.setAttached(com.starhaven.registry.ModAttachments.PLAYER, pd);
         // mine: a Kestrel at the field's centre and a pad 60 blocks north
         SkylarkEntity k1 = kestrel(l, X + 0.5, y0, Z + 0.5, 180);
         mine = k1.getUUID();
         Dock north = pad(l, -3, -55, "North Pad", p.getUUID());
-        // theirs: a Kestrel 40 blocks east and a pad 45 blocks north of it, for the stand-in pilot
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.fromString("5a7a7e00-0000-4000-8000-0000000f1a57"), "Wren"), false);
-        ServerPlayer s = new ServerPlayer(p.server, l, cookie.gameProfile(), ClientInformation.createDefault());
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        p.server.getPlayerList().placeNewPlayer(connection, s, cookie);
-        suit(s);
-        s.getAbilities().invulnerable = true;
-        standIn = s;
-        SkylarkEntity k2 = kestrel(l, X + 40.5, y0, Z + 20.5, 180);
-        theirs = k2.getUUID();
-        pad(l, 37, -28, "East Pad", s.getUUID());
-        s.teleportTo(l, X + 40.5, y0, Z + 23.5, 180, 0);
-        s.startRiding(k2, true);
+        // a second pad 40 blocks east, for the pad trip watched from outside
+        pad(l, 37, -28, "East Pad", p.getUUID());
         p.teleportTo(l, X + 0.5, y0, Z + 3.5, 180, 0);
         p.startRiding(k1, true);
         // the codes the screens and launches use (worked out by the server, as Navigation would)
@@ -362,55 +326,102 @@ public final class FlightShots implements ClientModInitializer {
         then(2, () -> shot("10_ignition_hud_3p"));
         then(0, () -> phase(mine, SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 45), () -> look(75, 25));
         then(2, () -> shot("11_liftoff_hud_3p"));
-        then(0, () -> phase(mine, SkylarkEntity.State.TRANSIT, 20), () -> look(30, 8));
-        then(2, () -> shot("12_cruise_lane_3p"));
+        then(0, () -> Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s
+            && (s.state() == SkylarkEntity.State.TRANSIT || s.state() == SkylarkEntity.State.ARRIVING), () -> look(30, 8));
+        then(1, () -> shot("12_cruise_lane_3p"));
         then(0, () -> phase(mine, SkylarkEntity.State.ARRIVING, 70), () -> look(40, 30));
         then(2, () -> shot("13_descent_burn_hud_3p"));
         then(0, () -> phase(mine, SkylarkEntity.State.LANDED, 3), () -> look(50, 20));
         then(2, () -> shot("14_docked_north_pad_3p"));
     }
 
-    /** 2. From the ground: the stand-in pilot's Kestrel. */
+    /** A client-only camera stand-in at a fixed point outside (the pilot stays seated; the view is from here). */
+    private static net.minecraft.world.entity.decoration.ArmorStand cam;
+
+    private static void cameraAt(double x, double y, double z) {
+        var mc = Minecraft.getInstance();
+        if (cam == null || cam.level() != mc.level) {
+            cam = new net.minecraft.world.entity.decoration.ArmorStand(net.minecraft.world.entity.EntityType.ARMOR_STAND, mc.level);
+            cam.setId(-6100);
+            cam.setInvisible(true);
+            cam.setNoGravity(true);
+            mc.level.addEntity(cam);
+        }
+        cam.moveTo(X + x, y0 + y, Z + z, 0, 0);
+        cam.xo = cam.getX(); cam.yo = cam.getY(); cam.zo = cam.getZ();
+        mc.setCameraEntity(cam);
+        camera(CameraType.FIRST_PERSON);
+        Minecraft.getInstance().options.hideGui = true;
+    }
+
+    /** Points the outside camera at the pilot's ship ({@code up} blocks above its base). */
+    private static void camAim(double up) {
+        var mc = Minecraft.getInstance();
+        if (cam == null || !(mc.player.getVehicle() instanceof SkylarkEntity s)) return;
+        Vec3 eye = cam.getEyePosition();
+        Vec3 at = s.position().add(0, up, 0);
+        double dx = at.x - eye.x, dy = at.y - eye.y, dz = at.z - eye.z;
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        cam.setYRot(yaw); cam.yRotO = yaw; cam.setYHeadRot(yaw); cam.yHeadRotO = yaw; cam.yBodyRot = yaw; cam.yBodyRotO = yaw;
+        cam.setXRot(pitch); cam.xRotO = pitch;
+    }
+
+    private static void insideAgain() {
+        var mc = Minecraft.getInstance();
+        mc.setCameraEntity(mc.player);
+        mc.options.hideGui = false;
+    }
+
+    private static boolean myPhase(SkylarkEntity.State state, int minTicks) {
+        return Minecraft.getInstance().player.getVehicle() instanceof SkylarkEntity s && s.state() == state && s.stateTicks() >= minTicks;
+    }
+
+    /** 2. From outside: the same pilot, the view from a fixed point beside the pads (GUI hidden). */
     private void outside() {
-        then(20, () -> onServer(p -> {
-            p.stopRiding();
-            p.teleportTo(p.serverLevel(), X + 58.5, y0, Z + 2.5, 90, 0);
-        }));
-        then(30, () -> Minecraft.getInstance().player.getVehicle() == null, () -> { camera(CameraType.FIRST_PERSON); aimAtTheirs(1.5); });
-        then(10, () -> shot("20_outside_parked"));
-        // maneuvering: a low hover, nudged forward
-        then(1, () -> onServer(p -> riddenBy(standIn).command(standIn, "maneuver")));
-        for (int i = 0; i < 12; i++) then(3, () -> onServer(p -> { SkylarkEntity s = riddenBy(standIn); if (s != null) s.maneuverInput(standIn, 1, 0, 0); }));
-        then(1, () -> aimAtTheirs(1.5));
+        // the Kestrel stands on North Pad (about 0, -55); the camera 18 blocks to its south-east
+        then(10, () -> { cameraAt(9.5, 1.6, -43.5); camAim(1.5); });
+        then(10, () -> { camAim(1.5); shot("20_outside_parked"); });
+        // ground maneuvering: a low hover, nudged forward
+        then(1, () -> onServer(p -> riddenBy(p).command(p, "maneuver")));
+        then(0, () -> myPhase(SkylarkEntity.State.MANEUVER, 10), () -> camAim(1.5));
+        for (int i = 0; i < 14; i++) then(3, () -> onServer(p -> { SkylarkEntity s = riddenBy(p); if (s != null) s.maneuverInput(p, 1, 0, 0); }));
+        then(1, () -> camAim(1.5));
         then(2, () -> shot("21_outside_maneuver_hover"));
-        then(10, () -> onServer(p -> { SkylarkEntity s = riddenBy(standIn); s.maneuverInput(standIn, 0, 0, 0); s.command(standIn, "maneuver"); }));
-        // the launch: a pad trip to East Pad
-        then(40, () -> phase(theirs, SkylarkEntity.State.LANDED, 30), () -> onServer(p -> {
-            SkylarkEntity s = riddenBy(standIn);
-            var trips = LocalTrips.pads(s, standIn);
-            Starhaven.LOG.info("[flightshot] stand-in pads: {}", trips.stream().map(t -> t.name().getString() + (t.problem() == null ? "" : " (" + t.problem().getString() + ")")).toList());
-            Panels.act(standIn, Panels.NAV, ref(s), "launch", trips.getFirst().destination().encode());
+        then(5, () -> onServer(p -> { SkylarkEntity s = riddenBy(p); s.maneuverInput(p, 0, 0, 0); s.command(p, "maneuver"); }));
+        // the launch: a pad trip to East Pad (about 40, -28), watched from the same place
+        then(40, () -> myPhase(SkylarkEntity.State.LANDED, 30), () -> onServer(p -> {
+            SkylarkEntity s = riddenBy(p);
+            var trips = LocalTrips.pads(s, p);
+            Starhaven.LOG.info("[flightshot] pads from here: {}", trips.stream().map(t -> t.name().getString() + (t.problem() == null ? "" : " (" + t.problem().getString() + ")")).toList());
+            // a slower world while the sequence is watched: llvmpipe draws only a few frames a second, and the short
+            // phases (the last seconds of the countdown, the hold-down) would fall between frames at 20 ticks a second
+            p.server.tickRateManager().setTickRate(5f);
+            for (var t : trips) if (t.problem() == null && t.name().getString().equals("East Pad")) { Panels.act(p, Panels.NAV, ref(s), "launch", t.destination().encode()); break; }
         }));
-        then(0, () -> phase(theirs, SkylarkEntity.State.COUNTDOWN, 40), () -> aimAtTheirs(1.5));
+        then(0, () -> myPhase(SkylarkEntity.State.COUNTDOWN, 40), () -> camAim(1.5));
         then(1, () -> shot("22_outside_countdown"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.COUNTDOWN, SkylarkEntity.COUNTDOWN_TICKS - 8), () -> aimAtTheirs(1.5));
+        then(0, () -> myPhase(SkylarkEntity.State.COUNTDOWN, SkylarkEntity.COUNTDOWN_TICKS - 14), () -> camAim(1.5));
         then(1, () -> shot("23_outside_countdown_igniters"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.LAUNCHING, 15), () -> aimAtTheirs(1.5));
+        then(0, () -> myPhase(SkylarkEntity.State.LAUNCHING, 15), () -> camAim(1.5));
         then(1, () -> shot("24_outside_ignition_holddown"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 20), () -> aimAtTheirs(1));
+        then(0, () -> myPhase(SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 20), () -> camAim(1));
         then(1, () -> shot("25_outside_liftoff"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 60), () -> aimAtTheirs(0));
+        then(0, () -> myPhase(SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 55), () -> camAim(0));
         then(1, () -> shot("26_outside_climb"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 95), () -> aimAtTheirs(0));
+        then(0, () -> myPhase(SkylarkEntity.State.LAUNCHING, SkylarkEntity.HOLD_TICKS + 90), () -> camAim(0));
         then(1, () -> shot("27_outside_pitch_over"));
-        // the landing on East Pad
-        then(0, () -> phase(theirs, SkylarkEntity.State.ARRIVING, 45), () -> aimAtTheirs(0));
+        // the landing on East Pad: the camera moves to watch it (the client entity is new after the lane)
+        then(0, () -> myPhase(SkylarkEntity.State.ARRIVING, 1), () -> { cameraAt(26.5, 1.6, -14.5); camAim(0); });
+        then(0, () -> myPhase(SkylarkEntity.State.ARRIVING, 45), () -> camAim(0));
         then(1, () -> shot("28_outside_descent_burn_high"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.ARRIVING, 125), () -> aimAtTheirs(0.5));
+        then(0, () -> myPhase(SkylarkEntity.State.ARRIVING, 120), () -> camAim(0.5));
         then(1, () -> shot("29_outside_descent_burn_low"));
-        then(0, () -> phase(theirs, SkylarkEntity.State.LANDED, 2), () -> aimAtTheirs(1));
+        then(0, () -> myPhase(SkylarkEntity.State.LANDED, 2), () -> camAim(1));
         then(1, () -> shot("30_outside_touchdown"));
-        then(30, () -> { aimAtTheirs(1); shot("31_outside_docked_east_pad"); });
+        then(1, () -> onServer(p -> p.server.tickRateManager().setTickRate(20f)));
+        then(30, () -> { camAim(1); shot("31_outside_docked_east_pad"); });
+        then(2, FlightShots::insideAgain);
     }
 
     /** 3. The lunar orbit: a wreck sighted, listed, and the ship keeping station beside it. */
@@ -422,6 +433,7 @@ public final class FlightShots implements ClientModInitializer {
             SkylarkEntity k = kestrel(orbit, x + 0.5, 100, z + 0.5, 270);
             orbitShip = k.getUUID();
             mine = orbitShip;
+            p.stopRiding();
             p.teleportTo(orbit, x + 0.5, 100, z + 3.5, 0, 0);
             var feature = orbit.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.CONFIGURED_FEATURE)
                 .get(Starhaven.id("wreck_lunar_orbit"));
@@ -449,7 +461,10 @@ public final class FlightShots implements ClientModInitializer {
                 var trips = com.starhaven.ship.Derelicts.trips(k, p);
                 Starhaven.LOG.info("[flightshot] derelicts listed: {}", trips.stream().map(t -> t.name().getString() + " " + t.distance()
                     + (t.problem() == null ? "" : " (" + t.problem().getString() + ")")).toList());
-                if (!trips.isEmpty()) Panels.act(p, Panels.NAV, ref(k), "launch", trips.getFirst().destination().encode());
+                var known = com.starhaven.space.SpaceData.get(p.server).wreckAt(Planets.LUNAR_ORBIT_KEY, wreck);
+                for (var trip : trips) {
+                    if (known != null && trip.destination().wreck() == known.id) Panels.act(p, Panels.NAV, ref(k), "launch", trip.destination().encode());
+                }
             });
         });
         then(0, () -> phase(mine, SkylarkEntity.State.COUNTDOWN, 50), () -> shot("42_orbit_countdown_3p"));

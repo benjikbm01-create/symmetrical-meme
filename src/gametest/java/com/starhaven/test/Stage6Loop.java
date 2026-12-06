@@ -585,10 +585,13 @@ final class Stage6Loop {
             check(moon != null && !moon.contains("problem"), "the Moon is reachable from the bay: " + (moon == null ? "-" : moon.getString("problem")));
             fuelBefore = kestrel.fuel();
             Panels.act(a, Panels.NAV, nref, "launch", Destination.surface(Planets.MOON).encode());
-            check(kestrel.departing(), "lifting off through the open hangar field");
-            check(ship.away.containsKey(kestrelId), "the carrier tracks Scout as away");
+            check(kestrel.departing(), "counting down in the bay");
+            check(!ship.away.containsKey(kestrelId), "still in its bay during the countdown (7K: it leaves at ignition)");
             t.note("Scout launches with " + fuelBefore + " fuel; route " + moon.getInt("fuel"));
         });
+        t.await("  ... ignition: Scout lifts off through the open hangar field; the carrier tracks it as away", () ->
+            a.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LAUNCHING, 400, () ->
+            check(ship.away.containsKey(kestrelId), "the carrier tracks Scout as away"));
         t.await("  ... Scout lands on the Moon", () -> a.getVehicle() instanceof SkylarkEntity s && s.level().dimension().equals(Planets.MOON_KEY)
             && s.state() == SkylarkEntity.State.LANDED, 3_000, () -> {
             kestrel = (SkylarkEntity) a.getVehicle();

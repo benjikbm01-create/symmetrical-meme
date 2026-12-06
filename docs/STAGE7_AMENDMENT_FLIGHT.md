@@ -145,6 +145,9 @@ Mapping: COUNTDOWN state → `COUNTDOWN`; LAUNCHING → `IGNITION` (first 30 tic
 TRANSIT → `CRUISE`; ARRIVING → `DESCENT_BURN`; LANDED → `TOUCHDOWN` for 20 ticks after a landing, else `PARKED`;
 MANEUVER → `HOVER`; DESCENDING → `SETTLING`.
 
+Screenshots of every phase (from the seat, from outside, and beside a derelict in lunar orbit):
+`docs/screenshots/stage7_flight/` (`./gradlew runFlightShots`, see `docs/TESTING.md`).
+
 ### Not done / limits
 - 🛠 No new model art (by request: the external asset pipeline animates against the phases above). Effects are
   particles, sound and camera only.
