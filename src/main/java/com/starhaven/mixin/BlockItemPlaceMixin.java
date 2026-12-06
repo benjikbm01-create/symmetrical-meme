@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Stage 6: inside an Odyssey only its crew (and up) may place blocks; guests and visitors may not build.
+ * Stage 7E: nor inside an active ancient ward.
  * Stage 7G: every block placed from an item is remembered ({@link com.starhaven.automation.PlacedBlocks}), so the
  * Excavator never digs into something someone built.
  */
@@ -23,6 +24,11 @@ public abstract class BlockItemPlaceMixin {
     @Inject(method = "place(Lnet/minecraft/world/item/context/BlockPlaceContext;)Lnet/minecraft/world/InteractionResult;", at = @At("HEAD"), cancellable = true)
     private void starhaven$odysseyCrewOnly(BlockPlaceContext context, CallbackInfoReturnable<InteractionResult> cir) {
         if (context.getLevel().isClientSide() || !(context.getPlayer() instanceof ServerPlayer player)) return;
+        // Stage 7E: nothing is built inside an active ward of an ancient ruin (Wards says why)
+        if (!com.starhaven.ancient.ruin.Wards.mayChange(player, context.getClickedPos())) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (Odysseys.mayModify(player, context.getLevel(), context.getClickedPos())) return;
         player.displayClientMessage(Component.translatable("odyssey.starhaven.crew_only_build").withStyle(ChatFormatting.GOLD), true);
         cir.setReturnValue(InteractionResult.FAIL);

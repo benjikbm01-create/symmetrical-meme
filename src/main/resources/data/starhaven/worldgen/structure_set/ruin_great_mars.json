@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starhaven:ruin_great_mars",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 144,
+    "separation": 48,
+    "salt": 7700004
+  }
+}

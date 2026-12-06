@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/halcyon_orbit",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "fragment"
+  ],
+  "palette": "halcyon_orbit",
+  "avoid": [],
+  "avoid_chunks": 4
+}

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starhaven:ruin_orbital_mars_orbit",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 10,
+    "salt": 7700037
+  }
+}

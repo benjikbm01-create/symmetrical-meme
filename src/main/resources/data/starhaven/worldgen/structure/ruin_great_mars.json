@@ -1,0 +1,13 @@
+{
+  "type": "starhaven:ancient_ruin",
+  "biomes": "#starhaven:has_ruin/mars",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none",
+  "designs": [
+    "bastion"
+  ],
+  "palette": "mars",
+  "avoid": [],
+  "avoid_chunks": 0
+}

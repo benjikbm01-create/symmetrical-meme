@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "symbol=0": {
+      "model": "starhaven:block/ancient_glyph_stone_0"
+    },
+    "symbol=1": {
+      "model": "starhaven:block/ancient_glyph_stone_1"
+    },
+    "symbol=2": {
+      "model": "starhaven:block/ancient_glyph_stone_2"
+    },
+    "symbol=3": {
+      "model": "starhaven:block/ancient_glyph_stone_3"
+    },
+    "symbol=4": {
+      "model": "starhaven:block/ancient_glyph_stone_4"
+    },
+    "symbol=5": {
+      "model": "starhaven:block/ancient_glyph_stone_5"
+    }
+  }
+}

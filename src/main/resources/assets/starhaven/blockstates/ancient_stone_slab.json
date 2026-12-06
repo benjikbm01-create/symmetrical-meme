@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "starhaven:block/ancient_stone_slab"
+    },
+    "type=top": {
+      "model": "starhaven:block/ancient_stone_slab_top"
+    },
+    "type=double": {
+      "model": "starhaven:block/ancient_stone"
+    }
+  }
+}

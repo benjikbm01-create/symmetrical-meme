@@ -215,6 +215,43 @@ loom {
             runDir 'build/geologyshots'
             source sourceSets.gametest
         }
+        // Stage 7E: ancient ruins generated for real: census of every ruin set round a far point in every world with
+        // ruins (counts per world and tier, spacing), a sample generated in full (cost, entrances, wards), MSPT on a walk
+        // (fresh world in build/ruinscheck; -PruinsOff generates the same seed without ruins, for comparison)
+        ruinsCheck {
+            server()
+            name 'Ruins check (fresh world in build/ruinscheck)'
+            vmArg '-Dstarhaven.ruinscheck=true'
+            vmArg '-Dstarhaven.ruinstats=true'
+            vmArg '-Xmx1600M'
+            if (project.hasProperty('ruinsOff')) vmArg '-Dstarhaven.ruins=off'
+            if (project.hasProperty('walkOnly')) vmArg '-Dstarhaven.ruinswalkonly=true'
+            if (project.hasProperty('ruinsRadius')) vmArg "-Dstarhaven.ruinsradius=${project.property('ruinsRadius')}"
+            runDir 'build/ruinscheck'
+            source sourceSets.gametest
+        }
+        // Stage 7E: the three great guardians fought for real on a dedicated server by two scripted players (a
+        // disconnect mid-fight, a lost fight and its reset, then a win and the reliquary claims); build/encountercheck
+        encounterCheck {
+            server()
+            name 'Guardian encounter check (fresh world in build/encountercheck)'
+            vmArg '-Dstarhaven.encountercheck=true'
+            if (project.hasProperty('encounterSites')) vmArg "-Dstarhaven.encountersites=${project.property('encounterSites')}"
+            vmArg '-Xmx1400M'
+            runDir 'build/encountercheck'
+            source sourceSets.gametest
+        }
+        // Stage 7E: real client screenshots of ruins (marker ruins-shots; a copy of build/ruinscheck/world in
+        // build/ruinsshots/saves/ruins, with ruins-positions.txt beside the marker)
+        ruinsShots {
+            client()
+            name 'Ruins client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1600m'
+            programArgs '--quickPlaySingleplayer', 'ruins', '--width', '1280', '--height', '720'
+            runDir 'build/ruinsshots'
+            source sourceSets.gametest
+        }
         // Stage 7F: real-client screenshots of the alien farm, the Galley, foods/potions, the Discovery Log and the hunters
         // (marker wildlife-shots in build/wildlifeshots; a copy of build/creaturecheck/world in saves/wildlife)
         wildlifeShots {

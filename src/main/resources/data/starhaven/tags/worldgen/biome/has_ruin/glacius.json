@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:glacius_frozen_plains",
+    "starhaven:glacius_geothermal_vale",
+    "starhaven:glacius_ice_peaks"
+  ]
+}
