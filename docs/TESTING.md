@@ -48,7 +48,18 @@ All on the merged tree `claude/bold-maxwell-qebtye` (JAR `release/starhaven-0.7.
     life support while the pilot was aboard; vessel, docks, stations, habitats and 15 inventory stacks unchanged.
   - Not tested: a 0.6.0 world (no copy here; 0.6.0 → 0.7.0 changes only spacecraft data, covered by the 7K migration
     GameTests).
-- **Not run here:** production dedicated server, real client, `prodClientCompat`.
+- **Production dedicated server** (`build/prodserver7`: `release/starhaven-0.7.0-stage7.jar` + Fabric API 0.116.18, Fabric
+  Loader 0.16.14 server launcher, `nogui`, `-Xmx4G`, offline, port 25599, fresh world): ready in **10.3 s**. All **35
+  Starhaven dimensions** generated from the console (`execute in starhaven:<dim> run forceload add -48 -48 47 47`,
+  36 chunks each, then `forceload remove all`; one expected "Can't keep up" while the main thread generated them);
+  afterwards `tick query` **mean 0.6 ms, P50 0.6 / P95 1.0 / P99 1.3**. Server log: no Starhaven error (only "No data
+  fixer registered" for modded entity types and the offline-mode auth key fetch).
+- **Production client joins it** (`prodClientJoin -PjoinName=Pilot1`, Xvfb 1280×720, software GL): joined, survival, a
+  spacesuit and a retired Radiation Shielding module given and the player sent to the Moon from the console. Screenshots
+  `docs/screenshots/stage7_release/prod_moon_hud_no_radiation.png` (HUD: "Vacuum" and the suit's O₂ bar, no radiation
+  line) and `prod_retired_radiation_module_tooltip.png` (the retired module's tooltip). Client log: no Starhaven error
+  (no audio device: "Error starting SoundSystem", expected headless). Clean `stop`: all dimensions saved.
+- **Not run here:** a person playing, `prodClientCompat` (Sodium, Iris).
 
 ## Stage 7J bug list (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, shared with other workstreams' builds; no GPU)
 Eight reported bugs. Decisions: `DECISIONS.md` 100–102. No release JAR built here (the lead rebuilds it).
