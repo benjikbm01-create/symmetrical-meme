@@ -201,6 +201,16 @@ public final class SkyFixShots implements ClientModInitializer {
             then(20, () -> true, () -> Minecraft.getInstance().stop());
             return;
         }
+        if (Boolean.getBoolean("starhaven.skyfix.reported")) {
+            // the reported views only (Stage 7A sky fixes, shader matrix): Earth from the Moon, the bodies below in orbit
+            scene("moon_earth_half", "moon", "earth", 0f, 30, 0, 200);
+            scene("moon_earth_crescent", "moon", "earth", 0.55f, 30, 0, 200);
+            scene("moon_earth_wide", "moon", "earth", 0.1f, 70, 0, 200);
+            scene("earth_orbit_earth_below", "earth_orbit", "earth", 0f, 70, 0, 200);
+            scene("lunar_orbit_moon_below", "lunar_orbit", "moon", 0f, 70, 0, 200);
+            then(20, () -> true, () -> Minecraft.getInstance().stop());
+            return;
+        }
         boolean terminators = !Boolean.getBoolean("starhaven.skyfix.journeysOnly");
         boolean journeys = !Boolean.getBoolean("starhaven.skyfix.terminatorsOnly");
         if (terminators) {
@@ -544,6 +554,8 @@ public final class SkyFixShots implements ClientModInitializer {
             aboard(name + "_" + pct + "_a_bridge", f, 24.5, 9, 14.5, 33.5, 11, 1);
             aboard(name + "_" + pct + "_b_observation", f, 31.5, 8, 51.5, 0, 11, 51.5);
             aboard(name + "_" + pct + "_c_lounge", f, 52.5, 8, 47.5, 20, 9, 56.5);
+            // the observation deck's starboard windows, looking aft and down (where the place left falls back)
+            aboard(name + "_" + pct + "_d_starboard_aft", f, 61.2, 8, 50.5, 64, 9.3, 62);
         }
     }
 

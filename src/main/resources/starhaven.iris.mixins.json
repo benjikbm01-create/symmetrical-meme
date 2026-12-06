@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.starhaven.mixin.iris",
+  "plugin": "com.starhaven.mixin.iris.IrisMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "IrisPipelineMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -28,6 +28,7 @@ import net.minecraft.world.level.levelgen.FlatLevelSource;
  * <ul>
  *   <li>Every void dimension gets a world generator override that returns empty (air) chunks, so DH never invents
  *       terrain or water there (players' stations in orbit are still picked up from real chunks as they load).</li>
+ *   <li>DH's own clouds are never drawn in a Starhaven dimension (Stage 7A sky fixes).</li>
  *   <li>The vessel interiors dimension draws no LODs at all: it holds vessel cells and the transit lane, never distant
  *       scenery (windows show the mod's sky), so neither neighbouring cells nor water stored by an older version can
  *       appear through a window.</li>
@@ -58,7 +59,8 @@ public final class DhCompat {
         DhApi.events.bind(DhApiBeforeGenericObjectRenderEvent.class, new DhApiBeforeGenericObjectRenderEvent() {
             @Override
             public void beforeRender(DhApiCancelableEventParam<DhApiBeforeGenericObjectRenderEvent.EventParam> event) {
-                if (hidesLods(event.value.clientLevelWrapper)) event.cancelEvent();
+                if (hidesLods(event.value.clientLevelWrapper) || hidesClouds(event.value.clientLevelWrapper,
+                    event.value.resourceLocationNamespace, event.value.resourceLocationPath)) event.cancelEvent();
             }
         });
         Starhaven.LOG.info("[dh] Distant Horizons {} (API {}.{}) found: empty LODs in void dimensions, none in the vessel interiors",
@@ -70,6 +72,17 @@ public final class DhCompat {
         if (level == null) return false;
         String name = level.getDimensionName();
         return name != null && name.equals(Planets.INTERIORS_KEY.location().toString());
+    }
+
+    /**
+     * Stage 7A sky fixes: DH's own cloud layer (a generic render object) in a Starhaven dimension. Starhaven draws each
+     * world's clouds in its sky and none of its worlds (or orbits, or the transit lane) has Overworld clouds.
+     */
+    static boolean hidesClouds(IDhApiLevelWrapper level, String namespace, String path) {
+        if (level == null || path == null) return false;
+        String name = level.getDimensionName();
+        return name != null && name.startsWith(Starhaven.MOD_ID + ":")
+            && (path.toLowerCase(java.util.Locale.ROOT).contains("cloud") || String.valueOf(namespace).toLowerCase(java.util.Locale.ROOT).contains("cloud"));
     }
 
     /** Void dimensions: superflat without layers (Earth orbit) and the interiors dimension itself. */

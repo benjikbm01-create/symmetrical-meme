@@ -37,7 +37,7 @@ import java.util.Map;
  *       to port of and above the nose, so packs that fade the sky below the horizon still show the destination): the
  *       place left starts where its own sky shows it (below the ship) and slides
  *       under and past the ship towards the point opposite the course, its angle from that point shrinking as
- *       1 / distance; the destination grows out of the course point ahead and, once close, slides to where its own sky
+ *       1 / distance²; the destination grows out of the course point ahead and, once close, slides to where its own sky
  *       will show it (so the windows of a vessel do not jump when it arrives). Before Stage 7 the place left was
  *       swung to the starboard quarter and lifted above the horizon (elevation +12 to +18): from the cockpit it rose
  *       and moved sideways instead of falling away behind.</li>
@@ -130,10 +130,13 @@ final class JourneySky {
             float far = kind == Kind.SYSTEM ? j.farSystem() : kind == Kind.STAR ? j.farStar() : j.farPlanet();
             if (origin != null) {
                 originSize = (float) (origin.near * Math.pow(far / origin.near, Math.pow(t, j.recede())));
-                // parallax: its angle from the point behind the ship shrinks as 1 / distance (distance ~ 1 / sin(size/2)),
-                // so it slides under the ship and falls back behind it while it shrinks
+                // parallax: its angle from the point behind the ship shrinks with distance (distance ~ 1 / sin(size/2);
+                // squared, as the destination's, so it settles low behind the ship while still large enough to see from
+                // the aft windows and above the depth where shader packs fade the sky out), so it slides under the
+                // ship and falls back behind it while it shrinks
                 azEl(h + origin.placeAz, origin.placeEl, va);
-                slerp(va, antiApex, 1 - halfSine(originSize) / halfSine(origin.near), originDir);
+                float r = halfSine(originSize) / halfSine(origin.near);
+                slerp(va, antiApex, 1 - r * r, originDir);
             }
             destSize = (float) (destination.near * Math.pow(far / destination.near, Math.pow(1 - t, j.recede())));
             // it grows out of the course point; close by it slides to where its own sky will show it (squared, so it

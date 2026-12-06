@@ -140,10 +140,13 @@ public final class CelestialRenderer {
             drawStars(p, ctx, starAlpha, ticks, q);
         }
         if (journey) {
+            com.starhaven.client.compat.IrisSpacePipelines.bodiesBegin();
             JourneySky.draw(p.journey(), p.sun(), ticks, q);
+            com.starhaven.client.compat.IrisSpacePipelines.bodiesEnd();
             finish();
             return;
         }
+        com.starhaven.client.compat.IrisSpacePipelines.bodiesBegin();   // a foreign pack's moon stage (Stage 7A)
         drawSun(p, daylight, clear, p.gradient() != null);
 
         // bodies: the one below first, then the others from small (far) to large (near)
@@ -154,6 +157,7 @@ public final class CelestialRenderer {
             skyFade = p.gradient() != null && !b.anchor().equals("below") ? daylight : 0f;
             if (alpha > 0.01f) drawBody(b, ticks, alpha, q);
         }
+        com.starhaven.client.compat.IrisSpacePipelines.bodiesEnd();
         float flash = p.lightning() != null && storm > 0 ? Lightning.flash(p.lightning(), ticks, storm) : 0;
         if (p.gradient() != null && p.gradient().clouds() != null && q.clouds) {
             float cloudStorm = p.lightning() != null ? storm * (1 - p.lightning().keepClouds()) : storm;

@@ -215,7 +215,7 @@ public record SkyProfile(
 
     private static Course course(JsonObject j) {
         JsonObject o = j.has("course") ? j.getAsJsonObject("course") : new JsonObject();
-        return new Course(f(o, "azimuth", -12), f(o, "elevation", 8));
+        return new Course(f(o, "azimuth", -20), f(o, "elevation", 8));
     }
 
     private static Clouds clouds(JsonObject c) {

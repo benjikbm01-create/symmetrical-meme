@@ -106,8 +106,9 @@ occupants show through it whatever order entities are drawn in).
 ## Stage 7 — shader packs and Distant Horizons
 | Class | Role |
 |---|---|
-| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (Earth orbit, vessel interiors) (no rough-surface water), no LOD rendering in `vessel_interiors` |
+| `compat.dh.DhCompat`, `EmptyWorldGenerator` | Distant Horizons (compile-only API, loaded only when DH is present): empty-air world generator for layerless superflat void dimensions (Earth orbit, vessel interiors) (no rough-surface water), no LOD rendering in `vessel_interiors`, no DH cloud objects in Starhaven dimensions |
 | `client.compat.ShaderPacks` | Iris through reflection: is a *foreign* pack (not Starhaven Shaders) active? |
+| `client.compat.IrisSpacePipelines`, `mixin.iris.IrisPipelineMixin` (+ `IrisMixinPlugin`, `starhaven.iris.mixins.json`) | Stage 7A sky fixes: Iris builds a Starhaven dimension's pipeline from a second copy of the foreign pack with per-dimension overrides (airless: no clouds, light shafts, fog, aurora, pack stars; with air: no clouds); sky bodies drawn in the pack's moon stage there (DECISIONS 92, 93). The mixin targets Iris by name and is applied only when Iris is installed |
 | `mixin.client.ClientLevelSkyColorMixin`, `CelestialRenderer.packSkyColour` | for a foreign pack, a Starhaven world's `skyColor` is its own sky (packs build their sky and ambient from it) |
 | `getCloudHeight()` of every Starhaven `DimensionSpecialEffects` | 10,000,000 for a foreign pack (its clouds out of sight), NaN otherwise |
 | `CelestialRenderer.beginFlat` | untextured sky geometry (atmosphere shells, lightning, journey streaks) drawn as textured with a white texel so packs keep it (`gbuffers_skytextured`) |
@@ -171,10 +172,10 @@ planet shows a lit face instead of a thin crescent: beauty over realism).
 **Sizes and motion.** `size = near · (far/near)^(progress^recede)` for the place left and the mirror image for the
 destination (`recede` 0.55: the place left shrinks fast at first, the destination swells mostly near the end, as real
 recession does). Below `point_size` a body crossfades to a point of light in its planet colour. Directions follow
-parallax along the ship's `course` (Stage 7A, DECISIONS 91; azimuth −12°, elevation +8° relative to the heading): the
+parallax along the ship's `course` (Stage 7A, DECISIONS 91; azimuth −20°, elevation +8° relative to the heading): the
 place left starts where its own sky showed it (below the ship) and turns along the great circle towards the point
-opposite the course by `1 − sin(size/2)/sin(near/2)` — its angle from that point shrinks as 1/distance — so it slides
-under the ship and falls back behind it, below the horizon on the starboard quarter (towards azimuth 168°, −8°); the
+opposite the course by `1 − (sin(size/2)/sin(near/2))²` — its angle from that point shrinks as 1/distance² — so it
+slides under the ship and settles behind it, low on the starboard quarter (towards azimuth 160°, −8°); the
 destination grows out of the course point and turns towards where its own sky will show it by
 `(sin(size/2)/sin(near/2))²`, so a vessel's windows neither jump on arrival nor lose the body early. Before Stage 7 the
 place left was blended towards the starboard quarter *above* the horizon (112°→140°, +18°→+12°): from the cockpit it
