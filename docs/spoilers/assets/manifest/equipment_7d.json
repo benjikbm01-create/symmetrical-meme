@@ -1,0 +1,3169 @@
+{
+ "assets": [
+  {
+   "id": "starhaven:titanium",
+   "name": "Titanium (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Titanium armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/titanium_layer_1.png",
+     "assets/starhaven/textures/models/armor/titanium_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "titanium/titanium_layer_1.png",
+     "titanium/titanium_layer_2.png"
+    ],
+    "folder": "titanium/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "blue-grey brushed metal, white enamel, teal bindings; open-face helmet with a teal brow band, sleek plates",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium"
+  },
+  {
+   "id": "starhaven:titanium_sword",
+   "name": "Titanium Sword",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_sword.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_sword.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_sword/titanium_sword.png"
+    ],
+    "folder": "titanium_sword/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "sword: slim blade, teal-wrapped grip; attack +3, speed -2.3",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_sword"
+  },
+  {
+   "id": "starhaven:titanium_pickaxe",
+   "name": "Titanium Pickaxe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_pickaxe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_pickaxe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_pickaxe/titanium_pickaxe.png"
+    ],
+    "folder": "titanium_pickaxe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "clean pick head with a teal binding",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_pickaxe"
+  },
+  {
+   "id": "starhaven:titanium_axe",
+   "name": "Titanium Axe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_axe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_axe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_axe/titanium_axe.png"
+    ],
+    "folder": "titanium_axe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "brushed head, white enamel cheek",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_axe"
+  },
+  {
+   "id": "starhaven:titanium_shovel",
+   "name": "Titanium Shovel",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_shovel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_shovel.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_shovel/titanium_shovel.png"
+    ],
+    "folder": "titanium_shovel/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "rounded spade, teal collar",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_shovel"
+  },
+  {
+   "id": "starhaven:titanium_hoe",
+   "name": "Titanium Hoe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_hoe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_hoe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_hoe/titanium_hoe.png"
+    ],
+    "folder": "titanium_hoe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "slim blade",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_hoe"
+  },
+  {
+   "id": "starhaven:titanium_helmet",
+   "name": "Titanium Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_helmet/titanium_helmet.png"
+    ],
+    "folder": "titanium_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "open-face helmet with a teal brow band",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_helmet"
+  },
+  {
+   "id": "starhaven:titanium_chestplate",
+   "name": "Titanium Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_chestplate/titanium_chestplate.png"
+    ],
+    "folder": "titanium_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "sleek plates, white enamel, teal bindings",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_chestplate"
+  },
+  {
+   "id": "starhaven:titanium_leggings",
+   "name": "Titanium Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_leggings/titanium_leggings.png"
+    ],
+    "folder": "titanium_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "sleek plated legs",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_leggings"
+  },
+  {
+   "id": "starhaven:titanium_boots",
+   "name": "Titanium Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_boots/titanium_boots.png"
+    ],
+    "folder": "titanium_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "light plated boots",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_boots"
+  },
+  {
+   "id": "starhaven:infernite",
+   "name": "Infernite forge gear (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Infernite forge gear armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/infernite_layer_1.png",
+     "assets/starhaven/textures/models/armor/infernite_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "infernite/infernite_layer_1.png",
+     "infernite/infernite_layer_2.png"
+    ],
+    "folder": "infernite/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "basalt-black metal with glowing orange seams; jagged double-pointed pick, glowing axe edge; closed visor with two glowing slits, a glowing crest, a V of heat on the chest",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite"
+  },
+  {
+   "id": "starhaven:infernite_pickaxe",
+   "name": "Infernite Forge Pickaxe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_pickaxe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_pickaxe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_pickaxe/infernite_pickaxe.png"
+    ],
+    "folder": "infernite_pickaxe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "jagged double-pointed pick, ember seams",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_pickaxe"
+  },
+  {
+   "id": "starhaven:infernite_axe",
+   "name": "Infernite Forge Axe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_axe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_axe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_axe/infernite_axe.png"
+    ],
+    "folder": "infernite_axe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "heavy head with a glowing edge",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_axe"
+  },
+  {
+   "id": "starhaven:infernite_shovel",
+   "name": "Infernite Forge Shovel",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_shovel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_shovel.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_shovel/infernite_shovel.png"
+    ],
+    "folder": "infernite_shovel/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "basalt spade with an ember rim",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_shovel"
+  },
+  {
+   "id": "starhaven:infernite_helmet",
+   "name": "Infernite Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_helmet/infernite_helmet.png"
+    ],
+    "folder": "infernite_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "closed visor with two glowing slits and a glowing crest",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_helmet"
+  },
+  {
+   "id": "starhaven:infernite_chestplate",
+   "name": "Infernite Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_chestplate/infernite_chestplate.png"
+    ],
+    "folder": "infernite_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "basalt plates with a V of heat on the chest",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_chestplate"
+  },
+  {
+   "id": "starhaven:infernite_leggings",
+   "name": "Infernite Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_leggings/infernite_leggings.png"
+    ],
+    "folder": "infernite_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "basalt plates, ember seams",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_leggings"
+  },
+  {
+   "id": "starhaven:infernite_boots",
+   "name": "Infernite Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Infernite forge gear family: auto-smelting tools (fire-resistant items); heat armour (3 fire-protection points a piece, less burning)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/infernite_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/infernite_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "infernite_boots/infernite_boots.png"
+    ],
+    "folder": "infernite_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "heavy basalt boots with ember seams",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:infernite_boots"
+  },
+  {
+   "id": "starhaven:ferrite",
+   "name": "Ferrite excavation gear (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Ferrite excavation gear armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/ferrite_layer_1.png",
+     "assets/starhaven/textures/models/armor/ferrite_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "ferrite/ferrite_layer_1.png",
+     "ferrite/ferrite_layer_2.png"
+    ],
+    "folder": "ferrite/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "rust-red heavy iron, safety-yellow/black hazard bands; pick-hammer head, square trench blade with a D-grip; a hard hat with a lamp and brim (open face), bulky shoulders, steel-toe boots",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite"
+  },
+  {
+   "id": "starhaven:ferrite_pickaxe",
+   "name": "Ferrite Excavator",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_pickaxe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_pickaxe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_pickaxe/ferrite_pickaxe.png"
+    ],
+    "folder": "ferrite_pickaxe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "heavy pick-hammer: a square hammer face on the upper end and a short pick; hazard band",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_pickaxe"
+  },
+  {
+   "id": "starhaven:ferrite_shovel",
+   "name": "Ferrite Trench Shovel",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_shovel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_shovel.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_shovel/ferrite_shovel.png"
+    ],
+    "folder": "ferrite_shovel/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "big square blade with a hazard band and a D-grip",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_shovel"
+  },
+  {
+   "id": "starhaven:ferrite_helmet",
+   "name": "Ferrite Hard Hat",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_helmet/ferrite_helmet.png"
+    ],
+    "folder": "ferrite_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "hard hat with a lamp and a brim, open face",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_helmet"
+  },
+  {
+   "id": "starhaven:ferrite_chestplate",
+   "name": "Ferrite Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_chestplate/ferrite_chestplate.png"
+    ],
+    "folder": "ferrite_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "bulky shoulders, hazard bands",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_chestplate"
+  },
+  {
+   "id": "starhaven:ferrite_leggings",
+   "name": "Ferrite Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_leggings/ferrite_leggings.png"
+    ],
+    "folder": "ferrite_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "heavy iron legs with knee guards",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_leggings"
+  },
+  {
+   "id": "starhaven:ferrite_boots",
+   "name": "Ferrite Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Ferrite excavation gear family: 3x3 excavation tools, very durable but slow; mining-hazard armour (blasts, falling blocks, stalactites; knockback resistance)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/ferrite_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/ferrite_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ferrite_boots/ferrite_boots.png"
+    ],
+    "folder": "ferrite_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "steel-toe boots",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:ferrite_boots"
+  },
+  {
+   "id": "starhaven:abyssal",
+   "name": "Abyssal diving gear (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Abyssal diving gear armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/abyssal_layer_1.png",
+     "assets/starhaven/textures/models/armor/abyssal_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "abyssal/abyssal_layer_1.png",
+     "abyssal/abyssal_layer_2.png"
+    ],
+    "folder": "abyssal/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "deep-teal nodular shell, bioluminescent cyan dots, coral-red bands; hooked claw pick, ribbed shell scoop; a diving helmet with a big porthole, scaled chest, two air cylinders on the back",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal"
+  },
+  {
+   "id": "starhaven:abyssal_pickaxe",
+   "name": "Abyssal Pickaxe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_pickaxe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_pickaxe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_pickaxe/abyssal_pickaxe.png"
+    ],
+    "folder": "abyssal_pickaxe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "hooked pick: one long curved claw, a rounded nodule knob, cyan lights",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_pickaxe"
+  },
+  {
+   "id": "starhaven:abyssal_shovel",
+   "name": "Abyssal Shovel",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_shovel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_shovel.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_shovel/abyssal_shovel.png"
+    ],
+    "folder": "abyssal_shovel/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "long shell scoop with lengthwise ribs, a coral collar, one glowing nodule",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_shovel"
+  },
+  {
+   "id": "starhaven:abyssal_helmet",
+   "name": "Abyssal Diving Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_helmet/abyssal_helmet.png"
+    ],
+    "folder": "abyssal_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "diving helmet with a big round porthole",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_helmet"
+  },
+  {
+   "id": "starhaven:abyssal_chestplate",
+   "name": "Abyssal Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_chestplate/abyssal_chestplate.png"
+    ],
+    "folder": "abyssal_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "scaled chest, two air cylinders on the back",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_chestplate"
+  },
+  {
+   "id": "starhaven:abyssal_leggings",
+   "name": "Abyssal Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_leggings/abyssal_leggings.png"
+    ],
+    "folder": "abyssal_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "scaled shell legs, coral bands",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_leggings"
+  },
+  {
+   "id": "starhaven:abyssal_boots",
+   "name": "Abyssal Fin Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Abyssal diving gear family: mining and moving under water (no underwater mining slowdown; armour adds water movement)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/abyssal_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/abyssal_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "abyssal_boots/abyssal_boots.png"
+    ],
+    "folder": "abyssal_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "boots with swim fins",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:abyssal_boots"
+  },
+  {
+   "id": "starhaven:cryo",
+   "name": "Cryo-crystal gear (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Cryo-crystal gear armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/cryo_layer_1.png",
+     "assets/starhaven/textures/models/armor/cryo_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "cryo/cryo_layer_1.png",
+     "cryo/cryo_layer_2.png"
+    ],
+    "folder": "cryo/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "pale translucent-looking crystal facets; a wide faceted blade with a bright ridge and crystal-shard guard; a crown of crystal points, a crystal heart in a faceted cuirass, shoulder spikes",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo"
+  },
+  {
+   "id": "starhaven:cryo_sword",
+   "name": "Rimeglass Sword",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cryo-crystal gear family: cold-world combat (the sword slows and hurts heat-born creatures more) and freezing protection",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/cryo_sword.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/cryo_sword.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "cryo_sword/cryo_sword.png"
+    ],
+    "folder": "cryo_sword/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "wide faceted blade with a bright ridge and a crystal-shard guard; attack +3, speed -2.2",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo_sword"
+  },
+  {
+   "id": "starhaven:cryo_helmet",
+   "name": "Cryo-Crystal Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cryo-crystal gear family: cold-world combat (the sword slows and hurts heat-born creatures more) and freezing protection",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/cryo_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/cryo_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "cryo_helmet/cryo_helmet.png"
+    ],
+    "folder": "cryo_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "a crown of crystal points",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo_helmet"
+  },
+  {
+   "id": "starhaven:cryo_chestplate",
+   "name": "Cryo-Crystal Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cryo-crystal gear family: cold-world combat (the sword slows and hurts heat-born creatures more) and freezing protection",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/cryo_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/cryo_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "cryo_chestplate/cryo_chestplate.png"
+    ],
+    "folder": "cryo_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "a crystal heart in a faceted cuirass, shoulder spikes",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo_chestplate"
+  },
+  {
+   "id": "starhaven:cryo_leggings",
+   "name": "Cryo-Crystal Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cryo-crystal gear family: cold-world combat (the sword slows and hurts heat-born creatures more) and freezing protection",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/cryo_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/cryo_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "cryo_leggings/cryo_leggings.png"
+    ],
+    "folder": "cryo_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "faceted crystal legs",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo_leggings"
+  },
+  {
+   "id": "starhaven:cryo_boots",
+   "name": "Cryo-Crystal Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Cryo-crystal gear family: cold-world combat (the sword slows and hurts heat-born creatures more) and freezing protection",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/cryo_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/cryo_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "cryo_boots/cryo_boots.png"
+    ],
+    "folder": "cryo_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "faceted crystal boots",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:cryo_boots"
+  },
+  {
+   "id": "starhaven:verdant",
+   "name": "Verdant gardening gear (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Verdant gardening gear armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/verdant_layer_1.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "verdant/verdant_layer_1.png"
+    ],
+    "folder": "verdant/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "green vitalis bio-wood, gold buds, blue-violet glowwood handle wrapped in vine; a leaf-shaped blade; vine-wrapped boots with leaf cuffs",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:verdant"
+  },
+  {
+   "id": "starhaven:verdant_hoe",
+   "name": "Verdant Hoe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Verdant gardening gear family: farming: the hoe harvests ripe crops and replants, tills 3x3; the boots never trample farmland and ignore berry bushes",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/verdant_hoe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/verdant_hoe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "verdant_hoe/verdant_hoe.png"
+    ],
+    "folder": "verdant_hoe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "leaf-shaped blade on a vine-wrapped glowwood handle, gold buds",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:verdant_hoe"
+  },
+  {
+   "id": "starhaven:verdant_boots",
+   "name": "Verdant Garden Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Verdant gardening gear family: farming: the hoe harvests ripe crops and replants, tills 3x3; the boots never trample farmland and ignore berry bushes",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/verdant_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/verdant_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "verdant_boots/verdant_boots.png"
+    ],
+    "folder": "verdant_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "vine-wrapped boots with leaf cuffs",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:verdant_boots"
+  },
+  {
+   "id": "starhaven:suit_seal_kit",
+   "name": "Suit Seal Kit",
+   "kind": "item",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Smithing template that vacuum-seals family armour with a spacesuit piece.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/suit_seal_kit.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/suit_seal_kit.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "suit_seal_kit/suit_seal_kit.png"
+    ],
+    "folder": "suit_seal_kit/",
+    "optional": [
+     "suit_seal_kit/sealed_badge.png",
+     "suit_seal_kit/slot_armour.png",
+     "suit_seal_kit/slot_suit.png"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "no sealed-armour visual exists yet"
+   ],
+   "direction": "white template card, teal seal ring, gaskets",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:suit_seal_kit"
+  },
+  {
+   "id": "starhaven:engine_hammer",
+   "name": "Engine Hammer",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Unique axe reward of Guardian 1 with a quake on critical hits.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/engine_hammer.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/engine_hammer.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage7_ruins.py",
+    "java": [
+     "src/main/java/com/starhaven/ancient/AncientItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "engine_hammer/engine_hammer.png"
+    ],
+    "folder": "engine_hammer/",
+    "optional": [
+     "engine_hammer/engine_hammer.json"
+    ]
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "handheld icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     32,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "no emissive item rendering"
+   ],
+   "direction": "massive alloy hammer-axe with a cyan core",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:engine_hammer"
+  },
+  {
+   "id": "starhaven:hollowmaw_carapace",
+   "name": "Hollowmaw Carapace",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Unique chestplate reward of Guardian 2.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/hollowmaw_carapace.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/hollowmaw_carapace.png",
+     "assets/starhaven/textures/models/armor/hollowmaw_carapace_layer_1.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_textures_stage7_ruins.py",
+    "java": [
+     "src/main/java/com/starhaven/ancient/AncientItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "hollowmaw_carapace/hollowmaw_carapace.png",
+     "hollowmaw_carapace/hollowmaw_carapace_layer_1.png"
+    ],
+    "folder": "hollowmaw_carapace/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     0.75,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "chest layer + icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "chestplate"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow on the seams when worn"
+   ],
+   "direction": "organic dark-green chitin with lime seams",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:hollowmaw_carapace"
+  },
+  {
+   "id": "starhaven:gyre_bow",
+   "name": "Gyre Bow",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Unique bow reward of Guardian 3.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/gyre_bow.json",
+     "assets/starhaven/models/item/gyre_bow_pulling_0.json",
+     "assets/starhaven/models/item/gyre_bow_pulling_1.json",
+     "assets/starhaven/models/item/gyre_bow_pulling_2.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/gyre_bow.png",
+     "assets/starhaven/textures/item/gyre_bow_pulling_0.png",
+     "assets/starhaven/textures/item/gyre_bow_pulling_1.png",
+     "assets/starhaven/textures/item/gyre_bow_pulling_2.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_textures_stage7_ruins.py",
+    "java": [
+     "src/main/java/com/starhaven/ancient/AncientItems.java",
+     "src/main/java/com/starhaven/client/ancient/AncientClient.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "gyre_bow/gyre_bow.png",
+     "gyre_bow/gyre_bow_pulling_0.png",
+     "gyre_bow/gyre_bow_pulling_1.png",
+     "gyre_bow/gyre_bow_pulling_2.png"
+    ],
+    "folder": "gyre_bow/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "bow icon + 3 pull frames"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "pulling_0",
+      "groups": [],
+      "pivot": null,
+      "type": "uv",
+      "duration_ticks": 20,
+      "speed": null,
+      "loop": false,
+      "on": "pulling=1 and pull >= 0",
+      "off": "release",
+      "source": "vanilla pull/pulling predicates",
+      "synced": "yes"
+     },
+     {
+      "name": "pulling_1",
+      "groups": [],
+      "pivot": null,
+      "type": "uv",
+      "duration_ticks": 20,
+      "speed": null,
+      "loop": false,
+      "on": "pulling=1 and pull >= 0.65",
+      "off": "release",
+      "source": "vanilla pull/pulling predicates",
+      "synced": "yes"
+     },
+     {
+      "name": "pulling_2",
+      "groups": [],
+      "pivot": null,
+      "type": "uv",
+      "duration_ticks": 20,
+      "speed": null,
+      "loop": false,
+      "on": "pulling=1 and pull >= 0.9",
+      "off": "release",
+      "source": "vanilla pull/pulling predicates",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla bow model rules"
+   ],
+   "direction": "stone-and-violet bow with a glowing string",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:gyre_bow"
+  }
+ ]
+}

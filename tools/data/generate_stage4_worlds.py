@@ -7,6 +7,7 @@ Run: python3 tools/data/generate_stage4_worlds.py
 
 Feature order: every world lists its features in ONE order (FEATURE_ORDER below) across all its biomes, so the biome
 source never sees a feature-order cycle (the lesson of Mars' ORE_ORDER; GameTest stage4FeatureOrder guards it)."""
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

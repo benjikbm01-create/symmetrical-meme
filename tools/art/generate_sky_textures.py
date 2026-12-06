@@ -21,6 +21,7 @@ Equirectangular maps (planets/moons): u = longitude 0..1 (seamless at the left/r
 pole (top) to the south pole (bottom). All noise for them is sampled on the 3-D unit sphere at
 (cos lat cos lon, sin lat, cos lat sin lon), so there is no seam and no pinching at the poles.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import math
 import os
 import sys

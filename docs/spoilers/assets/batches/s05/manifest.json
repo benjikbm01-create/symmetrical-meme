@@ -1,0 +1,694 @@
+{
+ "batch": "s05",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:titanium",
+   "name": "Titanium (armour layers)",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Worn layers of the Titanium armour.",
+   "current": {
+    "models": [
+     "vanilla humanoid armour model"
+    ],
+    "textures": [
+     "assets/starhaven/textures/models/armor/titanium_layer_1.png",
+     "assets/starhaven/textures/models/armor/titanium_layer_2.png"
+    ],
+    "renderer": "armor_layer",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "armor_layers",
+    "files": [
+     "titanium/titanium_layer_1.png",
+     "titanium/titanium_layer_2.png"
+    ],
+    "folder": "titanium/"
+   },
+   "size": {
+    "blocks": [
+     0.5,
+     2,
+     0.25
+    ],
+    "pixels": [
+     64,
+     32,
+     0
+    ],
+    "footprint_note": "vanilla humanoid armour UV"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [
+    "helmet",
+    "chestplate",
+    "leggings",
+    "boots"
+   ],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "vanilla armour boxes; no glow; cutout",
+    "trims drawn on top"
+   ],
+   "direction": "blue-grey brushed metal, white enamel, teal bindings; open-face helmet with a teal brow band, sleek plates",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium"
+  },
+  {
+   "id": "starhaven:titanium_sword",
+   "name": "Titanium Sword",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_sword.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_sword.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_sword/titanium_sword.png"
+    ],
+    "folder": "titanium_sword/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "sword: slim blade, teal-wrapped grip; attack +3, speed -2.3",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_sword"
+  },
+  {
+   "id": "starhaven:titanium_pickaxe",
+   "name": "Titanium Pickaxe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_pickaxe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_pickaxe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_pickaxe/titanium_pickaxe.png"
+    ],
+    "folder": "titanium_pickaxe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "clean pick head with a teal binding",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_pickaxe"
+  },
+  {
+   "id": "starhaven:titanium_axe",
+   "name": "Titanium Axe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_axe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_axe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_axe/titanium_axe.png"
+    ],
+    "folder": "titanium_axe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "brushed head, white enamel cheek",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_axe"
+  },
+  {
+   "id": "starhaven:titanium_shovel",
+   "name": "Titanium Shovel",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_shovel.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_shovel.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_shovel/titanium_shovel.png"
+    ],
+    "folder": "titanium_shovel/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "rounded spade, teal collar",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_shovel"
+  },
+  {
+   "id": "starhaven:titanium_hoe",
+   "name": "Titanium Hoe",
+   "kind": "item",
+   "category": "tools_weapons",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_hoe.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_hoe.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_hoe/titanium_hoe.png"
+    ],
+    "folder": "titanium_hoe/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; handheld transform"
+   ],
+   "direction": "slim blade",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_hoe"
+  },
+  {
+   "id": "starhaven:titanium_helmet",
+   "name": "Titanium Helmet",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_helmet.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_helmet.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_helmet/titanium_helmet.png"
+    ],
+    "folder": "titanium_helmet/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "open-face helmet with a teal brow band",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_helmet"
+  },
+  {
+   "id": "starhaven:titanium_chestplate",
+   "name": "Titanium Chestplate",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_chestplate.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_chestplate.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_chestplate/titanium_chestplate.png"
+    ],
+    "folder": "titanium_chestplate/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "sleek plates, white enamel, teal bindings",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_chestplate"
+  },
+  {
+   "id": "starhaven:titanium_leggings",
+   "name": "Titanium Leggings",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_leggings.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_leggings.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_leggings/titanium_leggings.png"
+    ],
+    "folder": "titanium_leggings/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "sleek plated legs",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_leggings"
+  },
+  {
+   "id": "starhaven:titanium_boots",
+   "name": "Titanium Boots",
+   "kind": "armor",
+   "category": "armor",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Titanium family: light explorer kit: highest enchantability (18), between iron and diamond; armour softens falls (2 fall-protection points a piece; full set +5 % speed)",
+   "current": {
+    "models": [
+     "assets/starhaven/models/item/titanium_boots.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/item/titanium_boots.png"
+    ],
+    "renderer": "item_generated",
+    "generator": "tools/art/generate_stage7_equipment.py",
+    "java": [
+     "src/main/java/com/starhaven/equipment/EquipmentItems.java"
+    ]
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "titanium_boots/titanium_boots.png"
+    ],
+    "folder": "titanium_boots/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "inventory icon; worn look comes from the family layers"
+   },
+   "orientation": "none",
+   "collision": "none",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     16,
+     16
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "flat 16 x 16 icon; trim overlays not shown on icons today"
+   ],
+   "direction": "light plated boots",
+   "spec_doc": "docs/spoilers/assets/EQUIPMENT_SPOILER_SPECIFICATIONS.md#starhaven:titanium_boots"
+  }
+ ]
+}

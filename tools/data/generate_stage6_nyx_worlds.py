@@ -13,6 +13,7 @@ Starhaven biomes together, like HalcyonGameTests).
 
 Music: no new audio (Stage 6 rule); each biome borrows an existing Starhaven music pool (MUSIC below).
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

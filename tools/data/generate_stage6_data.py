@@ -10,6 +10,7 @@ assets/starhaven/handbook.json.
 
 Run: python3 tools/data/generate_stage6_data.py
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 
@@ -307,7 +308,7 @@ HANDBOOK = [
      '5. The yard then builds, but only while someone is within 64 blocks. The ship is commissioned beside it with a quarter-charged battery and empty tanks, air and water.\n'
      'Components (Fabricator): Structural Truss ×2 = 4 Titanium, 4 Iron, 2 Structural Panels. Hull Plating ×2 = 3 Titanium, 2 Ceramic Composite, 1 Advanced Polymer. Reactor Core = 4 Energy Cells, 2 Superconductors, 4 Iridium, 4 Circuit Boards. Life-Support Module = an Oxygen Generator, an Oxygen Storage Tank, 2 Advanced Polymer, 2 Circuit Boards. Flagship Drive Assembly = 2 Rocket Engines, 4 Superconductors, 4 Rhenium Ingots, 2 Aether Crystals. Hangar Systems = a Docking Port, 4 Conductive Alloy, 4 Titanium, 3 Circuit Boards.'),
     ('odyssey_layout', 'Layout and rooms',
-     'Board by right-clicking the hull from a spacewalk (sneak-click shows its status) or by docking a shuttle in a bay. You arrive in Embarkation & Airlocks at the bow of the lower deck; its two airlock hatches take you outside, beside the hull, whenever the ship is parked.\n'
+     'Board by right-clicking the hull from a spacewalk (sneak-click shows its status) or by docking a shuttle in a bay. You arrive in Embarkation & Airlocks at the bow of the lower deck; its two airlock hatches take you outside whenever the ship is parked, two blocks off the forward docking port and facing it (right-click the hull in front of you to come back in).\n'
      'Upper deck (command and living), bow to stern: the Bridge (the helm under the panoramic windows); Navigation (the Navigation Table), the Forward Hall and Communications (the Comms Console); the Science Lab (a research station), the Main Corridor and the Medical Bay (the Medical Station); the Observation Lounge under the glass dome; Crew Quarters (starboard) and (port), six berths each, along the Starboard and Port Galleries over the hangar; the Common Room & Galley. Engineering (the engineering console) is the catwalk over the drives at the stern.\n'
      'Lower deck (industry): Embarkation & Airlocks; the Cargo Bay, the Central Hall and the Fabrication Workshop; Hydroponics, the Main Corridor and Life Support (the Life-Support Core); the Vehicle Bay; Fuel Storage and Hangar Stores & Prep either side of the two-deck Hangar with its three bays; Reactor & Main Power (the Reactor); Engineering.\n'
      'Getting around: the stairs from the Central Hall up to the Forward Hall, and four lifts (Elevator Pads: jump to go up, sneak to go down) by the Forward Hall, at the aft ends of both galleries and in the Galley. Deck-map terminals show both decks and where you are; status displays show the ship\'s reserves. Each deck is its own power and oxygen network with its own ship taps (three power and two oxygen taps below, one of each above).'),

@@ -1,0 +1,1131 @@
+{
+ "assets": [
+  {
+   "id": "starhaven:ancient_sentinel",
+   "name": "Ancient Sentinel",
+   "kind": "creature",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Sits folded (dormant) until a player comes within 7 blocks in plain sight or hits it, then hunts.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#ancientSentinel()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/ancient_sentinel.png",
+     "assets/starhaven/textures/entity/ancient/ancient_sentinel_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/Sentinel.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "ancient_sentinel/ancient_sentinel.bbmodel",
+     "ancient_sentinel/ancient_sentinel.png",
+     "ancient_sentinel/ancient_sentinel_glow.png"
+    ],
+    "folder": "ancient_sentinel/"
+   },
+   "size": {
+    "blocks": [
+     1.1,
+     1.16,
+     1.19
+    ],
+    "pixels": [
+     17.6,
+     18.6,
+     19.0
+    ],
+    "footprint_note": "hitbox 0.95 x 1.1 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 0.95 x 1.1",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "ancient_sentinel_glow.png layer: DORMANT 0.25; CHARGING strobes 1.0 / 0.7 (`sin(age*1.4) > 0`); STUNNED 0.15 + 0.3*|sin(age*0.9)|; otherwise 0.7. Fades over the 20 death ticks."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     128,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "dormant",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = DORMANT",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "body sits 4 px lower, head bowed (+0.5 rad), legs splayed out (zRot +-0.5)",
+      "synced": "yes"
+     },
+     {
+      "name": "wake",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE DORMANT -> AWAKE (NEW clip; today it snaps)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "unfold: body rises, legs gather, lens lights",
+      "synced": "yes"
+     },
+     {
+      "name": "idle_awake",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "STATE = AWAKE, standing",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "head scans left/right",
+      "synced": "yes"
+     },
+     {
+      "name": "walk",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*1.5, capped 1)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "diagonal pairs fl+br / fr+bl swing 0.6 rad, shins lift 0.4",
+      "synced": "yes"
+     },
+     {
+      "name": "charge",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = CHARGING, 18 ticks (aim tracks for the first 10)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "crouch: body down 2.5 px, head up -0.25, front shins -0.5 / back +0.5, body trembles (sin(age*2.5)*0.03 roll)",
+      "synced": "yes"
+     },
+     {
+      "name": "leap",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = LEAPING (airborne, up to 14 ticks)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "front legs reach forward (-0.9), back legs kick back (+0.9), head up -0.3",
+      "synced": "yes"
+     },
+     {
+      "name": "stunned",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = STUNNED, 30 ticks (armour open)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "body down 2 px, head drops +0.6, body wobbles (roll sin(age*1.7)*0.12); NEW: armour panels open",
+      "synced": "yes"
+     },
+     {
+      "name": "hurt",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla hurtTime 10 -> 0 (NEW, optional)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "flinch",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional; today a 90-degree tip-over)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "collapse, lens goes dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:ancient_sentinel"
+  },
+  {
+   "id": "starhaven:bastion_engine",
+   "name": "The Bastion Engine",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Never the same move twice in a row.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#bastionEngine()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/bastion_engine.png",
+     "assets/starhaven/textures/entity/ancient/bastion_engine_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/BastionEngine.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "bastion_engine/bastion_engine.bbmodel",
+     "bastion_engine/bastion_engine.png",
+     "bastion_engine/bastion_engine_glow.png"
+    ],
+    "folder": "bastion_engine/"
+   },
+   "size": {
+    "blocks": [
+     3.06,
+     3.88,
+     1.22
+    ],
+    "pixels": [
+     49.0,
+     62.0,
+     19.5
+    ],
+    "footprint_note": "hitbox 2.6 x 4.2 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 2.6 x 4.2",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "bastion_engine_glow.png layer: 0.55 + 0.1*sin(age*0.1), plus up to +0.25 ramping over the first 20 ticks of any move; while EXPOSED 0.85 + 0.15*sin(age*0.6) (the core throbs). Fades over 20 death ticks."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "idle",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = IDLE",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "slow torso sway, breathing core",
+      "synced": "yes"
+     },
+     {
+      "name": "walk",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*2, capped 1)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "legs +-0.45, shins lift 0.5, hips bob 1.2 px, arms counter-swing 0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "slam_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SLAM, 0..22 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "right arm climbs overhead (-2.7 rad), forearm -0.4, torso leans back -0.15 and twists +0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "slam_impact",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "end of SLAM wind-up (tick 24): the arm falls at once",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "fist hits the floor",
+      "synced": "yes"
+     },
+     {
+      "name": "stuck",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = STUCK, 34 ticks (26 in phase 2); EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "arm down in the floor (-0.9), torso bent +0.35, hips down 3 px, straining tremble; chest plates open",
+      "synced": "yes"
+     },
+     {
+      "name": "wave_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = WAVE, 0..30 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "crouch (hips down 4 px), arms out to the sides (zRot +-0.9), head up -0.3, tremble",
+      "synced": "yes"
+     },
+     {
+      "name": "wave_release",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = WAVE after 30 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rises from the crouch, arms swing down/forward +0.5",
+      "synced": "yes"
+     },
+     {
+      "name": "vent",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = VENT, 24 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head bowed +0.3, hips down 1 px, chest plates open, exhaust stacks venting",
+      "synced": "yes"
+     },
+     {
+      "name": "spin_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIN, 0..16 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "arms out horizontally (zRot +-1.3), torso coils back -0.6 rad",
+      "synced": "yes"
+     },
+     {
+      "name": "spin",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIN from tick 12: torso spins +0.9 rad per tick",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "full-body torso spin with arms out",
+      "synced": "yes"
+     },
+     {
+      "name": "call",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = CALL, 24 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head thrown back -0.6, arms raised outward 0.6",
+      "synced": "yes"
+     },
+     {
+      "name": "plates_open",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "EXPOSED = true (any move)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plate_l yaw +0.9, plate_r -0.9 (swing open on hinges)",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "e.g. cracked plates, brighter seams (glow layer variant)",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "collapse onto the knees, core goes dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:bastion_engine"
+  },
+  {
+   "id": "starhaven:hollowmaw",
+   "name": "The Hollowmaw",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "BURROW: roar and 16 ticks of digging (SINK; still hittable), then under the floor for 30 ticks (UNDER, out of reach); it marks the nearest player's spot 24 ticks before bursting out there (MARK; dust, cracking floor, green ring of radius 2.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#hollowmaw()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/hollowmaw.png",
+     "assets/starhaven/textures/entity/ancient/hollowmaw_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/Hollowmaw.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "hollowmaw/hollowmaw.bbmodel",
+     "hollowmaw/hollowmaw.png",
+     "hollowmaw/hollowmaw_glow.png"
+    ],
+    "folder": "hollowmaw/"
+   },
+   "size": {
+    "blocks": [
+     2.71,
+     1.54,
+     7.19
+    ],
+    "pixels": [
+     43.4,
+     24.6,
+     115.0
+    ],
+    "footprint_note": "hitbox 2.4 x 2.1 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 2.4 x 2.1",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "hollowmaw_glow.png layer: 0.55 + 0.1*sin(age*0.1) (+ up to 0.25 over the first 20 ticks of a move); EXPOSED 0.85 + 0.15*sin(age*0.6)."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "idle",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = IDLE",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "travelling side-to-side wave down seg_1..seg_4 and tail (0.08 rad), jaws idle-gape 0.08 + 0.05*sin(age*0.2)",
+      "synced": "yes"
+     },
+     {
+      "name": "crawl",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*2, capped 1)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "wave amplitude grows to 0.26 rad, legs scuttle (NEW: legs are static today)",
+      "synced": "yes"
+     },
+     {
+      "name": "spit",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SPIT: 18-tick wind-up, then 6 ticks back",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head rears -0.55, body -0.15, jaws gape +0.6, throat glows (glow layer)",
+      "synced": "yes"
+     },
+     {
+      "name": "lunge_windup",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = LUNGE, 0..12 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head pulls back 3 px and up -0.35, jaws wide +0.8",
+      "synced": "yes"
+     },
+     {
+      "name": "lunge_dash",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = LUNGE, ticks 12..20",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head thrust forward 3 px, jaws nearly closed",
+      "synced": "yes"
+     },
+     {
+      "name": "burrow",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = BURROW, 0..16 ticks (SINK) while the renderer sinks it 2.6 blocks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "body pitches nose-down +0.5, head +0.3: diving into the floor",
+      "synced": "yes"
+     },
+     {
+      "name": "erupt",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "end of BURROW: bursts out at the mark (NEW: no model clip today)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rises out of the floor jaws first",
+      "synced": "yes"
+     },
+     {
+      "name": "dazed",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = DAZED, 34 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "head drooped +0.35 and lolling (roll sin(age*0.25)*0.15), jaws slack +0.35; rises out of the floor over the first 6 ticks",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "brighter seams, cracked plates",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "collapse, seams go dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:hollowmaw"
+  },
+  {
+   "id": "starhaven:gyre_warden",
+   "name": "The Gyre Warden",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Hovers about 5 blocks over the floor (bob +-0.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#gyreWarden()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/gyre_warden.png",
+     "assets/starhaven/textures/entity/ancient/gyre_warden_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/GyreWarden.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "gyre_warden/gyre_warden.bbmodel",
+     "gyre_warden/gyre_warden.png",
+     "gyre_warden/gyre_warden_glow.png"
+    ],
+    "folder": "gyre_warden/"
+   },
+   "size": {
+    "blocks": [
+     2.55,
+     2.12,
+     2.55
+    ],
+    "pixels": [
+     40.8,
+     34.0,
+     40.8
+    ],
+    "footprint_note": "hitbox 3.0 x 3.0 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 3.0 x 3.0",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "gyre_warden_glow.png layer: 0.55 + 0.1*sin(age*0.1) (+ up to 0.25 over the first 20 ticks of a move); EXPOSED 0.85 + 0.15*sin(age*0.6)."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     128,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "drift",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "ATTACK = DRIFT (idle)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings turning, core pulsing",
+      "synced": "yes"
+     },
+     {
+      "name": "volley",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = VOLLEY, wind-up 24 ticks then a shard every 4 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "ring speed ramps x1 -> x4; NEW: points of light gathering (glow)",
+      "synced": "yes"
+     },
+     {
+      "name": "open",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = OPEN, 30 ticks; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plates slide 3.5 px outward along their axes, rings slow to x0.25",
+      "synced": "yes"
+     },
+     {
+      "name": "pulse",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = PULSE, 36 ticks",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings spin BACKWARDS, ramping x1 -> x6; plates draw 0.6 px inward",
+      "synced": "yes"
+     },
+     {
+      "name": "cool",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = COOL, 50 ticks on the floor; EXPOSED",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "plates open 3.5 px, rings slow to x0.25, steam",
+      "synced": "yes"
+     },
+     {
+      "name": "sweep",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = SWEEP, 20-tick spin-up then the ring",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings spin x2 -> x6",
+      "synced": "yes"
+     },
+     {
+      "name": "descend_rise",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "ATTACK = DESCEND / RISE, 20 ticks each (entity motion)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "optional: rings tilt while sinking/rising",
+      "synced": "yes"
+     },
+     {
+      "name": "phase2",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "PHASE = 2 (NEW, optional visual)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "brighter core, a cracked plate",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional)",
+      "off": null,
+      "source": "synced ATTACK/EXPOSED/PHASE",
+      "pose": "rings stop and drop, core fades",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:gyre_warden"
+  },
+  {
+   "id": "starhaven:ancient_bolt",
+   "name": "Ancient Bolt",
+   "kind": "boss",
+   "category": "bosses",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "The guardians' dodgeable projectile: acid glob or crystal shard.",
+   "current": {
+    "models": [],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/bolt_acid.png",
+     "assets/starhaven/textures/entity/ancient/bolt_shard.png"
+    ],
+    "renderer": "billboard_sprite",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/BoltRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/AncientBolt.java"
+    ],
+    "renderer_note": "billboard sprite (BoltRenderer)"
+   },
+   "deliver": {
+    "format": "item_flat",
+    "files": [
+     "ancient_bolt/bolt_acid.png",
+     "ancient_bolt/bolt_shard.png"
+    ],
+    "folder": "ancient_bolt/"
+   },
+   "size": {
+    "blocks": [
+     0.8,
+     0.8,
+     0
+    ],
+    "pixels": [
+     16,
+     16,
+     0
+    ],
+    "footprint_note": "hitbox 0.4 x 0.4; sprite drawn 0.8 blocks"
+   },
+   "orientation": "none",
+   "collision": "hitbox 0.4 x 0.4",
+   "selection": "none",
+   "components": [],
+   "io": [],
+   "transparent": [
+    "soft alpha edge"
+   ],
+   "emissive": [
+    "whole sprite (entityTranslucentEmissive)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     32,
+     32
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "spin",
+      "groups": [],
+      "pivot": null,
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "12 degrees/tick",
+      "loop": true,
+      "on": "always",
+      "off": null,
+      "source": "BoltRenderer (age)",
+      "axis_note": "faces the viewer (billboard)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "billboard quad today"
+   ],
+   "direction": "bright, readable, matching each guardian's glow colour",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:ancient_bolt"
+  }
+ ]
+}

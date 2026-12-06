@@ -12,3 +12,6 @@ remappedSrc/
 __pycache__/
 *.pyc
 .claude/worktrees/
+# external asset deliveries (validated, then imported; editable sources are kept in art_src/<id>/) and GPT batch bundles
+incoming/
+incoming_batches/

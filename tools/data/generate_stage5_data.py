@@ -5,6 +5,7 @@ en_us.json and every other tag value is kept.
 
 Run: python3 tools/data/generate_stage5_data.py
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

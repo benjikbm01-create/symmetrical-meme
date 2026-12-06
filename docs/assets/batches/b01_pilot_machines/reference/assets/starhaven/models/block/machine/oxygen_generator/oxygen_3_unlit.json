@@ -1,0 +1,69 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/oxygen_generator_0",
+  "p1": "starhaven:block/machine/oxygen_generator_1",
+  "particle": "starhaven:block/machine/oxygen_generator_0"
+ },
+ "elements": [
+  {
+   "from": [
+    9.5,
+    7.5,
+    1.0
+   ],
+   "to": [
+    14.5,
+    10.5,
+    1.5
+   ],
+   "faces": {
+    "down": {
+     "uv": [
+      0.25,
+      15.25,
+      1.5,
+      15.375
+     ],
+     "texture": "#p0"
+    },
+    "up": {
+     "uv": [
+      0.25,
+      15.25,
+      1.5,
+      15.375
+     ],
+     "texture": "#p0"
+    },
+    "north": {
+     "uv": [
+      2.0,
+      3.25,
+      3.25,
+      4.0
+     ],
+     "texture": "#p1"
+    },
+    "west": {
+     "uv": [
+      15.0,
+      13.0,
+      15.125,
+      13.75
+     ],
+     "texture": "#p0"
+    },
+    "east": {
+     "uv": [
+      15.0,
+      13.0,
+      15.125,
+      13.75
+     ],
+     "texture": "#p0"
+    }
+   }
+  }
+ ]
+}

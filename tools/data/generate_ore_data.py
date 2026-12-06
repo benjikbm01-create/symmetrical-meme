@@ -10,6 +10,7 @@ generate_stage5_worlds.py), which import the same table. Textures and models: to
 
 Run: python3 tools/data/generate_ore_data.py      (idempotent)
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

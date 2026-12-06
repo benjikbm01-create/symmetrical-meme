@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "starhaven:block/oxygen_storage_tank_side_0",
+    "top": "starhaven:block/oxygen_storage_tank_top",
+    "bottom": "starhaven:block/oxygen_storage_tank_bottom"
+  }
+}

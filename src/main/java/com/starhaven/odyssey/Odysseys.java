@@ -177,6 +177,34 @@ public final class Odysseys {
 
     // ------------------------------------------------------------------ creation and parking
 
+    /** The drawn hull, in blocks from the bottom centre (tools/art/generate_odyssey_exterior.py): bow, engines, beam to the docking ports, roof. */
+    public static final double DRAWN_FORE = 60, DRAWN_AFT = 74.5, DRAWN_BEAM = 37, DRAWN_TOP = 24;
+
+    /**
+     * The box around the hull as it is drawn (main body, sponsons and docking ports; not the radiator wings or the
+     * antenna), turned to {@code yaw}. This is what a player clicks to go aboard: the parking box ({@link #hullBox}) is
+     * far smaller than the model.
+     */
+    public static AABB drawnHullBox(Vec3 at, float yaw) {
+        double r = yaw * Mth.DEG_TO_RAD, fx = -Math.sin(r), fz = Math.cos(r);   // the nose
+        double minX = Double.MAX_VALUE, maxX = -Double.MAX_VALUE, minZ = Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+        for (double f : new double[] {DRAWN_FORE, -DRAWN_AFT}) {
+            for (double b : new double[] {DRAWN_BEAM, -DRAWN_BEAM}) {
+                double x = fx * f + fz * b, z = fz * f - fx * b;
+                minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+            }
+        }
+        return new AABB(at.x + minX, at.y, at.z + minZ, at.x + maxX, at.y + DRAWN_TOP, at.z + maxZ);
+    }
+
+    /**
+     * Where the airlock lets you out: two blocks off the forward docking port (model X 36..37, Y 10..13, 26..30 blocks
+     * forward), facing the port, so you float beside the hull and can click it to come back in.
+     */
+    public static Vec3 airlockPoint(VesselRecord v) {
+        return v.ground.add(new Vec3(DRAWN_BEAM + 2, 10, 28).yRot(-v.yaw * Mth.DEG_TO_RAD));
+    }
+
     /** The hull's box when parked at {@code at} (bottom centre) with its nose along {@code yaw}. */
     public static AABB hullBox(Vec3 at, float yaw) {
         boolean alongX = Direction.fromYRot(yaw).getAxis() == Direction.Axis.X;

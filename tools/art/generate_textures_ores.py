@@ -19,6 +19,7 @@ Run: python3 tools/art/generate_textures_ores.py
 Writes src/main/resources/assets/starhaven/{textures/block,models/block,models/item,blockstates}/<ore>.json/png and
 docs/art/contact_sheet_ores.png.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 import sys
