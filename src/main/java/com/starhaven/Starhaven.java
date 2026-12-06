@@ -81,10 +81,12 @@ public final class Starhaven implements ModInitializer {
             if (level.getGameTime() % 20 == 0) HabitatManager.get((ServerLevel) level).tick((ServerLevel) level);
         });
         ServerTickEvents.END_SERVER_TICK.register(com.starhaven.space.Vessels::tick);
+        ServerTickEvents.END_SERVER_TICK.register(com.starhaven.ship.LaneReturns::tick);   // Stage 7K: nobody left in the lane
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(com.starhaven.data.WorldInfo::onServerStarted);
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ModNetwork.sendBalance(handler.player);
             com.starhaven.data.Migrations.player(handler.player);
+            com.starhaven.ship.LaneReturns.onJoin(handler.player);
             // Stage 5: crew members catch up on research shared while they were away
             var crews = com.starhaven.crew.Crews.get(server);
             var crew = crews.crewOf(handler.player.getUUID());

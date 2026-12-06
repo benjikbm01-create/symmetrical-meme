@@ -307,6 +307,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private BlockPos departure = BlockPos.ZERO;
     /** Everyone aboard at departure: put back into a seat if they slip out mid-flight. */
     private final java.util.Set<java.util.UUID> crew = new java.util.HashSet<>();
+    /** Stage 7K: ticks after a reload during which crew members who come back (not riding) are seated again. */
+    private int reboard;
+    private final java.util.Set<java.util.UUID> reboarding = new java.util.HashSet<>();
 
     @Nullable
     public Destination destination() {
@@ -1240,15 +1243,24 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         }
         State now = state();
         boolean underway = now == State.LAUNCHING || now == State.TRANSIT || now == State.ARRIVING || now == State.COUNTDOWN;
-        if (underway && getPassengers().size() < seats()) {
-            // Never leave the shuttle mid-flight: put anyone of the crew who slipped out straight back into a seat
-            // (after a reload the crew list is empty: then whoever stands at an empty, travelling ship).
+        if (reboard > 0) reboard--;
+        if ((underway || reboard > 0) && getPassengers().size() < seats()) {
+            // Never leave the shuttle mid-flight: put anyone of the crew who slipped out straight back into a seat. The
+            // crew is saved with the ship (Stage 7K), so after a restart everyone who was aboard is seated again as they
+            // log back in (pulled from where the server left them, up to 128 blocks away: an interrupted lift-off).
+            // A ship from an older save has no crew list: then whoever stands at it (in the lane: everyone there).
             boolean fallback = crew.isEmpty() && (now == State.TRANSIT || now == State.ARRIVING);
-            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(4))) {
-                if (p.getVehicle() == null && (fallback ? getPassengers().isEmpty() : crew.contains(p.getUUID()))) {
-                    p.startRiding(this, true);
-                    if (getPassengers().size() >= seats()) break;
-                }
+            double range = fallback ? 4 : 128;
+            for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(range))) {
+                if (p.getVehicle() != null || p.isSpectator()) continue;
+                boolean mine = fallback ? getPassengers().isEmpty() || Planets.isInterior(level)
+                    : underway ? crew.contains(p.getUUID()) : reboarding.contains(p.getUUID());   // landed: once each
+                if (!mine) continue;
+                reboarding.remove(p.getUUID());
+                p.fallDistance = 0;
+                if (p.distanceToSqr(this) > 16) p.teleportTo(level, getX(), getY() + 0.5, getZ(), p.getYRot(), p.getXRot());
+                p.startRiding(this, true);
+                if (getPassengers().size() >= seats()) break;
             }
         }
     }
@@ -1427,6 +1439,9 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
                 p.displayClientMessage(Component.translatable("message.starhaven.transit_arriving", to.displayName()).withStyle(ChatFormatting.GREEN), true);
             }
         }
+        for (java.util.UUID id : crew) {   // a crew member offline in the lane comes back beside the ship (LaneReturns)
+            if (riders.stream().noneMatch(e -> e.getUUID().equals(id))) LaneReturns.record(from.getServer(), id, target.dimension(), BlockPos.containing(arrival.ground()));
+        }
         Starhaven.LOG.info("[flight] shuttle arriving in {} at {} (dock {})", target.dimension().location(), arrival.ground(), arrival.dock());
     }
 
@@ -1494,7 +1509,12 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         parkAnchor = tag.contains("ParkAnchorX") ? new Vec3(tag.getDouble("ParkAnchorX"), tag.getDouble("ParkAnchorY"), tag.getDouble("ParkAnchorZ")) : null;
         if (parkAnchor != null) entityData.set(ANCHOR, BlockPos.containing(parkAnchor));
         reservedFuel = 0;
+        crew.clear();
+        for (net.minecraft.nbt.Tag id : tag.getList("Crew", net.minecraft.nbt.Tag.TAG_INT_ARRAY)) crew.add(NbtUtils.loadUUID(id));
         int version = com.starhaven.data.DataVersions.read(tag);
+        reboarding.clear();
+        reboarding.addAll(crew);
+        if (!crew.isEmpty()) reboard = 600;   // saved under way: seat the crew again as they come back
         State saved = State.values()[Math.max(0, Math.min(State.values().length - 1, tag.getInt("State")))];
         if (saved == State.FLYING || saved == State.DESCENDING || saved == State.MANEUVER) {
             // Airborne near the ground when saved: set down safely (over water, lava or nothing: on dry ground nearby).
@@ -1586,6 +1606,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         tag.putInt("TripTicks", tripTicks);
         if (state() == State.LAUNCHING && launchFuel > 0) tag.putInt("LaunchFuel", launchFuel);
         tag.putInt("TripKind", tripKind);
+        if (state() != State.LANDED && !crew.isEmpty()) {
+            net.minecraft.nbt.ListTag ids = new net.minecraft.nbt.ListTag();
+            for (java.util.UUID id : crew) ids.add(NbtUtils.createUUID(id));
+            tag.put("Crew", ids);
+        }
         if (parkAnchor != null) {
             tag.putDouble("ParkAnchorX", parkAnchor.x);
             tag.putDouble("ParkAnchorY", parkAnchor.y);

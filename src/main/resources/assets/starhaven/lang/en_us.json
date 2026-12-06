@@ -4874,5 +4874,6 @@
   "advancements.starhaven.pad_trip.title": "Short Hop",
   "advancements.starhaven.pad_trip.description": "Take an automated trip from one landing pad to another.",
   "advancements.starhaven.orbital_reposition.title": "Over the Horizon",
-  "advancements.starhaven.orbital_reposition.description": "Reposition your ship by orbit to another region of a world."
+  "advancements.starhaven.orbital_reposition.description": "Reposition your ship by orbit to another region of a world.",
+  "message.starhaven.lane_return": "Your ship finished its crossing while you were away. You are back beside it where it landed."
 }

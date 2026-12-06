@@ -165,6 +165,7 @@ public class FlightAmendmentGameTests implements FabricGameTest {
             // a save during the countdown spends nothing: the tanks are saved full and it loads landed
             CompoundTag saved = ship.saveWithoutId(new CompoundTag());
             check(saved.getInt("Fuel") == 900, "saved with every unit: " + saved.getInt("Fuel"));
+            check(saved.getList("Crew", Tag.TAG_INT_ARRAY).size() == 1, "the crew is saved with the ship (seated again after a restart)");
             SkylarkEntity copy = ModEntities.SKYLARK.create(h.getLevel());
             copy.load(saved);
             check(copy.state() == SkylarkEntity.State.LANDED && copy.fuel() == 900, "loads landed and full: " + copy.state() + " " + copy.fuel());

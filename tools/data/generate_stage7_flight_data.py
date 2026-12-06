@@ -60,6 +60,7 @@ LANG_KEYS = {
     'message.starhaven.autoland': 'Lining up on %s…',
     'message.starhaven.landing_here': 'Setting down here.',
     'message.starhaven.countdown_started': 'Launch countdown: %s seconds. %s aborts it until ignition.',
+    'message.starhaven.lane_return': 'Your ship finished its crossing while you were away. You are back beside it where it landed.',
     'message.starhaven.countdown_aborted': 'Countdown aborted. Every unit of fuel is back in the tanks.',
     'message.starhaven.countdown_no_pilot': 'Countdown aborted: nobody at the controls.',
     # retired Stage 5 texts (keys kept so nothing shows a raw key; no longer used by the game)

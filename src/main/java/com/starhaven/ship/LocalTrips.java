@@ -229,6 +229,7 @@ public final class LocalTrips {
     @Nullable
     public static BlockPos findSite(ServerLevel level, BlockPos target, ShipClass c, @Nullable net.minecraft.world.entity.Entity self) {
         boolean orbit = Planets.isOrbit(level);
+        int[] why = new int[4];   // not level ground, blocked, someone there, no open sky (logged when nothing fits)
         for (int r = 0; r <= SITE_SEARCH; r += 4) {
             for (int dx = -r; dx <= r; dx += 4) {
                 for (int dz = -r; dz <= r; dz += 4) {
@@ -236,36 +237,57 @@ public final class LocalTrips {
                     int x = target.getX() + dx, z = target.getZ() + dz;
                     level.getChunk(x >> 4, z >> 4);
                     BlockPos site = orbit ? new BlockPos(x, target.getY(), z) : groundSite(level, x, z, c);
-                    if (site == null) continue;
+                    if (site == null) { why[0]++; continue; }
                     Vec3 at = Vec3.atBottomCenterOf(site);
                     AABB box = Docks.footprint(at, 0, c, Docks.padHeight(c) + 1);
-                    if (!level.noCollision(box)) continue;
-                    if (self != null ? !level.getEntities(self, box).isEmpty() : !level.getEntities((net.minecraft.world.entity.Entity) null, box).isEmpty()) continue;
-                    if (!orbit && !Docks.skyClear(level, at, 0, c)) continue;
+                    if (!level.noCollision(box)) { why[1]++; continue; }
+                    if (self != null ? !level.getEntities(self, box).isEmpty() : !level.getEntities((net.minecraft.world.entity.Entity) null, box).isEmpty()) { why[2]++; continue; }
+                    if (!orbit && !Docks.skyClear(level, at, 0, c)) { why[3]++; continue; }
                     return site;
                 }
             }
         }
+        com.starhaven.Starhaven.LOG.info("[flight] no landing site within {} blocks of {} in {}: {} not level or dry, {} blocked, {} occupied, {} roofed",
+            SITE_SEARCH, target.toShortString(), level.dimension().location(), why[0], why[1], why[2], why[3]);
         return null;
+    }
+
+    /**
+     * The height a hull rests at over (x, z): the top of the highest block with a collision shape, ignoring a thin snow
+     * layer, carpet or plants on it (the heightmap counts those, so snowy slopes would never be ground otherwise).
+     */
+    private static int groundHeight(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        for (int i = 0; i < 3 && y > level.getMinBuildHeight() + 1; i++) {
+            BlockPos p = new BlockPos(x, y - 1, z);
+            var state = level.getBlockState(p);
+            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level, p).isEmpty()) break;
+            y--;
+        }
+        return y;
     }
 
     /** Level, dry ground under a footprint centred on (x, z), or null. */
     @Nullable
     private static BlockPos groundSite(ServerLevel level, int x, int z, ShipClass c) {
-        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        int y = groundHeight(level, x, z);
         if (y <= level.getMinBuildHeight() + 1) return null;
         BlockPos below = new BlockPos(x, y - 1, z);
         if (!level.getFluidState(below).isEmpty() || !level.getFluidState(below.above()).isEmpty()) return null;
         if (level.getBlockState(below).is(com.starhaven.registry.ModBlocks.LIQUID_METHANE)) return null;
         if (level.getBlockState(below).getCollisionShape(level, below).isEmpty()) return null;
-        int hx = (c.width + 1) / 2, hz = (c.length + 1) / 2;
+        // nearly level: the centre, the corners and the middle of each side within two blocks of each other (the ship
+        // rests on the highest; its gear takes the rest), and no water anywhere under it
+        int hx = (c.width + 1) / 2, hz = (c.length + 1) / 2, max = y, min = y;
         for (int sx = -hx; sx <= hx; sx += Math.max(1, hx)) {
             for (int sz = -hz; sz <= hz; sz += Math.max(1, hz)) {
-                int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x + sx, z + sz);
-                if (h > y || h < y - 1) return null;   // a corner higher than the centre, or a drop: not level
+                int h = groundHeight(level, x + sx, z + sz);
                 if (!level.getFluidState(new BlockPos(x + sx, h - 1, z + sz)).isEmpty()) return null;
+                max = Math.max(max, h);
+                min = Math.min(min, h);
+                if (max - min > 2) return null;
             }
         }
-        return new BlockPos(x, y, z);
+        return new BlockPos(x, max, z);
     }
 }

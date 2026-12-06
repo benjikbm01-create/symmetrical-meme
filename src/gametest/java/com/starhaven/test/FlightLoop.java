@@ -226,17 +226,45 @@ final class FlightLoop {
                 t.note("pad trip done: " + spent + " fuel, docked on North Pad at " + k.blockPosition().toShortString());
             });
 
-        t.run("orbital repositioning 1,000 blocks east (Surface map) - the server stops mid-crossing", () -> {
+        CompoundTag[] wet = {null}, dry = {null};
+        t.run("!survey the eight regions 1,000 blocks out (the test looks; the map never says)", () -> {
             SkylarkEntity k = ship();
-            fuelBefore = k.fuel();
             CompoundTag nav = Panels.build(a, Panels.NAV, shipRef(k));
-            CompoundTag region = null;
+            StringBuilder sb = new StringBuilder();
             for (Tag x : nav.getCompound("local").getList("regions", Tag.TAG_COMPOUND)) {
                 CompoundTag r = (CompoundTag) x;
-                if (r.getInt("dir") == 2 && r.getInt("dist") == 1000) region = r;
+                if (r.getInt("dist") != 1000 || r.contains("problem")) continue;
+                BlockPos target = new BlockPos(k.getBlockX() + r.getInt("dx"), 0, k.getBlockZ() + r.getInt("dz"));
+                boolean ok = LocalTrips.findSite(earth(), target, k.shipClass(), k) != null;
+                sb.append(r.getInt("dir")).append(ok ? ":land " : ":none ");
+                if (ok && dry[0] == null) dry[0] = r;
+                if (!ok && wet[0] == null) wet[0] = r;
             }
-            WorldSelfTest.check(region != null && !region.contains("problem"), "east 1,000: open " + region);
-            t.note("repositioning: " + region.getInt("fuel") + " fuel, " + region.getInt("ticks") / 20 + " s in all");
+            t.note("regions at 1,000 blocks (direction: site) " + sb);
+            WorldSelfTest.check(dry[0] != null, "at least one region with ground to land on");
+        });
+        {
+            int[] fuelAt = {0};
+            t.run("a region with no safe ground: the countdown runs, then stops at zero on the pad (fuel back)", () -> {
+                if (wet[0] == null) { t.note("every region had ground: skipped"); return; }
+                SkylarkEntity k = ship();
+                fuelAt[0] = k.fuel();
+                Panels.act(a, Panels.NAV, shipRef(k), "launch", wet[0].getString("dest"));
+                WorldSelfTest.check(k.state() == SkylarkEntity.State.COUNTDOWN, "counting down");
+            });
+            t.await("called off at zero", () -> wet[0] == null || ship() != null && ship().state() == SkylarkEntity.State.LANDED, 300, () -> {
+                if (wet[0] == null) return;
+                SkylarkEntity k = ship();
+                WorldSelfTest.check(k.fuel() == fuelAt[0] && k.dockedAt() == padId && k.level().dimension() == Level.OVERWORLD, "still on the pad, fuel " + k.fuel());
+                bothAboard("after the call-off");
+            });
+        }
+
+        t.run("orbital repositioning 1,000 blocks (Surface map) - the server stops mid-crossing", () -> {
+            SkylarkEntity k = ship();
+            fuelBefore = k.fuel();
+            CompoundTag region = dry[0];
+            t.note("repositioning (direction " + region.getInt("dir") + "): " + region.getInt("fuel") + " fuel, " + region.getInt("ticks") / 20 + " s in all");
             Panels.act(a, Panels.NAV, shipRef(k), "launch", region.getString("dest"));
             WorldSelfTest.check(k.state() == SkylarkEntity.State.COUNTDOWN, "counting down");
             write("fuel", fuelBefore - region.getInt("fuel"));
@@ -255,20 +283,18 @@ final class FlightLoop {
     // ------------------------------------------------------------------ phase "flightb" (after the restart)
 
     void planAfterRestart() {
-        t.run("!both rejoin", () -> {
+        t.run("!the pilot rejoins (the passenger stays away for now)", () -> {
             a = join(PILOT_ID, PILOT_NAME);
-            b = join(CREW_ID, CREW_NAME);
             t.pilot = a;
-            t.note("a in " + a.level().dimension().location() + " riding " + a.getVehicle() + "; b riding " + b.getVehicle());
+            t.note("a in " + a.level().dimension().location() + " riding " + a.getVehicle());
         });
-        t.await("back aboard: the crossing resumes", () -> ship() != null && a.getVehicle() == b.getVehicle(), 200, () -> {
-            SkylarkEntity k = ship();
+        t.await("back aboard: the crossing resumes", () -> a.getVehicle() instanceof SkylarkEntity, 200, () -> {
+            SkylarkEntity k = (SkylarkEntity) a.getVehicle();
             WorldSelfTest.check(k.state() == SkylarkEntity.State.TRANSIT || k.state() == SkylarkEntity.State.ARRIVING, "under way: " + k.state());
         });
-        t.await("landed in the other region", () -> ship() != null && ship().state() == SkylarkEntity.State.LANDED && ship().level().dimension() == Level.OVERWORLD,
-            3000, () -> {
-                SkylarkEntity k = ship();
-                bothAboard("arrival");
+        t.await("landed in the other region", () -> a.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED
+            && s.level().dimension() == Level.OVERWORLD, 3000, () -> {
+                SkylarkEntity k = (SkylarkEntity) a.getVehicle();
                 int x = read("x"), z = read("z");
                 double off = Math.hypot(k.getX() - x, k.getZ() - z);
                 WorldSelfTest.check(off <= LocalTrips.SITE_SEARCH + 4, "near the point chosen: " + off);
@@ -278,6 +304,19 @@ final class FlightLoop {
                 WorldSelfTest.check(diamonds(k) == 7, "cargo kept");
                 t.note("repositioned to " + k.blockPosition().toShortString() + " (" + String.format("%.0f", off) + " blocks from the point), cost " + read("cost"));
             });
+        t.run("!the passenger logs in after the ship has left the lane", () -> {
+            b = join(CREW_ID, CREW_NAME);
+            t.note("b in " + b.level().dimension().location() + " at " + b.blockPosition().toShortString());
+        });
+        t.await("nobody is left in the lane: the passenger is put down beside the ship", () -> b.level().dimension() == Level.OVERWORLD, 200, () -> {
+            SkylarkEntity k = (SkylarkEntity) a.getVehicle();
+            double d = b.position().distanceTo(k.position());
+            WorldSelfTest.check(d < 12, "beside the ship: " + String.format("%.1f", d));
+            WorldSelfTest.check(b.getHealth() == b.getMaxHealth(), "unhurt: " + b.getHealth());
+            t.note("passenger put down " + String.format("%.1f", d) + " blocks from the ship");
+            WorldSelfTest.check(b.startRiding(k, true), "and boards again");
+            bothAboard("reunited");
+        });
         t.run("pad trip home to North Pad from the far region", () -> {
             SkylarkEntity k = ship();
             fuelBefore = k.fuel();
