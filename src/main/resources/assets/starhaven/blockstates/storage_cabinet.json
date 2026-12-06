@@ -1,0 +1,39 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/storage_cabinet/body"
+   },
+   "when": {
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/storage_cabinet/body",
+    "y": 90
+   },
+   "when": {
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/storage_cabinet/body",
+    "y": 180
+   },
+   "when": {
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/storage_cabinet/body",
+    "y": 270
+   },
+   "when": {
+    "facing": "west"
+   }
+  }
+ ]
+}

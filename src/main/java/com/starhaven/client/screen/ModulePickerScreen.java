@@ -32,7 +32,7 @@ public class ModulePickerScreen extends Screen {
     }
 
     private int rows() {
-        return (ModuleType.values().length + COLS - 1) / COLS;
+        return (ModuleType.buildables().length + COLS - 1) / COLS;
     }
 
     @Override
@@ -55,7 +55,7 @@ public class ModulePickerScreen extends Screen {
         g.drawString(font, Component.translatable("screen.starhaven.module_picker.help"), left, top + h - 10, UiTheme.TEXT_DARK, false);
         ItemStack held = minecraft.player.getMainHandItem();
         ModuleType current = held.getItem() instanceof HabitatBuilderItem ? HabitatBuilderItem.selected(held) : null;
-        ModuleType[] types = ModuleType.values();
+        ModuleType[] types = ModuleType.buildables();
         for (int i = 0; i < types.length; i++) {
             ModuleType t = types[i];
             int x = cardX(i), y = cardY(i);
@@ -86,7 +86,7 @@ public class ModulePickerScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        ModuleType[] types = ModuleType.values();
+        ModuleType[] types = ModuleType.buildables();
         for (int i = 0; i < types.length; i++) {
             int x = cardX(i), y = cardY(i);
             if (mouseX >= x && mouseX < x + CARD_W && mouseY >= y && mouseY < y + CARD_H) {
@@ -97,7 +97,7 @@ public class ModulePickerScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        ModuleType[] types = ModuleType.values();
+        ModuleType[] types = ModuleType.buildables();
         for (int i = 0; i < types.length; i++) {
             int x = cardX(i), y = cardY(i);
             if (mx >= x && mx < x + CARD_W && my >= y && my < y + CARD_H) {

@@ -1,0 +1,46 @@
+site on the Moon at 1200, 65, 1200 (ground y 65); tank 4,000 O2, battery 120,000 E
+PASS the controller sealed the room by itself: SEALED
+PASS the room's air is the inside minus full-block machines: 73 blocks
+PASS the player near it got "Four Walls and Air"
+purposes: [LIVING, RESEARCH] (3 windows of 107 wall blocks)
+PASS quarters and laboratory recognised
+filled in 16.1 s: 730 / 730 O2; tank gave 730
+PASS the distributor filled the room
+PASS oxygen only moved: the room gained 730, the tank lost 730
+PASS the player breathes the room's air: HABITAT, FULL
+4 s after the wall broke: UNSEALED, leak at 1203, 67, 1206, air 232 (was 730), distributor SEALED_BREACH
+PASS the room is open: UNSEALED
+PASS the leak is found at the gap
+PASS it vents
+PASS the distributor closes its valves
+closed with a Pressure Window and filled again in 13.0 s
+PASS the room holds air again
+PASS a flare can happen on the Moon
+during the warning the panel makes 15 E/t
+flare warning lasted 59.9 s
+PASS a 60 s warning came first
+20 s of flare inside the unlined room: dose +20
+PASS an unlined room cuts the dose (1 a second, not 4): +20
+20 s more with Radiation Lining fitted: dose -21
+PASS a lined room shelters fully
+flare active for 90.0 s
+PASS the Solar Panel made nothing during the flare
+PASS it lasted 90 s
+PASS panel back after it
+PASS the player weathered it (advancement)
+meteor warning lasted 90.0 s
+PASS a 90 s warning came first
+meteor shower: 15 impacts near the player in 60 s; blocks in the area 11866 before, 11866 after
+PASS meteors fell
+PASS no block was broken or placed by them
+PASS the room is untouched
+left the Moon for minecraft:overworld
+the room unloaded 2 ticks after the player left (air 730, tank 2607, event clock 338 s)
+PASS the event clock stood still while nobody was on the Moon: 338 -> 338
+back after 120 s away: air 730 (was 730), tank 2607 (was 2607)
+PASS the room is still known and sealed after its chunk was unloaded
+PASS nothing moved or leaked while unloaded
+PASS with someone here again the event clock runs: 338 -> 348
+PASS game rule off: the event clock stops
+total 501.5 s
+RESULT: ALL PASSED

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lit=true": {
+   "model": "starhaven:block/ceiling_panel"
+  },
+  "lit=false": {
+   "model": "starhaven:block/ceiling_panel_off"
+  }
+ }
+}

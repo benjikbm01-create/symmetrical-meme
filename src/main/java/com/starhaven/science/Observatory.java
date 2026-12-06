@@ -29,7 +29,9 @@ public final class Observatory {
             player.displayClientMessage(Component.translatable("message.starhaven.telescope_ground").withStyle(ChatFormatting.GOLD), false);
             return;
         }
-        if (!level.canSeeSky(pos.above())) {
+        // Stage 7H: an observation room's windows give the view a roof would otherwise take away
+        if (!level.canSeeSky(pos.above()) && !com.starhaven.construction.RoomPurposes.has(level, pos,
+            com.starhaven.construction.RoomPurposes.Purpose.OBSERVATION)) {
             player.displayClientMessage(Component.translatable("message.starhaven.telescope_blocked").withStyle(ChatFormatting.GOLD), false);
             return;
         }

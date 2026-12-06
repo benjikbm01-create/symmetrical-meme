@@ -43,7 +43,9 @@ public final class HabitatManager extends SavedData {
      * more. Below the threshold a sealed habitat is PRESSURISING (a distributor fed it in the last two seconds) or
      * THIN_AIR (not breathable, nothing coming in); NO_OXYGEN = sealed but empty. Ids are appended, never reordered.
      */
-    public enum Status { PRESSURISED, NO_OXYGEN, BREACH, VENTING, AIRLOCK_OPEN, CYCLING, PRESSURISING, THIN_AIR, FULL }
+    public enum Status { PRESSURISED, NO_OXYGEN, BREACH, VENTING, AIRLOCK_OPEN, CYCLING, PRESSURISING, THIN_AIR, FULL,
+        /** Stage 7H: a hand-built room that is not closed (a gap, an open hatch, a broken wall) or cannot hold air. */
+        UNSEALED }
 
     /** Whether people can breathe in a habitat with this status. */
     public static boolean breathable(Status s) {
@@ -101,11 +103,30 @@ public final class HabitatManager extends SavedData {
         return modules.get(id);
     }
 
-    /** The module whose box contains {@code pos} (hull included). */
+    /** The module whose box contains {@code pos} (hull included); a prefab module before a sealed room's shell. */
     @Nullable
     public HabitatModule moduleAt(BlockPos pos) {
-        for (HabitatModule m : modules.values()) if (m.contains(pos)) return m;
+        HabitatModule room = null;
+        for (HabitatModule m : modules.values()) {
+            if (!m.contains(pos)) continue;
+            if (m.room == null) return m;
+            if (room == null) room = m;
+        }
+        return room;
+    }
+
+    /** The prefab (builder-placed) module whose box contains {@code pos}, ignoring hand-built rooms. */
+    @Nullable
+    public HabitatModule prefabAt(BlockPos pos) {
+        for (HabitatModule m : modules.values()) if (m.room == null && m.contains(pos)) return m;
         return null;
+    }
+
+    /** Stage 7H: the hand-built rooms whose shell or air includes {@code pos}. */
+    public List<HabitatModule> roomsAt(BlockPos pos) {
+        List<HabitatModule> out = new ArrayList<>();
+        for (HabitatModule m : modules.values()) if (m.room != null && m.room.contains(pos)) out.add(m);
+        return out;
     }
 
     @Nullable
@@ -140,13 +161,14 @@ public final class HabitatManager extends SavedData {
 
     public int airCapacity(List<HabitatModule> habitat) {
         int sum = 0;
-        for (HabitatModule m : habitat) sum += m.type.airCapacity;
+        for (HabitatModule m : habitat) sum += m.capacity();
         return sum;
     }
 
     public Status status(ServerLevel level, HabitatModule module) {
         List<HabitatModule> habitat = habitat(module);
         for (HabitatModule m : habitat) if (m.breached) return Status.BREACH;
+        for (HabitatModule m : habitat) if (m.room != null && !m.room.sealed) return Status.UNSEALED;
         for (HabitatModule m : habitat) {
             if (m.type == ModuleType.AIRLOCK && doorOpen(level, m, AIRLOCK_OUTER) && doorOpen(level, m, AIRLOCK_INNER)) return Status.VENTING;
         }
@@ -188,7 +210,7 @@ public final class HabitatManager extends SavedData {
     public int addOxygen(List<HabitatModule> habitat, int amount) {
         int left = amount;
         for (HabitatModule m : habitat) {
-            int add = Math.min(left, m.type.airCapacity - m.oxygen);
+            int add = Math.min(left, m.capacity() - m.oxygen);
             if (add > 0) {
                 m.oxygen += add;
                 left -= add;
@@ -233,7 +255,7 @@ public final class HabitatManager extends SavedData {
     /** A hull block disappeared without the builder: the module is breached until repaired. */
     public void onHullRemoved(BlockPos pos) {
         if (editing) return;
-        HabitatModule m = moduleAt(pos);
+        HabitatModule m = prefabAt(pos);
         if (m == null || m.breached) return;
         ModuleLayout.Cell expected = m.cell(pos);
         if (expected == ModuleLayout.Cell.AIR) return;
@@ -270,7 +292,7 @@ public final class HabitatManager extends SavedData {
     private void tickHabitat(ServerLevel level, List<HabitatModule> habitat) {
         boolean leaking = false;
         for (HabitatModule m : habitat) {
-            if (m.breached) leaking = true;
+            if (m.breached || m.room != null && !m.room.sealed) leaking = true;
             if (m.type != ModuleType.AIRLOCK) continue;
             boolean outer = doorOpen(level, m, AIRLOCK_OUTER);
             boolean inner = doorOpen(level, m, AIRLOCK_INNER);
@@ -297,9 +319,17 @@ public final class HabitatManager extends SavedData {
             int total = oxygen(habitat);
             if (total > 0) {
                 takeOxygen(habitat, Math.max(50, total / 4));
+                Component why = Component.translatable("message.starhaven.habitat_venting");
+                for (HabitatModule m : habitat) {   // Stage 7H: a hand-built room says where the air goes
+                    if (m.room != null && !m.room.sealed && m.room.leak != null) {
+                        BlockPos l = m.room.leak;
+                        why = Component.translatable("message.starhaven.room_leaking", l.getX(), l.getY(), l.getZ());
+                        break;
+                    }
+                }
                 for (ServerPlayer p : playersIn(level, habitat)) {
                     p.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 1, 0.5f);
-                    p.displayClientMessage(Component.translatable("message.starhaven.habitat_venting").withStyle(ChatFormatting.RED), true);
+                    p.displayClientMessage(why.copy().withStyle(ChatFormatting.RED), true);
                 }
             }
             return;
@@ -317,7 +347,7 @@ public final class HabitatManager extends SavedData {
 
     /** Pumps any water out of a module's interior (an airlock that was opened under the ocean). */
     private void drain(ServerLevel level, HabitatModule m) {
-        BlockPos lo = m.min, hi = m.max();
+        BlockPos lo = m.lo(), hi = m.max();
         for (BlockPos p : BlockPos.betweenClosed(lo, hi)) {
             if (!m.interior(p)) continue;
             BlockState s = level.getBlockState(p);
@@ -342,7 +372,7 @@ public final class HabitatManager extends SavedData {
         boolean europa = level.dimension().equals(com.starhaven.world.Planets.EUROPA_KEY);
         if (!venus && !europa) return;
         for (HabitatModule m : habitat) {
-            if (m.breached || m.has(HabitatModule.Plating.PRESSURE)) continue;
+            if (m.breached || m.room != null || m.has(HabitatModule.Plating.PRESSURE)) continue;   // rooms: see Rooms.check
             boolean underwater = europa && !level.getFluidState(m.max().above()).isEmpty();
             if (!venus && !underwater) continue;
             m.breached = true;
@@ -391,6 +421,13 @@ public final class HabitatManager extends SavedData {
         setDirty();
     }
 
+    /** Stage 7H: frees one link slot pair (a room let go of a port or of another room). */
+    void unlink(HabitatModule a, HabitatModule b) {
+        for (int i = 0; i < a.links.length; i++) if (a.links[i] == b.id) a.links[i] = -1;
+        for (int i = 0; i < b.links.length; i++) if (b.links[i] == a.id) b.links[i] = -1;
+        setDirty();
+    }
+
     void repaired(HabitatModule m) {
         m.breached = false;
         setDirty();
@@ -408,6 +445,11 @@ public final class HabitatManager extends SavedData {
         return tag;
     }
 
+    /** Reads a saved habitat store exactly as loading a world does (the tests' save/load round trips). */
+    public static HabitatManager fromTag(CompoundTag tag, HolderLookup.Provider registries) {
+        return load(tag, registries);
+    }
+
     private static HabitatManager load(CompoundTag tag, HolderLookup.Provider registries) {
         HabitatManager manager = new HabitatManager();
         manager.nextId = Math.max(1, tag.getInt("NextId"));
@@ -415,6 +457,10 @@ public final class HabitatManager extends SavedData {
         int air = 0;
         for (Tag t : tag.getList("Modules", Tag.TAG_COMPOUND)) {
             HabitatModule m = HabitatModule.load((CompoundTag) t);
+            if (m.type == ModuleType.SEALED_ROOM && m.room == null) {   // Stage 7H: a room without its shape cannot be kept
+                Starhaven.LOG.warn("[habitat] hand-built room {} has no saved shape; its controller will measure it again", m.id);
+                continue;
+            }
             manager.modules.put(m.id, m);
             manager.nextId = Math.max(manager.nextId, m.id + 1);
             air += m.oxygen;

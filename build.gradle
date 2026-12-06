@@ -168,6 +168,30 @@ loom {
             runDir 'build/automationcheck'
             source sourceSets.gametest
         }
+        // Stage 7H: a hand-built room on the Moon sealed, filled, breached and closed again; a solar flare and a meteor
+        // shower run by the server's own clock; the player leaves (chunks unload, nothing moves) and comes back; the game
+        // rule off and on (fresh world in build/habitatcheck, port 25770; see HabitatWorldCheck). Writes habitat-report.txt.
+        habitatCheck {
+            server()
+            name 'Habitat check (fresh world in build/habitatcheck)'
+            vmArg '-Dstarhaven.habitatcheck=true'
+            vmArg "-Dstarhaven.habitatcheck.skipEvents=${project.findProperty('habitatSkipEvents') ?: 'false'}"
+            vmArg '-Xmx1400m'
+            runDir 'build/habitatcheck'
+            source sourceSets.gametest
+        }
+        // Stage 7H: real client screenshots of a hand-built Moon base (outside, inside, night, a leak, event banners) and
+        // the room screen, plus its TextAudit (own run dir build/habitatshots with a "habitat-shots" marker and any save as
+        // saves/habitat; see HabitatShots). Run under xvfb-run -a -s "-screen 0 2560x1440x24".
+        habitatShots {
+            client()
+            name 'Habitat client screenshots'
+            vmArg '-Dstarhaven.clientshot=true'
+            vmArg '-Xmx1400m'
+            programArgs '--quickPlaySingleplayer', 'habitat', '--width', '1280', '--height', '720'
+            runDir 'build/habitatshots'
+            source sourceSets.gametest
+        }
         // Stage 7G: real client screenshots of the automation machines working/idle and their screens at GUI 2 and 3
         // (own run dir build/automationshots with an "automation-shots" marker and any Overworld save as saves/automation;
         // see AutomationShots). Run under xvfb-run -a -s "-screen 0 1280x720x24".

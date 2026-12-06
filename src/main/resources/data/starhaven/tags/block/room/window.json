@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:pressure_window",
+    "starhaven:habitat_window",
+    "starhaven:habitat_glass",
+    "#minecraft:impermeable"
+  ]
+}

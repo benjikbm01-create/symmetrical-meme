@@ -44,7 +44,8 @@ public class HabitatBuilderItem extends Item {
     }
 
     public static ModuleType selected(ItemStack stack) {
-        return ModuleType.byId(stack.getOrDefault(ModDataComponents.SELECTED_MODULE, ModuleType.ROOM.id()));
+        ModuleType t = ModuleType.byId(stack.getOrDefault(ModDataComponents.SELECTED_MODULE, ModuleType.ROOM.id()));
+        return t.buildable() ? t : ModuleType.ROOM;   // Stage 7H: a sealed room is hand-built, never placed
     }
 
     @Override

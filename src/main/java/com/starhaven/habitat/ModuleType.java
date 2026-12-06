@@ -40,7 +40,13 @@ public enum ModuleType {
     GREENHOUSE(9, 6, 9, 2_000, "research_life_support", List.of(port(NORTH, 4), port(SOUTH, 4), port(WEST, 4), port(EAST, 4)),
         List.of(new Cost(ModItems.STRUCTURAL_PANEL, 8), new Cost(Items.GLASS, 20), new Cost(Items.COPPER_INGOT, 2))),
     FOUNDATION(15, 1, 15, 0, null, List.of(),
-        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 12)));
+        List.of(new Cost(ModItems.STRUCTURAL_PANEL, 12))),
+    /**
+     * Stage 7H: a room the player built block by block and sealed with an Atmosphere Controller. Its shape is its own
+     * ({@link RoomShape}, from a flood fill); it is never placed by the builder (not in the picker) and holds
+     * {@link RoomShape#AIR_PER_BLOCK} O₂ per block of air. Appended: ids are saved by name.
+     */
+    SEALED_ROOM(1, 1, 1, 0, null, List.of(), List.of());
 
     private static Port port(Direction side, int offset) {
         return new Port(side, offset, 1);
@@ -88,7 +94,17 @@ public enum ModuleType {
 
     /** Pressurised modules hold air; the foundation is an open deck. */
     public boolean pressurised() {
-        return airCapacity > 0;
+        return airCapacity > 0 || this == SEALED_ROOM;
+    }
+
+    /** Placed with the Habitat Builder (every prefab module; not a hand-built sealed room). */
+    public boolean buildable() {
+        return this != SEALED_ROOM;
+    }
+
+    /** The prefab modules the Habitat Builder offers, in order (every type but the hand-built sealed room). */
+    public static ModuleType[] buildables() {
+        return java.util.Arrays.stream(values()).filter(ModuleType::buildable).toArray(ModuleType[]::new);
     }
 
     public static ModuleType byId(String id) {

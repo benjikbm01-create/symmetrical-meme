@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "starhaven:storage_cabinet",
+    "starhaven:locker",
+    "starhaven:equipment_rack",
+    "starhaven:storage_vault",
+    "minecraft:chest",
+    "minecraft:barrel",
+    "minecraft:trapped_chest"
+  ]
+}

@@ -24,6 +24,10 @@ public final class HabitatModule {
     public boolean locked;
     /** Specialisations fitted to this module (bit per {@link Plating}). */
     int plating;
+    /** Stage 7H: the shape of a hand-built sealed room ({@link ModuleType#SEALED_ROOM}); null for every prefab module. */
+    @org.jetbrains.annotations.Nullable RoomShape room;
+    /** Links a sealed room can hold (prefab ports it opened, rooms it touches through an open hatch). */
+    public static final int ROOM_LINKS = 8;
 
     /** Habitat specialisations: what a module needs to stand up to a destination. */
     public enum Plating {
@@ -48,8 +52,19 @@ public final class HabitatModule {
         this.type = type;
         this.rotation = rotation & 3;
         this.min = min.immutable();
-        this.links = new int[type.ports.size()];
+        this.links = new int[type == ModuleType.SEALED_ROOM ? ROOM_LINKS : type.ports.size()];
         Arrays.fill(links, -1);
+    }
+
+    /** Stage 7H: the room's shape (sealed rooms only), else null. */
+    @org.jetbrains.annotations.Nullable
+    public RoomShape room() {
+        return room;
+    }
+
+    /** Oxygen this module holds when full: the prefab's fixed capacity, or a sealed room's by its volume. */
+    public int capacity() {
+        return room != null ? room.capacity() : type.airCapacity;
     }
 
     /** Client-side copy for the builder preview (no oxygen/breach state). */
@@ -64,22 +79,33 @@ public final class HabitatModule {
     }
 
     public int sizeX() {
-        return ModuleLayout.sizeX(type, rotation);
+        return room != null ? room.sizeX() : ModuleLayout.sizeX(type, rotation);
     }
 
     public int sizeZ() {
-        return ModuleLayout.sizeZ(type, rotation);
+        return room != null ? room.sizeZ() : ModuleLayout.sizeZ(type, rotation);
+    }
+
+    public int sizeY() {
+        return room != null ? room.sizeY() : type.height;
+    }
+
+    /** Lowest corner of the module's box (a sealed room: of its shell). */
+    public BlockPos lo() {
+        return room != null ? room.min() : min;
     }
 
     public BlockPos max() {
-        return min.offset(sizeX() - 1, type.height - 1, sizeZ() - 1);
+        return room != null ? room.max() : min.offset(sizeX() - 1, type.height - 1, sizeZ() - 1);
     }
 
     public AABB box() {
-        return new AABB(min.getX(), min.getY(), min.getZ(), min.getX() + sizeX(), min.getY() + type.height, min.getZ() + sizeZ());
+        BlockPos lo = lo();
+        return new AABB(lo.getX(), lo.getY(), lo.getZ(), lo.getX() + sizeX(), lo.getY() + sizeY(), lo.getZ() + sizeZ());
     }
 
     public boolean contains(BlockPos pos) {
+        if (room != null) return room.contains(pos);
         return pos.getX() >= min.getX() && pos.getX() < min.getX() + sizeX()
             && pos.getY() >= min.getY() && pos.getY() < min.getY() + type.height
             && pos.getZ() >= min.getZ() && pos.getZ() < min.getZ() + sizeZ();
@@ -87,6 +113,7 @@ public final class HabitatModule {
 
     /** Inside the hull (not on it). */
     public boolean interior(BlockPos pos) {
+        if (room != null) return room.interior(pos);
         return pos.getX() > min.getX() && pos.getX() < min.getX() + sizeX() - 1
             && pos.getY() > min.getY() && pos.getY() < min.getY() + type.height - 1
             && pos.getZ() > min.getZ() && pos.getZ() < min.getZ() + sizeZ() - 1;
@@ -103,6 +130,7 @@ public final class HabitatModule {
     }
 
     public ModuleLayout.Cell cell(BlockPos world) {
+        if (room != null) return room.interior(world) ? ModuleLayout.Cell.AIR : ModuleLayout.Cell.HULL;
         int[] l = ModuleLayout.toLocal(type, rotation, min, world);
         return ModuleLayout.cell(type, l[0], l[1], l[2], connectedPorts());
     }
@@ -127,6 +155,7 @@ public final class HabitatModule {
         t.putInt("Cycle", cycle);
         t.putBoolean("Locked", locked);
         t.putInt("Plating", plating);
+        if (room != null) t.put("Room", room.save());   // Stage 7H
         return t;
     }
 
@@ -140,6 +169,7 @@ public final class HabitatModule {
         m.cycle = t.getInt("Cycle");
         m.locked = t.getBoolean("Locked");
         m.plating = t.getInt("Plating");
+        if (m.type == ModuleType.SEALED_ROOM && t.contains("Room")) m.room = RoomShape.load(t.getCompound("Room"));
         return m;
     }
 }

@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "axis=y": {
+   "model": "starhaven:block/structural_frame"
+  },
+  "axis=z": {
+   "model": "starhaven:block/structural_frame_horizontal",
+   "x": 90
+  },
+  "axis=x": {
+   "model": "starhaven:block/structural_frame_horizontal",
+   "x": 90,
+   "y": 90
+  }
+ }
+}

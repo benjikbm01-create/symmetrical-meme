@@ -388,6 +388,13 @@ public final class OdysseyPanels {
                 : Component.literal(v.names.getOrDefault(who, "?"))), who == null ? DIM : TEXT);
         }
         p.line(Component.translatable("odyssey.starhaven.roles_help"), DIM);
+        // Stage 7H: the ship's look (colour of the lights by zone), set by the owner or captain
+        p.head(Component.translatable("odyssey.starhaven.look.head"));
+        for (int zone = 0; zone < OdysseyLook.ZONES.length; zone++) {
+            CompoundTag l = p.line(Component.translatable("odyssey.starhaven.look.line", Component.translatable("odyssey.starhaven.look.zone."
+                + OdysseyLook.ZONES[zone]), OdysseyLook.themeName(v.look, zone)), TEXT);
+            p.rowButton(l, "look", String.valueOf(zone), Component.translatable("odyssey.starhaven.look.next"), manage);
+        }
         if (owner) {   // Stage 6I: the owner names (and renames) the ship
             p.input("rename", Component.translatable("infra.starhaven.ship_name"), "");
             p.button("rename", "$input", Component.translatable("infra.starhaven.rename_ship"), true);
@@ -561,6 +568,12 @@ public final class OdysseyPanels {
                 SpaceData.get(server).touch();
                 com.starhaven.Starhaven.LOG.info("[odyssey] '{}' renamed '{}' by its owner", old, v.name);
                 return Component.translatable("infra.starhaven.ship_renamed", old, v.name).withStyle(ChatFormatting.GREEN);
+            }
+            case "look" -> {   // Stage 7H: the next lighting theme for a zone
+                if (!role.canManage()) return Component.translatable("odyssey.starhaven.captain_only").withStyle(ChatFormatting.GOLD);
+                Component set = OdysseyLook.cycle(v, arg);
+                SpaceData.get(server).touch();
+                return set.copy().withStyle(ChatFormatting.GREEN);
             }
             case "public" -> {
                 if (!role.canManage()) return Component.translatable("odyssey.starhaven.captain_only").withStyle(ChatFormatting.GOLD);
