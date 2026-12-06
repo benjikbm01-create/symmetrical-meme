@@ -1280,6 +1280,15 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         }
     }
 
+    /**
+     * A copy made for a change of dimension (restoreFrom goes through the save data) is not a reload: the crew is
+     * seated on board already, so nobody who steps out after the landing is pulled back into a seat.
+     */
+    private void notReloaded() {
+        reboard = 0;
+        reboarding.clear();
+    }
+
     private boolean onSolidGround() {
         BlockPos below = BlockPos.containing(getX(), getY() - 0.1, getZ());
         return !level().getBlockState(below).getCollisionShape(level(), below).isEmpty() || getY() <= level().getMinBuildHeight();
@@ -1399,6 +1408,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         SkylarkEntity moved = (SkylarkEntity) getType().create(lane);
         if (moved == null) throw new IllegalStateException("cannot create shuttle");
         moved.restoreFrom(this);
+        moved.notReloaded();
         moved.transitFrom = planet().id();
         moved.departure = blockPosition();
         moved.dockedAt = -1;
@@ -1439,6 +1449,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         SkylarkEntity arrived = (SkylarkEntity) getType().create(target);
         if (arrived == null) throw new IllegalStateException("cannot create shuttle");
         arrived.restoreFrom(this);
+        arrived.notReloaded();
         arrived.transitFrom = "";
         arrived.entityData.set(JOURNEY, "");
         arrived.crew.addAll(crew);
