@@ -4,6 +4,7 @@ the in-game warnings. Merges into en_us.json (sorted, like the other data script
 
 Run: python3 tools/data/generate_creature_data.py
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import collections
 import json
 import os

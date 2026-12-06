@@ -12,6 +12,7 @@ balance table lives in docs/spoilers/STAGE7_SPOILERS.md (equipment section).
 Run: python3 tools/data/generate_stage7_equipment_data.py      (idempotent; only adds/updates Stage 7D keys and files)
 Textures: tools/art/generate_stage7_equipment.py.
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 

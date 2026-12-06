@@ -7,6 +7,7 @@ assets/starhaven/handbook.json and to tools/data/handbook_en.json so later Stage
 Run: python3 tools/data/generate_stage6_elysian_data.py      (idempotent: keys are updated in place, new keys appended,
 the file's existing order is kept; chapters are appended once)
 """
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import collections
 import json
 import os

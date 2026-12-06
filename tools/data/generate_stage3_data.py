@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage 3 data: block loot, site chest loot, tool tags, smelting, advancements and English text.
 Run: python3 tools/data/generate_stage3_data.py (merges into en_us.json; existing keys are kept unless listed here)."""
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
 
