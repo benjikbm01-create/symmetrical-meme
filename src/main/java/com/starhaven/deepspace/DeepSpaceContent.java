@@ -197,8 +197,7 @@ public final class DeepSpaceContent {
             p(ModItems.TITANIUM_INGOT, 6), p(ModItems.SUPERCONDUCTOR, 2), p(ModItems.FUEL_TANK, 1), p(ModItems.CIRCUIT_BOARD, 3)));
         out.add(r("horizon_array", Category.SPACECRAFT, DeepSpaceItems.HORIZON_ARRAY, 1, STATION_ARCHIVES,
             p(ModItems.PHOTONIC_CRYSTAL, 4), p(ModItems.SUPERCONDUCTOR, 4), p(ModItems.TITANIUM_INGOT, 8), p(ModItems.CIRCUIT_BOARD, 6)));
-        out.add(r("suit_radiation_shielding_archive", Category.EQUIPMENT, ModItems.SUIT_RADIATION_SHIELDING, 1, STATION_ARCHIVES,
-            p(ModItems.SALVAGED_COMPONENTS, 4), p(ModItems.TITANIUM_INGOT, 2), p(Items.IRON_INGOT, 2)));
+        // (suit_radiation_shielding_archive: retired with radiation, DECISIONS 111)
         // Ark Genetics: food from the seed vault
         out.add(r("hydroponic_tray_ark", Category.HABITAT, ModItems.HYDROPONIC_TRAY, 2, ARK_GENETICS,
             p(ModItems.STRUCTURAL_PANEL, 2), p(Items.GLASS, 2), p(Items.BONE_MEAL, 4)));

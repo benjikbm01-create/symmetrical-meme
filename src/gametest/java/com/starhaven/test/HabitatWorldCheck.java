@@ -56,8 +56,8 @@ import java.util.UUID;
  *   <li>the controller seals the room by itself; the distributor fills it, and the tank loses exactly what the room gains;</li>
  *   <li>the player breathes inside; a wall is broken: the room is unsealed and vents, the distributor closes; a Pressure
  *       Window closes the gap and the room fills again;</li>
- *   <li>a solar flare is started (as the event clock would): a 60 s warning, then 90 s active with the Solar Panel at 0
- *       and the player's dose inside the unlined room, then with Radiation Lining fitted;</li>
+ *   <li>a solar flare is started (as the event clock would): a 60 s warning, then 90 s active with the Solar Panel at 0;
+ *       the player is not harmed by it (radiation was removed: no dose, no sickness, no effect);</li>
  *   <li>a meteor shower with the player outside: impacts counted, every block in a 48 × 48 area unchanged;</li>
  *   <li>the player leaves the Moon: its chunks unload, the event clock and the room's air stand still; back again,
  *       everything continues from where it stood and the room is still sealed (saved state);</li>
@@ -215,8 +215,9 @@ public final class HabitatWorldCheck implements ModInitializer {
         return be(tank) instanceof OxygenStorageBlockEntity t ? t.o2Stored() : -1;
     }
 
+    /** Radiation removed: a flare must leave the player as they were (health in half points, plus any status effect). */
     private int dose() {
-        return player.getAttachedOrCreate(ModAttachments.PLAYER).radiation();
+        return Math.round(player.getHealth() * 2) * 100 + player.getActiveEffects().size();
     }
 
     private void next(long now) {
@@ -313,17 +314,10 @@ public final class HabitatWorldCheck implements ModInitializer {
                 }
                 long a = in - mark;
                 if (a == 60) sawSolarZero = ((SolarPanelBlockEntity) be(solar)).generate() == 0;
-                if (a == 400) {
-                    int d = dose() - dose0;
-                    report.add("20 s of flare inside the unlined room: dose +" + d);
-                    check(d > 0 && d <= 25, "an unlined room cuts the dose (1 a second, not 4): +" + d);
-                    HabitatManager.get(moon).fit(room(), HabitatModule.Plating.RADIATION);
-                    dose0 = dose();
-                }
                 if (a == 800) {
-                    int d = dose() - dose0;
-                    report.add("20 s more with Radiation Lining fitted: dose " + (d >= 0 ? "+" : "") + d);
-                    check(d <= 0, "a lined room shelters fully");
+                    report.add("40 s of flare: health " + player.getHealth() + ", effects " + player.getActiveEffects().size()
+                        + " (radiation removed: the flare only trips solar panels)");
+                    check(dose() >= dose0, "the flare did the player no harm");
                 }
                 if (env.phase() == EnvironmentEvents.Phase.NONE) {
                     report.add(String.format("flare active for %.1f s", a / 20.0));

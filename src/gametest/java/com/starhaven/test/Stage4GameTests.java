@@ -239,7 +239,7 @@ public final class Stage4GameTests implements FabricGameTest {
         ServerPlayer p = h.makeMockServerPlayerInLevel();
         suitUp(p);
         // a pre-Stage-4 player: suit at 450 ticks (half of the old 45 s), no version
-        p.setAttached(ModAttachments.PLAYER, new PlayerData(450, List.of(), List.of(), true, 0, DataVersions.LEGACY));
+        p.setAttached(ModAttachments.PLAYER, new PlayerData(450, List.of(), List.of(), true, DataVersions.LEGACY));
         ItemStack oldTank = new ItemStack(ModItems.OXYGEN_TANK);
         oldTank.set(ModDataComponents.OXYGEN, 1800);   // a full old tank (90 s in ticks)
         p.getInventory().add(oldTank);
@@ -255,7 +255,7 @@ public final class Stage4GameTests implements FabricGameTest {
         // an almost empty legacy suit still gets a safe minimum (half), once
         ServerPlayer q = h.makeMockServerPlayerInLevel();
         suitUp(q);
-        q.setAttached(ModAttachments.PLAYER, new PlayerData(20, List.of(), List.of(), true, 0, DataVersions.LEGACY));
+        q.setAttached(ModAttachments.PLAYER, new PlayerData(20, List.of(), List.of(), true, DataVersions.LEGACY));
         Migrations.player(q);
         check(Oxygen.suit(q) == 150, "no instantly fatal state: " + Oxygen.suit(q));
         // a legacy shelter pack without any value was full

@@ -255,6 +255,17 @@ every star's route and every deep-space place are reached; nothing of a Stage 6 
 routes (no circularity). Eight registered items are not survival items by design (the retired Recovery Beacon, the
 Odyssey's four protected structure blocks, three natural fixtures: DECISIONS 69).
 
+## Stage 7 player request: radiation removed (2026-12-06)
+| Part | What | Status |
+|---|---|---|
+| Mechanic | No radiation dose, sickness, HUD line or PDA gauge anywhere; no radiation hazard on Mercury, Mars, Jupiter orbit, Europa, Threshold Station, Erebus or orbits; the Jupiter system needs no shielding (DECISIONS 110) | ✅ |
+| Retired gear | Suit Module and Ship Upgrade: Radiation Shielding, Habitat Radiation Lining, Radiation Ward potions/effect: ids kept, no recipe or brew, salvage on use, installed suit modules refunded, carried potions converted (DECISIONS 111) | ✅ |
+| Research | `research_jovian_radiation` shown as "Jovian Magnetosphere", unlocks the Jovian Energy Cell; Earth observation knowledge only | ✅ |
+| Events | Jovian radiation storms removed (112); solar flares only trip solar panels (113); the cracked reactor core is decoration (114) | ✅ |
+| Saves | Player data version 8: the old dose is ignored, a one-time migration converts radiation gear and logs `[migrate]` | ✅ |
+
+The history above still describes radiation as it was when each stage shipped.
+
 ## Known limitations
 - Moon craters follow a fixed layout, identical in every world (not seeded).
 - No camera shake or countdown on launch.

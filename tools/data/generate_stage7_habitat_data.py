@@ -139,15 +139,13 @@ LANG_KEYS = {
     S + 'event_now.warning': '%s in %s s: take shelter!',
     S + 'event_now.active': '%s: %s s left. Stay sheltered.',
     S + 'event_next': 'No event due: the next one is at least %s min away (the clock runs only while someone is here).',
-    S + 'flare_lined': 'Solar flares: Radiation Lining fitted, everyone inside is sheltered.',
-    S + 'flare_unlined': 'Solar flares: no Radiation Lining. Inside cuts the dose but does not stop it.',
+    S + 'flare_power': 'Solar flares: harmless to people, but solar panels trip off for 90 s. Keep batteries charged.',
     S + 'meteor_roofed': 'Meteors: a sealed room is a roof. Safe inside.',
     S + 'meteor_open': 'Meteors: no sealed room here. Get under a roof when a shower is announced.',
     S + 'dust_storms': 'Mars dust storms: solar output drops. Keep batteries or a generator.',
     S + 'pressure_ok': 'Crushing pressure: Pressure Plating fitted.',
     S + 'pressure_missing': 'Crushing pressure: fit Habitat Pressure Plating or the room holds no air.',
-    S + 'belts_lined': 'Radiation belts: Radiation Lining fitted.',
-    S + 'belts_unlined': 'Radiation belts: fit Habitat Radiation Lining.',
+    # belts_lined / belts_unlined: removed with radiation (DECISIONS 110)
     S + 'backup_power': 'Backup power: %s E stored on this grid.',
     S + 'no_backup_power': 'Little stored power: batteries keep the base running through flares and storms.',
     S + 'o2_reserve': 'Oxygen reserve: %s O₂ in tanks (%s × the habitat\'s air).',
@@ -163,18 +161,17 @@ LANG_KEYS = {
     'gamerule.starhavenEnvironmentalEvents': 'Starhaven: environmental events (solar flares, meteor showers, Mars dust storms)',
     'event.starhaven.solar_flare': 'Solar flare',
     'event.starhaven.meteor_shower': 'Meteor shower',
-    'message.starhaven.event.solar_flare.warning': 'Solar flare in %s seconds: get under a roof, into a lined habitat or '
-        'aboard a vessel. Solar panels will trip off.',
-    'message.starhaven.event.solar_flare.start': 'Solar flare! Stay sheltered until it passes.',
+    'message.starhaven.event.solar_flare.warning': 'Solar flare in %s seconds: solar panels will trip off while it lasts. '
+        'Make sure your batteries are charged.',
+    'message.starhaven.event.solar_flare.start': 'Solar flare! Solar panels are off until it passes.',
     'message.starhaven.event.solar_flare.end': 'The solar flare has passed.',
-    'message.starhaven.event.solar_flare.exposed': 'Exposed to the flare: get 3 solid blocks overhead, a lined habitat, '
-        'a vessel or a vehicle.',
+    # solar_flare.exposed: a flare harms nobody since radiation was removed (DECISIONS 113)
     'message.starhaven.event.meteor_shower.warning': 'Meteor shower in %s seconds: get under any roof, into a habitat or '
         'a vehicle.',
     'message.starhaven.event.meteor_shower.start': 'Meteor shower! Keep a roof over your head.',
     'message.starhaven.event.meteor_shower.end': 'The meteor shower has passed.',
-    'hud.starhaven.event.solar_flare.warning': 'SOLAR FLARE IN %s s — take shelter',
-    'hud.starhaven.event.solar_flare.active': 'SOLAR FLARE — %s s left, stay sheltered',
+    'hud.starhaven.event.solar_flare.warning': 'SOLAR FLARE IN %s s — solar panels will trip off',
+    'hud.starhaven.event.solar_flare.active': 'SOLAR FLARE — %s s left, solar panels off',
     'hud.starhaven.event.meteor_shower.warning': 'METEOR SHOWER IN %s s — get under a roof',
     'hud.starhaven.event.meteor_shower.active': 'METEOR SHOWER — %s s left, stay under a roof',
 
@@ -204,9 +201,8 @@ LANG_KEYS = {
         'living quarters; a Research Station with a Science Desk a laboratory; a Fabricator with storage a workshop (a '
         'repair bay beside a Docking Port); four Hydroponic Trays a greenhouse; many windows an observation deck.',
     'hint.starhaven.solar_flare.title': 'Solar flare warning',
-    'hint.starhaven.solar_flare.text': 'Shelter fully under 3 solid blocks, in a habitat with Radiation Lining, or in a '
-        'vessel, vehicle or emergency shelter. An unlined habitat or Radiation Shielding only cuts the dose. Solar '
-        'panels trip off while it lasts, so keep batteries charged.',
+    'hint.starhaven.solar_flare.text': 'A solar flare harms nobody, but solar panels trip off for 90 seconds while it '
+        'lasts. Keep batteries charged so the base keeps running.',
     'hint.starhaven.meteor_shower.title': 'Meteor shower warning',
     'hint.starhaven.meteor_shower.text': 'Small meteors strike open ground for a minute. Anything with a roof is safe: a '
         'habitat, a vehicle, a cave, a ledge. Meteors never break blocks and sometimes leave iron behind.',
@@ -249,9 +245,8 @@ CHAPTERS = {
         'On the Moon, Mercury, in the asteroid belt and in Earth, lunar and Mars orbit (flares also on Mars), now and '
         'then something happens: never before half an hour spent there, then every 45 to 90 minutes of presence. Clocks '
         'only run while someone is in that world.',
-        'Solar flare: a banner and a chat warning one minute ahead. For 90 seconds radiation builds up outdoors (4 a '
-        'second; 1 with Radiation Shielding or inside an unlined habitat) and solar panels trip off. Full shelter: 3 '
-        'solid blocks overhead, a habitat with Radiation Lining, a vessel, vehicle or emergency shelter.',
+        'Solar flare: a banner and a chat warning one minute ahead. For 90 seconds solar panels trip off; the flare '
+        'harms nobody, so batteries are all the preparation it needs.',
         'Meteor shower (not on Mars, its air burns them up): 90 seconds\' warning, then a minute of small meteors '
         'striking open ground near anyone under the open sky. Any roof is enough. Meteors never break blocks, never land '
         'on a habitat and sometimes leave iron nuggets.',

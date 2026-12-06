@@ -445,14 +445,11 @@ public final class InfraGameTests implements FabricGameTest {
         Discoveries.unlock(p, Projects.GRAVITY_REWARD);
         check(Projects.observatoryStep(l, at) == 2, "Comms Array: observatory twice as fast");
         check(Projects.scannerStep(l, at) == 2 && Projects.scannerFinds(l, at, 24) == 40, "Gravitational Observatory: scanner twice as fast, 40 finds");
-        // Gene-Therapy Kit: heals, clears harmful effects and the radiation dose
+        // Gene-Therapy Kit: heals and clears harmful effects (the radiation dose it also cleared was removed)
         p.setHealth(4f);
         p.addEffect(new MobEffectInstance(MobEffects.POISON, 400, 0));
-        var data = p.getAttachedOrCreate(ModAttachments.PLAYER);
-        p.setAttached(ModAttachments.PLAYER, data.withRadiation(900));
         GeneTherapyKit.treat(p);
         check(p.getHealth() >= 19f && !p.hasEffect(MobEffects.POISON) && p.hasEffect(MobEffects.REGENERATION), "healed, poison gone: " + p.getHealth());
-        check(p.getAttachedOrCreate(ModAttachments.PLAYER).radiation() == 0, "radiation dose repaired");
         l.getServer().getPlayerList().remove(p);
         h.succeed();
     }

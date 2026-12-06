@@ -46,7 +46,7 @@ Moon sites and research → orbital station → docks and fuel depots → Kestre
 | Habitats | + Large Room, Glass Corridor, Corner, T-junction, Four-way, Vertical Connector, Greenhouse, Foundation Deck; R rotates; furniture (bunk, locker, chair, table, wall lamp, status display); Hydroponic Trays. |
 | Exploration | Seeded lunar sites (crashed probe, abandoned rover, research outpost, anorthosite outcrop) with terminals holding research data; telescope in orbit. |
 | Research | Research Station analyses samples → Orbital Construction, Lunar Geology, Rover Systems, Life Support, Deep-Space Navigation. Orbital Crystallizer grows Photonic Crystals (orbit only). |
-| Survival | Suit modules (Oxygen Reserve, Thermal Lining, Radiation Shielding, Maneuvering Unit, Helmet Lamp), crater cold, orbital radiation, suit tether. |
+| Survival | Suit modules (Oxygen Reserve, Thermal Lining, Maneuvering Unit, Helmet Lamp; Radiation Shielding retired), crater cold, suit tether. (Orbital radiation was removed in Stage 7, DECISIONS 110.) |
 | Audio | Original synthesized effects and six ambient tracks (Moon, orbit, vessel, transit). |
 
 ## Stage 3 — Mars, planetary vehicles, exploration (✅ implemented, see PROGRESS.md)
@@ -55,7 +55,7 @@ water and fuel → a rover and an exosuit to range far from it → abandoned sit
 orbit and the way home.
 | System | Design |
 |---|---|
-| Mars | Own seeded dimension, 0.38 g (long jumps, softer falls), unbreathable, cold at night and always on the polar cap (suit heaters double oxygen use; Thermal Lining removes it), mild radiation. Six regions: plains, canyons (layered walls, ice), highlands (hematite), polar cap (ice, cold), volcanic fields (warm, basalt and cinder), dust basins (clay). Butterscotch sky by day, blue sunsets, Phobos, Deimos and Earth at night. |
+| Mars | Own seeded dimension, 0.38 g (long jumps, softer falls), unbreathable, cold at night and always on the polar cap (suit heaters double oxygen use; Thermal Lining removes it). Six regions: plains, canyons (layered walls, ice), highlands (hematite), polar cap (ice, cold), volcanic fields (warm, basalt and cinder), dust basins (clay). Butterscotch sky by day, blue sunsets, Phobos, Deimos and Earth at night. |
 | Dust storms | Announced 90 s ahead, last 4–6 minutes, then 25–45 minutes of calm. Dust closes in, solar output drops to 20 %, oxygen use outdoors ×1.5, rovers slow down. Habitats, vehicles, shelters and ships are safe. |
 | Travel | Needs Deep-Space Navigation; landing needs a Heat Shield. Earth orbit → Mars 3,000 base fuel (a Kestrel with an Efficient Engine pays 1,920), 20 s transit; Mars → Mars orbit cheap; navigation always shows the way-home cost. Stations can be founded in Mars orbit. |
 | Resources | Hematite (iron; concretions for research), subsurface and polar ice (water), ferric clay (Ceramic Composite), dust (glass), basalt. |
@@ -86,9 +86,9 @@ terrain, hazard, resource, abandoned site and sky.
 |---|---|
 | Oxygen | Counted in O₂ units (1 unit = 1 second of breathing) and only ever moved: suits (5/10/20 min with Oxygen Reserve / Advanced Life Support), tanks, ship cabins (Skylark/Kestrel 60 min, Wayfarer 180 min), rover 30, exosuit 20, submersible 40. Made only by an Oxygen Generator (water + power; on Earth it compresses air) or a vessel's electrolyser (water + energy). Oxygen networks (hull, pipes, tanks, docks, charging pads) carry it; an Oxygen Distributor fills a habitat; a Suit Refill Station fills suits. Server-authoritative, configurable per server, synced to clients. |
 | Data | Every saved store carries a data version; old worlds convert once, with `[migrate]` log lines (players keep their fraction of air, at least half; old craft get half a reservoir). |
-| Destinations | Mercury (heat, ice in shadowed valleys), Venus (pressure, acid, lava fissures), the asteroid belt (floating rocks, iridium), Jupiter orbit (radiation belts), Europa (ice shell over a global ocean with vents), Saturn orbit (rings), Titan (methane lakes, haze, methane fuel), Enceladus (geysers). Each has an abandoned site with a research sample. |
-| Routes | Fuel by log-distance between orbits; Thermal Shielding (inner planets), Deep-Space Drive (Jupiter, Saturn), Radiation Shielding (Jupiter system), Pressure Hull + Heat Shield (Venus surface). Staging through the belt or a giant's orbit. Navigation has a solar-system map. |
-| Habitats | Plating per module: Insulation (hot/cold worlds), Radiation Lining (Jupiter system), Pressure Plating (Venus, under water). Airlocks pump out water. |
+| Destinations | Mercury (heat, ice in shadowed valleys), Venus (pressure, acid, lava fissures), the asteroid belt (floating rocks, iridium), Jupiter orbit (the giant's moons and sulfur torus), Europa (ice shell over a global ocean with vents), Saturn orbit (rings), Titan (methane lakes, haze, methane fuel), Enceladus (geysers). Each has an abandoned site with a research sample. |
+| Routes | Fuel by log-distance between orbits; Thermal Shielding (inner planets), Deep-Space Drive (Jupiter, Saturn), Pressure Hull + Heat Shield (Venus surface). Staging through the belt or a giant's orbit. Navigation has a solar-system map. |
+| Habitats | Plating per module: Insulation (hot/cold worlds), Pressure Plating (Venus, under water). Airlocks pump out water. |
 | Vehicles | Selkie Submersible: 3-D movement through water, battery, air, cargo, headlights, seven upgrades (battery, air, pressure hull, cargo, floodlights, sonar, efficient thrusters), rated depth. |
 | Machines | Asteroid Drill (iridium), Methane Harvester (Titan fuel). |
 | Skies | Pixel-art profiles for every new place (huge Sun on Mercury, Jupiter over Europa, the rings, Saturn over Titan's haze). |

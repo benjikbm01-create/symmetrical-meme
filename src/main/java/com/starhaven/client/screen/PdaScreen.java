@@ -46,7 +46,7 @@ import java.util.Locale;
  * Personal Data Assistant (Stage 7): hints, the handbook (searchable, in sections), scans and research, recipes,
  * planets, the map of known places and your status, as tabs of one full-screen console. Each tab is a list on the left
  * and the chosen entry on the right (its text scrolls by whole lines); the map tab draws the chart of places around
- * you; the status tab shows your air (time left at the rate you breathe now), radiation and suit modules as gauges. The
+ * you; the status tab shows your air (time left at the rate you breathe now) as a gauge and your suit modules. The
  * title strip opens the crew panel, the galaxy map and the Starhaven settings.
  */
 public class PdaScreen extends UiScreen {
@@ -252,8 +252,7 @@ public class PdaScreen extends UiScreen {
                     modules = modules.copy().append("• ").append(Component.translatable("item.starhaven." + m)).append("\n");
                 }
                 out.add(new Entry(Component.translatable("pda.starhaven.suit"), Component.translatable("pda.starhaven.suit.text",
-                    com.starhaven.survival.Suits.modules(chest).size(), com.starhaven.survival.Suits.SLOTS, modules,
-                    ClientState.radiation * 100 / 300), new ItemStack(ModItems.SPACESUIT_CHESTPLATE), true, "suit"));
+                    com.starhaven.survival.Suits.modules(chest).size(), com.starhaven.survival.Suits.SLOTS, modules), new ItemStack(ModItems.SPACESUIT_CHESTPLATE), true, "suit"));
                 net.minecraft.core.BlockPos wp = minecraft.player.getAttached(ModAttachments.WAYPOINT);
                 if (wp != null) {
                     out.add(new Entry(Component.translatable("pda.starhaven.waypoint"), Component.translatable("pda.starhaven.waypoint.text",
@@ -350,18 +349,14 @@ public class PdaScreen extends UiScreen {
         return new Frame(Frame.Style.DISPLAY, col);
     }
 
-    /** Your air (time left at the rate you breathe now), radiation dose. */
+    /** Your air (time left at the rate you breathe now). (The radiation gauge went with radiation, DECISIONS 110.) */
     private UiNode statusGauges() {
-        int labelW = Parts.widest(ui, Component.translatable(K + "air"), Component.translatable(K + "radiation"));
+        int labelW = Parts.widest(ui, Component.translatable(K + "air"));
         return Flex.col(3,
             Parts.gaugeRow("o2", 0xFF5BC8F5, Component.translatable(K + "air"), labelW,
                 new Bar(() -> Oxygen.totalCapacity(minecraft.player) == 0 ? 0 : Oxygen.total(minecraft.player) / (double) Oxygen.totalCapacity(minecraft.player),
                     () -> 0xFF5BC8F5).says(() -> Component.translatable("hud.starhaven.oxygen", Oxygen.time(ClientState.secondsLeft(Oxygen.total(minecraft.player))))),
-                () -> Component.literal(Oxygen.time(ClientState.secondsLeft(Oxygen.total(minecraft.player)))), "9:99:99"),
-            Parts.gaugeRow("warning", UiColors.warn(), Component.translatable(K + "radiation"), labelW,
-                new Bar(() -> Math.min(1, ClientState.radiation / 300.0), () -> ClientState.radiation >= 150 ? UiColors.bad() : UiColors.warn())
-                    .says(() -> Component.translatable(K + "radiation_says", ClientState.radiation * 100 / 300)),
-                () -> Component.translatable(K + "percent", ClientState.radiation * 100 / 300), "9:99:99"));
+                () -> Component.literal(Oxygen.time(ClientState.secondsLeft(Oxygen.total(minecraft.player)))), "9:99:99"));
     }
 
     private void paintEntry(Ui ui, GuiGraphics g, Entry e, int x, int y, int w, int h, boolean sel, boolean hov, int mx, int my) {

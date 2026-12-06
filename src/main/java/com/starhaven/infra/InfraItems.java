@@ -26,7 +26,7 @@ public final class InfraItems {
     public static final Item FUSION_FUEL_PELLET = simple("fusion_fuel_pellet", new Item.Properties());
     /** Glacius cryo crystals hold deuterium-rich ancient ice: 10,000,000 E per pellet. */
     public static final Item CRYO_FUSION_PELLET = simple("cryo_fusion_pellet", new Item.Properties().rarity(Rarity.UNCOMMON));
-    /** The Bio-Genome Archive's blueprint: heals, regenerates, and clears every harmful effect and radiation dose. */
+    /** The Bio-Genome Archive's blueprint: heals, regenerates, and clears every harmful effect. */
     public static final Item GENE_THERAPY_KIT = register("gene_therapy_kit", new GeneTherapyKit(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     /** The Advanced Propulsion Lab's blueprint: journeys take 15 % less fuel (any craft). */
     public static final Item UPGRADE_FUEL_RECYCLER = register("upgrade_fuel_recycler", new UpgradeItem(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));

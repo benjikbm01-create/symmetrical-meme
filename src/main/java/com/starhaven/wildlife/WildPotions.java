@@ -30,9 +30,11 @@ import java.util.List;
  *   <tr><td>Tidecurrent</td><td>Shimmer Scale (Sunskippers, Reefdarts, Frostglints)</td><td>Dolphin's Grace</td></tr>
  *   <tr><td>Delving</td><td>Delver Claw (Ash Delvers)</td><td>Haste I (II strong)</td></tr>
  *   <tr><td>Quillguard</td><td>Predator Fang (Thornmaws, Ribbonjaws and the hunters)</td><td>melee attackers are pricked</td></tr>
- *   <tr><td>Radiation Ward</td><td>Vitalis Root (an Aurora crop)</td><td>radiation builds half as fast</td></tr>
  *   <tr><td>Hushed Step</td><td>Shadebloom (a Noctis flower)</td><td>wildlife does not notice you</td></tr>
  * </table>
+ * Radiation Ward ({@code radiation_ward}, {@code long_radiation_ward}) was retired with radiation (DECISIONS 111): the
+ * potion ids stay registered so old potions load, but nothing brews them any more, and {@code RadiationRetired} turns
+ * one a player carries into an Awkward Potion plus the Vitalis Root it took.
  */
 public final class WildPotions {
 
@@ -78,8 +80,6 @@ public final class WildPotions {
         mix(DELVING, Items.GLOWSTONE_DUST, STRONG_DELVING);
         mix(Potions.AWKWARD, WildItems.PREDATOR_FANG, QUILLGUARD);
         mix(QUILLGUARD, Items.REDSTONE, LONG_QUILLGUARD);
-        mix(Potions.AWKWARD, ElysianItems.VITALIS_ROOT, RADIATION_WARD);
-        mix(RADIATION_WARD, Items.REDSTONE, LONG_RADIATION_WARD);
         mix(Potions.AWKWARD, NyxItems.SHADEBLOOM, HUSHED);
         mix(HUSHED, Items.REDSTONE, LONG_HUSHED);
         // an alien route to a vanilla potion: the heat animals' gland instead of magma cream
@@ -94,8 +94,8 @@ public final class WildPotions {
         MIXES.add(new Mix(from, ingredient, to));
     }
 
-    /** The six new potion types (base versions), for the PDA and the GameTests. */
+    /** The five brewable new potion types (base versions), for the PDA and the GameTests (Radiation Ward is retired). */
     public static List<Holder<Potion>> bases() {
-        return List.of(SKYSTRIDE, TIDECURRENT, DELVING, QUILLGUARD, RADIATION_WARD, HUSHED);
+        return List.of(SKYSTRIDE, TIDECURRENT, DELVING, QUILLGUARD, HUSHED);
     }
 }

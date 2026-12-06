@@ -68,11 +68,6 @@ public final class MarsWorld {
         return t >= 12800 && t < 23200;
     }
 
-    /** Radiation on the surface is weaker than in orbit (a thin atmosphere still helps): +1 dose every 2 s. */
-    public static boolean irradiated(ServerPlayer player) {
-        return player.level().dimension().equals(Planets.MARS_KEY);
-    }
-
     public static boolean thermallyProtected(ServerPlayer player) {
         return Suits.has(player, Suits.THERMAL_LINING);
     }

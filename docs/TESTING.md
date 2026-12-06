@@ -2786,3 +2786,58 @@ and one to Saturn without the Deep-Space Drive were correctly refused. Not tried
   GUI scale, English + pseudo-locale, larger text): first run 119 violations on the two 7K screens (ring labels at
   3.99:1, labels cut by the clip area, Pad trips info spilling over its panel); after the fixes **0 violations**.
 - Not run on this tree yet: dedicated server with the production JAR, migration, self-tests 1–8 (7J).
+
+### 2026-12-06 — Radiation removed (player request: "remove radiation please its annoying"; DECISIONS 110–114)
+Run on this branch in the shared sandbox (4 cores, other workstreams building at the same time).
+- `./gradlew build runGametest --max-workers=2`: first run **290/291**. The only failure was
+  `creaturegametests.frostglintfleesaswimmer` ("the frostglint darted away: 2.7 -> 4.0", needs > +1.5). That is a random
+  swim test that does not touch radiation. Rerun of `runGametest`: **291/291 passed** (287 before + 4 new).
+- New GameTests (`RadiationRemovedGameTests`), all passing:
+  - `oldPlayerTagWithDoseLoadsCleanly`: a v7 player tag with `radiation: 287` decodes with every other field intact, and
+    re-encoding writes no `radiation` key.
+  - `playerMigrationConvertsRadiationGearOnce`: worn and spare suits with the module refund 8 titanium, 4 gold and
+    2 circuit boards. Ward potions/splash/arrows convert into 2 Awkward Potions + 2 Vitalis Root + 5 arrows, and the
+    effect is cleared. Suit O₂ is unchanged and the version goes to 8. A second run changes nothing. A module put back
+    in a worn suit is refunded exactly once by the per-second tick.
+  - `retiredRadiationGearIsNotCraftableAndSalvages`: no Fabricator or vanilla recipe and no brewing mix makes any retired
+    item. The ids stay registered and the salvage amounts are exact. `energy_cell_jovian` needs the Jovian research.
+  - `formerlyGatedDestinationsNeedNoShielding`: no place has a radiation hazard, and the retired upgrade fits no ship
+    class. A Kestrel with Deep-Space Drive and Fuel Pod reaches Jupiter orbit and Europa from the belt, and an old
+    installed upgrade changes neither stats nor fuel.
+- Replaced or updated tests:
+  - `deepspacegametests.crackedreactorcoreisharmless`: 120 ticks beside the core, full health, no effects, no hint.
+  - `habitatgametests.eventswarnfirstandflaresharmnobody`: an exposed player through a whole flare keeps full health
+    and gets no effects, and solar output is 0.
+  - The Progression audit (`build/gametest/progression-report.txt`): 589 items, 578 survival items, **0 unobtainable,
+    milestones unreached: []**; Jupiter orbit and Europa at round 5, as before. The three retired items are listed as not
+    survival by design.
+- Checks:
+  - `check_lang.py`: **0 missing keys**.
+  - `check_ids.py` against the 0.5.1, 0.6.0 and 0.7.0 release JARs: **every id still registered**.
+- Migration log on the GameTest server: `[migrate] player test-mock-player v0 -> v8: radiation removed: dose cleared,
+  0 suit module(s) refunded, 0 Radiation Ward potion(s) converted, 0 retired item(s) left to salvage`. This was a test
+  tag; the conversion itself is covered by the migration GameTest above.
+- `./gradlew runHabitatCheck` (fresh world, dedicated dev server): **28 PASS, 0 FAIL**, 496.6 s. During 40 s of the
+  flare: health 20.0, effects 0, the Solar Panel made nothing for 90.0 s and came back. Meteor showers, unload/reload
+  and the game rule behaved as before.
+- `./gradlew runSelftest7` (fresh world, dedicated dev server, `travel.time_percent=20`, `capstone.time_percent=5` as in
+  the usual test config): **102 PASS, 3 FAIL**, 19 min 37 s.
+  - Jupiter orbit was reached with Deep-Space Drive + Fuel Pod only: "health after 5 s of spacewalk at Jupiter: 20.0",
+    no sickness. Europa (landing, ocean, Selkie, wildlife) all passed.
+  - The 3 failures are the same 3 non-radiation failures as a run of the unchanged tree earlier today
+    (`/home/user/symmetrical-meme/build/selftest7/report-phase7.txt`, 08:55):
+    - Mercury suit coolers: "2 O2 a second: 0"
+    - Venus crushing pressure: "health 20 -> 20.0"
+    - Enceladus geyser vent beside the observatory
+  - That earlier run's fourth failure was the old Jupiter dose check, which this change replaces.
+  - A first attempt with the default config (100 % journey time) timed out on the Mercury arrival (2400-tick limit for
+    a 144 s journey). That was a harness setting, not a game fault.
+- Not run (honestly):
+  - `runSelftest1`–`6`: `Stage2Loop` (spacewalk with no sickness) and `Stage3Loop` (5 s outside on Mars with no
+    sickness) were updated but not run. Each chain takes 20–60 min here.
+  - `runDeepSpaceCheck`: the station layout is unchanged, and the core is covered by the GameTest above.
+  - A migration on a copy of a real 0.7.x world with a dose and radiation gear. The conversion was tested only on a
+    synthetic player in GameTests.
+  - The production JAR on a dedicated server.
+  - A real client: the HUD and PDA without the radiation gauge, the new tooltips and the room screen line were not
+    looked at.

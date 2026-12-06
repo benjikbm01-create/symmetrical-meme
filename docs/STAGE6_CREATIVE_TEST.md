@@ -1,7 +1,7 @@
 # Stage 6 — Creative-mode test guide
 
 A route through everything Stage 6 (The Deep Space Update, 0.6.0-stage6) adds, for a tester in a **Creative** world.
-Creative skips item costs and switches off oxygen, cold, heat, pressure and radiation; parts marked **(Survival)** need
+Creative skips item costs and switches off oxygen, cold, heat and pressure; parts marked **(Survival)** need
 Survival to feel them. Research is still needed for blueprints, routes and capstones; samples, components and the
 new blocks are in the Starhaven creative tabs (`Starhaven`, `Odyssey`, `Nyx`, `Deep space`, and the world tabs).
 

@@ -30,6 +30,10 @@ public class SuitModuleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (com.starhaven.survival.RadiationRetired.retired(this)) {   // radiation removed: salvage, never install
+            com.starhaven.survival.RadiationRetired.salvageInHand(player, stack);
+            return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        }
         if (level.isClientSide()) return InteractionResultHolder.success(stack);
         String outcome = Suits.install(player, id());
         boolean ok = outcome.equals("message.starhaven.module_installed");
@@ -44,6 +48,10 @@ public class SuitModuleItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (com.starhaven.survival.RadiationRetired.retired(this)) {
+            com.starhaven.survival.RadiationRetired.tooltip(tooltip);
+            return;
+        }
         tooltip.add(Component.translatable("tooltip.starhaven." + id()).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.starhaven.suit_module_install").withStyle(ChatFormatting.GRAY));
     }

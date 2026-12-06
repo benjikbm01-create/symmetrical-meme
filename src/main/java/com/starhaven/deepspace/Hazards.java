@@ -3,11 +3,8 @@ package com.starhaven.deepspace;
 import com.mojang.serialization.MapCodec;
 import com.starhaven.advancement.Milestones;
 import com.starhaven.guide.Hints;
-import com.starhaven.registry.ModAttachments;
 import com.starhaven.registry.ModItems;
 import com.starhaven.registry.ModSounds;
-import com.starhaven.survival.PlayerData;
-import com.starhaven.survival.Suits;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,7 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The three hazards of Threshold Station (Stage 6H). Each is bounded (it acts only within a stated radius of its block)
+ * The hazards of Threshold Station (Stage 6H); there were three until radiation was removed (DECISIONS 114). Each is bounded (it acts only within a stated radius of its block)
  * and telegraphed (a visible and audible sign from further away, and an action-bar warning at the edge of a wider ring
  * before the dangerous one; the first time, a hint explains it):
  * <ul>
@@ -43,9 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *       {@value #BREACH_PULL} blocks the outflow drags you toward the tear (stronger the closer you are); within 1.5 blocks
  *       it abrades the suit (1 damage every 2 s). Sneaking means holding the handrails: no drag. A Structural Panel used
  *       on the tear seals it for good (it becomes hull). Warning ring {@value #BREACH_WARN}.</li>
- *   <li><b>Radiation leak</b> — a cracked reactor core. Within {@value #LEAK_RADIUS} blocks your radiation dose rises by
- *       {@value #LEAK_DOSE} a second ({@value #LEAK_DOSE_SHIELDED} with Radiation Shielding) on top of open space's own;
- *       it falls again once you leave. The core cannot be removed. Warning ring {@value #LEAK_WARN}.</li>
+ *   <li><b>Cracked reactor core</b> ({@code leaking_reactor_core}, id kept) — it used to leak radiation. With radiation
+ *       removed it is a cold, harmless wreck: a faint glow and hum, nothing more. Old stations keep the block.</li>
  *   <li><b>Unstable power arcs</b> — broken conduits that still hold charge. Every {@value #ARC_PERIOD} ticks a conduit
  *       crackles for {@value #ARC_WARN_TICKS} ticks (sparks, sound, it glows), then discharges into anyone within
  *       {@value #ARC_RADIUS} blocks (3 damage). A pickaxe takes a conduit apart between discharges (it drops salvage).
@@ -55,7 +51,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Hazards {
 
     public static final int BREACH_PULL = 6, BREACH_WARN = 10;
-    public static final int LEAK_RADIUS = 7, LEAK_WARN = 11, LEAK_DOSE = 4, LEAK_DOSE_SHIELDED = 1;
+    /** How far the cracked core's faint glow reaches (it harms nobody since radiation was removed). */
+    public static final int LEAK_RADIUS = 7;
     public static final double ARC_RADIUS = 2.5;
     public static final int ARC_WARN = 6, ARC_PERIOD = 100, ARC_WARN_TICKS = 30, ARC_DAMAGE = 3;
 
@@ -155,13 +152,7 @@ public final class Hazards {
         }
     }
 
-    // ------------------------------------------------------------------ radiation leak
-
-    /** Extra dose a second for a player at distance {@code d} from a leaking core (0 outside the radius). */
-    public static int leakDose(double d, boolean shielded) {
-        if (d > LEAK_RADIUS) return 0;
-        return shielded ? LEAK_DOSE_SHIELDED : LEAK_DOSE;
-    }
+    // ------------------------------------------------------------------ the cracked reactor core (inert)
 
     public static class ReactorBlock extends Emitter.EmitterBlock {
         public static final MapCodec<ReactorBlock> CODEC = simpleCodec(ReactorBlock::new);
@@ -179,25 +170,10 @@ public final class Hazards {
         public void serverTick(ServerLevel level, BlockPos pos, BlockState state) {
             long t = level.getGameTime() + pos.hashCode();
             Vec3 c = Vec3.atCenterOf(pos);
-            if (t % 5 == 0) {
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, c.x, c.y, c.z, 3, LEAK_RADIUS * 0.4, LEAK_RADIUS * 0.4, LEAK_RADIUS * 0.4, 0);
-            }
-            if (t % 60 == 0) level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.7f, 0.6f);
-            if (t % 20 != 0) return;
-            for (ServerPlayer p : near(level, pos, LEAK_WARN)) {
-                if (!affected(p)) continue;
-                double d = p.position().add(0, 0.9, 0).distanceTo(c);
-                int dose = leakDose(d, Suits.has(p, Suits.RADIATION_SHIELDING));
-                warn(p, dose > 0 ? "leak_dose" : "leak_warn", "radiation_leak", LEAK_RADIUS);
-                if (dose > 0) addDose(p, dose);
-            }
+            // a cold wreck: now and then a faint mote of light and a low hum, no warning and no harm
+            if (t % 40 == 0) level.sendParticles(ParticleTypes.END_ROD, c.x, c.y + 0.6, c.z, 1, 0.3, 0.3, 0.3, 0.01);
+            if (t % 120 == 0) level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.4f, 0.5f);
         }
-    }
-
-    /** Adds to a player's radiation dose (the same dose open space and Mars build; it fades under shielding). */
-    public static void addDose(ServerPlayer p, int dose) {
-        PlayerData data = p.getAttachedOrCreate(ModAttachments.PLAYER);
-        p.setAttached(ModAttachments.PLAYER, data.withRadiation(data.radiation() + dose));
     }
 
     // ------------------------------------------------------------------ power arcs

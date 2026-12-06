@@ -22,9 +22,8 @@ public final class ClientState {
 
     public static List<HabitatModule> habitats = new ArrayList<>();
 
-    /** Environment flags from the server (see SurvivalTicker.FLAG_*) and the radiation dose. */
+    /** Environment flags from the server (see SurvivalTicker.FLAG_*). */
     public static int envFlags;
-    public static int radiation;
     /** O₂ in the air supply around the player (habitat, ship, vehicle, vessel, shelter) and its capacity; -1 if none. */
     public static int supply = -1;
     public static int supplyCapacity;

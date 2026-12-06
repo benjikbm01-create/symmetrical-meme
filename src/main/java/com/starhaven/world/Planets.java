@@ -60,19 +60,19 @@ public final class Planets {
 
     /** Mercury: airless, cratered, a Sun three times wider than Earth's; scorching by day, frozen in shadowed valleys. */
     public static final Planet MERCURY = new Planet("mercury", "mercury", false, MERCURY_KEY, false, 0.38, 450, 0x9C8F86, "mercury", 0.39,
-        EnumSet.of(Planet.Hazard.HEAT, Planet.Hazard.RADIATION));
+        EnumSet.of(Planet.Hazard.HEAT));
     /** Venus: crushing, scorching, acidic air under a permanent amber overcast. Only reachable in a pressure hull. */
     public static final Planet VENUS = new Planet("venus", "venus", false, VENUS_KEY, false, 0.9, 30, 0xE3B96A, "venus", 0.72,
         EnumSet.of(Planet.Hazard.HEAT, Planet.Hazard.PRESSURE, Planet.Hazard.CORROSION, Planet.Hazard.DARK));
     /** The asteroid belt: drifting rock, ice and metal in near-zero gravity; ships moor beside a large asteroid. */
     public static final Planet ASTEROID_BELT = new Planet("asteroid_belt", "asteroid_belt", false, ASTEROID_BELT_KEY, false, 0.04, 14, 0x8D8378,
         "belt", 2.7, EnumSet.noneOf(Planet.Hazard.class));
-    /** Jupiter orbit: no surface; stations, observation and radiation research above the cloud bands. */
+    /** Jupiter orbit: no surface; stations, observation and magnetosphere research above the cloud bands. */
     public static final Planet JUPITER_ORBIT = new Planet("jupiter_orbit", "jupiter", true, JUPITER_ORBIT_KEY, false, 0.0, 4, 0xD8A877, "jupiter", 5.2,
-        EnumSet.of(Planet.Hazard.RADIATION));
+        EnumSet.noneOf(Planet.Hazard.class));
     /** Europa: an ice shell over a dark ocean, Jupiter filling the sky. */
     public static final Planet EUROPA = new Planet("europa", "europa", false, EUROPA_KEY, false, 0.13, 4, 0xD9CFC0, "jupiter", 5.2,
-        EnumSet.of(Planet.Hazard.COLD, Planet.Hazard.RADIATION));
+        EnumSet.of(Planet.Hazard.COLD));
     /** Saturn orbit: the rings below, the staging point of the outer system. */
     public static final Planet SATURN_ORBIT = new Planet("saturn_orbit", "saturn", true, SATURN_ORBIT_KEY, false, 0.0, 2, 0xE5CD94, "saturn", 9.5);
     /** Titan: amber haze over dark dunes and methane lakes; a thick, cold, unbreathable nitrogen atmosphere. */

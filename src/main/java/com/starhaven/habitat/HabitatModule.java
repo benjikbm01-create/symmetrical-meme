@@ -33,7 +33,8 @@ public final class HabitatModule {
     public enum Plating {
         /** Heat/cold: without it, life support works twice as hard on Mercury, Venus, Europa, Titan and Enceladus. */
         INSULATION,
-        /** Radiation: without it, Jupiter's belts reach the crew even inside (Jupiter orbit, Europa). */
+        /** Radiation lining: retired with radiation (DECISIONS 111). Never fitted any more, no effect where it was; the
+         *  constant stays because the plating bits are saved by ordinal. */
         RADIATION,
         /** Pressure: without it, a module is crushed on Venus or under Europa's ocean. */
         PRESSURE;

@@ -280,11 +280,6 @@ public final class Hud {
         if (p.isCreative() || p.isSpectator()) return out;
         int f = ClientState.envFlags;
         if ((f & 1) != 0 || preview) out.add(new Object[]{"snow", Component.translatable("hud.starhaven.cold"), 0xFF8FD3FF});
-        if ((f & 2) != 0 || ClientState.radiation > 0 || preview) {
-            int dose = ClientState.radiation;
-            int colour = dose >= 300 ? (blink(c.time(), 8) ? HudDraw.bad() : HudDraw.text()) : dose >= 150 ? HudDraw.warn() : 0xFFE6E05A;
-            out.add(new Object[]{"warning", Component.translatable("hud.starhaven.radiation", dose * 100 / 300), colour});
-        }
         if ((f & 4) != 0) out.add(new Object[]{"person", Component.translatable("hud.starhaven.eva"), HudDraw.accent()});
         if ((f & 8) != 0) out.add(new Object[]{"sun", Component.translatable("hud.starhaven.lamp"), 0xFFFFF1C8});
         return out;

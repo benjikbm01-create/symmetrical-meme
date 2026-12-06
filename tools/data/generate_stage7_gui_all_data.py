@@ -258,8 +258,7 @@ KEYS = {
     PD + 'empty': 'Nothing here yet.',
     PD + 'map_says': 'Chart of the places you know here, north up.',
     PD + 'air': 'Air',
-    PD + 'radiation': 'Radiation',
-    PD + 'radiation_says': 'Radiation dose %s percent',
+    # PD radiation / radiation_says: the radiation gauge was removed (DECISIONS 110)
     PD + 'percent': '%s%%',
     PD + 'section.all': 'All',
     PD + 'section.basics': 'Basics',

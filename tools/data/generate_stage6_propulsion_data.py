@@ -152,7 +152,7 @@ LANG = {
     'propulsion.starhaven.hazard.cold': 'deep cold',
     'propulsion.starhaven.hazard.pressure': 'crushing pressure',
     'propulsion.starhaven.hazard.corrosion': 'acid haze',
-    'propulsion.starhaven.hazard.radiation': 'radiation',
+    # hazard.radiation: removed with radiation (DECISIONS 110)
     'propulsion.starhaven.hazard.dark': 'little sunlight',
     'propulsion.starhaven.hazard.dust_storms': 'dust storms',
     'propulsion.starhaven.hazard.no_air': 'no breathable air',

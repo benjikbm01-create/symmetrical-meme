@@ -3,7 +3,7 @@
 A step-by-step route through everything Stage 3 adds, for a tester in a **Creative** world. Creative skips item costs
 (the Fabricator and Shipyard build for free, kits are in the Starhaven creative tab), but **not research**: Mars travel,
 vehicle packing and the Stage 3 blueprints still need their research, exactly as in Survival. Creative also hides the
-oxygen HUD and switches off oxygen, cold and radiation; part E switches to Survival to see them.
+oxygen HUD and switches off oxygen and cold; part E switches to Survival to see them.
 
 Two vanilla commands are used only to save time while testing (`/time`, `/gamemode`, optionally `/execute … tp`).
 None is needed in Survival play.
@@ -52,8 +52,8 @@ None is needed in Survival play.
 ## E. Martian conditions (Survival for this part)
 1. `/gamemode survival`. The HUD shows **Thin CO₂ — unbreathable** and your suit's oxygen.
 2. Jump: about 2.6× higher than on Earth; falls from those heights do not hurt (falls from much higher still do).
-3. `/time set 18000`: the HUD warns of cold and oxygen use doubles; on volcanic ground it stays warm. Radiation % rises
-   slowly while outside.
+3. `/time set 18000`: the HUD warns of cold and oxygen use doubles; on volcanic ground it stays warm. (Mars has no
+   radiation since Stage 7.)
 4. Right-click the **Sample Canister** outdoors → Atmospheric Sample.
 5. Walk around: you are in one of six regions (plains, canyons with layered walls, highlands, polar cap, volcanic
    fields, dust basins). The PDA Planets tab describes Mars.

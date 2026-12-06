@@ -25,7 +25,7 @@ read only for migration).
 | id | name | needed for |
 |---|---|---|
 | upgrade_thermal_shielding | Thermal Shielding | approaching Mercury and Venus |
-| upgrade_radiation_shielding | Radiation Shielding | the Jupiter system |
+| upgrade_radiation_shielding | Radiation Shielding | retired (DECISIONS 111): fits no ship, no recipe, salvages on use |
 | upgrade_pressure_hull | Pressure Hull | landing on Venus |
 | upgrade_deep_space_drive | Deep-Space Drive | Jupiter and Saturn; −25 % fuel between planets |
 
@@ -112,7 +112,7 @@ Polar/shadowed-crater ice reuses `polar_ice`.
 | plume_crystal | Plume Crystal | delicate pale blue ice crystal cluster (Enceladus geyser site) |
 | suit_pressure_layer | Suit Module: Pressure Layer | suit-module family; dark ceramic plates and a gauge |
 | habitat_insulation | Habitat Insulation Panel | gold foil panel with a white frame |
-| habitat_radiation_lining | Habitat Radiation Lining | grey lead-like slab with a blue water channel |
+| habitat_radiation_lining | Habitat Radiation Lining | grey lead-like slab with a blue water channel — retired (DECISIONS 111): no recipe, salvages on use |
 | habitat_pressure_plating | Habitat Pressure Plating | thick dark ceramic plate with bolts |
 
 ## Machines
@@ -127,8 +127,8 @@ Polar/shadowed-crater ice reuses `polar_ice`.
 | research_extreme_environments | thermal_survey_data | suit_pressure_layer, upgrade_pressure_hull, habitat_insulation |
 | research_pressure_engineering | probe_telemetry | pressure_ceramic, habitat_pressure_plating, submarine kit |
 | research_asteroid_mining | mining_survey_log | asteroid_drill |
-| research_deep_space_propulsion | raw_iridium ×2 | upgrade_deep_space_drive, upgrade_radiation_shielding |
-| research_jovian_radiation | magnetosphere_data | habitat_radiation_lining |
+| research_deep_space_propulsion | raw_iridium ×2 | upgrade_deep_space_drive (upgrade_radiation_shielding until it was retired) |
+| research_jovian_radiation | magnetosphere_data | energy_cell_jovian (shown as "Jovian Magnetosphere"; it unlocked habitat_radiation_lining until that was retired) |
 | research_oceanography | ocean_samples | submarine upgrades |
 | research_ring_dynamics | ring_particle_data | upgrade_oxygen_tanks (moved), large_oxygen_storage_tank alternative recipe |
 | research_hydrocarbon_chemistry | hydrocarbon_samples | methane_harvester |

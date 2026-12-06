@@ -33,8 +33,8 @@ PLACES = {
                        'flight recorders and a gravitational anomaly. Found by a Deep-Space Observatory survey.'),
     'abandoned_station': ('Threshold Station',
                           'An abandoned research station of the Long Survey above Tarrow, the banded giant at the edge of the '
-                          'Halcyon system. Its comms mast still repeats a signal nobody sent. Hazards inside: a hull breach, a '
-                          'radiation leak, arcing conduits. Found by a Deep-Space Observatory survey.'),
+                          'Halcyon system. Its comms mast still repeats a signal nobody sent. Hazards inside: a hull breach and '
+                          'arcing conduits. Found by a Deep-Space Observatory survey.'),
     'elysian_derelict': ('The Ark Amaranth',
                          'The seed ark Amaranth, adrift above the ice giant Corvane at the edge of the Elysian system: empty '
                          'cryo pods, glass garden drums, the seed vault. Something strange drifts nearby. Found by a '
@@ -70,7 +70,7 @@ BLOCKS = {   # block -> (name, tooltip or None for fixtures without an item)
     'ship_log': ('Log Terminal', None),
     'tidal_buoy': ('Tidal Warning Buoy', None),
     'hull_breach': ('Hull Breach', None),
-    'leaking_reactor_core': ('Leaking Reactor Core', None),
+    'leaking_reactor_core': ('Cracked Reactor Core', None),
     'arc_conduit': ('Arcing Conduit', None),
     'gravity_eddy': ('Gravity Eddy', None),
     'plasma_lattice': ('Plasma Lattice', None),
@@ -106,7 +106,7 @@ RESEARCH = {
     'research_derelict_salvage': ('Derelict Salvage', 'The flight recorders of the outer-belt wrecks: how they were built, and where they had been.',
                                   'Unlocks: Energy Cell and Fuel Pod from salvage, a Station Kit from salvage; the Threshold Station survey.'),
     'research_station_archives': ('Station Archives', 'Threshold Station\'s science archive: the instruments of deep space.',
-                                  'Unlocks: Nebula Gas Collector, Horizon Array, Radiation Shielding from salvage; the Amaranth and Ember Nebula surveys.'),
+                                  'Unlocks: Nebula Gas Collector, Horizon Array; the Amaranth and Ember Nebula surveys.'),
     'research_ark_genetics': ('Ark Genetics', 'The genome library of the ark\'s seed vault: every crop of Earth.',
                               'Unlocks: Hydroponic Trays and Space Rations at a better rate.'),
     'research_nebular_chemistry': ('Nebular Chemistry', 'Four canisters of the Ember Nebula\'s gas, analysed.',
@@ -144,7 +144,7 @@ FABRICATOR = {
     'station_kit_salvage': 'An Orbital Station Kit from salvage: found an outpost beside a wreck.',
     'nebula_gas_collector': 'Skims nebular gas into Sample Canisters. Works only in the Ember Nebula.',
     'horizon_array': 'Observes Erebus for 15 minutes to record a Singularity Dataset. Works only at Erebus.',
-    'suit_radiation_shielding_archive': 'Radiation Shielding for the suit, from the station\'s salvage.',
+    # suit_radiation_shielding_archive: retired with radiation (DECISIONS 111), no recipe, no text
     'hydroponic_tray_ark': 'Two hydroponic trays, the ark\'s way.',
     'space_ration_ark': 'Four rations from the ark\'s recipes.',
     'energy_cell_nebular': 'Two energy cells charged with nebular gas.',
@@ -165,8 +165,8 @@ HINTS = {
                               'are dark and airless: a Helmet Lamp helps. Near the wrecks your suit tether holds. Read the log '
                               'terminals; look for the flight recorders.'),
     'arrive_abandoned_station': ('Threshold Station',
-                                 'An abandoned station: watch for its hazards. A hull breach drags you (sneak to hold on), the '
-                                 'reactor leaks radiation (stay outside the inner ring), broken conduits arc (keep 3 blocks away '
+                                 'An abandoned station: watch for its hazards. A hull breach drags you (sneak to hold on) and '
+                                 'broken conduits arc (keep 3 blocks away '
                                  'when they crackle). Each warns you first.'),
     'arrive_elysian_derelict': ('The ark Amaranth',
                                 'The seed ark that never reached Aurora. Its garden drums are glass; its seed vault is at the stern. '
@@ -182,8 +182,7 @@ HINTS = {
                                   'look for. Reading ten counts for an advancement; none is required.'),
     'hull_breach': ('Hull breach', 'Air still bleeds through this tear and drags you toward it. Sneak to hold the handrails. A '
                                    'Structural Panel used on the tear seals it for good.'),
-    'radiation_leak': ('Radiation leak', 'Within 7 blocks of the cracked core your dose rises fast (Radiation Shielding cuts it). '
-                                         'It falls again outside. Get in, get out.'),
+    # radiation_leak: removed with radiation (DECISIONS 114)
     'power_arcs': ('Arcing conduits', 'A broken conduit crackles and glows for a second and a half, then arcs into anyone within 2.5 '
                                       'blocks. Wait at a distance, or take it apart with a pickaxe between arcs.'),
     'anomaly': ('Anomalies', 'Deep space holds phenomena no one has catalogued. Each shows itself in its own way, some only in '
@@ -197,8 +196,7 @@ MESSAGES = {
     'breach_pull': 'The outflow drags you toward the breach: sneak to hold on.',
     'breach_sealed': 'Breach sealed.',
     'breach_how': 'A Structural Panel would seal this breach.',
-    'leak_warn': 'Radiation leak ahead: your dose rises within %s blocks of the core.',
-    'leak_dose': 'Radiation leak: your dose is rising. Get clear of the core.',
+    # leak_warn / leak_dose: the core is harmless since radiation was removed (DECISIONS 114)
     'arc_warn': 'The conduit is about to arc: keep %s blocks away.',
     'arc_hit': 'An arc from the conduit hit you.',
     'eddy': 'Something pulls you around in a slow circle.',
@@ -286,7 +284,7 @@ CHAPTERS = {
         'How to get there: each place is an orbit in its star system. An Odyssey parks beside the sites; a shuttle founds an '
         'outpost station with a Station Kit (salvage can make one). Within a star system the hop is short.',
         'What to bring: air (everything is vacuum), a Helmet Lamp (the wrecks are dark), a pickaxe (jammed bulkheads, salvage), '
-        'Radiation Shielding for the station, power for the machines. Near a site your suit tether holds, as near a station.',
+        'power for the machines. Near a site your suit tether holds, as near a station.',
         'Log terminals in the wrecks and stations tell what happened — reading them is never required.']),
     'place_derelict_field': ('Outer Belt Graveyard', [
         'Where: the Sun\'s outer belt, 11 au out (an interplanetary journey from Saturn). Dim sunlight, the dark dwarf world '
@@ -297,10 +295,10 @@ CHAPTERS = {
         'that gathered the wrecks — an anomaly to scan.']),
     'place_abandoned_station': ('Threshold Station', [
         'Where: the edge of the Halcyon system, above the banded giant Tarrow.',
-        'What: a hub with a comms mast and four arms — an observatory with the station\'s archive, a reactor, a power room and '
+        'What: a hub with a comms mast and four arms — an observatory with the station\'s archive, a reactor with a cracked (harmless) core, a power room and '
         'the habitation ring. The arm to the observatory broke: cross the gap on a spacewalk.',
         'Hazards (each bounded and announced before it acts): a hull breach that drags you (sneak to hold on; a Structural Panel '
-        'seals it), a radiation leak around the reactor core (7 blocks), conduits that arc into anyone within 2.5 blocks after '
+        'seals it), conduits that arc into anyone within 2.5 blocks after '
         'they crackle.',
         'Why go: the Station Archive (research: Station Archives — the deep-space instruments), stores, and the signal on the '
         'mast: scan it while it transmits.']),
@@ -326,7 +324,7 @@ CHAPTERS = {
         'Physics, the late propulsion research.']),
     'deep_space_science': ('Deep space: research and anomalies', [
         'Derelict Salvage (Flight Recorder): energy cells, fuel pods and station kits from salvage; leads to Threshold Station.',
-        'Station Archives (Station Archive): Nebula Gas Collector, Horizon Array, Radiation Shielding; leads to the ark and the '
+        'Station Archives (Station Archive): Nebula Gas Collector, Horizon Array; leads to the ark and the '
         'nebula.',
         'Ark Genetics (Ark Seed Core): hydroponics and rations at a better rate.',
         'Nebular Chemistry (4 Nebular Gas): energy cells from gas. Singularity Physics (Singularity Dataset): the late drives.',

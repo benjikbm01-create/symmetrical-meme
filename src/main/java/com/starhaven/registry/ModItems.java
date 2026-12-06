@@ -33,8 +33,10 @@ import java.util.List;
 public final class ModItems {
 
     private static final List<Item> TAB_ORDER = new ArrayList<>();
-    /** Ids kept registered for old saves but no longer part of play (not in the creative tab, no recipe). */
-    private static final java.util.Set<String> RETIRED = java.util.Set.of("emergency_beacon");
+    /** Ids kept registered for old saves but no longer part of play (not in the creative tab, no recipe). The three
+     *  radiation items were retired when radiation was removed (DECISIONS 111; see {@code survival.RadiationRetired}). */
+    private static final java.util.Set<String> RETIRED = java.util.Set.of("emergency_beacon",
+        "suit_radiation_shielding", "upgrade_radiation_shielding", "habitat_radiation_lining");
 
     public static final Holder<ArmorMaterial> SPACESUIT_MATERIAL = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL,
         Starhaven.id("spacesuit"), new ArmorMaterial(defense(), 9, SoundEvents.ARMOR_EQUIP_IRON,

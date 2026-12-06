@@ -13,8 +13,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import java.util.List;
 
 /**
- * Habitat Insulation / Radiation Lining / Pressure Plating: right-click any hull block of a habitat module to fit the
- * specialisation to that whole module (one item per module). The habitat's status line and the PDA show what is fitted.
+ * Habitat Insulation / Pressure Plating: right-click any hull block of a habitat module to fit the specialisation to
+ * that whole module (one item per module). The habitat's status line and the PDA show what is fitted. Radiation Lining
+ * was retired with radiation (DECISIONS 111): it is never fitted any more, and using it salvages it.
  */
 public class HabitatPlatingItem extends Item {
 
@@ -26,7 +27,20 @@ public class HabitatPlatingItem extends Item {
     }
 
     @Override
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player,
+                                                                   net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!com.starhaven.survival.RadiationRetired.retired(this)) return super.use(level, player, hand);
+        com.starhaven.survival.RadiationRetired.salvageInHand(player, stack);
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+    }
+
+    @Override
     public InteractionResult useOn(UseOnContext context) {
+        if (com.starhaven.survival.RadiationRetired.retired(this)) {   // radiation removed: salvage, never fit
+            if (context.getPlayer() != null) com.starhaven.survival.RadiationRetired.salvageInHand(context.getPlayer(), context.getItemInHand());
+            return InteractionResult.sidedSuccess(context.getLevel().isClientSide());
+        }
         if (!(context.getLevel() instanceof ServerLevel level) || context.getPlayer() == null) return InteractionResult.SUCCESS;
         HabitatManager habitats = HabitatManager.get(level);
         HabitatModule m = habitats.moduleAt(context.getClickedPos());
@@ -49,6 +63,10 @@ public class HabitatPlatingItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        if (com.starhaven.survival.RadiationRetired.retired(this)) {
+            com.starhaven.survival.RadiationRetired.tooltip(tooltip);
+            return;
+        }
         tooltip.add(Component.translatable("tooltip.starhaven.plating." + plating.name().toLowerCase()).withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("tooltip.starhaven.plating.use").withStyle(ChatFormatting.GRAY));
     }

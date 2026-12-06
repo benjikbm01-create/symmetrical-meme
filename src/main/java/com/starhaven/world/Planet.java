@@ -23,7 +23,8 @@ import java.util.Set;
 public record Planet(String id, String body, boolean orbit, ResourceKey<Level> dimension, boolean breathable, double gravity,
                      int sunlight, int colour, String system, double au, Set<Hazard> hazards) {
 
-    /** Environmental dangers of a place, each answered by suit modules, vehicles or habitats. */
+    /** Environmental dangers of a place, each answered by suit modules, vehicles or habitats (never saved; RADIATION was
+     *  removed with radiation, DECISIONS 110). */
     public enum Hazard {
         /** Scorching surface (Mercury by day, Venus): suit coolers double oxygen use without Thermal Lining. */
         HEAT,
@@ -33,8 +34,6 @@ public record Planet(String id, String body, boolean orbit, ResourceKey<Level> d
         PRESSURE,
         /** Sulfuric acid haze (Venus): wears the suit down without the Pressure Layer's ceramic skin. */
         CORROSION,
-        /** Strong radiation belts (Jupiter, Europa): dose builds four times faster without shielding. */
-        RADIATION,
         /** No sunlight at the surface worth having (deep haze): solar panels are poor. */
         DARK
     }

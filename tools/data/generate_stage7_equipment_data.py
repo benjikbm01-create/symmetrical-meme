@@ -189,7 +189,7 @@ CHAPTERS = {
         'Any mix works: a sealed helmet with the rest of your spacesuit, or a fully sealed set. A sealed chestplate '
         'takes over the suit chestplate\'s modules (install more as usual, three at most) and its jetpack propellant.',
         'Nothing else changes: your air is still the suit\'s supply plus your tanks, refilled from real sources; '
-        'heat, cold, pressure, radiation and radiant heat still need their suit modules. The tooltip of every piece says '
+        'heat, cold, pressure and radiant heat still need their suit modules. The tooltip of every piece says '
         'whether it is sealed.']),
 }
 GATES = {f'equipment_{fam}': [f'starhaven:{fam}_{FAMILIES[fam][2][0]}'] for fam in FAMILIES}

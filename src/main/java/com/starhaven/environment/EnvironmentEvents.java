@@ -5,8 +5,6 @@ import com.starhaven.guide.Hints;
 import com.starhaven.habitat.HabitatManager;
 import com.starhaven.habitat.HabitatModule;
 import com.starhaven.registry.ModSounds;
-import com.starhaven.survival.Breathing;
-import com.starhaven.survival.Suits;
 import com.starhaven.world.Planets;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -43,12 +41,11 @@ import java.util.Set;
  * Stage 7H — environmental events (§72): a small set of dangers that come with a clear warning well before they hit and
  * that preparation answers, never chores. They happen only in a world where someone is (time stands still for them
  * otherwise), are decided on the server, and can be switched off with the game rule
- * {@code starhavenEnvironmentalEvents} (which also stops new Mars dust storms and the Jovian radiation storms).
+ * {@code starhavenEnvironmentalEvents} (which also stops new Mars dust storms).
  * <ul>
  *   <li><b>Solar flare</b> (the inner system's airless worlds and orbits): a {@value #FLARE_WARNING_S} s warning, then
- *       {@value #FLARE_ACTIVE_S} s of hard radiation. Outdoors it builds a radiation dose fast (Radiation Shielding cuts
- *       it by four); inside a habitat it builds slowly, and not at all in a habitat with Radiation Lining, under three
- *       blocks of roof, or aboard a craft. Solar panels trip off while it lasts: batteries are the backup power.</li>
+ *       {@value #FLARE_ACTIVE_S} s in which solar panels trip off: batteries are the backup power. Since radiation was
+ *       removed (DECISIONS 113) a flare no longer harms anyone; it is a power event only.</li>
  *   <li><b>Meteor shower</b> (airless worlds and orbits): a {@value #METEOR_WARNING_S} s warning, then
  *       {@value #METEOR_ACTIVE_S} s of small impacts near anyone standing under the open sky. An impact hurts what
  *       stands next to it and may leave a few iron fragments; it never breaks a block, so bases are never damaged.
@@ -119,7 +116,7 @@ public final class EnvironmentEvents {
             .register((handler, sender, server) -> arrived(handler.getPlayer()));
     }
 
-    /** Whether environmental events (and new dust/radiation storms) are on for this server. */
+    /** Whether environmental events (and new Mars dust storms) are on for this server. */
     public static boolean enabled(ServerLevel level) {
         return RULE == null || level.getServer().getGameRules().getBoolean(RULE);
     }
@@ -167,10 +164,7 @@ public final class EnvironmentEvents {
             }
             return;
         }
-        if (state.phase == Phase.ACTIVE) {
-            if (state.kind == Kind.METEOR_SHOWER) meteors(level, state);
-            if (state.kind == Kind.SOLAR_FLARE && state.left % 15 == 0) flareReminder(level);
-        }
+        if (state.phase == Phase.ACTIVE && state.kind == Kind.METEOR_SHOWER) meteors(level, state);
         if (state.left % 5 == 0) sync(level, state);
     }
 
@@ -257,29 +251,6 @@ public final class EnvironmentEvents {
         return flareActive(level) ? 0 : 1;
     }
 
-    /** How a player is sheltered from a flare: 0 none, 1 partly (a habitat without lining), 2 fully. */
-    public static int flareShelter(ServerPlayer player, Breathing.Air air) {
-        if (air == Breathing.Air.VESSEL || air == Breathing.Air.COCKPIT || air == Breathing.Air.VEHICLE || air == Breathing.Air.SHELTER) return 2;
-        if (roofed(player.serverLevel(), BlockPos.containing(player.getEyePosition()), 3)) return 2;
-        if (air == Breathing.Air.HABITAT) {
-            HabitatManager habitats = HabitatManager.get(player.serverLevel());
-            HabitatModule m = habitats.interiorAt(BlockPos.containing(player.getEyePosition()));
-            if (m != null && HabitatManager.allHave(habitats.habitat(m), HabitatModule.Plating.RADIATION)) return 2;
-            return 1;
-        }
-        return 0;
-    }
-
-    /** Radiation dose a flare adds this second (called once a second from the survival tick). */
-    public static int flareDose(ServerPlayer player, Breathing.Air air) {
-        if (player.isCreative() || player.isSpectator() || !flareActive(player.serverLevel())) return 0;
-        return switch (flareShelter(player, air)) {
-            case 2 -> 0;
-            case 1 -> 1;
-            default -> Suits.has(player, Suits.RADIATION_SHIELDING) ? 1 : 4;
-        };
-    }
-
     /** At least {@code layers} solid blocks somewhere above (within 24 blocks): shielded construction. */
     public static boolean roofed(ServerLevel level, BlockPos head, int layers) {
         int solid = 0;
@@ -290,15 +261,6 @@ public final class EnvironmentEvents {
             if (level.getBlockState(p).isCollisionShapeFullBlock(level, p)) solid++;
         }
         return solid >= layers;
-    }
-
-    private static void flareReminder(ServerLevel level) {
-        for (ServerPlayer p : level.players()) {
-            Breathing.Air air = Breathing.air(p);
-            if (flareShelter(p, air) == 0 && !p.isCreative()) {
-                p.displayClientMessage(Component.translatable("message.starhaven.event.solar_flare.exposed").withStyle(ChatFormatting.GOLD), true);
-            }
-        }
     }
 
     // ------------------------------------------------------------------ meteors

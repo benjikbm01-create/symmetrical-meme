@@ -18,7 +18,8 @@ public final class Suits {
     /** Stage 4: ceramic pressure plates — Venus' pressure and acid, the deep ocean of Europa. */
     public static final String PRESSURE_LAYER = "suit_pressure_layer";
     public static final String THERMAL_LINING = "suit_thermal_lining";
-    public static final String RADIATION_SHIELDING = "suit_radiation_shielding";
+    /** Retired with radiation (DECISIONS 111): never installed again; one found in a suit is refunded (RadiationRetired). */
+    public static final String RETIRED_RADIATION_SHIELDING = "suit_radiation_shielding";
     public static final String MANEUVERING_UNIT = "suit_maneuvering_unit";
     public static final String HELMET_LAMP = "suit_helmet_lamp";
     /** At most this many modules fit in one suit. */
@@ -46,6 +47,7 @@ public final class Suits {
     /** Installs a module into the worn chestplate. Returns the translation key of the outcome. */
     public static String install(Player player, String module) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (module.equals(RETIRED_RADIATION_SHIELDING)) return "message.starhaven.module_retired";
         if (!isSuitPiece(chest, EquipmentSlot.CHEST)) return "message.starhaven.module_need_suit";
         List<String> list = modules(chest);
         if (list.contains(module)) return "message.starhaven.module_already";

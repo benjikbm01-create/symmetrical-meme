@@ -11,8 +11,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The telescope: from orbit, with nothing overhead, it studies the planet below. Earth orbit reveals how Earth's
- * magnetic field shields it (unlocking radiation shielding); lunar orbit maps the surface and pinpoints the nearest
+ * The telescope: from orbit, with nothing overhead, it studies the planet below. Earth orbit records how Earth's
+ * magnetic field shelters it (knowledge only since radiation was removed; it used to unlock the retired Radiation
+ * Shielding module); lunar orbit maps the surface and pinpoints the nearest
  * abandoned site you have not visited, as coordinates in the PDA.
  */
 public final class Observatory {

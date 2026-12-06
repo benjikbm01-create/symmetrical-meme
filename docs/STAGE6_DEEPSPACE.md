@@ -10,7 +10,7 @@ one black hole, four distinct anomalies.
 
 ## The places ✅
 Each is an **orbit place** appended to `Planets.ALL` (`deepspace.DeepSpacePlaces`): zero gravity (EVA), vacuum,
-open-space radiation, the suit tether, a valid observatory site; an Odyssey parks there, a shuttle founds an outpost
+the suit tether, a valid observatory site; an Odyssey parks there, a shuttle founds an outpost
 station with a Station Kit (as in any orbit). It is **listed only once discovered** (navigation, the Odyssey's bridge, the
 galaxy map's place lists, the PDA) — see Discovery.
 
@@ -68,7 +68,7 @@ Canisters for the collector).
 | hazard | block | acts within | warning first | effect | way out |
 |---|---|---|---|---|---|
 | hull breach | `hull_breach` | 6 blocks | vapour streams toward it, a hiss every 2 s, action bar from 10 blocks, hint | dragged toward the tear (0.012–0.042 b/t); within 1.5 blocks 1 damage / 2 s | sneak (hold the rails); a Structural Panel seals it for good (→ hull; advancement `deep_space_patch`) |
-| radiation leak | `leaking_reactor_core` | 7 blocks | green motes, a hum, action bar from 11 blocks, hint | dose +4/s (+1 with Radiation Shielding) on top of open space's | leave; the dose fades; the core cannot be removed |
+| ~~radiation leak~~ (removed, DECISIONS 114) | `leaking_reactor_core` ("Cracked Reactor Core") | — | a faint glow and hum | nothing: harmless decoration since radiation was removed | — |
 | power arcs | `arc_conduit` | 2.5 blocks | every 100 ticks: 30 ticks of sparks, crackle, glow (light 12), action bar from 6 blocks | 3 damage, slowness, knock-back | keep away; a pickaxe takes it apart between arcs (drops 1–3 salvaged components) |
 Every hazard spares creative/spectator players and acts only while its chunk is loaded (block entity `deep_space_emitter`).
 
@@ -112,7 +112,7 @@ surveys call `DeepSpaceContent.surveyed` from `DeepSpaceObservatory.teach` (adva
 | research | sample | unlocks (Fabricator) |
 |---|---|---|
 | `research_derelict_salvage` | Flight Recorder | `energy_cell_salvage`, `upgrade_fuel_pod_salvage`, `station_kit_salvage`; the station survey |
-| `research_station_archives` | Station Archive | `nebula_gas_collector`, `horizon_array`, `suit_radiation_shielding_archive`; the ark and nebula surveys |
+| `research_station_archives` | Station Archive | `nebula_gas_collector`, `horizon_array` (`suit_radiation_shielding_archive` until radiation was removed); the ark and nebula surveys |
 | `research_ark_genetics` | Ark Seed Core | `hydroponic_tray_ark`, `space_ration_ark` |
 | `research_nebular_chemistry` | 4 Nebular Gas | `energy_cell_nebular` |
 | `research_singularity_physics` (needs Nebular Chemistry) | Singularity Dataset | `upgrade_interstellar_drive_singularity`, `upgrade_ion_drive_singularity` |
@@ -128,7 +128,7 @@ cores; they belong to their sites): `ship_log`, `tidal_buoy`, `hull_breach`, `le
 `flight_recorder`, `station_archive`, `ark_seed_core`, `nebular_gas`, `singularity_dataset`. Block entities:
 `deep_space_emitter`, `nebula_gas_collector`, `horizon_array`. Menus: `nebula_gas_collector`, `horizon_array`. Feature
 `deep_space_site`. Dimensions/types/biomes: the five place ids. Creative tab `starhaven:deep_space`. Hints:
-`deep_space_survey`, `arrive_<place>` ×5, `ship_log`, `hull_breach`, `radiation_leak`, `power_arcs`, `anomaly`,
+`deep_space_survey`, `arrive_<place>` ×5, `ship_log`, `hull_breach`, `power_arcs` (`radiation_leak` removed), `anomaly`,
 `tidal_zone`. Advancements (branch under `saturn`): `deep_space`, `deep_space_derelict`, `deep_space_station`,
 `deep_space_ark`, `deep_space_nebula`, `deep_space_black_hole`, `deep_space_logs`, `deep_space_patch`, `deep_space_gas`,
 `deep_space_anomalies`, `deep_space_horizon`. PDA chapters: `deep_space`, `place_derelict_field`,

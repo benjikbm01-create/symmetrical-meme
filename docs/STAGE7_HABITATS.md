@@ -41,7 +41,7 @@ Any full block also seals (stone, glass, other mods' blocks); `starhaven:airtigh
   across, 10 O₂ per block (the same as prefab modules).
 - **Closed** → a `SEALED_ROOM` habitat module with the room's exact air (`RoomShape`), saved with the habitat store.
   It is then a habitat like any other: an Oxygen Distributor on an oxygen network fills it (oxygen is only moved);
-  plating (Radiation, Pressure, Insulation) is fitted to it by using the plating on a wall; it joins prefab modules
+  plating (Pressure, Insulation; Radiation Lining is retired) is fitted to it by using the plating on a wall; it joins prefab modules
   whose open ports touch its air; people breathe inside.
 - **Open** (a gap, an open hatch, a broken wall): the room is kept but unsealed — status "not sealed", it vents like a
   breach, distributors close their valves, the chat says where the gap is, the controller's screen offers **Show
@@ -92,7 +92,7 @@ bases and stations have the advantage (§73).
 
 | event | where | warning | lasts | what it does | protection |
 |---|---|---|---|---|---|
-| Solar flare | Moon, Mercury, asteroid belt, Earth/lunar/Mars orbit, Mars | 60 s | 90 s | radiation 4/s outdoors (1/s with Radiation Shielding or in an unlined habitat); solar panels make nothing | 3 solid blocks overhead, a habitat with Radiation Lining, a vessel, vehicle or shelter |
+| Solar flare | Moon, Mercury, asteroid belt, Earth/lunar/Mars orbit, Mars | 60 s | 90 s | solar panels make nothing (it harms nobody since radiation was removed, DECISIONS 113) | batteries or a generator |
 | Meteor shower | the same without Mars (its air burns them up) | 90 s | 60 s | small strikes 2–14 blocks from anyone under the open sky, 1 in 3 seconds; 5 damage within 2.5 blocks; 30 % leave 1–3 iron nuggets | any roof |
 | Mars dust storm | Mars (Stage 3, unchanged) | its own banner | — | solar output drops, suits use more oxygen | habitat, vehicle, shelter, batteries |
 
@@ -104,9 +104,9 @@ bases and stations have the advantage (§73).
   world (`step(level, present)`); unloaded worlds have no events and nothing catches up. The first event comes after
   30–75 min of presence, the next 45–90 min after the last.
 - **Server-authoritative**, and a game rule turns them off: `/gamerule starhavenEnvironmentalEvents false` stops
-  flares, meteor showers, new Mars dust storms and new Jovian radiation storms (a running event finishes).
+  flares, meteor showers and new Mars dust storms (a running event finishes).
 - The room screen's **Protection** section lists, for where it stands: the event now or how far off the next one is,
-  flare shelter (lining), meteor roof, Mars storms, crushing pressure, radiation belts, backup power (≥ 10,000 E
+  flares (solar panels trip off: keep batteries), meteor roof, Mars storms, crushing pressure, backup power (≥ 10,000 E
   stored on the grid) and the oxygen reserve (≥ half the habitat's air on the network).
 - Advancements: "Behind the Shield" (a flare), "Shooting Stars" (a meteor shower), plus "Four Walls and Air" (the
   first hand-built room sealed).

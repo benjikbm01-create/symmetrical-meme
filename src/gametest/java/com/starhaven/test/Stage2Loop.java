@@ -363,7 +363,7 @@ final class Stage2Loop {
             t.note("station '" + station.name + "' #" + station.id + " at " + station.centre + ", dock " + d1.pos + ", Skylark at " + skylark.blockPosition());
         });
 
-        t.run("spacewalk: zero gravity outside, suit thrusters, radiation", () -> {
+        t.run("spacewalk: zero gravity outside, suit thrusters (no radiation: removed)", () -> {
             t.pilot.stopRiding();
             check(Breathing.air(t.pilot) == Breathing.Air.VACUUM, "vacuum outside");
         });
@@ -371,8 +371,8 @@ final class Stage2Loop {
             && t.pilot.getAttributeValue(Attributes.GRAVITY) < 0.001, 60, () -> {
             check(t.pilot.getAbilities().getFlyingSpeed() < 0.03f, "slow EVA speed without a maneuvering unit");
         });
-        t.await("  ... radiation dose builds up on a spacewalk", () -> t.data(t.pilot).radiation() >= 2, 100, () ->
-            t.note("dose " + t.data(t.pilot).radiation()));
+        t.await("  ... 3 s of spacewalk: no radiation sickness", () -> t.waited >= 60, 100, () ->
+            check(!t.pilot.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "no radiation sickness on a spacewalk"));
 
         t.run("!station: room on the deck, airlock, solar on the deck, battery and air inside", () -> {
             ServerLevel o = orbit();
@@ -455,7 +455,7 @@ final class Stage2Loop {
             placeOn(t.pilot, ModItems.TELESCOPE, telescopePos.below(), ModBlocks.TELESCOPE);
             BlockState tel = o.getBlockState(telescopePos);
             tel.useWithoutItem(o, t.pilot, new BlockHitResult(Vec3.atCenterOf(telescopePos), Direction.UP, telescopePos, false));
-            check(Discoveries.knows(t.pilot, "observation_earth"), "Earth observed: radiation shielding unlocked");
+            check(Discoveries.knows(t.pilot, "observation_earth"), "Earth observed (knowledge; it no longer unlocks the retired Radiation Shielding)");
         });
         t.await("  ... the crystallizer grows photonic crystals (orbit only)", () ->
             ((CrystallizerBlockEntity) orbit().getBlockEntity(crystallizerPos)).getItem(1).getCount() >= 6, 1400, () -> {
@@ -696,12 +696,12 @@ final class Stage2Loop {
         t.await("  ... back at the station", () -> t.pilot.distanceToSqr(Vec3.atCenterOf(station.centre)) < 40 * 40, 80, () ->
             t.note("tethered back to " + t.pilot.blockPosition()));
 
-        t.await("radiation fades inside", () -> {
+        t.await("back inside the room", () -> {
             if (t.waited == 0) {
                 BlockPos in = ModuleLayout.toWorld(room.type, room.rotation, room.min, 4, 1, 4);
                 t.moveTo(t.pilot, orbit(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, 0);
             }
-            return t.data(t.pilot).radiation() == 0;
+            return t.waited >= 20 && Breathing.air(t.pilot) == Breathing.Air.HABITAT;
         }, 600, () -> t.loopComplete = true);
     }
 

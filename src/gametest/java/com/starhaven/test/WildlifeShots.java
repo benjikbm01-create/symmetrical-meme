@@ -421,8 +421,7 @@ public final class WildlifeShots implements ClientModInitializer {
                 for (Item i : List.of(WildItems.BUOYANT_GEL, WildItems.EMBER_GLAND, WildItems.SHIMMER_SCALE, WildItems.DELVER_CLAW, WildItems.PREDATOR_FANG)) {
                     p.getInventory().add(new ItemStack(i, 4));
                 }
-                for (var pot : List.of(WildPotions.SKYSTRIDE, WildPotions.TIDECURRENT, WildPotions.DELVING, WildPotions.QUILLGUARD,
-                    WildPotions.RADIATION_WARD, WildPotions.HUSHED)) {
+                for (var pot : WildPotions.bases()) {
                     p.getInventory().add(PotionContents.createItemStack(Items.POTION, pot));
                 }
                 p.getInventory().add(PotionContents.createItemStack(Items.SPLASH_POTION, WildPotions.SKYSTRIDE));

@@ -114,7 +114,7 @@ def wreck(orbit, accent):
 
 # id -> (world, step, biomes, 1-in-N chunks, (feature type, config), description for the docs)
 FEATURES = {
-    # ---- the Moon: lava tubes with skylight pits (shelter from radiation; ilmenite and ice in the walls) and mare outcrops
+    # ---- the Moon: lava tubes with skylight pits (sheltered caves; ilmenite and ice in the walls) and mare outcrops
     'geo_moon_lava_tube': ('moon', CAVES, ['lunar_surface'], 8, chamber(   # player feedback: titanium in caves, not on the surface
         'moon', s('lunar_basalt'), s('lunar_ice'), s('ilmenite_ore'), AIR, (6, 9), (0, 55), 2.2, 0.6, 0.035, 0.12),
         'lava tube: a long basalt tunnel, often with a skylight pit; lunar ice and ilmenite in its walls'),

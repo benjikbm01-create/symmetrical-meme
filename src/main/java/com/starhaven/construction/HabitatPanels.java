@@ -226,8 +226,8 @@ public final class HabitatPanels {
             }
         }
         if (EnvironmentEvents.flares(level)) {
-            boolean lined = !habitat.isEmpty() && HabitatManager.allHave(habitat, HabitatModule.Plating.RADIATION);
-            line(player, out, lined ? GOOD : WARN, Component.translatable(lined ? "screen.starhaven.habitat.flare_lined" : "screen.starhaven.habitat.flare_unlined"));
+            // a flare harms nobody since radiation was removed (DECISIONS 113): it only trips solar panels off
+            line(player, out, NEUTRAL, Component.translatable("screen.starhaven.habitat.flare_power"));
         }
         if (EnvironmentEvents.meteors(level)) {
             line(player, out, sealed ? GOOD : WARN, Component.translatable(sealed ? "screen.starhaven.habitat.meteor_roofed" : "screen.starhaven.habitat.meteor_open"));
@@ -238,10 +238,6 @@ public final class HabitatPanels {
         if (level.dimension().equals(Planets.VENUS_KEY) || level.dimension().equals(Planets.EUROPA_KEY)) {
             boolean plated = !habitat.isEmpty() && HabitatManager.allHave(habitat, HabitatModule.Plating.PRESSURE);
             line(player, out, plated ? GOOD : BAD, Component.translatable(plated ? "screen.starhaven.habitat.pressure_ok" : "screen.starhaven.habitat.pressure_missing"));
-        }
-        if (Planets.has(level, com.starhaven.world.Planet.Hazard.RADIATION)) {
-            boolean lined = !habitat.isEmpty() && HabitatManager.allHave(habitat, HabitatModule.Plating.RADIATION);
-            line(player, out, lined ? GOOD : BAD, Component.translatable(lined ? "screen.starhaven.habitat.belts_lined" : "screen.starhaven.habitat.belts_unlined"));
         }
         // backup power: batteries on the grid this block (or the wall behind it) is on
         PowerGrid grid = PowerGrids.of(level).gridAt(level, pos);

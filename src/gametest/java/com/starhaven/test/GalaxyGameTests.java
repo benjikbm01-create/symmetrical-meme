@@ -54,7 +54,7 @@ public final class GalaxyGameTests implements FabricGameTest {
         var list = new java.util.ArrayList<>(data.discoveries());
         list.removeIf(id -> id.startsWith("research_route_") || id.equals(InterstellarNavArray.ROUTE));
         p.setAttached(com.starhaven.registry.ModAttachments.PLAYER, new com.starhaven.survival.PlayerData(data.suitOxygen(), list,
-            data.hints(), data.welcomed(), data.radiation(), data.dataVersion()));
+            data.hints(), data.welcomed(), data.dataVersion()));
     }
 
     /** Site, sky, target, sample and power: each missing piece is named in the status, in that order. */

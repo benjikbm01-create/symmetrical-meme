@@ -58,7 +58,7 @@ LANG_KEYS = {
     'item.starhaven.cryo_fusion_pellet': 'Cryo Fusion Pellet',
     'tooltip.starhaven.cryo_fusion_pellet': 'Deuterium-rich ancient ice from Glacius\' cryo crystals: 10,000,000 E in a Fusion Reactor (2.5 standard pellets).',
     'item.starhaven.gene_therapy_kit': 'Gene-Therapy Kit',
-    'tooltip.starhaven.gene_therapy_kit': 'From the Bio-Genome Archive: heals 8 hearts, Regeneration II 20 s, Resistance 60 s, clears every harmful effect and repairs radiation damage (dose to zero).',
+    'tooltip.starhaven.gene_therapy_kit': 'From the Bio-Genome Archive: heals 8 hearts, Regeneration II 20 s, Resistance 60 s and clears every harmful effect.',
     'item.starhaven.upgrade_fuel_recycler': 'Fuel Recycler',
     'upgrade.starhaven.fuel_recycler.effect': '−15% fuel on every journey',
     # ---- Fabricator
@@ -67,7 +67,7 @@ LANG_KEYS = {
     'fabricator.starhaven.desc.cryo_fusion_pellet': "One dense pellet from Glacius' cryo crystals, held in a Superconductor coil: 10,000,000 E.",   # Stage 7G
     'fabricator.starhaven.desc.hub_console': 'Turns your orbital station into a transportation hub: Odyssey mooring, service from the station\'s tanks, facilities.',
     'fabricator.starhaven.desc.project_console': 'A long-term science project: deliveries from many worlds, a long powered run, a lasting reward.',
-    'fabricator.starhaven.desc.gene_therapy_kit': 'A medical injector from the Bio-Genome Archive\'s compounds: heals, regenerates, clears harmful effects and radiation.',
+    'fabricator.starhaven.desc.gene_therapy_kit': 'A medical injector from the Bio-Genome Archive\'s compounds: heals, regenerates and clears harmful effects.',
     'fabricator.starhaven.desc.upgrade_fuel_recycler': 'Ship upgrade from the Advanced Propulsion Lab: recovers unburnt propellant; every journey takes 15 % less fuel. Any craft.',
     # ---- research (project rewards: knowledge, shared in a crew)
     'research.starhaven.research_project_comms_array': 'Deep-Space Communication Array',
@@ -203,7 +203,7 @@ LANG_KEYS = {
     'infra.starhaven.project_running': 'The run has begun; it can no longer be abandoned.',
     'infra.starhaven.project_abandoned': 'Project abandoned; every delivered item dropped back.',
     'infra.starhaven.project_learned': '%s complete: %s.',
-    'infra.starhaven.gene_therapy_used': 'Gene therapy: healing, regeneration, radiation damage repaired.',
+    'infra.starhaven.gene_therapy_used': 'Gene therapy: healing, regeneration, harmful effects cleared.',
     # ---- the Odyssey's name
     'infra.starhaven.ship_name': 'New name for the ship',
     'infra.starhaven.rename_ship': 'Rename ship',
