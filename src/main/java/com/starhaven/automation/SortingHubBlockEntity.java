@@ -71,8 +71,17 @@ public class SortingHubBlockEntity extends AutoMachine {
     }
 
     public void setMode(Direction face, int mode) {
-        modes[face.ordinal()] = Math.floorMod(mode, 3);
+        int m = Math.floorMod(mode, 3);
+        if (modes[face.ordinal()] == m) return;
+        modes[face.ordinal()] = m;
         setChanged();
+        sync();                                   // Stage 7J: the port lamps show each face's mode
+    }
+
+    /** Stage 7J: each face's mode goes to watching clients (the port lamps), sent when a mode changes. */
+    @Override
+    protected void writeSync(CompoundTag tag) {
+        tag.putIntArray("Modes", modes);
     }
 
     /** Sets the filter of a face (test/setup helper; players use the ghost slots). */
@@ -184,6 +193,6 @@ public class SortingHubBlockEntity extends AutoMachine {
         if (tag.contains("Filters")) filters.load(tag, "Filters", registries);
         int[] m = tag.getIntArray("Modes");
         for (int i = 0; i < 6 && i < m.length; i++) modes[i] = Math.floorMod(m[i], 3);
-        sorted = tag.getLong("Sorted");
+        if (tag.contains("Sorted")) sorted = tag.getLong("Sorted");
     }
 }

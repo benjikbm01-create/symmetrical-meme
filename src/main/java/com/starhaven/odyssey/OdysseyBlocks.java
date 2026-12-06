@@ -7,6 +7,7 @@ import com.starhaven.block.PanelMachineBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -44,9 +45,26 @@ public final class OdysseyBlocks {
         }
     });
 
-    /** The reactor: burns fuel into the ship's battery (status and switch on its panel). */
+    /**
+     * The reactor: burns fuel into the ship's battery (status and switch on its panel). Stage 7J: {@code lit} says
+     * whether it is running (switched on with fuel; set once a second while anyone is aboard, see
+     * {@link Odysseys#syncReactor}), for its glow and the plasma animation; it used to glow at full light always.
+     * Old saves load with the default (off) and are corrected the first second someone is aboard.
+     */
     public static final Block REACTOR = register("odyssey_reactor", new InteractiveBlocks.UsableFacing(
-        system(MapColor.COLOR_ORANGE).lightLevel(s -> 9), Shapes.block(), (p, pos, st) -> OdysseyPanels.open(p, OdysseyPanels.REACTOR)));
+        system(MapColor.COLOR_ORANGE).lightLevel(s -> s.hasProperty(BlockStateProperties.LIT) && s.getValue(BlockStateProperties.LIT) ? 9 : 4),
+        Shapes.block(), (p, pos, st) -> OdysseyPanels.open(p, OdysseyPanels.REACTOR)) {
+        {
+            registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block,
+                net.minecraft.world.level.block.state.BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(BlockStateProperties.LIT);
+        }
+    });
     /** The life-support core: air, water, the electrolyser and how long the air lasts at the current occupancy. */
     public static final Block LIFE_SUPPORT_CORE = register("life_support_core", new InteractiveBlocks.UsableFacing(
         system(MapColor.COLOR_CYAN).lightLevel(s -> 7), Shapes.block(), (p, pos, st) -> OdysseyPanels.open(p, OdysseyPanels.LIFE)));

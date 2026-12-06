@@ -66,6 +66,21 @@ public final class ModNetwork {
         @Override public Type<JetpackBurn> type() { return TYPE; }
     }
 
+    /** Stage 7J, client → server: the jetpack started (true) or stopped (false) thrusting (the flames other players see). */
+    public record JetpackState(boolean on) implements CustomPacketPayload {
+        public static final Type<JetpackState> TYPE = new Type<>(Starhaven.id("jetpack_state"));
+        public static final StreamCodec<ByteBuf, JetpackState> CODEC = ByteBufCodecs.BOOL.map(JetpackState::new, JetpackState::on);
+        @Override public Type<JetpackState> type() { return TYPE; }
+    }
+
+    /** Stage 7J, server → the players who see {@code entity}: its jetpack's flames are on or off. */
+    public record JetpackFlames(int entity, boolean on) implements CustomPacketPayload {
+        public static final Type<JetpackFlames> TYPE = new Type<>(Starhaven.id("jetpack_flames"));
+        public static final StreamCodec<ByteBuf, JetpackFlames> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, JetpackFlames::entity, ByteBufCodecs.BOOL, JetpackFlames::on, JetpackFlames::new);
+        @Override public Type<JetpackFlames> type() { return TYPE; }
+    }
+
     /** Client → server: the exosuit pilot fires the jump jets this tick (power is drawn on the server). */
     public record VehicleBoost(int entity) implements CustomPacketPayload {
         public static final Type<VehicleBoost> TYPE = new Type<>(Starhaven.id("vehicle_boost"));
@@ -271,6 +286,10 @@ public final class ModNetwork {
         PayloadTypeRegistry.playS2C().register(OpenBeacon.TYPE, OpenBeacon.CODEC);
         PayloadTypeRegistry.playC2S().register(JetpackBurn.TYPE, JetpackBurn.CODEC);
         PayloadTypeRegistry.playC2S().register(VehicleBoost.TYPE, VehicleBoost.CODEC);
+        PayloadTypeRegistry.playC2S().register(JetpackState.TYPE, JetpackState.CODEC);
+        PayloadTypeRegistry.playS2C().register(JetpackFlames.TYPE, JetpackFlames.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(JetpackState.TYPE, (p, ctx) -> com.starhaven.explore.Jetpack.setFiring(ctx.player(), p.on()));
+        com.starhaven.explore.Jetpack.registerFlames();
         PayloadTypeRegistry.playC2S().register(BeaconEdit.TYPE, BeaconEdit.CODEC);
         PayloadTypeRegistry.playC2S().register(ServerSetting.TYPE, ServerSetting.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ServerSetting.TYPE, (p, ctx) -> com.starhaven.config.StarhavenConfig.edit(ctx.player(), p.key(), p.value()));

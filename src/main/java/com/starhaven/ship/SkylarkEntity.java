@@ -96,6 +96,8 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
     private static final EntityDataAccessor<BlockPos> ANCHOR = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.BLOCK_POS);
     /** Stage 7K: why the last maneuvering move was refused (a {@link Maneuvering.Limit} ordinal), for the HUD. */
     private static final EntityDataAccessor<Integer> LIMIT = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.INT);
+    /** Stage 7J: clamped at a station dock or an Odyssey bay (dockedAt is server data), for the docking clamps. */
+    private static final EntityDataAccessor<Boolean> DOCKED = SynchedEntityData.defineId(SkylarkEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final SimpleContainer cargo = new SimpleContainer(CARGO_SLOTS);
     private final SimpleContainer upgrades = new SimpleContainer(UPGRADE_SLOTS) {
@@ -131,6 +133,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
         builder.define(JOURNEY, "");
         builder.define(ANCHOR, BlockPos.ZERO);
         builder.define(LIMIT, 0);
+        builder.define(DOCKED, false);
     }
 
     // ------------------------------------------------------------------ accessors
@@ -272,6 +275,11 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
 
     public int dockedAt() {
         return dockedAt;
+    }
+
+    /** Clamped at a dock (on clients from the synced flag; the server keeps it in step with dockedAt every tick). */
+    public boolean docked() {
+        return level().isClientSide() ? entityData.get(DOCKED) : dockedAt >= 0;
     }
 
     public Planet planet() {
@@ -479,6 +487,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             forward = seat[1];
             side = -seat[2];   // + is starboard (the pilot's right), which is -x when facing +z
         }
+        forward -= c.drawnOffset();       // Stage 7J: the hull is drawn centred on the pad, the seats move with it
         double pitch = Math.toRadians(flightPitch(state(), stateTicks(), c.flightPitch()));
         double py = up - c.pitchPivot();
         double y = py * Math.cos(pitch) + forward * Math.sin(pitch) + c.pitchPivot();
@@ -1190,6 +1199,7 @@ public class SkylarkEntity extends Entity implements MenuProvider, CockpitVehicl
             clientEffects();
             return;
         }
+        entityData.set(DOCKED, dockedAt >= 0);              // Stage 7J: sent only when it changes
         boolean anyoneAboard = getPassengers().stream().anyMatch(e -> e instanceof Player);
         // a journey only advances while someone aboard is online (no offline travel); everything else just runs
         int t = state() == State.TRANSIT && !anyoneAboard ? stateTicks() : stateTicks() + 1;

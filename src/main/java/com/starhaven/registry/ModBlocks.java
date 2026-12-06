@@ -273,7 +273,13 @@ public final class ModBlocks {
         .sound(net.minecraft.world.level.block.SoundType.METAL).lightLevel(s -> 6)));
     /** Stage 5 capstones: the Deep-Space Relay (Saturn orbit) and the Interstellar Navigation Array (any orbit). */
     public static final Block DEEP_SPACE_RELAY = register("deep_space_relay", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
-        com.starhaven.capstone.DeepSpaceRelay::new, () -> ModBlockEntities.DEEP_SPACE_RELAY));
+        com.starhaven.capstone.DeepSpaceRelay::new, () -> ModBlockEntities.DEEP_SPACE_RELAY) {
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, net.minecraft.world.level.block.state.BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(com.starhaven.capstone.DeepSpaceRelay.MODE);   // Stage 7J: aligning sweep / locked on (default 0)
+        }
+    });
     public static final Block INTERSTELLAR_NAV_ARRAY = register("interstellar_nav_array", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 10 : 2),
         com.starhaven.capstone.InterstellarNavArray::new, () -> ModBlockEntities.INTERSTELLAR_NAV_ARRAY));
     public static final Block SURVEY_SCANNER = register("survey_scanner", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2),

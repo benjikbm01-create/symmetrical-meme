@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class OxygenRefillStationBlockEntity extends BlockEntity implements OxygenNode, MachineBlock.TickingMachine {
 
     private int lastNetwork;
+    /** Stage 7J: the refill moment, sent to watching clients as a block event (for the refill animation). */
+    private final com.starhaven.machine.BlockEventClock events = new com.starhaven.machine.BlockEventClock();
 
     public OxygenRefillStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.OXYGEN_REFILL_STATION, pos, state);
@@ -48,10 +50,20 @@ public class OxygenRefillStationBlockEntity extends BlockEntity implements Oxyge
         lastNetwork = grid.stored();
         if (moved <= 0) return Component.translatable("message.starhaven.refill_full", Oxygen.time(Oxygen.total(player))).withStyle(ChatFormatting.GREEN);
         ModSounds.play(level, worldPosition, ModSounds.OXYGEN_REFILL, 0.7f, 1f);
+        com.starhaven.machine.BlockEventClock.fire(this, com.starhaven.machine.BlockEventClock.FLASH, Math.min(255, moved / 20));
         com.starhaven.guide.Hints.show(player, "refill_station");
         com.starhaven.advancement.Milestones.award(player, "finite_oxygen");
         return Component.translatable("message.starhaven.refill_done", moved, Oxygen.time(Oxygen.total(player)), String.format("%,d", lastNetwork))
             .withStyle(ChatFormatting.GREEN);
+    }
+
+    public com.starhaven.machine.BlockEventClock events() {
+        return events;
+    }
+
+    @Override
+    public boolean triggerEvent(int id, int param) {
+        return events.trigger(level, id, param) || super.triggerEvent(id, param);
     }
 
     @Override

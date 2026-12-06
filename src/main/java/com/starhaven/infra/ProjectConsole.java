@@ -41,6 +41,13 @@ import java.util.UUID;
  */
 public class ProjectConsole extends PoweredBlockEntity {
 
+    /**
+     * Stage 7J: the project's progress in eighths (8 = complete), a block state so the console's progress segments
+     * show it to every client; set with the lit check, twice a second. Old saves load at 0 and catch up at once.
+     */
+    public static final net.minecraft.world.level.block.state.properties.IntegerProperty PROGRESS =
+        net.minecraft.world.level.block.state.properties.IntegerProperty.create("progress", 0, 8);
+
     public static final int NOTIFY_RANGE = 32, VISIT_RANGE = 12;
     public static final String[] STATUSES = {"idle", "delivering", "working", "no_power", "wrong_place", "complete"};
 
@@ -236,7 +243,17 @@ public class ProjectConsole extends PoweredBlockEntity {
                 setChanged();
             }
         }
-        if ((level.getGameTime() + pos.asLong()) % 10 == 0) setLit(status.equals("working") || status.equals("complete"));
+        if ((level.getGameTime() + pos.asLong()) % 10 == 0) {
+            setLit(status.equals("working") || status.equals("complete"));
+            setProperty(PROGRESS, progressStep(p));
+        }
+    }
+
+    /** The progress in eighths: 0 with no project, 8 once complete. */
+    int progressStep(@Nullable Projects.Project p) {
+        if (p == null) return 0;
+        if (complete) return 8;
+        return Math.max(0, Math.min(7, (int) ((long) progress * 8 / Math.max(1, p.scaledTicks()))));
     }
 
     private void finish(ServerLevel level, BlockPos pos, Projects.Project p) {

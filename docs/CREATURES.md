@@ -176,6 +176,15 @@ Spore Crawlers, 6 Parasol Gliders, 0 Glowmoths; night — 11 / 6 / 6 / 15 Glowmo
 level, none in lava), 6 Ash Delvers; every walker on its own ground; 214 checks passed; 3.2–3.8 ms per tick. Six runs
 and what each one fixed: `docs/TESTING.md`.
 
+**Stage 7J — Shardwings leaving their band.** A later full run had one Shardwing "outside its island band" (y 92). The
+check now also records every Aetheris flier at the moment it spawns (never out of band: 0 of 65, 115 and 106 in three
+runs) and every tick a flier is "lost" (no ground or overhang near it), with the goal it was running: 31 of 33 such
+episodes were **flock followers** flying to their formation slot beside a leader at an island's edge, over the void.
+`SchoolGoal` now only flies to a slot inside the band (else the mirrored slot, else close behind the leader, else it
+waits); lost flier-ticks fell from 1,293 of 161,016 (0.80 %) to 360 of 181,558 (0.20 %), episodes 33 → 16, each at
+most 70 ticks before the climb guard and the band goal bring it back (the rest: overshoot at very small islands).
+Partial runs: `./gradlew runCreatureCheck -PcreatureOnly=aetheris -PcreatureTicks=7200`.
+
 ### Halcyon GameTests ✅ (`HalcyonCreatureGameTests`, 8 tests; 82 in all)
 - `halcyonSpeciesAreRegistered` — 12 species: ids, attributes, placement by medium, category (never misc/monster),
   creature discovery under its Halcyon world, name + four PDA lines in `en_us.json`, listed in its biomes' spawners,

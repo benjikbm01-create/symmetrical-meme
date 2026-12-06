@@ -104,6 +104,12 @@ public class FlyingCreature extends WildCreature {
     }
 
     @Override
+    public boolean bandAllows(Vec3 target) {
+        BlockPos p = BlockPos.containing(target);
+        return level().isLoaded(p) && fits(p) && bandOk(probe(p), 0);
+    }
+
+    @Override
     public boolean inBand() {
         if (!withinRoam(getX(), getZ(), 4)) return false;
         return bandOk(probe(blockPosition()), 3);

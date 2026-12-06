@@ -46,9 +46,10 @@ public final class VehicleSeatGameTests implements FabricGameTest {
             {ModEntities.ROVER, VehicleSeats.ROVER_UP, VehicleSeats.ROVER_FORWARD},
             {ModEntities.EXOSUIT, VehicleSeats.EXOSUIT_UP, VehicleSeats.EXOSUIT_FORWARD},
             {ModEntities.SUBMERSIBLE, VehicleSeats.SUBMARINE_UP, VehicleSeats.SUBMARINE_FORWARD},
-            {ModEntities.SKYLARK, CockpitSeats.SKYLARK_UP, CockpitSeats.SKYLARK_FORWARD},
-            {ModEntities.KESTREL, CockpitSeats.KESTREL_UP, CockpitSeats.KESTREL_FORWARD},
-            {ModEntities.CONDOR, CockpitSeats.CONDOR_UP, CockpitSeats.CONDOR_FORWARD}};
+            // Stage 7J: spacecraft seats are model-relative; the hull is drawn centred on the pad (ShipClass.drawnOffset)
+            {ModEntities.SKYLARK, CockpitSeats.SKYLARK_UP, CockpitSeats.SKYLARK_FORWARD - com.starhaven.space.ShipClass.SKYLARK.drawnOffset()},
+            {ModEntities.KESTREL, CockpitSeats.KESTREL_UP, CockpitSeats.KESTREL_FORWARD - com.starhaven.space.ShipClass.KESTREL.drawnOffset()},
+            {ModEntities.CONDOR, CockpitSeats.CONDOR_UP, CockpitSeats.CONDOR_FORWARD - com.starhaven.space.ShipClass.CONDOR.drawnOffset()}};
         for (int x = -4; x <= 12; x++) for (int z = -4; z <= 12; z++) h.setBlock(x, 1, z, Blocks.STONE);
         for (Object[] row : rows) {
             @SuppressWarnings("unchecked") EntityType<? extends Entity> type = (EntityType<? extends Entity>) row[0];

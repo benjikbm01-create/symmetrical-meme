@@ -76,13 +76,25 @@ public class LightningHarvester extends PoweredBlockEntity {
         setChanged();
         BlockPos pos = getBlockPos();
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 24, 0.4, 0.4, 0.4, 0.2);
+        // Stage 7J: the strike flash for watching clients (one block event), and the charge bands at once
+        com.starhaven.machine.BlockEventClock.fire(this, com.starhaven.machine.BlockEventClock.FLASH, 0);
+        setProperty(com.starhaven.block.BatteryBlock.CHARGE, chargeStep(stored));
         level.playSound(null, pos, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.BLOCKS, 0.6f, 1.4f);
         ObsidianContent.awardNear(level, pos, "obsidian_lightning");
     }
 
     @Override
     protected void tick(ServerLevel level, BlockPos pos, BlockState state, PowerGrid grid) {
-        if ((level.getGameTime() + pos.asLong()) % 20 == 0) setLit(stored > 0);
+        if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
+            setLit(stored > 0);
+            setProperty(com.starhaven.block.BatteryBlock.CHARGE, chargeStep(stored));   // Stage 7J: synced charge bands
+        }
+    }
+
+    /** The store in fifths for the block state {@code charge} (0 = empty; anything stored shows at least one band). */
+    public static int chargeStep(long stored) {
+        int c = (int) Math.min(4, (stored * 4 + CAPACITY / 2) / CAPACITY);
+        return stored > 0 && c == 0 ? 1 : c;
     }
 
     /** Passes charge on into the grid's other storage while it has room (never more than the grid can take). */

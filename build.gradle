@@ -148,6 +148,9 @@ loom {
             server()
             name 'Halcyon wildlife check (fresh world in build/creaturecheck)'
             vmArg '-Dstarhaven.creaturecheck=true'
+            // Stage 7J: -PcreatureOnly=aetheris watches only those legs; -PcreatureTicks=2400 watches each that long
+            if (project.hasProperty('creatureOnly')) vmArg "-Dstarhaven.creaturecheck.only=${project.property('creatureOnly')}"
+            if (project.hasProperty('creatureTicks')) vmArg "-Dstarhaven.creaturecheck.ticks=${project.property('creatureTicks')}"
             runDir 'build/creaturecheck'
             source sourceSets.gametest
         }

@@ -1,6 +1,15 @@
 {
   "variants": {
-    "": {
+    "water=0": {
+      "model": "starhaven:block/hydroponic_tray_water_0"
+    },
+    "water=1": {
+      "model": "starhaven:block/hydroponic_tray_water_1"
+    },
+    "water=2": {
+      "model": "starhaven:block/hydroponic_tray_water_2"
+    },
+    "water=3": {
       "model": "starhaven:block/hydroponic_tray"
     }
   }

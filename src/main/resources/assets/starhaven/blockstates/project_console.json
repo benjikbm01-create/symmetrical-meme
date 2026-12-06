@@ -1,32 +1,272 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,lit=false,progress=0": {
       "model": "starhaven:block/project_console"
     },
-    "facing=east,lit=false": {
+    "facing=north,lit=false,progress=1": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=2": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=3": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=4": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=5": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=6": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=7": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=north,lit=false,progress=8": {
+      "model": "starhaven:block/project_console"
+    },
+    "facing=east,lit=false,progress=0": {
       "model": "starhaven:block/project_console",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=east,lit=false,progress=1": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=2": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=3": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=4": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=5": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=6": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=7": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=east,lit=false,progress=8": {
+      "model": "starhaven:block/project_console",
+      "y": 90
+    },
+    "facing=south,lit=false,progress=0": {
       "model": "starhaven:block/project_console",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=south,lit=false,progress=1": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=2": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=3": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=4": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=5": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=6": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=7": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=south,lit=false,progress=8": {
+      "model": "starhaven:block/project_console",
+      "y": 180
+    },
+    "facing=west,lit=false,progress=0": {
       "model": "starhaven:block/project_console",
       "y": 270
     },
-    "facing=north,lit=true": {
+    "facing=west,lit=false,progress=1": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=2": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=3": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=4": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=5": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=6": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=7": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=west,lit=false,progress=8": {
+      "model": "starhaven:block/project_console",
+      "y": 270
+    },
+    "facing=north,lit=true,progress=0": {
       "model": "starhaven:block/project_console_on"
     },
-    "facing=east,lit=true": {
+    "facing=north,lit=true,progress=1": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=2": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=3": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=4": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=5": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=6": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=7": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=north,lit=true,progress=8": {
+      "model": "starhaven:block/project_console_on"
+    },
+    "facing=east,lit=true,progress=0": {
       "model": "starhaven:block/project_console_on",
       "y": 90
     },
-    "facing=south,lit=true": {
+    "facing=east,lit=true,progress=1": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=2": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=3": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=4": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=5": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=6": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=7": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=east,lit=true,progress=8": {
+      "model": "starhaven:block/project_console_on",
+      "y": 90
+    },
+    "facing=south,lit=true,progress=0": {
       "model": "starhaven:block/project_console_on",
       "y": 180
     },
-    "facing=west,lit=true": {
+    "facing=south,lit=true,progress=1": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=2": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=3": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=4": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=5": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=6": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=7": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=south,lit=true,progress=8": {
+      "model": "starhaven:block/project_console_on",
+      "y": 180
+    },
+    "facing=west,lit=true,progress=0": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=1": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=2": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=3": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=4": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=5": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=6": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=7": {
+      "model": "starhaven:block/project_console_on",
+      "y": 270
+    },
+    "facing=west,lit=true,progress=8": {
       "model": "starhaven:block/project_console_on",
       "y": 270
     }

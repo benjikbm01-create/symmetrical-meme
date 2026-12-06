@@ -34,6 +34,15 @@ public class StorageVaultBlockEntity extends AutoMachine {
 
     private final FilterList filter = new FilterList(FILTER_SLOTS, this::setChanged);
     private int statusTicks;
+    /** Stage 7J: ticks the index panel stays lit after a sort (the sort flash; never saved). */
+    private int flashTicks;
+    /** Stage 7J: players with the vault screen open (server side), sent to watching clients for the drawers. */
+    private final java.util.Set<java.util.UUID> openers = new java.util.HashSet<>();
+    /** The count last sent to watching clients (once per tick at most: same-tick block events are de-duplicated). */
+    private int sentOpeners;
+
+    /** Ticks the index panel stays lit after a sort. */
+    public static final int FLASH_TICKS = 20;
 
     public StorageVaultBlockEntity(BlockPos pos, BlockState state) {
         super(AutomationContent.STORAGE_VAULT_BE, pos, state, SLOTS);
@@ -70,6 +79,29 @@ public class StorageVaultBlockEntity extends AutoMachine {
     protected void tick(ServerLevel level, BlockPos pos, BlockState state, PowerGrid grid) {
         record(grid);
         if (statusTicks > 0 && --statusTicks == 0) status = "ready";
+        if (flashTicks > 0 && --flashTicks == 0) setLit(false);
+        if (openers.size() != sentOpeners) {
+            sentOpeners = openers.size();
+            com.starhaven.machine.BlockEventClock.fire(this, com.starhaven.machine.BlockEventClock.OPENERS, Math.min(255, sentOpeners));
+        }
+    }
+
+    /** Stage 7J: counts the players with the screen open; the next tick tells watching clients (as a chest's lid). */
+    @Override
+    public void startOpen(Player player) {
+        super.startOpen(player);
+        if (level != null && !level.isClientSide() && !player.isSpectator()) openers.add(player.getUUID());
+    }
+
+    @Override
+    public void stopOpen(Player player) {
+        super.stopOpen(player);
+        if (level != null && !level.isClientSide()) openers.remove(player.getUUID());
+    }
+
+    /** Players with the screen open: the server's count, or on a client the last count it was sent. */
+    public int openers() {
+        return level != null && level.isClientSide() ? events().param(com.starhaven.machine.BlockEventClock.OPENERS) : openers.size();
     }
 
     /** Merges part stacks and orders everything by item id (then by name); returns false without power. */
@@ -100,6 +132,9 @@ public class StorageVaultBlockEntity extends AutoMachine {
         for (int i = 0; i < SLOTS; i++) items.set(i, i < merged.size() ? merged.get(i) : ItemStack.EMPTY);
         status = "sorted";
         statusTicks = 60;
+        flashTicks = FLASH_TICKS;                 // Stage 7J: the index panel flashes (lit) and clients get the moment
+        setLit(true);
+        com.starhaven.machine.BlockEventClock.fire(this, com.starhaven.machine.BlockEventClock.FLASH, 0);
         setChanged();
         return true;
     }

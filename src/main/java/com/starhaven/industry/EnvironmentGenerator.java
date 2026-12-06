@@ -55,6 +55,8 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
     private long surge;
     /** Stage 7, wind: rotor speed step for clients; and the multi-block bookkeeping (old single-block turbines). */
     private int spin;
+    /** Stage 7J, geyser tap: the stored surge as a gauge step 0-15 for clients (never saved: recomputed each second). */
+    private int gauge;
     private final com.starhaven.machine.FormKeeper form = new com.starhaven.machine.FormKeeper();
 
     public EnvironmentGenerator(BlockEntityType<?> type, BlockPos pos, BlockState state, Kind kind) {
@@ -119,21 +121,39 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         }
         if ((level.getGameTime() + pos.asLong()) % 20 == 0) {
             setLit(output > 0);
-            if (kind == Kind.WIND) {
-                // Stage 7: the rotor's speed follows the real output (0-15), sent to watching clients when it changes
-                int s = output <= 0 ? 0 : (int) Math.max(1, Math.min(15, Math.round(Math.sqrt(output) * 2)));
-                if (s != spin) {
-                    spin = s;
-                    level.sendBlockUpdated(pos, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
-                }
+            // Stage 7: the rotor's speed follows the real output (0-15), sent to watching clients when it changes. Stage 7J:
+            // every generator with a moving part (vent impeller, updraft fan, wave float) sends it the same way, and the
+            // geyser tap its stored surge for the gauge needle (0-15)
+            int s = output <= 0 ? 0 : (int) Math.max(1, Math.min(15, Math.round(Math.sqrt(output) * 2)));
+            int g = kind == Kind.GEYSER ? gaugeStep(surge) : 0;
+            if (s != spin || g != gauge) {
+                spin = s;
+                gauge = g;
+                if (synced()) level.sendBlockUpdated(pos, state, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
             }
         }
         if (kind == Kind.WIND) form.tick(level, pos, state, this::setChanged);
     }
 
-    /** Stage 7: the turbine rotor's target speed step 0-15 (synced to clients; 0 = still). */
+    /** Stage 7: the turbine rotor's target speed step 0-15 (synced to clients; 0 = still). Stage 7J: every kind but
+     *  geothermal and tidal (no moving part drawn) sends it: the vent impeller, updraft fan and wave float follow it. */
     public int spin() {
         return spin;
+    }
+
+    /** Stage 7J: the geyser tap's stored surge as a gauge step 0-15 (synced to clients; 0 = empty, 15 = full). */
+    public int gauge() {
+        return gauge;
+    }
+
+    /** The surge (0..40,000 E) as a gauge step 0-15. */
+    public static int gaugeStep(long surge) {
+        return (int) Math.max(0, Math.min(15, Math.round(surge * 15.0 / 40_000)));
+    }
+
+    /** Whether clients get the update tag (the kinds whose model has a moving part driven by it). */
+    private boolean synced() {
+        return kind == Kind.WIND || kind == Kind.VENT || kind == Kind.UPDRAFT || kind == Kind.WAVE || kind == Kind.GEYSER;
     }
 
     public com.starhaven.machine.FormKeeper form() {
@@ -146,16 +166,15 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
 
     @Override
     public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
-        return kind == Kind.WIND ? net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this) : null;
+        return synced() ? net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this) : null;
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
-        if (kind == Kind.WIND) {
-            tag.putInt("Spin", spin);
-            form.save(tag);
-        }
+        if (synced()) tag.putInt("Spin", spin);
+        if (kind == Kind.GEYSER) tag.putInt("Gauge", gauge);
+        if (kind == Kind.WIND) form.save(tag);
         return tag;
     }
 
@@ -447,6 +466,7 @@ public class EnvironmentGenerator extends PoweredBlockEntity {
         super.loadAdditional(tag, registries);
         surge = tag.getLong("Surge");
         spin = tag.getInt("Spin");
+        gauge = tag.getInt("Gauge");    // only ever present in a client update (not saved)
         form.load(tag);
     }
 }

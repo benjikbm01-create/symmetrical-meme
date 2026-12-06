@@ -1578,7 +1578,7 @@ The second machine workstream described this block too. Where it differs from th
 |---|---|
 | Display name / id | Storage Vault — `starhaven:storage_vault` (block) |
 | Purpose | 108 slots in one block with a searchable screen and a Sort button (200 E per sort); storing/taking never needs power; comparator output like a chest. |
-| Process | Hoppers/nodes reach it from every side (filter decides what automation may insert); `lit` exists but is **never set** (always unlit). |
+| Process | Hoppers/nodes reach it from every side (filter decides what automation may insert); `lit` is set for 20 ticks after a Sort (the sort flash, Stage 7J); open screens are sent as a block event. |
 | Current blockstate | `assets/starhaven/blockstates/storage_vault.json` (properties: facing, lit) |
 | Current models | • `assets/starhaven/models/block/machine/storage_vault/body.json`<br>• `assets/starhaven/models/block/machine/storage_vault/item.json`<br>• `assets/starhaven/models/block/machine/storage_vault/lit.json`<br>• `assets/starhaven/models/block/machine/storage_vault/unlit.json` |
 | Current textures | • `assets/starhaven/textures/block/machine/storage_vault_0.png` |
@@ -2304,7 +2304,7 @@ The second machine workstream described this block too. Where it differs from th
 | Emissive parts | screen, progress segments (see limitation) |
 | Texture / model format | 16 px per block; 64×64 texture pages (UV islands), more pages as `_1`, `_2` … Deliver as format `java_block_model`, folder `project_console/`<br>• `project_console/project_console.bbmodel`<br>• `project_console/project_console.json`<br>• `project_console/project_console_0.png`<br>• `project_console/project_console_preview.png` |
 | Rendering today | baked_json; generator `tools/art/generate_textures_stage6_infra.py`; code `com/starhaven/infra/InfraBlocks.java`, `com/starhaven/infra/ProjectConsole.java`, `com/starhaven/block/PanelMachineBlock.java` |
-| Technical limitations | Project progress is not synced to the world: segments can only be all-on (lit) or all-off unless Claude adds a 0-8 progress state |
+| Technical limitations | Project progress is synced as the block state `progress` 0–8 (Stage 7J; 8 = complete) |
 | Recommended visual direction | Console family (shared with Shipyard and Hub consoles): white desk, angled screen, graphite base, with its own top detail - a lit progress strip in amber that turns green when complete. |
 | Animation | processing, level — `working`, `progress_segments` (details: [ANIMATION_SPECIFICATIONS.md](ANIMATION_SPECIFICATIONS.md#starhaven:project_console)) |
 

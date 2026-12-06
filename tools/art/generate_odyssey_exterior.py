@@ -13,7 +13,8 @@ atlas at this size). From the box list below this script
   3. writes src/main/java/com/starhaven/client/odyssey/OdysseyGeometry.java (the faces as compact data), and
   4. renders docs/art/odyssey_exterior_preview.png (three-quarter, side, top, rear; day and night).
 
-Model space: x across (+x = port), y up from the keel, z along (-z = bow), in units of a quarter block. The renderer
+Model space: x across (+x = starboard, -x = port: OdysseyRenderer does not mirror x), y up from the keel, z along
+(-z = bow), in units of a quarter block. The renderer
 turns -z to the entity's yaw. Proportions follow the interior: a stepped bow with the bridge's forward windows, the
 observation dome amidships, the hangar opening behind it with its blue field, crew-gallery sponsons along both sides,
 the engineering section and three drive nacelles at the stern. An original design.
@@ -180,11 +181,13 @@ def design():
         box((x - 0.25, 18, -30), (x + 0.25, 25, -29.5), 'dark')
         box((x - 0.5, 25, -30.25), (x + 0.5, 25.5, -29.25), 'navlight', colour='white')
     box((-0.25, 25, 42.75), (0.25, 31, 43.25), 'dark')
-    # navigation lights: port red, starboard green (on the sponsons and radiator tips), white strobes fore and aft
-    box((36, 11.5, -22), (37, 12.5, -21), 'navlight', colour='red')
-    box((-37, 11.5, -22), (-36, 12.5, -21), 'navlight', colour='green')
-    box((52, 11.5, 23), (53, 12.5, 24), 'navlight', colour='red')
-    box((-53, 11.5, 23), (-52, 12.5, 24), 'navlight', colour='green')
+    # navigation lights: port (-x) red, starboard (+x) green (on the sponsons and radiator tips), white strobes fore and aft.
+    # Stage 7J: they were the other way round (the model was believed to have +x = port, as the Stage 2 ship models do, whose
+    # renderer mirrors x; OdysseyRenderer does not, so +x is the ship's right: SPACECRAFT_SPECIFICATIONS.md, "port -X")
+    box((36, 11.5, -22), (37, 12.5, -21), 'navlight', colour='green')
+    box((-37, 11.5, -22), (-36, 12.5, -21), 'navlight', colour='red')
+    box((52, 11.5, 23), (53, 12.5, 24), 'navlight', colour='green')
+    box((-53, 11.5, 23), (-52, 12.5, 24), 'navlight', colour='red')
     box((-0.5, 31, 42.5), (0.5, 32, 43.5), 'navlight', colour='white', strobe=True)
     box((-0.5, 21, -59.5), (0.5, 22, -58.5), 'navlight', colour='white', strobe=True)
 
@@ -499,7 +502,7 @@ def render(faces, layers, view, night=False, size=(900, 560)):
 
 def preview(faces, layers):
     views = [('three-quarter (day)', (35, 25), False), ('three-quarter (night)', (35, 25), True),
-             ('port side', (90, 0), False), ('top', (0, 89), False), ('rear (night, drives lit)', (160, 15), True),
+             ('starboard side', (90, 0), False), ('top', (0, 89), False), ('rear (night, drives lit)', (160, 15), True),
              ('bow', (-20, 12), False)]
     tiles = []
     for name, v, night in views:

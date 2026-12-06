@@ -304,6 +304,38 @@ public class ProgressionGameTests implements FabricGameTest {
             throw new GameTestAssertException("registry-ids.txt: " + e);
         }
         Starhaven.LOG.info("[gametest] registry ids: {} Starhaven ids listed", out.size());
+        // Stage 7J: which block states hide their neighbours' faces, and on which sides (canOcclude + a full face of the
+        // occlusion shape), for tools/check/check_occlusion.py: wherever the model does not close that face, the culled
+        // faces behind it show through (an x-ray hole). One line per state: "<path> <props or -> <faces>".
+        List<String> occ = new ArrayList<>();
+        for (var e : BuiltInRegistries.BLOCK.entrySet()) {
+            if (!e.getKey().location().getNamespace().equals(Starhaven.MOD_ID)) continue;
+            for (var st : e.getValue().getStateDefinition().getPossibleStates()) {
+                if (!st.canOcclude()) continue;
+                List<String> faces = new ArrayList<>();
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                    boolean full;
+                    try {
+                        full = net.minecraft.world.level.block.Block.isFaceFull(st.getFaceOcclusionShape(
+                            net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO, d), d);
+                    } catch (RuntimeException ex) {
+                        full = true;
+                    }
+                    if (full) faces.add(d.getSerializedName());
+                }
+                if (faces.isEmpty()) continue;
+                List<String> props = new ArrayList<>();
+                for (var p : st.getProperties()) props.add(p.getName() + "=" + net.minecraft.Util.getPropertyName(p, st.getValue(p)));
+                Collections.sort(props);
+                occ.add(e.getKey().location().getPath() + " " + (props.isEmpty() ? "-" : String.join(",", props)) + " " + String.join(",", faces));
+            }
+        }
+        Collections.sort(occ);
+        try {
+            Files.write(Path.of("block-occlusion.txt"), occ, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new GameTestAssertException("block-occlusion.txt: " + e);
+        }
         h.succeed();
     }
 

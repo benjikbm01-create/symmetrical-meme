@@ -1,32 +1,92 @@
 {
   "variants": {
-    "facing=north,lit=false": {
+    "facing=north,lit=false,mode=0": {
       "model": "starhaven:block/deep_space_relay"
     },
-    "facing=east,lit=false": {
+    "facing=north,lit=false,mode=1": {
+      "model": "starhaven:block/deep_space_relay"
+    },
+    "facing=north,lit=false,mode=2": {
+      "model": "starhaven:block/deep_space_relay"
+    },
+    "facing=east,lit=false,mode=0": {
       "model": "starhaven:block/deep_space_relay",
       "y": 90
     },
-    "facing=south,lit=false": {
+    "facing=east,lit=false,mode=1": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 90
+    },
+    "facing=east,lit=false,mode=2": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 90
+    },
+    "facing=south,lit=false,mode=0": {
       "model": "starhaven:block/deep_space_relay",
       "y": 180
     },
-    "facing=west,lit=false": {
+    "facing=south,lit=false,mode=1": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 180
+    },
+    "facing=south,lit=false,mode=2": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 180
+    },
+    "facing=west,lit=false,mode=0": {
       "model": "starhaven:block/deep_space_relay",
       "y": 270
     },
-    "facing=north,lit=true": {
+    "facing=west,lit=false,mode=1": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 270
+    },
+    "facing=west,lit=false,mode=2": {
+      "model": "starhaven:block/deep_space_relay",
+      "y": 270
+    },
+    "facing=north,lit=true,mode=0": {
       "model": "starhaven:block/deep_space_relay_on"
     },
-    "facing=east,lit=true": {
+    "facing=north,lit=true,mode=1": {
+      "model": "starhaven:block/deep_space_relay_on"
+    },
+    "facing=north,lit=true,mode=2": {
+      "model": "starhaven:block/deep_space_relay_on"
+    },
+    "facing=east,lit=true,mode=0": {
       "model": "starhaven:block/deep_space_relay_on",
       "y": 90
     },
-    "facing=south,lit=true": {
+    "facing=east,lit=true,mode=1": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 90
+    },
+    "facing=east,lit=true,mode=2": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 90
+    },
+    "facing=south,lit=true,mode=0": {
       "model": "starhaven:block/deep_space_relay_on",
       "y": 180
     },
-    "facing=west,lit=true": {
+    "facing=south,lit=true,mode=1": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 180
+    },
+    "facing=south,lit=true,mode=2": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 180
+    },
+    "facing=west,lit=true,mode=0": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 270
+    },
+    "facing=west,lit=true,mode=1": {
+      "model": "starhaven:block/deep_space_relay_on",
+      "y": 270
+    },
+    "facing=west,lit=true,mode=2": {
       "model": "starhaven:block/deep_space_relay_on",
       "y": 270
     }

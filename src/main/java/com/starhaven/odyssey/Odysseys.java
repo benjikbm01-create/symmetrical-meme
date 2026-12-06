@@ -28,6 +28,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -518,6 +520,7 @@ public final class Odysseys {
         }
         if (second && !crew.isEmpty()) {
             lifeSupport(v, crew.size(), crew);
+            syncReactor(server, v);
             for (ServerPlayer p : crew) ModNetwork.sendVesselStatus(p, v, data);
         }
         if (server.getTickCount() % 200 == 0) data.touch();
@@ -607,6 +610,23 @@ public final class Odysseys {
         if (air > 0 && v.oxygen == 0) for (ServerPlayer p : crew) {
             p.displayClientMessage(Component.translatable("message.starhaven.vessel_no_air").withStyle(ChatFormatting.RED), false);
             p.playNotifySound(ModSounds.OXYGEN_CRITICAL, SoundSource.PLAYERS, 1f, 1f);
+        }
+    }
+
+    /**
+     * Stage 7J: the reactor block's {@code lit} follows the vessel record (switched on with fuel left), so it glows and
+     * animates only while it runs. Only touches a loaded interior chunk and only writes when the state differs (a
+     * block update goes to clients when the reactor starts or stops, nothing otherwise).
+     */
+    public static void syncReactor(MinecraftServer server, VesselRecord v) {
+        ServerLevel interiors = server.getLevel(Planets.INTERIORS_KEY);
+        if (interiors == null || !v.interiorBuilt) return;
+        BlockPos pos = world(v, OdysseyLayout.REACTOR);
+        if (!interiors.isLoaded(pos)) return;
+        BlockState s = interiors.getBlockState(pos);
+        boolean running = v.reactorOn && v.fuel > 0;
+        if (s.is(OdysseyBlocks.REACTOR) && s.hasProperty(BlockStateProperties.LIT) && s.getValue(BlockStateProperties.LIT) != running) {
+            interiors.setBlock(pos, s.setValue(BlockStateProperties.LIT, running), Block.UPDATE_CLIENTS);
         }
     }
 

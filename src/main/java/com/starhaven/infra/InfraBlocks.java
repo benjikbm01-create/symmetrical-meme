@@ -64,6 +64,12 @@ public final class InfraBlocks {
         .lightLevel(s -> s.getValue(MachineBlock.LIT) ? 11 : 3), ProjectConsole::new, () -> InfraBlocks.PROJECT_CONSOLE_BE,
         (p, pos, st) -> InfraPanels.open(p, pos, InfraPanels.PROJECT)) {
         @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(ProjectConsole.PROGRESS);        // Stage 7J: progress segments (default 0)
+        }
+
+        @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
             if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ProjectConsole c) c.dropDeliveries();
             super.onRemove(state, level, pos, newState, moved);

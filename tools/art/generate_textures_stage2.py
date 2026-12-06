@@ -591,16 +591,23 @@ def hydroponic_tray_top():
     return c
 
 
-def hydroponic_tray_side():
-    """Tray wall: white enamel with a teal band, a narrow water-level window and graphite feet at the bottom."""
+def hydroponic_tray_side(level=3):
+    """Tray wall: white enamel with a teal band, a narrow water-level window and graphite feet at the bottom. Stage 7J:
+    the window shows the reservoir (block state ``water`` 0-3): ``level`` rows of water from the bottom, the top one
+    lit as the surface; empty rows are dark glass."""
+    win = []
+    for row in range(3):                              # top to bottom
+        filled = row >= 3 - level
+        surface = filled and row == 3 - level
+        win.append('HLL1' + ('QQ' if surface else 'qq' if filled else '00') + '2LLLLLLLLD')
     return rows16([
         'HHHHHHHHHHHHHHHL',
         'HHHHHHHHHHHHHHHL',
         'HLLLLLLLLLLLLLLD',
-        'HLLLLLLLLLLLLLLD',
         'HLL1111LLLLLLLLD',
-        'HLL1QQ2LLLLLLLLD',
-        'HLL1qq2LLLLLLLLD',
+        win[0],
+        win[1],
+        win[2],
         'HLLHHHHLLLLLLLLD',
         'HLLLLLLLLLLLLLLD',
         'tTTTTTTTTTTTTTTt',
@@ -2237,7 +2244,13 @@ def build_models():
         els.append(el(f, t, faces))
     model('hydroponic_tray', {'particle': tex('hydroponic_tray_side'), 'top': tex('hydroponic_tray_top'),
                               'side': tex('hydroponic_tray_side'), 'rim': tex('hydroponic_tray_rim')}, els)
-    STATES['hydroponic_tray'] = simple_state('hydroponic_tray')
+    # Stage 7J: the reservoir window shows the block state ``water`` (0 empty .. 3 full; the base model is full)
+    for lv in range(3):
+        model(f'hydroponic_tray_water_{lv}', {'particle': tex(f'hydroponic_tray_side_water_{lv}'),
+                                              'side': tex(f'hydroponic_tray_side_water_{lv}')},
+              parent='starhaven:block/hydroponic_tray')
+    STATES['hydroponic_tray'] = {'variants': {f'water={lv}': {'model': 'starhaven:block/' + (
+        'hydroponic_tray' if lv == 3 else f'hydroponic_tray_water_{lv}')} for lv in range(4)}}
     BLOCK_ITEMS['hydroponic_tray'] = 'hydroponic_tray'
 
     # ---- bunk (pillow at the south end)
@@ -2575,6 +2588,9 @@ BLOCK_TEX = [
     ('advanced_solar_panel_top', advanced_solar_panel_top), ('advanced_solar_panel_side', advanced_solar_panel_side),
     ('hydroponic_tray_top', hydroponic_tray_top), ('hydroponic_tray_side', hydroponic_tray_side),
     ('hydroponic_tray_rim', hydroponic_tray_rim),
+    ('hydroponic_tray_side_water_0', lambda: hydroponic_tray_side(0)),
+    ('hydroponic_tray_side_water_1', lambda: hydroponic_tray_side(1)),
+    ('hydroponic_tray_side_water_2', lambda: hydroponic_tray_side(2)),
     ('bunk_mattress', bunk_mattress), ('bunk_frame', bunk_frame),
     ('locker_front', locker_front), ('locker_side', locker_side), ('locker_top', locker_top),
     ('chair', chair_sheet), ('table_top', table_top), ('table', table_sheet),

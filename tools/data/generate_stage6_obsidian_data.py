@@ -8,6 +8,7 @@ Run after generate_stage6_obsidian_worlds.py:  python3 tools/data/generate_stage
 import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
 import json
 import os
+import extra_states  # noqa: E402  (Stage 7J: block-state properties added later, e.g. the harvester's charge)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 RES = os.path.join(ROOT, 'src/main/resources')
@@ -77,7 +78,7 @@ def models():
                 if y:
                     v['y'] = y
                 variants[f'facing={facing},lit={str(lit).lower()}'] = v
-        state(m, variants)
+        state(m, extra_states.expand(m, variants))
         for suffix, front in (('', f'{m}_front'), ('_on', f'{m}_front_on')):
             model(m + suffix, {'parent': 'minecraft:block/orientable', 'textures': {
                 'front': R + 'block/' + front, 'side': R + f'block/{m}_side', 'top': R + f'block/{m}_top'}})

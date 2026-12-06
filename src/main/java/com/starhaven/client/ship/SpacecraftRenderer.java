@@ -120,6 +120,10 @@ public class SpacecraftRenderer<T extends net.minecraft.world.entity.Entity> ext
             poseStack.mulPose(Axis.XP.rotationDegrees(-pitch)); // nose (-z) up
             poseStack.translate(0, style.pitchPivot(), 0);
         }
+        // Stage 7J: draw the hull centred on its footprint (the Skylark's and Condor's models sit nose-ward of the origin)
+        if (entity instanceof SkylarkEntity ship && ship.shipClass().drawnOffset() != 0) {
+            poseStack.translate(0, 0, ship.shipClass().drawnOffset());
+        }
 
         int overlay = OverlayTexture.NO_OVERLAY;
         // the transit lane is unlit empty space: light the hull by the stars rather than leaving it black

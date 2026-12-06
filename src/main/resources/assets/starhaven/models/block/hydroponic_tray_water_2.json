@@ -1,0 +1,7 @@
+{
+  "parent": "starhaven:block/hydroponic_tray",
+  "textures": {
+    "particle": "starhaven:block/hydroponic_tray_side_water_2",
+    "side": "starhaven:block/hydroponic_tray_side_water_2"
+  }
+}

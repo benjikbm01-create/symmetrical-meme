@@ -429,11 +429,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -1015,11 +1014,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -1553,11 +1551,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -3245,11 +3242,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -4869,11 +4865,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -5117,11 +5112,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -5840,11 +5834,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -6706,11 +6699,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -7628,11 +7620,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -7861,11 +7852,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -8315,11 +8305,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -8565,11 +8554,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -9016,11 +9004,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -9715,11 +9702,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",
@@ -9983,11 +9969,10 @@
       "duration_ticks": 8,
       "speed": null,
       "loop": false,
-      "on": "NEW (not synced today): one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
+      "on": "one bite/rake per hit; the server strikes every 25 ticks in a fight (and once after the 70-tick warning for territorial animals). Needs a new entity event to trigger.",
       "off": "when the input falls back / the clip ends",
-      "source": "new integration needed",
-      "synced": "no",
-      "sync_gap": "the strike moment is server-side only: send an entity event when the creature bites/rakes"
+      "source": "entity event 4 (`CreatureAnim.STRIKE_EVENT`) sent when a bite/rake lands (`doHurtTarget`); client: `anim().strike(partial)` 0..1 over 8 ticks, `anim().striking()` (Stage 7J)",
+      "synced": "yes"
      },
      {
       "name": "hurt",

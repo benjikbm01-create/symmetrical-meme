@@ -31,6 +31,14 @@ public interface Wildlife {
     /** Whether a point suits the species and is reachable in a straight line. */
     boolean canGo(Vec3 target);
 
+    /**
+     * Stage 7J: whether a point it is told to hold (a formation slot) lies in its habitat band, so following never
+     * takes it out of the band (fliers: ground or an overhang near; everyone else: always).
+     */
+    default boolean bandAllows(Vec3 target) {
+        return true;
+    }
+
     /** Whether it is inside its habitat band right now; if not, {@link #bandFix()} says where to go. */
     boolean inBand();
 

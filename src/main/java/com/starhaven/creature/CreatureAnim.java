@@ -13,6 +13,27 @@ public final class CreatureAnim {
 
     public float swimPhase, swimPhaseO, swimAmount, swimAmountO, bend, bendO, pitch, pitchO, glow, glowO, rest, restO;
 
+    /** Stage 7J: entity event sent to watching clients when the animal bites or rakes (byte 4, unused by vanilla's base classes). */
+    public static final byte STRIKE_EVENT = 4;
+    /** Length of the strike clip in ticks. */
+    public static final int STRIKE_TICKS = 8;
+    /** Ticks since the last strike began, or -1 when none is playing. */
+    private int strikeAge = -1;
+
+    /** A strike just landed (the entity event arrived): the clip starts over. */
+    public void strike() {
+        strikeAge = 0;
+    }
+
+    /** Progress through the strike clip, 0..1 (0 when no strike is playing). */
+    public float strike(float partial) {
+        return strikeAge < 0 ? 0 : Mth.clamp((strikeAge + partial) / STRIKE_TICKS, 0, 1);
+    }
+
+    public boolean striking() {
+        return strikeAge >= 0;
+    }
+
     /**
      * @param refSpeed blocks per tick that count as "full speed" for this animal
      * @param display  the synced display value (0..100)
@@ -37,5 +58,6 @@ public final class CreatureAnim {
         pitch += (Mth.clamp(e.getXRot(), -species.maxPitch(), species.maxPitch()) - pitch) * 0.25f;
         glow += (display / 100f - glow) * 0.3f;
         rest += ((resting ? 1 : 0) - rest) * 0.12f;
+        if (strikeAge >= 0 && ++strikeAge > STRIKE_TICKS) strikeAge = -1;
     }
 }

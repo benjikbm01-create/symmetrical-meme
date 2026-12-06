@@ -76,8 +76,8 @@ public final class ObsidianBlocks {
     /** Deep Drill: on Ferrus, over a lode, power in → raw metal out (pauses when unloaded). */
     public static final Block DEEP_DRILL = register("deep_drill", new MachineBlock(machine(), DeepDrill::new, () -> ObsidianContent.DEEP_DRILL_BE));
     /** Lightning Harvester: stores the energy of strikes that hit the rod or spire above it. */
-    public static final Block LIGHTNING_HARVESTER = register("lightning_harvester", new MachineBlock(machine(), LightningHarvester::new,
-        () -> ObsidianContent.LIGHTNING_HARVESTER_BE));
+    public static final Block LIGHTNING_HARVESTER = register("lightning_harvester", new BatteryBlock(machine(), LightningHarvester::new,
+        () -> ObsidianContent.LIGHTNING_HARVESTER_BE));   // Stage 7J: a battery-style block, its `charge` 0-4 shows the store
     /** Storm Capacitor: a high-capacity bank of storm cells (400,000 E). */
     public static final Block STORM_CAPACITOR = register("storm_capacitor", new BatteryBlock(machine(), StormCapacitor::new,
         () -> ObsidianContent.STORM_CAPACITOR_BE));

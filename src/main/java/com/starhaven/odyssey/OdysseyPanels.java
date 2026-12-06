@@ -600,6 +600,7 @@ public final class OdysseyPanels {
                 if (!role.canModify()) return Component.translatable("odyssey.starhaven.crew_only").withStyle(ChatFormatting.GOLD);
                 v.reactorOn = !v.reactorOn;
                 SpaceData.get(server).touch();
+                Odysseys.syncReactor(server, v);     // Stage 7J: the reactor's glow follows the switch at once
                 return Component.translatable(v.reactorOn ? "odyssey.starhaven.reactor_started" : "odyssey.starhaven.reactor_stopped").withStyle(ChatFormatting.AQUA);
             }
             case "fuel" -> {

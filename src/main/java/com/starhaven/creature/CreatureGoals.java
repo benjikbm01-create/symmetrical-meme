@@ -1005,6 +1005,17 @@ public final class CreatureGoals {
             Vec3 right = new Vec3(-fwd.z, 0, fwd.x);
             Vec3 t = leader.position().add(fwd.scale(-back * spread)).add(right.scale(side * spread))
                 .add(0, sp.medium() == Species.Medium.LAND ? 0 : up, 0);
+            if (!w.bandAllows(t)) {
+                // Stage 7J: a slot outside the band (a flock leader at an island's edge puts the slots beside it over
+                // the void) is never flown to: the other side, else close behind the leader, else wait where it is
+                Vec3 mirror = leader.position().add(fwd.scale(-back * spread)).add(right.scale(-side * spread)).add(0, up, 0);
+                Vec3 behind = leader.position().add(fwd.scale(-1.2 * spread));
+                t = w.bandAllows(mirror) ? mirror : w.bandAllows(behind) ? behind : null;
+                if (t == null) {
+                    w.stopSteering();
+                    return;
+                }
+            }
             double d = mob.position().distanceTo(t);
             if (sp.medium() != Species.Medium.LAND || d > 1.0) w.steer(t, d > 3 ? 1.6 : 1.0);
             // a herd grazes together: followers in their place drop their heads when the leader does
