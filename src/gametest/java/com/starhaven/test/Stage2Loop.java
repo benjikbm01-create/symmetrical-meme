@@ -340,8 +340,13 @@ final class Stage2Loop {
             ref.putInt("ship", skylark.getId());
             Panels.act(t.pilot, Panels.NAV, ref, "launch", Destination.station(Planets.EARTH_ORBIT).encode());
             check(skylark.departing(), "launching: " + skylark.state() + " fuel " + skylark.fuel());
-            check(skylark.fuel() == 200 && skylark.cargo().countItem(ModItems.STATION_KIT) == 0, "400 fuel burned, kit taken: " + skylark.fuel());
+            // Stage 7K: the fuel is reserved when the countdown starts; the kit stays in the hold until lift-off (an
+            // aborted countdown keeps it)
+            check(skylark.fuel() == 200, "400 fuel burned: " + skylark.fuel());
         });
+        t.await("  ... lift-off: the kit leaves the hold", () -> skylark.state() == SkylarkEntity.State.LAUNCHING
+            || t.pilot.level().dimension() == Planets.EARTH_ORBIT_KEY, 400, () ->
+            check(!(t.pilot.getVehicle() instanceof SkylarkEntity s) || s.cargo().countItem(ModItems.STATION_KIT) == 0, "kit taken at lift-off"));
 
         t.await("flight to Earth orbit: the kit unfolds, the Skylark docks", () -> t.pilot.level().dimension() == Planets.EARTH_ORBIT_KEY
             && t.pilot.getVehicle() instanceof SkylarkEntity s && s.state() == SkylarkEntity.State.LANDED, 900, () -> {
