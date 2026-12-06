@@ -1,5 +1,39 @@
 # Testing
 
+## Merged Stage 7 tree (7I + 7J bug list + radiation removed) — 2026-12-06, this sandbox (4 cores, no GPU)
+All on the merged tree `claude/bold-maxwell-qebtye` (JAR `release/starhaven-0.7.0-stage7.jar`, rebuilt after each merge).
+
+- **GameTests** (`./gradlew build runGametest --max-workers=3`): **303/303 passed** (287 + 5 bug list + 7 from 7I + 4 from
+  radiation removal). `check_lang.py` 0 missing; `tools/assets/test_assets.py` OK; `check_ids.py` OK against the 0.5.1,
+  0.6.0 and 0.7.0 JARs (no id removed).
+- **Self-test chain on fresh worlds** (dev dedicated servers; `build/selftest`, `build/selftest7`, `build/selftest8`
+  deleted first; test config: travel 20 %, Odyssey build 30 s): every phase **0 FAIL** —
+
+  | Phase | PASS lines | Time |
+  |---|---|---|
+  | `runSelftest1` | 41 | 295 s |
+  | `runSelftest2` | 8 | 21 s |
+  | `runSelftest3` | 44 | 403 s |
+  | `runSelftest4` | 8 | 22 s |
+  | `runSelftest5` | 44 | 380 s |
+  | `runSelftest6` | 5 | 22 s |
+  | `runSelftest7` (grand tour) | 105 | 1165 s |
+  | `runSelftest8` (Odyssey, two players) | 40 | 253 s |
+  | `runSelftest8b` (after restart) | 4 | 37 s |
+
+- **Bugs the chain found and fixed on the way** (earlier runs today):
+  - **Shuttle re-seat after landing (real gameplay bug).** An arriving or repositioned shuttle is a copy made through its
+    save data, and loading save data armed the 30 s "seat the crew again after a restart" timer. So anyone who stepped
+    out within 30 s of a landing was pulled back into the seat once, from up to 128 blocks away. It made phase 7's
+    Mercury, Venus, Jupiter and Enceladus checks fail (the pilot was back in the cabin). Fixed: `SkylarkEntity.notReloaded()`
+    after `restoreFrom`.
+  - **Scanner:** scanning a landform's rock now also records the mineral (phase 1 "ilmenite + ice discovered").
+  - **Phase 3 check out of date:** since the 7K countdown the station kit leaves the hold at lift-off, not when launch is
+    pressed; the check now waits for lift-off. (Phases 4–6 had failed only in cascade.)
+  - **Harness setup mistake (not a game fault):** a fresh `build/selftest8` without `odyssey.build_seconds=30` waited the
+    real 20-minute build and its players ran out of air.
+- **Not run here:** migration on world copies, production dedicated server, real client, `prodClientCompat`.
+
 ## Stage 7J bug list (workstream checkpoint, not a release) — 2026-12-06, this sandbox (4 cores, shared with other workstreams' builds; no GPU)
 Eight reported bugs. Decisions: `DECISIONS.md` 100–102. No release JAR built here (the lead rebuilds it).
 
