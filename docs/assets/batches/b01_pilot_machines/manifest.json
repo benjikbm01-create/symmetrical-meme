@@ -1,0 +1,1050 @@
+{
+ "batch": "b01_pilot_machines",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:battery_bank",
+   "name": "Battery Bank",
+   "kind": "block",
+   "category": "energy_storage",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Stores 120,000 E (three Batteries) in one block.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/battery_bank/body.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_0.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_1.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_2.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_3.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_4.json",
+     "assets/starhaven/models/block/machine/battery_bank/item.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/battery_bank_0.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/battery_bank.json",
+    "renderer": "baked_json",
+    "renderer_note": "Stage 7B pilot: generated shaped multipart `body` + `charge_0..4` (machinekit, tint-index render hints), cutout layer. Pilot v2 (branch c9cd1e5, available after integration): new model + `BatteryBankRenderer` (charge pulses on the copper straps) + `flow` sync.",
+    "generator": "tools/art/generate_machine_models.py, tools/art/generate_odyssey.py, tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4.py, tools/art/shaped_machines.py",
+    "java": [
+     "com/starhaven/block/BatteryBlock.java",
+     "com/starhaven/machine/BatteryBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "battery_bank/battery_bank.bbmodel",
+     "battery_bank/battery_bank_0.png",
+     "battery_bank/battery_bank_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/battery_bank/body.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_0.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_1.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_2.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_3.json",
+     "assets/starhaven/models/block/machine/battery_bank/charge_4.json",
+     "assets/starhaven/models/block/machine/battery_bank/ber_pulse.json",
+     "assets/starhaven/textures/block/machine/battery_bank_<n>.png — texture refs starhaven:block/machine/battery_bank_<n>"
+    ],
+    "folder": "battery_bank/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block (a full rack; meant to be lined up)."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Main: one full box (listed below). v2 branch: 7 boxes following the rack. Deliver new boxes. Current boxes: battery_bank: {0, 0, 0, 16, 16, 16}",
+   "selection": "same boxes as collision",
+   "components": [
+    "four cells with gauges (hero)",
+    "bus bar + cable loom",
+    "frame",
+    "status lamp",
+    "copper straps (v2 pulse path)"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)"
+   ],
+   "transparent": [
+    "none"
+   ],
+   "emissive": [
+    "gauge segments per charge level",
+    "status lamp",
+    "pulse quads (v2 BER, full-bright)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "level"
+    ],
+    "states": [
+     {
+      "name": "charge_gauges",
+      "groups": [
+       "charge_0",
+       "charge_1",
+       "charge_2",
+       "charge_3",
+       "charge_4"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "`charge`",
+      "off": "—",
+      "source": "block state `charge` 0–4 (synced)",
+      "implementation": "exists in the game",
+      "synced": "yes"
+     },
+     {
+      "name": "charge_pulses",
+      "groups": [
+       "pulse_1",
+       "pulse_2",
+       "pulse_3",
+       "pulse_4"
+      ],
+      "pivot": null,
+      "axis": "z",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "each pulse runs bus z 9.75 → cell z 7 (charging) or back (discharging) at y 13.75, x = 3.25/6.5/9.75/13; 0.9 cycles/s, phase offset 0.27 per cell",
+      "loop": true,
+      "on": "flow ≠ 0",
+      "off": "flow = 0 (nothing drawn)",
+      "source": "BE `flow` +1/−1/0 (synced on change) — branch c9cd1e5 only",
+      "implementation": "available after integration (pilot v2, not in the game yet)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Path coordinates of the v2 pulse follow the v2 straps; a new model must tell us its strap path (start/end px)."
+   ],
+   "direction": "Data-centre-clean energy rack: white cells, graphite frame, copper, green gauges. Less cube, more rack.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:battery_bank",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:battery_bank"
+  },
+  {
+   "id": "starhaven:oxygen_generator",
+   "name": "Oxygen Generator",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Splits water into oxygen with electricity (on Earth it compresses open air instead) into its 1,000 O₂ buffer and on over the oxygen network.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/oxygen_generator/body.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/item.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_0_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_0_unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_1_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_1_unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_2_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_2_unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_3_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_3_unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_1.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_1_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_2.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_2_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_3.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_3_lit.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/electrolysis_bubbles.png",
+     "assets/starhaven/textures/block/machine/oxygen_generator_0.png",
+     "assets/starhaven/textures/block/machine/oxygen_generator_1.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/oxygen_generator.json",
+    "renderer": "baked_json",
+    "renderer_note": "Stage 7B pilot: generated shaped multipart (`body`, `lit`/`unlit`, `water_1..3` and `water_1..3_lit` with the animated `electrolysis_bubbles` texture, `oxygen_0..3_lit/unlit` display bars), tint-index hints, cutout. Pilot v2 (branch c9cd1e5, available after integration): new model, `OxygenGeneratorRenderer` (compressor fan + gas bubbles in a sight tube).",
+    "generator": "tools/art/generate_machine_models.py, tools/art/generate_odyssey.py, tools/art/generate_textures.py, tools/art/generate_textures_stage4.py, tools/art/shaped_machines.py",
+    "java": [
+     "com/starhaven/block/OxygenGeneratorBlock.java",
+     "com/starhaven/machine/OxygenGeneratorBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "oxygen_generator/oxygen_generator.bbmodel",
+     "oxygen_generator/oxygen_generator_0.png",
+     "oxygen_generator/oxygen_generator_electrolysis_bubbles.png",
+     "oxygen_generator/oxygen_generator_electrolysis_bubbles.png.mcmeta",
+     "oxygen_generator/oxygen_generator_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/oxygen_generator/body.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_1.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_2.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_3.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/water_1..3_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/oxygen_0..3_lit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/_unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/ber_fan.json",
+     "assets/starhaven/models/block/machine/oxygen_generator/ber_gas.json",
+     "assets/starhaven/textures/block/machine/oxygen_generator_<n>.png — texture refs starhaven:block/machine/oxygen_generator_<n>"
+    ],
+    "folder": "oxygen_generator/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Main: 2 boxes (listed). v2 branch: 7 boxes. Deliver new boxes. Current boxes: oxygen_generator: {1, 0, 1, 15, 14, 15}, {9, 14, 8, 13, 16, 12}",
+   "selection": "same boxes as collision",
+   "components": [
+    "glass electrolysis cell with water level and bubbles (hero)",
+    "gas receiver + O₂ outlet valve",
+    "compressor fan (v2)",
+    "control panel: dial, switch, 3-bar O₂ display",
+    "water inlet",
+    "power gland"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "oxygen: any of the 6 faces (id is in `starhaven:oxygen_conductors`; networks flood-fill through touching oxygen blocks, oxygen pipes and habitat hull). An oxygen-pipe arm meets the face as a 6×6 px square at its centre (5..11 × 5..11): keep a blue-banded O₂ port/flange there on back, sides, top and bottom",
+    "items: slot 0 water (canister, bucket, ice crystals, ice) and slot 1 portable tank — both through every face; a touching Water Extractor feeds water directly (any side)"
+   ],
+   "transparent": [
+    "electrolysis cell glass (tint 8)",
+    "water (tint 8)"
+   ],
+   "emissive": [
+    "O₂ bars + lamps (lit layers)",
+    "electrolysis bubbles are translucent, not emissive"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing",
+     "level"
+    ],
+    "states": [
+     {
+      "name": "electrolysis_bubbles",
+      "groups": [
+       "water_1_lit",
+       "water_2_lit",
+       "water_3_lit"
+      ],
+      "pivot": null,
+      "type": "uv",
+      "type_note": "uv (animated texture `electrolysis_bubbles`, 16 frames)",
+      "duration_ticks": null,
+      "speed": "bubble columns rise 1 px/frame",
+      "loop": true,
+      "on": "lit=true and water ≥ 1",
+      "off": "lit=false: still water",
+      "source": "`lit`, `water` (synced)",
+      "implementation": "exists in the game",
+      "group_note": "the animated strip goes on the water faces of the lit level parts",
+      "synced": "yes"
+     },
+     {
+      "name": "water_level",
+      "groups": [
+       "water_1",
+       "water_2",
+       "water_3",
+       "water_1_lit",
+       "water_2_lit",
+       "water_3_lit"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "`water` 0–3",
+      "off": "—",
+      "source": "block state (synced)",
+      "implementation": "exists in the game",
+      "group_note": "`water_N` while stopped, its twin `water_N_lit` (bubbling strip) while running",
+      "synced": "yes"
+     },
+     {
+      "name": "o2_buffer_bars",
+      "groups": [
+       "oxygen_0_lit",
+       "oxygen_0_unlit",
+       "oxygen_1_lit",
+       "oxygen_1_unlit",
+       "oxygen_2_lit",
+       "oxygen_2_unlit",
+       "oxygen_3_lit",
+       "oxygen_3_unlit"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "`oxygen` 0–3",
+      "off": "—",
+      "source": "block state (synced)",
+      "implementation": "exists in the game",
+      "label": "O₂ buffer bars",
+      "group_note": "one bar part per level, lit while running and unlit otherwise",
+      "synced": "yes"
+     },
+     {
+      "name": "compressor_fan",
+      "groups": [
+       "fan"
+      ],
+      "pivot": [
+       12.5,
+       5.5,
+       2.5
+      ],
+      "pivot_note": "(12.5, 5.5, 2.5)",
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "target 24 °/tick when lit; ease 0.05/tick up, 0.025/tick coast",
+      "transition": "spin-up ≈ 1 s, coast ≈ 2 s",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "`lit` (synced)",
+      "implementation": "available after integration (pilot v2, not in the game yet)",
+      "synced": "yes"
+     },
+     {
+      "name": "gas_bubbles_in_sight_tube",
+      "groups": [
+       "gas_1",
+       "gas_2",
+       "gas_3"
+      ],
+      "pivot": null,
+      "axis": "x",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "x 6 → 8.5 at y 13.75 ± 0.2 (sine), z 12.75; 1.4 cycles/s, 3 bubbles 1/3 apart",
+      "loop": true,
+      "on": "lit=true",
+      "off": "not drawn",
+      "source": "`lit`",
+      "implementation": "available after integration (pilot v2, not in the game yet)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "A new model must give us the fan pivot and the sight-tube path if they move."
+   ],
+   "direction": "Life-support apparatus you trust with your life: glass, water-blue and O₂-blue colour coding, visible bubbling.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:oxygen_generator",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:oxygen_generator"
+  },
+  {
+   "id": "starhaven:fusion_reactor",
+   "name": "Fusion Reactor",
+   "kind": "block_multiblock",
+   "category": "power_generation",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The power plant for big habitats, stations and shipyards: fuses fuel pellets, needs coolant, follows the grid's load up to 800 E/t; never explodes.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c0.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/compact_body.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/compact_lit.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/compact_unlit.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/item.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/lit_c0.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/unlit_c0.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/fusion_plasma.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_0.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_1.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_2.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_3.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_4.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fusion_reactor.json",
+    "renderer": "baked_json+BER",
+    "renderer_note": "Stage 7B pilot: generated shaped multipart, `body_c0..c7` (one per cell; c1–c7 on `fusion_reactor_part`), `lit_c0`/`unlit_c0` (plasma column vs dark electrode, owned by the controller), compact form ×0.5 for old 1-block reactors; animated textures `fusion_plasma`, `fusion_plasma_sheath`. BER `FusionCoreRenderer`: the plasma sheath `ber_core` drawn additive (`RenderType.eyes`), pulsing with load, view distance 48. Pilot v2 (branch c9cd1e5, available after integration): two counter-rotating confinement rings `ber_ring` + `ber_ring_lamps`.",
+    "generator": "tools/art/generate_machine_models.py, tools/art/generate_textures_stage6_infra.py, tools/art/shaped_machines.py",
+    "java": [
+     "com/starhaven/block/MultiblockMachineBlock.java",
+     "com/starhaven/block/MachinePartBlock.java",
+     "com/starhaven/block/MachineForms.java",
+     "com/starhaven/infra/FusionReactor.java",
+     "com/starhaven/infra/InfraBlocks.java",
+     "com/starhaven/client/machine/FusionCoreRenderer.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "fusion_reactor/fusion_reactor.bbmodel",
+     "fusion_reactor/fusion_reactor_0.png",
+     "fusion_reactor/fusion_reactor_plasma_swirl.png",
+     "fusion_reactor/fusion_reactor_plasma_swirl.png.mcmeta",
+     "fusion_reactor/fusion_reactor_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/fusion_reactor/body.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/lit.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/unlit.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/ber_core.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/ber_ring_lower.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/ber_ring_upper.json",
+     "assets/starhaven/textures/block/machine/fusion_reactor_<n>.png — texture refs starhaven:block/machine/fusion_reactor_<n>"
+    ],
+    "folder": "fusion_reactor/"
+   },
+   "size": {
+    "blocks": [
+     2,
+     2,
+     2
+    ],
+    "pixels": [
+     32,
+     32,
+     32
+    ],
+    "footprint_note": "2×2×2. Cell index i = x + 2·z + 4·y with x = right (model +x/east when facing north), z = back (model +z/south), y = up. Cell 0 = controller `fusion_reactor` at model x 0..16, y 0..16, z 0..16 (front-left-bottom seen from the front); cells 1–7 = `fusion_reactor_part` part=1..7. Model the whole machine in one frame 0..32 px; we slice it per cell. The core column stands on the corner shared by the four lower cells (model x/z 16)."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only. The whole 2×2×2 turns about the controller; the desk is on the front face.",
+   "collision": "Per-cell boxes `fusion_reactor/0..7` and `fusion_reactor/compact` (main, listed below; v2 on the branch adds corner posts). Deliver new per-cell boxes (cell-local px). Current boxes: fusion_reactor/0: {0, 0, 0, 16, 13, 16}, {10, 13, 10, 16, 16, 16}, {2, 13, 2, 5, 16, 5}; fusion_reactor/1: {0, 0, 0, 16, 13, 16}, {0, 13, 10, 6, 16, 16}, {11, 13, 2, 14, 16, 5}; fusion_reactor/2: {0, 0, 0, 16, 13, 16}, {10, 13, 0, 16, 16, 6}, {2, 13, 11, 5, 16, 14}; fusion_reactor/3: {0, 0, 0, 16, 13, 16}, {0, 13, 0, 6, 16, 6}, {11, 13, 11, 14, 16, 14}; fusion_reactor/4: {10, 0, 10, 16, 14, 16}, {2, 0, 2, 5, 15, 5}, {2, 12, 2, 16, 15, 16}; fusion_reactor/5: {0, 0, 10, 6, 14, 16}, {11, 0, 2, 14, 15, 5}, {0, 12, 2, 14, 15, 16}; fusion_reactor/6: {10, 0, 0, 16, 14, 6}, {2, 0, 11, 5, 15, 14}, {2, 12, 0, 16, 15, 14}; fusion_reactor/7: {0, 0, 0, 6, 14, 6}, {11, 0, 11, 14, 15, 14}, {0, 12, 0, 14, 15, 14}; fusion_reactor/compact: {0, 0, 0, 16, 6.5, 16}, {5, 6.5, 5, 11, 15, 11}, {1, 6.5, 1, 2.5, 15.5, 2.5}, {13.5, 6.5, 1, 15, 15.5, 2.5}, {1, 6.5, 13.5, 2.5, 15.5, 15}, {13.5, 6.5, 13.5, 15, 15.5, 15}, {1, 14, 1, 15, 15.5, 15}",
+   "selection": "same boxes as collision",
+   "components": [
+    "plasma core column in glass (hero, BER sheath)",
+    "segmented magnet torus",
+    "confinement rings (v2)",
+    "coolant risers + manifolds",
+    "crown frame with hazard faces",
+    "control desk with display + lamps",
+    "fuel intake hopper"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ) — every cell conducts",
+    "fuel: slot 0 (Fusion Fuel Pellet / Cryo Fusion Pellet) through any face of any cell (part cells pass hopper input to the controller); also loaded from the panel",
+    "coolant: water or `#starhaven:fusion_coolant` (ice, packed/blue ice, snow, every Starhaven ice) touching ≥ 2 of the 6 sides — show coolant inlets/flanges on the outer faces"
+   ],
+   "transparent": [
+    "containment glass (tint 8)",
+    "plasma sheath (tint 10, BER additive)"
+   ],
+   "emissive": [
+    "plasma column (lit layer, animated `fusion_plasma`)",
+    "desk display + lamps (lit/unlit)",
+    "ring lamps (v2, only while lit)",
+    "crown amber lamp"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "powered",
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "plasma_pulse",
+      "groups": [
+       "core"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "type_note": "emissive brightness (additive)",
+      "duration_ticks": null,
+      "speed": "k = 0.16 + 0.03·load + 0.2·pulse, pulse = 0.5 + 0.5·sin(t·(0.12 + 0.035·load)), t in ticks (≈ 1.9–3.2 s period)",
+      "loop": true,
+      "on": "lit=true (running)",
+      "off": "lit=false: not drawn; the column shows the dark electrode",
+      "source": "block state `lit` + BE `load` 0–8 (synced via update tag on change)",
+      "implementation": "exists in the game (`FusionCoreRenderer`)",
+      "synced": "yes"
+     },
+     {
+      "name": "confinement_rings",
+      "groups": [
+       "ring_lower",
+       "ring_upper"
+      ],
+      "pivot": [
+       [
+        16,
+        16.5,
+        16
+       ],
+       [
+        16,
+        23,
+        16
+       ]
+      ],
+      "pivot_note": "whole-machine px; ring lamps are part of each ring group",
+      "axis": "y",
+      "type": "rotate",
+      "type_note": "rotate (upper ring −1.35× the lower: counter-rotating)",
+      "duration_ticks": null,
+      "speed": "target 1.2 + 0.45·load °/tick when lit, 0 when off; ease 0.03/tick up, 0.012/tick coast",
+      "transition": "spin-up ≈ 2 s, coast ≈ 5 s",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false (coast to stop; lamps off)",
+      "source": "`lit` + `load` (synced)",
+      "implementation": "available after integration (pilot v2, not in the game yet)",
+      "synced": "yes"
+     },
+     {
+      "name": "plasma_swirl",
+      "groups": [
+       "lit"
+      ],
+      "pivot": null,
+      "type": "uv",
+      "type_note": "uv (animated texture `fusion_plasma`)",
+      "duration_ticks": null,
+      "speed": "existing strip",
+      "loop": true,
+      "on": "lit=true",
+      "off": "—",
+      "source": "`lit`",
+      "implementation": "exists in the game",
+      "group_note": "the plasma column faces of the lit part",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Elements within −16…32 px (the whole machine spans 0…32 — fine).",
+    "Compact form = whole model ×0.5 (we generate it).",
+    "Coolant must be able to touch: do not draw solid skirts beyond the block faces."
+   ],
+   "direction": "**Style reference** for every machine (player: \"the strongest example — exposed components, structural frame, visible core\"). Make it the flagship: denser engineering, same clarity.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fusion_reactor",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:fusion_reactor"
+  },
+  {
+   "id": "starhaven:fusion_reactor_part",
+   "name": "Fusion Reactor (part cells)",
+   "kind": "block_multiblock",
+   "category": "power_generation",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The seven non-controller cells of an assembled Fusion Reactor (no item, no data; conduct power; pass clicks and hopper input on).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c1.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c2.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c3.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c4.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c5.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c6.json",
+     "assets/starhaven/models/block/machine/fusion_reactor/body_c7.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/fusion_reactor_0.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_1.png",
+     "assets/starhaven/textures/block/machine/fusion_reactor_2.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fusion_reactor_part.json",
+    "renderer": "baked_json",
+    "renderer_note": "multipart `blockstates/fusion_reactor_part.json`: `body_c1..c7` per facing.",
+    "generator": "",
+    "java": [
+     "com/starhaven/block/MachinePartBlock.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [],
+    "final": [],
+    "with": "starhaven:fusion_reactor",
+    "folder": "fusion_reactor/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Cells 1–7 of the 2×2×2 (cell i = x + 2z + 4y)."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` + `part` (1..7).",
+   "collision": "Per-cell boxes `fusion_reactor/1..7` (listed with the reactor).",
+   "selection": "same boxes as collision",
+   "components": [
+    "slices of the reactor"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ) (each part conducts)",
+    "hopper input passes to the controller"
+   ],
+   "transparent": [
+    "as fusion_reactor"
+   ],
+   "emissive": [
+    "as fusion_reactor"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "No item, no loot."
+   ],
+   "direction": "See starhaven:fusion_reactor.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fusion_reactor_part"
+  },
+  {
+   "id": "starhaven:wind_turbine",
+   "name": "Wind Turbine",
+   "kind": "block_multiblock",
+   "category": "power_generation",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Power from wind under open sky in an atmosphere (Earth, Mars storms, Titan, Venus); output rises with height and gusts.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/wind_turbine/body_c0.json",
+     "assets/starhaven/models/block/machine/wind_turbine/compact_body.json",
+     "assets/starhaven/models/block/machine/wind_turbine/compact_lit.json",
+     "assets/starhaven/models/block/machine/wind_turbine/compact_unlit.json",
+     "assets/starhaven/models/block/machine/wind_turbine/item.json",
+     "assets/starhaven/models/block/machine/wind_turbine/lit_c0.json",
+     "assets/starhaven/models/block/machine/wind_turbine/unlit_c0.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/wind_turbine_0.png",
+     "assets/starhaven/textures/block/machine/wind_turbine_1.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/wind_turbine.json",
+    "renderer": "baked_json+BER",
+    "renderer_note": "Stage 7B pilot: generated shaped multipart (`tools/art/generate_machine_models.py`, materials from `machinekit.py`): `body_c0` + `lit_c0`/`unlit_c0` on the controller, `body_c1`/`body_c2` on `wind_turbine_part`; compact form (`compact_*`, whole model × 1/3) for pre-Stage-7 single-block turbines. Rotor = BER `WindTurbineRenderer` drawing `ber_hub` + 3 × `ber_blade` (cutout, view distance 96). Render hints via tint index (MachineRenderModel). Pilot v2 (branch c9cd1e5, unmerged) reworked all these models and the collision boxes.",
+    "generator": "tools/art/generate_machine_models.py, tools/art/generate_textures_stage5.py, tools/art/shaped_machines.py",
+    "java": [
+     "com/starhaven/block/MultiblockMachineBlock.java",
+     "com/starhaven/block/MachinePartBlock.java",
+     "com/starhaven/block/MachineForms.java",
+     "com/starhaven/industry/EnvironmentGenerator.java",
+     "com/starhaven/client/machine/WindTurbineRenderer.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "wind_turbine/wind_turbine.bbmodel",
+     "wind_turbine/wind_turbine_0.png",
+     "wind_turbine/wind_turbine_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/wind_turbine/body.json",
+     "assets/starhaven/models/block/machine/wind_turbine/lit.json",
+     "assets/starhaven/models/block/machine/wind_turbine/unlit.json",
+     "assets/starhaven/models/block/machine/wind_turbine/ber_hub.json",
+     "assets/starhaven/models/block/machine/wind_turbine/ber_blade.json",
+     "assets/starhaven/textures/block/machine/wind_turbine_<n>.png — texture refs starhaven:block/machine/wind_turbine_<n>"
+    ],
+    "folder": "wind_turbine/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     3,
+     1
+    ],
+    "pixels": [
+     16,
+     48,
+     16
+    ],
+    "footprint_note": "1×3×1 tower: cell 0 = controller `wind_turbine` (foundation + inverter cabinet, y 0–16), cell 1 = `wind_turbine_part` part=1 (mast, y 16–32), cell 2 = part=2 (nacelle, y 32–48). Clearance cells that must stay air for the blades: left/right of cells 1 and 2, the three cells above (y 48–64, x −16..32) and the cell in front of the nacelle (z −16..0, y 32–48). Model the whole tower in one frame (x 0..16, y 0..48, z 0..16); we slice it per cell."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only. Rotor faces the front (north). No yaw (the nacelle cannot turn).",
+   "collision": "pilot v1 (main) and v2 (branch) boxes are listed below; deliver new boxes per cell (cells 0–2, north-facing, px within the cell) and for the compact form we scale.",
+   "selection": "same boxes as collision",
+   "components": [
+    "rotor (hero, BER)",
+    "nacelle with cooling grille + spinner",
+    "mast with ladder + flange rings",
+    "foundation + inverter cabinet with screen",
+    "aviation lamp (always on)",
+    "tail vane, anemometer"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ) — every cell conducts (parts too)",
+    "environment: open sky above, an atmosphere"
+   ],
+   "transparent": [
+    "none"
+   ],
+   "emissive": [
+    "cabinet screen (lit layer)",
+    "aviation lamp: always emissive (red)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "environment"
+    ],
+    "states": [
+     {
+      "name": "rotor",
+      "groups": [
+       "rotor"
+      ],
+      "pivot": [
+       8,
+       41,
+       1
+      ],
+      "pivot_note": "(8, 41, 1) in whole-tower px (nacelle nose); compact: (8, 13.67, 5.67)",
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "target = spin × 1.6 °/tick (spin 0–15 → 0–24 °/tick ≈ 0–1.2 rev/s); renderer eases speed toward target by factor 0.04/tick",
+      "transition": "spin-up and coast-down both by the ease (≈1–2 s); still when spin = 0",
+      "loop": true,
+      "on": "spin > 0",
+      "off": "spin = 0 (coasts down)",
+      "source": "BE field `EnvironmentGenerator.spin` (synced via `getUpdateTag`, sent on change)",
+      "implementation": "exists in the game (`WindTurbineRenderer`)",
+      "axis_note": "rotor plane faces north",
+      "group_note": "hub and the three blades in one group `rotor`, pivot on the hub axis",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Blade tips must stay inside the clearance cells (radius ≤ 23 px around (8,41)) or they clip into blocks the game allows there.",
+    "Model elements must stay within −16…32 px of each cell model after slicing (the whole tower is 0…48 in y; we slice).",
+    "Compact form (old saves) is the whole model scaled ×1/3 — keep the rotor separable."
+   ],
+   "direction": "The player calls the pilots a good start; push to Create/IE quality: elegant tapered mast, sculpted nacelle, real blade twist, white with orange tips.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:wind_turbine",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:wind_turbine"
+  },
+  {
+   "id": "starhaven:wind_turbine_part",
+   "name": "Wind Turbine (part cells)",
+   "kind": "block_multiblock",
+   "category": "power_generation",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The mast and nacelle cells of an assembled Wind Turbine (no item, no data; passes clicks and hopper input to the controller; conducts power).",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/wind_turbine/body_c1.json",
+     "assets/starhaven/models/block/machine/wind_turbine/body_c2.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/wind_turbine_0.png",
+     "assets/starhaven/textures/block/machine/wind_turbine_1.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/wind_turbine_part.json",
+    "renderer": "baked_json",
+    "renderer_note": "multipart `blockstates/wind_turbine_part.json`: `body_c1` / `body_c2` per facing.",
+    "generator": "",
+    "java": [
+     "com/starhaven/block/MachinePartBlock.java",
+     "com/starhaven/block/MachineForms.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [],
+    "final": [],
+    "with": "starhaven:wind_turbine",
+    "folder": "wind_turbine/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Cells 1 and 2 of the 1×3×1 turbine (see starhaven:wind_turbine)."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` (copied from the controller) + `part` 1..2; turned like the controller.",
+   "collision": "Per-cell boxes `wind_turbine/1`, `wind_turbine/2` (listed below); deliver with the turbine. Current boxes: wind_turbine/1: {5, 0, 5, 11, 16, 11}; wind_turbine/2: {5, 0, 5, 11, 4, 11}, {5, 4, 3, 11, 12, 15}",
+   "selection": "same boxes as collision",
+   "components": [
+    "mast (part 1)",
+    "nacelle (part 2)"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ) (each part cell conducts)"
+   ],
+   "transparent": [
+    "as wind_turbine"
+   ],
+   "emissive": [
+    "as wind_turbine"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "static"
+    ],
+    "states": []
+   },
+   "limitations": [
+    "No item and no loot; pick-block gives the Wind Turbine."
+   ],
+   "direction": "See starhaven:wind_turbine.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:wind_turbine_part"
+  },
+  {
+   "id": "starhaven:fabricator",
+   "name": "Fabricator",
+   "kind": "block",
+   "category": "manufacturing",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Right-click to browse every technology and craft it straight from your inventory. The central crafting station.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/machine/fabricator/body.json",
+     "assets/starhaven/models/block/machine/fabricator/idle.json",
+     "assets/starhaven/models/block/machine/fabricator/item.json",
+     "assets/starhaven/models/block/machine/fabricator/working.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/machine/fabricator_0.png",
+     "assets/starhaven/textures/block/machine/fabricator_1.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fabricator.json",
+    "renderer": "baked_json+BER",
+    "renderer_note": "Stage 7B pilot: generated shaped multipart `body` + `working`/`idle` (idle shows the gantry parked at the back), BER `FabricatorRenderer` draws `ber_bridge`, `ber_head`, `ber_nozzle` (nozzle full-bright) while working; view distance 32. Pilot v2 (branch c9cd1e5, available after integration): new model with a print chamber + the part growing layer by layer (`ber_layer`).",
+    "generator": "tools/art/generate_machine_models.py, tools/art/generate_odyssey.py, tools/art/generate_textures.py, tools/art/shaped_machines.py",
+    "java": [
+     "com/starhaven/block/FabricatorBlock.java",
+     "com/starhaven/fabricator/FabricatorBlockEntity.java",
+     "com/starhaven/client/machine/FabricatorRenderer.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "fabricator/fabricator.bbmodel",
+     "fabricator/fabricator_0.png",
+     "fabricator/fabricator_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/fabricator/body.json",
+     "assets/starhaven/models/block/machine/fabricator/working.json",
+     "assets/starhaven/models/block/machine/fabricator/idle.json",
+     "assets/starhaven/models/block/machine/fabricator/ber_bridge.json",
+     "assets/starhaven/models/block/machine/fabricator/ber_head.json",
+     "assets/starhaven/models/block/machine/fabricator/ber_nozzle.json",
+     "assets/starhaven/models/block/machine/fabricator/ber_layer.json",
+     "assets/starhaven/textures/block/machine/fabricator_<n>.png — texture refs starhaven:block/machine/fabricator_<n>"
+    ],
+    "folder": "fabricator/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block (workbench); two side by side in the Odyssey workshop."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only. (FabricatorBlock is a HorizontalDirectionalBlock: `facing` + `working`).",
+   "collision": "Main: 3 boxes (listed). v2 branch: 8 boxes. Deliver new boxes. Current boxes: fabricator: {0, 0, 0, 16, 10, 16}, {0, 10, 1, 2, 15, 15}, {14, 10, 1, 16, 15, 15}",
+   "selection": "same boxes as collision",
+   "components": [
+    "print chamber + bed (hero)",
+    "gantry bridge + tool head + nozzle lamp",
+    "screen",
+    "drawers",
+    "e-stop",
+    "material spool"
+   ],
+   "io": [
+    "power: none (not a power conductor)",
+    "items: none (crafts from the player's inventory)"
+   ],
+   "transparent": [
+    "chamber glass (tint 8)"
+   ],
+   "emissive": [
+    "screen (working/idle)",
+    "status lamp amber (working) / green (idle)",
+    "nozzle lamp (BER)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing",
+     "interaction"
+    ],
+    "states": [
+     {
+      "name": "gantry",
+      "groups": [
+       "bridge"
+      ],
+      "pivot": null,
+      "axis": "z",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "z = 4.5 + 7·s(p), p = (t·0.45) mod 2 (s = smoothstep, ping-pong; t in s) ≈ 4.4 s per front-back-front (v2: 5 + 6.5·s)",
+      "loop": true,
+      "on": "working=true",
+      "off": "working=false: not drawn; baked idle layer shows the parked gantry",
+      "source": "block state `working` (synced)",
+      "implementation": "exists in the game (`FabricatorRenderer`)",
+      "synced": "yes"
+     },
+     {
+      "name": "tool_head",
+      "groups": [
+       "head",
+       "nozzle"
+      ],
+      "pivot": null,
+      "axis": "x",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "x = 4.5 + 7·s(p), p = (t·1.3) mod 2 ≈ 1.5 s per sweep (v2: 4.5 + 5·s); sparks at the nozzle (animateTick)",
+      "loop": true,
+      "on": "working=true",
+      "off": "—",
+      "source": "`working`",
+      "implementation": "exists in the game",
+      "synced": "yes"
+     },
+     {
+      "name": "part_growth",
+      "groups": [
+       "layer"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "visibility",
+      "type_note": "stack: one more layer per second, max 3",
+      "duration_ticks": 20,
+      "speed": "1 layer / 20 ticks",
+      "loop": false,
+      "on": "working=true",
+      "off": "cleared when idle",
+      "source": "`working`",
+      "implementation": "available after integration (pilot v2, not in the game yet)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Head/bridge paths are code (FabricatorBlock.headX/headZ): give us the bed rectangle and rail heights of your model."
+   ],
+   "direction": "The player's most-used machine: make it a proud, recognisable maker-bench with a glowing print chamber.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fabricator",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:fabricator"
+  }
+ ]
+}

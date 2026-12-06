@@ -64,6 +64,20 @@ def merge(frag_dir, spoiler_dir_expected, ids, where_label):
                             warns.append(f'{where}{aid}: no "### {aid}" section in {sd.split("#")[0]}')
                 if not spoiler_dir_expected and 'spoilers' in sd:
                     errs.append(f'{where}{aid}: public entry points at a spoiler document')
+            ad = e.get('anim_doc')
+            if isinstance(ad, str):
+                doc = os.path.join(A.ROOT, ad.split('#')[0])
+                if not os.path.exists(doc):
+                    warns.append(f'{where}{aid}: anim_doc {ad.split("#")[0]} does not exist (yet)')
+                else:
+                    with open(doc, encoding='utf-8') as fh:
+                        if A.spec_section(fh.read(), aid) is None:
+                            warns.append(f'{where}{aid}: no "### {aid}" section in {ad.split("#")[0]}')
+                if not spoiler_dir_expected and 'spoilers' in ad:
+                    errs.append(f'{where}{aid}: public entry points at a spoiler animation document')
+            dw = (e.get('deliver') or {}).get('with')
+            if dw and dw not in {x.get('id') for _, xs in frags for x in xs if isinstance(x, dict)}:
+                warns.append(f'{where}{aid}: deliver.with {dw} is not in this manifest')
             e = dict(e)
             e['_fragment'] = rel(path)
             entries.append(e)

@@ -1,0 +1,510 @@
+{
+ "batch": "b03_oxygen",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:oxygen_storage_tank",
+   "name": "Oxygen Storage Tank",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Holds 4,000 O₂ for its network; generators fill it, distributors/refill stations/docks draw from it. Keeps its oxygen on the item.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/oxygen_storage_tank_0.json",
+     "assets/starhaven/models/block/oxygen_storage_tank_1.json",
+     "assets/starhaven/models/block/oxygen_storage_tank_2.json",
+     "assets/starhaven/models/block/oxygen_storage_tank_3.json",
+     "assets/starhaven/models/block/oxygen_storage_tank_4.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/oxygen_storage_tank_bottom.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_side_0.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_side_1.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_side_2.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_side_3.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_side_4.png",
+     "assets/starhaven/textures/block/oxygen_storage_tank_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/oxygen_storage_tank.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON `cube_bottom_top` ×5 (`side_0..4` show the level; `_top`, `_bottom`). No facing.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/oxygen/OxygenStorageBlock.java",
+     "com/starhaven/oxygen/OxygenStorageBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [
+     "oxygen_storage_tank/oxygen_storage_tank.bbmodel",
+     "oxygen_storage_tank/oxygen_storage_tank.json",
+     "oxygen_storage_tank/oxygen_storage_tank_0.png",
+     "oxygen_storage_tank/oxygen_storage_tank_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/body.json",
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/level_0.json",
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/level_1.json",
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/level_2.json",
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/level_3.json",
+     "assets/starhaven/models/block/machine/oxygen_storage_tank/level_4.json",
+     "assets/starhaven/textures/block/machine/oxygen_storage_tank_<n>.png — texture refs starhaven:block/machine/oxygen_storage_tank_<n>"
+    ],
+    "folder": "oxygen_storage_tank/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block; placed in rows by players and in rows of 4+ by the Odyssey interior (deck 1)."
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: the model is the same from all four sides — give it 4-way (or 2-way) symmetry; gauges/sight strips on every side (or on two opposite sides and both others plain).",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "level sight strips (hero)",
+    "capsule tank",
+    "band clamps",
+    "top valve + gauge",
+    "cradle"
+   ],
+   "io": [
+    "oxygen: any of the 6 faces (id is in `starhaven:oxygen_conductors`; networks flood-fill through touching oxygen blocks, oxygen pipes and habitat hull). An oxygen-pipe arm meets the face as a 6×6 px square at its centre (5..11 × 5..11): keep a blue-banded O₂ port/flange there on back, sides, top and bottom",
+    "power: none (not a power conductor)",
+    "interaction: portable Oxygen Tank right-click / sneak-right-click"
+   ],
+   "transparent": [
+    "sight strip glass (tint 8) over the level"
+   ],
+   "emissive": [
+    "level fill (dim emissive blue) — optional"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "level"
+    ],
+    "states": [
+     {
+      "name": "fill_level",
+      "groups": [
+       "level_0",
+       "level_1",
+       "level_2",
+       "level_3",
+       "level_4"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "block state `level` 0–4",
+      "off": "—",
+      "source": "block state `level` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Not `noOcclusion()` today.",
+    "Tanks are also stacked/abutted in the Odyssey: the cradle must tile side-by-side cleanly."
+   ],
+   "direction": "Clean pressure vessel: white tank, graphite cradle, O₂-blue bands and level.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:oxygen_storage_tank",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:oxygen_storage_tank"
+  },
+  {
+   "id": "starhaven:large_oxygen_storage_tank",
+   "name": "Large Oxygen Storage Tank",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Holds 16,000 O₂ (four small tanks); same behaviour as the Oxygen Storage Tank.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/large_oxygen_storage_tank_0.json",
+     "assets/starhaven/models/block/large_oxygen_storage_tank_1.json",
+     "assets/starhaven/models/block/large_oxygen_storage_tank_2.json",
+     "assets/starhaven/models/block/large_oxygen_storage_tank_3.json",
+     "assets/starhaven/models/block/large_oxygen_storage_tank_4.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_bottom.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_side_0.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_side_1.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_side_2.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_side_3.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_side_4.png",
+     "assets/starhaven/textures/block/large_oxygen_storage_tank_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/large_oxygen_storage_tank.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON `cube_bottom_top` ×5 (`side_0..4`).",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/oxygen/OxygenStorageBlock.java",
+     "com/starhaven/oxygen/OxygenStorageBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [
+     "large_oxygen_storage_tank/large_oxygen_storage_tank.bbmodel",
+     "large_oxygen_storage_tank/large_oxygen_storage_tank.json",
+     "large_oxygen_storage_tank/large_oxygen_storage_tank_0.png",
+     "large_oxygen_storage_tank/large_oxygen_storage_tank_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/body.json",
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/level_0.json",
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/level_1.json",
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/level_2.json",
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/level_3.json",
+     "assets/starhaven/models/block/machine/large_oxygen_storage_tank/level_4.json",
+     "assets/starhaven/textures/block/machine/large_oxygen_storage_tank_<n>.png — texture refs starhaven:block/machine/large_oxygen_storage_tank_<n>"
+    ],
+    "folder": "large_oxygen_storage_tank/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block (decided). A 1×2×1 multi-block would need a new part id and an Odyssey-interior change; only if the lead asks for it."
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: the model is the same from all four sides — give it 4-way (or 2-way) symmetry; gauges/sight strips on every side (or on two opposite sides and both others plain).",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "level strips (hero)",
+    "large vessel",
+    "ladder strip",
+    "twin gauges + manifold"
+   ],
+   "io": [
+    "oxygen: any of the 6 faces (id is in `starhaven:oxygen_conductors`; networks flood-fill through touching oxygen blocks, oxygen pipes and habitat hull). An oxygen-pipe arm meets the face as a 6×6 px square at its centre (5..11 × 5..11): keep a blue-banded O₂ port/flange there on back, sides, top and bottom",
+    "power: none (not a power conductor)"
+   ],
+   "transparent": [
+    "sight strip glass"
+   ],
+   "emissive": [
+    "level fill (optional)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "level"
+    ],
+    "states": [
+     {
+      "name": "fill_level",
+      "groups": [
+       "level_0",
+       "level_1",
+       "level_2",
+       "level_3",
+       "level_4"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "`level` 0–4",
+      "off": "—",
+      "source": "block state `level` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Placed in rows in the Odyssey interior.",
+    "Not `noOcclusion()` today."
+   ],
+   "direction": "The heavy sibling: same palette, more mass and hardware.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:large_oxygen_storage_tank",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:large_oxygen_storage_tank"
+  },
+  {
+   "id": "starhaven:oxygen_distributor",
+   "name": "Oxygen Distributor",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "The only way air gets into a habitat: inside (or in the wall of) a habitat it releases up to 40 O₂/s from the network until full.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/oxygen_distributor.json",
+     "assets/starhaven/models/block/oxygen_distributor_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/oxygen_distributor_front.png",
+     "assets/starhaven/textures/block/oxygen_distributor_front_on.png",
+     "assets/starhaven/textures/block/oxygen_distributor_side.png",
+     "assets/starhaven/textures/block/oxygen_distributor_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/oxygen_distributor.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable, `_on` front). Light 7 when lit.",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/block/MachineBlock.java",
+     "com/starhaven/oxygen/OxygenDistributorBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "oxygen_distributor/oxygen_distributor.bbmodel",
+     "oxygen_distributor/oxygen_distributor_0.png",
+     "oxygen_distributor/oxygen_distributor_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/oxygen_distributor/body.json",
+     "assets/starhaven/models/block/machine/oxygen_distributor/lit.json",
+     "assets/starhaven/models/block/machine/oxygen_distributor/unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_distributor/ber_fan.json",
+     "assets/starhaven/textures/block/machine/oxygen_distributor_<n>.png — texture refs starhaven:block/machine/oxygen_distributor_<n>"
+    ],
+    "folder": "oxygen_distributor/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block, often set into a habitat wall facing in."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes. Wall unit: keep the back plate full.",
+   "selection": "same boxes as collision",
+   "components": [
+    "grille + fan (hero)",
+    "O₂ manifold",
+    "status strip",
+    "valve indicator"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "oxygen: any of the 6 faces (id is in `starhaven:oxygen_conductors`; networks flood-fill through touching oxygen blocks, oxygen pipes and habitat hull). An oxygen-pipe arm meets the face as a 6×6 px square at its centre (5..11 × 5..11): keep a blue-banded O₂ port/flange there on back, sides, top and bottom"
+   ],
+   "transparent": [
+    "none"
+   ],
+   "emissive": [
+    "status strip (lit layer)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "fan",
+      "groups": [
+       "fan"
+      ],
+      "pivot": [
+       8,
+       8,
+       1.5
+      ],
+      "pivot_note": "grille centre, e.g. (8, 8, 1.5)",
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "18 °/tick",
+      "transition": "ease 0.05 up / 0.02 coast",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "`lit` (synced); FILLING vs STABLE **not synced**",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes",
+      "sync_gap": "optional `filling` flag to spin faster while filling"
+     }
+    ]
+   },
+   "limitations": [
+    "Not `noOcclusion()` today."
+   ],
+   "direction": "Habitat HVAC: white housing, O₂-blue pipes, a visibly turning fan.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:oxygen_distributor",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:oxygen_distributor"
+  },
+  {
+   "id": "starhaven:oxygen_refill_station",
+   "name": "Suit Refill Station",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Right-click to fill your spacesuit, Oxygen Tanks and Emergency Shelter Packs from its oxygen network; exactly what goes in leaves the network.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/oxygen_refill_station.json",
+     "assets/starhaven/models/block/oxygen_refill_station_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/oxygen_refill_station_front.png",
+     "assets/starhaven/textures/block/oxygen_refill_station_front_on.png",
+     "assets/starhaven/textures/block/oxygen_refill_station_side.png",
+     "assets/starhaven/textures/block/oxygen_refill_station_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/oxygen_refill_station.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable, `_on` front).",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/oxygen/OxygenRefillStationBlock.java",
+     "com/starhaven/oxygen/OxygenRefillStationBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "oxygen_refill_station/oxygen_refill_station.bbmodel",
+     "oxygen_refill_station/oxygen_refill_station_0.png",
+     "oxygen_refill_station/oxygen_refill_station_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/oxygen_refill_station/body.json",
+     "assets/starhaven/models/block/machine/oxygen_refill_station/lit.json",
+     "assets/starhaven/models/block/machine/oxygen_refill_station/unlit.json",
+     "assets/starhaven/models/block/machine/oxygen_refill_station/ber_reel.json",
+     "assets/starhaven/textures/block/machine/oxygen_refill_station_<n>.png — texture refs starhaven:block/machine/oxygen_refill_station_<n>"
+    ],
+    "folder": "oxygen_refill_station/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block, beside airlocks; many in the Odyssey corridors."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "screen (hero)",
+    "hose reel + nozzle holster",
+    "pillar",
+    "O₂ feed"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "oxygen: any of the 6 faces (id is in `starhaven:oxygen_conductors`; networks flood-fill through touching oxygen blocks, oxygen pipes and habitat hull). An oxygen-pipe arm meets the face as a 6×6 px square at its centre (5..11 × 5..11): keep a blue-banded O₂ port/flange there on back, sides, top and bottom",
+    "interaction: right-click fills the player"
+   ],
+   "transparent": [
+    "none"
+   ],
+   "emissive": [
+    "screen + lamp (lit layer)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "interaction",
+     "powered"
+    ],
+    "states": [
+     {
+      "name": "refill",
+      "groups": [
+       "reel"
+      ],
+      "pivot": null,
+      "pivot_note": "reel axle",
+      "axis": "x",
+      "type": "rotate",
+      "type_note": "rotate one turn + screen flash",
+      "duration_ticks": 20,
+      "speed": "20 ticks",
+      "loop": false,
+      "on": "a player refills",
+      "off": "after 20 ticks",
+      "source": "refill event — **not synced**",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "no",
+      "sync_gap": "block event on refill (`level.blockEvent`)"
+     }
+    ]
+   },
+   "limitations": [
+    "Not `noOcclusion()` today."
+   ],
+   "direction": "Approachable public utility: white pillar, O₂-blue hose, clear screen.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:oxygen_refill_station",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:oxygen_refill_station"
+  }
+ ]
+}

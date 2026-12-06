@@ -1,0 +1,277 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c1"
+   },
+   "when": {
+    "facing": "north",
+    "part": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c2"
+   },
+   "when": {
+    "facing": "north",
+    "part": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c3"
+   },
+   "when": {
+    "facing": "north",
+    "part": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c4"
+   },
+   "when": {
+    "facing": "north",
+    "part": "4"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c5"
+   },
+   "when": {
+    "facing": "north",
+    "part": "5"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c6"
+   },
+   "when": {
+    "facing": "north",
+    "part": "6"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c7"
+   },
+   "when": {
+    "facing": "north",
+    "part": "7"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c1",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c2",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c3",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c4",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "4"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c5",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "5"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c6",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "6"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c7",
+    "y": 90
+   },
+   "when": {
+    "facing": "east",
+    "part": "7"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c1",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c2",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c3",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c4",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "4"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c5",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "5"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c6",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "6"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c7",
+    "y": 180
+   },
+   "when": {
+    "facing": "south",
+    "part": "7"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c1",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c2",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c3",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c4",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "4"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c5",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "5"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c6",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "6"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/fusion_reactor/body_c7",
+    "y": 270
+   },
+   "when": {
+    "facing": "west",
+    "part": "7"
+   }
+  }
+ ]
+}

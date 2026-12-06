@@ -4,9 +4,10 @@ Workstream ASSETS-CRAFT, written 2026-12-06 from the code at commit `91fda1a` (S
 the 7K flight overhaul branch as it stood that day (`worktree-agent-aff461fad6d8284e8`, commit `9c7b3a5`, WIP).
 This is a public file: it contains no Stage 7 spoilers.
 
-**How to hand this to the asset author:** every batch must contain **§1 Conventions** plus the `###` section of each
-asset in the batch, and the matching rows of `docs/assets/parts/ANIMATIONS_CRAFT.md`. Shared delivery formats are in
-`docs/assets/TECHNICAL_STANDARDS.md` (format `bbmodel_entity`); where this file is stricter, this file wins.
+**How to hand this to the asset author:** `tools/assets/make_batch.py` puts **§1 Conventions** and **§2 Shared
+flight states** (the `batch:shared` block) into every spacecraft batch, plus the `###` section of each asset and
+its section of `docs/assets/ANIMATION_SPECIFICATIONS.md`. Shared delivery rules are in `docs/assets/TECHNICAL_STANDARDS.md` (format
+`bbmodel_entity`, §6 entities, §11 delivery); where this file is stricter, this file wins.
 Planetary vehicles (rover, exosuit, Selkie, worn jetpack) are in `docs/assets/VEHICLE_SPECIFICATIONS.md`.
 
 Contents: §1 Conventions · §2 Shared flight states · §3 Assets: `starhaven:skylark`, `starhaven:kestrel`,
@@ -14,6 +15,7 @@ Contents: §1 Conventions · §2 Shared flight states · §3 Assets: `starhaven:
 
 ---
 
+<!-- batch:shared:start scope=spacecraft -->
 ## 1. Conventions (include in every batch)
 
 ### 1.1 Units and the delivery frame
@@ -80,10 +82,12 @@ registration lettering (SH-01 Skylark, KS-02 Kestrel, WF-03 Wayfarer, CN-04 Cond
 no copied assets. Interiors seen from the seat: light grey cabin panels, dark tiled floor, lit displays.
 
 ### 1.6 Delivery per craft
-`incoming/<id>/<id>.bbmodel` (bones named exactly as specified, animations included as reference keyframes),
-`incoming/<id>/<id>.png`, `<id>_lights.png`, `<id>_strobe.png`, `<id>_thrust.png`, and previews
-`incoming/<id>/preview_{front,side,top,three_quarter,night,cockpit_eye}.png` (the last one rendered from E looking
-ahead, 70° FOV). The Odyssey uses its own format (see its section).
+One folder per craft inside the batch folder (TECHNICAL_STANDARDS §11): `<id>/<id>.bbmodel` (Blockbench "Modded
+Entity", bones named exactly as specified, animations included as reference keyframes), `<id>/<id>.png`,
+`<id>/<id>_lights.png`, `<id>/<id>_strobe.png`, `<id>/<id>_thrust.png` (the three emissive layers, standard §3
+"layers"), and previews `<id>/<id>_preview_{front,side,top,three_quarter,night,cockpit_eye}.png` (the last one
+rendered from E looking ahead, 70° FOV). The manifest entry's `deliver.files` lists the exact names. The Odyssey
+uses the same names but its own model rules (see its section).
 
 ---
 
@@ -115,11 +119,14 @@ Walk-in vessels (`WayfarerEntity`, `OdysseyEntity`) mirror a `VesselRecord`: syn
 along its nose `0.006·t²` blocks), `ARRIVE_TICKS` 140 (glides in from 24 blocks behind, eased).
 
 Hatch, docking clamp, countdown beacon, landing-light and touchdown animations in this file are **new states from
-the 7K flight overhaul / Stage 7 art pass**; each names the signal it expects (see `ANIMATIONS_CRAFT.md`).
+the 7K flight overhaul / Stage 7 art pass**; each names the signal it expects (see `docs/assets/ANIMATION_SPECIFICATIONS.md`).
+<!-- batch:shared:end -->
 
 ---
 
 ## 3. Assets
+
+<a id="starhaven:skylark"></a>
 
 ### starhaven:skylark
 
@@ -328,6 +335,8 @@ cull margin 1.5).
 Direction: a compact, friendly lander that reads as "the first ship": keep the big glazed nose cab and the twin
 engines; give the legs real hinges and shock absorbers, the aft door a visible frame and step, and the belly a tile
 pattern with lift-jet grilles where the plumes come out. Fit the pad envelope.
+
+<a id="starhaven:kestrel"></a>
 
 ### starhaven:kestrel
 
@@ -548,6 +557,8 @@ gear 15 px, cull margin 3.0.
 Direction: a long, low explorer with swept delta wings and a glazed tandem canopy; it should look faster and more
 capable than the Skylark. Keep both seats' sightlines; the gull-wing canopy is the signature boarding motion.
 
+<a id="starhaven:condor"></a>
+
 ### starhaven:condor
 
 **Condor dropship** — the multiplayer troop carrier (this is the "dropship": a pilot and five passengers).
@@ -744,6 +755,8 @@ legs), `plume` (2 jets), `glass` (15 panes). `ShipStyle`: shadow 3.2, gear 12 px
 Direction: a stubby, wide, rugged troop carrier: chunky sponsons, big ducted fans with lit thruster rings, a real
 loading ramp under the tail overhang. It should read as "the one you fly together".
 
+<a id="starhaven:wayfarer"></a>
+
 ### starhaven:wayfarer
 
 **Wayfarer deep-space vessel** — a walk-in ship (its interior is a separate cell you teleport into); the shell is
@@ -900,6 +913,8 @@ Direction: a long rounded deep-space hull that tapers into a panoramic bridge at
 the stern; rows of lit cabin windows; it should feel like a home that travels. Silhouette matters more than detail
 (it is seen from outside only).
 
+<a id="starhaven:odyssey"></a>
+
 ### starhaven:odyssey
 
 **Odyssey expedition flagship** — the 135-block exterior shell of the crew flagship. It never lands: it parks in
@@ -1052,11 +1067,11 @@ itself moves (departing slides forward 0.006·t² blocks over 100 ticks; arrivin
 140 ticks).
 
 Delivery format: **not** a vanilla `ModelPart` model (box UVs at this size would not fit any atlas). Deliver a
-Blockbench "Generic model" (`incoming/odyssey/odyssey.bbmodel`) in quarter-block units (1 unit = 1/4 block), axis-
+Blockbench "Generic model" (`odyssey/odyssey.bbmodel`; manifest format `bbmodel_entity` with `deliver.uv` = `per_face`, so the validator accepts per-face UV here) in quarter-block units (1 unit = 1/4 block), axis-
 aligned cubes only, **per-face UV** allowed, hidden faces may be left unmapped; atlas ≤ 2048 × 2048 at 4 texels per
 block (`odyssey.png`, `odyssey_lights.png`, `odyssey_strobe.png`, `odyssey_thrust.png`), plus groups named
 `hangar_field`, `drive_c`, `drive_l`, `drive_r`, `dock_port_*`, `radiator_l/_r` for the animations in
-`ANIMATIONS_CRAFT.md`. We convert it to `OdysseyGeometry` faces. Keep the face count under ~4,000.
+`docs/assets/ANIMATION_SPECIFICATIONS.md`. We convert it to `OdysseyGeometry` faces. Keep the face count under ~4,000.
 
 Direction: a long, calm flagship: stepped bow with a lit bridge, a glass observation dome, the glowing hangar well,
 lit gallery windows along both sides, radiators, three big drives. Navy-and-teal livery that matches the interior
@@ -1070,7 +1085,7 @@ corridors; the name ODYSSEY on both flanks (not mirrored).
   export), regenerate `CockpitSeats` from the seat boxes, run `check_cockpit` and `check_occupants`, and refuse a
   model that fails them.
 - Implement every animation procedurally in `SpacecraftRenderer` from the synced state (the keyframes in the
-  `.bbmodel` are the reference for timing and poses), add the new synced field `DOCKED` (and a `HATCH` flag only if hatches should ever be opened by hand; the default hatch cycle in `ANIMATIONS_CRAFT.md` needs no new field), and make any
+  `.bbmodel` are the reference for timing and poses), add the new synced field `DOCKED` (and a `HATCH` flag only if hatches should ever be opened by hand; the default hatch cycle in `docs/assets/ANIMATION_SPECIFICATIONS.md` needs no new field), and make any
   whole-body tilt also drive `riderPitch`/`riderRoll` so the seated crew and the first-person camera move with it.
 - Keep `hullHits`-style probes and pad checks in step with the new envelope; reorder dismount to start at each hatch.
 

@@ -1,0 +1,240 @@
+{
+ "batch": "s01",
+ "spoilers": true,
+ "assets": [
+  {
+   "id": "starhaven:ancient_sentinel",
+   "name": "Ancient Sentinel",
+   "kind": "creature",
+   "category": "bosses",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": true,
+   "purpose": "Sits folded (dormant) until a player comes within 7 blocks in plain sight or hits it, then hunts.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ancient/AncientGeometry.java#ancientSentinel()"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/ancient/ancient_sentinel.png",
+     "assets/starhaven/textures/entity/ancient/ancient_sentinel_glow.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ancients.py",
+    "java": [
+     "src/main/java/com/starhaven/client/ancient/AncientAnimations.java",
+     "src/main/java/com/starhaven/client/ancient/AncientRenderer.java",
+     "src/main/java/com/starhaven/ancient/entity/Sentinel.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "ancient_sentinel/ancient_sentinel.bbmodel",
+     "ancient_sentinel/ancient_sentinel.png",
+     "ancient_sentinel/ancient_sentinel_glow.png"
+    ],
+    "folder": "ancient_sentinel/"
+   },
+   "size": {
+    "blocks": [
+     1.1,
+     1.16,
+     1.19
+    ],
+    "pixels": [
+     17.6,
+     18.6,
+     19.0
+    ],
+    "footprint_note": "hitbox 0.95 x 1.1 blocks; model may overhang"
+   },
+   "orientation": "entity_yaw",
+   "collision": "entity hitbox 0.95 x 1.1",
+   "selection": "hitbox",
+   "components": [],
+   "io": [],
+   "transparent": [],
+   "emissive": [
+    "ancient_sentinel_glow.png layer: DORMANT 0.25; CHARGING strobes 1.0 / 0.7 (`sin(age*1.4) > 0`); STUNNED 0.15 + 0.3*|sin(age*0.9)|; otherwise 0.7. Fades over the 20 death ticks."
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     128,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "dormant",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = DORMANT",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "body sits 4 px lower, head bowed (+0.5 rad), legs splayed out (zRot +-0.5)",
+      "synced": "yes"
+     },
+     {
+      "name": "wake",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE DORMANT -> AWAKE (NEW clip; today it snaps)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "unfold: body rises, legs gather, lens lights",
+      "synced": "yes"
+     },
+     {
+      "name": "idle_awake",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "STATE = AWAKE, standing",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "head scans left/right",
+      "synced": "yes"
+     },
+     {
+      "name": "walk",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": true,
+      "on": "vanilla walkAnimation (speed*1.5, capped 1)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "diagonal pairs fl+br / fr+bl swing 0.6 rad, shins lift 0.4",
+      "synced": "yes"
+     },
+     {
+      "name": "charge",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = CHARGING, 18 ticks (aim tracks for the first 10)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "crouch: body down 2.5 px, head up -0.25, front shins -0.5 / back +0.5, body trembles (sin(age*2.5)*0.03 roll)",
+      "synced": "yes"
+     },
+     {
+      "name": "leap",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = LEAPING (airborne, up to 14 ticks)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "front legs reach forward (-0.9), back legs kick back (+0.9), head up -0.3",
+      "synced": "yes"
+     },
+     {
+      "name": "stunned",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "STATE = STUNNED, 30 ticks (armour open)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "body down 2 px, head drops +0.6, body wobbles (roll sin(age*1.7)*0.12); NEW: armour panels open",
+      "synced": "yes"
+     },
+     {
+      "name": "hurt",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla hurtTime 10 -> 0 (NEW, optional)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "flinch",
+      "synced": "yes"
+     },
+     {
+      "name": "death",
+      "groups": [],
+      "pivot": null,
+      "type": [
+       "rotate",
+       "translate"
+      ],
+      "duration_ticks": null,
+      "speed": null,
+      "loop": false,
+      "on": "vanilla deathTime 0 -> 20 (NEW, optional; today a 90-degree tip-over)",
+      "off": null,
+      "source": "synced Sentinel.STATE",
+      "pose": "collapse, lens goes dark",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "vanilla ModelPart boxes, box UV",
+    "attack timing is fixed by the server constants listed"
+   ],
+   "direction": "more sculpted, readable silhouette; strong wind-up poses that telegraph each attack; open/exposed states must be obvious",
+   "spec_doc": "docs/spoilers/assets/BOSS_SPECIFICATIONS.md#starhaven:ancient_sentinel"
+  }
+ ]
+}
