@@ -91,6 +91,7 @@ xvfb-run -a -s "-screen 0 2560x1440x24" ./gradlew runAutomationShots  # 7G scree
                                 # marker automation-shots, saves/automation = any Overworld save, options.txt with
                                 # onboardAccessibility:false; -Dstarhaven.automationshot.only=shots|audit; existing PNGs are kept)
 python3 tools/check/check_lang.py                                    # every translation key used in code exists
+python3 tools/data/generate_stage7_progression_data.py               # 7I recipe unlocks (advancement/recipes/unlock), advancements, hints, handbook
 # ---- Stage 7H: habitats and stations (hand-built rooms, purposes, events, Odyssey lighting) — docs/STAGE7_HABITATS.md ----
 python3 tools/data/generate_stage7_habitat_data.py                   # 7H text, tags, loot, advancements, handbook chapters, hints
 python3 tools/art/generate_stage7_habitats.py                        # 7H blocks/furniture + HabitatShapeData.java + contact_sheet_habitats.png
