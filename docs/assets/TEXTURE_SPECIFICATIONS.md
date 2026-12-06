@@ -6353,6 +6353,7 @@ These block textures belong to assets of the other specification documents (mach
 | `machine/atmosphere_controller_0.png` | `starhaven:atmosphere_controller` | listed in its current textures |
 | `machine/auto_fabricator_0.png` | `starhaven:auto_fabricator` | listed in its current textures |
 | `machine/auto_fabricator_1.png` | `starhaven:auto_fabricator` | listed in its current textures |
+| `machine/battery_0.png` | `starhaven:battery` | listed in its current textures |
 | `machine/battery_bank_0.png` | `starhaven:battery_bank` | listed in its current textures |
 | `machine/crop_harvester_0.png` | `starhaven:crop_harvester` | listed in its current textures |
 | `machine/display_case_0.png` | `starhaven:display_case` | listed in its current textures |
@@ -6361,6 +6362,7 @@ These block textures belong to assets of the other specification documents (mach
 | `machine/excavator_1.png` | `starhaven:excavator` | listed in its current textures |
 | `machine/fabricator_0.png` | `starhaven:fabricator` | listed in its current textures |
 | `machine/fabricator_1.png` | `starhaven:fabricator` | listed in its current textures |
+| `machine/fuel_cell_generator_0.png` | `starhaven:fuel_cell_generator` | listed in its current textures |
 | `machine/fusion_plasma.png` | `starhaven:fusion_reactor` | listed in its current textures |
 | `machine/fusion_plasma_sheath.png` | `starhaven:fusion_reactor` | unused legacy texture of this asset (no model draws it today) |
 | `machine/fusion_reactor_0.png` | `starhaven:fusion_reactor` | listed in its current textures |

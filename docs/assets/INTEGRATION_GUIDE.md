@@ -130,10 +130,20 @@ Folders:
   `model_centred_on_pivot`). The validator checks the cube budget per cell after slicing. Tests: `Cells` in
   `tools/assets/test_assets.py`. A cube whose faces all have no texture is left out (vanilla rejects a faceless
   element and with it the whole model); the validator warns about it.
-- Per-batch integration scripts keep it reproducible (a revision `_r2` goes in the same way):
-  `tools/assets/integrate_b01.py [incoming/b01_pilot_machines] [--install]` stages, then installs, archives in
-  `art_src/<id>/`, registers in `art_src/external_assets.json` and regenerates `MachineShapeData.java` from the
-  `collision` groups.
+- ✅ One integration script for every machine batch keeps it reproducible (a revision `_r2` goes in the same way):
+  `tools/assets/integrate_batch.py <batch> [incoming/<batch>] [--install]` (since b02; `integrate_b01.py` is kept as a
+  shim that calls it). A batch is one entry of its `BATCHES` table: per machine the importer options, the groups the
+  item model shows at rest, and — when the batch replaces a plain cube blockstate — the multipart state layers it
+  writes (`states`: `[(model, {property: value})]`, each layer once per facing) together with the item model
+  (`{"parent": "starhaven:block/machine/<id>/item"}`); a machine-specific step goes in `post` (b01: the rotor split).
+  It finds the delivery as `<batch>/<id>/` or nested `<batch>/<batch>/<id>/` (an unzipped folder; no copying needed),
+  stages, then installs, archives everything in the asset's folder (and `notes.md`) in `art_src/<id>/`, registers in
+  `art_src/external_assets.json` (blockstate and item model included) and updates `MachineShapeData.java` from the
+  `collision` groups — the batch's own entries replaced in place, every other machine's kept. Re-staging b01 gives
+  byte-identical resources (checked 2026-12-06). New items/blocks also need: `noOcclusion()` on a non-full block, the
+  id in `MachineModelsClient.ITEMS` (render hints on the item), the cutout layer, the `ber_*` ids registered and a
+  renderer; the manifest entry's `current` block (models, textures — old ones as "legacy …; kept" — renderer, note),
+  then `build_manifest.py`, `texture_assets.py`, `master_list.py`.
 
 ### 6. We wire animations to gameplay state
 Every visual state is driven by real, synced server state (art direction §5–6): block states for discrete things
@@ -148,7 +158,8 @@ Every visual state is driven by real, synced server state (art direction §5–6
   `BerKeyframes.sample(Parts.RUNNING, Parts.FAN, BerKeyframes.ROTATION, seconds, out)`; `seconds` comes from the game
   time × a speed that eases toward the synced value (patterns, all in `client/machine/` since b01:
   `WindTurbineRenderer`, `OxygenGeneratorRenderer` fan spin-up/coast-down, `BatteryBankRenderer` pulses from
-  `BatteryBlockEntity.flow()`, `FusionCoreRenderer` rings from `lit` + `load()`, `FabricatorRenderer` gantry + layers). Client-only angle/time fields live on the
+  `BatteryBlockEntity.flow()`, `FusionCoreRenderer` rings from `lit` + `load()`, `FabricatorRenderer` gantry + layers;
+  b02: `BatteryRenderer` bus-strap pulse from `flow()`, `FuelCellRenderer` vent fan from `lit`). Client-only angle/time fields live on the
   block entity, never saved. Set `getViewDistance()` (32 small parts, 48 glows, 96 rotors) and `shouldRenderOffScreen`
   when a part leaves the block. ✅ `ModelDraw` has `rotateZ` and `rotateY` (b01: the reactor rings) and a `draw`
   overload that gives a model's emissive quads (tint 9/10) their own light — full-bright, or `SKIP_GLOW` to leave them
@@ -175,8 +186,10 @@ Every visual state is driven by real, synced server state (art direction §5–6
 - A dedicated server still starts (common code never touches client classes).
 
 ### 8. We take in-game screenshots
-- Real client, under Xvfb, with a showroom harness: `runMachinePilotShots` (main: the 7B pilot machines in a sky
-  showroom, off/running/dark room/items) or the furnished-habitat scene of `MachinePilotV2Shots` (unmerged branch);
+- Real client, under Xvfb, with a showroom harness: `runMachinePilotShots` (main: the pilot machines in a sky
+  showroom, off/running/dark room/items; `-PpilotMachines=<id>,<id>` picks the machines of a later batch, b02:
+  `battery,fuel_cell_generator`; `python3 tools/assets/integrate_batch.py <batch> --shots build/machinepilot/screenshots`
+  turns the PNGs into `docs/screenshots/<bNN>_integration/*.jpg` + `contact_sheet.jpg`) or the furnished-habitat scene of `MachinePilotV2Shots` (unmerged branch);
   creatures/vehicles/ships with their existing sets (`runClientshots` markers, `runElysianShots`, `runKestrelShots` …,
   see `docs/TESTING.md`). Per asset: close-up from 3–4 angles, 6–8 blocks away, off and running (or idle and moving),
   daylight and a dark room, and once with shaders.
@@ -295,6 +308,7 @@ machines, ships and vehicles, creatures, then the rest).
 | `master_list.py [--check]` | `ASSET_MASTER_LIST.md` + `ASSET_PROGRESS.md` from the merged manifests (spoilers as counts only); `--check` fails when either is stale |
 | `validate_delivery.py incoming/<batch> [--format F] [--id ID]` | the validation report; exit 1 on errors |
 | `import_bbmodel.py <file.bbmodel> --id ID [--target T] [--split-groups] [--install [--replace]]` | conversion to JSON models / BER parts / entity geometry + clips; staging, then install + archive + protect |
+| `integrate_batch.py <batch> [folder] [--install]` / `--shots DIR` | a whole machine batch (table `BATCHES`): import every machine, install, blockstates + item models, archive, protect, `MachineShapeData.java`; screenshots → JPEGs + contact sheet (`integrate_b01.py` = shim for b01) |
 | `texture_assets.py [--check] [--list] [--batches [B …]] [--sheet B --out F]` | block textures: manifest fragments, `TEXTURE_SPECIFICATIONS.md`, coverage, batch notes from the game files + `texture_catalog.py`; the texture batches; contact sheets |
 | `texture_catalog.py` | the hand-written part of the block-texture specs (worlds, batches, one entry per block) |
 | `import_textures.py incoming/<batch> [--force] [--install --replace]` | block textures: validate, stage at the final paths, before/after sheet; install + archive + protect |

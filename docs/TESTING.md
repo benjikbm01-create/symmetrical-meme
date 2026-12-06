@@ -1,5 +1,50 @@
 # Testing
 
+## Batch b02 integration: Fuel Cell Generator and Battery from the external artist (2026-12-06; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
+Both machines now use the delivered Blockbench models (`art_src/<id>/`, installed by
+`python3 tools/assets/integrate_batch.py b02_power_storage --install`; `integrate_b01.py` is now a shim over the same
+script).
+- **Validation** (`validate_delivery.py incoming/b02_power_storage`, nested delivery read as is): PASS, 6 files,
+  **0 errors**, 1 warning (the Fuel Cell has 68 cubes, over the recommended 64, under the hard limit).
+- **Tool tests** `python3 tools/assets/test_assets.py`: **42 tests OK**. `check_lang.py`: 0 missing keys.
+  `build_manifest.py`, `texture_assets.py` (800 PNGs, 405 covered, 0 errors), `master_list.py`: up to date.
+- **b01 still reproducible**: re-staging `b01_pilot_machines` through `integrate_batch.py` gave byte-identical models,
+  textures and blockstates (`cmp`); `MachineShapeData.java` differs only in its header comment.
+- **GameTests** `./gradlew build runGametest --max-workers=2`: build OK, **303/303 passed**; `check_occlusion.py`: 1281 occluding states of 294 blocks, 0 open sides. `MachineModelGameTests.shapedMachinesHaveShapesPerFacing`
+  now also covers both machines (shape data present, not a full cube, north and east shapes differ). No new sync was
+  needed: the Battery's `flow` was already synced in 7J (`syncgametests.batteryFlowReachesClients` uses the Battery),
+  and the Fuel Cell's fan reads the `lit` block state.
+- **Generator protection**: running `tools/art/generate_textures.py` and `generate_textures_stage3.py` skipped the
+  writes to the externally owned files (2 skipped for `fuel_cell_generator`); no tracked file changed.
+- **Found and fixed on import (z-fighting)**: the first client run showed the Battery's right terminal cap striping
+  orange and black. A coplanar-overlap scan of both models found 9 overlaps; `B02_TIDY` in `integrate_batch.py` removes
+  them (texels kept): a mis-mirrored cheek and latch moved 0.5 px, terminal caps, fuel line upright and elbow and the
+  vent rails clipped where buried, two fan blades lowered 0.05 px. The scan reports 0 afterwards, and the second client
+  run shows no flicker. Revision request §3.
+- **Real client** (`runMachinePilotShots -PpilotMachines=battery,fuel_cell_generator`, dev client 1280 × 720, GUI
+  hidden, a fresh copy of the `clientrun/selftest` world): **36 shots** in `docs/screenshots/b02_integration/`
+  (+ `contact_sheet.jpg`). Each machine off and running by day (front, left, back, side, top), at 6 blocks, and in the
+  sealed dark room; each animation has a pair shot a moment apart. Logged state at each shot:
+  `battery flow=1 charge=2` (deck Battery charging from a solar panel), `battery flow=-1` (dark-room Battery powering
+  an Oxygen Generator), `gauges=01234`, `fuelcell lit=true canisters=15→14` (burning, feeding a Battery), `lit=false`
+  for the idle one. Client log: 0 model-load errors, `render hints on (Fabric Rendering API)`.
+  - Fuel Cell: the fan turns under the louvres (`_day_on_vent` pair: 5,043 px differ); the idle fan stands still
+    (`_day_off_vent` pair: 0 px). The cell stack is seen through the front window. The side plate hides most of the
+    side window (`_day_on_window`, revision §1); the lit display is darker than the idle one (`_dark_front`, §2).
+  - Battery: the pulse runs along the copper strap (`_day_on_strap` pair: 1,137 px; dark room pair 1,227 px, glowing);
+    idle Batteries draw nothing. The five gauge Batteries show 0–4 segments and the lamp turns red → green
+    (`_gauges_close`, `_gauges_6_blocks`).
+  - Unload/reload: away 4000 blocks for 10 s, then back: `overview_day_reloaded` matches `overview_day` by eye (the
+    pixel difference is the clouds).
+  - Items: both 3D item models render in the inventory (`items_inventory`).
+- **Behaviour change to note**: the Battery no longer has a full collision shape, so a Battery placed as part of a
+  hand-built room wall no longer counts as airtight (`RoomScan` uses the full-block collision test). Same as the Battery
+  Bank since b01.
+- **Not tested**: a real GPU; Sodium/Iris and the shader pack with these models (`prodClientCompat` not run); a
+  dedicated server with the production JAR (common code changed only by client-only, never-saved fan fields on
+  `FuelCellBlockEntity` and `noOcclusion()` on two blocks); multiplayer; facings other than north in screenshots
+  (`MachineModelGameTests` checks the rotated shapes); the self-test chain.
+
 ## Batch b01 integration: the five pilot machines from the external artist (2026-12-06; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
 The Battery Bank, Oxygen Generator, Fusion Reactor (2 × 2 × 2), Wind Turbine (1 × 3 × 1) and Fabricator now use the
 delivered Blockbench models (`art_src/<id>/`, installed by `python3 tools/assets/integrate_b01.py --install`).

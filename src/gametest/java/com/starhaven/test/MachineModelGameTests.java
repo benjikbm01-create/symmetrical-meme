@@ -65,7 +65,7 @@ public final class MachineModelGameTests implements FabricGameTest {
         ServerLevel l = h.getLevel();
         BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
         for (Block b : List.of(ModBlocks.BATTERY_BANK, ModBlocks.OXYGEN_GENERATOR, ModBlocks.FABRICATOR, ModBlocks.WIND_TURBINE,
-                InfraBlocks.FUSION_REACTOR)) {
+                InfraBlocks.FUSION_REACTOR, ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR)) {     // + batch b02
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockState s = b.defaultBlockState().setValue(MachineBlock.FACING, d);
                 VoxelShape shape = s.getShape(l, at, CollisionContext.empty());
@@ -82,6 +82,15 @@ public final class MachineModelGameTests implements FabricGameTest {
         var north = ModBlocks.OXYGEN_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH).getShape(l, at, CollisionContext.empty());
         var south = ModBlocks.OXYGEN_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH).getShape(l, at, CollisionContext.empty());
         check(!north.toAabbs().equals(south.toAabbs()), "north and south shapes differ");
+        // batch b02: shaped from their delivered collision groups; the Fuel Cell's fuel inlet sits back-right of north
+        for (Block b : List.of(ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR)) {
+            String key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+            check(MachineShapeData.BOXES.containsKey(key), "shape data for " + key);
+            check(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(net.minecraft.world.phys.shapes.Shapes.block(), b.defaultBlockState().getShape(l, at, CollisionContext.empty()), net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST), key + " is not a full cube");
+        }
+        var fcNorth = ModBlocks.FUEL_CELL_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH).getShape(l, at, CollisionContext.empty());
+        var fcEast = ModBlocks.FUEL_CELL_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST).getShape(l, at, CollisionContext.empty());
+        check(!fcNorth.toAabbs().equals(fcEast.toAabbs()), "fuel cell north and east shapes differ");
         // every part cell has a shape
         for (MachineForm f : List.of(MachineForms.FUSION, MachineForms.WIND)) {
             for (int i = 0; i < f.cells.size(); i++) check(MachineShapeData.BOXES.containsKey(f.name + "/" + i), "shape for " + f.name + " cell " + i);
