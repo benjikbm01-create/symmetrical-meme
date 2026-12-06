@@ -1,0 +1,219 @@
+{
+ "batch": "b19_odyssey",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:odyssey",
+   "name": "Odyssey expedition flagship (exterior shell)",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The 135-block exterior of the crew flagship, parked in orbit and travelling between worlds; never lands.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/odyssey/OdysseyGeometry.java (219 boxes, 972 baked faces)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/odyssey.png",
+     "assets/starhaven/textures/entity/odyssey_lights.png",
+     "assets/starhaven/textures/entity/odyssey_strobe.png",
+     "assets/starhaven/textures/entity/odyssey_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_odyssey_exterior.py",
+    "java": [
+     "com/starhaven/client/odyssey/OdysseyRenderer.java",
+     "com/starhaven/client/odyssey/OdysseyGeometry.java",
+     "com/starhaven/odyssey/OdysseyEntity.java",
+     "com/starhaven/odyssey/Odysseys.java",
+     "com/starhaven/odyssey/OdysseyLayout.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "odyssey/odyssey.bbmodel",
+     "odyssey/odyssey.png",
+     "odyssey/odyssey_lights.png",
+     "odyssey/odyssey_strobe.png",
+     "odyssey/odyssey_thrust.png",
+     "odyssey/odyssey_preview_front.png",
+     "odyssey/odyssey_preview_side.png",
+     "odyssey/odyssey_preview_top.png",
+     "odyssey/odyssey_preview_three_quarter.png",
+     "odyssey/odyssey_preview_night.png"
+    ],
+    "folder": "odyssey/",
+    "uv": "per_face"
+   },
+   "size": {
+    "blocks": [
+     106,
+     35,
+     134.5
+    ],
+    "pixels": [
+     424,
+     140,
+     538
+    ],
+    "footprint_note": "units are 1/4 block (4 texels per block); model X +-53 (body +-31), Y -3..32, Z -60..74.5; gameplay constants HULL_WIDTH 30 / HULL_LENGTH 110 / HULL_HEIGHT 24"
+   },
+   "orientation": "entity_yaw",
+   "collision": "none (no collision, never pushed); click box EntityType.sized(24.0, 14.0)",
+   "selection": "click box 24 x 14 blocks while parked: right-click from a spacewalk to go aboard, sneak-click for status",
+   "components": [
+    "stepped bow with bridge and skylight",
+    "main body with frame rings",
+    "observation dome (glass tiers)",
+    "hangar_field (dorsal well) with hazard coaming",
+    "crew-gallery sponsons",
+    "dock_port_* x4 on the sponson faces",
+    "radiator_l/_r wings",
+    "drive_c, drive_l, drive_r nacelles",
+    "comms dish and masts",
+    "ventral sensor dome"
+   ],
+   "io": [
+    "input: boarding by clicking the hull while parked",
+    "output: interior airlocks put the player 17 blocks to the side, 6 up"
+   ],
+   "transparent": [
+    "bridge skylight, observation dome tiers, ventral sensor dome (drawn as lit glass faces)"
+   ],
+   "emissive": [
+    "window rows, hangar field, nav lights red port / green starboard, mast lights (_lights)",
+    "bow and aft strobes (_strobe)",
+    "drive bells and thrust discs (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 4,
+    "max_sheet": [
+     2048,
+     2048
+    ],
+    "current_sheet": [
+     2048,
+     1024
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "lights",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists): clamp(1.3 - skyDarken, 0.5, 1)",
+      "layers": [
+       "odyssey_lights"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "strobe",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 40,
+      "speed": "",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists): ticks 0-2 and 5-7 of every 40",
+      "layers": [
+       "odyssey_strobe"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "drive_glow",
+      "groups": [
+       "drive_c",
+       "drive_l",
+       "drive_r"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE != 0",
+      "off": "parked: 0.18",
+      "source": "renderer (exists): 0.92 + 0.05 sin(1.7t) + 0.03 sin(4.9t + 1)",
+      "synced": "yes"
+     },
+     {
+      "name": "drive_spool",
+      "groups": [
+       "drive_c",
+       "drive_l",
+       "drive_r"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 40,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..40; ARRIVING t 100..140",
+      "off": "-",
+      "source": "STATE_TICKS (new): 0.18 <-> 1.0",
+      "synced": "yes"
+     },
+     {
+      "name": "hangar_field_pulse",
+      "groups": [
+       "hangar_field"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 60,
+      "speed": "0.7 <-> 1.0 sine",
+      "loop": true,
+      "on": "parked",
+      "off": "dim 0.4 while travelling",
+      "source": "STATE (new)",
+      "synced": "yes"
+     },
+     {
+      "name": "dock_port_lamps",
+      "groups": [
+       "dock_port_1",
+       "dock_port_2",
+       "dock_port_3",
+       "dock_port_4"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 80,
+      "speed": "1 s on / 1 s off in sequence",
+      "loop": true,
+      "on": "parked",
+      "off": "travelling",
+      "source": "STATE (new)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "not a ModelPart model: Blockbench generic model, axis-aligned cubes, per-face UV allowed, hidden faces unmapped; we convert to OdysseyGeometry faces; keep under ~4000 faces",
+    "renderer has no X mirror: the current generator red lights show on the starboard side in game; deliver red at -X per spec, we fix the import",
+    "exit point (17 blocks out, 6 up) lies inside the drawn hull; gameplay constants are about half the model size (integration fix on our side)",
+    "shell moves in code: departing 0.006 t^2 blocks forward over 100 ticks, arriving glides in from 24 blocks behind over 140 ticks"
+   ],
+   "direction": "Long, calm flagship: stepped bow with a lit bridge, glass observation dome, glowing hangar well, lit gallery windows, radiators, three big drives; navy-and-teal livery, ODYSSEY on both flanks (not mirrored).",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:odyssey",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:odyssey"
+  }
+ ]
+}

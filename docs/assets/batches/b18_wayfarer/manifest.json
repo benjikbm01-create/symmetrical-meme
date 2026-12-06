@@ -1,0 +1,366 @@
+{
+ "batch": "b18_wayfarer",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:wayfarer",
+   "name": "Wayfarer deep-space vessel",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Walk-in deep-space ship: the shell everyone sees outside (the interior is a separate cell).",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (wayfarer(), 123 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/wayfarer.png",
+     "assets/starhaven/textures/entity/wayfarer_lights.png",
+     "assets/starhaven/textures/entity/wayfarer_strobe.png",
+     "assets/starhaven/textures/entity/wayfarer_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "wayfarer/wayfarer.bbmodel",
+     "wayfarer/wayfarer.png",
+     "wayfarer/wayfarer_lights.png",
+     "wayfarer/wayfarer_strobe.png",
+     "wayfarer/wayfarer_thrust.png",
+     "wayfarer/wayfarer_preview_front.png",
+     "wayfarer/wayfarer_preview_side.png",
+     "wayfarer/wayfarer_preview_top.png",
+     "wayfarer/wayfarer_preview_three_quarter.png",
+     "wayfarer/wayfarer_preview_night.png",
+     "wayfarer/wayfarer_preview_cockpit_eye.png"
+    ],
+    "folder": "wayfarer/"
+   },
+   "size": {
+    "blocks": [
+     7.0,
+     5.0,
+     14.75
+    ],
+    "pixels": [
+     112,
+     80,
+     236
+    ],
+    "footprint_note": "hitbox 7.0 x 5.0 blocks (w x h); landing pad 7 x 15 blocks; seats (delivery frame px, seat surface): none on the shell (helm is in the interior cell); eye none (no first-person view through the shell); third-person camera 14.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(7.0 x 5.0); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 7.0 x 5.0 blocks; right-click to go aboard, sneak-click for status",
+   "components": [
+    "hull",
+    "gear: 4 mains + nose strut",
+    "plume: 4 lift + 3 main",
+    "airlock_door + lamp (port)",
+    "dorsal dock ring",
+    "radiators",
+    "floodlights"
+   ],
+   "io": [
+    "input: right-click while LANDED moves the player into the interior",
+    "output: leaving the interior puts the player 5.0 blocks to port, facing away"
+   ],
+   "transparent": [],
+   "emissive": [
+    "nav lights (-52..-50 / 50..52, 46..49, -82..-78)",
+    "mast and aft strobes",
+    "floodlights",
+    "window rows",
+    "engine bells (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     1024,
+     1024
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "wayfarer_strobe"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)",
+      "layers": [
+       "wayfarer_lights"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "airlock_door",
+      "groups": [
+       "airlock_door",
+       "airlock_lamp"
+      ],
+      "pivot": [
+       -51.5,
+       41,
+       1
+      ],
+      "axis": "z",
+      "type": "translate",
+      "duration_ticks": 12,
+      "speed": "slides 20 px aft",
+      "loop": false,
+      "on": "LANDED and a player within 6 blocks (client check)",
+      "off": "12 ticks after nobody is near; sealed (red lamp) in other states",
+      "source": "STATE + client proximity (no new sync)",
+      "synced": "client"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr",
+       "leg_nose"
+      ],
+      "pivot": [
+       [
+        -30,
+        18.52,
+        -56
+       ],
+       [
+        30,
+        18.52,
+        -56
+       ],
+       [
+        -30,
+        18.52,
+        56
+       ],
+       [
+        30,
+        18.52,
+        56
+       ],
+       [
+        0,
+        20.5,
+        -92
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 20..40",
+      "off": "stays up until ARRIVING t 100",
+      "source": "renderer (exists): deployed = 1 - ramp(t, 20, 40); hinged fold is new",
+      "synced": "yes"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t 0..100",
+      "off": "TRANSIT",
+      "source": "renderer (exists): thrust ramp(t, 0, 8); rises 0.0012 t^2 blocks in code",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 140,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..140",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 134, 140)",
+      "layers": [
+       "wayfarer_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr",
+       "leg_nose"
+      ],
+      "pivot": [
+       [
+        -30,
+        18.52,
+        -56
+       ],
+       [
+        30,
+        18.52,
+        -56
+       ],
+       [
+        -30,
+        18.52,
+        56
+       ],
+       [
+        30,
+        18.52,
+        56
+       ],
+       [
+        0,
+        20.5,
+        -92
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 90..120",
+      "off": "-",
+      "source": "renderer (exists): deployed = ramp(t, 90, 120)",
+      "synced": "yes"
+     },
+     {
+      "name": "floodlights",
+      "groups": [
+       "floodlight_1",
+       "floodlight_2",
+       "floodlight_3",
+       "floodlight_4"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 40",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)",
+      "synced": "yes"
+     },
+     {
+      "name": "radiators_deploy",
+      "groups": [
+       "radiator_l",
+       "radiator_r"
+      ],
+      "pivot": [
+       [
+        -20,
+        68,
+        79
+       ],
+       [
+        20,
+        68,
+        79
+       ]
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": 40,
+      "speed": "30 -> 60 deg cant",
+      "loop": false,
+      "on": "TRANSIT t 0..40",
+      "off": "ARRIVING t 0..40",
+      "source": "STATE (new, optional)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "VesselRecord states only: LANDED, LAUNCHING (100 ticks, no hold-down, thrust ramp(t,0,8), gear t 20..40), TRANSIT, ARRIVING (140 ticks, gear t 90..120); shuttle-only states (countdown, maneuver, docked) do not apply",
+    "no glass group: bridge windows are painted and lit",
+    "exit point 5.0 blocks to port of the centre"
+   ],
+   "direction": "Long rounded deep-space hull tapering to a panoramic bridge, three large engines, rows of lit windows: a home that travels.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:wayfarer",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:wayfarer"
+  }
+ ]
+}

@@ -60,7 +60,8 @@ public abstract class CameraMixin {
      * scales it (0 % = none).
      */
     private void starhaven$shake(Entity focused, float partial) {
-        if (com.starhaven.config.StarhavenConfig.REDUCED_MOTION.get() != 0) return;
+        // off with the config option or with the accessibility setting "Reduced motion and flashes"
+        if (com.starhaven.config.StarhavenConfig.REDUCED_MOTION.get() != 0 || com.starhaven.client.settings.ClientSettings.reducedMotion()) return;
         float scale = net.minecraft.client.Minecraft.getInstance().options.screenEffectScale().get().floatValue();
         if (scale <= 0) return;
         float strength = 0;

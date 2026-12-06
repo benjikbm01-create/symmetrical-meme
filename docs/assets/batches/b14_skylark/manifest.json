@@ -1,0 +1,426 @@
+{
+ "batch": "b14_skylark",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:skylark",
+   "name": "Skylark shuttle",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "The one-seat Stage 1 lander: the first spacecraft every player flies.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (skylark(), 90 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/skylark.png",
+     "assets/starhaven/textures/entity/skylark_lights.png",
+     "assets/starhaven/textures/entity/skylark_strobe.png",
+     "assets/starhaven/textures/entity/skylark_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "skylark/skylark.bbmodel",
+     "skylark/skylark.png",
+     "skylark/skylark_lights.png",
+     "skylark/skylark_strobe.png",
+     "skylark/skylark_thrust.png",
+     "skylark/skylark_preview_front.png",
+     "skylark/skylark_preview_side.png",
+     "skylark/skylark_preview_top.png",
+     "skylark/skylark_preview_three_quarter.png",
+     "skylark/skylark_preview_night.png",
+     "skylark/skylark_preview_cockpit_eye.png"
+    ],
+    "folder": "skylark/"
+   },
+   "size": {
+    "blocks": [
+     3.375,
+     2.75,
+     5.75
+    ],
+    "pixels": [
+     54,
+     44,
+     92
+    ],
+    "footprint_note": "hitbox 3.0 x 2.75 blocks (w x h); landing pad 3 x 5 blocks; seats (delivery frame px, seat surface): pilot (0, 12, -18); eye (0, 28.32, -18); third-person camera 7.5 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(3.0 x 2.75); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 3.0 x 2.75 blocks; right-click to board (pilot first, then passengers), sneak-click = cargo",
+   "components": [
+    "hull (cabin, seat, dashboard, wings, engines, fin)",
+    "glass",
+    "gear: 4 legs (strut, piston, foot)",
+    "plume: 4 lift jets",
+    "hatch (aft airlock) + ladder",
+    "countdown beacon",
+    "landing lights",
+    "umbilical (port)"
+   ],
+   "io": [
+    "input: oxygen canister poured into the cabin, repair kit, fuel at a Docking Port/fuel pump",
+    "output: none (dismount beside the hull: port side first)"
+   ],
+   "transparent": [
+    "glass group (windshield, side windows): RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "nav lights red port (-X) / green starboard wing pods",
+    "fin strobe (0, 43..44, 22..25)",
+    "lit dashboard screens",
+    "engine bells and lift-jet throats (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     512,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "skylark_strobe"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)",
+      "layers": [
+       "skylark_lights"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "hatch_cycle",
+      "groups": [
+       "hatch"
+      ],
+      "pivot": [
+       0,
+       28,
+       29
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 16,
+      "speed": "100 deg, bottom edge swings aft and up",
+      "loop": false,
+      "on": "LANDED and a passenger boards or leaves (client sees passenger list)",
+      "off": "after 30-tick hold; forced shut at COUNTDOWN",
+      "source": "passenger list (no new sync)",
+      "synced": "client"
+     },
+     {
+      "name": "countdown_beacon",
+      "groups": [
+       "countdown_beacon"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 100,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == COUNTDOWN (7K)",
+      "off": "leaving COUNTDOWN",
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)",
+      "synced": "yes"
+     },
+     {
+      "name": "igniter_glow",
+      "groups": [
+       "plume"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 25,
+      "speed": "",
+      "loop": false,
+      "on": "COUNTDOWN t >= 75",
+      "off": "LAUNCHING",
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "ignition_hold_down",
+      "groups": [
+       "plume",
+       "piston"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
+      "off": "lift-off at t 30",
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -12,
+        9.56,
+        -7
+       ],
+       [
+        12,
+        9.56,
+        -7
+       ],
+       [
+        -12,
+        9.56,
+        18
+       ],
+       [
+        12,
+        9.56,
+        18
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 50..70",
+      "off": "stays up until ARRIVING t 100",
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 5 px)",
+      "synced": "yes"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t > 30",
+      "off": "TRANSIT at t 140",
+      "source": "renderer (exists): thrust 1.0 * flicker",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 150,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..150",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_fl",
+       "leg_fr",
+       "leg_rl",
+       "leg_rr"
+      ],
+      "pivot": [
+       [
+        -12,
+        9.56,
+        -7
+       ],
+       [
+        12,
+        9.56,
+        -7
+       ],
+       [
+        -12,
+        9.56,
+        18
+       ],
+       [
+        12,
+        9.56,
+        18
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 100..130",
+      "off": "-",
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new",
+      "synced": "yes"
+     },
+     {
+      "name": "landing_lights",
+      "groups": [
+       "landing_lights"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)",
+      "synced": "yes"
+     },
+     {
+      "name": "touchdown",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "type": "translate",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "client sees ARRIVING/DESCENDING -> LANDED",
+      "off": "-",
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)",
+      "synced": "client"
+     },
+     {
+      "name": "maneuver_hover",
+      "groups": [
+       "plume_lift"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == MANEUVER (7K)",
+      "off": "DESCENDING (0.45) -> LANDED",
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick",
+      "layers": [
+       "skylark_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "docked",
+      "groups": [
+       "umbilical",
+       "dock_lamp"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "60 deg out",
+      "loop": false,
+      "on": "LANDED and DOCKED",
+      "off": "COUNTDOWN or undock",
+      "source": "new synced DOCKED (dockedAt is server-only today)",
+      "synced": "no",
+      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "current model 5.75 blocks long and 3.38 wide on a 3 x 5 pad (nose overhangs 14 px): target envelope X +-24, Z -40..40, Y 0..46",
+    "no main-engine plume today (add plume_main_l/_r at (+-11, 22, 38) pointing +Z)"
+   ],
+   "direction": "Compact, friendly lander: big glazed nose cab, twin engines, real hinged legs with shock absorbers, framed aft door; fit the 3 x 5 pad.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:skylark",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:skylark"
+  }
+ ]
+}

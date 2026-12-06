@@ -78,6 +78,14 @@ public class ScannerItem extends Item {
         return block;
     }
 
+    /** The block discovery (not the landform) of the block the scanner is aimed at, if any. */
+    private static Optional<Discovery> aimedBlock(Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1).scale(RANGE));
+        BlockHitResult hit = player.level().clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        return hit.getType() == HitResult.Type.BLOCK ? Discoveries.of(player.level().getBlockState(hit.getBlockPos())) : Optional.empty();
+    }
+
     /** The nearest scannable animal along the view ray within {@code range} (hitboxes padded by 0.3 blocks). */
     public static Entity creatureInView(Player player, Vec3 eye, Vec3 look, double range) {
         Vec3 end = eye.add(look.scale(range));
@@ -110,7 +118,14 @@ public class ScannerItem extends Item {
         if (used % 6 == 0) level.playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.25f, 1.2f + used * 0.02f);
         if (used == SCAN_TICKS) {
             Discovery d = target.get();
-            if (!Discoveries.discover(player, d)) {
+            boolean added = Discoveries.discover(player, d);
+            // a landform's rock is also a mineral of its own (an ilmenite outcrop is ilmenite): one scan records both,
+            // so the mineral's research is never held back by the formation it sits in
+            if (d.id().startsWith("landform_")) {
+                Optional<Discovery> mineral = aimedBlock(player);
+                if (mineral.isPresent() && Discoveries.discover(player, mineral.get())) added = true;
+            }
+            if (!added) {
                 player.displayClientMessage(Component.translatable("message.starhaven.scan_known", d.title()).withStyle(ChatFormatting.GRAY), true);
             }
             player.stopUsingItem();

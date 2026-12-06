@@ -924,7 +924,7 @@ orbit, travels orbit to orbit and between stars; shuttles land in its hangar. Pr
 | Field | Value |
 |---|---|
 | Entity id / class | `starhaven:odyssey`, `com.starhaven.odyssey.OdysseyEntity` (mirrors a `VesselRecord`) |
-| Hitbox (click box) | 24 × 14 blocks around the midships; **no collision**, never pushed; clickable only while parked |
+| Hitbox (click box) | the drawn hull's box at its heading (`Odysseys.drawnHullBox`: 60 forward, 74.5 aft, ±37 beam, 0..24 up — updated to your model's main body when we integrate it); **no collision**, never pushed; clickable only while parked |
 | Tracking / draw distance | entity sent up to 64 chunks (capped by view distance); drawn up to 1,024 blocks (`OdysseyRenderer.MAX_DISTANCE`); culled by an 80 × 42 × 160-block box |
 | Units | **1 unit = 1/4 block** (`OdysseyGeometry.UNITS_PER_BLOCK` = 4); 4 texels per block on the atlas |
 | Current model extent (blocks) | X ±53 (radiator tips; main body ±31, sponsons ±37), Y −3..+32, Z −60..+74.5 (134.5 long) |

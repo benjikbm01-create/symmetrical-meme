@@ -5297,5 +5297,7 @@
   "config.starhaven.oxygen.refill.per_second.desc": "O₂ moved per second into a suit from a ship, vehicle or refill station. Default %s.",
   "config.starhaven.oxygen.dock.per_second": "Dock refill rate (O₂/s)",
   "config.starhaven.oxygen.dock.per_second.desc": "O₂ a docking port or charging pad pushes into a parked craft per second. Default %s.",
-  "screen.starhaven.ui.hud.element.event": "Event banner (flares, meteors)"
+  "screen.starhaven.ui.hud.element.event": "Event banner (flares, meteors)",
+  "config.starhaven.client.reduced_motion": "No launch/landing camera shake",
+  "config.starhaven.client.reduced_motion.desc": "1 = no camera shake from spacecraft launches and landings (vanilla's Screen Effects slider also scales it), 0 = shake. Default %s."
 }

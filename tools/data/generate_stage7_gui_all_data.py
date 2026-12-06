@@ -16,6 +16,8 @@ import os
 import re
 import sys
 
+import external_guard  # noqa: F401  (skips files owned by external assets: art_src/external_assets.json)
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LANG = os.path.join(ROOT, 'src/main/resources/assets/starhaven/lang/en_us.json')
 SRC = os.path.join(ROOT, 'src/main/java')
@@ -399,7 +401,7 @@ def config_texts():
         'oxygen.exosuit': 'Exosuit air', 'oxygen.submarine': 'Submersible air', 'oxygen.ship.skylark': 'Skylark air',
         'oxygen.ship.kestrel': 'Kestrel air', 'client.overworld_sky': 'Starhaven Overworld sky',
         'capstone.time_percent': 'Capstone project time (%%)', 'oxygen.ship.condor': 'Condor air', 'oxygen.ship.wayfarer': 'Wayfarer air',
-        'oxygen.ship.odyssey': 'Odyssey air', 'odyssey.build_seconds': 'Odyssey build time (s)', 'oxygen.ship.long_range': 'Long-range ship air',
+        'oxygen.ship.odyssey': 'Odyssey air', 'client.reduced_motion': 'No launch/landing camera shake', 'odyssey.build_seconds': 'Odyssey build time (s)', 'oxygen.ship.long_range': 'Long-range ship air',
         'oxygen.generator.per_second': 'Oxygen Generator output (O₂/s)', 'oxygen.generator.power_per_tick': 'Oxygen Generator power (E/t)',
         'oxygen.generator.per_water': 'O₂ per unit of water', 'oxygen.storage.tank': 'Oxygen Storage Tank',
         'oxygen.storage.tank_large': 'Large Oxygen Storage Tank', 'oxygen.distributor.per_second': 'Distributor rate (O₂/s)',

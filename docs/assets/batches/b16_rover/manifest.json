@@ -1,0 +1,302 @@
+{
+ "batch": "b16_rover",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:rover",
+   "name": "Pathfinder Rover",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Four-wheel surface buggy with a glazed cab, unpacked from a kit on any world.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (rover, 114 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/rover.png",
+     "assets/starhaven/textures/entity/rover_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/RoverEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "rover/rover.bbmodel",
+     "rover/rover.png",
+     "rover/rover_lights.png",
+     "rover/rover_preview_front.png",
+     "rover/rover_preview_side.png",
+     "rover/rover_preview_top.png",
+     "rover/rover_preview_three_quarter.png",
+     "rover/rover_preview_night.png",
+     "rover/rover_preview_cockpit_eye.png"
+    ],
+    "folder": "rover/"
+   },
+   "size": {
+    "blocks": [
+     2.625,
+     2.375,
+     4.188
+    ],
+    "pixels": [
+     42,
+     38,
+     67
+    ],
+    "footprint_note": "hitbox 2.6 x 2.2 blocks; hull probes (nose, tail, half width, height) 37 / 30 / 21 / 38 px; seat surface (0, 10, -14) px, eye (0, 26.32, -14) px; third-person camera 6.5 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(2.6 x 2.2); hull kept out of walls by hullHits/keepHullOutOfWalls probes 37 / 30 / 21 / 38 px",
+   "selection": "entity hitbox 2.6 x 2.2; right-click to drive, sneak-click = cargo; exits port 2.2, starboard 2.2, ahead 3.0, behind 2.6 blocks",
+   "components": [
+    "body (cab, hood, bumper, rear deck, sample rack, tailgate)",
+    "glass",
+    "steer_fl/steer_fr -> wheel_fl/wheel_fr",
+    "wheel_rl, wheel_rr (radius 9 px)",
+    "mast -> mast_head, dish (Scanner Mast)",
+    "lights",
+    "new: susp_* wheel parents, cargo_rack, floodlight_bar, port door"
+   ],
+   "io": [
+    "input: oxygen canister / portable power cell by right-click, Vehicle Charging Pad via the port-side charge port",
+    "output: cargo (sneak-click from outside)"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "headlights (+-5..9, 11..14, -35..-34) and beams, only with LIGHTS and energy",
+    "tail lights, side markers, roof beacon",
+    "lit dash (_lights)",
+    "charge-port lamp (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "wheel_spin",
+      "groups": [
+       "wheel_fl",
+       "wheel_fr",
+       "wheel_rl",
+       "wheel_rr"
+      ],
+      "pivot": [
+       [
+        -17,
+        9,
+        -18
+       ],
+       [
+        17,
+        9,
+        -18
+       ],
+       [
+        -17,
+        9,
+        16
+       ],
+       [
+        17,
+        9,
+        16
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "moving",
+      "off": "stopped",
+      "source": "client wheelRoll += moved / 0.55 (exists)",
+      "synced": "client"
+     },
+     {
+      "name": "steer",
+      "groups": [
+       "steer_fl",
+       "steer_fr"
+      ],
+      "pivot": [
+       [
+        -17,
+        9,
+        -18
+       ],
+       [
+        17,
+        9,
+        -18
+       ]
+      ],
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "+-20 deg",
+      "loop": false,
+      "on": "driver steering",
+      "off": "centred",
+      "source": "clientSteer, driver client only (exists)",
+      "synced": "no",
+      "sync_gap": "clientSteer, driver client only (exists)"
+     },
+     {
+      "name": "suspension_wheel",
+      "groups": [
+       "susp_fl",
+       "susp_fr",
+       "susp_rl",
+       "susp_rr"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "translate",
+      "duration_ticks": null,
+      "speed": "+-2 px, eased 30 %/tick",
+      "loop": false,
+      "on": "uneven ground",
+      "off": "settles",
+      "source": "client ground sampling (new)",
+      "synced": "client"
+     },
+     {
+      "name": "headlights",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)",
+      "synced": "yes"
+     },
+     {
+      "name": "roof_beacon",
+      "groups": [
+       "roof_beacon"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 20,
+      "speed": "4 ticks on per 20",
+      "loop": true,
+      "on": "moving with a driver",
+      "off": "parked",
+      "source": "client motion (new)",
+      "synced": "client"
+     },
+     {
+      "name": "charging",
+      "groups": [
+       "charge_port_lamp"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 20,
+      "speed": "",
+      "loop": true,
+      "on": "CHARGING > 0",
+      "off": "off",
+      "source": "synced (new visual)",
+      "synced": "yes"
+     },
+     {
+      "name": "scanner_mast",
+      "groups": [
+       "mast",
+       "dish"
+      ],
+      "pivot": [
+       -5,
+       30.5,
+       0
+      ],
+      "axis": "y",
+      "type": "visibility",
+      "duration_ticks": 80,
+      "speed": "dish 1 rev / 80 ticks",
+      "loop": true,
+      "on": "UPGRADES bit 4 (SCANNER_MAST)",
+      "off": "hidden",
+      "source": "synced bitmask (mast always drawn today)",
+      "synced": "yes"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "cargo_rack",
+       "floodlight_bar"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 1, 3",
+      "off": "hidden",
+      "source": "synced bitmask (new)",
+      "synced": "yes"
+     },
+     {
+      "name": "door",
+      "groups": [
+       "door_port"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 8,
+      "speed": "70 deg outward",
+      "loop": false,
+      "on": "driver boards or leaves",
+      "off": "after 20-tick hold",
+      "source": "passenger list (new, optional)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "body suspension pitch +-25 / roll +-20 / bob is code (riderPitch/Roll/Lift)",
+    "other players do not see steering (clientSteer is driver-only)",
+    "scanner mast is drawn even without the upgrade today"
+   ],
+   "direction": "Sturdy, friendly expedition buggy: chunky treaded tyres, white cab with wrap-around windshield, open rear deck full of sample gear.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:rover",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:rover"
+  }
+ ]
+}

@@ -1,0 +1,338 @@
+{
+ "batch": "b20_exosuit",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:exosuit",
+   "name": "Strider Exosuit",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Two-legged walking mech with a glazed cockpit: walks, jumps, mines with a drill arm.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (exosuit, 106 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/exosuit.png",
+     "assets/starhaven/textures/entity/exosuit_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/ExosuitEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "exosuit/exosuit.bbmodel",
+     "exosuit/exosuit.png",
+     "exosuit/exosuit_lights.png",
+     "exosuit/exosuit_preview_front.png",
+     "exosuit/exosuit_preview_side.png",
+     "exosuit/exosuit_preview_top.png",
+     "exosuit/exosuit_preview_three_quarter.png",
+     "exosuit/exosuit_preview_night.png",
+     "exosuit/exosuit_preview_cockpit_eye.png"
+    ],
+    "folder": "exosuit/"
+   },
+   "size": {
+    "blocks": [
+     2.062,
+     2.938,
+     2.688
+    ],
+    "pixels": [
+     33,
+     47,
+     43
+    ],
+    "footprint_note": "hitbox 1.6 x 3.0 blocks; hull probes (nose, tail, half width, height) 19 / 14 / 14 / 47 px; seat surface (0, 18, -1) px, eye (0, 34.32, -1) px; third-person camera 5.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(1.6 x 3.0); hull kept out of walls by hullHits/keepHullOutOfWalls probes 19 / 14 / 14 / 47 px",
+   "selection": "entity hitbox 1.6 x 3.0; right-click to climb in; exits port 1.7, starboard 1.7, ahead 1.9, behind 1.6 blocks",
+   "components": [
+    "torso (cockpit pod, backpack, tanks, radiators, sensor head)",
+    "glass",
+    "leg_l/leg_r -> knee -> foot",
+    "arm_l (port) -> forearm_l -> claw_top, claw_bottom",
+    "arm_r (starboard) -> forearm_r -> drill_bit",
+    "lights (shoulder lamps)",
+    "new: jets_l/_r, pods_l/_r, thermal plating"
+   ],
+   "io": [
+    "input: oxygen canister / power cell by right-click, charging pad",
+    "output: mined ore into storage (Drill Arm), cargo via sneak-click"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "shoulder lamps (+-10.5..13.5, 28..31, -13..-12) and beams",
+    "lit dash (_lights)",
+    "jump-jet flames (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     128
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "walk_hip",
+      "groups": [
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        -12.5,
+        23.785,
+        -1
+       ],
+       [
+        12.5,
+        23.785,
+        -1
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "stride every ~16.8 ticks at 0.17 b/tick",
+      "loop": true,
+      "on": "walking",
+      "off": "rest",
+      "source": "walkPhase/walkAmount (exists): +-25.8 deg * sin(phase) * amt; starboard leg phase + pi",
+      "synced": "yes"
+     },
+     {
+      "name": "walk_knee",
+      "groups": [
+       "knee_l",
+       "knee_r"
+      ],
+      "pivot": [
+       0,
+       -12,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "rest (60 deg bend)",
+      "source": "exists: extra bend up to 28.6 deg * max(0, sin(phase + pi/2)) * amt",
+      "synced": "yes"
+     },
+     {
+      "name": "walk_foot",
+      "groups": [
+       "foot_l",
+       "foot_r"
+      ],
+      "pivot": [
+       0,
+       -12,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "flat",
+      "source": "exists: -14.3 deg * sin(phase) * amt",
+      "synced": "yes"
+     },
+     {
+      "name": "walk_arms",
+      "groups": [
+       "arm_l",
+       "arm_r"
+      ],
+      "pivot": [
+       [
+        -12.5,
+        28.5,
+        -8.5
+       ],
+       [
+        12.5,
+        28.5,
+        -8.5
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "walking",
+      "off": "rest (10 deg forward)",
+      "source": "exists: +-14.3 deg opposite to the same-side leg",
+      "synced": "yes"
+     },
+     {
+      "name": "drill_spin",
+      "groups": [
+       "drill_bit"
+      ],
+      "pivot": [
+       0,
+       0,
+       -11
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "1.2 rad/tick",
+      "loop": true,
+      "on": "DRILL_ARM (bit 5) and the driver swinging",
+      "off": "idle 0.05 rad/tick",
+      "source": "UPGRADES + player swing (exists)",
+      "synced": "yes"
+     },
+     {
+      "name": "drill_thrust",
+      "groups": [
+       "forearm_r"
+      ],
+      "pivot": [
+       0,
+       -9,
+       0
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 6,
+      "speed": "15 deg down and back",
+      "loop": false,
+      "on": "driver swinging with the drill",
+      "off": "-",
+      "source": "player swing (new)",
+      "synced": "yes"
+     },
+     {
+      "name": "claw_grip",
+      "groups": [
+       "claw_top",
+       "claw_bottom"
+      ],
+      "pivot": [
+       [
+        0,
+        1.5,
+        -11
+       ],
+       [
+        0,
+        -1.5,
+        -11
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 8,
+      "speed": "+-12 -> +-2 deg",
+      "loop": false,
+      "on": "driver swinging/using",
+      "off": "-",
+      "source": "player swing (new; static today)",
+      "synced": "yes"
+     },
+     {
+      "name": "jump_jets",
+      "groups": [
+       "leg_l",
+       "leg_r",
+       "jets_l",
+       "jets_r"
+      ],
+      "pivot": null,
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "legs tuck feet-forward 17 deg; flames flicker",
+      "loop": true,
+      "on": "JUMP_JETS (bit 6) firing",
+      "off": "release over 6 ticks",
+      "source": "boosting() is server-only today: new synced flag",
+      "synced": "no",
+      "sync_gap": "boosting() is server-only today: new synced flag"
+     },
+     {
+      "name": "shoulder_lamps",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)",
+      "synced": "yes"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "drill_bit",
+       "hand_r",
+       "jets_l",
+       "jets_r",
+       "pods_l",
+       "pods_r",
+       "thermal_plating"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 5..8",
+      "off": "hidden",
+      "source": "synced bitmask (new; drill always drawn today)",
+      "group_note": "drill on `arm_r` with the Drill upgrade, a plain hand `hand_r` without",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "legs/arms must never enter the view cones in any pose",
+    "walk sway (roll 2.5 deg, lift 0.07 b) is code",
+    "jump-jet leg tuck exists in code but clients never see it (boostTicks server-only)"
+   ],
+   "direction": "Friendly, purposeful walker: white glazed pod on two backward-kneed legs, claw arm (port), drill arm (starboard), backpack with tanks.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:exosuit",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:exosuit"
+  }
+ ]
+}

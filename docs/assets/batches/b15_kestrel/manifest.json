@@ -1,0 +1,415 @@
+{
+ "batch": "b15_kestrel",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:kestrel",
+   "name": "Kestrel exploration shuttle",
+   "kind": "spacecraft",
+   "category": "spacecraft",
+   "priority": "high",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "Tandem two-seat explorer (pilot + one passenger) with longer range.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/ship/ShipGeometry.java (kestrel(), 108 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/kestrel.png",
+     "assets/starhaven/textures/entity/kestrel_lights.png",
+     "assets/starhaven/textures/entity/kestrel_strobe.png",
+     "assets/starhaven/textures/entity/kestrel_thrust.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_ship_textures.py",
+    "java": [
+     "com/starhaven/client/ship/ShipGeometry.java",
+     "com/starhaven/client/ship/SpacecraftRenderer.java",
+     "com/starhaven/client/ship/SpacecraftModel.java",
+     "com/starhaven/client/ship/ShipRenderers.java",
+     "com/starhaven/ship/CockpitSeats.java",
+     "com/starhaven/ship/SkylarkEntity.java",
+     "com/starhaven/space/ShipClass.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "kestrel/kestrel.bbmodel",
+     "kestrel/kestrel.png",
+     "kestrel/kestrel_lights.png",
+     "kestrel/kestrel_strobe.png",
+     "kestrel/kestrel_thrust.png",
+     "kestrel/kestrel_preview_front.png",
+     "kestrel/kestrel_preview_side.png",
+     "kestrel/kestrel_preview_top.png",
+     "kestrel/kestrel_preview_three_quarter.png",
+     "kestrel/kestrel_preview_night.png",
+     "kestrel/kestrel_preview_cockpit_eye.png"
+    ],
+    "folder": "kestrel/"
+   },
+   "size": {
+    "blocks": [
+     4.0,
+     2.938,
+     6.938
+    ],
+    "pixels": [
+     64,
+     47,
+     111
+    ],
+    "footprint_note": "hitbox 3.5 x 3.0 blocks (w x h); landing pad 4 x 7 blocks; seats (delivery frame px, seat surface): pilot (0, 17, -22); passenger (0, 20, -1); eye (0, 33.32, -22); passenger (0, 36.32, -1); third-person camera 9.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(3.5 x 3.0); solid only while LANDED; pad clearance checked by Docks.padClear",
+   "selection": "entity hitbox 3.5 x 3.0 blocks; right-click to board (pilot first, then passengers), sneak-click = cargo",
+   "components": [
+    "hull",
+    "glass (9 panes)",
+    "gear: nose + 2 mains",
+    "plume: 4 lift + 2 main jets",
+    "canopy_port",
+    "countdown beacon",
+    "landing light (chin)",
+    "umbilical (port)"
+   ],
+   "io": [
+    "input: oxygen canister poured into the cabin, repair kit, fuel at a Docking Port/fuel pump",
+    "output: none (dismount beside the hull: port side first)"
+   ],
+   "transparent": [
+    "glass group (windshield, side windows): RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "nav lights on wing-tip pods",
+    "tip, tail-fin and antenna strobes",
+    "chin light",
+    "lit dash",
+    "bells/throats (_thrust)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     1024,
+     1024
+    ],
+    "current_sheet": [
+     512,
+     512
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "strobe",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 32,
+      "speed": "on ticks 0-2 and 5-7 of 32",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer tickCount (exists)",
+      "layers": [
+       "kestrel_strobe"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "nav_lights",
+      "groups": [],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "clamp(1.3 - skyDarken, 0.45, 1)",
+      "loop": true,
+      "on": "always",
+      "off": "-",
+      "source": "renderer (exists)",
+      "layers": [
+       "kestrel_lights"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "hatch_cycle",
+      "groups": [
+       "canopy_port"
+      ],
+      "pivot": [
+       -13,
+       43,
+       -14
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": 12,
+      "speed": "70 deg gull-wing, lower edge out and up",
+      "loop": false,
+      "on": "LANDED and a passenger boards or leaves",
+      "off": "after 30-tick hold; forced shut at COUNTDOWN",
+      "source": "passenger list (no new sync)",
+      "synced": "yes"
+     },
+     {
+      "name": "countdown_beacon",
+      "groups": [
+       "countdown_beacon"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 100,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == COUNTDOWN (7K)",
+      "off": "leaving COUNTDOWN",
+      "source": "STATE_TICKS: on 6 ticks when t % 20 == 0 (new state from the 7K flight overhaul)",
+      "synced": "yes"
+     },
+     {
+      "name": "igniter_glow",
+      "groups": [
+       "plume"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 25,
+      "speed": "",
+      "loop": false,
+      "on": "COUNTDOWN t >= 75",
+      "off": "LAUNCHING",
+      "source": "7K renderer: thrust 0.12 * ramp(t, 75, 100)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "ignition_hold_down",
+      "groups": [
+       "plume",
+       "piston"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "LAUNCHING t 0..30 (7K HOLD_TICKS)",
+      "off": "lift-off at t 30",
+      "source": "7K renderer: thrust 0.15 + 0.85 * ramp(t, 0, 30); pistons +1 px (new)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "gear_retract",
+      "groups": [
+       "leg_nose",
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        0,
+        11,
+        -46
+       ],
+       [
+        -15,
+        15.67,
+        14
+       ],
+       [
+        15,
+        15.67,
+        14
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "fold aft 90 deg",
+      "loop": false,
+      "on": "LAUNCHING t 50..70",
+      "off": "stays up until ARRIVING t 100",
+      "source": "7K renderer deployed = 1 - ramp(t, hold+20, hold+40); hinged fold is new (today straight translation 15 px)",
+      "synced": "yes"
+     },
+     {
+      "name": "ascent_burn",
+      "groups": [
+       "plume"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LAUNCHING t > 30",
+      "off": "TRANSIT at t 140",
+      "source": "renderer (exists): thrust 1.0 * flicker",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "transit_pose",
+      "groups": [
+       "plume_main"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == TRANSIT",
+      "off": "ARRIVING",
+      "source": "renderer (exists): thrust 0.7, full-bright; lift/main plume split is new",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "descent_burn",
+      "groups": [
+       "plume_lift"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 150,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 0..150",
+      "off": "LANDED",
+      "source": "renderer (exists): thrust 1 - ramp(t, 144, 150)",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "gear_deploy",
+      "groups": [
+       "leg_nose",
+       "leg_l",
+       "leg_r"
+      ],
+      "pivot": [
+       [
+        0,
+        11,
+        -46
+       ],
+       [
+        -15,
+        15.67,
+        14
+       ],
+       [
+        15,
+        15.67,
+        14
+       ]
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 30,
+      "speed": "",
+      "loop": false,
+      "on": "ARRIVING t 100..130",
+      "off": "-",
+      "source": "renderer (exists) deployed = ramp(t, 100, 130); hinged unfold is new",
+      "synced": "yes"
+     },
+     {
+      "name": "landing_lights",
+      "groups": [
+       "landing_lights"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": true,
+      "on": "ARRIVING t >= 60, DESCENDING, MANEUVER",
+      "off": "LANDED (+10 ticks fade)",
+      "source": "STATE (new visual)",
+      "synced": "yes"
+     },
+     {
+      "name": "touchdown",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "type": "translate",
+      "duration_ticks": 10,
+      "speed": "",
+      "loop": false,
+      "on": "client sees ARRIVING/DESCENDING -> LANDED",
+      "off": "-",
+      "source": "7K client touchdownAt; -2 px at +2, +0.5 at +6, 0 at +10 (new visual)",
+      "synced": "client"
+     },
+     {
+      "name": "maneuver_hover",
+      "groups": [
+       "plume_lift"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "STATE == MANEUVER (7K)",
+      "off": "DESCENDING (0.45) -> LANDED",
+      "source": "7K renderer: thrust 0.35; hover 1.4 blocks (max 3.0), 0.11 b/tick",
+      "layers": [
+       "kestrel_thrust"
+      ],
+      "synced": "yes"
+     },
+     {
+      "name": "docked",
+      "groups": [
+       "umbilical",
+       "dock_lamp"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": 20,
+      "speed": "60 deg out",
+      "loop": false,
+      "on": "LANDED and DOCKED",
+      "off": "COUNTDOWN or undock",
+      "source": "new synced DOCKED (dockedAt is server-only today)",
+      "synced": "no",
+      "sync_gap": "new synced DOCKED (dockedAt is server-only today)"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat",
+    "box UV cubes only (ModelPart); every rotated cube its own bone",
+    "whole-body pitch/lift comes from code (flightPitch, riderPitch); never key the root",
+    "passenger must see past the pilot headrest: yaw +-14..30, pitch 0/5/10 all clear",
+    "closed canopy must reproduce the checked glass exactly"
+   ],
+   "direction": "Long, low explorer with swept delta wings and a glazed tandem canopy; the gull-wing port canopy is its signature motion.",
+   "spec_doc": "docs/assets/SPACECRAFT_SPECIFICATIONS.md#starhaven:kestrel",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:kestrel"
+  }
+ ]
+}

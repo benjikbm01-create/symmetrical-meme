@@ -1,0 +1,209 @@
+{
+ "batch": "b21_selkie_submersible",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:selkie_submersible",
+   "name": "Selkie Submersible",
+   "kind": "vehicle",
+   "category": "vehicles",
+   "priority": "medium",
+   "status": "needs_improvement",
+   "spoiler": false,
+   "purpose": "One-person bubble-canopy submarine for Europa and other oceans.",
+   "current": {
+    "models": [
+     "src/main/java/com/starhaven/client/vehicle/VehicleGeometry.java (submarine, 94 boxes, generated)"
+    ],
+    "textures": [
+     "assets/starhaven/textures/entity/submarine.png",
+     "assets/starhaven/textures/entity/submarine_lights.png"
+    ],
+    "renderer": "entity_renderer_generated_geometry",
+    "generator": "tools/art/generate_vehicle_models.py",
+    "java": [
+     "com/starhaven/client/vehicle/VehicleGeometry.java",
+     "com/starhaven/client/vehicle/VehicleRenderers.java",
+     "com/starhaven/vehicle/VehicleSeats.java",
+     "com/starhaven/vehicle/VehicleEntity.java",
+     "com/starhaven/vehicle/SubmersibleEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_entity",
+    "files": [
+     "selkie_submersible/selkie_submersible.bbmodel",
+     "selkie_submersible/submarine.png",
+     "selkie_submersible/submarine_lights.png",
+     "selkie_submersible/selkie_submersible_preview_front.png",
+     "selkie_submersible/selkie_submersible_preview_side.png",
+     "selkie_submersible/selkie_submersible_preview_top.png",
+     "selkie_submersible/selkie_submersible_preview_three_quarter.png",
+     "selkie_submersible/selkie_submersible_preview_night.png",
+     "selkie_submersible/selkie_submersible_preview_cockpit_eye.png"
+    ],
+    "folder": "selkie_submersible/"
+   },
+   "size": {
+    "blocks": [
+     2.438,
+     1.95,
+     4.5
+    ],
+    "pixels": [
+     39,
+     31.2,
+     72
+    ],
+    "footprint_note": "hitbox 2.4 x 1.9 blocks; hull probes (nose, tail, half width, height) 41 / 31 / 19.5 / 31.2 px; seat surface (0, 6, -20) px, eye (0, 22.32, -20) px; third-person camera 6.0 blocks"
+   },
+   "orientation": "entity_yaw",
+   "collision": "EntityType.sized(2.4 x 1.9); hull kept out of walls by hullHits/keepHullOutOfWalls probes 41 / 31 / 19.5 / 31.2 px",
+   "selection": "entity hitbox 2.4 x 1.9; right-click to board; exits port 2.1, starboard 2.1, ahead 3.3, behind 2.6 blocks (head-in-air spots preferred under water)",
+   "components": [
+    "body (collar, pressure hull, keel, tail fins, sonar dome, pylons, thruster ducts)",
+    "sample_arm (starboard chin)",
+    "glass bubble (21 boxes)",
+    "propeller_left/right",
+    "lights",
+    "new: cargo_pod, floodlights, pressure-hull bands"
+   ],
+   "io": [
+    "input: oxygen canister / power cell by right-click, charging pad (refills cabin air on an oxygen network)",
+    "output: cargo via sneak-click"
+   ],
+   "transparent": [
+    "glass group: RGBA (130,205,225,26), translucent, no depth write"
+   ],
+   "emissive": [
+    "headlights (+-5..9, 4..8, -38..-37) and beams",
+    "nav lamps on the pod noses (red port, green starboard)",
+    "stern light",
+    "sonar ping ring (new)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     256,
+     256
+    ],
+    "current_sheet": [
+     256,
+     256
+    ]
+   },
+   "animation": {
+    "classes": [
+     "entity"
+    ],
+    "states": [
+     {
+      "name": "propellers",
+      "groups": [
+       "propeller_left",
+       "propeller_right"
+      ],
+      "pivot": [
+       [
+        -15.5,
+        13,
+        16
+       ],
+       [
+        15.5,
+        13,
+        16
+       ]
+      ],
+      "axis": "z",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "piloted or moving",
+      "off": "coasts to 0",
+      "source": "client propeller += min(1.2, moved*6 + 0.15) (exists), counter-rotating",
+      "synced": "client"
+     },
+     {
+      "name": "headlights",
+      "groups": [
+       "lights"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": true,
+      "on": "LIGHTS and ENERGY > 0",
+      "off": "off",
+      "source": "synced (exists)",
+      "synced": "yes"
+     },
+     {
+      "name": "sonar_ping",
+      "groups": [
+       "sonar_ring"
+      ],
+      "pivot": null,
+      "type": "emissive",
+      "duration_ticks": 60,
+      "speed": "10-tick pulse every 60",
+      "loop": true,
+      "on": "SUB_SONAR (bit 15) and piloted",
+      "off": "-",
+      "source": "UPGRADES + client timer (new)",
+      "synced": "client"
+     },
+     {
+      "name": "sample_arm_idle",
+      "groups": [
+       "sample_arm"
+      ],
+      "pivot": [
+       11.5,
+       5.5,
+       -33
+      ],
+      "axis": "x",
+      "type": "rotate",
+      "duration_ticks": 80,
+      "speed": "+-4 deg",
+      "loop": true,
+      "on": "piloted",
+      "off": "rest",
+      "source": "client time (new, optional)",
+      "synced": "client"
+     },
+     {
+      "name": "upgrade_parts",
+      "groups": [
+       "cargo_pod",
+       "floodlights",
+       "pressure_bands"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "",
+      "loop": false,
+      "on": "UPGRADES bits 12..14",
+      "off": "hidden",
+      "source": "synced bitmask (new)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "check_cockpit: eye = seat + 16.32 px, >= 2.5 px clearance, forward cone yaw -24..24 / pitch -10..20, side cones yaw 55..100 / pitch 0..15, rays 400 px clear of opaque boxes; check_occupants for every seat; check_animation re-tests the cones in every pose of the moving parts",
+    "box UV cubes only; whole-body tilt/bob comes from riderPitch/riderRoll/riderLift in code, never key the root",
+    "one seat (driver)",
+    "hull stays level in game (no body pitch when diving)",
+    "texture files keep the name submarine*.png"
+   ],
+   "direction": "Small, round, friendly deep-sea pod: huge glass bubble, white hull with orange accents, two ducted thrusters, a sample arm.",
+   "spec_doc": "docs/assets/VEHICLE_SPECIFICATIONS.md#starhaven:selkie_submersible",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:selkie_submersible"
+  }
+ ]
+}
