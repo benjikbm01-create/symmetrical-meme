@@ -23,10 +23,13 @@ import java.util.Set;
  * <li>the moving parts are block entity renderers driven only by synced state: the turbine rotor (speed = output),
  *     the reactor core's pulse and confinement rings (lit, load), the Fabricator's gantry and print (working), the
  *     Oxygen Generator's fan and gas bubbles (lit), the Battery Bank's and the Battery's charge pulses (flow) and the
- *     Fuel Cell Generator's exhaust fan (lit).</li>
+ *     Fuel Cell Generator's exhaust fan (lit), the Oxygen Distributor's fan (lit) and the Suit Refill Station's hose
+ *     reel and screen flash (the refill block event).</li>
  * </ul>
  * Since batch b01 the five pilot machines' models are made externally (Blockbench, art_src/&lt;id&gt;/), since batch b02
- * also the Battery and the Fuel Cell Generator; they are imported by tools/assets/integrate_batch.py. The moving parts
+ * also the Battery and the Fuel Cell Generator, since b03 the two oxygen storage tanks (fill level = the {@code level}
+ * block state), the Oxygen Distributor and the Suit Refill Station; they are imported by
+ * tools/assets/integrate_batch.py. The moving parts
  * are modelled in place at rest, the renderers move them about the pivots the artist's models give.
  */
 public final class MachineModelsClient {
@@ -56,10 +59,16 @@ public final class MachineModelsClient {
     // batch b02
     public static final ResourceLocation BATTERY_PULSE = Starhaven.id("block/machine/battery/ber_pulse");
     public static final ResourceLocation FUEL_CELL_FAN = Starhaven.id("block/machine/fuel_cell_generator/ber_fan");
+    // batch b03
+    public static final ResourceLocation DISTRIBUTOR_FAN = Starhaven.id("block/machine/oxygen_distributor/ber_fan");
+    public static final ResourceLocation REFILL_REEL = Starhaven.id("block/machine/oxygen_refill_station/ber_reel");
+    /** The refill flash draws the lit screen layer again (additively). */
+    public static final ResourceLocation REFILL_SCREEN = Starhaven.id("block/machine/oxygen_refill_station/lit");
 
     /** Item models (top-level "inventory" models) that get the same render hints as the block models. */
     private static final Set<String> ITEMS = Set.of("battery_bank", "oxygen_generator", "fusion_reactor", "wind_turbine", "fabricator",
         "battery", "fuel_cell_generator",     // batch b02
+        "oxygen_storage_tank", "large_oxygen_storage_tank", "oxygen_distributor", "oxygen_refill_station",     // batch b03
         // Stage 7G (tools/art/generate_automation_models.py)
         "crop_harvester", "excavator", "transfer_node", "sorting_hub", "storage_vault", "induction_furnace", "auto_fabricator",
         // Stage 7H (tools/art/generate_stage7_habitats.py)
@@ -75,6 +84,7 @@ public final class MachineModelsClient {
             ctx.addModels(OXY_GAS);
             ctx.addModels(BANK_PULSE);
             ctx.addModels(BATTERY_PULSE, FUEL_CELL_FAN);
+            ctx.addModels(DISTRIBUTOR_FAN, REFILL_REEL, REFILL_SCREEN);
             // asked when models bake (the renderer — Indigo or Sodium — registers after this entrypoint may have run)
             boolean frapi = RendererAccess.INSTANCE.hasRenderer();
             Starhaven.LOG.info("Starhaven machine models: render hints {}", frapi ? "on (Fabric Rendering API)" : "off (no renderer)");
@@ -95,7 +105,8 @@ public final class MachineModelsClient {
         });
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), ModBlocks.BATTERY_BANK, ModBlocks.OXYGEN_GENERATOR,
             ModBlocks.FABRICATOR, ModBlocks.WIND_TURBINE, ModBlocks.WIND_TURBINE_PART, InfraBlocks.FUSION_REACTOR,
-            InfraBlocks.FUSION_REACTOR_PART, ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR);
+            InfraBlocks.FUSION_REACTOR_PART, ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR,
+            ModBlocks.OXYGEN_STORAGE_TANK, ModBlocks.LARGE_OXYGEN_STORAGE_TANK, ModBlocks.OXYGEN_DISTRIBUTOR, ModBlocks.OXYGEN_REFILL_STATION);
         BlockEntityRenderers.register(ModBlockEntities.WIND_TURBINE, WindTurbineRenderer::new);
         BlockEntityRenderers.register(InfraBlocks.FUSION_REACTOR_BE, FusionCoreRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.FABRICATOR, FabricatorRenderer::new);
@@ -103,5 +114,7 @@ public final class MachineModelsClient {
         BlockEntityRenderers.register(ModBlockEntities.OXYGEN_GENERATOR, OxygenGeneratorRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.BATTERY, BatteryRenderer::new);
         BlockEntityRenderers.register(ModBlockEntities.FUEL_CELL_GENERATOR, FuelCellRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.OXYGEN_DISTRIBUTOR, OxygenDistributorRenderer::new);
+        BlockEntityRenderers.register(ModBlockEntities.OXYGEN_REFILL_STATION, OxygenRefillStationRenderer::new);
     }
 }

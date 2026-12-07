@@ -117,19 +117,19 @@ Not batched (20, status `ok_reference`: kept as style references): `display_case
 
 | id | batch | spec | delivered | validated | integrated | screenshots | revisions |
 |---|---|---|---|---|---|---|---|
-| `starhaven:battery_bank` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: top gland hides 2 of 4 pulses (`notes/b01_revisions.md` §3) |
-| `starhaven:oxygen_generator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` |  |
-| `starhaven:fusion_reactor` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: 2 faceless cubes (§1; left out on import) |
+| `starhaven:battery_bank` | `b01_pilot_machines` | ✅ | 2026-12-06, r2 2026-12-07 | ✅ | ✅ | `docs/screenshots/b01_integration/`, r2: `docs/screenshots/b03_integration/` | r2 integrated: gland moved, all four pulses show (§3 resolved); 15 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
+| `starhaven:oxygen_generator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/`, `docs/screenshots/b03_integration/` | 3 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
+| `starhaven:fusion_reactor` | `b01_pilot_machines` | ✅ | 2026-12-06, r2 2026-12-07 | ✅ | ✅ | `docs/screenshots/b01_integration/`, r2: `docs/screenshots/b03_integration/` | r2 integrated: faceless cubes removed (§1 resolved); 62 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
 | `starhaven:fusion_reactor_part` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | with `fusion_reactor` (cells c1–c7) |
-| `starhaven:wind_turbine` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | r2 requested: one straight blade (§2) |
+| `starhaven:wind_turbine` | `b01_pilot_machines` | ✅ | 2026-12-06, r2 2026-12-07 | ✅ | ✅ | `docs/screenshots/b01_integration/`, r2: `docs/screenshots/b03_integration/` | r2 integrated: hub + one blade (§2 resolved; the icon shows one blade); 9 face overlaps fixed on import |
 | `starhaven:wind_turbine_part` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | with `wind_turbine` (cells c1–c2) |
-| `starhaven:fabricator` | `b01_pilot_machines` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b01_integration/` | question on head travel (§4) |
-| `starhaven:fuel_cell_generator` | `b02_power_storage` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b02_integration/` | r2 requested: side plate hides the cell stack, lit display darker than off (`notes/b02_revisions.md` §1–2); overlaps fixed on import (§3) |
-| `starhaven:battery` | `b02_power_storage` | ✅ | 2026-12-06 | ✅ | ✅ | `docs/screenshots/b02_integration/` | overlaps fixed on import, carry into r2 (§3); question on gauge direction (§4) |
-| `starhaven:oxygen_storage_tank` | `b03_oxygen` | ✅ | — | — | — | — |  |
-| `starhaven:large_oxygen_storage_tank` | `b03_oxygen` | ✅ | — | — | — | — |  |
-| `starhaven:oxygen_distributor` | `b03_oxygen` | ✅ | — | — | — | — |  |
-| `starhaven:oxygen_refill_station` | `b03_oxygen` | ✅ | — | — | — | — |  |
+| `starhaven:fabricator` | `b01_pilot_machines` | ✅ | 2026-12-06, r2 notes 2026-12-07 | ✅ | ✅ | `docs/screenshots/b01_integration/`, r2: `docs/screenshots/b03_integration/` | head x 4.5–11.5, full bed (§4 resolved, renderer setting); 1 face overlap fixed on import; glass roof optional, open |
+| `starhaven:fuel_cell_generator` | `b02_power_storage` | ✅ | 2026-12-06, r2 2026-12-07 | ✅ | ✅ | `docs/screenshots/b02_integration/`, r2: `docs/screenshots/b03_integration/` | r2 integrated: 2 × 2 plug, lit teal display, overlaps fixed in the source (`notes/b02_revisions.md` §1–3 resolved) |
+| `starhaven:battery` | `b02_power_storage` | ✅ | 2026-12-06, r2 2026-12-07 | ✅ | ✅ | `docs/screenshots/b02_integration/`, r2: `docs/screenshots/b03_integration/` | r2 integrated: overlaps fixed in the source, gauge fills left → right (§3–4 resolved) |
+| `starhaven:oxygen_storage_tank` | `b03_oxygen` | ✅ | 2026-12-07 | ✅ | ✅ | `docs/screenshots/b03_integration/` | 2 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
+| `starhaven:large_oxygen_storage_tank` | `b03_oxygen` | ✅ | 2026-12-07 | ✅ | ✅ | `docs/screenshots/b03_integration/` | 2 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
+| `starhaven:oxygen_distributor` | `b03_oxygen` | ✅ | 2026-12-07 | ✅ | ✅ | `docs/screenshots/b03_integration/` | 11 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
+| `starhaven:oxygen_refill_station` | `b03_oxygen` | ✅ | 2026-12-07 | ✅ | ✅ | `docs/screenshots/b03_integration/` | 2 face overlaps fixed on import (`notes/b03_revisions.md` §1) |
 | `starhaven:water_extractor` | `b04_oxygen_industry` | ✅ | — | — | — | — |  |
 | `starhaven:atmospheric_processor` | `b04_oxygen_industry` | ✅ | — | — | — | — |  |
 | `starhaven:fuel_refinery` | `b04_oxygen_industry` | ✅ | — | — | — | — |  |
@@ -630,7 +630,19 @@ Dated notes about decisions that affect several assets (budget exceptions, forma
   blockstate and the item model (3D block model) for such machines. The coplanar overlaps of the delivery that
   z-fight (Battery: a cheek on the meter bezel, both terminal caps on the top plate; Fuel Cell: fuel line, elbow and
   flange, the vent rails in the recess, two pairs of crossing fan blades) are removed on import by clipping the buried
-  part, moving a mis-mirrored part 0.5 px or lowering a blade 0.05 px (table `B02_TIDY`; texels kept); the artist is
+  part, moving a mis-mirrored part 0.5 px or lowering a blade 0.05 px (table `B02_TIDY`, removed with b03: r2 carries
+  the fixes; texels kept); the artist is
   asked to carry them into r2. The Battery's `flow` sync (Stage 7J) already covered the Battery, so no new
   sync was needed. Revision requests: `docs/assets/batches/notes/b02_revisions.md`.
+- 2026-12-07: batch `b03_oxygen` (Oxygen Storage Tank, Large Oxygen Storage Tank, Oxygen Distributor, Oxygen Refill
+  Station) delivered, validated (0 errors, 32 warnings: texel density of clamp shoulders and sight strips, both tanks
+  over 64 cubes) and integrated with `integrate_batch.py b03_oxygen`, together with the r2 revisions of b01 (Battery
+  Bank, Fusion Reactor, Wind Turbine; Fabricator notes only) and b02 (Fuel Cell Generator, Battery). r2 sources are the
+  current ones, r1 files kept beside them. Every model now passes `tools/assets/face_overlaps.py` on import: coplanar
+  overlaps of layers drawn together are fixed by growing the smaller face 0.05 px out (between two cells of a
+  multi-block the contained face is dropped instead); this replaced `B02_TIDY`. The tanks' five level groups map onto
+  their existing `level` property (no facing); the distributor's fan follows `lit`; the refill station's reel turn and
+  screen flash play from the existing refill block event (7J). The four blocks are shaped now and seal room walls
+  through `#starhaven:airtight`. Revision requests (carry the face fixes into the sources):
+  `docs/assets/batches/notes/b03_revisions.md`.
 - YYYY-MM-DD: …

@@ -174,17 +174,19 @@ public class HabitatGameTests implements FabricGameTest {
         h.succeed();
     }
 
-    /** Power blocks that were full cubes before their shaped models (b01/b02 art) still seal a wall they are built into,
+    /** Power and oxygen blocks that were full cubes before their shaped models (b01/b02/b03 art) still seal a wall they are built into,
      * so a room an older world sealed with one does not start leaking after the update. */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void shapedPowerBlocksStillSealWalls(GameTestHelper h) {
-        String[] ids = {"battery", "battery_bank", "fuel_cell_generator"};
+        String[] ids = {"battery", "battery_bank", "fuel_cell_generator",
+            "oxygen_storage_tank", "large_oxygen_storage_tank", "oxygen_distributor", "oxygen_refill_station"};     // + batch b03
         for (int i = 0; i < ids.length; i++) {
             net.minecraft.world.level.block.Block b = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(com.starhaven.Starhaven.id(ids[i]));
             check(b != net.minecraft.world.level.block.Blocks.AIR, ids[i] + " is registered");
             BlockPos rel = new BlockPos(i, 1, 0);
             h.setBlock(rel, b.defaultBlockState());
             BlockPos abs = h.absolutePos(rel);
+            check(!h.getLevel().getBlockState(abs).isCollisionShapeFullBlock(h.getLevel(), abs), ids[i] + " is shaped (the tag is what seals it)");
             check(RoomScan.seals(h.getLevel(), abs, h.getLevel().getBlockState(abs)), ids[i] + " keeps air in");
         }
         h.succeed();

@@ -65,7 +65,8 @@ public final class MachineModelGameTests implements FabricGameTest {
         ServerLevel l = h.getLevel();
         BlockPos at = h.absolutePos(new BlockPos(1, 2, 1));
         for (Block b : List.of(ModBlocks.BATTERY_BANK, ModBlocks.OXYGEN_GENERATOR, ModBlocks.FABRICATOR, ModBlocks.WIND_TURBINE,
-                InfraBlocks.FUSION_REACTOR, ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR)) {     // + batch b02
+                InfraBlocks.FUSION_REACTOR, ModBlocks.BATTERY, ModBlocks.FUEL_CELL_GENERATOR,     // + batch b02
+                ModBlocks.OXYGEN_DISTRIBUTOR, ModBlocks.OXYGEN_REFILL_STATION)) {                 // + batch b03
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockState s = b.defaultBlockState().setValue(MachineBlock.FACING, d);
                 VoxelShape shape = s.getShape(l, at, CollisionContext.empty());
@@ -88,6 +89,19 @@ public final class MachineModelGameTests implements FabricGameTest {
             check(MachineShapeData.BOXES.containsKey(key), "shape data for " + key);
             check(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(net.minecraft.world.phys.shapes.Shapes.block(), b.defaultBlockState().getShape(l, at, CollisionContext.empty()), net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST), key + " is not a full cube");
         }
+        // batch b03: the oxygen tanks have no facing (symmetric models), the distributor and refill station do
+        for (Block b : List.of(ModBlocks.OXYGEN_STORAGE_TANK, ModBlocks.LARGE_OXYGEN_STORAGE_TANK, ModBlocks.OXYGEN_DISTRIBUTOR,
+                ModBlocks.OXYGEN_REFILL_STATION)) {
+            String key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+            check(MachineShapeData.BOXES.containsKey(key), "shape data for " + key);
+            VoxelShape shape = b.defaultBlockState().getShape(l, at, CollisionContext.empty());
+            check(!shape.isEmpty() && net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(net.minecraft.world.phys.shapes.Shapes.block(),
+                shape, net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST), key + " is shaped, not a full cube");
+            check(!b.defaultBlockState().canOcclude(), key + " does not hide its neighbours' faces (shaped model)");
+        }
+        var dNorth = ModBlocks.OXYGEN_DISTRIBUTOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH).getShape(l, at, CollisionContext.empty());
+        var dEast = ModBlocks.OXYGEN_DISTRIBUTOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST).getShape(l, at, CollisionContext.empty());
+        check(!dNorth.toAabbs().equals(dEast.toAabbs()), "distributor north and east shapes differ (the wall plate is at the back)");
         var fcNorth = ModBlocks.FUEL_CELL_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH).getShape(l, at, CollisionContext.empty());
         var fcEast = ModBlocks.FUEL_CELL_GENERATOR.defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST).getShape(l, at, CollisionContext.empty());
         check(!fcNorth.toAabbs().equals(fcEast.toAabbs()), "fuel cell north and east shapes differ");

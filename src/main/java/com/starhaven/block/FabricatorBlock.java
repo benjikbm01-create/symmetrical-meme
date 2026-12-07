@@ -106,7 +106,8 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Entit
 
     /**
      * Where the tool head is over the print bed at a moment of the work cycle: x and z in north-facing model pixels.
-     * A raster over the print bed (batch b01 notes: gantry z 5..11.5, head x 4.5..9.5, nozzle tip at y 10): the bridge
+     * A raster over the print bed (batch b01 notes: gantry z 5..11.5, nozzle tip at y 10; head centre x 4.5..11.5, the full
+     * bed, as the artist confirmed in r2 — it was 4.5..9.5 before): the bridge
      * steps back and forth along z (4.4 s), the head sweeps along x (1.5 s), as in the artist's animations. Shared by
      * the client renderer and the sparks.
      */
@@ -118,7 +119,7 @@ public class FabricatorBlock extends HorizontalDirectionalBlock implements Entit
     /** Head x (px) at {@code t} seconds: it sweeps left -> right -> left over the bed. */
     public static double headX(double t) {
         double sweep = (t * 1.3) % 2.0;
-        return 4.5 + 5 * (sweep < 1 ? smooth(sweep) : smooth(2 - sweep));
+        return 4.5 + 7 * (sweep < 1 ? smooth(sweep) : smooth(2 - sweep));
     }
 
     /** Bridge z (px) at {@code t} seconds: it steps front -> back -> front. */

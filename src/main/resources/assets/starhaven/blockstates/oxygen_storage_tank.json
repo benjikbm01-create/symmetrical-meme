@@ -1,19 +1,49 @@
 {
-  "variants": {
-    "level=0": {
-      "model": "starhaven:block/oxygen_storage_tank_0"
-    },
-    "level=1": {
-      "model": "starhaven:block/oxygen_storage_tank_1"
-    },
-    "level=2": {
-      "model": "starhaven:block/oxygen_storage_tank_2"
-    },
-    "level=3": {
-      "model": "starhaven:block/oxygen_storage_tank_3"
-    },
-    "level=4": {
-      "model": "starhaven:block/oxygen_storage_tank_4"
-    }
+ "multipart": [
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/body"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/level_0"
+   },
+   "when": {
+    "level": "0"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/level_1"
+   },
+   "when": {
+    "level": "1"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/level_2"
+   },
+   "when": {
+    "level": "2"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/level_3"
+   },
+   "when": {
+    "level": "3"
+   }
+  },
+  {
+   "apply": {
+    "model": "starhaven:block/machine/oxygen_storage_tank/level_4"
+   },
+   "when": {
+    "level": "4"
+   }
   }
+ ]
 }

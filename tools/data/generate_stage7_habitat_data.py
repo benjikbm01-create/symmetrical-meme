@@ -264,7 +264,10 @@ SIMPLE_TAGS = {
                                             'pressure_window', 'atmosphere_controller',
                                             # wall-mounted power blocks that were full cubes before their shaped
                                             # models (b01/b02): a room sealed with one stays sealed
-                                            'battery', 'battery_bank', 'fuel_cell_generator']],
+                                            'battery', 'battery_bank', 'fuel_cell_generator',
+                                            # the same for the oxygen blocks of batch b03
+                                            'oxygen_storage_tank', 'large_oxygen_storage_tank', 'oxygen_distributor',
+                                            'oxygen_refill_station']],
     'airtight_when_closed': ['starhaven:airlock_hatch', 'minecraft:iron_door', 'minecraft:iron_trapdoor'],
     'not_airtight': ['#minecraft:leaves'],
     'room/rest': ['starhaven:bunk', '#minecraft:beds'],

@@ -182,9 +182,10 @@ public final class ModBlocks {
     // Stage 4: oxygen infrastructure
     public static final Block OXYGEN_PIPE = register("oxygen_pipe", new com.starhaven.oxygen.OxygenPipeBlock(BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(0.5f).sound(SoundType.METAL).noOcclusion()));
-    public static final Block OXYGEN_STORAGE_TANK = register("oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine()));
-    public static final Block LARGE_OXYGEN_STORAGE_TANK = register("large_oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine()));
-    public static final Block OXYGEN_DISTRIBUTOR = register("oxygen_distributor", new MachineBlock(machine().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
+    // batch b03: shaped models (not full cubes; airtight in room walls through #starhaven:airtight)
+    public static final Block OXYGEN_STORAGE_TANK = register("oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine().noOcclusion()));
+    public static final Block LARGE_OXYGEN_STORAGE_TANK = register("large_oxygen_storage_tank", new com.starhaven.oxygen.OxygenStorageBlock(machine().noOcclusion()));
+    public static final Block OXYGEN_DISTRIBUTOR = register("oxygen_distributor", new MachineBlock(machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 7 : 0),
         com.starhaven.oxygen.OxygenDistributorBlockEntity::new, () -> ModBlockEntities.OXYGEN_DISTRIBUTOR));
     public static final Block OXYGEN_REFILL_STATION = register("oxygen_refill_station", new com.starhaven.oxygen.OxygenRefillStationBlock(
         machine().noOcclusion().lightLevel(s -> s.getValue(MachineBlock.LIT) ? 8 : 2)));

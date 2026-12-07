@@ -20,11 +20,20 @@ the sources in ``art_src/<id>/`` (``.bbmodel``, PNG pages, previews, notes), reg
 ``MachineShapeData.java`` from the models' ``collision`` groups — this batch's entries replaced or added, every other
 machine's kept as it is.
 
+Before importing, every model goes through ``face_overlaps.fix_bbmodel`` (``build/asset_import/_face_fix/<id>/``,
+the delivered file is never changed): coplanar overlapping faces of layers drawn together (z-fighting) are fixed by
+growing the smaller face's cube 0.05 px out (between two cells of a multi-block, the contained face is dropped
+instead). It replaced the hand-written b02 tidy list (batch b03; r2 of b02 needs none). Revisions: an asset whose
+folder is in the delivery uses its newest ``<id>_rN.bbmodel``; an asset not in it is re-staged from its archived
+source in ``art_src/<id>/`` (so re-running b01 after its r2 is faithful). On ``--install`` a replaced, differing
+archived file is kept as ``<stem>_r<previous>.<ext>`` beside the new one.
+
 ``--shots DIR`` turns the harness's ``pilot_*.png`` (MachinePilotShots) into ``docs/screenshots/<prefix>_integration/``
 JPEGs and a contact sheet (``<prefix>`` = the batch name up to the first ``_``, e.g. ``b02``).
 """
 import argparse
 import datetime
+import filecmp
 import glob
 import json
 import os
@@ -34,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assetlib as A  # noqa: E402
+import face_overlaps as F  # noqa: E402
 import import_bbmodel as I  # noqa: E402
 
 MODELS = 'assets/starhaven/models/block/machine'
@@ -43,8 +53,10 @@ FACING_Y = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 def split_rotor(batch_name):
     """b01: ber_rotor(_compact) -> ber_hub + ber_blade (the upright blade), each modelled around the rotor pivot at the
-    block centre (8, 8, 8) — what WindTurbineRenderer draws (hub once, blade three times; a block model cannot hold the
-    delivered 120/240 degree blades, which the artist approximated with stair-stepped boxes)."""
+    block centre (8, 8, 8) — what WindTurbineRenderer draws (hub once, blade three times, 120 degrees apart: a block
+    model cannot hold blades at 120/240 degrees). Since r2 the delivered rotor is exactly the hub and the one upright
+    blade (r1 also had stair-stepped copies at 120/240 degrees, which this split left out); the split stays, because
+    the renderer draws the hub once and the blade three times."""
     hub_parts = ('prop_flange', 'spinner_shoulder', 'spinner_tip')
     full = json.load(open(staged_model('wind_turbine', 'ber_rotor')))           # already centred on the pivot
     comp = json.load(open(staged_model('wind_turbine', 'ber_rotor_compact')))   # in place, x 1/3
@@ -66,61 +78,12 @@ def split_rotor(batch_name):
           f'compact pivot {[round(v, 4) for v in cpivot]}')
 
 
-LO, HI = [-99.0] * 3, [99.0] * 3
-# b02: coplanar faces of the delivery that would z-fight in game, each removed by the smallest change that keeps the
-# look: a cube's part buried inside a neighbour is clipped away (the texels it shows elsewhere are kept exactly), a
-# mis-mirrored part is moved to mirror its twin, two crossing fan blades are 0.05 px apart in height.
-# (machine, models, cube name, its delivered 'from' in block px or None for every cube of that name, op, argument)
-B02_TIDY = [
-    ('battery', ('body', 'item'), 'front_cheek', [12, 5, 1.75], 'move', [0.5, 0, 0]),   # east twin of [2..3.5]
-    ('battery', ('body', 'item'), 'lid_latch', [12, 11.5, 2], 'move', [0.5, 0, 0]),     # (it overlapped the bezel)
-    ('battery', ('body', 'item'), 'terminal_cap', [3, 15.5, 6], 'clip', (LO, [5, 99, 99])),    # 0.5 px inside the
-    ('battery', ('body', 'item'), 'terminal_cap', [10.5, 15.5, 6], 'clip', ([11, -99, -99], HI)),  # top gland
-    ('fuel_cell_generator', ('body', 'item'), 'fuel_line_upright', [12, 4, 14], 'clip', (LO, [99, 9.5, 99])),
-    ('fuel_cell_generator', ('body', 'item'), 'fuel_line_elbow', [12, 9.5, 14], 'clip', (LO, [99, 99, 15.5])),
-    ('fuel_cell_generator', ('body', 'item'), 'vent_gland_rail', None, 'clip', ([-99, 14.25, -99], HI)),
-    ('fuel_cell_generator', ('ber_fan', 'item'), 'fan_blade', [8, 14.75, 6.05], 'move', [0, -0.05, 0]),
-    ('fuel_cell_generator', ('ber_fan', 'item'), 'fan_blade', [6.05, 14.75, 8], 'move', [0, -0.05, 0]),
-]
-
-
-def tidy(table):
-    """Applies a tidy table (see B02_TIDY) to the staged models; a cube that is not found (a revision fixed it) is
-    reported, not an error."""
-    def same(a, b):
-        return all(abs(float(a[i]) - float(b[i])) < 1e-3 for i in range(3))
-
-    for name, models, cube, frm, op, arg in table:
-        for model in models:
-            path = staged_model(name, model)
-            m = json.load(open(path))
-            hits = 0
-            for i, e in enumerate(m['elements']):
-                if e.get('name') != cube or (frm is not None and not same(e['from'], frm)):
-                    continue
-                hits += 1
-                if op == 'move':
-                    m['elements'][i] = I.moved_json(e, arg)
-                else:
-                    c = A.clip_element(e, [0, 0, 0], arg[0], arg[1])
-                    c = {k: v for k, v in c.items() if k not in ('_src', 'origin')}
-                    c['from'], c['to'] = [I.r4(v) for v in c['from']], [I.r4(v) for v in c['to']]
-                    for f in c['faces'].values():
-                        f['uv'] = [I.r4(v) for v in f['uv']]
-                    m['elements'][i] = c
-            with open(path, 'w') as fh:
-                json.dump(m, fh, indent=1)
-                fh.write('\n')
-            print(f'{name}/{model}: {op} {cube} {frm or "(all)"}: {hits} cube(s)' + ('' if hits else ' — not found, skipped'))
-
-
-def b02_post(batch_name):
-    tidy(B02_TIDY)
-
-
 # Per batch, per machine: importer options, the groups the item model shows at rest, and (``states``) the multipart
-# blockstate to write: [(model under block/machine/<id>/, {property: value})], each layer once per facing. Without
-# ``states`` the blockstate the project already has is kept (b01: written by the 7B pilot generator) and only protected.
+# blockstate to write: [(model under block/machine/<id>/, {property: value})], each layer once per facing (``'facing':
+# False``: once, for a block without a facing — the oxygen tanks). Without ``states`` the blockstate the project already
+# has is kept (b01: written by the 7B pilot generator) and only protected. ``exclusive``: groups never drawn together
+# beyond face_overlaps.py's automatic rules (the Fabricator's baked idle gantry and its moving parts), for the
+# coplanar-face fix every machine goes through before import (FACE_FIX).
 BATCHES = {
     'b01_pilot_machines': {
         'machines': {
@@ -131,7 +94,8 @@ BATCHES = {
                                'blockstates': ['fusion_reactor', 'fusion_reactor_part']},
             'wind_turbine': {'opts': ['--split-groups', '--cells', '--whole-groups', 'lit', 'unlit', '--compact'],
                              'item': ['body', 'lit', 'rotor'], 'blockstates': ['wind_turbine', 'wind_turbine_part']},
-            'fabricator': {'opts': ['--split-groups', '--ber-groups', 'layer'], 'item': ['body', 'idle']},
+            'fabricator': {'opts': ['--split-groups', '--ber-groups', 'layer'], 'item': ['body', 'idle'],
+                           'exclusive': [('idle', ['bridge', 'head', 'nozzle', 'layer'])]},
         },
         'post': split_rotor,
     },
@@ -140,11 +104,26 @@ BATCHES = {
             # body + lit/unlit (display, lamp and the glow strips between the cell plates); ber_fan in the vent stack
             'fuel_cell_generator': {'opts': ['--split-groups'], 'item': ['body', 'lit', 'fan'],
                                     'states': [('body', {}), ('lit', {'lit': True}), ('unlit', {'lit': False})]},
-            # body + charge_0..4 (the gauge's four segments and the status lamp); ber_pulse on the front bus strap
+            # body + charge_0..4 (the gauge's four segments, filling left to right seen from the front since r2, and
+            # the status lamp); ber_pulse on the front bus strap
             'battery': {'opts': ['--split-groups'], 'item': ['body', 'charge_4'],
                         'states': [('body', {})] + [(f'charge_{c}', {'charge': c}) for c in range(5)]},
         },
-        'post': b02_post,
+    },
+    'b03_oxygen': {
+        'machines': {
+            # body + level_0..4 (four sight-strip segments on the front and the back; block state `level`, no facing)
+            'oxygen_storage_tank': {'opts': ['--split-groups'], 'item': ['body', 'level_4'], 'facing': False,
+                                    'states': [('body', {})] + [(f'level_{n}', {'level': n}) for n in range(5)]},
+            'large_oxygen_storage_tank': {'opts': ['--split-groups'], 'item': ['body', 'level_4'], 'facing': False,
+                                          'states': [('body', {})] + [(f'level_{n}', {'level': n}) for n in range(5)]},
+            # body + lit/unlit (status strip, valve indicator); ber_fan behind the grille, pivot (8, 8, 1.5), axis z
+            'oxygen_distributor': {'opts': ['--split-groups'], 'item': ['body', 'lit', 'fan'],
+                                   'states': [('body', {}), ('lit', {'lit': True}), ('unlit', {'lit': False})]},
+            # body + lit/unlit (screen, live/standby lamp); ber_reel on the east side, pivot (14, 8, 8), axis x
+            'oxygen_refill_station': {'opts': ['--split-groups'], 'item': ['body', 'lit', 'reel'],
+                                      'states': [('body', {}), ('lit', {'lit': True}), ('unlit', {'lit': False})]},
+        },
     },
 }
 
@@ -167,21 +146,60 @@ def asset_dir(folder, name):
     return found[0] if found else None
 
 
+def revision_no(path):
+    m = re.search(r'_r(\d+)\.bbmodel$', path)
+    return int(m.group(1)) if m else 1
+
+
+def newest(d, name):
+    """The newest ``<name>.bbmodel`` / ``<name>_rN.bbmodel`` in folder ``d`` (None if there is none)."""
+    found = [p for p in glob.glob(os.path.join(d, f'{name}*.bbmodel'))
+             if re.fullmatch(re.escape(name) + r'(_r\d+)?\.bbmodel', os.path.basename(p))]
+    return max(found, key=revision_no) if found else None
+
+
 def source_of(folder, name):
+    """(the .bbmodel to import, delivered?): the newest revision in the delivery; for a revision folder that leaves this
+    machine out (``incoming/b01_pilot_machines_r2`` has no Oxygen Generator), the current source in ``art_src/<id>/``."""
     d = asset_dir(folder, name)
-    if d is None:
-        return None
-    rev = sorted(glob.glob(os.path.join(d, f'{name}_r*.bbmodel')))
-    return rev[-1] if rev else os.path.join(d, f'{name}.bbmodel')
+    src = newest(d, name) if d else None
+    if src:
+        return src, True
+    kept = newest(os.path.join(A.ROOT, 'art_src', name), name)
+    return kept, False
+
+
+FACE_FIX = os.path.join(A.ROOT, 'build', 'asset_import', '_face_fix')
+
+
+def face_fixed(src, name, m):
+    """A copy of ``src`` with its coplanar overlapping faces fixed (face_overlaps.py --fix; the copy keeps the file name,
+    and any .mcmeta beside it, so the importer names, archives and animates as from the delivered file)."""
+    entry = A.load_manifest(spoilers=True).get(f'starhaven:{name}') or {}
+    size = A.machine_blocks(entry) or [1, 1, 1]
+    out = os.path.join(FACE_FIX, name)
+    if os.path.exists(out):
+        shutil.rmtree(out)
+    os.makedirs(out)
+    for meta in glob.glob(os.path.join(os.path.dirname(src), '*.mcmeta')):
+        shutil.copyfile(meta, os.path.join(out, os.path.basename(meta)))
+    dst = os.path.join(out, os.path.basename(src))
+    print(f'{name}: coplanar faces of {os.path.relpath(src, A.ROOT)}')
+    changes, left = F.fix_bbmodel(src, dst, m.get('exclusive', ()), size=size)
+    print(f'{name}: {len(changes)} face fix(es), {len(left)} overlap(s) left')
+    return dst
 
 
 def stage(batch, folder):
     cfg = BATCHES[batch]
     for name, m in cfg['machines'].items():
-        src = source_of(folder, name)
+        src, delivered = source_of(folder, name)
         if src is None or not os.path.exists(src):
-            print(f'{name}: no {name}.bbmodel under {folder}')
+            print(f'{name}: no {name}.bbmodel under {folder} or art_src/{name}/')
             return 2
+        if not delivered:
+            print(f'{name}: not in this delivery; staged again from {os.path.relpath(src, A.ROOT)}')
+        src = face_fixed(src, name, m)
         args = [src, '--id', f'starhaven:{name}', *m['opts'], '--model-dir', f'block/machine/{name}',
                 '--texture-dir', 'block/machine', '--item', *m['item']]
         cur = os.path.join(A.RES, MODELS, name, 'item.json')
@@ -278,18 +296,36 @@ def write_json(path, obj):
         fh.write('\n')
 
 
-def blockstate(name, states):
-    """The multipart blockstate: every state layer once per horizontal facing, turned by the facing."""
+def blockstate(name, states, facing=True):
+    """The multipart blockstate: every state layer once per horizontal facing, turned by the facing (``facing=False``:
+    once, unturned; a layer without a condition then has no ``when``)."""
     parts = []
-    for f, y in FACING_Y.items():
+    for f, y in (FACING_Y.items() if facing else [(None, 0)]):
         for model, when in states:
             apply = {'model': f'starhaven:block/machine/{name}/{model}'}
             if y:
                 apply['y'] = y
-            w = {'facing': f}
+            w = {'facing': f} if f else {}
             w.update({k: str(v).lower() for k, v in when.items()})
-            parts.append({'apply': apply, 'when': w})
+            parts.append({'apply': apply, 'when': w} if w else {'apply': apply})
     return {'multipart': parts}
+
+
+def archive(src_dir, arch, previous):
+    """Copies a delivered asset folder into ``art_src/<id>/``. A file that would replace a different one of an earlier
+    revision (a texture page of the same name) keeps the old one beside it as ``<stem>_<previous>.<ext>`` (``r1``)."""
+    for f in sorted(glob.glob(os.path.join(src_dir, '*'))):
+        if not os.path.isfile(f):
+            continue
+        dst = os.path.join(arch, os.path.basename(f))
+        if previous and os.path.exists(dst) and not filecmp.cmp(f, dst, shallow=False):
+            base = os.path.basename(f)
+            stem, ext = base.split('.', 1)
+            kept = os.path.join(arch, f'{stem}_{previous}.{ext}')
+            if not os.path.exists(kept):
+                os.replace(dst, kept)
+                print(f'  art_src: {base} of {previous} kept as {os.path.basename(kept)}')
+        shutil.copyfile(f, dst)
 
 
 def install(batch, folder):
@@ -312,27 +348,31 @@ def install(batch, folder):
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(res, rel), dst)
         if m.get('states'):
-            write_json(os.path.join(A.RES, 'assets/starhaven/blockstates', name + '.json'), blockstate(name, m['states']))
+            facing = m.get('facing', True)
+            write_json(os.path.join(A.RES, 'assets/starhaven/blockstates', name + '.json'),
+                       blockstate(name, m['states'], facing))
             write_json(os.path.join(A.RES, 'assets/starhaven/models/item', name + '.json'),
                        {'parent': f'starhaven:block/machine/{name}/item'})
-            print(f'{name}: wrote the multipart blockstate ({len(m["states"])} layers x 4 facings) and the item model')
-        # sources
+            print(f'{name}: wrote the multipart blockstate ({len(m["states"])} layers'
+                  f'{" x 4 facings" if facing else ", no facing"}) and the item model')
+        # sources (a revision folder may leave this machine out: then nothing new to archive)
+        summary = json.load(open(os.path.join(stage_dir(name), 'import_summary.json')))
+        ent = next((e for e in reg['assets'] if e.get('id') == f'starhaven:{name}'), None)
         arch = os.path.join(A.ROOT, 'art_src', name)
         os.makedirs(arch, exist_ok=True)
-        for f in sorted(glob.glob(os.path.join(asset_dir(folder, name), '*'))):
-            if os.path.isfile(f):
-                shutil.copyfile(f, os.path.join(arch, os.path.basename(f)))
-        for notes in (os.path.join(folder, 'notes.md'), os.path.join(folder, os.path.basename(os.path.normpath(folder)), 'notes.md')):
-            if os.path.exists(notes):
-                shutil.copyfile(notes, os.path.join(arch, f'{batch}_notes.md'))
-        summary = json.load(open(os.path.join(stage_dir(name), 'import_summary.json')))
+        src_dir = asset_dir(folder, name)
+        if src_dir:
+            previous = ent.get('revision') if ent and ent.get('revision') != summary['revision'] else None
+            archive(src_dir, arch, previous)
+            for notes in (os.path.join(folder, 'notes.md'), os.path.join(folder, os.path.basename(os.path.normpath(folder)), 'notes.md')):
+                if os.path.exists(notes):
+                    shutil.copyfile(notes, os.path.join(arch, f'{batch}_notes.md'))
         paths = {f'src/main/resources/{MODELS}/{name}/'}
         paths |= {'src/main/resources/' + r for r in staged if not r.startswith(MODELS + '/')}
         for b in m.get('blockstates', [name]):
             paths.add(f'src/main/resources/assets/starhaven/blockstates/{b}.json')
         paths.add(f'src/main/resources/assets/starhaven/models/item/{name}.json')
         paths.add(SHAPES_JAVA)
-        ent = next((e for e in reg['assets'] if e.get('id') == f'starhaven:{name}'), None)
         if ent is None:
             ent = {'id': f'starhaven:{name}'}
             reg['assets'].append(ent)

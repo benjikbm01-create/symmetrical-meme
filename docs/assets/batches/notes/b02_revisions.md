@@ -1,5 +1,11 @@
 # Batch b02_power_storage: revision requests (2026-12-06)
 
+> **Resolved in r2 (2026-12-07, integrated with batch b03).** §1: the west plate is a 2 × 2 px plug and the cell stack
+> shows through the window (`fuel_cell_generator_day_on_window.jpg`). §2: the running display has bright teal pixels
+> and glows in the dark (`fuel_cell_generator_dark_front.jpg`). §3: all overlaps carried into r2 (a scan of both r2
+> models finds none), so the import-time table `B02_TIDY` is gone. §4: the gauge now fills left to right seen from
+> the front (`battery_gauges_close.jpg`). Screenshots in `docs/screenshots/b03_integration/`.
+
 Both models from this delivery, the Fuel Cell Generator and the Battery, are now in the game. They look and animate as
 you made them: the Battery's gauge shows 0 to 4 segments and its status lamp turns from red to green, the pulse runs
 along the copper strap while energy flows, and the Fuel Cell's fan spins under the louvres while it burns. While putting

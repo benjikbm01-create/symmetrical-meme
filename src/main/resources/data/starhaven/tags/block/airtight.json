@@ -9,6 +9,10 @@
     "starhaven:atmosphere_controller",
     "starhaven:battery",
     "starhaven:battery_bank",
-    "starhaven:fuel_cell_generator"
+    "starhaven:fuel_cell_generator",
+    "starhaven:oxygen_storage_tank",
+    "starhaven:large_oxygen_storage_tank",
+    "starhaven:oxygen_distributor",
+    "starhaven:oxygen_refill_station"
   ]
 }

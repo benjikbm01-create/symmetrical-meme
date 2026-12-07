@@ -1,0 +1,141 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "p0": "starhaven:block/machine/oxygen_refill_station_0",
+  "particle": "starhaven:block/machine/oxygen_refill_station_0"
+ },
+ "elements": [
+  {
+   "name": "display",
+   "from": [
+    5,
+    10,
+    1.5
+   ],
+   "to": [
+    11,
+    13.5,
+    2
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      8.25,
+      3.75,
+      9.75,
+      4.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      5.5,
+      4.5,
+      5.75,
+      5.5
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      5.5,
+      4.5,
+      5.75,
+      5.5
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      8,
+      2.5,
+      9.5,
+      2.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "down": {
+     "uv": [
+      8,
+      2.5,
+      9.5,
+      2.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  },
+  {
+   "name": "live_indicator",
+   "from": [
+    8.75,
+    14.25,
+    3
+   ],
+   "to": [
+    10.25,
+    15.25,
+    3.5
+   ],
+   "shade": false,
+   "faces": {
+    "north": {
+     "uv": [
+      10.25,
+      5.5,
+      10.75,
+      5.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "east": {
+     "uv": [
+      3.25,
+      6,
+      3.5,
+      6.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "west": {
+     "uv": [
+      3.25,
+      6,
+      3.5,
+      6.25
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "up": {
+     "uv": [
+      10.25,
+      5.5,
+      10.75,
+      5.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    },
+    "down": {
+     "uv": [
+      10.25,
+      5.5,
+      10.75,
+      5.75
+     ],
+     "texture": "#p0",
+     "tintindex": 9
+    }
+   }
+  }
+ ]
+}

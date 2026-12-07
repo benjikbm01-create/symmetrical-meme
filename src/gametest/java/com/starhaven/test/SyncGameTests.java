@@ -79,6 +79,68 @@ public class SyncGameTests implements FabricGameTest {
         });
     }
 
+    /**
+     * Batch b03: the Suit Refill Station's reel and screen flash play on the refill block event, fired exactly where the
+     * station moves oxygen into a suit — not when the player is already full, and not when the network is empty.
+     */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void refillStationSendsTheRefillMoment(GameTestHelper h) {
+        BlockPos tankAt = new BlockPos(1, 1, 1), at = new BlockPos(2, 1, 1);
+        h.setBlock(tankAt, ModBlocks.OXYGEN_STORAGE_TANK);
+        h.setBlock(at, facing(ModBlocks.OXYGEN_REFILL_STATION, Direction.NORTH));
+        var tank = (com.starhaven.oxygen.OxygenStorageBlockEntity) h.getBlockEntity(tankAt);
+        var station = (com.starhaven.oxygen.OxygenRefillStationBlockEntity) h.getBlockEntity(at);
+        ServerPlayer p = h.makeMockServerPlayerInLevel();
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(com.starhaven.registry.ModItems.SPACESUIT_HELMET));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(com.starhaven.registry.ModItems.SPACESUIT_CHESTPLATE));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new net.minecraft.world.item.ItemStack(com.starhaven.registry.ModItems.SPACESUIT_LEGGINGS));
+        p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new net.minecraft.world.item.ItemStack(com.starhaven.registry.ModItems.SPACESUIT_BOOTS));
+        p.setAttached(com.starhaven.registry.ModAttachments.PLAYER, p.getAttachedOrCreate(com.starhaven.registry.ModAttachments.PLAYER).withSuitOxygen(0));
+        // an empty network: nothing moves, no event
+        station.refill(h.getLevel(), p);
+        h.runAfterDelay(2, () -> {
+            check(station.events().ticksSince(h.getLevel(), BlockEventClock.FLASH) > 1000, "no refill, no event");
+            check(tank.o2Put(1000) == 1000, "tank filled");
+            station.refill(h.getLevel(), p);
+            check(com.starhaven.survival.Oxygen.total(p) > 0, "the suit took oxygen: " + com.starhaven.survival.Oxygen.total(p));
+            h.runAfterDelay(2, () -> {
+                long since = station.events().ticksSince(h.getLevel(), BlockEventClock.FLASH);
+                check(since <= 2, "the refill went out as a block event (" + since + " ticks ago)");
+                check(station.events().param(BlockEventClock.FLASH) > 0, "with the amount: " + station.events().param(BlockEventClock.FLASH));
+                long first = h.getLevel().getGameTime() - since;
+                // already full: no second event
+                h.runAfterDelay(5, () -> {
+                    station.refill(h.getLevel(), p);
+                    h.runAfterDelay(2, () -> {
+                        check(h.getLevel().getGameTime() - station.events().ticksSince(h.getLevel(), BlockEventClock.FLASH) == first,
+                            "a full suit sends no new event");
+                        h.succeed();
+                    });
+                });
+            });
+        });
+    }
+
+    /** Batch b03: the tanks' sight strips show the synced {@code level} block state (0 empty, 1-4 quarters, rounded up). */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
+    public void storageTankLevelFollowsItsOxygen(GameTestHelper h) {
+        BlockPos small = new BlockPos(1, 1, 1), large = new BlockPos(3, 1, 1);
+        h.setBlock(small, ModBlocks.OXYGEN_STORAGE_TANK);
+        h.setBlock(large, ModBlocks.LARGE_OXYGEN_STORAGE_TANK);
+        var a = (com.starhaven.oxygen.OxygenStorageBlockEntity) h.getBlockEntity(small);
+        var b = (com.starhaven.oxygen.OxygenStorageBlockEntity) h.getBlockEntity(large);
+        java.util.function.Function<BlockPos, Integer> lvl = rel -> h.getBlockState(rel).getValue(com.starhaven.oxygen.OxygenStorageBlock.LEVEL);
+        check(lvl.apply(small) == 0 && lvl.apply(large) == 0, "empty tanks show level 0");
+        a.o2Put(1);
+        b.o2Put(b.o2Capacity() / 2);
+        check(lvl.apply(small) == 1, "one unit lights the first segment: " + lvl.apply(small));
+        check(lvl.apply(large) == 2, "half full shows 2: " + lvl.apply(large));
+        a.o2Put(a.o2Capacity());
+        b.o2Take(b.o2Capacity());
+        check(lvl.apply(small) == 4 && lvl.apply(large) == 0, "full 4, emptied 0: " + lvl.apply(small) + " " + lvl.apply(large));
+        h.succeed();
+    }
+
     /** The Battery tells clients whether energy flows in or out (sent only when that changes). */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void batteryFlowReachesClients(GameTestHelper h) {
