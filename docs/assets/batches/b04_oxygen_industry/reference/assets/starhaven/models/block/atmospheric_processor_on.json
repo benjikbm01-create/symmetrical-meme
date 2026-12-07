@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starhaven:block/atmospheric_processor_front_on",
+    "side": "starhaven:block/atmospheric_processor_side",
+    "top": "starhaven:block/atmospheric_processor_top"
+  }
+}

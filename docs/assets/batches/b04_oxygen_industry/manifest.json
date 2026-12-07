@@ -1,0 +1,560 @@
+{
+ "batch": "b04_oxygen_industry",
+ "spoilers": false,
+ "assets": [
+  {
+   "id": "starhaven:water_extractor",
+   "name": "Water Extractor",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Drills into ice around/below it (4 sideways, 8 down) and melts it: fills a Water Canister and feeds a touching Atmospheric Processor or Oxygen Generator.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/water_extractor.json",
+     "assets/starhaven/models/block/water_extractor_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/water_extractor_front.png",
+     "assets/starhaven/textures/block/water_extractor_front_on.png",
+     "assets/starhaven/textures/block/water_extractor_side.png",
+     "assets/starhaven/textures/block/water_extractor_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/water_extractor.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable, `_on` front). Light 7 when lit.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/block/MachineBlock.java",
+     "com/starhaven/machine/WaterExtractorBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "water_extractor/water_extractor.bbmodel",
+     "water_extractor/water_extractor_0.png",
+     "water_extractor/water_extractor_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/water_extractor/body.json",
+     "assets/starhaven/models/block/machine/water_extractor/lit.json",
+     "assets/starhaven/models/block/machine/water_extractor/unlit.json",
+     "assets/starhaven/models/block/machine/water_extractor/ber_bore.json",
+     "assets/starhaven/models/block/machine/water_extractor/ber_piston.json",
+     "assets/starhaven/textures/block/machine/water_extractor_<n>.png — texture refs starhaven:block/machine/water_extractor_<n>"
+    ],
+    "folder": "water_extractor/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block on icy ground."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "bore tube + rotating drill collar (hero)",
+    "pump head",
+    "water level window",
+    "melt tank",
+    "outlet ports"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "items: one slot (Water Canister); hoppers/Transfer Nodes insert and extract through every face (`ProcessMachine.getSlotsForFace` → slot 0)",
+    "water: pushes into a touching Atmospheric Processor / Oxygen Generator on any side"
+   ],
+   "transparent": [
+    "water window (tint 8)"
+   ],
+   "emissive": [
+    "status lamp (lit layer)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "bore",
+      "groups": [
+       "bore"
+      ],
+      "pivot": [
+       8,
+       8,
+       8
+      ],
+      "pivot_note": "(8, 8, 8)",
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "12 °/tick",
+      "transition": "ease 1 s",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "`lit` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     },
+     {
+      "name": "pump_piston",
+      "groups": [
+       "piston"
+      ],
+      "pivot": null,
+      "axis": "y",
+      "type": "translate",
+      "type_note": "translate 0→1.5 px",
+      "duration_ticks": 30,
+      "speed": "period 30 ticks",
+      "loop": true,
+      "on": "lit=true",
+      "off": "rest at 0",
+      "source": "`lit`",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest)."
+   ],
+   "direction": "Rugged Mars prospecting rig: white pump head, graphite frame, water-blue window.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:water_extractor",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:water_extractor"
+  },
+  {
+   "id": "starhaven:atmospheric_processor",
+   "name": "Atmospheric Processor",
+   "kind": "block",
+   "category": "oxygen_life_support",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Breathes in Mars' CO₂ and, with water and power, makes rocket propellant: one Fuel Canister (or 100 fuel into a touching Fuel Storage Tank) per 4 water.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/atmospheric_processor.json",
+     "assets/starhaven/models/block/atmospheric_processor_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/atmospheric_processor_front.png",
+     "assets/starhaven/textures/block/atmospheric_processor_front_on.png",
+     "assets/starhaven/textures/block/atmospheric_processor_side.png",
+     "assets/starhaven/textures/block/atmospheric_processor_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/atmospheric_processor.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable). Light 8 when lit.",
+    "generator": "tools/art/generate_textures_stage3.py, tools/art/generate_textures_stage4_worlds.py",
+    "java": [
+     "com/starhaven/block/MachineBlock.java",
+     "com/starhaven/machine/AtmosphericProcessorBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "bbmodel_block_animated",
+    "files": [
+     "atmospheric_processor/atmospheric_processor.bbmodel",
+     "atmospheric_processor/atmospheric_processor_0.png",
+     "atmospheric_processor/atmospheric_processor_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/atmospheric_processor/body.json",
+     "assets/starhaven/models/block/machine/atmospheric_processor/lit.json",
+     "assets/starhaven/models/block/machine/atmospheric_processor/unlit.json",
+     "assets/starhaven/models/block/machine/atmospheric_processor/ber_fan.json",
+     "assets/starhaven/textures/block/machine/atmospheric_processor_<n>.png — texture refs starhaven:block/machine/atmospheric_processor_<n>"
+    ],
+    "folder": "atmospheric_processor/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block, open sky above."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "intake louvres + fan (hero)",
+    "condenser coil",
+    "reaction chamber window",
+    "fuel outlet",
+    "water inlet"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "items: slot 0 = water items (Ice Crystals, Water Canister) through top and the 4 sides; slot 1 = Fuel Canister out of the **bottom** (`ProcessMachine.getSlotsForFace`: DOWN → slot 1, others → slot 0) — show an intake on top/side and a discharge at the base",
+    "fuel: fills a touching Fuel Storage Tank (any side); water from a touching Water Extractor (any side)",
+    "environment: open sky on Mars"
+   ],
+   "transparent": [
+    "chamber window (tint 8)"
+   ],
+   "emissive": [
+    "chamber glow + display (lit layer)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "intake_fan",
+      "groups": [
+       "fan"
+      ],
+      "pivot": [
+       8,
+       14,
+       8
+      ],
+      "pivot_note": "(8, 14, 8)",
+      "axis": "y",
+      "type": "rotate",
+      "duration_ticks": null,
+      "speed": "20 °/tick",
+      "transition": "ease 1 s / coast 2 s",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "`lit` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Progress is not synced (menu only).",
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest)."
+   ],
+   "direction": "Sabatier plant in a box: white housing, copper condenser, orange fuel coding.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:atmospheric_processor",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:atmospheric_processor"
+  },
+  {
+   "id": "starhaven:fuel_refinery",
+   "name": "Fuel Refinery",
+   "kind": "block",
+   "category": "industrial",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Turns feedstock into rocket fuel: coal/charcoal on Earth, lunar Ice Crystals on the Moon; every item = 50 fuel, 100 fuel = one Fuel Canister.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/fuel_refinery.json",
+     "assets/starhaven/models/block/fuel_refinery_on.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/fuel_refinery_front.png",
+     "assets/starhaven/textures/block/fuel_refinery_front_on.png",
+     "assets/starhaven/textures/block/fuel_refinery_side.png",
+     "assets/starhaven/textures/block/fuel_refinery_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fuel_refinery.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON cube (orientable, `_on` front).",
+    "generator": "tools/art/generate_textures.py",
+    "java": [
+     "com/starhaven/block/MachineBlock.java",
+     "com/starhaven/machine/FuelRefineryBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [
+     "fuel_refinery/fuel_refinery.bbmodel",
+     "fuel_refinery/fuel_refinery.json",
+     "fuel_refinery/fuel_refinery_0.png",
+     "fuel_refinery/fuel_refinery_burner_flame.png",
+     "fuel_refinery/fuel_refinery_burner_flame.png.mcmeta",
+     "fuel_refinery/fuel_refinery_sight_glass_bubbling.png",
+     "fuel_refinery/fuel_refinery_sight_glass_bubbling.png.mcmeta",
+     "fuel_refinery/fuel_refinery_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/fuel_refinery/body.json",
+     "assets/starhaven/models/block/machine/fuel_refinery/lit.json",
+     "assets/starhaven/models/block/machine/fuel_refinery/unlit.json",
+     "assets/starhaven/textures/block/machine/fuel_refinery_<n>.png — texture refs starhaven:block/machine/fuel_refinery_<n>"
+    ],
+    "folder": "fuel_refinery/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block; the first machine most players build."
+   },
+   "orientation": "horizontal_facing",
+   "orientation_note": "`facing` ∈ north/east/south/west (block state, horizontal only); set to the opposite of the placer's look, so the model's **front = north face (z = 0) faces the player**. The blockstate turns the whole model y = 0/90/180/270° for north/east/south/west — model it north-facing only.",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "distillation column (hero)",
+    "two side tanks",
+    "burner box with flame window",
+    "feed hopper",
+    "canister bay",
+    "drip valve"
+   ],
+   "io": [
+    "power: any of the 6 faces (id is in `starhaven:power_conductors`; grids flood-fill through touching conductors, cables and habitat hull). A cable arm meets the face as a 6×6 px square at its centre (5..11 × 5..11) — keep a solid socket/gland plate reaching the block boundary there on back, left, right, top and bottom (front may differ)",
+    "items: input through top and the 4 sides, output (Fuel Canister) out of the bottom (`getSlotsForFace`: DOWN → output)",
+    "fuel: fills a touching Fuel Storage Tank (any side)"
+   ],
+   "transparent": [
+    "sight glass (tint 8)"
+   ],
+   "emissive": [
+    "burner flame window (lit layer, animated)",
+    "status lamp"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "processing"
+    ],
+    "states": [
+     {
+      "name": "burner_flame",
+      "groups": [
+       "lit"
+      ],
+      "pivot": null,
+      "type": "uv",
+      "type_note": "uv (animated texture, 8 frames, frametime 2)",
+      "duration_ticks": null,
+      "speed": "flicker",
+      "loop": true,
+      "on": "lit=true",
+      "off": "lit=false",
+      "source": "`lit` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "group_note": "flame window",
+      "synced": "yes"
+     },
+     {
+      "name": "sight_glass_bubbling",
+      "groups": [
+       "lit"
+      ],
+      "pivot": null,
+      "type": "uv",
+      "type_note": "uv (animated texture)",
+      "duration_ticks": null,
+      "speed": "slow",
+      "loop": true,
+      "on": "lit=true",
+      "off": "still",
+      "source": "`lit`",
+      "implementation": "new (we write the BER / mapping)",
+      "group_note": "sight glass",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest).",
+    "Progress not synced."
+   ],
+   "direction": "Petrochemical in miniature: white column, orange fuel coding, a warm flame at the base.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fuel_refinery",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:fuel_refinery"
+  },
+  {
+   "id": "starhaven:fuel_storage_tank",
+   "name": "Fuel Storage Tank",
+   "kind": "block",
+   "category": "industrial",
+   "priority": "high",
+   "status": "needs_new",
+   "spoiler": false,
+   "purpose": "Stores 4,000 rocket fuel for nearby docking ports; keeps its fuel on the item.",
+   "current": {
+    "models": [
+     "assets/starhaven/models/block/fuel_storage_tank_0.json",
+     "assets/starhaven/models/block/fuel_storage_tank_1.json",
+     "assets/starhaven/models/block/fuel_storage_tank_2.json",
+     "assets/starhaven/models/block/fuel_storage_tank_3.json",
+     "assets/starhaven/models/block/fuel_storage_tank_4.json"
+    ],
+    "textures": [
+     "assets/starhaven/textures/block/fuel_storage_tank_bottom.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_side_0.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_side_1.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_side_2.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_side_3.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_side_4.png",
+     "assets/starhaven/textures/block/fuel_storage_tank_top.png"
+    ],
+    "blockstate": "assets/starhaven/blockstates/fuel_storage_tank.json",
+    "renderer": "baked_json",
+    "renderer_note": "baked JSON `cube_bottom_top` ×5 (`side_0..4`).",
+    "generator": "tools/art/generate_odyssey.py, tools/art/generate_textures_stage2.py, tools/art/generate_textures_stage4.py",
+    "java": [
+     "com/starhaven/block/FuelTankBlock.java",
+     "com/starhaven/machine/FuelTankBlockEntity.java"
+    ]
+   },
+   "deliver": {
+    "format": "java_block_model",
+    "files": [
+     "fuel_storage_tank/fuel_storage_tank.bbmodel",
+     "fuel_storage_tank/fuel_storage_tank.json",
+     "fuel_storage_tank/fuel_storage_tank_0.png",
+     "fuel_storage_tank/fuel_storage_tank_preview.png"
+    ],
+    "final": [
+     "assets/starhaven/models/block/machine/fuel_storage_tank/body.json",
+     "assets/starhaven/models/block/machine/fuel_storage_tank/level_0.json",
+     "assets/starhaven/models/block/machine/fuel_storage_tank/level_1.json",
+     "assets/starhaven/models/block/machine/fuel_storage_tank/level_2.json",
+     "assets/starhaven/models/block/machine/fuel_storage_tank/level_3.json",
+     "assets/starhaven/models/block/machine/fuel_storage_tank/level_4.json",
+     "assets/starhaven/textures/block/machine/fuel_storage_tank_<n>.png — texture refs starhaven:block/machine/fuel_storage_tank_<n>"
+    ],
+    "folder": "fuel_storage_tank/"
+   },
+   "size": {
+    "blocks": [
+     1,
+     1,
+     1
+    ],
+    "pixels": [
+     16,
+     16,
+     16
+    ],
+    "footprint_note": "Single block; the Odyssey interior stacks them two high in rows."
+   },
+   "orientation": "none",
+   "orientation_note": "No facing: the model is the same from all four sides — give it 4-way (or 2-way) symmetry; gauges/sight strips on every side (or on two opposite sides and both others plain).",
+   "collision": "Current: full cube 0,0,0→16,16,16 (`MachineBlock.getShape` returns `Shapes.block()` because the id has no entry in `MachineShapeData`). Required: 1–8 coarse boxes (north-facing px) covering every part ≥ 2 px; we add them to `MachineShapeData` (turned per facing by `MachineShapes`). Selection outline = same boxes.",
+   "selection": "same boxes as collision",
+   "components": [
+    "level strips (hero)",
+    "vessel",
+    "filler cap + vent",
+    "stacking flanges",
+    "hero: upright capsule tank with domed end caps and band clamps",
+    "sight-glass strip showing the orange fuel level in 4 steps",
+    "four legs on a base ring",
+    "fill valve with orange handwheel",
+    "hazard diamond label"
+   ],
+   "io": [
+    "power: none (not a power conductor)",
+    "fuel: from a touching refinery/processor (any side); docking ports nearby draw from it",
+    "interaction: canisters right-click",
+    "right-click with fuel: fill",
+    "output: docking ports within 8 blocks (no pipe)"
+   ],
+   "transparent": [
+    "sight strip glass",
+    "sight glass (tint 8)"
+   ],
+   "emissive": [
+    "optional level lamps on the gauge (tint 9)"
+   ],
+   "texture": {
+    "px_per_block": 16,
+    "max_sheet": [
+     64,
+     64
+    ]
+   },
+   "animation": {
+    "classes": [
+     "level"
+    ],
+    "states": [
+     {
+      "name": "fill_level",
+      "groups": [
+       "level_0",
+       "level_1",
+       "level_2",
+       "level_3",
+       "level_4"
+      ],
+      "pivot": null,
+      "type": "visibility",
+      "duration_ticks": null,
+      "speed": "step",
+      "loop": false,
+      "on": "`level` 0–4",
+      "off": "—",
+      "source": "block state `level` (synced)",
+      "implementation": "new (we write the BER / mapping)",
+      "synced": "yes"
+     }
+    ]
+   },
+   "limitations": [
+    "Must stack vertically and abut horizontally (Odyssey tank farm).",
+    "Drawn as a full cube today, so it may occlude; a non-full model needs `noOcclusion()` or a matching occlusion shape (Stage 7J: `tools/check/check_occlusion.py` flags it after runGametest).",
+    "No facing: the gauge must read from every side, or show on two opposite faces"
+   ],
+   "direction": "Fuel depot: white vessel with orange bands and hazard stripes at the caps.",
+   "spec_doc": "docs/assets/MACHINE_SPECIFICATIONS.md#starhaven:fuel_storage_tank",
+   "also_reviewed_as": "station_component",
+   "spec_doc_secondary": "machines_b",
+   "anim_doc": "docs/assets/ANIMATION_SPECIFICATIONS.md#starhaven:fuel_storage_tank"
+  }
+ ]
+}
