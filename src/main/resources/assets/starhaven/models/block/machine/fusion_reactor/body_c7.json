@@ -224,12 +224,12 @@
    "name": "crown_knuckle",
    "from": [
     9,
-    12,
+    11.95,
     9
    ],
    "to": [
     15,
-    15,
+    15.05,
     15
    ],
    "faces": {
@@ -556,7 +556,7 @@
   {
    "name": "coolant_flange_neck",
    "from": [
-    11,
+    10.95,
     7,
     7
    ],

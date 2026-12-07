@@ -11,9 +11,9 @@
     "src/main/resources/assets/starhaven/models/item/battery.json",
     "src/main/resources/assets/starhaven/textures/block/machine/battery_0.png"
    ],
-   "source": "art_src/battery/battery.bbmodel",
-   "revision": "r1",
-   "integrated": "2026-12-06",
+   "source": "art_src/battery/battery_r2.bbmodel",
+   "revision": "r2",
+   "integrated": "2026-12-07",
    "batch": "b02_power_storage"
   },
   {
@@ -25,9 +25,9 @@
     "src/main/resources/assets/starhaven/models/item/battery_bank.json",
     "src/main/resources/assets/starhaven/textures/block/machine/battery_bank_0.png"
    ],
-   "source": "art_src/battery_bank/battery_bank.bbmodel",
-   "revision": "r1",
-   "integrated": "2026-12-06",
+   "source": "art_src/battery_bank/battery_bank_r2.bbmodel",
+   "revision": "r2",
+   "integrated": "2026-12-07",
    "batch": "b01_pilot_machines"
   },
   {
@@ -41,7 +41,7 @@
    ],
    "source": "art_src/fabricator/fabricator.bbmodel",
    "revision": "r1",
-   "integrated": "2026-12-06",
+   "integrated": "2026-12-07",
    "batch": "b01_pilot_machines"
   },
   {
@@ -53,9 +53,9 @@
     "src/main/resources/assets/starhaven/models/item/fuel_cell_generator.json",
     "src/main/resources/assets/starhaven/textures/block/machine/fuel_cell_generator_0.png"
    ],
-   "source": "art_src/fuel_cell_generator/fuel_cell_generator.bbmodel",
-   "revision": "r1",
-   "integrated": "2026-12-06",
+   "source": "art_src/fuel_cell_generator/fuel_cell_generator_r2.bbmodel",
+   "revision": "r2",
+   "integrated": "2026-12-07",
    "batch": "b02_power_storage"
   },
   {
@@ -71,10 +71,38 @@
     "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_plasma_swirl.png",
     "src/main/resources/assets/starhaven/textures/block/machine/fusion_reactor_plasma_swirl.png.mcmeta"
    ],
-   "source": "art_src/fusion_reactor/fusion_reactor.bbmodel",
-   "revision": "r1",
-   "integrated": "2026-12-06",
+   "source": "art_src/fusion_reactor/fusion_reactor_r2.bbmodel",
+   "revision": "r2",
+   "integrated": "2026-12-07",
    "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:large_oxygen_storage_tank",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/large_oxygen_storage_tank.json",
+    "src/main/resources/assets/starhaven/models/block/machine/large_oxygen_storage_tank/",
+    "src/main/resources/assets/starhaven/models/item/large_oxygen_storage_tank.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/large_oxygen_storage_tank_0.png"
+   ],
+   "source": "art_src/large_oxygen_storage_tank/large_oxygen_storage_tank.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-07",
+   "batch": "b03_oxygen"
+  },
+  {
+   "id": "starhaven:oxygen_distributor",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/oxygen_distributor.json",
+    "src/main/resources/assets/starhaven/models/block/machine/oxygen_distributor/",
+    "src/main/resources/assets/starhaven/models/item/oxygen_distributor.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_distributor_0.png"
+   ],
+   "source": "art_src/oxygen_distributor/oxygen_distributor.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-07",
+   "batch": "b03_oxygen"
   },
   {
    "id": "starhaven:oxygen_generator",
@@ -89,8 +117,36 @@
    ],
    "source": "art_src/oxygen_generator/oxygen_generator.bbmodel",
    "revision": "r1",
-   "integrated": "2026-12-06",
+   "integrated": "2026-12-07",
    "batch": "b01_pilot_machines"
+  },
+  {
+   "id": "starhaven:oxygen_refill_station",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/oxygen_refill_station.json",
+    "src/main/resources/assets/starhaven/models/block/machine/oxygen_refill_station/",
+    "src/main/resources/assets/starhaven/models/item/oxygen_refill_station.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_refill_station_0.png"
+   ],
+   "source": "art_src/oxygen_refill_station/oxygen_refill_station.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-07",
+   "batch": "b03_oxygen"
+  },
+  {
+   "id": "starhaven:oxygen_storage_tank",
+   "paths": [
+    "src/main/java/com/starhaven/block/MachineShapeData.java",
+    "src/main/resources/assets/starhaven/blockstates/oxygen_storage_tank.json",
+    "src/main/resources/assets/starhaven/models/block/machine/oxygen_storage_tank/",
+    "src/main/resources/assets/starhaven/models/item/oxygen_storage_tank.json",
+    "src/main/resources/assets/starhaven/textures/block/machine/oxygen_storage_tank_0.png"
+   ],
+   "source": "art_src/oxygen_storage_tank/oxygen_storage_tank.bbmodel",
+   "revision": "r1",
+   "integrated": "2026-12-07",
+   "batch": "b03_oxygen"
   },
   {
    "id": "starhaven:wind_turbine",
@@ -102,9 +158,9 @@
     "src/main/resources/assets/starhaven/models/item/wind_turbine.json",
     "src/main/resources/assets/starhaven/textures/block/machine/wind_turbine_0.png"
    ],
-   "source": "art_src/wind_turbine/wind_turbine.bbmodel",
-   "revision": "r1",
-   "integrated": "2026-12-06",
+   "source": "art_src/wind_turbine/wind_turbine_r2.bbmodel",
+   "revision": "r2",
+   "integrated": "2026-12-07",
    "batch": "b01_pilot_machines"
   }
  ]

@@ -12,6 +12,13 @@ import com.starhaven.block.BatteryBlock;
 import com.starhaven.machine.BatteryBlockEntity;
 import com.starhaven.machine.FuelCellBlockEntity;
 import com.starhaven.machine.OxygenGeneratorBlockEntity;
+import com.starhaven.construction.AtmosphereControllerBlockEntity;
+import com.starhaven.construction.ConstructionBlocks;
+import com.starhaven.oxygen.OxygenDistributorBlockEntity;
+import com.starhaven.oxygen.OxygenRefillStationBlockEntity;
+import com.starhaven.oxygen.OxygenStorageBlock;
+import com.starhaven.oxygen.OxygenStorageBlockEntity;
+import com.starhaven.registry.ModAttachments;
 import com.starhaven.registry.ModBlocks;
 import com.starhaven.registry.ModItems;
 import net.fabricmc.api.ClientModInitializer;
@@ -54,7 +61,14 @@ import java.util.function.Consumer;
  * machines in the showroom (default: the five b01 machines); the Battery charges from a solar panel on the deck and
  * discharges into an Oxygen Generator in the dark room, with a row of five Batteries at charge 0-4 for the gauge; the
  * Fuel Cell Generator burns real canisters into an empty Battery under it, with a vent close-up pair (the fan) and the
- * cell-stack window.
+ * cell-stack window. Batch b03 ({@code -PpilotMachines=oxygen_storage_tank,large_oxygen_storage_tank,oxygen_distributor,
+ * oxygen_refill_station}): the tanks empty (off), half full (on) and full (dark room), plus a row of each at level 0-4;
+ * each running Oxygen Distributor is set into the south wall of a small sealed glass room with an Atmosphere Controller,
+ * a charged Battery Bank and a full tank behind it, so it really fills that room (its fan from the synced {@code lit});
+ * the Suit Refill Station stands on a full tank and refills a suited fake player (the real {@code refill} code path)
+ * just before its reel shots, so the reel and the screen flash run from the real refill block event. The revisions of
+ * b01/b02 reuse those showrooms; {@code -Dstarhaven.pilotOnly} takes several prefixes separated by commas, and the
+ * Fabricator gets a series of top views (the head across the whole bed).
  */
 public final class MachinePilotShots implements ClientModInitializer {
 
@@ -71,6 +85,12 @@ public final class MachinePilotShots implements ClientModInitializer {
         "battery_bank,oxygen_generator,fusion_reactor,wind_turbine,fabricator").split(",");
     /** Batch b02: the Battery gauge row (charge 0..4), south of the machines on the deck. */
     static final BlockPos GAUGES = new BlockPos(0, Y, 9);
+    /** Batch b03: the tank rows (level 0..4), small tanks then large ones, south of the machines on the deck. */
+    static final BlockPos TANKS = new BlockPos(0, Y, 9);
+
+    static boolean tank(String name) {
+        return name.equals("oxygen_storage_tank") || name.equals("large_oxygen_storage_tank");
+    }
 
     static boolean has(String name) {
         return java.util.Arrays.asList(MACHINES).contains(name);
@@ -206,6 +226,17 @@ public final class MachinePilotShots implements ClientModInitializer {
                 if (l.getBlockEntity(b) instanceof BatteryBlockEntity be) be.setStored(be.capacity() * c / 4);
             }
         }
+        // batch b03: a row of each tank at level 0, 1, 2, 3, 4 (two blocks apart: separate networks)
+        if (has("oxygen_storage_tank") || has("large_oxygen_storage_tank")) {
+            Block[] kinds = {ModBlocks.OXYGEN_STORAGE_TANK, ModBlocks.LARGE_OXYGEN_STORAGE_TANK};
+            for (int k = 0; k < 2; k++) {
+                for (int c = 0; c <= 4; c++) {
+                    BlockPos b = TANKS.east(k * 12 + c * 2);
+                    l.setBlockAndUpdate(b, kinds[k].defaultBlockState());
+                    if (l.getBlockEntity(b) instanceof OxygenStorageBlockEntity t) t.o2Put(t.o2Capacity() * c / 4);
+                }
+            }
+        }
         // rebuilding over an earlier showroom drops the old machines' contents: clear them away
         for (var e : l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                 new net.minecraft.world.phys.AABB(-10, Y - 2, -16, x1 + 2, Y + 14, ROOM_Z + 12))) e.discard();
@@ -289,15 +320,71 @@ public final class MachinePilotShots implements ClientModInitializer {
                     if (l.getBlockEntity(at) instanceof FuelCellBlockEntity fc) fc.setItem(0, new ItemStack(ModItems.FUEL_CANISTER, 16));
                 }
             }
+            case "oxygen_storage_tank", "large_oxygen_storage_tank" -> {
+                // batch b03: empty (off), half full (the deck's running copy), full (the dark room: the strips glow)
+                l.setBlockAndUpdate(at, (name.equals("oxygen_storage_tank") ? ModBlocks.OXYGEN_STORAGE_TANK : ModBlocks.LARGE_OXYGEN_STORAGE_TANK).defaultBlockState());
+                if (on && l.getBlockEntity(at) instanceof OxygenStorageBlockEntity t) t.o2Put(at.getZ() < ROOM_Z / 2 ? t.o2Capacity() / 2 : t.o2Capacity());
+            }
+            case "oxygen_distributor" -> {
+                l.setBlockAndUpdate(at, ModBlocks.OXYGEN_DISTRIBUTOR.defaultBlockState().setValue(MachineBlock.FACING, f));
+                if (on) vitrine(l, at);
+            }
+            case "oxygen_refill_station" -> {
+                // batch b03: a full tank under it is its network (lit screen); the off one has none
+                l.setBlockAndUpdate(at, ModBlocks.OXYGEN_REFILL_STATION.defaultBlockState().setValue(MachineBlock.FACING, f));
+                if (on) {
+                    l.setBlockAndUpdate(at.below(), ModBlocks.LARGE_OXYGEN_STORAGE_TANK.defaultBlockState());
+                    if (l.getBlockEntity(at.below()) instanceof OxygenStorageBlockEntity t) t.o2Put(t.o2Capacity());
+                }
+            }
             default -> { }
         }
+    }
+
+    /**
+     * Batch b03: a small sealed room for a running Oxygen Distributor at {@code d} (facing north into it): glass walls and
+     * roof over the deck floor, 5 x 3 x 3 inside, north of {@code d}, which sits in its south wall; an Atmosphere
+     * Controller in the west wall measures it; a charged Battery Bank behind the distributor powers it and a full tank
+     * under it supplies the oxygen. The distributor then fills the room for real (lit, fan running).
+     */
+    private static void vitrine(ServerLevel l, BlockPos d) {
+        BlockState glass = Blocks.GLASS.defaultBlockState();
+        for (int x = -3; x <= 3; x++) for (int y = 0; y <= 3; y++) for (int z = -4; z <= 0; z++) {
+            boolean wall = x == -3 || x == 3 || y == 3 || z == -4 || z == 0;
+            BlockPos p = d.offset(x, y, z);
+            if (x == 0 && y == 0 && z == 0) continue;                  // the distributor itself
+            l.setBlock(p, wall ? glass : Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+            l.setBlock(p.atY(d.getY() - 1), l.getBlockState(p.atY(d.getY() - 1)).isAir() ? Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState()
+                : l.getBlockState(p.atY(d.getY() - 1)), Block.UPDATE_CLIENTS);
+        }
+        l.setBlockAndUpdate(d.offset(-3, 0, -2), ConstructionBlocks.ATMOSPHERE_CONTROLLER.defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
+        l.setBlockAndUpdate(d.south(), ModBlocks.BATTERY_BANK.defaultBlockState());
+        if (l.getBlockEntity(d.south()) instanceof BatteryBlockEntity b) b.setStored(b.capacity());
+        l.setBlockAndUpdate(d.below(), ModBlocks.LARGE_OXYGEN_STORAGE_TANK.defaultBlockState());
+        if (l.getBlockEntity(d.below()) instanceof OxygenStorageBlockEntity t) t.o2Put(t.o2Capacity());
+    }
+
+    /** Batch b03: refills a suited fake player with an empty suit at the station {@code at} (the real refill path). */
+    private static void refill(ServerPlayer p, BlockPos at) {
+        ServerLevel l = p.server.overworld();
+        if (!(l.getBlockEntity(at) instanceof OxygenRefillStationBlockEntity station)) return;
+        var fake = net.fabricmc.fabric.api.entity.FakePlayer.get(l);
+        fake.setPos(Vec3.atCenterOf(at.north()));
+        fake.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.SPACESUIT_HELMET));
+        fake.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.SPACESUIT_CHESTPLATE));
+        fake.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.SPACESUIT_LEGGINGS));
+        fake.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.SPACESUIT_BOOTS));
+        fake.setAttached(ModAttachments.PLAYER, fake.getAttachedOrCreate(ModAttachments.PLAYER).withSuitOxygen(0));
+        Starhaven.LOG.info("[pilotshot] refill at {}: {} (station lit={})", at.toShortString(), station.refill(l, fake).getString(),
+            l.getBlockState(at).getValue(MachineBlock.LIT));
     }
 
     /** Keeps the scene running for the next shot: empty the reactors' banks, restart the fabricators. */
     private static void refresh(ServerPlayer p) {
         ServerLevel l = p.server.overworld();
         if (!has("fusion_reactor")) {
-            refreshB02(l);
+            if (has("battery") || has("fuel_cell_generator")) refreshB02(l);
+            refreshB03(l);
             return;
         }
         for (BlockPos at : new BlockPos[]{deck(2, true), room(2)}) {
@@ -361,6 +448,40 @@ public final class MachinePilotShots implements ClientModInitializer {
         Starhaven.LOG.info(sb.toString());
     }
 
+    /** Batch b03 showroom: keep the distributors powered and supplied; log what drives the parts. */
+    private static void refreshB03(ServerLevel l) {
+        StringBuilder sb = new StringBuilder("[pilotshot] state b03:");
+        for (String t : new String[]{"oxygen_storage_tank", "large_oxygen_storage_tank"}) {
+            int i = index(t);
+            if (i < 0) continue;
+            sb.append(' ').append(t).append(" level=");
+            for (BlockPos at : new BlockPos[]{deck(i, false), deck(i, true), room(i)}) sb.append(l.getBlockState(at).getValue(OxygenStorageBlock.LEVEL));
+        }
+        if (has("oxygen_storage_tank") || has("large_oxygen_storage_tank")) {
+            sb.append(" rows=");
+            for (int k = 0; k < 2; k++) for (int c = 0; c <= 4; c++) sb.append(l.getBlockState(TANKS.east(k * 12 + c * 2)).getValue(OxygenStorageBlock.LEVEL));
+        }
+        int di = index("oxygen_distributor");
+        if (di >= 0) {
+            for (BlockPos at : new BlockPos[]{deck(di, false), deck(di, true), room(di)}) {
+                if (l.getBlockEntity(at.south()) instanceof BatteryBlockEntity b && b.stored() < b.capacity() / 2) b.setStored(b.capacity());
+                if (l.getBlockEntity(at) instanceof OxygenDistributorBlockEntity d) sb.append(" distributor ").append(d.status())
+                    .append(" lit=").append(l.getBlockState(at).getValue(MachineBlock.LIT));
+                if (l.getBlockEntity(at.offset(-3, 0, -2)) instanceof AtmosphereControllerBlockEntity c && c.last() != null) {
+                    sb.append(" room=").append(c.last().kind());
+                }
+            }
+        }
+        int ri = index("oxygen_refill_station");
+        if (ri >= 0) {
+            for (BlockPos at : new BlockPos[]{deck(ri, false), deck(ri, true), room(ri)}) {
+                if (l.getBlockEntity(at.below()) instanceof OxygenStorageBlockEntity t) t.o2Put(t.o2Capacity());
+                sb.append(" refill lit=").append(l.getBlockState(at).getValue(MachineBlock.LIT));
+            }
+        }
+        Starhaven.LOG.info(sb.toString());
+    }
+
     // ------------------------------------------------------------------ cameras
 
     private record Cam(Vec3 eye, float yaw, float pitch) {}
@@ -390,9 +511,21 @@ public final class MachinePilotShots implements ClientModInitializer {
         };
     }
 
-    private void scene(String name, Vec3 eye, Vec3 at, boolean refresh, int settle) {
+    /** {@code -Dstarhaven.pilotOnly=<prefix>[,<prefix>…]}: only the scenes whose names start with one of them. */
+    static boolean wanted(String name) {
         String only = System.getProperty("starhaven.pilotOnly", "");
-        if (!only.isEmpty() && !name.startsWith(only)) return;
+        if (only.isEmpty()) return true;
+        for (String p : only.split(",")) if (!p.isEmpty() && name.startsWith(p)) return true;
+        return false;
+    }
+
+    /** A later shot of the scene just before (kept with it; skipped when that scene is not wanted). */
+    private void later(int delay, String name) {
+        if (wanted(name)) then(delay, MachinePilotShots::inWorld, () -> shot(name));
+    }
+
+    private void scene(String name, Vec3 eye, Vec3 at, boolean refresh, int settle) {
+        if (!wanted(name)) return;
         if (Files.exists(Path.of("screenshots", "pilot_" + name + ".png"))) return;
         Cam c = look(eye, at);
         then(5, MachinePilotShots::inWorld, () -> onServer(p -> {
@@ -407,6 +540,30 @@ public final class MachinePilotShots implements ClientModInitializer {
             pl.setXRot(c.pitch());
         });
         then(12, MachinePilotShots::inWorld, () -> shot(name));
+    }
+
+    /**
+     * Batch b03: a scene at the Suit Refill Station {@code station}: once the camera is there, a real refill (the block
+     * event reaches the client), the shot {@code ticks} later (the reel mid-turn, the flash) and its pair
+     * {@code laterTicks} after that.
+     */
+    private void refillScene(String name, Vec3 eye, Vec3 at, BlockPos station, int ticks, int laterTicks) {
+        if (!wanted(name) || Files.exists(Path.of("screenshots", "pilot_" + name + ".png"))) return;
+        Cam c = look(eye, at);
+        then(5, MachinePilotShots::inWorld, () -> onServer(p -> {
+            Vec3 feet = c.eye().subtract(0, p.getEyeHeight(), 0);
+            target = feet;
+            p.teleportTo(p.server.overworld(), feet.x, feet.y, feet.z, c.yaw(), c.pitch());
+            refresh(p);
+        }));
+        then(40, MachinePilotShots::arrived, () -> {
+            var pl = Minecraft.getInstance().player;
+            pl.setYRot(c.yaw());
+            pl.setXRot(c.pitch());
+        });
+        then(30, MachinePilotShots::inWorld, () -> onServer(p -> refill(p, station)));
+        then(ticks, MachinePilotShots::inWorld, () -> shot(name));
+        later(laterTicks, name + "_later");
     }
 
     private void plan() {
@@ -442,24 +599,24 @@ public final class MachinePilotShots implements ClientModInitializer {
                 Vec3 hub = Vec3.atLowerCornerOf(deck(i, true)).add(0.5, 2.55, 0.1);
                 scene(m + "_day_on_rotor", hub.add(-1.1, 0.35, -2.2), hub, true, 40);
                 // motion proof: the same camera a quarter second later (the rotor has turned; the sheltered one has not)
-                then(5, MachinePilotShots::inWorld, () -> shot(m + "_day_on_rotor_later"));
+                later(5, m + "_day_on_rotor_later");
                 Vec3 hubOff = Vec3.atLowerCornerOf(deck(i, false)).add(0.5, 2.55, 0.1);
                 scene(m + "_day_off_rotor", hubOff.add(-1.1, 0.35, -2.2), hubOff, true, 40);
-                then(5, MachinePilotShots::inWorld, () -> shot(m + "_day_off_rotor_later"));
+                later(5, m + "_day_off_rotor_later");
             }
-            if (m.equals("fabricator")) then(10, MachinePilotShots::inWorld, () -> shot(m + "_day_on_side_later"));
+            if (m.equals("fabricator")) later(10, m + "_day_on_side_later");
             if (!m.equals("wind_turbine")) {
                 // batch b01: from above (the strap pulses, the gas in the sight tube, the rings, the print on the bed),
                 // and the same camera a second later (the parts have moved; the print has grown a layer)
                 scene(m + "_day_on_top", on.add(-0.35 * k, 1.25 * k, -0.75 * k), on.add(0, 0.25 * k, 0), true, 30);
-                then(20, MachinePilotShots::inWorld, () -> shot(m + "_day_on_top_later"));
+                later(20, m + "_day_on_top_later");
                 scene(m + "_day_off_top", off.add(-0.35 * k, 1.25 * k, -0.75 * k), off.add(0, 0.25 * k, 0), true, 30);
             }
             if (m.equals("oxygen_generator")) {
                 // the gas bubbles in the sight tube (x 6..8.5, y 13.75, z 12.75 px): close, from behind and above
                 Vec3 tube = Vec3.atLowerCornerOf(deck(i, true)).add(7.25 / 16, 13.75 / 16, 12.75 / 16);
                 scene(m + "_day_on_tube", tube.add(-0.35, 0.45, 0.75), tube, true, 30);
-                then(4, MachinePilotShots::inWorld, () -> shot(m + "_day_on_tube_later"));
+                later(4, m + "_day_on_tube_later");
             }
             // ordinary viewing distance (6-7 blocks, eye height above the deck)
             Vec3 pair = off.add(on).scale(0.5);
@@ -472,10 +629,10 @@ public final class MachinePilotShots implements ClientModInitializer {
                 // batch b02: the exhaust fan under the louvred cap (pivot 8, 15, 8 px) and the cell-stack window (west side)
                 Vec3 vent = Vec3.atLowerCornerOf(deck(i, true)).add(0.5, 15.5 / 16, 0.5);
                 scene(m + "_day_on_vent", vent.add(-0.25, 0.55, -0.35), vent, true, 30);
-                then(3, MachinePilotShots::inWorld, () -> shot(m + "_day_on_vent_later"));
+                later(3, m + "_day_on_vent_later");
                 Vec3 offVent = Vec3.atLowerCornerOf(deck(i, false)).add(0.5, 15.5 / 16, 0.5);
                 scene(m + "_day_off_vent", offVent.add(-0.25, 0.55, -0.35), offVent, true, 30);
-                then(3, MachinePilotShots::inWorld, () -> shot(m + "_day_off_vent_later"));
+                later(3, m + "_day_off_vent_later");
                 Vec3 stackW = Vec3.atLowerCornerOf(deck(i, true)).add(2.0 / 16, 7.75 / 16, 0.5);
                 scene(m + "_day_on_window", stackW.add(-0.95, 0.2, -0.25), stackW, true, 30);
             }
@@ -483,7 +640,7 @@ public final class MachinePilotShots implements ClientModInitializer {
                 // batch b02: the bus strap close up (the pulse runs along it), then the gauges at 0-4 from 6 blocks
                 Vec3 strap = Vec3.atLowerCornerOf(deck(i, true)).add(8.0 / 16, 15.25 / 16, 4.75 / 16);
                 scene(m + "_day_on_strap", strap.add(-0.2, 0.45, -0.55), strap, true, 30);
-                then(4, MachinePilotShots::inWorld, () -> shot(m + "_day_on_strap_later"));
+                later(4, m + "_day_on_strap_later");
                 Vec3 row = Vec3.atLowerCornerOf(GAUGES).add(4.5, 0.45, 0.5);
                 scene(m + "_gauges_6_blocks", new Vec3(row.x, Y + 1.62, row.z - 6.0), row, true, 40);
                 scene(m + "_gauges_close", row.add(0, 0.5, -2.6), row, true, 40);
@@ -491,7 +648,50 @@ public final class MachinePilotShots implements ClientModInitializer {
             if (m.equals("battery_bank") || m.equals("battery")) {
                 // discharging into the Oxygen Generator beside it: the pulses glow on the straps in the dark
                 scene(m + "_dark_top", r.add(-0.35, 1.25, -0.75), r.add(0, 0.25, 0), true, 30);
-                then(10, MachinePilotShots::inWorld, () -> shot(m + "_dark_top_later"));
+                later(10, m + "_dark_top_later");
+            }
+            if (m.equals("fabricator")) {
+                // b01 r2: the head sweeps the whole bed (x 4.5..11.5 px): through the front glass, under the display
+                // (the roof is solid), six shots 4 ticks apart (a sweep takes about 15 ticks one way); a short settle,
+                // so all six fall inside the 60 ticks of work the refresh starts
+                Vec3 bed = Vec3.atLowerCornerOf(deck(i, true)).add(0.5, 9.0 / 16, 0.5);
+                scene(m + "_day_on_bed_0", bed.add(0, 0.1, -0.85), bed, true, 8);
+                for (int s = 1; s <= 5; s++) later(4, m + "_day_on_bed_" + s + "_later");
+            }
+            if (m.equals("oxygen_storage_tank")) {
+                // batch b03: both rows of tanks at level 0-4 (small x 0..8, large x 12..20), from 6 blocks and close
+                Vec3 rows = Vec3.atLowerCornerOf(TANKS).add(10.5, 0.5, 0.5);
+                scene("tanks_levels_6_blocks", new Vec3(rows.x, Y + 1.62, rows.z - 7.5), rows, true, 40);
+                Vec3 small = Vec3.atLowerCornerOf(TANKS).add(4.5, 0.5, 0.5), large = Vec3.atLowerCornerOf(TANKS).add(16.5, 0.5, 0.5);
+                scene("tanks_levels_small_close", small.add(0, 0.6, -3.2), small, true, 40);
+                scene("tanks_levels_large_close", large.add(0, 0.6, -3.2), large, true, 40);
+            }
+            if (tank(m)) {
+                // the sight strip (x 3.5..4.75, y 5.5..10.85 px on the front) close up: half full by day, full in the dark
+                Vec3 strip = Vec3.atLowerCornerOf(deck(i, true)).add(4.0 / 16, 8.0 / 16, 0);
+                scene(m + "_day_on_strip", strip.add(-0.25, 0.15, -0.75), strip, true, 30);
+                Vec3 stripDark = Vec3.atLowerCornerOf(room(i)).add(4.0 / 16, 8.0 / 16, 0);
+                scene(m + "_dark_strip", stripDark.add(-0.25, 0.15, -0.75), stripDark, true, 30);
+            }
+            if (m.equals("oxygen_distributor")) {
+                // batch b03: the impeller behind the grille (pivot 8, 8, 1.5 px) close up, running and idle, each with its pair
+                Vec3 fan = Vec3.atLowerCornerOf(deck(i, true)).add(0.5, 0.5, 1.5 / 16);
+                scene(m + "_day_on_fan", fan.add(-0.12, 0.08, -0.55), fan, true, 30);
+                later(3, m + "_day_on_fan_later");
+                Vec3 offFan = Vec3.atLowerCornerOf(deck(i, false)).add(0.5, 0.5, 1.5 / 16);
+                scene(m + "_day_off_fan", offFan.add(-0.12, 0.08, -0.55), offFan, true, 30);
+                later(3, m + "_day_off_fan_later");
+            }
+            if (m.equals("oxygen_refill_station")) {
+                // batch b03: a real refill just before each pair — the reel mid-turn and the screen flash, then later
+                Vec3 reel = Vec3.atLowerCornerOf(deck(i, true)).add(14.5 / 16, 0.5, 0.5);
+                refillScene(m + "_day_refill_reel", reel.add(0.8, 0.3, -0.5), reel, deck(i, true), 4, 6);
+                Vec3 screen = Vec3.atLowerCornerOf(deck(i, true)).add(0.5, 11.75 / 16, 1.5 / 16);
+                refillScene(m + "_day_refill_screen", screen.add(-0.2, 0.05, -0.7), screen, deck(i, true), 3, 12);
+                Vec3 screenDark = Vec3.atLowerCornerOf(room(i)).add(0.5, 11.75 / 16, 1.5 / 16);
+                refillScene(m + "_dark_refill_screen", screenDark.add(-0.2, 0.05, -0.7), screenDark, room(i), 3, 12);
+                Vec3 reelDark = Vec3.atLowerCornerOf(room(i)).add(14.5 / 16, 0.5, 0.5);
+                refillScene(m + "_dark_refill_reel", reelDark.add(0.8, 0.3, -0.5), reelDark, room(i), 5, 5);
             }
         }
         // unload and reload: away beyond view and simulation distance, back, the whole deck again (the idle machines'
@@ -526,6 +726,10 @@ public final class MachinePilotShots implements ClientModInitializer {
             p.getInventory().add(new ItemStack(ModItems.BATTERY, 2));
             p.getInventory().add(new ItemStack(ModItems.SOLAR_PANEL, 6));
             p.getInventory().add(new ItemStack(ModItems.FUEL_CELL_GENERATOR, 2));
+            p.getInventory().add(new ItemStack(ModItems.OXYGEN_STORAGE_TANK, 4));          // batch b03
+            p.getInventory().add(new ItemStack(ModItems.LARGE_OXYGEN_STORAGE_TANK, 2));
+            p.getInventory().add(new ItemStack(ModItems.OXYGEN_DISTRIBUTOR, 2));
+            p.getInventory().add(new ItemStack(ModItems.OXYGEN_REFILL_STATION, 3));
             target = new Vec3(20.5, Y, -6.5);
             p.teleportTo(p.server.overworld(), 20.5, Y, -6.5, 0, 10);
         }));

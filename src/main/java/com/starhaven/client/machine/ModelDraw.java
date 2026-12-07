@@ -115,4 +115,10 @@ final class ModelDraw {
         p.pose().rotateY(rad);
         p.normal().rotateY(rad);
     }
+
+    /** Batch b03: the Suit Refill Station's hose reel turns about x. */
+    static void rotateX(PoseStack.Pose p, float rad) {
+        p.pose().rotateX(rad);
+        p.normal().rotateX(rad);
+    }
 }

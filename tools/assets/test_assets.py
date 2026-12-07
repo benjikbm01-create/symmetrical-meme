@@ -486,6 +486,74 @@ class Cells(Tmp):
         self.assertTrue(any('leaves -16..32' in x for x in r.errors))   # a single block may not
 
 
+class FaceOverlaps(Tmp):
+    """Coplanar overlapping faces (z-fighting): found among layers drawn together, fixed by the smallest change
+    (face_overlaps.py; batch b03, applied by integrate_batch.py to every machine before import)."""
+
+    @staticmethod
+    def cube(name, frm, to, uuid):
+        faces = {f: {'uv': [0, 0, 1, 1], 'texture': 0} for f in ('north', 'east', 'south', 'west', 'up', 'down')}
+        return {'name': name, 'type': 'cube', 'uuid': uuid, 'from': frm, 'to': to, 'origin': [0, 0, 0],
+                'rotation': [0, 0, 0], 'faces': faces}
+
+    def project(self, groups):
+        els, outliner, n = [], [], 0
+        for g, cubes in groups:
+            kids = []
+            for name, frm, to in cubes:
+                n += 1
+                els.append(self.cube(name, frm, to, f'u{n}'))
+                kids.append(f'u{n}')
+            outliner.append({'name': g, 'uuid': f'g-{g}', 'origin': [0, 0, 0], 'children': kids})
+        path = os.path.join(self.tmp, 'm.bbmodel')
+        with open(path, 'w') as fh:
+            json.dump({'meta': {'format_version': '4.10', 'model_format': 'free', 'box_uv': False},
+                       'resolution': {'width': 16, 'height': 16}, 'elements': els, 'outliner': outliner,
+                       'textures': []}, fh)
+        return path
+
+    def test_scan_and_fix(self):
+        import face_overlaps as F
+        path = self.project([
+            ('body', [('plate', [-4, 1, -6], [4, 8, -4]), ('stud', [-1, 2, -6], [1, 4, -5]),     # flush fronts
+                      ('foot', [-8, 0, -8], [8, 1, 8]), ('plug', [-2, 0, -2], [2, 0.5, 2])]),          # flush bottoms
+            ('lit', [('screen', [-3, 5, -6], [3, 7, -5.5])]),
+            ('unlit', [('screen', [-3, 5, -6], [3, 7, -5.5])])])                                     # never together
+        quiet_hits = quiet(F.report, path, True)[0]
+        self.assertEqual(len(quiet_hits), 4, [F.describe(h) for h in quiet_hits])  # stud, 2 screens on the plate, plug
+        out = os.path.join(self.tmp, 'fixed.bbmodel')
+        changes, left = quiet(F.fix_bbmodel, path, out)[0]
+        self.assertEqual(left, [])
+        self.assertEqual(len(changes), 4)
+        fixed = {(e['name'], tuple(e['to'])): e for e in json.load(open(out))['elements']}
+        stud = next(e for (n, _), e in fixed.items() if n == 'stud')
+        self.assertAlmostEqual(stud['from'][2], -6.05)            # the smaller face wins: 0.05 px in front
+        self.assertEqual(stud['to'], [1, 4, -5])
+        plate = next(e for (n, _), e in fixed.items() if n == 'plate')
+        self.assertEqual(plate['from'], [-4, 1, -6])                # the larger one does not move
+        plug = next(e for (n, _), e in fixed.items() if n == 'plug')
+        self.assertAlmostEqual(plug['from'][1], -0.05)             # out of the bottom of a single block
+        self.assertEqual(quiet(F.report, out, True)[0], [])
+
+    def test_between_two_cells_the_inner_face_goes(self):
+        import face_overlaps as F
+        path = self.project([('body', [('tower', [-4, 0, -4], [4, 16, 4]), ('collar', [-2, 12, -2], [2, 16, 2])])])
+        out = os.path.join(self.tmp, 'fixed.bbmodel')
+        changes, left = quiet(F.fix_bbmodel, path, out, (), (), (1, 2, 1))[0]   # y = 16 is the border of two cells
+        self.assertEqual((len(changes), left), (1, []))
+        collar = next(e for e in json.load(open(out))['elements'] if e['name'] == 'collar')
+        self.assertEqual(collar['to'], [2, 16, 2])                  # nothing grows into the next cell ...
+        self.assertIsNone(collar['faces']['up']['texture'])         # ... the collar's top (inside the tower's) goes
+        self.assertIsNotNone(collar['faces']['north']['texture'])
+
+    def test_moving_and_exclusive_groups(self):
+        import face_overlaps as F
+        path = self.project([('idle', [('head', [0, 0, 0], [2, 2, 2])]), ('head', [('head', [0, 0, 0], [2, 2, 2])]),
+                             ('body', [('base', [-8, -4, -8], [8, 0, 8])])])
+        self.assertEqual(len(quiet(F.report, path, True)[0]), 6)    # the parked head and the moving one coincide
+        self.assertEqual(quiet(F.report, path, True, [('idle', ['head'])])[0], [])
+
+
 class Manifest(Tmp):
     def write(self, d, name, assets):
         os.makedirs(d, exist_ok=True)

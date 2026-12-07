@@ -58,6 +58,22 @@ public class OxygenStorageBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    /** Batch b03: collides and selects as its delivered model (MachineShapeData; no facing, the model is symmetric). */
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+                                                                 net.minecraft.world.phys.shapes.CollisionContext context) {
+        if (shapeKey == null) {
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getResourceKey(this);
+            if (key.isEmpty()) return net.minecraft.world.phys.shapes.Shapes.block();
+            String path = key.get().location().getPath();
+            shapeKey = com.starhaven.block.MachineShapes.known(path) ? path : "";
+        }
+        return shapeKey.isEmpty() ? net.minecraft.world.phys.shapes.Shapes.block()
+            : com.starhaven.block.MachineShapes.get(shapeKey, net.minecraft.core.Direction.NORTH);
+    }
+
+    private volatile String shapeKey;
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new OxygenStorageBlockEntity(pos, state);

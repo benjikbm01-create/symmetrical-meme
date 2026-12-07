@@ -564,7 +564,7 @@ def main(argv=None):
         else:
             r = Result(p, entry['id'] if entry else None)
             r.warnings.append(f'unexpected file type "{ext}" — not used')
-        if not FILE_RE.match(base):
+        if not FILE_RE.match(base) and not re.match(r'^CHANGES_r\d+\.md$', base):   # the revision change log (guide §9)
             r.warnings.append(f'file name "{base}" should be lowercase snake_case')
         results.append(r)
     delivered = {r.asset for r in results if r.asset}

@@ -1,5 +1,12 @@
 # Batch b01_pilot_machines: revision requests (2026-12-06)
 
+> **Resolved in r2 (2026-12-07, integrated with batch b03).** §1: the two faceless `coolant_flange_neck` cubes are
+> gone (`fusion_reactor_r2.bbmodel`; the validator no longer warns). §2: the rotor is the hub and one upright blade
+> (`wind_turbine_r2.bbmodel`; the game still draws the blade three times). §3: the top gland sits behind the bus bar
+> and all four pulses show (`docs/screenshots/b03_integration/battery_bank_dark_top*.jpg`). §4: the head centre runs
+> x 4.5–11.5, the full bed (`fabricator/CHANGES_r2.md`; `FabricatorBlock.headX`; shots `fabricator_day_on_bed_*`).
+> The optional glass roof was not made. New small requests: `b03_revisions.md`.
+
 All five models from your first delivery are now in the game, and they look and animate as you made them. While
 putting them in we found a few small problems. Please fix them in the same `.bbmodel` files and send them back as
 `<machine>_r2.bbmodel`. The texture pages can stay as they are unless a fix needs new pixels. Everything not listed

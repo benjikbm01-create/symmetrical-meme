@@ -140,7 +140,7 @@ Folders:
   stages, then installs, archives everything in the asset's folder (and `notes.md`) in `art_src/<id>/`, registers in
   `art_src/external_assets.json` (blockstate and item model included) and updates `MachineShapeData.java` from the
   `collision` groups — the batch's own entries replaced in place, every other machine's kept. Re-staging b01 gives
-  byte-identical resources (checked 2026-12-06). New items/blocks also need: `noOcclusion()` on a non-full block, the
+  byte-identical resources (checked 2026-12-06). ✅ Since b03 every model first goes through `face_overlaps.py` (below): coplanar overlapping faces of layers drawn together are fixed on a copy before import, which replaced the hand-written b02 tidy list. A block without a facing (the oxygen tanks) writes its layers once (`'facing': False`). New items/blocks also need: `noOcclusion()` on a non-full block, the
   id in `MachineModelsClient.ITEMS` (render hints on the item), the cutout layer, the `ber_*` ids registered and a
   renderer; the manifest entry's `current` block (models, textures — old ones as "legacy …; kept" — renderer, note),
   then `build_manifest.py`, `texture_assets.py`, `master_list.py`.
@@ -159,11 +159,11 @@ Every visual state is driven by real, synced server state (art direction §5–6
   time × a speed that eases toward the synced value (patterns, all in `client/machine/` since b01:
   `WindTurbineRenderer`, `OxygenGeneratorRenderer` fan spin-up/coast-down, `BatteryBankRenderer` pulses from
   `BatteryBlockEntity.flow()`, `FusionCoreRenderer` rings from `lit` + `load()`, `FabricatorRenderer` gantry + layers;
-  b02: `BatteryRenderer` bus-strap pulse from `flow()`, `FuelCellRenderer` vent fan from `lit`). Client-only angle/time fields live on the
+  b02: `BatteryRenderer` bus-strap pulse from `flow()`, `FuelCellRenderer` vent fan from `lit`; b03: `OxygenDistributorRenderer` fan from `lit`, `OxygenRefillStationRenderer` reel turn + screen flash from the refill block event `BlockEventClock.FLASH`, fired only where a suit really gets oxygen). Client-only angle/time fields live on the
   block entity, never saved. Set `getViewDistance()` (32 small parts, 48 glows, 96 rotors) and `shouldRenderOffScreen`
   when a part leaves the block. ✅ `ModelDraw` has `rotateZ` and `rotateY` (b01: the reactor rings) and a `draw`
   overload that gives a model's emissive quads (tint 9/10) their own light — full-bright, or `SKIP_GLOW` to leave them
-  out (lamps that are off). 🛠 `rotateX` when a part needs it; move `BerKeyframes.java` into `client/machine/` once
+  out (lamps that are off). ✅ `rotateX` (b03: the refill station's hose reel). 🛠 Move `BerKeyframes.java` into `client/machine/` once
   (b01 drives its parts with formulas from the artist's notes instead: no keyframe clip was needed).
 - **Entities:** register the layer (`EntityModelLayerRegistry.registerModelLayer(layer, XGeometry::x)`); for
   keyframe clips the model must be a `HierarchicalModel` (vanilla `KeyframeAnimations.animate(model, CLIP,
@@ -201,9 +201,12 @@ Every visual state is driven by real, synced server state (art direction §5–6
   what is wrong (with the screenshot), what to change — and the same bundle (`make_batch.py <id> --name <batch>_r2`).
 - GPT delivers `<id>_r2.bbmodel` (then `_r3` …) + `CHANGES_r2.md`; the player drops them into
   `incoming/<batch>_r2/`. The validator and importer strip `_rN` when matching ids and naming outputs; the importer
-  records the revision in `import_summary.json` and the registry entry.
+  records the revision in `import_summary.json` and the registry entry. `integrate_batch.py` takes the newest
+  `<id>_rN.bbmodel` of an asset in the delivery and re-stages an asset not in it from `art_src/<id>/`; a revision
+  that is only a `CHANGES_rN.md` (b01 fabricator r2: a renderer setting) is archived and changes no model.
 - `art_src/<id>/` keeps every integrated revision (`<id>.bbmodel`, `<id>_r2.bbmodel` …) — the newest one is the
-  source of what is in the game (the registry entry's `source`).
+  source of what is in the game (the registry entry's `source`); a texture page replaced by a revision is kept as
+  `<id>_0_r1.png`.
 - Three rounds without convergence → we fix it ourselves in Blockbench (it is our source now) or simplify the spec.
 
 ## Generator protection ✅
@@ -309,6 +312,7 @@ machines, ships and vehicles, creatures, then the rest).
 | `validate_delivery.py incoming/<batch> [--format F] [--id ID]` | the validation report; exit 1 on errors |
 | `import_bbmodel.py <file.bbmodel> --id ID [--target T] [--split-groups] [--install [--replace]]` | conversion to JSON models / BER parts / entity geometry + clips; staging, then install + archive + protect |
 | `integrate_batch.py <batch> [folder] [--install]` / `--shots DIR` | a whole machine batch (table `BATCHES`): import every machine, install, blockstates + item models, archive, protect, `MachineShapeData.java`; screenshots → JPEGs + contact sheet (`integrate_b01.py` = shim for b01) |
+| `face_overlaps.py <bbmodel|model folder|json>… [--quiet] [--exclusive a:b,c] [--fix OUT] [--size X Y Z]` | coplanar overlapping faces (z-fighting) among layers drawn together (lit/unlit, numbered states and two moving parts are never compared); `--fix` grows the smaller face's cube 0.05 px out (between two cells: drops the contained face) and re-scans; used by `integrate_batch.py` on every model |
 | `texture_assets.py [--check] [--list] [--batches [B …]] [--sheet B --out F]` | block textures: manifest fragments, `TEXTURE_SPECIFICATIONS.md`, coverage, batch notes from the game files + `texture_catalog.py`; the texture batches; contact sheets |
 | `texture_catalog.py` | the hand-written part of the block-texture specs (worlds, batches, one entry per block) |
 | `import_textures.py incoming/<batch> [--force] [--install --replace]` | block textures: validate, stage at the final paths, before/after sheet; install + archive + protect |

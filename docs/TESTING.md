@@ -1,5 +1,65 @@
 # Testing
 
+## Batch b03 integration (oxygen machines) and the r2 revisions of b01/b02 (2026-12-07; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
+The Oxygen Storage Tank, Large Oxygen Storage Tank, Oxygen Distributor and Oxygen Refill Station now use the delivered
+Blockbench models (`python3 tools/assets/integrate_batch.py b03_oxygen incoming/b03_oxygen --install`). The r2 models of
+the Battery Bank, Fusion Reactor, Wind Turbine (`b01_pilot_machines`) and the Fuel Cell Generator and Battery
+(`b02_power_storage`) replace r1 as the current sources (r1 kept beside them in `art_src/<id>/`); the Fabricator r2 was
+notes only (head centre x 4.5–11.5, now in `FabricatorBlock.headX`).
+- **Validation** (`validate_delivery.py` on each folder): `b03_oxygen` PASS, 15 files, **0 errors**, 32 warnings (texel
+  density of the clamp shoulders and sight strips; both tanks over the recommended 64 cubes: 84 and 89).
+  `b01_pilot_machines_r2` PASS, 13 files, 0 errors, 7 warnings (no more faceless-cube warning).
+  `b02_power_storage_r2` PASS, 6 files, 0 errors, 1 warning (Fuel Cell 68 cubes).
+- **Overlap scan / z-fighting** (new `tools/assets/face_overlaps.py`, run by `integrate_batch.py` on every model before
+  import): the Battery r2 and Fuel Cell r2 have **0** overlaps, so the b02 workaround table `B02_TIDY` is removed. Fixed
+  on import by growing the smaller face 0.05 px out: oxygen tank 2, large tank 2, distributor 11, refill station 2,
+  Battery Bank r2 15, Fusion Reactor r2 62, Wind Turbine r2 9, Oxygen Generator 3, Fabricator 1. A re-scan of every
+  installed model finds 0 (Fabricator with its parked/moving gantry marked exclusive). The `split_rotor` step stays: the
+  renderer still draws the hub once and the blade three times. Requests to carry the fixes into the sources:
+  `docs/assets/batches/notes/b03_revisions.md`.
+- **Tool tests** `python3 tools/assets/test_assets.py`: **45 tests OK** (new `FaceOverlaps`: a planted overlap found and
+  fixed, lit/unlit never compared, parked vs moving part made exclusive, the inner face between two cells dropped).
+  `check_lang.py`: 0 missing keys. `build_manifest.py`, `texture_assets.py --check` (804 PNGs, 409 covered, 0 errors),
+  `master_list.py --check`: up to date.
+- **GameTests** `./gradlew build runGametest --max-workers=2`: build OK, **306/306 passed** (304 + 2 new);
+  `check_occlusion.py`: 1263 occluding states of 291 blocks, 0 open sides (the four b03 blocks are `noOcclusion` now).
+  New: `syncgametests.refillStationSendsTheRefillMoment` (no event on an empty network; a real refill sends the block
+  event within 2 ticks with a positive amount; a full suit sends none) and `storageTankLevelFollowsItsOxygen` (level
+  0 → 1 → 2 → 4 → 0 as the tank fills and empties). `MachineModelGameTests` checks shape data, no full cube and
+  `!canOcclude` for all four, and the rotated distributor shape; `shapedPowerBlocksStillSealWalls` now also covers the
+  four oxygen blocks, which seal room walls through `#starhaven:airtight` (`generate_stage7_habitat_data.py`).
+- **Generator protection**: running `generate_textures_stage4.py` and `generate_stage4_data.py` skipped all 8 writes to
+  the new blockstates and item models (the data generator still rewrites `lang/en_us.json` and `finite_oxygen.json` the
+  old Stage 4 way, as before this batch; reverted, later generators own them).
+- **Real client** (`runMachinePilotShots`, dev client 1280 × 720, a fresh copy of the `clientrun/selftest` world per run):
+  b03 with `-PpilotMachines=oxygen_storage_tank,large_oxygen_storage_tank,oxygen_distributor,oxygen_refill_station`
+  (66 shots), b01 default (72), b02 `-PpilotMachines=battery,fuel_cell_generator` (36); the six Fabricator bed shots
+  were retaken with `-PpilotOnly=fabricator_day_on_bed` after two fixes to that scene (the first camera looked at the
+  solid roof, the second was blocked by the display; and the craft ran out before the last frames). **174 shots** in
+  `docs/screenshots/b03_integration/` (+ `contact_sheet.jpg`; the b01/b02 overview and inventory shots carry a
+  `_b01`/`_b02` suffix). Client logs: 0 model-load errors. Logged state at the shots: tanks `level=024`, rows
+  `0123401234`; distributor off `NOT_IN_HABITAT lit=false`, running `STABLE lit=true room=SEALED`; refill stations
+  `lit=false/true/true`, each refill `+300 O₂ … Network left: 15,700 O₂` (a FakePlayer through the real
+  `OxygenRefillStationBlockEntity.refill`).
+  - Tanks: 0–4 lit sight segments at 6 blocks and close (`tanks_levels_*`); half full on the deck, full in the dark room.
+  - Distributor: the fan turns behind the grille while lit (`_day_on_fan` pair: 40,813 px differ) and stands still
+    when idle (`_day_off_fan` pair: 0 px); status lamps lit in the dark room.
+  - Refill station: the reel caught mid-turn (`_day_refill_reel` pair 7,624 px, `_dark_refill_reel` 6,765 px) and the
+    screen flash fading (`_refill_screen` pairs about 34,300 px); still and plain otherwise.
+  - Battery Bank r2: all four pulses on the straps (`battery_bank_dark_top` pair 5,900 px). Reactor r2 (`_day_on_top`
+    pair 1,984 px) and Turbine r2 (`_day_on_rotor` pair 34,539 px; the idle rotor does not move — the 5,932 px of its
+    pair are the running turbine behind it) look as before. Fabricator: the head crosses the whole bed under the
+    display (`fabricator_day_on_bed_0` … `_5_later`, 13,528–17,676 px from frame 0).
+  - Fuel Cell r2: the cell stack shows through the 2 × 2 plug side (`_day_on_window`), the lit display glows teal in the
+    dark room (`_dark_front`), the fan pair 4,149 px (idle 0). Battery r2: the gauge fills left → right
+    (`battery_gauges_close`); strap pulse pair 1,147 px.
+  - Unload/reload: `overview_day_reloaded` matches `overview_day` by eye in every run.
+- **Not tested**: a real GPU; Sodium/Iris and the shader pack with these models (`prodClientCompat` not run); a
+  dedicated server with the production JAR (common code changed: `noOcclusion` and shapes on the four blocks, a shape
+  lookup in `OxygenStorageBlock`, client-only never-saved fan fields on `OxygenDistributorBlockEntity`; the refill
+  event already existed); multiplayer; facings other than north in screenshots (GameTests check rotated shapes); the
+  self-test chain; a migration check (no saved data changed; block ids and properties unchanged).
+
 ## Batch b02 integration: Fuel Cell Generator and Battery from the external artist (2026-12-06; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
 Both machines now use the delivered Blockbench models (`art_src/<id>/`, installed by
 `python3 tools/assets/integrate_batch.py b02_power_storage --install`; `integrate_b01.py` is now a shim over the same

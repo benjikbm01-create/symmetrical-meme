@@ -33,6 +33,10 @@ public class OxygenDistributorBlockEntity extends PoweredBlockEntity implements 
 
     private Status status = Status.NOT_IN_HABITAT;
     private int air, airCapacity, occupants, network, lastRelease;
+    // client-side fan state (OxygenDistributorRenderer integrates the angle from the synced lit state; never read on the
+    // server, never saved)
+    public float fanAngle, fanSpeed;
+    public double fanTime = -1;
 
     public OxygenDistributorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.OXYGEN_DISTRIBUTOR, pos, state);
