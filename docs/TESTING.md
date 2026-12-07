@@ -1,6 +1,7 @@
 # Testing
 
 ## Batch b03 integration (oxygen machines) and the r2 revisions of b01/b02 (2026-12-07; this sandbox, 4 cores shared, no GPU: Mesa llvmpipe under Xvfb, no sound)
+- **Release JAR rebuilt after the merge** (2026-12-07): started on the production dedicated server (`build/prodserver7`, Fabric API 0.116.18, `nogui`): ready in 3.3 s, no Starhaven error, clean `stop`.
 The Oxygen Storage Tank, Large Oxygen Storage Tank, Oxygen Distributor and Oxygen Refill Station now use the delivered
 Blockbench models (`python3 tools/assets/integrate_batch.py b03_oxygen incoming/b03_oxygen --install`). The r2 models of
 the Battery Bank, Fusion Reactor, Wind Turbine (`b01_pilot_machines`) and the Fuel Cell Generator and Battery
